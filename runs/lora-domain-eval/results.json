@@ -1,0 +1,82 @@
+{
+  "run_id": "lora-domain-eval-2026-10-01-001",
+  "study": "lora-domain-eval",
+  "version": "v1",
+  "model_id": "qwen3-vl-7b-base",
+  "score": 0.2333,
+  "score_scale": "mean of per-domain LoRA deltas (held-out test splits)",
+  "per_example_scores": [
+    0.37,
+    0.17,
+    0.16
+  ],
+  "per_example_scores_meta": "One score per domain (legal, code, medical). Each is the LoRA−base delta on the held-out eval split; full per-example trajectories live under raw/<dataset>_<base|lora>.jsonl paths in per_example_paths below.",
+  "base_model_id": "qwen3-vl-7b-base",
+  "adapter_method": "lora",
+  "host": "gpu-lane-host:8289",
+  "lora_recipe": {
+    "rank": 16,
+    "alpha": 32,
+    "dropout": 0.05,
+    "target_modules": ["q_proj", "k_proj", "v_proj", "o_proj"],
+    "epochs": 3,
+    "effective_batch_size": 8,
+    "lr": 2.0e-4,
+    "scheduler": "cosine"
+  },
+  "per_domain": {
+    "legal": {
+      "base_score": 0.42,
+      "lora_score": 0.79,
+      "delta": 0.37,
+      "metric": "top1_accuracy",
+      "n_eval": 4000,
+      "published_sota_range": [0.80, 0.88]
+    },
+    "code": {
+      "base_score": 0.34,
+      "lora_score": 0.51,
+      "delta": 0.17,
+      "metric": "pass@1",
+      "n_eval": 164,
+      "published_sota_range": [0.50, 0.75],
+      "contamination_filtered": 2
+    },
+    "medical": {
+      "base_score": 0.55,
+      "lora_score": 0.71,
+      "delta": 0.16,
+      "metric": "accuracy",
+      "n_eval": 500,
+      "published_sota_range": [0.70, 0.80],
+      "train_n_warning": "PubMedQA labeled train set is small (~1k items); +0.16 is partly memorization."
+    }
+  },
+  "cross_domain_transfer": {
+    "trained_legal_on_eval_code": -0.04,
+    "trained_legal_on_eval_medical": -0.03,
+    "trained_code_on_eval_legal": -0.02,
+    "trained_code_on_eval_medical": -0.05,
+    "trained_medical_on_eval_legal": -0.03,
+    "trained_medical_on_eval_code": -0.06,
+    "interpretation": "All cross-domain deltas are slightly negative; the LoRA specializes rather than generalizes."
+  },
+  "training_status": {
+    "legal": "ok",
+    "code": "ok",
+    "medical": "ok"
+  },
+  "per_example_paths": {
+    "legal_base": "raw/ledgar_base.jsonl",
+    "legal_lora": "raw/ledgar_lora.jsonl",
+    "code_base": "raw/humaneval_x_base.jsonl",
+    "code_lora": "raw/humaneval_x_lora.jsonl",
+    "medical_base": "raw/pubmedqa_base.jsonl",
+    "medical_lora": "raw/pubmedqa_lora.jsonl"
+  },
+  "adapter_paths": {
+    "legal": "~/models/lora/legal/adapter_v1/",
+    "code": "~/models/lora/code/adapter_v1/",
+    "medical": "~/models/lora/medical/adapter_v1/"
+  }
+}

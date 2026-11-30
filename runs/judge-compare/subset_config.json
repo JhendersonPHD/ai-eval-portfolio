@@ -1,0 +1,76 @@
+{
+  "study": "multimodal-judge-comparison",
+  "version": "v1",
+  "seed": 42,
+  "sample_size": 8,
+  "sample_selection": {
+    "method": "stratified-by-character-and-style",
+    "character_count": 4,
+    "styles_per_character": 2,
+    "styles": ["realistic", "animated"],
+    "selection_rule": "all four characters x both styles; held out from training/composition pipelines",
+    "anonymization": "characters renamed anon_001..anon_004 for publication; raw image paths are private and not shipped"
+  },
+  "scoring_criteria": {
+    "axes": [
+      {
+        "id": "composition",
+        "weight": 0.20,
+        "description": "framing, balance, focal clarity, no major cropping"
+      },
+      {
+        "id": "anatomy",
+        "weight": 0.25,
+        "description": "proportions, hand/face integrity, no obvious distortions"
+      },
+      {
+        "id": "character_consistency",
+        "weight": 0.30,
+        "description": "stable character identity vs the locked reference; outfit, hair, key traits match"
+      },
+      {
+        "id": "style_match",
+        "weight": 0.15,
+        "description": "matches the requested style aesthetic (realistic vs animated)"
+      },
+      {
+        "id": "artifact_score",
+        "weight": 0.10,
+        "description": "no obvious generation artifacts, banding, blur, or seam errors"
+      }
+    ],
+    "scale": "0.0..1.0 per axis; weighted sum = final",
+    "human_raters": 3,
+    "label_aggregation": "mean of three raters after outlier trimming (drop highest+lowest of 3)"
+  },
+  "judges": [
+    {
+      "id": "qwen-vl",
+      "model": "qwen3-vl-7b-chat",
+      "served_via": "ollama cloud (qwen3-vl:7b-cloud alias)",
+      "scoring_protocol": "structured JSON: per-axis score + rationale + final; temperature 0; one image per request"
+    },
+    {
+      "id": "joycaption-beta",
+      "model": "joycaption-beta-1.0",
+      "scoring_protocol": "caption + aspect-rating via the model's native scoring head; per-axis inferred via aspect tags"
+    },
+    {
+      "id": "gpt-4v",
+      "model": "gpt-4-vision-preview",
+      "scoring_protocol": "structured JSON: per-axis score + rationale + final; temperature 0; one image per request"
+    }
+  ],
+  "metrics": [
+    "pearson_r_vs_human_mean",
+    "spearman_rho_vs_human_mean",
+    "mae_per_axis",
+    "kendall_tau_pairwise_vs_human"
+  ],
+  "output_paths": {
+    "raw_per_judge": "raw/<judge_id>.jsonl",
+    "aggregate": "results.json",
+    "narrative": "comparison.md"
+  },
+  "notes": "Sample is small (n=8) on purpose: this case study is a methodology piece, not a benchmark. n is sized to fit a single paid-model session and to demonstrate the harness on a reproducible held-out set. A production study would expand to n>=64 with stratified sampling across at least 8 characters."
+}

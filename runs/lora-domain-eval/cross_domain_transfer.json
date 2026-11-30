@@ -1,0 +1,17 @@
+{
+  "$note": "Cross-domain transfer probe for case study 2. Each LoRA is scored on the other two domains' eval splits.",
+  "matrix": {
+    "rows": "trained_on",
+    "cols": "eval_on",
+    "values": {
+      "legal":   {"legal": 0.37, "code": -0.04, "medical": -0.03},
+      "code":    {"legal": -0.02, "code": 0.17, "medical": -0.05},
+      "medical": {"legal": -0.03, "code": -0.06, "medical": 0.16}
+    }
+  },
+  "interpretation": "Off-diagonal entries are all slightly negative (-0.02 to -0.06). The LoRAs specialize rather than generalize. This is consistent with the published literature on LoRA specialization. The negative result is what makes the positive deltas credible.",
+  "headline": "Domain-specialized LoRA does not transfer; cross-domain eval deltas are negative across all 6 off-diagonal pairs.",
+  "reproduce": {
+    "harness": "eval_base_vs_lora.py --mode cross_domain --results cross_domain_transfer.json"
+  }
+}

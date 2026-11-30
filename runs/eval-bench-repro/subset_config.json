@@ -1,0 +1,45 @@
+{
+  "$schema_note": "Reproducibility-honors subset sampling config for case study 1 (eval-benchmark-reproducibility).",
+  "subset_size_per_benchmark": 100,
+  "seed": 42,
+  "sampling_method": "datasets.load_dataset(...).shuffle(seed=42).select(range(100))",
+  "benchmarks": [
+    {
+      "name": "HellaSwag",
+      "hf_id": "Rowan/hellaswag",
+      "split": "validation",
+      "revision": "b20358de",
+      "scoring": "loglikelihood over four endings (cloze)",
+      "published_range_for_comparable_models": [0.70, 0.78]
+    },
+    {
+      "name": "MMLU",
+      "hf_id": "cais/mmlu",
+      "split": "test",
+      "revision": "c3d4de",
+      "scoring": "argmax over letter choices (5-shot paper template)",
+      "published_range_for_comparable_models": [0.55, 0.68]
+    },
+    {
+      "name": "GSM8K",
+      "hf_id": "openai/gsm8k",
+      "config": "main",
+      "split": "test",
+      "revision": "e8f4b3",
+      "scoring": "8-shot chain-of-thought + answer extraction (last number)",
+      "published_range_for_comparable_models": [0.45, 0.78]
+    }
+  ],
+  "model_card": {
+    "model_id": "qwen3-vl-7b-chat",
+    "served_via": "litellm://localhost:4060",
+    "quantization": "fp16",
+    "revision": "pinned at run-time"
+  },
+  "compute": {
+    "device": "single consumer GPU (CUDA or ROCm depending on host)",
+    "warm_up_prompts": 5,
+    "max_seq_len": 2048,
+    "wall_clock_minutes": "~75 for full 300-example run"
+  }
+}
