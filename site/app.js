@@ -1277,4 +1277,267 @@ window.__SM_DATA__={"all":{"desc":"Full 26-study portfolio (CS 01–CS 26): judg
       });
     });
   }
+
+  /* === Hero Neural-Eval Telemetry Canvas (zero-dep, HiDPI, reduced-motion aware) === */
+  var evalCanvas=document.getElementById('hero-eval-canvas');
+  if(evalCanvas&&evalCanvas.getContext){
+    var ctx=evalCanvas.getContext('2d');
+    var htMetricsEl=document.getElementById('ht-metrics');
+    var htLiveEl=document.getElementById('ht-live-status');
+    var htMotionBtn=document.getElementById('ht-motion-toggle');
+    var htPills=Array.prototype.slice.call(document.querySelectorAll('.ht-pill[data-ht-mode]'));
+    var reduceMotion=false;
+    try{reduceMotion=window.matchMedia('(prefers-reduced-motion: reduce)').matches;}catch(_e){}
+    var playing=!reduceMotion;
+    var inView=true;
+    var rafId=0;
+    var phase=0.8;
+    var activeMode='all';
+
+    var MODES={
+      all:{
+        label:'All 36 studies: Judge κ, 9-Pool Routing, CUA 98.3%, JEPA, MoE SLO 17/18, OTel 8/8.',
+        series:[
+          {name:'Eval & Gates',vals:[0.62,0.74,0.85,0.91,0.96,0.983],colorKey:'ok'},
+          {name:'Frontier CS27-36',vals:[0.44,0.61,0.76,0.83,0.944,1.0],colorKey:'accent'},
+          {name:'Naive Baseline',vals:[0.41,0.38,0.44,0.25,0.25,0.17],colorKey:'warn'}
+        ],
+        axes:['κ','9P','CUA','JEPA','SLO','OTel'],
+        metrics:[
+          {v:'36 / 36',k:'Case studies (CS 01–36)'},
+          {v:'14 / 14',k:'Byte-exact repro harnesses'},
+          {v:'401',k:'Offline pytest checks'}
+        ]
+      },
+      eval:{
+        label:'Judge calibration and guardrails: CS 05-09, CS 10 firewall, CS 33/35.',
+        series:[
+          {name:'Hardened Gate',vals:[0.969,0.907,1.0,1.0,1.0,0.983],colorKey:'ok'},
+          {name:'Naive Gate',vals:[0.0,0.753,0.0,0.25,0.25,0.442],colorKey:'warn'}
+        ],
+        axes:['CS08','CS09','CS05','CS10','CS19','CS16'],
+        metrics:[
+          {v:'100%',k:'Attack recall (CS 10)'},
+          {v:'0.0%',k:'Ambient FPR (CS 16)'},
+          {v:'63 / 63',k:'9-pool probe (CS 14)'}
+        ]
+      },
+      frontier:{
+        label:'Frontier 2026 systems: CS 27-36 JEPA, RLVR, MoE KV-cache SLO, OTel stalls.',
+        series:[
+          {name:'Attained Signal',vals:[0.92,0.88,0.94,0.944,1.0,0.95],colorKey:'accent'},
+          {name:'Unverified Drift',vals:[0.35,0.42,0.29,0.52,0.31,0.48],colorKey:'warn'}
+        ],
+        axes:['JEPA','BoN','RLVR','MoE','OTel','Mem'],
+        metrics:[
+          {v:'17 / 18',k:'Live MoE SLOs (CS 31)'},
+          {v:'8 / 8',k:'Stall detector (CS 32)'},
+          {v:'307',k:'Live TTC runs (CS 36)'}
+        ]
+      }
+    };
+
+    function palette(){
+      var light=document.documentElement.getAttribute('data-theme')==='light';
+      return {
+        bg:light?'#f8fafc':'#0d1118',
+        grid:light?'rgba(71,85,105,0.18)':'rgba(152,166,188,0.16)',
+        axis:light?'#475569':'#98a6bc',
+        ok:light?'#047857':'#3ddc97',
+        accent:light?'#1d4ed8':'#5b9dff',
+        warn:light?'#b45309':'#ffb454',
+        text:light?'#111820':'#e9edf4'
+      };
+    }
+
+    function sizeCanvas(){
+      var rect=evalCanvas.getBoundingClientRect();
+      var w=Math.max(240,Math.round(rect.width||360));
+      var h=Math.max(150,Math.round(rect.height||190));
+      var dpr=Math.min(window.devicePixelRatio||1,2);
+      if(evalCanvas.width!==w*dpr||evalCanvas.height!==h*dpr){
+        evalCanvas.width=w*dpr;
+        evalCanvas.height=h*dpr;
+      }
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      return {w:w,h:h};
+    }
+
+    function drawFrame(){
+      var dim=sizeCanvas();
+      var w=dim.w,h=dim.h;
+      var p=palette();
+      var cfg=MODES[activeMode]||MODES.all;
+      ctx.clearRect(0,0,w,h);
+      ctx.fillStyle=p.bg;
+      ctx.fillRect(0,0,w,h);
+
+      var padL=28,padR=16,padT=20,padB=26;
+      var pw=w-padL-padR,ph=h-padT-padB;
+      var n=cfg.axes.length;
+
+      ctx.strokeStyle=p.grid;
+      ctx.lineWidth=1;
+      for(var g=0;g<=4;g++){
+        var gy=padT+(ph*g/4);
+        ctx.beginPath();
+        ctx.moveTo(padL,gy);
+        ctx.lineTo(w-padR,gy);
+        ctx.stroke();
+      }
+      ctx.fillStyle=p.axis;
+      ctx.font='600 10px ui-monospace, SFMono-Regular, Menlo, monospace';
+      ctx.textAlign='right';
+      ctx.fillText('1.0',padL-5,padT+3);
+      ctx.fillText('0.5',padL-5,padT+ph/2+3);
+      ctx.fillText('0.0',padL-5,padT+ph+3);
+
+      ctx.textAlign='center';
+      for(var i=0;i<n;i++){
+        var gx=padL+(pw*i/(n-1));
+        ctx.fillStyle=p.axis;
+        ctx.fillText(cfg.axes[i],gx,h-8);
+      }
+
+      cfg.series.forEach(function(ser,sIdx){
+        var col=p[ser.colorKey]||p.accent;
+        ctx.save();
+        ctx.strokeStyle=col;
+        ctx.lineWidth=(sIdx===cfg.series.length-1&&ser.colorKey==='warn')?1.6:2.4;
+        if(ser.colorKey==='warn'){ctx.setLineDash([4,4]);}
+        ctx.beginPath();
+        for(var j=0;j<n;j++){
+          var x=padL+(pw*j/(n-1));
+          var wave=playing?(Math.sin(phase*1.6+j*0.95+sIdx*1.3)*0.022):0;
+          var val=Math.max(0.03,Math.min(1.0,ser.vals[j]+wave));
+          var y=padT+ph*(1-val);
+          if(j===0) ctx.moveTo(x,y); else ctx.lineTo(x,y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        for(var k=0;k<n;k++){
+          var px=padL+(pw*k/(n-1));
+          var pwv=playing?(Math.sin(phase*1.6+k*0.95+sIdx*1.3)*0.022):0;
+          var pv=Math.max(0.03,Math.min(1.0,ser.vals[k]+pwv));
+          var py=padT+ph*(1-pv);
+          ctx.beginPath();
+          ctx.arc(px,py,ser.colorKey==='warn'?2.6:3.5,0,Math.PI*2);
+          ctx.fillStyle=col;
+          ctx.fill();
+        }
+        ctx.restore();
+      });
+    }
+
+    function updateMetrics(){
+      var cfg=MODES[activeMode]||MODES.all;
+      if(htLiveEl) htLiveEl.textContent=cfg.label;
+      if(htMetricsEl){
+        htMetricsEl.innerHTML=cfg.metrics.map(function(m){
+          return '<div class="ht-m"><span class="v">'+m.v+'</span><span class="k">'+m.k+'</span></div>';
+        }).join('');
+      }
+      evalCanvas.setAttribute('aria-label',cfg.label);
+    }
+
+    function tick(){
+      if(!playing||!inView){rafId=0;return;}
+      phase+=0.035;
+      drawFrame();
+      rafId=requestAnimationFrame(tick);
+    }
+
+    function syncMotionBtn(){
+      if(!htMotionBtn) return;
+      htMotionBtn.textContent=playing?'Pause':'Animate';
+      htMotionBtn.setAttribute('aria-pressed',playing?'true':'false');
+    }
+
+    htPills.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeMode=btn.getAttribute('data-ht-mode')||'all';
+        htPills.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        updateMetrics();
+        drawFrame();
+      });
+    });
+
+    if(htMotionBtn){
+      htMotionBtn.addEventListener('click',function(){
+        playing=!playing;
+        syncMotionBtn();
+        drawFrame();
+        if(playing&&!rafId) rafId=requestAnimationFrame(tick);
+      });
+    }
+
+    if('IntersectionObserver' in window){
+      var hio=new IntersectionObserver(function(es){
+        inView=es[0].isIntersecting;
+        if(inView&&playing&&!rafId) rafId=requestAnimationFrame(tick);
+      },{threshold:0.05});
+      hio.observe(evalCanvas);
+    }
+    window.addEventListener('resize',drawFrame);
+    var prevToggle=window.__toggleTheme;
+    if(typeof prevToggle==='function'){
+      window.__toggleTheme=function(){prevToggle();drawFrame();};
+    }
+
+    updateMetrics();
+    syncMotionBtn();
+    drawFrame();
+    if(playing) rafId=requestAnimationFrame(tick);
+  }
+
+  /* === Avatar Q&A Progressive-Enhancement Hook (Zero Client Keys, Offline Fallback) === */
+  var avatarCard=document.getElementById('avatar-qa');
+  if(avatarCard){
+    var avatarBtn=document.getElementById('avatar-check-btn');
+    var avatarStatus=document.getElementById('avatar-status-badge');
+    var avatarMsg=document.getElementById('avatar-qa-msg');
+    var endpoint=(avatarCard.getAttribute('data-avatar-proxy-endpoint')||'').trim();
+    var FALLBACK='Avatar offline / budget cap reached — try text Q&A';
+
+    function setOffline(reason){
+      if(avatarStatus){
+        avatarStatus.textContent='Offline / Fallback';
+        avatarStatus.classList.remove('is-ready');
+      }
+      if(avatarMsg){
+        avatarMsg.textContent=reason||FALLBACK;
+      }
+    }
+
+    if(avatarBtn){
+      avatarBtn.addEventListener('click',function(){
+        if(!endpoint){
+          setOffline(FALLBACK+' (backend proxy not yet deployed; use Live Interview Mode).');
+          return;
+        }
+        avatarBtn.disabled=true;
+        if(avatarMsg) avatarMsg.textContent='Checking bounded session slot availability...';
+        fetch(endpoint.replace(/\/+$/,'')+'/health',{method:'GET',credentials:'omit'})
+          .then(function(r){return r.json().then(function(d){return {ok:r.ok,data:d};});})
+          .then(function(res){
+            if(res.ok&&res.data&&res.data.live_ready){
+              if(avatarStatus){
+                avatarStatus.textContent=res.data.global_sessions_remaining_hour+' / 5 slots open';
+                avatarStatus.classList.add('is-ready');
+              }
+              if(avatarMsg) avatarMsg.textContent='Live proxy online (120s max session, 3 msg/min/IP). Open text Q&A anytime.';
+            }else{
+              setOffline((res.data&&res.data.fallback_message)||FALLBACK);
+            }
+          })
+          .catch(function(){setOffline(FALLBACK);})
+          .finally(function(){avatarBtn.disabled=false;});
+      });
+    }
+  }
 })();
