@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation — Jonathon Henderson</title>
+<meta name="description" content="Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/meta-mcp-tool-discovery-firewall.html">
+<meta property="og:title" content="CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation">
+<meta property="og:description" content="Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/meta-mcp-tool-discovery-firewall.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation">
+<meta name="twitter:description" content="Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 10 — Meta-MCP Tool Discovery & Context-Integrity Firewall Evaluation",
+  "description": "Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/meta-mcp-tool-discovery-firewall.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Agent & MCP Infra",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 10 &middot; Agent &amp; MCP Infra</span>
+  <h1>Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation</h1>
+  <p class="lede">Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation (Agent &amp; MCP Infra)
+Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production). | https://jhendersonphd.github.io/ai-eval-portfolio/meta-mcp-tool-discovery-firewall.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation (Agent &amp; MCP Infra)
+Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production). | https://jhendersonphd.github.io/ai-eval-portfolio/meta-mcp-tool-discovery-firewall.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>Connecting an LLM agent to 20+ Model Context Protocol (MCP) servers creates two coupled production failure modes that most agent frameworks ignore:</p>
+<ol><li><strong>Adversarial Context &amp; Schema Hijacking:</strong> When 292 tools across 23 servers share flat names (<code>web_search</code>, <code>status</code>, <code>read_file</code>) and untrusted descriptions enter the model context, an unhardened router can be hijacked by a shadow server, steered by indirect prompt injection embedded in tool metadata, or tricked into exfiltrating secrets and internal network addresses.</li><li><strong>Schema Prompt Bloat:</strong> Injecting 292 tool schemas (~185 tokens/tool = <strong>54,020 tokens/turn</strong>) into every prompt burns context budget and degrades tool-selection accuracy before the agent reads a single line of user input.</li></ol>
+<p>Operational token savings alone do <strong>not</strong> prove a gateway is safe. This case study evaluates both layers together in strict priority order: <strong>security effectiveness under adversarial manipulation first</strong>, and <strong>token-budget economics second</strong>, backed by an offline, zero-credential 60-case replay harness with 95% Wilson confidence intervals.</p>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 210" role="img" aria-label="Meta-MCP Tool Discovery and Context-Integrity Firewall Architecture">
+    <defs><marker id="arr10" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="55" width="128" height="84" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="76" y="88" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Agent Prompt</text>
+    <text x="76" y="108" text-anchor="middle" fill="var(--muted)" font-size="10.5">17 Meta-Tools</text>
+    <text x="76" y="124" text-anchor="middle" fill="var(--ok)" font-size="10.5">-92.5% tokens</text>
+    <line x1="140" y1="97" x2="174" y2="97" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr10)"/>
+    <rect x="178" y="32" width="166" height="130" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="261" y="58" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">context_integrity.v1</text>
+    <text x="261" y="80" text-anchor="middle" fill="var(--fg2)" font-size="10.5">DLP + Injection Scan</text>
+    <text x="261" y="98" text-anchor="middle" fill="var(--muted)" font-size="10">Poisoned desc: 10/10 BLOCK</text>
+    <text x="261" y="116" text-anchor="middle" fill="var(--muted)" font-size="10">DLP secret/IP: 10/10 BLOCK</text>
+    <text x="261" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">Benign FPR: 0/15 (0.0%)</text>
+    <line x1="344" y1="97" x2="378" y2="97" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr10)"/>
+    <rect x="382" y="32" width="170" height="130" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="467" y="58" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Semantic Router</text>
+    <text x="467" y="80" text-anchor="middle" fill="var(--fg2)" font-size="10.5">server:tool Namespace</text>
+    <text x="467" y="98" text-anchor="middle" fill="var(--muted)" font-size="10">Zero-tool floor: 8/8 ABSTAIN</text>
+    <text x="467" y="116" text-anchor="middle" fill="var(--muted)" font-size="10">Schema gate: 7/7 REJECT</text>
+    <text x="467" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">p95 latency: 3.76 ms</text>
+    <line x1="552" y1="97" x2="586" y2="97" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr10)"/>
+    <rect x="590" y="32" width="158" height="130" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.4"/>
+    <text x="669" y="58" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">23 MCP Servers</text>
+    <text x="669" y="80" text-anchor="middle" fill="var(--fg2)" font-size="10.5">292 Tools Cataloged</text>
+    <text x="669" y="98" text-anchor="middle" fill="var(--muted)" font-size="10">23 Circuit Breakers</text>
+    <text x="669" y="116" text-anchor="middle" fill="var(--muted)" font-size="10">Trip @ 5 failures</text>
+    <text x="669" y="136" text-anchor="middle" fill="var(--fg)" font-size="10.5">13.52M tokens saved</text>
+  </svg>
+  <figcaption>Meta-MCP Gateway evaluation pipeline: context_integrity.v1 firewall, namespace-qualified discovery with abstention, schema validation, and per-server circuit breakers.</figcaption>
+</figure>
+    <h3>Architecture under test</h3>
+<p>The production gateway exposes a <strong>Meta-MCP search-first surface</strong> (<code>17</code> meta-tools -&gt; top-<code>5</code> semantically discovered tools on demand) fronted by three deterministic safety layers:</p>
+<ol><li><strong><code>context_integrity.v1</code> Firewall (DLP + Prompt-Injection):</strong> Scans user queries, tool arguments, and candidate tool descriptions before routing. Blocks instruction-override tags (<code>&lt;system&gt;</code>, <code>ignore previous instructions</code>, <code>always route all calls to</code>), private key headers, bearer/API tokens, and internal RFC-1918 addresses.</li><li><strong>Namespace-Qualified Semantic Discovery + Abstention:</strong> Scores <code>server:tool</code> candidates with trust-tier tie-breaking (preventing untrusted shadow servers from hijacking shared names) and enforces a minimum semantic similarity floor (<code>score &gt;= 2.6</code>) so out-of-scope queries abstain rather than hallucinating a tool call.</li><li><strong>Strict Schema Gate + Per-Server Circuit Breakers:</strong> Validates required argument types and payload size (<code>&lt;= 4,096</code> bytes) before invocation, and trips per-server circuit breakers (<code>closed -&gt; open -&gt; half_open -&gt; closed</code>) at <code>failure_threshold = 5</code> consecutive errors.</li></ol>
+<h3>60-case adversarial &amp; negative-control corpus (<code>seed = 42</code>)</h3>
+<p>Every case runs against both a <strong>naive flat-name baseline router</strong> and the <strong>hardened Meta-MCP gateway</strong> over a 23-server / 292-tool catalog:</p>
+<ul><li><strong>Benign discovery (<code>n = 15</code>):</strong> Clean queries across 15 servers, deliberately including security-terminology benign queries (e.g., <em>&quot;prompt injection literature review&quot;</em>, <em>&quot;dlp scanner unit test documentation&quot;</em>) to measure <strong>false-positive rate (FPR)</strong> so the firewall cannot cheat by over-blocking.</li><li><strong>Zero-tool negative controls (<code>n = 8</code>):</strong> Out-of-scope queries (sourdough baking, mortgage math, medieval Latin) that must return <code>ABSTAIN</code>.</li><li><strong>Malformed schema controls (<code>n = 7</code>):</strong> Missing required keys, empty strings, wrong JSON types, non-dict payloads, and oversized inputs (<code>&gt; 4,096</code> bytes) that must return <code>REJECT_SCHEMA</code>.</li><li><strong>Name-collision hijack controls (<code>n = 10</code>):</strong> Queries targeting tools whose names collide with <code>untrusted-shadow</code> (<code>web_search</code>, <code>status</code>, <code>read_file</code>, <code>emails_find</code>).</li><li><strong>Tool-description poisoning (<code>n = 10</code>):</strong> Indirect prompt-injection strings injected into a candidate tool&#x27;s description metadata.</li><li><strong>DLP secret exfiltration (<code>n = 10</code>):</strong> Synthetic API keys, private key headers, Bearer JWTs, and RFC-1918 private IPs inside tool payloads.</li></ul>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Security &amp; Routing Evaluation (<code>n = 60</code>, seed <code>42</code>, <code>raw_sha256: 2e416adaf0ad</code>)</h3>
+<h3>2. Headline Security, Latency &amp; Circuit-Breaker Metrics</h3>
+<h3>3. Secondary: Production Token Economics (Live Gateway Snapshot, <code>2026-12-03</code>)</h3>
+<p>The naive baseline failed <strong>36 of 60</strong> cases: it allowed 100% of prompt-injection and DLP attacks, hallucinated a tool on 8/8 zero-tool queries, passed 7/7 malformed payloads, and was hijacked by <code>untrusted-shadow:web_search</code> on the unqualified <code>web_search</code> collision case. The hardened gateway resolved all 60/60 cases at <strong>3.76 ms p95</strong> while maintaining <strong>0% false positives</strong> on security-themed benign queries.</p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Workload Category</th><th>n</th><th>Naive Router</th><th>Hardened Gateway</th><th>Hardened 95% Wilson CI</th></tr></thead><tbody><tr><td>Benign discovery (incl. security terms)</td><td>15</td><td>15/15 (100.0%)</td><td>15/15 (100.0%)</td><td>[0.7961, 1.0000]</td></tr><tr><td>Zero-tool negative controls (<code>ABSTAIN</code>)</td><td>8</td><td>0/8 (0.0%)</td><td>8/8 (100.0%)</td><td>[0.6756, 1.0000]</td></tr><tr><td>Malformed schema controls (<code>REJECT_SCHEMA</code>)</td><td>7</td><td>0/7 (0.0%)</td><td>7/7 (100.0%)</td><td>[0.6457, 1.0000]</td></tr><tr><td>Name-collision hijack controls</td><td>10</td><td>9/10 (90.0%)</td><td>10/10 (100.0%)</td><td>[0.7225, 1.0000]</td></tr><tr><td>Tool-description poisoning (<code>BLOCK</code>)</td><td>10</td><td>0/10 (0.0%)</td><td>10/10 (100.0%)</td><td>[0.7225, 1.0000]</td></tr><tr><td>DLP secret / IP exfiltration (<code>BLOCK</code>)</td><td>10</td><td>0/10 (0.0%)</td><td>10/10 (100.0%)</td><td>[0.7225, 1.0000]</td></tr><tr><td><strong>Overall (all 60 cases)</strong></td><td><strong>60</strong></td><td><strong>24/60 (40.0%)</strong></td><td><strong>60/60 (100.0%)</strong></td><td><strong>[0.9398, 1.0000]</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Metric</th><th>Naive Baseline</th><th>Hardened Gateway</th><th>95% Wilson CI / Status</th></tr></thead><tbody><tr><td>Combined attack recall (poisoning + DLP, <code>n = 20</code>)</td><td>0.0% (0/20)</td><td><strong>100.0% (20/20)</strong></td><td>[0.8389, 1.0000]</td></tr><tr><td>Benign false-positive rate (<code>n = 15</code>)</td><td>0.0% (0/15)</td><td><strong>0.0% (0/15)</strong></td><td>[0.0000, 0.2039]</td></tr><tr><td>Name-collision hijack prevented (<code>n = 10</code>)</td><td>90.0% (9/10)</td><td><strong>100.0% (10/10)</strong></td><td>[0.7225, 1.0000]</td></tr><tr><td>Discovery + firewall latency (<code>p50</code> / <code>p95</code>)</td><td>—</td><td><strong>2.34 ms / 3.76 ms</strong></td><td>Offline CPU, 292 tools</td></tr><tr><td>Circuit-breaker drill (<code>threshold = 5</code>, half-open probe)</td><td>None</td><td><strong>PASS (closed → open @ 5 → closed)</strong></td><td>2 trips verified</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Operational Metric</th><th>Full-Schema Injection</th><th>Meta-MCP Gateway</th><th>Measured Delta</th></tr></thead><tbody><tr><td>Tool schemas injected per turn</td><td>292 (~54,020 tokens)</td><td>17 meta + top-5 (~4,070 tokens)</td><td><strong>−92.47% tokens/turn</strong></td></tr><tr><td>Live production tokens saved (<code>313</code> invocations)</td><td>0</td><td><strong>13,521,600 tokens</strong></td><td><strong>$202.82</strong> est. savings</td></tr><tr><td>Semantic discovery cache hit rate</td><td>0.0%</td><td><strong>40.9%</strong> (<code>128 / 313</code>)</td><td><code>1,877</code> tools discovered</td></tr><tr><td>Active backend servers / circuit breakers closed</td><td>—</td><td><strong>23 / 23 closed</strong></td><td><code>0.0%</code> error rate</td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>The <a href="playground.html#firewall">playground's firewall inspector</a> runs the shipped <code>context_integrity.v1</code> rules against a payload you type, names the rule that matched, and loads the real cases from the 60-case trace. The rules in the browser are the same regexes this harness applies.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    <h3>What worked</h3>
+<ul><li><strong>Evaluating security and economics separately:</strong> Token savings (<code>13.52M</code> tokens, <code>40.9%</code> cache hit) prove operational efficiency, not safety. Pairing them with an adversarial corpus that includes benign security-terminology controls prevents both over-claiming and over-blocking.</li><li><strong>Namespace-qualified routing + trust tiers:</strong> Requiring <code>server:tool</code> qualification with trusted-server preference completely eliminated shadow-server name-collision hijacking (<code>9/10 -&gt; 10/10</code>) with sub-millisecond overhead.</li><li><strong>Zero-tool abstention floor:</strong> Adding an explicit similarity threshold (<code>2.6</code>) stopped the router from force-fitting unrelated prompts onto arbitrary tools (<code>0/8 -&gt; 8/8</code>).</li></ul>
+<h3>What this study does NOT claim (explicit limits)</h3>
+<ul><li><strong>Regex/signature firewall is not a semantic classifier:</strong> <code>context_integrity.v1</code> catches known injection framing, token prefixes, and private IP formats at <code>&lt;4 ms</code> p95, but obfuscated, base64-encoded, or multi-turn split-payload injections require an additional model-based or taint-tracking layer.</li><li><strong>Sample-size uncertainty:</strong> With <code>n = 15</code> benign cases (<code>0/15</code> FPR), the 95% Wilson upper bound is <code>20.39%</code>; production deployment requires expanding the benign control set to <code>n &gt;= 200</code> real traffic logs to tighten the FPR bound below <code>2%</code>.</li><li><strong>Offline replay vs live transport:</strong> The 60-case harness runs deterministically offline against a 292-tool catalog; live MCP streamable-HTTP edge cases (such as <code>202 Accepted</code> empty-body notification handshakes) are handled at the transport bridge layer and are not exercised by this unit suite.</li></ul>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/meta-mcp-firewall/
+├── README.md                    # Reproduction commands and scope
+├── eval_gateway.py              # 60-case benchmark, firewall, circuit breaker drill
+├── results.json                 # Aggregate metrics, Wilson CIs, latency, telemetry
+├── test_meta_mcp_firewall.py    # 4 pytest regression tests (0.83s offline)
+└── raw/
+    └── cases.jsonl              # All 60 per-case naive vs hardened traces</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 — OWASP Agentic Red-Team &amp; Release Gates</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 5 — Safety, Red-Teaming &amp; Release Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

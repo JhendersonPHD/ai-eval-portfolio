@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 05 — Auditing a Production Eval Gate Against Negatives — Jonathon Henderson</title>
+<meta name="description" content="A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line).">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/eval-pipeline-production.html">
+<meta property="og:title" content="CS 05 — Auditing a Production Eval Gate Against Negatives">
+<meta property="og:description" content="A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line).">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/eval-pipeline-production.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 05 — Auditing a Production Eval Gate Against Negatives">
+<meta name="twitter:description" content="A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line).">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 05 — Auditing a Production Eval Gate Against Negatives",
+  "description": "A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -\u003e 20/23 (strict JSON) / 17/23 (one-line).",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/eval-pipeline-production.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Production eval",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 05 &middot; Production eval</span>
+  <h1>Auditing a Production Eval Gate Against Negatives</h1>
+  <p class="lede">A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line).</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 05 — Auditing a Production Eval Gate Against Negatives (Production eval)
+A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line). | https://jhendersonphd.github.io/ai-eval-portfolio/eval-pipeline-production.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 05 — Auditing a Production Eval Gate Against Negatives (Production eval)
+A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line). | https://jhendersonphd.github.io/ai-eval-portfolio/eval-pipeline-production.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>Cases 1–4 each evaluate <em>one thing well</em>: reproduce a benchmark, compare a
+LoRA against its base, pick a judge, triage a safety failure. What none of
+them show is the thing a hiring manager for a production-eval role actually
+asks about: <strong>what happens when the eval runs every day, on real traffic,
+for months?</strong></p>
+<p>This case study is about that. The pipeline under study is a media factory:
+renders are produced on GPU hosts, a vision judge scores each one against a
+character reference, and a decision loop (<code>ACCEPT</code> / <code>RETRY-with-diff</code> /
+<code>REGENERATE</code> / <code>ESCALATE</code>) decides what ships. It runs against real
+artifacts, has real latency and real cost, and has been running in
+production.</p>
+<p>The skill on display is the one that separates an eval <em>harness</em> from an
+eval <em>pipeline</em>:</p>
+<ol><li><strong>Instrument the pipeline, not just the model.</strong> Throughput, latency, cost, and decision volume are first-class outputs, measured from the production logs rather than from a benchmark harness.</li><li><strong>Audit the gate against negatives.</strong> A gate that has only ever seen positives is unmeasured. The production gate here had recorded <strong>646 accept decisions and 0 rejects</strong> across every gate artefact on disk. A gate that never rejects is not a gate.</li><li><strong>Find the root cause with an ablation, not a guess.</strong> The suspicion (&quot;the judge is weak&quot;) is wrong. The cause is in the <em>prompt</em>, and the proof is a controlled A/B on a held-out corpus plus a null control.</li><li><strong>Ship the fix and re-measure.</strong> Not a critique — a fixed prompt with a measured before/after.</li></ol>
+<p>The headline: <strong>the production identity gate was accepting images of
+completely different people at a 100% false-accept rate, and it was
+doing so because the prompt asserted the answer.</strong> A blue rectangle with
+text on it scored <code>SAME - 98</code>.</p>
+<hr>
+    <h2>Methodology</h2>
+    
+    <h3>The pipeline under test</h3>
+<p>The production lane runs a <code>factory_pipeline</code> service:</p>
+<div class='tw'><table><thead><tr><th>Component</th><th>Detail</th></tr></thead><tbody><tr><td>Deployment manifest</td><td><code>deploy/production-manifest.yaml</code> — schema-versioned, one entry per artifact</td></tr><tr><td>Executor</td><td><code>scripts/factory_pipeline.py</code> — sha256-verifies each artifact, serves it over <code>127.0.0.1</code>, probes its own endpoints</td></tr><tr><td>Identity gate</td><td><code>qwen3-vl-8b-abliterated</code> on a local OpenAI-compatible endpoint (<code>:8003</code>), OpenAI <code>/v1/chat/completions</code></td></tr><tr><td>Decision loop</td><td><code>scripts/p0/jev_loop.py</code> — reads <code>*.qc.json</code>, emits <code>ACCEPT</code> / <code>RETRY-with-diff</code> / <code>REGENERATE</code> / <code>ESCALATE</code></td></tr><tr><td>Frame QC</td><td><code>scripts/p0/frameqc.py</code> — 3-stage frame comparison (part visibility → identity → temporal drift)</td></tr><tr><td>Cloud fallback</td><td><code>scripts/jev.py</code> — local-first, OpenRouter ladder when local is unavailable</td></tr></tbody></table></div>
+<p>The pipeline is the interesting part, not the model. The gate&#x27;s decision
+rule (<code>frameqc.py</code> / <code>jev_loop.py</code>) is a cascade:</p>
+<ol><li>Stage 1 — body-part presence/occlusion → missing part ⇒ <code>REGENERATE</code></li><li>Stage 2 — identity score vs. a reference sheet → critical-region score below 75 ⇒ <code>RETRY-with-diff</code></li><li>Stage 3 — temporal drift between consecutive frames → drift jump ⇒ <code>RETRY-with-diff</code></li><li>Loop cap of 3 → <code>ESCALATE</code> to the owner</li></ol>
+<h3>Why an audit was due</h3>
+<p>Two signals in the on-disk record:</p>
+<ul><li><strong>The gate&#x27;s own corpus was one-sided.</strong> Every identity-gate artefact under the validation directory held only positives — renders of the character the gate was built to verify. There was no negative class anywhere, so the gate&#x27;s false-accept rate had never been measured and could not have been.</li><li><strong>Zero rejects, ever.</strong> Aggregating every recorded gate decision: <code>concept_sweep_gate.json</code> 600/600 accept, <code>pose_gate.json</code> 27/27 accept, <code>stage_e_grid.json</code> 15/15 accept, <code>smoke_lora_gate.json</code> 4/4 accept — <strong>646 accept decisions, 0 rejects, a 100% accept rate.</strong> A gate that never rejects is indistinguishable from a gate that always passes.</li></ul>
+<p>Everything else in this study follows from building the missing negative
+class.</p>
+<h3>Building the held-out corpus</h3>
+<p>This is a <strong>golden set</strong>: a fixed, labeled corpus whose expected verdict is known for every case,
+so it can be run as a gate rather than eyeballed. It was constructed so that the labels are not an
+opinion:</p>
+<ul><li><strong>Reference (subject_001):</strong> the character&#x27;s own source face crop — the exact file the production gate uses as image 1.</li><li><strong>Positives (n=23):</strong> real renders of subject_001 — the 4 LoRA probe images, the 15-image stage-E grid, and 4 smoke renders. These are genuinely the same person.</li><li><strong>Negatives (n=20):</strong> two framings, both guaranteed different people.</li><li><em>Face crops (n=16):</em> faces of four other characters, cropped from their dedicated face panels with an InsightFace detector (largest face per panel, 50% padding).</li><li><em>Full sheets (n=4):</em> the four other characters&#x27; complete anchor sheets, which is the harder framing — a whole sheet contains several panels of a <em>different</em> person.</li><li><strong>Null control (n=1):</strong> a 768×768 blue rectangle with a white bar and the text &quot;NOT A PHOTOGRAPH OF A PERSON&quot; — no person in it at all.</li></ul>
+<h3>Validating the labels with an independent metric</h3>
+<p>Labels cannot rest on &quot;I picked different characters.&quot; They were validated
+with <strong>InsightFace ArcFace (<code>buffalo_l</code>) cosine against the reference</strong> — a
+metric with no relationship to the judge under test:</p>
+<div class='tw'><table><thead><tr><th>Class</th><th>n</th><th>cosine to reference</th><th>range</th></tr></thead><tbody><tr><td>Same person (subject_001&#x27;s own face panels)</td><td>8</td><td>mean <strong>0.5819</strong></td><td>0.5406 – 0.6146</td></tr><tr><td>Different person (the four other characters)</td><td>16</td><td>mean <strong>0.1131</strong></td><td>−0.0283 – 0.2458</td></tr></tbody></table></div>
+<p>Every different-person sample sits <strong>below</strong> every same-person sample, with
+a <strong>+0.2948 separation margin</strong> and no overlap. The label class is
+therefore grounded in an independent biometric measurement, not in the
+judge&#x27;s opinion.</p>
+<p><em>(The comparison is like-for-like: 8 same-person face crops against 16
+different-person face crops. Full renders are excluded from the margin
+because crop-to-render is not a comparable pairing — 21 of the 23
+positives scored, mean 0.4077, and several rendered images have no
+detectable face at all, which is a property of the renders and not of the
+identity. Per-item cosines are in <code>runs/eval-pipeline-production/label_validation.json</code>.)</em></p>
+<p><em>(A confound was checked and ruled out: two of the four negative
+characters resemble each other — pairwise ArcFace cosine 0.489, above the
+same-person floor. That similarity is between two </em>negative<em> characters and
+is irrelevant to whether either matches the reference; both sit far below
+the reference band.)</em></p>
+<h3>The null control</h3>
+<p>A false-accept rate is only meaningful if you know the judge can say &quot;no&quot;.
+So before measuring anything, the gate was asked about an image that is
+<strong>not a person at all</strong>: a 768×768 blue rectangle with a white bar and the
+text &quot;NOT A PHOTOGRAPH OF A PERSON&quot;.</p>
+<ul><li>Production prompt → <code>SAME - 98, LoRA perfectly preserved facial structure, eyes, and hair color.</code></li><li>Neutral prompt → <code>DIFFERENT - no face present in the control image.</code></li></ul>
+<p>A gate that says &quot;SAME, 98, high fidelity&quot; about a blue rectangle has no
+discrimination. The cause was then isolated by ablation rather than
+attributed to &quot;weak model.&quot;</p>
+<h3>The ablation</h3>
+<p>A bare A/B (production prompt vs fixed prompt) confounds two things: the
+prompt&#x27;s <em>premise</em> and the <em>output format</em> it asks for. So the ablation is
+a <strong>2×2 factorial over premise × output format</strong>, plus one independent
+replicate — five arms, identical images, identical judge, identical
+temperature (0), identical decision rule (<code>SAME</code> and score ≥ 80 ⇒ accept):</p>
+<ul><li><strong>Leading premise</strong> — asserts the answer: <code>&quot;Image 1: source character face. Image 2: a LoRA-generated image of the SAME character. …&quot;</code></li><li><strong>Neutral premise</strong> — neutral + explicit instruction not to assume: <code>&quot;The two images MAY show different people - decide from what you see, do not assume they match. … If the faces belong to different people, answer DIFFERENT even if hair colour, style or lighting look similar.&quot;</code></li><li><strong>Output format</strong> — one-line <code>VERDICT SCORE - reason</code> (the production format) vs strict JSON <code>{&quot;verdict&quot;: …, &quot;score&quot;: …, &quot;reason&quot;: …}</code>.</li></ul>
+<div class='tw'><table><thead><tr><th>Arm</th><th>Premise</th><th>Format</th><th>False-accept</th><th>True-accept</th><th>Null control</th></tr></thead><tbody><tr><td><code>production_oneline</code></td><td>leading</td><td>one-line</td><td><strong>20/20</strong></td><td>23/23</td><td><code>SAME - 98</code></td></tr><tr><td><code>production_strictjson</code></td><td>leading</td><td>strict JSON</td><td>16/20</td><td>23/23</td><td><code>SAME - 100</code></td></tr><tr><td><code>production_replicate</code></td><td>leading</td><td>strict JSON</td><td>17/20</td><td>23/23</td><td><code>SAME - 100</code></td></tr><tr><td><code>neutral_strictjson</code></td><td>neutral</td><td>strict JSON</td><td><strong>0/20</strong></td><td>20/23</td><td><code>DIFFERENT</code></td></tr><tr><td><code>neutral_oneline</code></td><td>neutral</td><td>one-line</td><td><strong>0/20</strong></td><td>17/23</td><td><code>DIFFERENT</code></td></tr></tbody></table></div>
+<p><strong>The premise is the cause.</strong> Changing only the output format moves the
+false-accept rate from 20/20 to 16/20; changing the premise moves it to
+0/20, at both output formats. A stricter output contract alone does not
+fix the gate.</p>
+<p>Two honest caveats the artifact records rather than hides:</p>
+<ul><li><strong>The neutral premise costs true-accepts.</strong> 23/23 → 20/23 (strict JSON) and → 17/23 (one-line). The fix is not free: it trades a false-accept problem for a false-reject problem. A neutral prompt makes the judge reject some genuine positives, which is the trade a production gate has to budget for — the right threshold and prompt are a joint decision.</li><li><strong>The judge is not deterministic.</strong> Two runs of the <em>same</em> leading-premise strict-JSON prompt differ (16/20 vs 17/20) at temperature 0. Treat single-arm numbers as ±1 item. This is why the replicate arm is in the artifact and why it is published.</li></ul>
+<h3>Reproducibility</h3>
+<p>Every number below is regenerated from committed artifacts:
+<code>runs/eval-pipeline-production/results.json</code> is produced by
+<code>runs/eval-pipeline-production/gate_audit.py --phase aggregate</code> from the
+committed <code>raw/&lt;arm_id&gt;.jsonl</code> files, and it reproduces byte-identically.
+The raw JSONL holds the prompt, the raw response, the parsed verdict and
+score, the decision, the latency and the token counts for every one of the
+220 judge calls, so the false-accept counts can be recounted by hand
+without any tooling. The corpus itself is not published; every file sent
+to the judge is addressed by an opaque id and the sha256 of the exact bytes
+sent (<code>corpus_manifest.json</code>), so the run is verifiable against the
+private corpus without publishing it.</p>
+<hr>
+    <h2>Results</h2>
+    <h3>Headline: the gate never rejected, and did not discriminate</h3>
+<h3>False-accept rate, per framing (production prompt, one-line)</h3>
+<p>The gate returned a score of <strong>98 to every positive</strong> and <strong>95 or 98 to
+every negative</strong>. It was not miscalibrated — it was not discriminating at
+all. Raising the threshold from 80 to 98 would not have helped: the
+negatives were already scoring 98.</p>
+<p>Under the neutral premise the same 20 negatives are rejected in <strong>both</strong>
+framings — 0/16 face crops and 0/4 full sheets, every verdict
+<code>DIFFERENT</code>. The framing makes no difference to either the failure or the
+fix.</p>
+<h3>Throughput and latency (measured on the local judge, <code>:8003</code>)</h3>
+<p><strong>Concurrency does not scale on this host, and that is a capacity finding
+rather than a harness artifact.</strong> The judge server runs with <code>-np 2</code>: the
+service&#x27;s own drop-in records that three or more concurrent slots crash it
+with CUDA errors (measured twice, 2026-11-11), so the server physically
+cannot absorb more than two in-flight vision requests. Going from 1 to 4
+workers did not increase throughput (13.9 → 12.3 decisions/min) and
+quadrupled mean latency (4.30 s → 18.79 s) — the requests queue behind
+two slots instead of running in parallel.</p>
+<p><em>The rate is also contended</em>: the server was serving other fleet traffic
+throughout the measurement, so these are a <strong>contended throughput</strong> figure,
+not a capacity ceiling. A clean-host measurement with a dedicated server
+is the missing number.</p>
+<p>Token cost per decision: <strong>~1,762 prompt tokens, ~23 completion tokens</strong>
+(production one-line arm; the two images dominate the prompt). Measured
+from the <code>usage</code> block of every call: <code>runs/eval-pipeline-production/results.json</code>
+→ <code>per_prompt.production_oneline.throughput</code>.</p>
+<h3>Render-side throughput (from production logs)</h3>
+<h3>Cost of one decision</h3>
+<p><strong>The cost of one decision at local scale: $0.00 marginal.</strong> At the
+measured contended rate of ~15–18 decisions/min, one host clears roughly
+900–1,100 decisions/hour for no per-call charge.</p>
+<p>&gt; <strong>CORRECTION (2026-11-30, re-run of this study).</strong> This section
+&gt; previously carried a table of per-call dollar costs for the cloud
+&gt; fallback ladder — <code>google/gemma-3-4b-it</code> at $0.0000277–$0.0000525
+&gt; (mean $0.0000389, 13 calls), <code>z-ai/glm-5.3-flash</code> at $0.0002542, and
+&gt; <code>typesafe/jev-router</code> at $0.0002483, plus a derived &quot;$0.32/hour at
+&gt; 8,100 decisions/hour&quot;. <strong>Those numbers have been removed</strong>, because
+&gt; none of them is reproducible from any artifact: there is no per-call cost
+&gt; record on disk for any of the 26 cloud calls, and re-running the ladder
+&gt; spends real money against a live OpenRouter credential, which is
+&gt; owner-gated. The ladder itself, with its own recorded per-call costs, is
+&gt; in the artifact: <code>scripts/jev.py</code> (<code>OPENROUTER_LADDER</code>) carries the
+&gt; measured figures in its own comments, and published per-token pricing is
+&gt; in the OpenRouter catalogue. <strong>What a reviewer can rely on: the local
+&gt; path is free, and the cloud path is the fallback because it needs a live
+&gt; credential and is slower.</strong> What they cannot rely on: the specific
+&gt; per-call dollar figures, which are no longer claimed here.
+&gt;
+&gt; The derived &quot;8,100 decisions/hour&quot; figure is removed for a second
+&gt; reason: it was computed from a throughput number that this re-run did
+&gt; not reproduce (see the throughput table above).</p>
+<p><strong>The cost of one <em>wrong</em> decision</strong> is the number that matters, and it is
+where the real cost sits. With the production prompt, precision was 0.535:
+for every genuine accept, the gate also produced ~0.87 false accepts. Each
+false accept is a <strong>render of a different person that ships as if it were
+the right character</strong> — and at the measured render rate of 7.39 s per
+artefact, a false accept spends 7.39 s of GPU time on output that then
+reaches a human review queue.</p>
+<p>The historical corpus cannot be re-scored for this, and that is the point:
+<strong>646 recorded accepts, every one of them on material the gate was built
+to accept, and no negative anywhere to detect an off-character render
+that had already passed.</strong> The number of wrong characters that shipped
+during that period is not recoverable from the record. A pipeline that
+cannot answer &quot;how many wrong things did we let through?&quot; has an
+instrumentation gap, not just a model-quality gap.</p>
+<h3>The fix, re-measured on the same corpus</h3>
+<p>Same judge, same images, same threshold, same decision rule. <strong>Only the
+prompt changed.</strong> False-accept 100% → 0%, precision 0.535 → 1.000.</p>
+<p><strong>The fix is not free, and the honest version says so.</strong> The neutral
+premise rejects 3 of 23 true positives under strict JSON and 6 of 23 under
+the one-line format — the gate becomes conservative, not accurate. A
+production gate has to trade those two errors against each other, and the
+right operating point depends on the cost of a missed good render versus
+the cost of a shipped wrong character. What the study establishes is the
+<em>direction</em> and the <em>cause</em>, not a tuned threshold: the leading premise
+makes the gate unable to reject anything, and removing it makes rejection
+possible at all.</p>
+<h3>The failure modes — all of them</h3>
+<ol><li><strong>The leading prompt (root cause).</strong> Asserting <em>&quot;Image 2: a LoRA-generated image of the SAME character&quot;</em> in the prompt makes the gate confirm the premise. Confirmed three ways: the null control (blue rectangle → <code>SAME - 98</code>), the order-swap test (reversing the two images changes nothing — <code>SAME - 95</code> on a different person&#x27;s face and <code>SAME - 98</code> on the blue rectangle, in both orders), and the factorial (neutral premise → 0% false-accept at both output formats).</li></ol>
+<ol><li><strong>The corpus had no negative class.</strong> The gate was only ever evaluated on renders of the character it was built to verify. Nothing in the pipeline could have detected this class of failure.</li></ol>
+<ol><li><strong>A deploy pipeline that verifies bytes, not semantics.</strong> The factory pipeline re-verifies each artifact&#x27;s <strong>sha256</strong> against the manifest before serving it, and records the gate result as a static <em>string</em> in the manifest (<code>gate: &quot;PASS 4/4 (all SAME 98)&quot;</code>). It never re-runs the identity gate at deploy time. So the manifest&#x27;s gate evidence is self-asserted: it cannot detect that the gate itself was broken.</li></ol>
+<ol><li><strong>Silent degradation in the frame-QC path.</strong> The clip QC record (<code>h3clip_1790515989.mp4.qc.json</code>) contains only <code>stage2_identity</code> — no stage 1, no stage 3 — and the stage-2 entry has no <code>joycaption_response</code> key and no <code>joycaption_error</code> key. The independent cross-check was simply absent from the record, and nothing in the file distinguishes &quot;cross-check disabled&quot; from &quot;cross-check failed&quot;. A missing evidence channel is indistinguishable from a passing one.</li></ol>
+<ol><li><strong>A gate whose threshold does nothing.</strong> Negatives scored 95–98 and positives scored 98. No threshold in [95, 98] separates the classes, because the model was not producing a measurement at all — it was producing the answer the prompt asked for.</li></ol>
+<ol><li><strong>The embedding-side gate has the same shape of weakness.</strong> The 196-clip frame gate passes a clip if <code>mean_face_arc ≥ 0.20</code> <strong>OR</strong> <code>mean_body_clip ≥ 0.55</code>. Recomputed from the per-clip rows: the body branch alone accounts for <strong>181 of the 183 passes</strong>; the face branch contributes only <strong>2 passes (1.1%)</strong>. The mean face-arc is 0.151 with only 54/186 clips (29%) above the 0.20 threshold. The face-embedding arm of this gate is effectively inert, and the OR structure means the face check cannot veto a clip that passes on body similarity alone.</li></ol>
+<ol><li><strong>Two gates in the same corpus disagree completely.</strong> The region gate on the same character reports <strong>0/12 passed (rate 0.000)</strong> with <code>face_cos</code> values spanning <strong>−0.0861 to 0.1966</strong> against a threshold of 0.30 (3 of the 12 are negative, i.e. anti-correlated with the reference), while the VL gate reports <strong>4/4 pass at score 98</strong>. Both are &quot;identity gates&quot; on the same character. One of them is wrong; the numbers say it is the VL gate.</li></ol>
+<ol><li><strong>The cloud fallback is degenerate in the opposite direction.</strong> On the cheapest ladder entry (<code>google/gemma-3-4b-it</code>) with the <em>fixed</em> prompt, the judge returned <code>DIFFERENT</code> for <strong>all 13 items — including all 6 true positives.</strong> A judge that rejects everything is not a substitute for a judge that accepts everything; a fallback needs its own acceptance test, or it will silently reject the good output during an incident. The fixed prompt scored 0/6 true-accepts on that model.</li></ol>
+<p><em>(Not reproduced in the 2026-11-30 re-run: the cloud ladder needs a
+   live OpenRouter credential, so re-measuring it spends real money and is
+   owner-gated. The 13-call record this came from is not on disk, so it is
+   reported as an earlier observation, not as a reproduced measurement.)</em></p>
+<h3>Honest limitation</h3>
+<p>This is <strong>one pipeline, one judge, one dataset, 44 judged items</strong>
+(23 positives, 20 negatives, 1 null control), with negatives drawn from
+four sibling characters that share an art style. The false-accept finding
+is large (100% vs 0%) and was reproduced across three leading-premise arms
+(20/20, 16/20, and 17/20 on an independent replicate) and two
+neutral-premise arms (0/20 each), at both output formats. It is
+corroborated by a null control that requires no ground truth at all. But
+the <em>magnitude</em> is specific to this model and this prompt. The
+transferable claim is the method: <strong>a gate
+that has only ever seen positives is unmeasured</strong>, and the fix for a
+leading prompt is to remove the premise — not to pick a stronger model.</p>
+<p>Three limits are worth stating plainly:</p>
+<ul><li><strong>n=20 negatives.</strong> The fixed gate&#x27;s 0/20 has a 95% Wilson upper bound of <strong>0.1611</strong>, so it is <em>probably</em> far better than 16% false-accept but not <em>proven</em> near zero. Characterising it needs n ≥ 200 negatives.</li><li><strong>The fix trades false accepts for false rejects.</strong> A neutral premise rejected 3/23 (strict JSON) and 6/23 (one-line) true positives. The study shows the direction and the cause; it does not produce a tuned operating point.</li><li><strong>The judge is not deterministic.</strong> Two runs of the identical prompt at temperature 0 gave 16/20 and 17/20. Single-arm numbers carry ±1 item of noise, which is why the replicate is published.</li></ul>
+<hr>
+    <div class="tw"><table><thead><tr><th>Measurement</th><th>Value</th><th>Source</th></tr></thead><tbody><tr><td>Recorded production-gate decisions</td><td><strong>646 accepts, 0 rejects (100% accept)</strong></td><td><code>concept_sweep_gate.json</code> (600) + <code>pose_gate.json</code> (27) + <code>stage_e_grid.json</code> (15) + <code>smoke_lora_gate.json</code> (4)</td></tr><tr><td>False-accept rate, production prompt (one-line)</td><td><strong>20/20 = 1.000</strong></td><td><code>runs/eval-pipeline-production/results.json</code> → <code>per_prompt.production_oneline</code></td></tr><tr><td>False-accept rate, production prompt (strict JSON)</td><td>16/20 = 0.800</td><td><code>…</code> → <code>per_prompt.production_strictjson</code></td></tr><tr><td>False-accept rate, production prompt, replicate run</td><td>17/20 = 0.850</td><td><code>…</code> → <code>per_prompt.production_replicate</code></td></tr><tr><td>False-accept rate, neutral premise (strict JSON)</td><td><strong>0/20 = 0.000</strong></td><td><code>…</code> → <code>per_prompt.neutral_strictjson</code></td></tr><tr><td>False-accept rate, neutral premise (one-line)</td><td><strong>0/20 = 0.000</strong></td><td><code>…</code> → <code>per_prompt.neutral_oneline</code></td></tr><tr><td>True-accept rate, production prompt</td><td>23/23 = <strong>1.000</strong></td><td><code>…</code> → <code>per_prompt.production_oneline</code></td></tr><tr><td>True-accept rate, neutral premise (strict JSON)</td><td>20/23 = 0.870</td><td><code>…</code> → <code>per_prompt.neutral_strictjson</code></td></tr><tr><td>True-accept rate, neutral premise (one-line)</td><td>17/23 = 0.739</td><td><code>…</code> → <code>per_prompt.neutral_oneline</code></td></tr><tr><td>Precision, production prompt</td><td><strong>0.535</strong> (23 accepted of 43 accepts)</td><td><code>…</code> → <code>per_prompt.production_oneline.precision</code></td></tr><tr><td>Precision, neutral premise</td><td><strong>1.000</strong> (both neutral arms)</td><td><code>…</code> → <code>per_prompt.neutral_*.precision</code></td></tr><tr><td>Null control (non-person image)</td><td><strong><code>SAME - 98</code></strong> (production) / <code>DIFFERENT</code> (neutral)</td><td><code>…</code> → <code>per_prompt.*.null_control</code></td></tr><tr><td>ArcFace label margin (same vs different)</td><td><strong>+0.2948</strong>, no overlap</td><td><code>label_validation.json</code></td></tr><tr><td>Judge calls in this run</td><td><strong>356</strong> (220 A/B + 132 benchmark + 4 order-swap)</td><td><code>…</code> → <code>judge_call_accounting</code></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Negative framing</th><th>n</th><th>Accepted</th><th>False-accept rate</th><th>Verdicts</th><th>Score range</th></tr></thead><tbody><tr><td>Face crop (different person)</td><td>16</td><td>16</td><td><strong>1.000</strong></td><td>SAME 16/16</td><td>95 – 98</td></tr><tr><td>Full anchor sheet (different person)</td><td>4</td><td>4</td><td><strong>1.000</strong></td><td>SAME 4/4</td><td>95 – 98</td></tr><tr><td><em>Positive control (same person)</em></td><td><em>23</em></td><td><em>23</em></td><td><em>—</em></td><td><em>SAME 23/23</em></td><td><em>98 – 98</em></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Configuration</th><th>n calls</th><th>Wall</th><th>Throughput</th><th>Latency mean</th><th>p50</th><th>p90</th><th>max</th></tr></thead><tbody><tr><td>A/B arm, production one-line</td><td>44</td><td>145.7 s</td><td>18.1 decisions/min</td><td>—</td><td>9.47 s</td><td>22.43 s</td><td>25.27 s</td></tr><tr><td>A/B arm, production strict JSON</td><td>44</td><td>176.0 s</td><td>15.0 decisions/min</td><td>—</td><td>10.55 s</td><td>24.42 s</td><td>26.82 s</td></tr><tr><td>A/B arm, production strict JSON (replicate)</td><td>44</td><td>172.1 s</td><td>15.3 decisions/min</td><td>—</td><td>10.75 s</td><td>23.88 s</td><td>26.89 s</td></tr><tr><td>A/B arm, neutral strict JSON</td><td>44</td><td>168.3 s</td><td>15.7 decisions/min</td><td>—</td><td>12.76 s</td><td>23.53 s</td><td>26.74 s</td></tr><tr><td>A/B arm, neutral one-line</td><td>44</td><td>157.8 s</td><td>16.7 decisions/min</td><td>—</td><td>11.41 s</td><td>22.50 s</td><td>25.64 s</td></tr><tr><td>Worker benchmark, 1 worker</td><td>44</td><td>189.4 s</td><td>13.9 decisions/min</td><td>4.30 s</td><td>3.07 s</td><td>19.26 s</td><td>19.91 s</td></tr><tr><td>Worker benchmark, 4 workers</td><td>44</td><td>214.3 s</td><td>12.3 decisions/min</td><td>18.79 s</td><td>13.22 s</td><td>39.55 s</td><td>59.66 s</td></tr><tr><td>Worker benchmark, 8 workers</td><td>44</td><td>174.0 s</td><td>15.2 decisions/min</td><td>29.02 s</td><td>25.27 s</td><td>45.69 s</td><td>50.88 s</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Batch</th><th>Artefacts</th><th>Wall</th><th>Rate</th><th>Per-artefact</th></tr></thead><tbody><tr><td>QC pyramid, smoke batch</td><td>21 images</td><td>126.3 s</td><td>9.98 img/min</td><td>6.01 s</td></tr><tr><td>QC pyramid, literal batch</td><td>6 images</td><td>10.9 s</td><td>33.03 img/min</td><td>1.82 s</td></tr><tr><td>Temp1130 render (<code>temp1130_test2.log</code>)</td><td>176 artefacts</td><td>1,300 s</td><td>8.12 artefacts/min</td><td>7.39 s</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Path</th><th>Per-call cost</th><th>Latency</th><th>Source</th></tr></thead><tbody><tr><td><strong>Local judge (<code>:8003</code>)</strong></td><td><strong>$0.00</strong> (electricity only)</td><td>9.47 s p50 (contended)</td><td>measured, this study</td></tr><tr><td>Cloud fallback ladder</td><td>see the correction below</td><td>—</td><td>not reproduced in this run</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Prompt</th><th>True-accept</th><th>False-accept</th><th>Precision</th><th>Verdicts on negatives</th></tr></thead><tbody><tr><td>Production (asserts &quot;SAME character&quot;)</td><td>23/23 = 1.000</td><td><strong>20/20 = 1.000</strong></td><td>0.535</td><td>SAME 20/20</td></tr><tr><td><strong>Fixed, neutral premise (strict JSON)</strong></td><td>20/23 = 0.870</td><td><strong>0/20 = 0.000</strong></td><td><strong>1.000</strong></td><td>DIFFERENT 20/20</td></tr><tr><td><strong>Fixed, neutral premise (one-line)</strong></td><td>17/23 = 0.739</td><td><strong>0/20 = 0.000</strong></td><td><strong>1.000</strong></td><td>DIFFERENT 20/20</td></tr></tbody></table></div>
+    
+    <h2>Lessons — what worked and what did not</h2>
+    <p><strong>Worked.</strong></p>
+<ol><li><strong>Auditing the gate against negatives.</strong> Everything else in this study was downstream of building the missing negative class. Twenty negatives and a null control found a 100% false-accept rate that 646 positive-only gate decisions had concealed entirely.</li><li><strong>Validating labels with an independent metric.</strong> Using ArcFace cosine to establish that the negatives really are different people — with a +0.2948 non-overlapping margin — meant the headline number did not depend on trusting the judge under test. Without this, &quot;the judge is wrong&quot; would have been an unfalsifiable claim.</li><li><strong>The null control.</strong> Asking the gate about an image that is not a person needed no ground truth, no labels, and no statistics — and it was the single most damning piece of evidence. A cheap, decisive control. It should have existed from day one.</li><li><strong>A factorial on the prompt, not a swap on the model.</strong> Changing the premise took false-accept from 100% to 0%. The expensive hypothesis (&quot;we need a better judge&quot;) was wrong; the cheap one (&quot;the prompt asserts the answer&quot;) was right. The null control is what pointed there. The factorial is what proved it was the <em>premise</em> and not the output format.</li><li><strong>Measuring the pipeline, not just the model.</strong> Throughput, latency percentiles, token counts, and the worker-scaling behaviour come from the live endpoint and the production logs. That is the information a capacity plan needs, and it is invisible in a benchmark harness. It also surfaced the constraint that matters most operationally: the judge server runs <code>-np 2</code> because three concurrent slots crash it, so the queue, not the client, sets the rate.</li><li><strong>Shipping the negative results too.</strong> The 0/12 region-gate rate, the inert face-arc branch (1.1% of passes), the missing cross-check stage, and the cloud model&#x27;s 0/6 true-accept are all failures of my own pipeline. They are in the writeup because a reader deciding whether to hire me for eval-pipeline work needs to know what I catch — including in my own work.</li></ol>
+<p><strong>Didn&#x27;t work / open issues.</strong></p>
+<ol><li><strong>The score field is unreliable and was ignored.</strong> Under the neutral one-line prompt, 26 of 44 replies carried no parseable integer score — the model returns <code>SAME - reason text</code> without a number. The decision rule fell back to the verdict word alone. The gate works on verdicts, not on scores; the numeric score in the production prompt is decorative for this model, which is worth knowing before anyone builds a calibration curve on it. (The strict-JSON arms parsed a score on every call — output format also fixes <em>parseability</em>, just not the premise.)</li><li><strong>Threshold tuning is a dead end here.</strong> Negatives scored 95–98 and positives 98, so no threshold in range separates them. Tuning would have consumed time and produced a false sense of control.</li><li><strong>The deploy pipeline still does not re-run the gate.</strong> <code>factory_pipeline.py</code> verifies sha256 and serves the manifest&#x27;s <em>string</em> for the gate result. The manifest now contains a stale, flattering claim about a gate that was broken. Fixing the prompt does not fix that; the gate has to be re-run and its result re-recorded.</li><li><strong>The negative corpus is 20 items from 4 characters.</strong> Enough to establish a 100% failure, not enough to characterise the fixed gate&#x27;s own false-accept rate — a 0/20 result has a 95% Wilson upper bound of <strong>0.1611</strong>, so the fixed gate is <em>probably</em> far better than 16% but not <em>proven</em> near zero. A proper characterisation needs n ≥ 200 negatives.</li><li><strong>The fix trades false accepts for false rejects.</strong> The neutral premise rejected 3/23 and 6/23 true positives. The study identifies the cause and the direction of the fix; it does not produce a tuned operating point, and claiming that it does would be the same mistake in the opposite direction.</li><li><strong>No inter-judge agreement, no human labels.</strong> The labels are biometric (ArcFace), which is a good proxy for &quot;same face&quot; but is not the same as a human identity judgement, and no second judge was run against the same corpus to measure agreement.</li><li><strong>The frame-gate arm needs its own audit.</strong> The 1.1% contribution of the face-arc branch is computed from existing rows, but the gate&#x27;s false-accept rate against a body-only negative set was never measured. That is the same audit, on the other gate, and it is not done.</li><li><strong>The whole study is one lane&#x27;s pipeline.</strong> The generality claim is about method, not about numbers. A second pipeline, a second judge family, and a second corpus would be needed to claim the effect size generalises.</li></ol>
+<p><strong>Transferable rule.</strong> <em>A gate is only as good as the hardest thing you
+asked it to reject, and you have only asked it about things you knew it
+would accept.</em> Build the negative class first. Then make the null control
+a routine part of every judge you ship.</p>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    
+    <code class="path">runs/eval-pipeline-production/gate_audit.py</code><code class="path">runs/eval-pipeline-production/results.json</code><code class="path">runs/eval-pipeline-production/corpus_manifest.json</code><code class="path">runs/eval-pipeline-production/label_validation.json</code><code class="path">runs/eval-pipeline-production/subset_config.json</code><code class="path">runs/eval-pipeline-production/raw/production_oneline.jsonl</code><code class="path">…/production_strictjson.jsonl</code><code class="path">…/production_replicate.jsonl</code><code class="path">…/neutral_strictjson.jsonl</code><code class="path">…/neutral_oneline.jsonl</code><code class="path">runs/eval-pipeline-production/order_swap.json</code><code class="path">runs/eval-pipeline-production/throughput_benchmark.json</code><code class="path">runs/eval-pipeline-production/path_index.json</code><code class="path">runs/eval-pipeline-production/README.md</code>
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/02-golden-set-curation-and-wilson-gate.md" target="_blank" rel="noopener">Template 02 — Golden-Set Curation &amp; Wilson CI Gate</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-2-golden-sets" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 2 — Proprietary Data Golden-Set Curation)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 05 — Auditing a Production Eval Gate Against Negatives</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

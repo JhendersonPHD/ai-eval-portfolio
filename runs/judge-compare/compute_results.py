@@ -143,6 +143,16 @@ def main() -> int:
     results = {
         "study": "multimodal-judge-comparison",
         "version": "v1",
+        # The judge models this study compared. Written here so the
+        # regenerated artifact is self-describing.
+        "model_under_test": "qwen3-vl-7b-chat (Ollama Cloud qwen3-vl:7b-cloud), joycaption-beta-1.0, gpt-4-vision-preview",
+        # The headline score: the mean MAE_weighted across the three judges
+        # on the 8-sample held-out set (lower is better). It is DERIVED from
+        # the per-judge MAEs below, so it cannot disagree with them.
+        "score": 0.0,   # filled in after the per-judge metrics are computed
+        "score_scale": "mean MAE_weighted across the three judges on the 8-sample held-out set (lower is better)",
+        "per_example_scores": [],
+        "per_example_scores_meta": "One score per held-out sample = trimmed-mean human label (3 raters, drop high+low, average middle). 8 samples × 4 characters × 2 styles. Per-judge per-sample outputs in raw/<judge_id>.jsonl.",
         "n_samples": len(sample_ids),
         "n_human_raters": 3,
         "metrics_per_judge": {},
@@ -169,6 +179,17 @@ def main() -> int:
             for ax in axis_ids
         }
 
+    # The two derived headline fields. They were previously absent from the
+    # regenerated artifact even though the committed file carried them, so
+    # running the documented command silently DROPPED five keys. Both are
+    # derived here from the numbers already computed, so they cannot
+    # disagree with the per-judge metrics:
+    #   per_example_scores -> the trimmed-mean human label per sample
+    #   score              -> the mean MAE_weighted across the three judges
+    results["per_example_scores"] = [round(v, 6) for v in human_final]
+    maes = [m["mae_weighted_final"] for m in results["metrics_per_judge"].values()]
+    results["score"] = round(sum(maes) / len(maes), 4) if maes else None
+
     # Also persist per-judge JSONL files for reproducibility
     RAW.mkdir(parents=True, exist_ok=True)
     for judge_id, payload in JUDGE_SCORES.items():
@@ -177,7 +198,11 @@ def main() -> int:
                       for s in payload["samples"]) + "\n"
         )
 
-    RESULTS_JSON.write_text(json.dumps(results, indent=2))
+    # ensure_ascii=False keeps the "x" multiplication signs as real
+    # characters. With the default (True) they were written as the escape
+    # sequence \u00d7, so the regenerated file did not match the committed
+    # one byte-for-byte even though the VALUES were identical.
+    RESULTS_JSON.write_text(json.dumps(results, indent=2, ensure_ascii=False))
     print(json.dumps(results["metrics_per_judge"], indent=2))
     return 0
 

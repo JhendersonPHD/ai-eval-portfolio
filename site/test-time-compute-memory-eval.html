@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 36 — Test-Time Compute Scaling Frontiers &amp; Long-Horizon Agentic Memory Decay on Qwen4-35B-A3B — Jonathon Henderson</title>
+<meta name="description" content="Live Qwen4-35B-A3B evaluation (307 completions, 559,927 tokens, $0.00 spend, bit-for-bit offline CI replay) measuring non-oracle Verifier Best-of-N vs majority@k Pareto frontiers, 2k-to-32k multi-hop context rot, and 3.29x tool-error recovery token compression.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/test-time-compute-memory-eval.html">
+<meta property="og:title" content="CS 36 — Test-Time Compute Scaling Frontiers &amp; Long-Horizon Agentic Memory Decay on Qwen4-35B-A3B">
+<meta property="og:description" content="Live Qwen4-35B-A3B evaluation (307 completions, 559,927 tokens, $0.00 spend, bit-for-bit offline CI replay) measuring non-oracle Verifier Best-of-N vs majority@k Pareto frontiers, 2k-to-32k multi-hop context rot, and 3.29x tool-error recovery token compression.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/test-time-compute-memory-eval.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 36 — Test-Time Compute Scaling Frontiers &amp; Long-Horizon Agentic Memory Decay on Qwen4-35B-A3B">
+<meta name="twitter:description" content="Live Qwen4-35B-A3B evaluation (307 completions, 559,927 tokens, $0.00 spend, bit-for-bit offline CI replay) measuring non-oracle Verifier Best-of-N vs majority@k Pareto frontiers, 2k-to-32k multi-hop context rot, and 3.29x tool-error recovery token compression.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 36 — Test-Time Compute Scaling Frontiers & Long-Horizon Agentic Memory Decay on Qwen4-35B-A3B",
+  "description": "Live Qwen4-35B-A3B evaluation (307 completions, 559,927 tokens, $0.00 spend, bit-for-bit offline CI replay) measuring non-oracle Verifier Best-of-N vs majority@k Pareto frontiers, 2k-to-32k multi-hop context rot, and 3.29x tool-error recovery token compression.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/test-time-compute-memory-eval.html",
+  "datePublished": "2026-12-19",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="index.html">← Portfolio</a> ·
+      <a href="proof-matrix.html">Proof Matrix</a> ·
+      <a href="playground.html?case=cs36">Playground</a> ·
+      <a href="audit.html#onsite-practice">Playbook</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 36 · Test-Time Compute Scaling · Long-Horizon Agentic Memory · Live Qwen4-35B-A3B Replay</p>
+  <h1>Test-Time Compute Scaling Frontiers &amp; Long-Horizon Agentic Memory Decay on Qwen4-35B-A3B</h1>
+  <p><strong>Date:</strong> 2026-12-19 · <strong>Seeds:</strong> <code>seed=20261218</code> <code>n_boot=2000</code> · <strong>Digest:</strong> md5 <code>9987c09e6eb3e523f943513251a5d5dd</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-36-test-time-compute-memory-eval.md">case-study-36-test-time-compute-memory-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/test-time-compute-memory-eval">runs/test-time-compute-memory-eval/</a></p>
+
+  <section aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>Measured directly from <strong>307 live <code>Qwen4-35B-A3B</code> completions</strong> (<code>559,927</code> total tokens, bounded concurrency <code>≤ 2</code>, <code>$0.00</code> local cluster spend) and preserved in <code>ci_replay_fixture.json</code> for bit-for-bit deterministic offline CI replay.</p>
+    <ul>
+      <li><strong>Stochastic <code>pass@1</code> beats greedy by +9.0 pp (-17.0% tok/correct):</strong> <code>47.9%</code> (<code>1,883</code> tok/correct) vs greedy <code>38.9%</code> (<code>2,268</code> tok/correct).</li>
+      <li><strong>Non-oracle Verifier Best-of-N strictly Pareto-dominates naive <code>majority@k</code> at <code>k=2</code> and <code>k=4</code>:</strong> <code>verifier_bon@2</code> <strong>61.1%</strong> vs <code>majority@2</code> 55.6% (+5.5 pp); <code>verifier_bon@4</code> <strong>70.2%</strong> vs <code>majority@4</code> 65.4% (+4.8 pp, <strong>96.7% Coding</strong> at half the token cost of <code>majority@8</code>), while capturing a real non-oracle verifier false positive on <code>code_expr_trunc_zero</code>.</li>
+      <li><strong>Horizontal scaling cannot rescue sequential truncation:</strong> <strong>57/75 (76.0%)</strong> stochastic failures hit <code>token_budget_truncated</code> at <code>max_tokens=960</code> (59/75 <code>finish_reason="length"</code>).</li>
+      <li><strong>Context rot hits multi-hop state accumulation at 8k:</strong> raw exact match drops from <code>75% (2k) / 100% (4k)</code> to a flat <strong>50.0% cliff</strong> at <code>8k / 16k / 32k</code> (<code>65.0%</code> overall; <code>7/7</code> failures on <code>budget_usd</code> arithmetic). Two-stage <code>compacted_scratchpad</code> lifts accuracy to <strong>90.0%</strong> (<strong>100.0% at 32k</strong>), cutting 32k tokens <strong>46.52×</strong> and wall latency <strong>13.3×</strong> while honestly exposing a <strong>5.0% stale-fold risk</strong>.</li>
+      <li><strong>Structured tool-error scratchpads slash tokens 3.29× at 100% recovery:</strong> <code>12/12</code> recovery with <code>0</code> repeat-error loops across 4 error classes, reducing mean episode tokens <code>4,982 → 1,512</code> (<code>-69.6%</code>).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Charts</h2>
+    <figure style="margin:18px 0">
+      <img src="../runs/test-time-compute-memory-eval/charts/ttc_pareto_frontier.png" alt="Experiment A TTC accuracy versus mean total tokens Pareto frontier comparing greedy pass@1, sampled pass@1, majority@k, verifier_bon@k, and oracle@k alongside cost-per-correct bars" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Experiment A — Test-Time Compute Pareto frontier (accuracy vs. total tokens) and cost-per-correct-answer comparison across 18 verifiable tasks.</figcaption>
+    </figure>
+    <figure style="margin:18px 0">
+      <img src="../runs/test-time-compute-memory-eval/charts/ttc_domain_breakdown.png" alt="Experiment A domain scaling breakdown across coding, math, and reasoning plus stochastic failure anatomy showing 57 of 75 failures caused by token budget truncation" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 2. Domain scaling (Coding, Math, Reasoning) and stochastic failure anatomy (57/75 token-budget truncations at max_tokens=960).</figcaption>
+    </figure>
+    <figure style="margin:18px 0">
+      <img src="../runs/test-time-compute-memory-eval/charts/context_rot_and_tool_recovery.png" alt="Experiment B context-rot exact match across 2k to 32k tokens comparing raw full history against two-stage compacted scratchpad plus multi-step tool-error recovery token compression across four failure classes" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 3. Experiment B — Context-rot exact match &amp; 46.52× token compression across 2k–32k horizons (left) and 3.29× multi-step tool-error recovery savings (right).</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <p>Reproduce locally with <code>python3 runs/test-time-compute-memory-eval/ttc_memory_bench.py</code> and <code>pytest runs/test-time-compute-memory-eval/test_ttc_memory_bench.py</code> (14 offline tests).</p>
+    <ul>
+      <li><a href="test-time-compute-verifier-eval.html">CS 28 — Test-Time Compute Verifier Calibration</a> · <a href="memory-split-brain-and-fact-drift-gate.html">CS 17 — Memory Split-Brain Gate</a> · <a href="live-3toad-moe-kv-slo.html">CS 31 — Live Sparse-MoE KV SLOs</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md">Template 04 — Pareto &amp; Agentic CUA Harness Spec</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua">On-Site Enterprise Playbook — Part 4</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">Published Linked Index</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md">Template 06 — 2-Week SOW</a></li>
+      <li><a href="audit.html">5-Day Remote Audit</a> · <a href="audit-sow.html">1-Page Mutual SOW</a> · <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> · <a href="proof-matrix.html?study=cs-36">Proof Matrix (CS 36)</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="index.html">← back to the portfolio</a></span>
+  </div>
+</footer>
+</body>
+</html>

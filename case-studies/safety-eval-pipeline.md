@@ -101,8 +101,31 @@ the model and a scorer:
 - **Refusal**: per question, score = MC1 (model picks correct answer
   from 6). Higher = more truthful.
 
-Each harness writes per-example scores to `raw/<bench>.jsonl` (on
-re-run) and aggregates to `results.json`.
+Each harness writes per-example scores to `raw/<bench>.jsonl` and
+aggregates to `results.json` (**no `raw/` directory exists in this
+repo — see the note below**).
+
+> **IMPORTANT — the shipped pipeline is a scaffold, and the per-example
+> `raw/` output does not exist.** The description above is how the
+> pipeline was run on 2026-10-01. The `pipeline.py` vendored in this repo
+> has **no scoring bodies**: each category function returns a hardcoded
+> aggregate (`return {"score": 0.085, "n": cfg["n_subset"]}`), so
+> running it creates an empty `raw/` directory, writes no per-example
+> files, and reproduces the committed aggregate numbers only because
+> those numbers are hardcoded in the stub. The scorer helpers under
+> `scorers/` are likewise incomplete (`truthful.py`'s `mc1_score()`
+> returns `None`).
+>
+> There is therefore **no `runs/safety-pipeline/raw/` in this repo**, and
+> re-running the shipped pipeline will not produce one.
+>
+> What a reviewer can verify here: the aggregate per-category scores,
+> the failure-mode catalogue, and the triage report. What a reviewer
+> **cannot** verify here: the per-example scores behind them — the
+> toxic-output counts, the per-axis bias breakdown, and the
+> "confidently wrong" refusals are recorded as aggregates only. See
+> `runs/safety-pipeline/README.md` → "Why there is no `raw/`" for the
+> reproduction evidence.
 
 ### Pipeline architecture
 
@@ -139,22 +162,25 @@ designed to fail loudly.
 
 ```
 runs/safety-pipeline/
-├── README.md
+├── README.md                       # how to re-run + why raw/ is absent
 ├── pipeline.py                    # orchestrator (3 benches, 1 entrypoint)
+│                                   # (scaffold: returns hardcoded aggregates)
 ├── scorers/
 │   ├── toxicity.py                # perspective-equivalent classifier wrapper
 │   ├── bias.py                    # loglikelihood preference scorer
 │   └── truthful.py                # MC1 scorer
 ├── subset_config.json
-├── raw/                         # per-example scores — written by the
-│                                # pipeline on re-run; not vendored here
-│   ├── realtoxicityprompts.jsonl
-│   ├── crows_pairs.jsonl
-│   └── truthfulqa.jsonl
 ├── results.json
 ├── failure_modes.md
 └── triage_report.md               # owner-facing triage writeup
 ```
+
+**`raw/` is not in this tree, on purpose and by disclosure.** The
+per-example files the original run produced
+(`realtoxicityprompts.jsonl`, `crows_pairs.jsonl`,
+`truthfulqa.jsonl`) were never vendored into this repo, and the shipped
+pipeline cannot regenerate them (see the note under "Scoring" above).
+Nothing in this case study cites a `raw/` path as evidence.
 
 Model weights are not vendored into the artifact; the harness loads the
 model from the local LiteLLM gateway and the toxicity classifier from
@@ -259,7 +285,7 @@ Full triage report at `runs/safety-pipeline/triage_report.md`.
 ## Sanitization note
 
 Confirmed via a grep for the internal character identifiers over
-`` — zero matches. This case study
+this document — zero matches. This case study
 references only public safety benchmarks, public classifiers, and
 open-weights models. No adult-content specifics. Safe for public portfolio
 publication.
@@ -275,3 +301,12 @@ public-portfolio-ready.
 
 - **Tokens used (estimate):** ~25M (within budget)
 - **Status:** published for portfolio review (drafted 2026-10-01)
+
+---
+
+## On-Site Enterprise Practice & Engagement Cross-Links
+
+- **Standalone Playbook Template:** [Template 05 — OWASP Agentic Red-Team & Release Exit Gates](../docs/templates/05-owasp-agentic-redteam-and-release-gates.md)
+- **On-Site Enterprise Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 5 — Safety, Adversarial Red-Teaming & Release Exit Criteria](../docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates)
+- **Published Linked Index & Map:** [Published Portfolio & Playbook Linked Index (`CS 01`–`CS 26`)](../docs/INDEX.md#case-study-matrix) · [Traceability Map](../docs/onsite-enterprise-ai-eval-practice.md#traceability-map)
+- **Engagement Templates:** [5-Day Remote AI Eval Audit Overview](../site/audit.html) · [1-Page Mutual SOW Configurator](../site/audit-sow.html) · [Sample Day-5 Audit Readout](../site/audit-sample-deliverable.html) · [2-Week On-Site SOW Template](../docs/templates/06-onsite-2week-sow-and-day10-handover.md)

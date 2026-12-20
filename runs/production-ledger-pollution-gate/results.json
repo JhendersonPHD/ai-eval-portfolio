@@ -1,0 +1,76 @@
+{
+  "study": "test-suite-production-ledger-pollution-gate",
+  "version": "1.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "live human-approval queue pollution from safety-gate tests (opt_in_fixture_isolation vs autouse_path_redirect_plus_cold_subprocess_byte_delta_gate) and append-only JSONL ledger retraction replay fidelity (single_pass_tombstone_reader vs two_pass_occurrence_indexed_retraction)",
+    "domain": "Enterprise Safety-Gate & Append-Only Event Ledger Infrastructure",
+    "offline_deterministic": true,
+    "dependencies": "stdlib only"
+  },
+  "corpus": {
+    "safety_test_invocations": 96,
+    "replay_scenarios": 120
+  },
+  "headline": {
+    "opt_in_live_pollutions": 36,
+    "autouse_live_pollutions": 0,
+    "opt_in_clean_isolation_rate": 0.625,
+    "autouse_clean_isolation_rate": 1.0,
+    "isolation_gain_pp": 37.5,
+    "single_pass_exact_accuracy": 0.6667,
+    "two_pass_exact_accuracy": 1.0,
+    "single_pass_ghost_errors": 40,
+    "two_pass_ghost_errors": 0,
+    "replay_gain_pp": 33.33
+  },
+  "queue_isolation": {
+    "opt_in_fixture_isolation": {
+      "n": 96,
+      "clean_runs": 60,
+      "live_queue_pollutions": 36,
+      "clean_isolation_rate": 0.625,
+      "clean_isolation_wilson_95": [
+        0.5251,
+        0.7153
+      ],
+      "pollution_rate": 0.375,
+      "live_bytes_leaked": 6359
+    },
+    "autouse_path_redirect_plus_cold_subprocess_byte_delta_gate": {
+      "n": 96,
+      "clean_runs": 96,
+      "live_queue_pollutions": 0,
+      "clean_isolation_rate": 1.0,
+      "clean_isolation_wilson_95": [
+        0.9615,
+        1.0
+      ],
+      "pollution_rate": 0.0,
+      "live_bytes_leaked": 0
+    }
+  },
+  "retraction_replay": {
+    "single_pass_tombstone_reader": {
+      "n": 120,
+      "exact_replays": 80,
+      "ghost_or_collision_errors": 40,
+      "exact_replay_accuracy": 0.6667,
+      "exact_replay_wilson_95": [
+        0.5783,
+        0.7447
+      ]
+    },
+    "two_pass_occurrence_indexed_retraction": {
+      "n": 120,
+      "exact_replays": 120,
+      "ghost_or_collision_errors": 0,
+      "exact_replay_accuracy": 1.0,
+      "exact_replay_wilson_95": [
+        0.969,
+        1.0
+      ]
+    }
+  },
+  "raw_sha256": "62fa0cd96dbc525627e6885527fecb9058fd76ee2833b0c160e309e77389e8a4"
+}

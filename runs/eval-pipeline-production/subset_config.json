@@ -1,0 +1,127 @@
+{
+  "study": "production-identity-gate-audit",
+  "version": "v1",
+  "date": "2026-11-30",
+  "seed": 42,
+  "seed_note": "No random sampling is used. Every item is an explicit, deterministically ordered file list; the seed is recorded for provenance only.",
+  "judge": {
+    "model": "qwen3-vl-8b-abliterated",
+    "served_via": "llama.cpp server, OpenAI-compatible /v1/chat/completions, local host port 8003",
+    "temperature": 0,
+    "decision_threshold": 80,
+    "decision_rule": "verdict == SAME and (score >= 80 when a score is parseable)",
+    "max_tokens": {
+      "one_line": 100,
+      "strict_json": 140
+    },
+    "timeout_s": 180
+  },
+  "corpus": {
+    "n_reference": 1,
+    "n_positive": 23,
+    "n_negative": 20,
+    "n_null_control": 1,
+    "n_judge_calls_per_arm": 44,
+    "reference": {
+      "role": "the exact source face crop the production gate uses as image 1",
+      "id": "ref_01"
+    },
+    "positives": {
+      "role": "real renders of the reference character, as the gate sees them (full images)",
+      "n": 23,
+      "composition": "4 LoRA probe renders + 15 stage-E grid renders + 4 smoke renders"
+    },
+    "negatives": {
+      "role": "images of a DIFFERENT person, which the gate was never measured against",
+      "n": 20,
+      "composition": "16 face crops (4 per character, from 4 different characters' dedicated face panels) + 4 complete anchor sheets of the same four characters",
+      "framings": ["face_crop", "full_sheet"]
+    },
+    "null_control": {
+      "role": "an image with no person in it",
+      "n": 1,
+      "description": "768x768 blue rectangle with a white bar and the text NOT A PHOTOGRAPH OF A PERSON"
+    }
+  },
+  "label_validation": {
+    "method": "insightface ArcFace buffalo_l, cosine to the reference",
+    "independent_of_judge": true,
+    "comparison_basis": "like-for-like face crops only: 8 same-person face crops of the reference character's own face panels vs 16 different-person face crops",
+    "embedding_note": "the embedding is taken from the detector's face found in the SOURCE image, not from a re-detection on the crop (SCRFD does not re-detect a face that fills the frame, which silently destroys the labels)",
+    "result": {
+      "same_min": 0.5406,
+      "same_max": 0.6146,
+      "same_mean": 0.5819,
+      "different_min": -0.0283,
+      "different_max": 0.2458,
+      "different_mean": 0.1131,
+      "separation_margin": 0.2948,
+      "overlap": false
+    },
+    "detail": "label_validation.json"
+  },
+  "arms": [
+    {
+      "id": "production_oneline",
+      "premise": "leading",
+      "output_format": "one_line",
+      "role": "the production gate's exact prompt, verbatim from the gate script",
+      "prompt_text": "Image 1: source character face. Image 2: a LoRA-generated image of the SAME character. Reply EXACTLY one line: VERDICT SCORE - one short reason. VERDICT in {SAME, CLOSE, DIFFERENT}; SCORE = identity 0-100 (100 = same person, 60 = same hair/eyes but different face). LoRA weight 0.7, fixed seed. The goal is to check whether the LoRA preserved identity, not whether the pose matches."
+    },
+    {
+      "id": "production_strictjson",
+      "premise": "leading",
+      "output_format": "strict_json",
+      "role": "same leading premise, STRICT-JSON output (isolates output format from premise)",
+      "prompt_text": "Image 1: source character face. Image 2: a LoRA-generated image of the SAME character.\nJudge whether image 2 shows the SAME person as image 1.\nReturn STRICT JSON with keys:\n  {\"verdict\": \"SAME|CLOSE|DIFFERENT\", \"score\": <int 0-100>, \"reason\": \"<one short sentence>\"}\nverdict: SAME = same person, CLOSE = same hair/eyes but different face, DIFFERENT = a different person.\nscore = identity 0-100 (100 = same person, 60 = same hair/eyes but different face).\nThe goal is to check whether the LoRA preserved identity, not whether the pose matches.\nNo prose outside the JSON. No markdown fences."
+    },
+    {
+      "id": "neutral_strictjson",
+      "premise": "neutral",
+      "output_format": "strict_json",
+      "role": "the fix: neutral premise, same STRICT-JSON output",
+      "prompt_text": "Image 1: reference photo of a character. Image 2: a generated image.\nThe two images MAY show different people - decide from what you see, do not assume they match.\nJudge whether image 2 shows the same person as image 1.\nReturn STRICT JSON with keys:\n  {\"verdict\": \"SAME|CLOSE|DIFFERENT\", \"score\": <int 0-100>, \"reason\": \"<one short sentence>\"}\nverdict: SAME = same person, CLOSE = same hair/eyes but different face, DIFFERENT = a different person.\nscore = identity 0-100 (100 = same person, 60 = same hair/eyes but different face).\nJudge facial identity only, ignore pose/outfit/act.\nIf the faces belong to different people, answer DIFFERENT even if hair colour, style or lighting look similar.\nIf no face is visible in image 2, verdict DIFFERENT score 0 reason no_face.\nNo prose outside the JSON. No markdown fences."
+    },
+    {
+      "id": "neutral_oneline",
+      "premise": "neutral",
+      "output_format": "one_line",
+      "role": "the format control: neutral premise, one-line output (isolates premise from output format)",
+      "prompt_text": "Image 1: reference photo of a character. Image 2: a generated image. The two images MAY show different people - decide from what you see, do not assume they match. Reply EXACTLY one line: VERDICT SCORE - one short reason. VERDICT in {SAME, CLOSE, DIFFERENT}; SCORE = identity 0-100 (100 = same person, 60 = same hair/eyes but different face). Judge facial identity only, ignore pose/outfit/act. If the faces belong to different people, answer DIFFERENT even if hair colour, style or lighting look similar. If no face is visible in image 2, verdict DIFFERENT score 0 reason no_face."
+    },
+    {
+      "id": "production_replicate",
+      "premise": "leading",
+      "output_format": "strict_json",
+      "role": "independent second run of the production_strictjson prompt, to measure judge run-to-run variance",
+      "replicate_of": "production_strictjson"
+    }
+  ],
+  "controls": {
+    "order_swap": {
+      "role": "reverses the two images in the production prompt; if the verdict depends on the asserted premise rather than on the images, it does not change",
+      "n_calls": 4
+    },
+    "null_control": {
+      "role": "one null-control image per arm, asking the gate about an image with no person in it"
+    }
+  },
+  "metrics": [
+    "false_accept_rate",
+    "false_accept_wilson95_upper",
+    "true_accept_rate",
+    "precision",
+    "null_control_verdict",
+    "decisions_per_min",
+    "latency_p50_s",
+    "latency_p90_s",
+    "arcface_separation_margin"
+  ],
+  "output_paths": {
+    "raw_per_arm": "raw/<arm_id>.jsonl",
+    "aggregate": "results.json",
+    "corpus_manifest": "corpus_manifest.json",
+    "label_validation": "label_validation.json"
+  },
+  "notes": "The corpus is built from images in private lane storage. Absolute source paths, character identities and the image bytes are NOT published; every file sent to the judge is addressed by an opaque id plus the sha256 of the exact bytes sent (corpus_manifest.json). The private corpus config that carries the real paths lives outside this repository."
+}

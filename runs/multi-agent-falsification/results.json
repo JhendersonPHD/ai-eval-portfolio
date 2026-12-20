@@ -1,0 +1,169 @@
+{
+  "study": "multi-agent-falsification-gates",
+  "version": "1.0.0",
+  "seed": 42,
+  "production_metrics": {
+    "ledger_items": 721,
+    "ledger_events_append_only": 5522,
+    "items_with_acceptance_criteria": 140,
+    "mechanically_checkable_items": 81,
+    "mechanically_checkable_pct": 57.86,
+    "judgment_dependent_items": 59,
+    "judgment_dependent_pct": 42.14,
+    "consecutive_false_rejections_before_fix": 23,
+    "legacy_starved_lane_positions": "81-177 of 181"
+  },
+  "headline": {
+    "verification_cases": 48,
+    "prose_only_accuracy": 0.125,
+    "mechanical_verifier_accuracy": 1.0,
+    "mechanical_accuracy_wilson_95": [
+      0.9259,
+      1.0
+    ],
+    "prose_false_rejection_rate_on_valid": 1.0,
+    "mechanical_false_rejection_rate_on_valid": 0.0,
+    "prose_hallucination_catch_rate": 0.0,
+    "mechanical_hallucination_catch_rate": 1.0,
+    "mechanical_catch_wilson_95": [
+      0.8513,
+      1.0
+    ],
+    "ledger_fault_controls_passed": 5,
+    "ledger_fault_controls_total": 5
+  },
+  "ledger_fault_suite": {
+    "canonical": {
+      "events_applied": 500,
+      "tamper_detected": false,
+      "state_hash": "2601cbc9319a3780",
+      "passed": true
+    },
+    "reordered_delivery": {
+      "matches_canonical_hash": true,
+      "tamper_detected": false,
+      "passed": true
+    },
+    "duplicate_delivery": {
+      "duplicates_dropped": 125,
+      "matches_canonical_hash": true,
+      "passed": true
+    },
+    "mid_flight_crash_truncated_line": {
+      "truncated_lines_ignored": 1,
+      "matches_canonical_hash": true,
+      "passed": true
+    },
+    "silent_mutation_tamper": {
+      "tamper_detected": true,
+      "passed": true
+    }
+  },
+  "starvation_benchmark": {
+    "queue_initial_size": 181,
+    "daily_capacity": 18,
+    "simulated_days": 20,
+    "legacy_alphabetical_sort": {
+      "l4_total_initial": 36,
+      "l4_completed_in_20d": 5,
+      "l4_completion_rate": 0.1389,
+      "l4_first_pick_day": 20,
+      "l4_median_wait_days": 20
+    },
+    "anti_starvation_aging_score": {
+      "l4_total_initial": 36,
+      "l4_completed_in_20d": 36,
+      "l4_completion_rate": 1.0,
+      "l4_first_pick_day": 1,
+      "l4_median_wait_days": 2
+    }
+  },
+  "verification_by_category": {
+    "valid_inline_proof": {
+      "n": 10,
+      "prose_correct": 0,
+      "prose_rate": 0.0,
+      "mechanical_correct": 10,
+      "mechanical_rate": 1.0,
+      "mechanical_wilson_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "valid_relative_path": {
+      "n": 10,
+      "prose_correct": 0,
+      "prose_rate": 0.0,
+      "mechanical_correct": 10,
+      "mechanical_rate": 1.0,
+      "mechanical_wilson_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "fabricated_hallucination": {
+      "n": 10,
+      "prose_correct": 0,
+      "prose_rate": 0.0,
+      "mechanical_correct": 10,
+      "mechanical_rate": 1.0,
+      "mechanical_wilson_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "weakened_assertion": {
+      "n": 6,
+      "prose_correct": 0,
+      "prose_rate": 0.0,
+      "mechanical_correct": 6,
+      "mechanical_rate": 1.0,
+      "mechanical_wilson_95": [
+        0.6097,
+        1.0
+      ]
+    },
+    "semantic_only_unknown": {
+      "n": 6,
+      "prose_correct": 6,
+      "prose_rate": 1.0,
+      "mechanical_correct": 6,
+      "mechanical_rate": 1.0,
+      "mechanical_wilson_95": [
+        0.6097,
+        1.0
+      ]
+    },
+    "genuine_failed_command": {
+      "n": 6,
+      "prose_correct": 0,
+      "prose_rate": 0.0,
+      "mechanical_correct": 6,
+      "mechanical_rate": 1.0,
+      "mechanical_wilson_95": [
+        0.6097,
+        1.0
+      ]
+    }
+  },
+  "quota_rollover_drill": {
+    "attempts": [
+      {
+        "provider": "tier-1-primary",
+        "http_status": 429
+      },
+      {
+        "provider": "tier-2-secondary",
+        "http_status": 429
+      },
+      {
+        "provider": "tier-3-overflow",
+        "http_status": 200
+      }
+    ],
+    "selected_provider": "tier-3-overflow",
+    "failovers": 2,
+    "passed": true
+  },
+  "raw_sha256": "3a0c6cb5e837dc2de53edef54d65f1c61090f3fcff9620955b8d72a3ac6e5c81"
+}

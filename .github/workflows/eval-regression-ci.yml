@@ -1,0 +1,49 @@
+name: Offline Eval Regression & Determinism CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-eval-gate:
+    name: Offline Benchmark & Regression Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline eval dependencies
+        run: python3 -m pip install --upgrade pip && pip install pytest deepeval pillow numpy pyyaml
+
+      - name: Recompute offline benchmarks against committed artifacts
+        run: python3 run_all_benchmarks.py --summary
+
+      - name: Run full offline pytest regression suite
+        run: python3 -m pytest -q
+
+      - name: Verify case-study JSON-LD + canonical URL contract
+        run: python3 -m pytest -q test_wave64_case_study_jsonld_canonical_audit.py
+
+      - name: Verify prompt-cache artifact reproducibility
+        run: python3 verify_prompt_cache_repro.py
+
+      - name: Assert zero mutation of committed artifacts
+        run: test -z "$(git status --porcelain)"
+
+      - name: Run standalone matcher-bench unit suite
+        run: python3 -m pytest -q matcher-bench/tests

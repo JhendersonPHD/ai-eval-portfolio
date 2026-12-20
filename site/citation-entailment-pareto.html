@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto — Jonathon Henderson</title>
+<meta name="description" content="Deterministic offline benchmark scoring citation entailment — precision, recall, unsupported-claim hallucination rate and graded accuracy — over 4 cached search/RAG queries (32 passages, 24 claims) at every retrieval depth d=1..8, with the accuracy-latency-token Pareto frontier under an assumed cost model.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/citation-entailment-pareto.html">
+<meta property="og:title" content="CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto">
+<meta property="og:description" content="Deterministic offline benchmark scoring citation entailment — precision, recall, unsupported-claim hallucination rate and graded accuracy — over 4 cached search/RAG queries (32 passages, 24 claims) at every retrieval depth d=1..8, with the accuracy-latency-token Pareto frontier under an assumed cost model.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/citation-entailment-pareto.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto">
+<meta name="twitter:description" content="Deterministic offline benchmark scoring citation entailment — precision, recall, unsupported-claim hallucination rate and graded accuracy — over 4 cached search/RAG queries (32 passages, 24 claims) at every retrieval depth d=1..8, with the accuracy-latency-token Pareto frontier under an assumed cost model.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto",
+  "description": "Deterministic offline benchmark scoring citation entailment — precision, recall, unsupported-claim hallucination rate and graded accuracy — over 4 cached search/RAG queries (32 passages, 24 claims) at every retrieval depth d=1..8, with the accuracy-latency-token Pareto frontier under an assumed cost model.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/citation-entailment-pareto.html",
+  "datePublished": "2026-12-19",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="index.html">← Portfolio</a> ·
+      <a href="proof-matrix.html">Proof Matrix</a> ·
+      <a href="playground.html?case=cs34">Playground</a> ·
+      <a href="audit.html#onsite-practice">Playbook</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 34 · Search/RAG Evals · Citation Entailment Pareto · Offline Reproducible</p>
+  <h1>Multi-Hop Search/RAG Citation Entailment: Does More Retrieval Depth Buy Answer Accuracy?</h1>
+  <p><strong>Date:</strong> 2026-12-19 · <strong>Seeds:</strong> <code>seed=42</code> <code>n_boot=0</code> (no stochastic component) · <strong>Digest:</strong> md5 <code>5f1caeabc62c09663bda5f7327c2038c</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-34-citation-entailment-pareto.md">case-study-34-citation-entailment-pareto.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/citation-entailment-pareto">runs/citation-entailment-pareto/</a></p>
+
+  <section aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>A search/RAG answer is only as good as the claims it cites — and <em>more retrieved context is not automatically better context</em>. This study fixes a deterministic lexical entailment proxy over 4 cached search_hub queries (32 passages), scores 24 answer claims (16 gold verbatim from their entailing passage, 8 planted never entailed) at every retrieval depth d=1..8, and traces the accuracy–latency–token Pareto frontier. Stdlib-only, deterministic: two consecutive builds are byte-identical (md5 <code>5f1caeabc62c09663bda5f7327c2038c</code>).</p>
+    <ul>
+      <li><strong>Recall saturates only at full depth:</strong> gold-claim recall climbs <strong>0.125 → 1.0</strong> from d=1 to d=8; at d=1 only the two rank-0 supports are citable.</li>
+      <li><strong>Graded accuracy is not monotone in depth:</strong> three planted claims leak past the citation threshold on <em>distractor</em> passages (<code>q1p2@p1 0.333</code>, <code>q2p1@p2 0.700</code>, <code>q4p1@p2 0.429</code>) and pin accuracy at 0.125 → 0.0 → 0.125 through d=4 while latency grows <strong>+64%</strong>.</li>
+      <li><strong>The Pareto frontier skips depths 2–4:</strong> frontier = <strong>{d1, d5, d6, d7, d8}</strong>; dominated = <strong>{d2, d3, d4}</strong>. The first frontier step (d1→d5) costs <strong>12,496 ms</strong> per accuracy point; d5→d8 settles to 1,360–2,368 ms per point.</li>
+      <li><strong>The hallucination floor is structural:</strong> at d=8 the unsupported-claim rate bottoms at <strong>8/24 = 0.3333</strong> — the planted claims can never be entailed.</li>
+      <li><strong>Only q3 (MCP ecosystem) is strictly correct at max depth</strong> (all 4 gold entailed, 0 planted cited); its planted claims top out at 0.250 &lt; 0.30.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Charts</h2>
+    <figure style="margin:18px 0">
+      <img src="../runs/citation-entailment-pareto/citation_pareto_chart.png" alt="Pareto scatter of graded accuracy versus assumed latency with bubble sizes proportional to total tokens for depths d=1 through d=8, plus grouped bars of precision, recall, one-minus-hallucination-rate and accuracy per depth" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Accuracy–latency-token Pareto (left; bubble = tokens/6) and per-depth quality metrics (right). The frontier is <strong>{1, 5, 6, 7, 8}</strong>: depths 2–4 are dominated because leaking planted claims hold graded accuracy flat while latency climbs.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <p>Reproduce locally with <code>python3 runs/citation-entailment-pareto/citation_entailment_bench.py</code> (rewrites results.json and citation_pareto_chart.svg/.png byte-identically) and <code>pytest runs/citation-entailment-pareto/test_citation_entailment_bench.py</code> (10 offline tests).</p>
+    <ul>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md">Template 04 — Pareto &amp; Agentic CUA Harness Spec</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua">On-Site Enterprise Playbook — Part 4</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">Published Linked Index</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md">Template 06 — 2-Week SOW</a></li>
+      <li><a href="audit.html">5-Day Remote Audit</a> · <a href="audit-sow.html">1-Page Mutual SOW</a> · <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> · <a href="proof-matrix.html?study=cs-34">Proof Matrix (CS 34)</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="index.html">← back to the portfolio</a></span>
+  </div>
+</footer>
+</body>
+</html>

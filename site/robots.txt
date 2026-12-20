@@ -1,0 +1,49 @@
+# robots.txt — Jonathon Henderson AI-evaluation portfolio
+# Policy (decided 2026-11-30, W27-336): be CITED, not scraped.
+#   ALLOW: search/answer-engine crawlers that cite the site to humans
+#          and recruiters (GPTBot, OAI-SearchBot, ClaudeBot,
+#          Claude-SearchBot, PerplexityBot) + all normal web search.
+#   BLOCK: training-corpus collectors (Google-Extended, CCBot,
+#          anthropic-ai). Portfolio content stays in our repo under our
+#          control; we do not consent to it being folded into a
+#          training set.
+# NOTE: crawlers fetch robots.txt from the HOST root
+#   (https://jhendersonphd.github.io/robots.txt). This file is served at
+#   /ai-eval-portfolio/robots.txt by the project page, so at the host root
+#   this policy is CURRENTLY INERT — the user-root site does not exist yet.
+#   A ready-to-publish mirror is staged at
+#   Work2027/l3-portfolio/user-root/robots.txt; copy it to the root of the
+#   jhendersonphd.github.io user-root repo when that site is published
+#   (owner-gated: it is a GitHub Pages domain change).
+
+# --- general: open to human search engines and citing agents ---
+User-agent: *
+Allow: /
+
+# --- citation / answer-engine crawlers: explicitly welcome ---
+User-agent: GPTBot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+# --- training-data collectors: blocked ---
+User-agent: Google-Extended
+Disallow: /
+
+User-agent: CCBot
+Disallow: /
+
+User-agent: anthropic-ai
+Disallow: /
+
+Sitemap: https://jhendersonphd.github.io/ai-eval-portfolio/sitemap.xml

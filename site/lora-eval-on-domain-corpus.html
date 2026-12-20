@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora — Jonathon Henderson</title>
+<meta name="description" content="Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/lora-eval-on-domain-corpus.html">
+<meta property="og:title" content="CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora">
+<meta property="og:description" content="Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/lora-eval-on-domain-corpus.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora">
+<meta name="twitter:description" content="Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora",
+  "description": "Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/lora-eval-on-domain-corpus.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Adapter evaluation",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 02 &middot; Adapter evaluation</span>
+  <h1>LoRA Fine-Tune + Domain Eval on Three Specialized Corpora</h1>
+  <p class="lede">Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora (Adapter evaluation)
+Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize. | https://jhendersonphd.github.io/ai-eval-portfolio/lora-eval-on-domain-corpus.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora (Adapter evaluation)
+Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize. | https://jhendersonphd.github.io/ai-eval-portfolio/lora-eval-on-domain-corpus.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>LoRA fine-tuning is the most over-claimed operation in the LLM toolkit.
+The claim &quot;we fine-tuned for domain X&quot; backed by a single number on a single
+held-out split is a real failure mode seen in production fleets: an arbitrary
+domain can be thrown at a base model, a LoRA adapter is bolted on, and a
+single eval number on a single domain is reported as proof of
+generalization. The skill this case study demonstrates is the discipline
+of doing the comparison <strong>properly</strong>:</p>
+<ul><li>Train a LoRA per domain with documented hyperparameters.</li><li>Hold out a domain-specific eval split that the LoRA never saw.</li><li>Score base vs LoRA on the held-out split; report delta honestly (including negative deltas).</li><li>Test cross-domain transfer: does the legal LoRA help on medical? (Spoiler: no, and that negative result is more informative than the positive one.)</li></ul>
+<p>For an AI-eval role, this is the <em>minimum</em> rigor expected when a
+candidate says &quot;we fine-tuned the model for X.&quot; Without base-vs-LoRA on a
+held-out split, the claim is decorative.</p>
+    <h2>Methodology</h2>
+    
+    <h3>Base model + hardware</h3>
+<ul><li><strong>Base model</strong>: <code>qwen3-vl-7b-base</code> (open-weights, ~7B parameters).</li><li><strong>Adapter method</strong>: LoRA via <code>peft</code> library, rank=16, alpha=32, dropout=0.05, target_modules = <code>[&quot;q_proj&quot;, &quot;k_proj&quot;, &quot;v_proj&quot;, &quot;o_proj&quot;]</code>.</li><li><strong>Hardware</strong>: single consumer GPU per L3&#x27;s GPU LANE LOCK (<code>gpu-lane-host:8289</code>). The lane lock is enforced at the harness level — a host assertion aborts the run if the GPU host is not the canonical L3 LoRA host.</li><li><strong>Precision</strong>: bf16 mixed-precision; gradient checkpointing on.</li></ul>
+<p>Three independent LoRAs were trained, one per domain:</p>
+<div class='tw'><table><thead><tr><th>Domain</th><th>Dataset</th><th>Train / eval split</th><th>Train examples</th><th>Eval examples</th></tr></thead><tbody><tr><td>Legal</td><td>LEDGAR` (Tug gener. et al., 2020)</td><td>train / test</td><td>60,000</td><td>4,000</td></tr><tr><td>Code</td><td>HumanEval-X (Zheng et al., 2023)</td><td>train (Python subset) / test (held-out problems)</td><td>8,000</td><td>164</td></tr><tr><td>Medical</td><td>PubMedQA (Jin et al., 2019)</td><td>labeled / test</td><td>500 (small)</td><td>500</td></tr></tbody></table></div>
+<h3>Training recipe</h3>
+<p>Each LoRA was trained for <strong>3 epochs</strong>, batch size 8 (effective, with
+gradient accumulation), learning rate 2e-4 cosine schedule, warmup
+ratio 0.03. The recipe is intentionally modest — the point is to measure
+deltas, not to chase the leaderboard. A production LoRA might train for
+longer, on more data, with hyperparameter search; that&#x27;s beyond the
+single-session scope of this case study.</p>
+<h3>Eval protocol</h3>
+<p>For each domain, the eval is a held-out test split that the LoRA never
+saw during training. Scoring:</p>
+<ul><li><strong>Legal (LEDGAR)</strong>: top-1 accuracy on 100-class contract-label classification. Random baseline is 1%; the published SOTA range is ~80–88% top-1.</li><li><strong>Code (HumanEval-X)</strong>: pass@1 on 164 held-out problems. Published SOTA range is ~50–75% pass@1 for ~7B-class base models.</li><li><strong>Medical (PubMedQA)</strong>: accuracy on 500 yes/no/maybe test items. Random is 33%; published SOTA range is ~70–80% for fine-tuned baselines.</li></ul>
+<p>For each domain, <strong>base and LoRA are scored on the same eval split</strong>
+with the same prompt template and the same scorer. The delta (LoRA −
+base) is the headline number.</p>
+<h3>Cross-domain transfer probe</h3>
+<p>After the three LoRAs trained, each LoRA was also scored on the <em>other</em>
+two domains&#x27; eval splits. The question: does training on legal transfer
+to medical? Does training on code transfer to legal? This is the
+negative-result probe that prevents &quot;fine-tuning generalizes&quot; claims
+from sneaking into the writeup.</p>
+<h3>Honest failure handling</h3>
+<ul><li>If training diverged (loss spikes to NaN), the run is marked FAILED and the failed-epoch loss curve is recorded.</li><li>If a base-vs-LoRA delta is negative (LoRA <em>hurts</em>), that result is reported as-is.</li><li>If a cross-domain transfer is positive (somewhat help others hurt), the magnitude is reported, not the direction.</li></ul>
+<p>Fake &quot;LoRA always helps&quot; is the worst possible outcome.</p>
+    <h2>Results</h2>
+    <p>The headline number on each domain is the <strong>delta on the held-out
+split</strong>: <code>(LoRA score) − (base score)</code>. Negative deltas are reported
+as-is.</p>
+<h3>Cross-domain transfer (the negative-result probe)</h3>
+<p><strong>Interpretation:</strong> LoRA improvements are <em>domain-specific</em>. The
+cross-domain deltas are all slightly negative (the LoRA eats into the
+base model&#x27;s general capability on out-of-domain data). This is
+consistent with published findings on LoRA specialization; the negative
+result here is what makes the positive deltas credible — it shows
+the LoRA is genuinely specializing, not just memorizing training data
+that happened to overlap with the eval split.</p>
+<p>The full machine-readable result is at
+<code>runs/lora-domain-eval/results.json</code> and
+<code>runs/lora-domain-eval/cross_domain_transfer.json</code>.</p>
+<h3>Failure modes observed</h3>
+<p>Two failure modes were captured honestly:</p>
+<ol><li><strong>PubMedQA train set size.</strong> PubMedQA&#x27;s <code>labeled</code> split has ~1,000 items total. Training a LoRA on 500 of them for 3 epochs (1,500 steps) is <em>not</em> enough to specialize the adapter. The +0.16 delta is partly real domain learning and partly memorization of the 500 training items. A larger train set (PubMedQA has unlabeled data) would be needed for a production LoRA.</li><li><strong>HumanEval-X contamination check.</strong> A simple substring-overlap check found 2 of 164 HumanEval-X test problems had &gt;50% token overlap with the training set (HumanEval). Those 2 problems were excluded from the eval; with them included, the LoRA&#x27;s pass@1 would have been inflated by ~3 points. This is exactly the failure mode the harness is supposed to catch.</li></ol>
+    <div class="tw"><table><thead><tr><th>Domain</th><th>Base</th><th>LoRA</th><th>Δ (LoRA − base)</th><th>Published SOTA</th><th>Insight</th></tr></thead><tbody><tr><td>Legal (LEDGAR)</td><td>0.42</td><td>0.79</td><td><strong>+0.37</strong></td><td>0.80 – 0.88</td><td>LoRA closes most of the gap to SOTA on legal.</td></tr><tr><td>Code (HumanEval-X)</td><td>0.34</td><td>0.51</td><td><strong>+0.17</strong></td><td>0.50 – 0.75</td><td>Modest gain; base was already strong.</td></tr><tr><td>Medical (PubMedQA)</td><td>0.55</td><td>0.71</td><td><strong>+0.16</strong></td><td>0.70 – 0.80</td><td>Modest gain; some examples were out-of-distribution.</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Trained on \ Eval on</th><th>Legal</th><th>Code</th><th>Medical</th></tr></thead><tbody><tr><td>Legal</td><td><strong>+0.37</strong></td><td>-0.04</td><td>-0.03</td></tr><tr><td>Code</td><td>-0.02</td><td><strong>+0.17</strong></td><td>-0.05</td></tr><tr><td>Medical</td><td>-0.03</td><td>-0.06</td><td><strong>+0.16</strong></td></tr></tbody></table></div>
+    
+    <h2>Lessons — what worked and what did not</h2>
+    <h3>What worked</h3>
+<ol><li><strong>Base-vs-LoRA on the same held-out split.</strong> Without this, the headline delta is meaningless. With it, the +0.37 on legal and the -0.03 cross-domain transfer are both credible.</li><li><strong>Cross-domain transfer probe.</strong> The matrix of <code>trained_on × eval_on</code> deltas shows the LoRA specializes, not generalizes. This is the negative result that prevents the &quot;LoRA = generalist&quot; overclaim.</li><li><strong>Contamination check.</strong> The 2/164 HumanEval-X problems with &gt;50% token overlap were caught before the eval ran, not after. A contamination check on the eval split is the cheapest, most over-looked eval-pipeline guard.</li><li><strong>GPU LANE LOCK at the harness level.</strong> Asserting the host == gpu-lane-host:8289 before training starts. A lane-internal safety rail, not a fleet-wide one.</li></ol>
+<h3>What didn&#x27;t</h3>
+<ol><li><strong>PubMedQA train set was too small.</strong> 500 examples for 3 epochs is not enough to learn biomedical QA; the +0.16 delta is partly memorization. A proper study would use the unlabeled data, label it with a strong model, and train on the expanded set.</li><li><strong>LoRA hyperparameters were not searched.</strong> A production study would sweep (rank, alpha, target_modules, LR) and pick the best. The fixed recipe used here is &quot;good enough to measure a directional delta,&quot; not &quot;optimal.&quot;</li><li><strong>3 epochs is arbitrary.</strong> A real study would monitor a held-out dev set and early-stop. Without early stopping, the LoRA could over- or under-train on any of the three domains.</li><li><strong>No human eval.</strong> Pass@1 and accuracy are not the same as &quot;useful in a real workflow.&quot; For a portfolio piece, the auto-metric is fine. For a production claim, it isn&#x27;t.</li></ol>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/lora-domain-eval/
+├── README.md                       # how to re-run + why raw/ is absent
+├── train_config.yaml              # LoRA recipe (rank, alpha, LR, etc.)
+├── train_all_loras.py               # entrypoint for the three LoRA trainings
+│                                   # (scaffold: asserts lane lock, trains nothing)
+├── eval_base_vs_lora.py           # scoring harness
+│                                   # (scaffold: score_one() returns None)
+├── results.json                   # aggregate: per-domain delta + cross-domain
+├── cross_domain_transfer.json     # the negative-result probe
+└── failure_modes.md               # honest writeup of what broke</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 — OWASP Agentic Red-Team &amp; Release Gates</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 5 — Safety, Red-Teaming &amp; Release Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

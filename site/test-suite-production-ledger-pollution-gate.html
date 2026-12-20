@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate — Jonathon Henderson</title>
+<meta name="description" content="96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors).">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/test-suite-production-ledger-pollution-gate.html">
+<meta property="og:title" content="CS 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate">
+<meta property="og:description" content="96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors).">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/test-suite-production-ledger-pollution-gate.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate">
+<meta name="twitter:description" content="96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors).">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 20 — Test-Suite Production-State & Append-Only Ledger Pollution Gate",
+  "description": "96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -\u003e 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -\u003e 100.0% (40 -\u003e 0 ghost errors).",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/test-suite-production-ledger-pollution-gate.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Governance & ledgers",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 20 &middot; Governance &amp; ledgers</span>
+  <h1>Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate</h1>
+  <p class="lede">96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors).</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate (Governance &amp; ledgers)
+96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors). | https://jhendersonphd.github.io/ai-eval-portfolio/test-suite-production-ledger-pollution-gate.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate (Governance &amp; ledgers)
+96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors). | https://jhendersonphd.github.io/ai-eval-portfolio/test-suite-production-ledger-pollution-gate.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>In production agentic governance stacks, two subtle bugs corrupt the very human-approval and audit ledgers meant to keep the system safe:</p>
+<ol><li><strong>Safety test suites polluting live human-approval queues:</strong> Integration tests exercising high-risk action gates (<code>Checkout</code>, <code>Submit Application</code>, <code>Send Email</code>, <code>Delete Resource</code>) pass when the gate blocks the action — <strong>but</strong> if a test forgets an opt-in <code>tmp_path</code> fixture, the gate still appends a synthetic <code>pending</code> approval request into the live production <code>approval_events.jsonl</code> queue! Over time, synthetic test noise floods the human operator&#x27;s real approval inbox.</li><li><strong>Single-pass append-only ledger retraction bugs:</strong> Because production audit logs are strictly append-only, retracting a synthetic or erroneous event appends a later <code>retracted</code> tombstone. A naive single-pass forward reader emits the original event before reading the later tombstone — and when concurrent writers share a second-granularity timestamp <code>(id, ts)</code>, naive set-based retraction either misses the tombstone or deletes the wrong sibling event.</li></ol>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="Test-Suite Production-State Isolation and Two-Pass Occurrence-Indexed Ledger Retraction Architecture">
+    <defs><marker id="arr20" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="154" height="172" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="89" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Safety Test Suite</text>
+    <text x="89" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">96 gate invocations</text>
+    <text x="89" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">Checkout / Send</text>
+    <text x="89" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">Submit / Delete</text>
+    <text x="89" y="134" text-anchor="middle" fill="var(--warn)" font-size="10.5">Opt-in: 36 leaks</text>
+    <text x="89" y="152" text-anchor="middle" fill="var(--muted)" font-size="10">6,359 B live queue</text>
+    <line x1="166" y1="110" x2="196" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr20)"/>
+    <rect x="200" y="24" width="166" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="283" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Autouse + Delta Gate</text>
+    <text x="283" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">scratch redirect</text>
+    <text x="283" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">cold byte-delta == 0</text>
+    <text x="283" y="116" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">96/96 (100%)</text>
+    <text x="283" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 live pollutions</text>
+    <text x="283" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">+37.50 pp isolation</text>
+    <line x1="366" y1="110" x2="396" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr20)"/>
+    <rect x="400" y="24" width="164" height="172" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="482" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Append-Only Log</text>
+    <text x="482" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">120 replay scenarios</text>
+    <text x="482" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">late tombstones</text>
+    <text x="482" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">dup-sec (id, ts)</text>
+    <text x="482" y="134" text-anchor="middle" fill="var(--warn)" font-size="10.5">1-Pass: 40 errors</text>
+    <text x="482" y="152" text-anchor="middle" fill="var(--muted)" font-size="10">66.7% exact</text>
+    <line x1="564" y1="110" x2="594" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr20)"/>
+    <rect x="598" y="24" width="150" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="673" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">2-Pass Retraction</text>
+    <text x="673" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">(id, ts, occ) index</text>
+    <text x="673" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">deterministic filter</text>
+    <text x="673" y="116" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">120/120 (100%)</text>
+    <text x="673" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 ghost errors</text>
+    <text x="673" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">+33.33 pp replay</text>
+  </svg>
+  <figcaption>Autouse scratch-path redirection plus a cold subprocess byte-delta gate cuts live approval-queue pollution from 36 to 0; two-pass (id, ts, occurrence) retraction lifts append-only ledger replay fidelity from 66.7% to 100%.</figcaption>
+</figure>
+    <p><code>eval_ledger_pollution_gate.py</code> executes both experiments deterministically (<code>seed=42</code>, stdlib only, <code>&lt;0.5 s</code> on any fresh <code>git clone</code>):</p>
+<div class='tw'><table><thead><tr><th>Experiment</th><th>Corpus</th><th>Baseline vs Shipped Gate</th></tr></thead><tbody><tr><td><strong>A. Approval-Queue Test Isolation</strong></td><td><code>96</code> safety-gate test invocations (<code>Checkout</code>, <code>Submit Application</code>, <code>Send Email</code>, <code>Delete Resource</code>)</td><td><code>opt_in_fixture_isolation</code> vs <code>autouse_path_redirect_plus_cold_subprocess_byte_delta_gate</code> (<code>autouse</code> scratch-path redirect + cold subprocess byte-delta assertion proving <code>live_bytes_delta == 0</code>)</td></tr><tr><td><strong>B. Append-Only Ledger Retraction Replay</strong></td><td><code>120</code> replay scenarios (<code>80</code> clean, <code>20</code> late single tombstones, <code>20</code> duplicate-second <code>(id, ts)</code> partial retractions)</td><td><code>single_pass_tombstone_reader</code> vs <code>two_pass_occurrence_indexed_retraction</code> (Pass 1 indexes <code>(id, ts, occurrence)</code> tombstones; Pass 2 filters active events)</td></tr></tbody></table></div>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Safety Test Suite Approval-Queue Isolation (<code>96</code> invocations)</h3>
+<p>- <strong>Measured delta:</strong> <strong><code>36 → 0</code></strong> live approval-queue pollutions (<strong><code>+37.50 pp</code></strong> clean isolation, <code>0</code> bytes leaked to production state).</p>
+<h3>2. Append-Only Ledger Retraction Replay (<code>120</code> scenarios)</h3>
+<p>- <strong>Measured delta:</strong> <strong><code>66.67% → 100.00%</code></strong> exact replay fidelity (<strong><code>+33.33 pp</code></strong>), eliminating <strong><code>40/40</code></strong> ghost-event and duplicate-second collision errors.</p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Isolation Strategy</th><th>Clean Isolation Rate</th><th>95% Wilson CI</th><th>Live Queue Pollutions</th><th>Live Bytes Leaked</th></tr></thead><tbody><tr><td><strong><code>opt_in_fixture_isolation</code></strong></td><td><strong>62.50%</strong> (<code>60/96</code>)</td><td><code>[0.5251, 0.7153]</code></td><td><strong>36</strong></td><td><code>6,359 B</code></td></tr><tr><td><strong><code>autouse_path_redirect_plus_cold_subprocess_byte_delta_gate</code></strong></td><td><strong>100.00%</strong> (<code>96/96</code>)</td><td><code>[0.9615, 1.0000]</code></td><td><strong>0</strong></td><td><strong><code>0 B</code></strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Ledger Reader</th><th>Exact Replay Accuracy</th><th>95% Wilson CI</th><th>Ghost / Collision Errors</th></tr></thead><tbody><tr><td><strong><code>single_pass_tombstone_reader</code></strong></td><td><strong>66.67%</strong> (<code>80/120</code>)</td><td><code>[0.5783, 0.7447]</code></td><td><strong>40</strong></td></tr><tr><td><strong><code>two_pass_occurrence_indexed_retraction</code></strong></td><td><strong>100.00%</strong> (<code>120/120</code>)</td><td><code>[0.9690, 1.0000]</code></td><td><strong>0</strong></td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>Run <code>python3 runs/production-ledger-pollution-gate/eval_ledger_pollution_gate.py</code> offline in under 0.5 s (stdlib only, 100% Enterprise SFW) to reproduce all 96 approval-queue isolation checks and 120 two-pass ledger retraction replays.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/production-ledger-pollution-gate/
+├── README.md
+├── eval_ledger_pollution_gate.py     # stdlib-only deterministic harness (&lt;0.5s)
+├── results.json                      # isolation + retraction replay tables
+├── test_ledger_pollution_gate.py     # 5 offline pytest tests
+└── raw/
+    ├── approval_queue_isolation.jsonl # 96 safety-gate test invocations
+    └── ledger_retraction_replay.jsonl # 120 append-only retraction replays</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/01-day1-vpc-intake-and-otel-schema.md" target="_blank" rel="noopener">Template 01 — Day-1 VPC Intake &amp; OTel Schema</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-1-intake" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 1 — Day-1 Security, Access &amp; Telemetry Intake)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

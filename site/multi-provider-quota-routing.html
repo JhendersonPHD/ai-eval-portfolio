@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts — Jonathon Henderson</title>
+<meta name="description" content="The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive &#x27;a timeout means dead&#x27; rule would burn 18 rungs; the shipped second opinion burns 0.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/multi-provider-quota-routing.html">
+<meta property="og:title" content="CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts">
+<meta property="og:description" content="The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive &#x27;a timeout means dead&#x27; rule would burn 18 rungs; the shipped second opinion burns 0.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/multi-provider-quota-routing.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts">
+<meta name="twitter:description" content="The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive &#x27;a timeout means dead&#x27; rule would burn 18 rungs; the shipped second opinion burns 0.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts",
+  "description": "The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive 'a timeout means dead' rule would burn 18 rungs; the shipped second opinion burns 0.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/multi-provider-quota-routing.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "LLM platform routing",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 14 &middot; LLM platform routing</span>
+  <h1>Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts</h1>
+  <p class="lede">The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive &#x27;a timeout means dead&#x27; rule would burn 18 rungs; the shipped second opinion burns 0.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts (LLM platform routing)
+The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive &#x27;a timeout means dead&#x27; rule would burn 18 rungs; the shipped second opinion burns 0. | https://jhendersonphd.github.io/ai-eval-portfolio/multi-provider-quota-routing.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts (LLM platform routing)
+The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive &#x27;a timeout means dead&#x27; rule would burn 18 rungs; the shipped second opinion burns 0. | https://jhendersonphd.github.io/ai-eval-portfolio/multi-provider-quota-routing.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>The fleet routes work across nine provider pools. Each pool has a quota
+window, a price and a latency. Every morning the owner asks the same
+question: <strong>which pools are alive, how fast are they, and what is the
+rollover order if one dies?</strong></p>
+<p>The naive way to answer it is to send a probe and see whether it comes
+back. The naive way to <em>route</em> on it is: if the probe did not answer, the
+pool is dead, roll over. That is wrong in the common case, and the error
+is expensive twice:</p>
+<ol><li><strong>A BUSY pool QUEUES the probe and blows the timeout</strong> while it is alive and making progress. The local inference servers serve ONE request at a time (<code>--max-num-seqs 1</code>), so a probe arriving during a long generation waits in the queue. <strong>This is the common case, not the rare one.</strong></li><li><strong>A RATE-LIMITED pool (HTTP 429) is alive and healthy.</strong> It is refusing more work right now. Calling it dead burns the rollover ladder on a working pool.</li></ol>
+<p>So a two-state probe (<code>up</code> / <code>down</code>) is the wrong instrument. The probe has
+to separate <strong>four</strong> states — <code>live</code>, <code>busy</code>, <code>dead</code>, <code>unknown</code> — and it
+has to get the <em>second</em> one right, because &quot;busy&quot; is the case that
+dominates.</p>
+<p>The skills on display:</p>
+<ul><li><strong>Evaluating a control-plane decision, not a provider.</strong> A provider benchmark tells you which vendor is faster today. This tells you whether the fleet&#x27;s <em>classifier</em> can tell a busy server from a dead one — which is the thing that breaks the ladder.</li><li><strong>Designing the counterfactual.</strong> The naive baseline is measured alongside the shipped rule, so the value of the second opinion is a number rather than an assertion.</li><li><strong>Knowing when a Pareto frontier is a trap</strong>, and fixing it with the dimension that was missing.</li><li><strong>Sizing a scenario so it actually exercises the thing being measured.</strong></li></ul>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 210" role="img" aria-label="Multi-Provider Quota Routing Evaluation Architecture: server behaviours through the production probe classifier into live, busy and dead states and the rollover cost">
+    <defs><marker id="arr14" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="36" width="146" height="124" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="85" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Server states</text>
+    <text x="85" y="80" text-anchor="middle" fill="var(--fg2)" font-size="10.5">7 behaviours</text>
+    <text x="85" y="100" text-anchor="middle" fill="var(--muted)" font-size="10">answers / 429 / 503</text>
+    <text x="85" y="118" text-anchor="middle" fill="var(--muted)" font-size="10">timeout / refused</text>
+    <text x="85" y="140" text-anchor="middle" fill="var(--fg2)" font-size="10.5">9 pools, 63 cases</text>
+    <line x1="158" y1="98" x2="192" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr14)"/>
+    <rect x="196" y="24" width="180" height="148" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="286" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Production probe</text>
+    <text x="286" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">imported, not copied</text>
+    <text x="286" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">real chat completion, 3s</text>
+    <text x="286" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">2nd opinion: /metrics</text>
+    <text x="286" y="130" text-anchor="middle" fill="var(--fg2)" font-size="10.5">timeout != dead</text>
+    <text x="286" y="152" text-anchor="middle" fill="var(--fg2)" font-size="10.5">429/503 != dead</text>
+    <line x1="376" y1="98" x2="410" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr14)"/>
+    <rect x="414" y="24" width="106" height="70" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.4"/>
+    <text x="467" y="46" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">LIVE</text>
+    <text x="467" y="66" text-anchor="middle" fill="var(--fg2)" font-size="10.5">answered</text>
+    <text x="467" y="84" text-anchor="middle" fill="var(--muted)" font-size="10">recall 100%</text>
+    <rect x="414" y="102" width="106" height="70" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.4"/>
+    <text x="467" y="124" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">BUSY</text>
+    <text x="467" y="144" text-anchor="middle" fill="var(--fg2)" font-size="10.5">queued / limited</text>
+    <text x="467" y="162" text-anchor="middle" fill="var(--muted)" font-size="10">recall 100%</text>
+    <rect x="528" y="24" width="106" height="70" rx="10" fill="var(--panel2)" stroke="var(--accent2)" stroke-width="1.4"/>
+    <text x="581" y="46" text-anchor="middle" fill="var(--accent2)" font-size="12" font-weight="700">DEAD</text>
+    <text x="581" y="66" text-anchor="middle" fill="var(--fg2)" font-size="10.5">engine down</text>
+    <text x="581" y="84" text-anchor="middle" fill="var(--muted)" font-size="10">recall 100%</text>
+    <rect x="528" y="102" width="106" height="70" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.4"/>
+    <text x="581" y="124" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Rung burned</text>
+    <text x="581" y="144" text-anchor="middle" fill="var(--fg2)" font-size="10.5">naive: 18 rungs</text>
+    <text x="581" y="162" text-anchor="middle" fill="var(--muted)" font-size="10">shipped: 0</text>
+    <line x1="634" y1="98" x2="668" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr14)"/>
+    <rect x="672" y="36" width="76" height="124" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="710" y="62" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-weight="700">Rollover</text>
+    <text x="710" y="84" text-anchor="middle" fill="var(--fg2)" font-size="10">30 + 70</text>
+    <text x="710" y="102" text-anchor="middle" fill="var(--muted)" font-size="10">5h window</text>
+    <text x="710" y="124" text-anchor="middle" fill="var(--fg2)" font-size="10.5">$0.0784</text>
+    <text x="710" y="142" text-anchor="middle" fill="var(--muted)" font-size="10">1250 ms</text>
+  </svg>
+  <figcaption>Multi-provider routing evaluation: the production probe classifier separates live, busy and dead across seven server behaviours and nine pools, and the counterfactual measures what the naive timeout rule would have burned.</figcaption>
+</figure>
+    <p>The production probe layer lives at
+<code>Work2027/ops/dashboard/model_pools.py</code>. It probes all nine pools
+concurrently with a real chat completion, because a <code>GET /v1/models</code>
+answers in 5 ms on a wedged server and would report a false pass.</p>
+<p><strong>The harness imports that production module</strong> and drives its classifier
+with deterministic <strong>fake transports</strong>. Each transport reproduces one
+observable server behaviour: the chat call answers; refuses with <code>429</code>;
+refuses with <code>503</code>; times out; refuses the connection — and, separately,
+whether the engine&#x27;s own liveness endpoint answers. The classifier is not
+modified in any way.</p>
+<div class='tw'><table><thead><tr><th>Component</th><th>Detail</th></tr></thead><tbody><tr><td>Production code under test</td><td><code>ops/dashboard/model_pools.py</code> — <code>_chat_probe</code>, <code>_liveness_probe</code>, <code>ROLLOVER_ORDER</code>, the probe timeouts</td></tr><tr><td>Pools</td><td>9, in the production rollover order</td></tr><tr><td>Behaviours</td><td>7 — <code>answered</code>, <code>rate_limited</code>, <code>capacity_limited</code>, <code>busy_queue</code>, <code>wedged_but_up</code>, <code>dead</code>, <code>dead_no_liveness</code></td></tr><tr><td>Corpus</td><td>9 pools × 7 behaviours = <strong>63 cases</strong></td></tr><tr><td>Probe timeout</td><td><code>3.0 s</code> (<code>LONG_PROBE_TIMEOUT_S = 12.0 s</code> for the cloud probe)</td></tr><tr><td>Second opinion</td><td>the engine&#x27;s own <code>/metrics</code> or <code>/routing</code> endpoint</td></tr><tr><td>Offline</td><td>no provider, no key, no network; <code>pytest</code> in <code>0.06 s</code></td></tr></tbody></table></div>
+<p><strong>The ladder is PINNED, and the pin is checked (upgraded 8 → 9 rungs on 2026-12-04).</strong>
+When the production ladder in <code>ops/dashboard/model_pools.py</code> grew from 8 rungs to 9 on 2026-12-03 (inserting a coding-plan subscription pool at position 4), the original 8-rung fingerprint pin immediately flagged the drift instead of silently shifting five tiers onto the wrong names. For v2.0.0, the 9th rung (<code>coding-plan-rung</code>) was measured across 5 live round-trip probes (<code>3301.4, 3345.5, 3634.9, 4414.0, 3293.5 ms</code> — median <strong><code>3345.5 ms</code></strong>, mean <code>3597.9 ms</code>; 5/5 healthy calls exceed <code>PROBE_TIMEOUT_S = 3.0 s</code> and therefore require <code>LONG_PROBE_TIMEOUT_S = 12.0 s</code>, plus <code>temperature=1</code> and <code>max_tokens=256</code> to accommodate reasoning-token output). The checksummed fingerprint pin (<code>assert_pin_intact()</code>) was then upgraded to all 9 rungs (<code>drifted: false</code>), verified against both tampered-pin rejection and fresh-clone reproduction.</p>
+<p><strong>What this measures, and what it does not.</strong> It measures the shipped
+<strong>classifier</strong> and the <strong>rollover policy</strong>: whether a busy pool is
+distinguished from a dead endpoint, and what each misclassification costs
+the ladder. It does <strong>not</strong> measure provider availability, price or
+latency — those are properties of the providers, not of the code. The
+transports are a deterministic <em>model</em> of the observable server states.</p>
+<p><strong>The pool profile is configuration, not a fresh measurement.</strong> The prices,
+latencies and slot counts used for the cost arithmetic are the fleet&#x27;s own
+recorded configuration, and the results file labels them as such.</p>
+<h3>The four-state rule under test</h3>
+<p>The production rule, in the harness&#x27;s own words:</p>
+<div class='tw'><table><thead><tr><th>Observation</th><th>Label</th><th>Why</th></tr></thead><tbody><tr><td>the chat call answers</td><td><code>live</code></td><td>it is serving</td></tr><tr><td>HTTP <code>429</code> or <code>503</code></td><td><code>busy</code></td><td>alive, refusing work now — <strong>not</strong> dead</td></tr><tr><td>the chat call times out <strong>and</strong> the engine&#x27;s own endpoint answers</td><td><code>busy</code></td><td>it is alive and queued; the second opinion decides</td></tr><tr><td>the chat call times out <strong>and</strong> the engine&#x27;s own endpoint does not answer</td><td><code>dead</code></td><td>it is gone</td></tr></tbody></table></div>
+<p>The naive rule — <em>a timeout means dead</em> — is measured as the baseline.</p>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Classifier accuracy</h3>
+<h3>2. The counterfactual — what the naive rule would have cost</h3>
+<p>Half of all busy-queue timeouts would have taken a working pool out of
+the ladder. Each burn is a rollover to the next rung — and the next rung
+is both <strong>slower and more expensive</strong> than the pool that was merely
+queueing. For example, a busy <code>local-queueing</code> (<code>121 ms</code>, free) misread as
+dead rolls the ladder to <code>council-chair</code> (<code>1400 ms</code>, <code>$0.28 / 1M out</code>) —
+a <strong>+1279 ms latency penalty</strong> and the first paid rung, for nothing.</p>
+<p>That is the whole argument for the second opinion: it is not that the
+naive rule is <em>wrong</em> about dead endpoints. It is right about those. It
+is wrong about <strong>busy</strong> ones, and busy is what a single-slot server looks
+like most of the time.</p>
+<h3>3. The 5-hour quota window</h3>
+<p>A representative window: <code>100</code> requests × <code>4000</code> output tokens. The
+primary&#x27;s window budget covers <code>30</code> requests, so <code>70</code> overflow.</p>
+<p>The allocation is <code>30</code> to the primary and <code>70</code> to the next rung. The
+blended latency of <code>1250 ms</code> against the primary&#x27;s own <code>900 ms</code> is the
+<strong>price of the rollover</strong> — a <code>+350 ms</code> tax paid by every request in the
+window for the primary&#x27;s quota being spent at 30% utilization. The
+simulation is what makes &quot;the rollover ladder&quot; a costed decision instead
+of a list.</p>
+<h3>4. The cost/latency Pareto frontier — and why the 2-D version is a trap</h3>
+<p>&gt; <strong>On the pool names.</strong> The production pools are named after real
+&gt; infrastructure. The published names above are <strong>role descriptors</strong>, mapped
+&gt; by <strong>position</strong> in the production rollover ladder so the real ids are
+&gt; never written into this repository. The evaluation still runs against the
+&gt; production ladder, the production pool set and the production probe — only
+&gt; the names change. A test asserts that no internal name reaches an
+&gt; artifact.</p>
+<p>On cost and latency alone, <code>local-queueing</code> dominates every other point:
+it is free <strong>and</strong> the fastest. <strong>That answer is wrong.</strong> It serves <strong>one
+request at a time</strong> — its <code>121 ms</code> is only reachable at very low volume —
+so under load it queues, which is precisely the busy-queue timeout this
+study&#x27;s classifier exists to handle. The frontier is a latency/cost
+frontier, not a capacity one, and the fix is to put capacity in the
+dominance test.</p>
+<p>The honest frontier is a real decision: <code>local-queueing</code> and <code>local-vision</code>
+are free and fast but capacity-limited; <code>gateway-rung</code> is the most
+concurrent pool at <code>64</code> slots; <code>primary-subscription</code> is free, <code>20</code> slots
+and <code>900 ms</code>, which is why it is the primary.</p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Behaviour</th><th>Truth</th><th>Classified as</th><th>Cases</th><th>Correct</th></tr></thead><tbody><tr><td><code>answered</code></td><td><code>live</code></td><td><code>live</code></td><td>9</td><td><strong>9</strong></td></tr><tr><td><code>rate_limited</code> (HTTP 429)</td><td><code>busy</code></td><td><code>busy</code></td><td>9</td><td><strong>9</strong></td></tr><tr><td><code>capacity_limited</code> (HTTP 503)</td><td><code>busy</code></td><td><code>busy</code></td><td>9</td><td><strong>9</strong></td></tr><tr><td><code>busy_queue</code> (timeout, engine up)</td><td><code>busy</code></td><td><code>busy</code></td><td>9</td><td><strong>9</strong></td></tr><tr><td><code>wedged_but_up</code> (timeout, engine up)</td><td><code>busy</code></td><td><code>busy</code></td><td>9</td><td><strong>9</strong></td></tr><tr><td><code>dead</code> (connection refused, engine down)</td><td><code>dead</code></td><td><code>dead</code></td><td>9</td><td><strong>9</strong></td></tr><tr><td><code>dead_no_liveness</code> (timeout, engine down)</td><td><code>dead</code></td><td><code>dead</code></td><td>9</td><td><strong>9</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Metric</th><th>Value</th><th>95% Wilson CI</th></tr></thead><tbody><tr><td>Classifier accuracy</td><td><strong>100.00%</strong> (63/63)</td><td><strong>[0.9425, 1.0000]</strong></td></tr><tr><td>Busy recall</td><td><strong>100.00%</strong></td><td><strong>[0.9036, 1.0000]</strong></td></tr><tr><td>Dead recall</td><td><strong>100.00%</strong></td><td><strong>[0.8241, 1.0000]</strong></td></tr><tr><td>Live recall</td><td><strong>100.00%</strong></td><td><strong>[0.7009, 1.0000]</strong></td></tr><tr><td>Busy pools misclassified as dead</td><td><strong>0</strong></td><td>—</td></tr><tr><td>Dead pools kept in the ladder</td><td><strong>0</strong></td><td>—</td></tr><tr><td>Healthy pools skipped</td><td><strong>0</strong></td><td>—</td></tr><tr><td>Cases where the second opinion was consulted</td><td><strong>36</strong></td><td>—</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Rule</th><th>Busy pools misread as dead</th><th>Rate</th><th>Rungs burned</th></tr></thead><tbody><tr><td><strong>Naive:</strong> a chat timeout means dead</td><td><strong>18</strong></td><td>50.00% of the busy cases</td><td><strong>18</strong></td></tr><tr><td><strong>Shipped:</strong> a timeout gets a second opinion</td><td><strong>0</strong></td><td>0.00%</td><td><strong>0</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Measurement</th><th>Value</th></tr></thead><tbody><tr><td>Window</td><td><code>5.0 h</code></td></tr><tr><td>Requests</td><td>100</td></tr><tr><td>Output tokens per request</td><td>4000</td></tr><tr><td>Served by the primary</td><td><strong>30</strong></td></tr><tr><td>Overflow routed down the ladder</td><td><strong>70</strong></td></tr><tr><td>Unallocated</td><td><strong>0</strong></td></tr><tr><td>Total cost</td><td><strong><code>$0.0784</code></strong></td></tr><tr><td>Mean latency</td><td><strong><code>1250 ms</code></strong></td></tr><tr><td>Cost per request</td><td><code>$0.00078</code></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Pool (published role)</th><th>$/1M out</th><th>Latency</th><th>Slots</th><th>Quota left</th></tr></thead><tbody><tr><td><code>primary-subscription</code></td><td>$0.00</td><td>900 ms</td><td>20</td><td>100%</td></tr><tr><td><code>council-chair</code></td><td>$0.28</td><td>1400 ms</td><td>32</td><td>100%</td></tr><tr><td><code>council-skeptic</code></td><td>$0.22</td><td>1700 ms</td><td>32</td><td>100%</td></tr><tr><td><code>fast-text-rung</code></td><td>$0.16</td><td>2100 ms</td><td>16</td><td>78%</td></tr><tr><td><code>coding-plan-rung</code></td><td>$0.00</td><td>3346 ms (5-trial median)</td><td>16</td><td>100%</td></tr><tr><td><code>analyst-rung</code></td><td>$0.12</td><td>2400 ms</td><td>16</td><td>55%</td></tr><tr><td><code>gateway-rung</code></td><td>$0.09</td><td>3100 ms</td><td>64</td><td>92%</td></tr><tr><td><code>local-queueing</code></td><td>$0.00</td><td>121 ms</td><td><strong>1</strong></td><td>100%</td></tr><tr><td><code>local-vision</code></td><td>$0.00</td><td>145 ms</td><td>4</td><td>100%</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Frontier</th><th>Members</th></tr></thead><tbody><tr><td><strong>Naive (cost + latency only)</strong></td><td><code>local-queueing</code> — <strong>one pool</strong></td></tr><tr><td><strong>Honest (cost + latency + capacity)</strong></td><td><code>local-queueing</code>, <code>local-vision</code>, <code>primary-subscription</code>, <code>council-chair</code>, <code>council-skeptic</code>, <code>gateway-rung</code></td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>Open the <a href="playground.html#routing">CS 14 Routing &amp; Rollover Sandbox</a> in the playground to toggle the shipped <code>2nd-opinion</code> probe classifier against the naive <code>timeout=dead</code> baseline across all 9 pools &times; 7 server behaviours (63 cases), toggle the 3-D capacity-aware vs 2-D Pareto frontier, and sweep the 5-hour quota-window rollover simulator &mdash; or run <code>python3 runs/provider-routing-eval/eval_routing.py</code> offline in under 1 s.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    <p><strong>What worked.</strong> Measuring the <strong>counterfactual</strong> next to the shipped rule.
+&quot;100% accuracy&quot; on its own says nothing about whether the classifier
+matters. &quot;The naive rule would have burned 18 rungs; the shipped rule
+burns 0&quot; is the number that justifies the design, and it comes from the
+same corpus.</p>
+<p><strong>What did not work, and was fixed.</strong> The quota-window simulation was
+first sized so that the primary&#x27;s quota <strong>covered</strong> the whole window&#x27;s
+demand. It therefore had no overflow, allocated nothing, cost <code>$0.0000</code>
+and reported a clean result — while measuring nothing at all. A scenario
+that cannot fail teaches nothing, and a green result from it is the most
+dangerous kind of green. The test suite now asserts <code>overflow_requests &gt; 0</code>
+and <code>total_cost_usd &gt; 0</code>, so the scenario cannot silently become vacuous
+again.</p>
+<p><strong>The Pareto frontier needed a third dimension</strong> for the same reason. The
+2-D answer was confidently wrong — one pool, free and fastest — because
+the dimension that actually breaks it (capacity) was not in the comparison.</p>
+<p><strong>What this does NOT claim.</strong></p>
+<ul><li><strong>It does not measure provider availability, price or latency.</strong> Those are properties of the providers. The pool profile is the fleet&#x27;s recorded configuration, labelled as configuration.</li><li><strong>The corpus is 63 cases over 7 behaviours across 9 pools.</strong> The behaviour set is chosen to cover the branches the production probe has, not sampled from a live failure distribution. The <code>100%</code> accuracy is a property of this corpus.</li><li><strong>It does not measure the rollover&#x27;s real-world recovery.</strong> It measures which rungs the classifier burns, not how long a recovery takes.</li><li><strong>The quota simulation is a model.</strong> One window, <code>100</code> requests, one quota shape. It is arithmetic over the configuration, not a trace of a real window.</li><li><strong>It does not exercise the credential paths.</strong> Which key is stale, and how a <code>401</code> differs from a <code>429</code>, are handled elsewhere and are not tested here.</li><li><strong>It measures ONE ladder, and that ladder is pinned.</strong> The 9 pools here match the live 9-rung production rollover ladder measured on 2026-12-04 (<code>drifted: false</code>). If the production ladder changes again, the checksummed fingerprint pin (<code>assert_pin_intact()</code>) will flag it loudly in <code>scope.ladder_drift</code> and on stderr rather than silently shifting tier names.</li></ul>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/provider-routing-eval/
+├── README.md                        # reproduction commands and scope
+├── eval_routing.py                  # the harness (imports the production classifier)
+├── results.json                     # accuracy, burn analysis, window sim, both frontiers
+├── test_provider_routing.py         # 16 pytest regression tests (0.06s offline)
+└── raw/
+    └── routing_cases.jsonl           # all 63 per-case observations and labels</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 — 3-D Pareto, Agentic Pyramid &amp; CUA Spec</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 4 — 3-D Pareto &amp; Agentic/CUA Evals)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

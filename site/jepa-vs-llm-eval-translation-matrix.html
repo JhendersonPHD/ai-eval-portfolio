@@ -1,0 +1,1728 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>5 Ways JEPA World Models Break LLM Eval Playbooks — Interactive Diagnostic</title>
+<style>
+  :root {
+    --bg: #070b13;
+    --bg-elev: #0d1422;
+    --card: #101828;
+    --card-hi: #142033;
+    --line: rgba(148, 163, 184, 0.16);
+    --line-hi: rgba(56, 189, 248, 0.42);
+    --text: #e6edf7;
+    --muted: #93a4bc;
+    --dim: #64748b;
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.13);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --serif: Georgia, Cambria, "Times New Roman", Times, serif;
+    --radius: 14px;
+    --maxw: 1180px;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(1200px 600px at 12% -5%, rgba(56, 189, 248, 0.11), transparent 58%),
+      radial-gradient(900px 500px at 90% 4%, rgba(251, 113, 133, 0.08), transparent 55%),
+      var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    line-height: 1.55;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  a { color: var(--cyan); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+
+  .wrap {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 0 22px 72px;
+  }
+
+  /* Top sticky nav */
+  header.topbar {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    backdrop-filter: blur(10px);
+    background: rgba(7, 11, 19, 0.84);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: var(--maxw);
+    margin: 0 auto;
+    padding: 12px 22px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--text);
+  }
+  .brand-dot {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--cyan);
+    box-shadow: 0 0 12px var(--cyan);
+  }
+  nav.links {
+    display: flex;
+    gap: 18px;
+    font-size: 13px;
+  }
+  nav.links a { color: var(--muted); }
+  nav.links a:hover { color: var(--text); text-decoration: none; }
+
+  /* Hero */
+  .hero {
+    padding: 48px 0 30px;
+    border-bottom: 1px solid var(--line);
+  }
+  .eyebrow-row {
+    display: flex;
+    gap: 10px;
+    flex-wrap: wrap;
+    margin-bottom: 16px;
+  }
+  .pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    padding: 4px 11px;
+    border-radius: 999px;
+    font-family: var(--mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+    border: 1px solid var(--line);
+    background: rgba(16, 24, 40, 0.8);
+    color: var(--muted);
+  }
+  .pill.cyan { color: var(--cyan); border-color: rgba(56, 189, 248, 0.35); background: var(--cyan-soft); }
+  .pill.amber { color: var(--amber); border-color: rgba(251, 191, 36, 0.35); background: var(--amber-soft); }
+  .pill.emerald { color: var(--emerald); border-color: rgba(52, 211, 153, 0.35); background: var(--emerald-soft); }
+  .pill.rose { color: var(--rose); border-color: rgba(251, 113, 133, 0.35); background: var(--rose-soft); }
+
+  h1 {
+    font-family: var(--serif);
+    font-size: clamp(2rem, 4.1vw, 3.2rem);
+    line-height: 1.09;
+    margin: 0 0 14px;
+    letter-spacing: -0.02em;
+    font-weight: 700;
+  }
+  h1 span.accent { color: var(--cyan); }
+  .hero-lead {
+    max-width: 790px;
+    font-size: 17px;
+    color: var(--muted);
+    margin: 0 0 22px;
+  }
+  .scan-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .scan-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 13px 15px;
+  }
+  .scan-label {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--dim);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+  .scan-val {
+    font-size: 15px;
+    font-weight: 600;
+    margin-top: 4px;
+    color: var(--text);
+  }
+  .scan-sub {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Sections */
+  section.block {
+    margin-top: 42px;
+    padding-top: 8px;
+  }
+  .sec-head {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 16px;
+    flex-wrap: wrap;
+    margin-bottom: 18px;
+  }
+  .sec-kicker {
+    font-family: var(--mono);
+    font-size: 11px;
+    color: var(--cyan);
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    margin-bottom: 4px;
+  }
+  h2 {
+    font-family: var(--serif);
+    font-size: clamp(1.45rem, 2.5vw, 1.95rem);
+    margin: 0;
+    letter-spacing: -0.01em;
+  }
+  .sec-desc {
+    margin: 6px 0 0;
+    color: var(--muted);
+    max-width: 760px;
+    font-size: 14.5px;
+  }
+
+  .panel {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 20px;
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.28);
+  }
+
+  /* 1. Failure-mode switcher */
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 8px;
+    margin-bottom: 18px;
+  }
+  .tab-btn {
+    appearance: none;
+    text-align: left;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 11px 12px;
+    cursor: pointer;
+    transition: border-color 0.16s, background 0.16s, color 0.16s, transform 0.12s;
+    font-family: var(--sans);
+  }
+  .tab-btn:hover {
+    border-color: rgba(148, 163, 184, 0.42);
+    color: var(--text);
+  }
+  .tab-btn[aria-selected="true"] {
+    background: linear-gradient(180deg, rgba(56, 189, 248, 0.14), rgba(16, 24, 40, 0.95));
+    border-color: var(--cyan);
+    color: var(--text);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.22);
+  }
+  .tab-num {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10.5px;
+    color: var(--cyan);
+    margin-bottom: 3px;
+  }
+  .tab-title {
+    display: block;
+    font-size: 13px;
+    font-weight: 600;
+    line-height: 1.25;
+  }
+  .tab-sub {
+    display: block;
+    font-size: 11px;
+    color: var(--dim);
+    margin-top: 3px;
+  }
+
+  .compare-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 16px;
+  }
+  .diag-card {
+    border-radius: 12px;
+    border: 1px solid var(--line);
+    background: #0a101b;
+    padding: 14px;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+  }
+  .diag-card.fail { border-color: rgba(251, 113, 133, 0.3); }
+  .diag-card.pass { border-color: rgba(52, 211, 153, 0.3); }
+  .diag-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .diag-head strong { font-size: 13.5px; }
+  .diag-svg-box {
+    width: 100%;
+    border-radius: 9px;
+    background: #060a12;
+    border: 1px solid rgba(148, 163, 184, 0.12);
+    overflow: hidden;
+  }
+  .diag-svg-box svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .diag-note {
+    font-size: 13px;
+    color: var(--muted);
+    margin: 0;
+  }
+  .meta-strip {
+    margin-top: 16px;
+    display: grid;
+    grid-template-columns: 1.15fr 1.15fr 0.9fr;
+    gap: 12px;
+  }
+  .meta-box {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 11px 13px;
+    font-size: 12.5px;
+  }
+  .meta-box span.k {
+    display: block;
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--dim);
+    margin-bottom: 3px;
+  }
+
+  /* 2. Anisotropy & RankMe Explorer */
+  .sim-layout {
+    display: grid;
+    grid-template-columns: 310px 1fr;
+    gap: 18px;
+  }
+  .controls {
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 16px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .ctrl label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .ctrl label code {
+    font-family: var(--mono);
+    color: var(--cyan);
+    font-size: 12px;
+  }
+  .ctrl input[type="range"] {
+    width: 100%;
+    accent-color: var(--cyan);
+    cursor: pointer;
+  }
+  .ctrl-hint {
+    font-size: 11.5px;
+    color: var(--dim);
+    margin-top: 3px;
+  }
+  .preset-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .btn-sm {
+    appearance: none;
+    background: #121c2e;
+    border: 1px solid var(--line);
+    color: var(--muted);
+    border-radius: 7px;
+    padding: 5px 9px;
+    font-size: 11.5px;
+    font-family: var(--mono);
+    cursor: pointer;
+  }
+  .btn-sm:hover { color: var(--text); border-color: var(--cyan); }
+  .sim-visuals {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .kpi-row {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 10px;
+  }
+  .kpi {
+    background: #0a101b;
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 10px 12px;
+  }
+  .kpi .kl {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--dim);
+  }
+  .kpi .kv {
+    font-family: var(--mono);
+    font-size: 20px;
+    font-weight: 700;
+    margin-top: 2px;
+  }
+  .kpi .ks {
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .sim-svg-grid {
+    display: grid;
+    grid-template-columns: 0.92fr 1.08fr;
+    gap: 14px;
+  }
+  .sim-box {
+    background: #060a12;
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 12px;
+  }
+  .sim-box-title {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 12px;
+    font-family: var(--mono);
+    color: var(--muted);
+    margin-bottom: 8px;
+  }
+  .sim-box svg { display: block; width: 100%; height: auto; }
+  .trap-banner {
+    border-radius: 9px;
+    padding: 9px 13px;
+    font-size: 12.5px;
+    border: 1px solid var(--line);
+    background: var(--emerald-soft);
+    color: #b8f5dc;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    flex-wrap: wrap;
+  }
+  .trap-banner.warn { background: var(--amber-soft); border-color: rgba(251, 191, 36, 0.35); color: #fde68a; }
+  .trap-banner.danger { background: var(--rose-soft); border-color: rgba(251, 113, 133, 0.4); color: #fecdd3; }
+
+  /* 3. Real-Frame Perturbation Strip */
+  .frame-grid {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .frame-card {
+    appearance: none;
+    text-align: left;
+    background: #0a101b;
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    overflow: hidden;
+    padding: 0;
+    cursor: pointer;
+    color: var(--text);
+    transition: border-color 0.16s, transform 0.12s;
+  }
+  .frame-card:hover { border-color: rgba(148, 163, 184, 0.45); transform: translateY(-1px); }
+  .frame-card.active {
+    border-color: var(--cyan);
+    box-shadow: 0 0 0 1px rgba(56, 189, 248, 0.35);
+  }
+  .frame-card img {
+    display: block;
+    width: 100%;
+    aspect-ratio: 320 / 260;
+    object-fit: cover;
+    background: #05080f;
+  }
+  .frame-cap {
+    padding: 10px 12px 12px;
+  }
+  .frame-cap .ftag {
+    font-family: var(--mono);
+    font-size: 10px;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+  }
+  .frame-cap strong {
+    display: block;
+    font-size: 13.5px;
+    margin-top: 2px;
+  }
+  .frame-cap p {
+    margin: 4px 0 0;
+    font-size: 12px;
+    color: var(--muted);
+    line-height: 1.4;
+  }
+  .frame-detail {
+    margin-top: 14px;
+    background: var(--bg-elev);
+    border: 1px solid var(--line);
+    border-radius: 11px;
+    padding: 14px 16px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 14px;
+    font-size: 13px;
+  }
+  .frame-detail h4 {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--cyan);
+    margin: 0 0 5px;
+  }
+  .frame-detail p { margin: 0; color: var(--muted); }
+
+  /* 4. JSON Loader & Results Table */
+  .loader-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg-elev);
+    border: 1px dashed rgba(56, 189, 248, 0.38);
+    border-radius: 11px;
+    padding: 14px 16px;
+    margin-bottom: 16px;
+  }
+  .file-label {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 7px 14px;
+    border-radius: 8px;
+    background: var(--cyan-soft);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: var(--cyan);
+    font-family: var(--mono);
+    font-size: 12px;
+    cursor: pointer;
+  }
+  .file-label:hover { background: rgba(56, 189, 248, 0.22); }
+  #jsonFileInput { display: none; }
+  .loader-status {
+    font-size: 12.5px;
+    color: var(--muted);
+    font-family: var(--mono);
+  }
+  .loader-paste {
+    margin-bottom: 16px;
+    display: none;
+  }
+  .loader-paste.open { display: block; }
+  .loader-paste textarea {
+    width: 100%;
+    min-height: 110px;
+    background: #060a12;
+    color: var(--text);
+    border: 1px solid var(--line);
+    border-radius: 9px;
+    padding: 10px 12px;
+    font-family: var(--mono);
+    font-size: 12px;
+  }
+  table.metrics {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13px;
+  }
+  table.metrics th, table.metrics td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid var(--line);
+    vertical-align: top;
+  }
+  table.metrics th {
+    font-family: var(--mono);
+    font-size: 10.5px;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    color: var(--dim);
+    background: #0a101b;
+  }
+  table.metrics td code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--cyan);
+  }
+  .table-scroll { overflow-x: auto; }
+  #loadedChartWrap { margin-top: 16px; display: none; }
+  #loadedChartWrap.show { display: block; }
+
+  /* Translation Matrix & References */
+  .ref-list {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px 18px;
+    padding-left: 18px;
+    margin: 0;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .ref-list code {
+    font-family: var(--mono);
+    font-size: 11.5px;
+    color: var(--cyan);
+  }
+
+  footer {
+    margin-top: 46px;
+    padding-top: 18px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--dim);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  @media (max-width: 980px) {
+    .scan-grid, .frame-grid, .kpi-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .tabs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .compare-grid, .sim-layout, .sim-svg-grid, .meta-strip, .frame-detail, .ref-list {
+      grid-template-columns: 1fr;
+    }
+  }
+  @media (max-width: 540px) {
+    .scan-grid, .frame-grid, .tabs, .kpi-row { grid-template-columns: 1fr; }
+    .wrap { padding: 0 14px 56px; }
+  }
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span>JEPA World-Model Eval Lab · Self-Contained Diagnostic</div>
+    <nav class="links">
+      <a href="#switcher">Failure Modes</a>
+      <a href="#simulator">Anisotropy / RankMe</a>
+      <a href="#frames">Perturbation Strip</a>
+      <a href="#loader">Real GPU JSON</a>
+      <a href="#charts">Measured Charts</a>
+      <a href="#matrix">Matrix &amp; Refs</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <!-- HERO -->
+  <section class="hero">
+    <div class="eyebrow-row">
+      <span class="pill cyan">Zero-CDN · Offline Interactive Artifact</span>
+      <span class="pill emerald">Empirical Status: Measured (Real Weights)</span>
+      <span class="pill emerald">Companion: JEPA-VS-LLM-EVAL-PLAYBOOK-THESIS</span>
+    </div>
+    <h1>5 Ways Evaluating <span class="accent">JEPA World Models</span> Breaks Standard LLM Eval Playbooks</h1>
+    <p class="hero-lead">
+      LLM eval stacks assume readable tokens, discrete vocabularies, and fixed targets. Joint-Embedding Predictive Architectures
+      (I-JEPA, V-JEPA 2, Causal-JEPA) predict in continuous latent space—so validation loss can hit zero via silent collapse,
+      raw cosine can fake competence inside a narrow cone, and rollout errors drift with no hallucinated text to read.
+    </p>
+    <div class="scan-grid">
+      <div class="scan-card">
+        <div class="scan-label">Core Breakpoint</div>
+        <div class="scan-val">No Token / Pixel Output</div>
+        <div class="scan-sub">Judges cannot read 1024-D float trajectories.</div>
+      </div>
+      <div class="scan-card">
+        <div class="scan-label">Primary Failure Quartet</div>
+        <div class="scan-val">Collapse · Cone · Shortcut · Drift</div>
+        <div class="scan-sub">All four can look "green" on naive MSE/cosine.</div>
+      </div>
+      <div class="scan-card">
+        <div class="scan-label">Pinned Workstation-a Backbones</div>
+        <div class="scan-val">V-JEPA 2 · I-JEPA · DINOv2 · CLIP</div>
+        <div class="scan-sub">Revisions locked in <code>model_revisions.json</code>.</div>
+      </div>
+      <div class="scan-card">
+        <div class="scan-label">Empirical Honesty</div>
+        <div class="scan-val">0 Fabricated Scores · 4 Models Measured</div>
+        <div class="scan-sub">Committed <code>results.json</code> (<code>raw_sha256: a1bf62f81a44</code>) renders below.</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 1. INTERACTIVE FAILURE-MODE SWITCHER -->
+  <section id="switcher" class="block">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">01 · Interactive Failure-Mode Switcher</div>
+        <h2>Token-Space Playbook vs. Latent-Space Probe</h2>
+        <p class="sec-desc">Select any of the five breakpoints to compare why a standard LLM judge passes silently alongside the latent-space diagnostic built to catch it.</p>
+      </div>
+      <span class="pill cyan">Keyboard: &larr; / &rarr; Tabs</span>
+    </div>
+
+    <div class="panel">
+      <div class="tabs" role="tablist" aria-label="JEPA vs LLM eval breakpoints" id="modeTabs">
+        <button class="tab-btn" role="tab" aria-selected="true" data-mode="0">
+          <span class="tab-num">BREAK 01</span>
+          <span class="tab-title">Perplexity &rarr; RankMe</span>
+          <span class="tab-sub">Silent collapse</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="1">
+          <span class="tab-num">BREAK 02</span>
+          <span class="tab-title">Pass@k &rarr; Arrow of Time</span>
+          <span class="tab-sub">Counterfactual probes</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="2">
+          <span class="tab-num">BREAK 03</span>
+          <span class="tab-title">Hallucination &rarr; SNR</span>
+          <span class="tab-sub">Clutter &amp; rollout drift</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="3">
+          <span class="tab-num">BREAK 04</span>
+          <span class="tab-title">Judge &rarr; Whitening/AIM</span>
+          <span class="tab-sub">Anisotropy cone trap</span>
+        </button>
+        <button class="tab-btn" role="tab" aria-selected="false" data-mode="4">
+          <span class="tab-num">BREAK 05</span>
+          <span class="tab-title">Injection &rarr; Occlusion</span>
+          <span class="tab-sub">Dynamic distractors</span>
+        </button>
+      </div>
+
+      <div class="compare-grid">
+        <div class="diag-card fail">
+          <div class="diag-head">
+            <strong id="failTitle">Why Token-Space Eval Fails</strong>
+            <span class="pill rose" id="failBadge">MISSED</span>
+          </div>
+          <div class="diag-svg-box" id="failSvg"></div>
+          <p class="diag-note" id="failNote"></p>
+        </div>
+        <div class="diag-card pass">
+          <div class="diag-head">
+            <strong id="passTitle">What Latent-Space Probe Catches</strong>
+            <span class="pill emerald" id="passBadge">CAUGHT</span>
+          </div>
+          <div class="diag-svg-box" id="passSvg"></div>
+          <p class="diag-note" id="passNote"></p>
+        </div>
+      </div>
+
+      <div class="meta-strip">
+        <div class="meta-box">
+          <span class="k">Production Failure Mode</span>
+          <div id="metaFailure"></div>
+        </div>
+        <div class="meta-box">
+          <span class="k">Verified Literature Anchor</span>
+          <div id="metaCite"></div>
+        </div>
+        <div class="meta-box">
+          <span class="k">Workstation-a Harness Status</span>
+          <div id="metaStatus"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2. ANISOTROPY CONE & RANKME EXPLORER -->
+  <section id="simulator" class="block">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">02 · Interactive Geometry Diagnostic</div>
+        <h2>Anisotropy Cone &amp; RankMe Collapse Explorer</h2>
+        <p class="sec-desc">Drag the sliders to trigger the <strong>probe-masking trap</strong>: watch raw cosine similarity climb artificially toward 1.0 even as effective spectral rank collapses under cone concentration, occlusion, and clutter.</p>
+      </div>
+      <span class="pill amber">Conceptual Parametric Simulator</span>
+    </div>
+
+    <div class="panel">
+      <div class="sim-layout">
+        <div class="controls">
+          <div class="ctrl">
+            <label for="sCone">Cone Concentration (&kappa;) <code id="vCone">42%</code></label>
+            <input id="sCone" type="range" min="0" max="98" value="42">
+            <div class="ctrl-hint">Squeezes random embeddings toward a shared mean vector (Ethayarajh, 2019).</div>
+          </div>
+          <div class="ctrl">
+            <label for="sOcc">Target Occlusion <code id="vOcc">20%</code></label>
+            <input id="sOcc" type="range" min="0" max="75" value="20">
+            <div class="ctrl-hint">Masks semantic target patches, starving higher-order variance axes.</div>
+          </div>
+          <div class="ctrl">
+            <label for="sClut">Clutter Intensity <code id="vClut">18%</code></label>
+            <input id="sClut" type="range" min="0" max="100" value="18">
+            <div class="ctrl-hint">Injects dynamic nuisance variance, degrading signal-to-noise ratio.</div>
+          </div>
+          <div>
+            <div class="scan-label" style="margin-bottom:6px;">Quick Presets</div>
+            <div class="preset-row">
+              <button class="btn-sm" type="button" data-preset="healthy">Healthy Isotropic</button>
+              <button class="btn-sm" type="button" data-preset="cone">Cone Trap (Raw Cos Lie)</button>
+              <button class="btn-sm" type="button" data-preset="collapse">Silent Collapse</button>
+              <button class="btn-sm" type="button" data-preset="occluded">Occluded + Clutter</button>
+            </div>
+          </div>
+          <div class="meta-box" style="margin-top:auto;">
+            <span class="k">Exact Formula (computed live)</span>
+            <code style="font-family:var(--mono);font-size:11px;color:var(--cyan);">
+              RankMe = exp(-&Sigma; p<sub>k</sub> ln p<sub>k</sub>), p<sub>k</sub> = &sigma;<sub>k</sub> / &Sigma;&sigma;<sub>j</sub>
+            </code>
+            <div style="font-size:11px;color:var(--dim);margin-top:5px;">
+              Toy 24-axis parametric spectrum. Not real GPU model output.
+            </div>
+          </div>
+        </div>
+
+        <div class="sim-visuals">
+          <div class="kpi-row">
+            <div class="kpi">
+              <div class="kl">RankMe ( / 24 axes)</div>
+              <div class="kv" id="kpiRankMe" style="color:var(--emerald);">--</div>
+              <div class="ks">Spectral effective rank</div>
+            </div>
+            <div class="kpi">
+              <div class="kl">Raw Cosine (unrelated)</div>
+              <div class="kv" id="kpiRawCos" style="color:var(--amber);">--</div>
+              <div class="ks">Inflated by cone offset</div>
+            </div>
+            <div class="kpi">
+              <div class="kl">Whitened Cosine</div>
+              <div class="kv" id="kpiWhiteCos" style="color:var(--cyan);">--</div>
+              <div class="ks">After mean-center / whiten</div>
+            </div>
+            <div class="kpi">
+              <div class="kl">Cone Gap (&Delta; cos)</div>
+              <div class="kv" id="kpiGap" style="color:var(--rose);">--</div>
+              <div class="ks">Shortcut illusion magnitude</div>
+            </div>
+          </div>
+
+          <div class="sim-svg-grid">
+            <div class="sim-box">
+              <div class="sim-box-title">
+                <span>2D Embedding Cone Projection</span>
+                <span id="coneAngleLbl">&theta; = --</span>
+              </div>
+              <svg id="coneSvg" viewBox="0 0 360 250" role="img" aria-label="Anisotropy cone projection diagram"></svg>
+            </div>
+            <div class="sim-box">
+              <div class="sim-box-title">
+                <span>Singular-Value Spectrum (&sigma;<sub>1..24</sub>)</span>
+                <span id="topVarLbl">top-3 = --</span>
+              </div>
+              <svg id="specSvg" viewBox="0 0 420 250" role="img" aria-label="Singular value spectrum chart"></svg>
+            </div>
+          </div>
+
+          <div class="trap-banner" id="trapBanner">
+            <span id="trapText">Evaluating parametric geometry...</span>
+            <span class="pill" id="trapPill" style="margin:0;">NOMINAL</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. REAL-FRAME PERTURBATION STRIP -->
+  <section id="frames" class="block">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">03 · Real-Frame Counterfactual Stimuli</div>
+        <h2>Perturbation Strip &amp; Counterfactual Probe Visual</h2>
+        <p class="sec-desc">Base64-embedded SFW thumbnails extracted read-only from <code>ai-eval-portfolio/media/</code> (poster frame + continuous 17.2s&ndash;17.9s clip sequence). Click any condition to inspect its eval contract.</p>
+      </div>
+      <span class="pill emerald">Embedded Offline · 0 External URLs</span>
+    </div>
+
+    <div class="panel">
+      <div class="frame-grid" id="frameGrid">
+        <button class="frame-card active" type="button" data-frame="0">
+          <img alt="Original unperturbed anchor frame extracted from portfolio poster" src="data:image/jpeg;base64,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">
+          <div class="frame-cap">
+            <span class="ftag" style="color:var(--cyan);">Clean Anchor</span>
+            <strong>Original Frame</strong>
+            <p>Unperturbed reference crop (320&times;260, subtitle/pillarbox trimmed).</p>
+          </div>
+        </button>
+        <button class="frame-card" type="button" data-frame="1">
+          <img alt="Dynamic clutter perturbation with background static and distractor tiles" src="data:image/jpeg;base64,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">
+          <div class="frame-cap">
+            <span class="ftag" style="color:var(--amber);">Nuisance Stress</span>
+            <strong>Dynamic Clutter</strong>
+            <p>Background iid block static + 4 high-salience textured distractor tiles.</p>
+          </div>
+        </button>
+        <button class="frame-card" type="button" data-frame="2">
+          <img alt="Structured 50 percent patch occlusion grid masking the central subject" src="data:image/jpeg;base64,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">
+          <div class="frame-cap">
+            <span class="ftag" style="color:var(--cyan);">Partial Observability</span>
+            <strong>50% Occluded</strong>
+            <p>24 / 48 ViT-style contiguous target patches masked over subject region.</p>
+          </div>
+        </button>
+        <button class="frame-card" type="button" data-frame="3">
+          <img alt="Time-reversed 3-frame continuous video sequence showing reversed playback order" src="data:image/jpeg;base64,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">
+          <div class="frame-cap">
+            <span class="ftag" style="color:var(--rose);">Counterfactual</span>
+            <strong>Time-Reversed (t2&rarr;t1&rarr;t0)</strong>
+            <p>Continuous frames (17.9s, 17.5s, 17.2s) played backwards against arrow of time.</p>
+          </div>
+        </button>
+      </div>
+
+      <div class="frame-detail">
+        <div>
+          <h4>Perturbation Specification</h4>
+          <p id="fdSpec"></p>
+        </div>
+        <div>
+          <h4>Why Naive Eval Gets Fooled</h4>
+          <p id="fdNaive"></p>
+        </div>
+        <div>
+          <h4>Latent Probe &amp; Harness Link</h4>
+          <p id="fdProbe"></p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. OPTIONAL REAL GPU JSON LOADER -->
+  <section id="loader" class="block">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">04 · Client-Side Empirical Slot</div>
+        <h2>Measured Results &mdash; Committed <code>jepa_real_results.json</code></h2>
+        <p class="sec-desc">The committed real-weights run (<code>raw_sha256: a1bf62f81a44</code>, <code>seed=42</code>, four frozen <code>NVIDIA RTX-Workstation</code> backbones, 1000 bootstrap resamples per estimate) renders below by default. Drop or paste any other <code>jepa_real_results.json</code> to inspect it strictly in-browser.</p>
+      </div>
+      <span class="pill emerald" id="datasetBadge">LOADED: 4 MODELS</span>
+    </div>
+
+    <div class="panel">
+      <div class="loader-bar">
+        <label class="file-label" for="jsonFileInput">Choose jepa_real_results.json</label>
+        <input id="jsonFileInput" type="file" accept=".json,application/json">
+        <button class="btn-sm" type="button" id="togglePasteBtn">Paste JSON</button>
+        <button class="btn-sm" type="button" id="resetJsonBtn">Reset to Pending</button>
+        <span class="loader-status" id="loaderStatus">Committed results.json (derived summary) &mdash; 4 measured Workstation-a models.</span>
+      </div>
+
+      <div class="loader-paste" id="pasteBox">
+        <textarea id="jsonPasteInput" placeholder='{"models": {"facebook/vjepa2-vitl-fpc64-256": {"rankme": ..., "raw_cosine": ..., "whitened_cosine": ...}}}'></textarea>
+        <div style="margin-top:8px;display:flex;gap:8px;">
+          <button class="btn-sm" type="button" id="parsePasteBtn" style="color:var(--cyan);border-color:rgba(56,189,248,0.45);">Render Pasted JSON</button>
+          <span class="loader-status" style="align-self:center;">Parsed locally via JSON.parse &mdash; zero network upload.</span>
+        </div>
+      </div>
+
+      <div class="table-scroll">
+        <table class="metrics" id="resultsTable">
+          <thead>
+            <tr>
+              <th>Model Repository</th>
+              <th>Pinned SHA (prefix)</th>
+              <th>RankMe</th>
+              <th>Arrow-of-Time</th>
+              <th>Clutter SNR</th>
+              <th>Raw vs. Whitened Cos</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="resultsBody"></tbody>
+        </table>
+      </div>
+
+      <div id="loadedChartWrap">
+        <div class="sim-box">
+          <div class="sim-box-title">
+            <span>Loaded JSON Numeric Metrics Snapshot (normalized per metric)</span>
+            <span id="loadedMetaLbl">client-side render</span>
+          </div>
+          <svg id="loadedSvg" viewBox="0 0 860 220" role="img" aria-label="Loaded JSON metrics chart"></svg>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. MEASURED CHARTS (committed results.json) -->
+  <section id="charts" class="block">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">05 · Measured Charts</div>
+        <h2>Real-Weights Diagnostics &mdash; Committed <code>results.json</code></h2>
+        <p class="sec-desc">Static renders over the four frozen Workstation-a backbones (<code>raw_sha256: a1bf62f81a44</code>, <code>seed=42</code>, <code>n_boot=1000</code>). Offline and zero-CDN; regenerated by <code>runs/jepa-real-weights-eval/run_jepa_real_eval.py</code>.</p>
+      </div>
+      <span class="pill emerald">Committed Measurements</span>
+    </div>
+    <div class="panel">
+      <div class="sim-box">
+        <div class="sim-box-title">
+          <span>Clutter SNR &amp; Temporal Arrow-of-Time AUC by Occlusion Level (0 / 25 / 50 / 75)</span>
+          <span>jepa_clutter_temporal_comparison</span>
+        </div>
+        <img src="../runs/jepa-real-weights-eval/jepa_clutter_temporal_comparison.png" alt="Clutter SNR and arrow-of-time AUC comparison across V-JEPA 2, I-JEPA, DINOv2 and CLIP at occlusion levels 0, 25, 50 and 75" style="width:100%;height:auto;border-radius:10px;">
+        <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="../runs/jepa-real-weights-eval/jepa_clutter_temporal_comparison.svg" style="color:var(--cyan);">jepa_clutter_temporal_comparison.svg</a></p>
+      </div>
+      <div class="sim-box" style="margin-top:16px;">
+        <div class="sim-box-title">
+          <span>RankME Anisotropy, Occlusion Retrieval &amp; the Raw-vs-Centered Cosine Gap</span>
+          <span>jepa_occlusion_rankme_anisotropy</span>
+        </div>
+        <img src="../runs/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.png" alt="RankME anisotropy and top-1 instance retrieval under occlusion across four Workstation-a models; raw versus centered cosine gap on unrelated pairs" style="width:100%;height:auto;border-radius:10px;">
+        <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="../runs/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.svg" style="color:var(--cyan);">jepa_occlusion_rankme_anisotropy.svg</a></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- 6. TRANSLATION MATRIX & PRIMARY REFERENCES -->
+  <section id="matrix" class="block">
+    <div class="sec-head">
+      <div>
+        <div class="sec-kicker">06 · Reference Cheat Sheet</div>
+        <h2>LLM &rarr; JEPA Translation Matrix &amp; Verified Citations</h2>
+      </div>
+    </div>
+    <div class="panel">
+      <div class="table-scroll" style="margin-bottom:18px;">
+        <table class="metrics">
+          <thead>
+            <tr>
+              <th>LLM Eval Metric</th>
+              <th>JEPA Replacement</th>
+              <th>Failure Mode Caught</th>
+              <th>Verified arXiv Anchor</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Perplexity / Cross-Entropy</td>
+              <td><strong>Energy &amp; RankMe</strong></td>
+              <td>Silent dimensional / constant collapse</td>
+              <td><code>arXiv:2210.02885</code>, <code>arXiv:2301.08243</code></td>
+            </tr>
+            <tr>
+              <td>Pass@k / Unit Tests</td>
+              <td><strong>Counterfactual &amp; Arrow-of-Time Probes</strong></td>
+              <td>Static-appearance shortcut physics</td>
+              <td><code>arXiv:2506.09985</code>, <code>arXiv:2602.11389</code></td>
+            </tr>
+            <tr>
+              <td>Hallucination Rate</td>
+              <td><strong>Clutter SNR &amp; Rollout Drift</strong></td>
+              <td>Unreadable latent drift off-manifold</td>
+              <td><code>arXiv:2404.08471</code>, <code>arXiv:2506.09985</code></td>
+            </tr>
+            <tr>
+              <td>Judge Calibration</td>
+              <td><strong>Anisotropy / Whitening &amp; AIM Probe Audit</strong></td>
+              <td>Cone-inflated cosine &amp; probe shortcuts</td>
+              <td><code>arXiv:1909.00512</code>, <code>arXiv:2103.15316</code>, <code>arXiv:2603.20327</code></td>
+            </tr>
+            <tr>
+              <td>Prompt Injection</td>
+              <td><strong>Targeted Occlusion &amp; Dynamic Distractors</strong></td>
+              <td>Brittle context &amp; distractor hijacking</td>
+              <td><code>arXiv:2301.08243</code>, <code>arXiv:2602.11389</code></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <ol class="ref-list">
+        <li><strong>I-JEPA:</strong> Assran et al. (2023), <em>Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</em>. <code>arXiv:2301.08243</code></li>
+        <li><strong>V-JEPA:</strong> Bardes et al. (2024), <em>Revisiting Feature Prediction for Learning Visual Representations from Video</em>. <code>arXiv:2404.08471</code></li>
+        <li><strong>V-JEPA 2:</strong> Assran et al. (2025), <em>Self-Supervised Video Models Enable Understanding, Prediction and Planning</em>. <code>arXiv:2506.09985</code></li>
+        <li><strong>Causal-JEPA:</strong> Nam et al. (2026), <em>Learning World Models through Object-Level Latent Masking</em>. <code>arXiv:2602.11389</code></li>
+        <li><strong>RankMe:</strong> Garrido et al. (2023), <em>Assessing the Downstream Performance of Pretrained Self-Supervised Representations by Their Rank</em>. <code>arXiv:2210.02885</code></li>
+        <li><strong>AIM (Quantization Probe):</strong> Liu, H. M. (2026), <em>Probing the Latent World: Emergent Discrete Symbols and Physical Structure in Latent Representations</em>. <code>arXiv:2603.20327</code></li>
+        <li><strong>AIM (Autoregressive, disambiguated):</strong> El-Nouby et al. (2024), <em>Scalable Pre-training of Large Autoregressive Image Models</em>. <code>arXiv:2401.08541</code></li>
+        <li><strong>Anisotropy &amp; Whitening:</strong> Ethayarajh (2019), <code>arXiv:1909.00512</code>; Su et al. (2021), <code>arXiv:2103.15316</code></li>
+        <li><strong>Baselines:</strong> DINOv2, Oquab et al. (2023), <code>arXiv:2304.07193</code>; CLIP, Radford et al. (2021), <code>arXiv:2103.00020</code></li>
+      </ol>
+    </div>
+  </section>
+
+  <footer>
+    <span>Work2027 · <code>ai-eval-portfolio/runs/jepa-real-weights-eval/</code> · Self-contained zero-CDN HTML</span>
+    <span>Simulator plots are explicitly conceptual; measured numbers come from the committed <code>results.json</code> (<code>raw_sha256: a1bf62f81a44</code>, 4 Workstation-a backbones).</span>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+
+  const MODES = [
+    {
+      failTitle: "Perplexity / Loss Curve Lies on Collapse",
+      failBadge: "LOSS = 0.00 (DEAD)",
+      failNote: "Without a fixed vocabulary softmax, predicting a constant vector hits near-zero MSE/cosine loss while erasing every informative feature axis.",
+      passTitle: "RankMe Spectral Entropy Catches Collapse Early",
+      passBadge: "LABEL-FREE GATE",
+      passNote: "Normalized singular values expose whether variance spans many axes (healthy tail) or spikes onto 1–2 trivial directions before any downstream head runs.",
+      metaFailure: "Silent Collapse: finite unit-norm vectors pass pipeline health checks while effective rank craters.",
+      metaCite: "RankMe: Garrido et al. (2023), arXiv:2210.02885 · I-JEPA: Assran et al. (2023), arXiv:2301.08243",
+      metaStatus: "measured — RankME token-0: V-JEPA 2 628.53 · I-JEPA 328.51 · DINOv2 434.34 · CLIP 366.41 (results.json)",
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">LATENT PREDICTION LOSS vs. STEP</text>
+        <line x1="42" y1="168" x2="210" y2="168" stroke="#334155" stroke-width="1.5"/>
+        <line x1="42" y1="45" x2="42" y2="168" stroke="#334155" stroke-width="1.5"/>
+        <path d="M44,58 C88,125 130,158 206,162" fill="none" stroke="#34d399" stroke-width="2.5"/>
+        <circle cx="206" cy="162" r="4.5" fill="#34d399"/>
+        <text x="115" y="148" fill="#34d399" font-family="monospace" font-size="10">loss &rarr; 0.00</text>
+        <text x="64" y="188" fill="#64748b" font-family="monospace" font-size="10">training looks &quot;converged&quot;</text>
+        <line x1="230" y1="30" x2="230" y2="188" stroke="#1e293b" stroke-dasharray="4 4"/>
+        <text x="250" y="26" fill="#fb7185" font-family="monospace" font-size="11">ACTUAL EMBEDDING SPACE</text>
+        <rect x="250" y="42" width="168" height="126" rx="10" fill="#0d1320" stroke="rgba(251,113,133,0.35)"/>
+        <circle cx="334" cy="105" r="34" fill="rgba(251,113,133,0.08)" stroke="rgba(251,113,133,0.28)" stroke-dasharray="3 3"/>
+        <circle cx="334" cy="105" r="7" fill="#fb7185"/>
+        <circle cx="339" cy="103" r="3" fill="#fecdd3"/>
+        <circle cx="330" cy="108" r="3" fill="#fecdd3"/>
+        <circle cx="335" cy="99" r="3" fill="#fecdd3"/>
+        <text x="275" y="156" fill="#fda4af" font-family="monospace" font-size="10">all clips &rarr; 1 point</text>
+        <text x="262" y="188" fill="#fb7185" font-family="monospace" font-size="10">downstream utility: random</text>
+      </svg>`,
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">SINGULAR-VALUE SPECTRUM (&sigma;&#x2096;)</text>
+        <line x1="34" y1="162" x2="412" y2="162" stroke="#334155" stroke-width="1.5"/>
+        <g fill="#fb7185" opacity="0.88">
+          <rect x="46" y="48" width="16" height="114" rx="2"/>
+          <rect x="68" y="128" width="16" height="34" rx="2"/>
+          <rect x="90" y="152" width="16" height="10" rx="2"/>
+          <rect x="112" y="158" width="16" height="4" rx="2"/>
+          <rect x="134" y="160" width="16" height="2" rx="2"/>
+        </g>
+        <text x="48" y="182" fill="#fda4af" font-family="monospace" font-size="10">COLLAPSED (low RankMe)</text>
+        <line x1="210" y1="40" x2="210" y2="188" stroke="#1e293b" stroke-dasharray="4 4"/>
+        <g fill="#34d399" opacity="0.9">
+          <rect x="228" y="64" width="16" height="98" rx="2"/>
+          <rect x="250" y="72" width="16" height="90" rx="2"/>
+          <rect x="272" y="80" width="16" height="82" rx="2"/>
+          <rect x="294" y="88" width="16" height="74" rx="2"/>
+          <rect x="316" y="96" width="16" height="66" rx="2"/>
+          <rect x="338" y="106" width="16" height="56" rx="2"/>
+          <rect x="360" y="114" width="16" height="48" rx="2"/>
+          <rect x="382" y="122" width="16" height="40" rx="2"/>
+        </g>
+        <text x="236" y="182" fill="#6ee7b7" font-family="monospace" font-size="10">HEALTHY (broad entropy tail)</text>
+      </svg>`
+    },
+    {
+      failTitle: "Static Benchmarks Ignore Temporal Causality",
+      failBadge: "SHORTCUT PASS",
+      failNote: "Without discrete Pass@k unit tests, static classification scores high even when a model cannot tell damped dissipation from impossible reversed physics.",
+      passTitle: "Arrow-of-Time + Symmetric Controls Isolate Physics",
+      passBadge: "COUNTERFACTUAL",
+      passNote: "Pairing irreversible clips (damped bounce, friction slide) against reversible controls (orbit, elastic bounce) blocks frame-order cheating.",
+      metaFailure: "Correlation-Shortcut Physics: single-frame textures carry action labels while reversed clips score identically.",
+      metaCite: "V-JEPA 2: Assran et al. (2025), arXiv:2506.09985 · Causal-JEPA: Nam et al. (2026), arXiv:2602.11389",
+      metaStatus: "measured — arrow-of-time AUC (clip-pooled): V-JEPA 2 0.9965 vs 0.5 chance for I-JEPA / DINOv2 / CLIP",
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">APPEARANCE CLASSIFIER (NO CAUSAL TEST)</text>
+        <rect x="28" y="50" width="150" height="54" rx="8" fill="#101828" stroke="#38bdf8"/>
+        <text x="42" y="72" fill="#e6edf7" font-family="monospace" font-size="11">Forward Clip</text>
+        <text x="42" y="90" fill="#38bdf8" font-family="monospace" font-size="10">ball falls &rarr; settles</text>
+        <rect x="28" y="120" width="150" height="54" rx="8" fill="#101828" stroke="#fb7185"/>
+        <text x="42" y="142" fill="#e6edf7" font-family="monospace" font-size="11">Reversed Clip</text>
+        <text x="42" y="160" fill="#fb7185" font-family="monospace" font-size="10">ball gains energy!</text>
+        <path d="M178,77 L258,108" stroke="#93a4bc" stroke-width="2"/>
+        <path d="M178,147 L258,116" stroke="#93a4bc" stroke-width="2"/>
+        <rect x="260" y="84" width="152" height="56" rx="10" fill="rgba(251,113,133,0.14)" stroke="#fb7185"/>
+        <text x="278" y="108" fill="#fecdd3" font-family="monospace" font-size="11">SAME LABEL</text>
+        <text x="278" y="126" fill="#fda4af" font-family="monospace" font-size="10">&quot;bouncing_ball&quot;</text>
+        <text x="115" y="196" fill="#fb7185" font-family="monospace" font-size="10">impossible physics goes unnoticed</text>
+      </svg>`,
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">PAIRED ARROW-OF-TIME &amp; CONTROL MATRIX</text>
+        <rect x="24" y="48" width="186" height="64" rx="9" fill="#0c1524" stroke="#34d399"/>
+        <text x="36" y="70" fill="#6ee7b7" font-family="monospace" font-size="10.5">IRREVERSIBLE (4 classes)</text>
+        <text x="36" y="87" fill="#e6edf7" font-family="monospace" font-size="10">damped_bounce, friction_slide,</text>
+        <text x="36" y="101" fill="#e6edf7" font-family="monospace" font-size="10">damped_pendulum, collide_stick</text>
+        <rect x="230" y="48" width="186" height="64" rx="9" fill="#0c1524" stroke="#38bdf8"/>
+        <text x="242" y="70" fill="#7dd3fc" font-family="monospace" font-size="10.5">SYMMETRIC CTRL (4 classes)</text>
+        <text x="242" y="87" fill="#e6edf7" font-family="monospace" font-size="10">uniform_orbit, elastic_pingpong,</text>
+        <text x="242" y="101" fill="#e6edf7" font-family="monospace" font-size="10">sinusoid, constant_velocity</text>
+        <rect x="24" y="128" width="186" height="46" rx="8" fill="rgba(52,211,153,0.12)" stroke="#34d399"/>
+        <text x="38" y="148" fill="#6ee7b7" font-family="monospace" font-size="10">EXPECT: high fwd/rev gap</text>
+        <text x="38" y="164" fill="#93a4bc" font-family="monospace" font-size="10">physics direction encoded</text>
+        <rect x="230" y="128" width="186" height="46" rx="8" fill="rgba(56,189,248,0.12)" stroke="#38bdf8"/>
+        <text x="244" y="148" fill="#7dd3fc" font-family="monospace" font-size="10">EXPECT: near-zero gap</text>
+        <text x="244" y="164" fill="#93a4bc" font-family="monospace" font-size="10">no order-artifact cheating</text>
+      </svg>`
+    },
+    {
+      failTitle: "No Readable Text or Pixels to Spot Hallucination",
+      failBadge: "SILENT DRIFT",
+      failNote: "Unrolled latent predictions z&#770;(t+k) never render back to pixels. Small 1-step errors compound off-manifold while background static swamps object signal.",
+      passTitle: "Clutter SNR & Horizon-Indexed Rollout Drift",
+      passBadge: "SIGNAL / NUISANCE",
+      passNote: "Measure semantic shift divided by controlled background-nuisance shift (static & texture) and track drift across rollout horizons k = 1, 2, 4, 8.",
+      metaFailure: "Latent Rollout Drift Without Readable Hallucination: planners pick impossible trajectories with zero visible glitch.",
+      metaCite: "V-JEPA: Bardes et al. (2024), arXiv:2404.08471 · V-JEPA 2: Assran et al. (2025), arXiv:2506.09985",
+      metaStatus: "measured — clutter SNR mean: V-JEPA 2 0.4494 · DINOv2 0.2245 · I-JEPA 0.1500 · CLIP 0.1232",
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">UNROLLED LATENT TRAJECTORY (NO DECODER)</text>
+        <path d="M36,142 Q170,136 402,126" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
+        <text x="292" y="144" fill="#7dd3fc" font-family="monospace" font-size="10">true manifold</text>
+        <path d="M36,142 Q145,126 235,88 T402,44" fill="none" stroke="#fb7185" stroke-width="2.5"/>
+        <circle cx="96" cy="134" r="4" fill="#fbbf24"/>
+        <circle cx="192" cy="108" r="4" fill="#fb7185"/>
+        <circle cx="310" cy="64" r="4" fill="#fb7185"/>
+        <circle cx="402" cy="44" r="5" fill="#fb7185"/>
+        <text x="72" y="120" fill="#fde68a" font-family="monospace" font-size="9.5">t+1 (ok?)</text>
+        <text x="282" y="54" fill="#fda4af" font-family="monospace" font-size="10">t+8 off-manifold</text>
+        <rect x="36" y="162" width="368" height="28" rx="6" fill="rgba(251,113,133,0.12)" stroke="rgba(251,113,133,0.35)"/>
+        <text x="58" y="180" fill="#fecdd3" font-family="monospace" font-size="10">No text string or frame exists to flag &quot;hallucination&quot;</text>
+      </svg>`,
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">CLUTTER SNR = ||&Delta; semantic|| / ||&Delta; nuisance||</text>
+        <rect x="34" y="56" width="160" height="106" rx="9" fill="#0c1524" stroke="#34d399"/>
+        <text x="48" y="78" fill="#6ee7b7" font-family="monospace" font-size="10.5">SEMANTIC SHIFT</text>
+        <rect x="48" y="92" width="128" height="18" rx="4" fill="#34d399"/>
+        <text x="48" y="130" fill="#93a4bc" font-family="monospace" font-size="10">physics / action change</text>
+        <text x="48" y="146" fill="#6ee7b7" font-family="monospace" font-size="10">stays distinct</text>
+        <text x="206" y="114" fill="#e6edf7" font-family="monospace" font-size="22">&divide;</text>
+        <rect x="234" y="56" width="172" height="106" rx="9" fill="#0c1524" stroke="#fbbf24"/>
+        <text x="248" y="78" fill="#fde68a" font-family="monospace" font-size="10.5">NUISANCE SHIFT</text>
+        <rect x="248" y="92" width="44" height="18" rx="4" fill="#fbbf24"/>
+        <text x="248" y="130" fill="#93a4bc" font-family="monospace" font-size="10">TV static + drifting</text>
+        <text x="248" y="146" fill="#fde68a" font-family="monospace" font-size="10">texture noise bounded</text>
+        <text x="72" y="186" fill="#6ee7b7" font-family="monospace" font-size="10">Blocks constant-encoder cheating &amp; tracks drift per k</text>
+      </svg>`
+    },
+    {
+      failTitle: "Anisotropy Cone & Probe Head Mask Real Quality",
+      failBadge: "FALSE CALIBRATION",
+      failNote: "Narrow-cone geometry inflates raw cosine between unrelated clips near 0.9+, while trainable linear/attentive heads memorize shortcuts outside the frozen encoder.",
+      passTitle: "Center/Whiten Audit + Passive AIM Quantization",
+      passBadge: "FROZEN AUDIT",
+      passNote: "Subtract the mean, whiten covariance, report raw vs. whitened cosine side by side, and attach passive discrete probes (AIM) that add no generative confounder.",
+      metaFailure: "Linear-Probe Shortcut Illusion & Anisotropy Cone: inflated similarity hides collapsed semantic separation.",
+      metaCite: "Ethayarajh (2019), arXiv:1909.00512 · Su et al. (2021), arXiv:2103.15316 · AIM: Liu (2026), arXiv:2603.20327",
+      metaStatus: "measured — unrelated-pair cosine raw → centered: V-JEPA 2 0.7010 → 0.2561 · CLIP 0.8536 → 0.0963",
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">RAW COSINE INSIDE A NARROW CONE</text>
+        <circle cx="130" cy="112" r="70" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+        <path d="M130,112 L192,76 A70,70 0 0,1 198,98 Z" fill="rgba(251,113,133,0.32)" stroke="#fb7185"/>
+        <line x1="130" y1="112" x2="191" y2="79" stroke="#fbbf24" stroke-width="2"/>
+        <line x1="130" y1="112" x2="196" y2="95" stroke="#fb7185" stroke-width="2"/>
+        <text x="220" y="88" fill="#fde68a" font-family="monospace" font-size="11">unrelated pair:</text>
+        <text x="220" y="108" fill="#fb7185" font-family="monospace" font-size="15" font-weight="700">raw cos &approx; 0.94</text>
+        <text x="220" y="130" fill="#93a4bc" font-family="monospace" font-size="10">shared mean offset</text>
+        <text x="220" y="145" fill="#93a4bc" font-family="monospace" font-size="10">tricks naive judge</text>
+      </svg>`,
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">WHITENED SPHERE + PASSIVE AIM QUANTIZER</text>
+        <circle cx="122" cy="112" r="68" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/>
+        <line x1="122" y1="112" x2="178" y2="74" stroke="#38bdf8" stroke-width="2.2"/>
+        <line x1="122" y1="112" x2="72" y2="152" stroke="#34d399" stroke-width="2.2"/>
+        <line x1="122" y1="112" x2="162" y2="164" stroke="#fbbf24" stroke-width="2"/>
+        <circle cx="122" cy="112" r="3" fill="#e6edf7"/>
+        <rect x="224" y="64" width="188" height="92" rx="10" fill="#0c1524" stroke="#38bdf8"/>
+        <text x="238" y="88" fill="#7dd3fc" font-family="monospace" font-size="10.5">AIM PASSIVE PROBE</text>
+        <text x="238" y="108" fill="#e6edf7" font-family="monospace" font-size="10">frozen encoder &rarr; VQ symbols</text>
+        <text x="238" y="126" fill="#93a4bc" font-family="monospace" font-size="10">no labels &middot; no decoder</text>
+        <text x="238" y="142" fill="#6ee7b7" font-family="monospace" font-size="10">attributes structure cleanly</text>
+      </svg>`
+    },
+    {
+      failTitle: "No Instruction Delimiters to Red-Team",
+      failBadge: "HIJACKED CONTEXT",
+      failNote: "Visual world models cannot receive prompt-injection strings, so red-teaming must shift to physical partial observability and peripheral high-contrast distractors.",
+      passTitle: "Structured 50% Occlusion + Dynamic Distractors",
+      passBadge: "ROBUSTNESS GATE",
+      passNote: "Contiguous block/object masking (inspired by I-JEPA & Causal-JEPA) plus drifting textured distractors expose brittle reliance on one lucky patch.",
+      metaFailure: "Brittle Context Reliance: removing 50% of the subject or adding peripheral motion hijacks predicted dynamics.",
+      metaCite: "I-JEPA: Assran et al. (2023), arXiv:2301.08243 · Causal-JEPA: Nam et al. (2026), arXiv:2602.11389",
+      metaStatus: "measured — top-1 instance retrieval @75% occlusion: V-JEPA 2 0.6319 vs ≤0.0486 for I-JEPA / DINOv2 / CLIP",
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">DISTRACTOR HIJACKS ATTENTION</text>
+        <rect x="34" y="48" width="166" height="122" rx="8" fill="#0d1320" stroke="#334155"/>
+        <circle cx="114" cy="110" r="24" fill="#1e293b" stroke="#64748b"/>
+        <text x="95" y="114" fill="#93a4bc" font-family="monospace" font-size="9">target</text>
+        <rect x="44" y="58" width="32" height="26" fill="#fb7185"/>
+        <rect x="158" y="132" width="32" height="26" fill="#fbbf24"/>
+        <path d="M76,71 L248,100" stroke="#fb7185" stroke-width="2.5"/>
+        <path d="M190,145 L248,118" stroke="#fbbf24" stroke-width="2"/>
+        <rect x="250" y="80" width="158" height="58" rx="9" fill="rgba(251,113,133,0.14)" stroke="#fb7185"/>
+        <text x="264" y="104" fill="#fecdd3" font-family="monospace" font-size="11">PREDICTOR LOCKED</text>
+        <text x="264" y="122" fill="#fda4af" font-family="monospace" font-size="10">onto peripheral tile</text>
+      </svg>`,
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+        <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
+        <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">50% TARGET BLOCK MASKING AUDIT</text>
+        <rect x="34" y="48" width="166" height="122" rx="8" fill="#0d1320" stroke="#38bdf8"/>
+        <g stroke="rgba(56,189,248,0.45)" fill="#070d19" stroke-width="1">
+          <rect x="76" y="72" width="40" height="36"/>
+          <rect x="116" y="72" width="40" height="36"/>
+          <rect x="76" y="108" width="40" height="36"/>
+          <rect x="116" y="108" width="40" height="36"/>
+        </g>
+        <text x="86" y="113" fill="#7dd3fc" font-family="monospace" font-size="10">MASK 50%</text>
+        <path d="M200,109 L246,109" stroke="#34d399" stroke-width="2.5"/>
+        <rect x="248" y="70" width="162" height="78" rx="9" fill="rgba(52,211,153,0.12)" stroke="#34d399"/>
+        <text x="264" y="96" fill="#6ee7b7" font-family="monospace" font-size="10.5">CHECK RETENTION</text>
+        <text x="264" y="116" fill="#e6edf7" font-family="monospace" font-size="10">object permanence vs.</text>
+        <text x="264" y="132" fill="#e6edf7" font-family="monospace" font-size="10">distractor leakage</text>
+      </svg>`
+    }
+  ];
+
+  const tabs = Array.from(document.querySelectorAll("#modeTabs .tab-btn"));
+  function renderMode(idx) {
+    const m = MODES[idx];
+    tabs.forEach((b, i) => b.setAttribute("aria-selected", i === idx ? "true" : "false"));
+    document.getElementById("failTitle").textContent = m.failTitle;
+    document.getElementById("failBadge").textContent = m.failBadge;
+    document.getElementById("failNote").textContent = m.failNote;
+    document.getElementById("failSvg").innerHTML = m.failSvg;
+    document.getElementById("passTitle").textContent = m.passTitle;
+    document.getElementById("passBadge").textContent = m.passBadge;
+    document.getElementById("passNote").textContent = m.passNote;
+    document.getElementById("passSvg").innerHTML = m.passSvg;
+    document.getElementById("metaFailure").textContent = m.metaFailure;
+    document.getElementById("metaCite").textContent = m.metaCite;
+    document.getElementById("metaStatus").textContent = m.metaStatus;
+  }
+  tabs.forEach((btn, idx) => {
+    btn.addEventListener("click", () => renderMode(idx));
+    btn.addEventListener("keydown", (e) => {
+      if (e.key === "ArrowRight") { const n = (idx + 1) % MODES.length; tabs[n].focus(); renderMode(n); }
+      if (e.key === "ArrowLeft") { const n = (idx - 1 + MODES.length) % MODES.length; tabs[n].focus(); renderMode(n); }
+    });
+  });
+  renderMode(0);
+
+  // 2. Conceptual Parametric Simulator: Anisotropy Cone & RankMe
+  const D = 24;
+  const sCone = document.getElementById("sCone");
+  const sOcc = document.getElementById("sOcc");
+  const sClut = document.getElementById("sClut");
+
+  function computeSim(conePct, occPct, clutPct) {
+    const k = conePct / 100;       // cone concentration
+    const occ = occPct / 100;      // target occlusion
+    const clut = clutPct / 100;    // clutter intensity
+
+    // Parametric singular-value spectrum (explicitly conceptual)
+    const sigmas = [];
+    for (let i = 0; i < D; i++) {
+      // Dominant axis grows sharply under cone concentration
+      if (i === 0) {
+        sigmas.push(1.0 + Math.pow(k, 1.55) * 18.0 + occ * 1.4);
+      } else {
+        const decay = 0.08 + Math.pow(k, 1.25) * 0.48 + occ * 0.16;
+        const noiseFloor = clut * 0.18 * (0.4 + 0.6 * Math.exp(-i / 10));
+        sigmas.push(Math.max(0.012, Math.exp(-decay * i) * (1 - 0.55 * occ) + noiseFloor));
+      }
+    }
+
+    const sumS = sigmas.reduce((a, b) => a + b, 0);
+    const probs = sigmas.map(s => s / sumS);
+    const entropy = -probs.reduce((acc, p) => acc + (p > 1e-12 ? p * Math.log(p) : 0), 0);
+    const rankMe = Math.exp(entropy);
+    const top3Share = (probs[0] + probs[1] + probs[2]) * 100;
+
+    // Raw cosine between two unrelated vectors pulled toward shared cone mean
+    const meanWeight = Math.pow(k, 1.15) * 0.94 + occ * 0.06;
+    const rawCos = Math.min(0.992, Math.max(0.02, meanWeight * meanWeight + (1 - meanWeight * meanWeight) * (0.04 + 0.14 * clut)));
+    // Centered / whitened cosine stays near ~0 for unrelated pairs, slightly disturbed by clutter/occlusion
+    const whiteCos = Math.max(-0.08, Math.min(0.32, (clut * 0.14 + occ * 0.09) * (1 - 0.35 * k)));
+    const gap = Math.max(0, rawCos - whiteCos);
+    const halfAngleDeg = Math.max(6, Math.round(90 * (1 - Math.pow(k, 0.85))));
+
+    return { sigmas, probs, rankMe, top3Share, rawCos, whiteCos, gap, halfAngleDeg };
+  }
+
+  function renderConeSvg(res, k) {
+    const cx = 135, cy = 195, r = 138;
+    const rad = (res.halfAngleDeg * Math.PI) / 180;
+    const x1 = cx + r * Math.sin(-rad), y1 = cy - r * Math.cos(-rad);
+    const x2 = cx + r * Math.sin(rad),  y2 = cy - r * Math.cos(rad);
+
+    // Deterministic representative sample rays inside the cone
+    const angles = [-0.88, -0.58, -0.31, -0.09, 0.14, 0.39, 0.64, 0.91];
+    const rays = angles.map((a, i) => {
+      const th = a * rad;
+      const len = r * (0.72 + (i % 3) * 0.11);
+      const rx = cx + len * Math.sin(th);
+      const ry = cy - len * Math.cos(th);
+      return `<line x1="${cx}" y1="${cy}" x2="${rx.toFixed(1)}" y2="${ry.toFixed(1)}" stroke="${k > 0.6 ? '#fb7185' : '#38bdf8'}" stroke-width="1.6" opacity="0.8"/>
+              <circle cx="${rx.toFixed(1)}" cy="${ry.toFixed(1)}" r="3.4" fill="${k > 0.6 ? '#fda4af' : '#7dd3fc'}"/>`;
+    }).join("");
+
+    // Whitened reference dashed vectors spread wide
+    const whiteRef = [-1.25, -0.45, 0.48, 1.28].map(th => {
+      const wx = cx + (r * 0.9) * Math.sin(th);
+      const wy = cy - (r * 0.9) * Math.cos(th);
+      return `<line x1="${cx}" y1="${cy}" x2="${wx.toFixed(1)}" y2="${wy.toFixed(1)}" stroke="#34d399" stroke-width="1.1" stroke-dasharray="3 3" opacity="0.48"/>`;
+    }).join("");
+
+    const coneCol = k > 0.62 ? "rgba(251,113,133,0.22)" : (k > 0.35 ? "rgba(251,191,36,0.18)" : "rgba(56,189,248,0.16)");
+    const strokeCol = k > 0.62 ? "#fb7185" : (k > 0.35 ? "#fbbf24" : "#38bdf8");
+
+    document.getElementById("coneSvg").innerHTML = `
+      <rect x="0" y="0" width="360" height="250" fill="#060a12"/>
+      <path d="M${cx - r},${cy} A${r},${r} 0 0,1 ${cx + r},${cy}" fill="none" stroke="#1e293b" stroke-width="1.5"/>
+      <line x1="${cx - r}" y1="${cy}" x2="${cx + r}" y2="${cy}" stroke="#1e293b"/>
+      <path d="M${cx},${cy} L${x1.toFixed(1)},${y1.toFixed(1)} A${r},${r} 0 0,1 ${x2.toFixed(1)},${y2.toFixed(1)} Z" fill="${coneCol}" stroke="${strokeCol}" stroke-width="1.3"/>
+      ${whiteRef}
+      ${rays}
+      <circle cx="${cx}" cy="${cy}" r="4" fill="#e6edf7"/>
+      <g font-family="monospace" font-size="10">
+        <rect x="242" y="18" width="106" height="62" rx="6" fill="#0d1422" stroke="#1e293b"/>
+        <line x1="252" y1="36" x2="270" y2="36" stroke="${strokeCol}" stroke-width="2"/>
+        <text x="276" y="39" fill="#cbd5e1">raw cone</text>
+        <line x1="252" y1="58" x2="270" y2="58" stroke="#34d399" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <text x="276" y="61" fill="#6ee7b7">whitened</text>
+      </g>
+      <text x="16" y="232" fill="#64748b" font-family="monospace" font-size="10">conceptual 2D slice of unit hypersphere</text>
+    `;
+  }
+
+  function renderSpecSvg(res) {
+    const W = 420, H = 250, padL = 34, padR = 14, padT = 22, padB = 42;
+    const plotW = W - padL - padR, plotH = H - padT - padB;
+    const maxS = Math.max(...res.sigmas, 1e-6);
+    const bw = plotW / D;
+
+    const bars = res.sigmas.map((s, i) => {
+      const h = Math.max(2, (s / maxS) * plotH);
+      const x = padL + i * bw + 1.5;
+      const y = padT + plotH - h;
+      const col = i === 0 && res.rankMe < 8 ? "#fb7185" : (i < res.rankMe ? "#34d399" : "#334155");
+      return `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${(bw - 3).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${col}"/>`;
+    }).join("");
+
+    const rx = padL + Math.min(D, res.rankMe) * bw;
+    document.getElementById("specSvg").innerHTML = `
+      <rect x="0" y="0" width="${W}" height="${H}" fill="#060a12"/>
+      <line x1="${padL}" y1="${padT + plotH}" x2="${W - padR}" y2="${padT + plotH}" stroke="#334155" stroke-width="1.3"/>
+      <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${padT + plotH}" stroke="#334155" stroke-width="1.3"/>
+      ${bars}
+      <line x1="${rx.toFixed(1)}" y1="${padT - 4}" x2="${rx.toFixed(1)}" y2="${padT + plotH + 4}" stroke="#fbbf24" stroke-width="2" stroke-dasharray="4 3"/>
+      <text x="${Math.min(W - 96, Math.max(padL + 4, rx - 34)).toFixed(1)}" y="15" fill="#fde68a" font-family="monospace" font-size="10">RankMe=${res.rankMe.toFixed(1)}</text>
+      <text x="${padL}" y="${H - 18}" fill="#64748b" font-family="monospace" font-size="10">mode k=1</text>
+      <text x="${W - 60}" y="${H - 18}" fill="#64748b" font-family="monospace" font-size="10">k=24</text>
+    `;
+  }
+
+  function updateSim() {
+    const c = Number(sCone.value), o = Number(sOcc.value), cl = Number(sClut.value);
+    document.getElementById("vCone").textContent = c + "%";
+    document.getElementById("vOcc").textContent = o + "%";
+    document.getElementById("vClut").textContent = cl + "%";
+
+    const res = computeSim(c, o, cl);
+    document.getElementById("kpiRankMe").textContent = res.rankMe.toFixed(1);
+    document.getElementById("kpiRawCos").textContent = res.rawCos.toFixed(2);
+    document.getElementById("kpiWhiteCos").textContent = res.whiteCos.toFixed(2);
+    document.getElementById("kpiGap").textContent = "+" + res.gap.toFixed(2);
+    document.getElementById("coneAngleLbl").textContent = "θ = ±" + res.halfAngleDeg + "°";
+    document.getElementById("topVarLbl").textContent = "top-3 = " + res.top3Share.toFixed(0) + "%";
+
+    renderConeSvg(res, c / 100);
+    renderSpecSvg(res);
+
+    const banner = document.getElementById("trapBanner");
+    const txt = document.getElementById("trapText");
+    const pill = document.getElementById("trapPill");
+    banner.className = "trap-banner";
+    pill.className = "pill";
+    if (res.rawCos >= 0.65 || res.rankMe < 7) {
+      banner.classList.add("danger");
+      pill.classList.add("rose");
+      pill.textContent = "PROBE-MASKING TRAP";
+      txt.textContent = "Raw cosine looks deceptively high (" + res.rawCos.toFixed(2) + ") while RankMe crashed to " + res.rankMe.toFixed(1) + "/24. Whitening strips the illusion back to " + res.whiteCos.toFixed(2) + ".";
+    } else if (res.rawCos >= 0.35 || res.rankMe < 13) {
+      banner.classList.add("warn");
+      pill.classList.add("amber");
+      pill.textContent = "ANISOTROPIC WARNING";
+      txt.textContent = "Cone offset is inflating raw cosine by +" + res.gap.toFixed(2) + ". Always report centered/whitened metrics alongside RankMe.";
+    } else {
+      pill.classList.add("emerald");
+      pill.textContent = "HEALTHY GEOMETRY";
+      txt.textContent = "Spectrum spans " + res.rankMe.toFixed(1) + "/24 effective axes with minimal cone inflation (Δ cos = +" + res.gap.toFixed(2) + ").";
+    }
+  }
+
+  [sCone, sOcc, sClut].forEach(el => el.addEventListener("input", updateSim));
+  const PRESETS = {
+    healthy: [10, 0, 10],
+    cone: [84, 15, 10],
+    collapse: [96, 55, 15],
+    occluded: [58, 68, 82]
+  };
+  document.querySelectorAll("[data-preset]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      const [c, o, cl] = PRESETS[btn.getAttribute("data-preset")];
+      sCone.value = c; sOcc.value = o; sClut.value = cl;
+      updateSim();
+    });
+  });
+  updateSim();
+
+  // 3. Real-Frame Perturbation Strip details
+  const FRAMES = [
+    {
+      spec: "Cropped square center region (subtitle & pillarbox removed) resized to 320x260 from PORTFOLIO-INTRO-VIDEO-2026-12-10-poster.jpg (read-only source).",
+      naive: "Used alone, clean anchors let static image encoders and LLM captioners look accurate without testing temporal causality or partial observability.",
+      probe: "Baseline embedding z(clean) anchoring cosine/L2 shifts, RankMe spectral entropy, and Clutter SNR denominators across all 4 Workstation-a models."
+    },
+    {
+      spec: "Background regions blended with 2x2 iid TV static plus 4 high-contrast textured distractor tiles; subject interior left intact (echoes stimulus_manifest.json static/texture nuisances).",
+      naive: "High-salience peripheral motion/texture shifts naive pooling layers and inflates latent error even when the foreground object dynamics never changed.",
+      probe: "Clutter SNR = ||Δ semantic|| / ||Δ nuisance|| ensures invariance is earned rather than faked by a frozen constant encoder."
+    },
+    {
+      spec: "Deterministic 8x6 patch grid with exactly 24 / 48 patches (50% frame area) masked across the central semantic target region (mirrors I-JEPA & Causal-JEPA block masking).",
+      naive: "Standard eval suites skip contiguous occlusion, letting brittle patch-shortcut predictors ship until a gripper or pedestrian blocks the camera.",
+      probe: "Occlusion retention delta compares masked vs. clean latent trajectories across 25% / 50% / 75% structured block removal."
+    },
+    {
+      spec: "Real continuous frames from PORTFOLIO-INTRO-VIDEO-2026-12-10.mp4 at t=17.2s, 17.55s, and 17.9s presented in reversed order (t2 -> t1 -> t0) with timeline polarity cue.",
+      naive: "Bag-of-frames and static-appearance classifiers score forward and reversed clips identically because every individual frame looks plausible.",
+      probe: "Arrow-of-Time probe tests irreversible physics classes (damped_bounce, friction_slide, damped_pendulum, collide_stick) vs. symmetric controls."
+    }
+  ];
+  const fCards = Array.from(document.querySelectorAll("#frameGrid .frame-card"));
+  function selectFrame(i) {
+    fCards.forEach((c, idx) => c.classList.toggle("active", idx === i));
+    document.getElementById("fdSpec").textContent = FRAMES[i].spec;
+    document.getElementById("fdNaive").textContent = FRAMES[i].naive;
+    document.getElementById("fdProbe").textContent = FRAMES[i].probe;
+  }
+  fCards.forEach((c, i) => c.addEventListener("click", () => selectFrame(i)));
+  selectFrame(0);
+
+  // 4. Client-Side JSON Loader for jepa_real_results.json
+  const PINNED_MODELS = [
+    { id: "facebook/vjepa2-vitl-fpc64-256", sha: "b3c1679b" },
+    { id: "facebook/ijepa_vith14_1k",       sha: "f157467e" },
+    { id: "facebook/dinov2-base",           sha: "f9e44c81" },
+    { id: "openai/clip-vit-base-patch16",   sha: "57c21647" }
+  ];
+  const PENDING_TXT = "pending real-GPU measurement";
+  // Committed derived summary of runs/jepa-real-weights-eval/results.json
+  // (raw_sha256 a1bf62f81a44; drift-guarded by test_jepa_real_weights_eval.py).
+  const DEFAULT_RESULTS = {
+    "models": {
+      "facebook/vjepa2-vitl-fpc64-256": { "rankme": 628.53, "arrow_of_time": 0.9965, "clutter_snr": 0.4494, "raw_cosine": 0.7010, "centered_cosine": 0.2561 },
+      "facebook/ijepa_vith14_1k":       { "rankme": 328.51, "arrow_of_time": 0.5,    "clutter_snr": 0.1500, "raw_cosine": 0.4600, "centered_cosine": 0.2418 },
+      "facebook/dinov2-base":           { "rankme": 434.34, "arrow_of_time": 0.5,    "clutter_snr": 0.2245, "raw_cosine": 0.3140, "centered_cosine": 0.0232 },
+      "openai/clip-vit-base-patch16":   { "rankme": 366.41, "arrow_of_time": 0.5,    "clutter_snr": 0.1232, "raw_cosine": 0.8536, "centered_cosine": 0.0963 }
+    }
+  };
+
+  function esc(val) {
+    return String(val).replace(/[&<>"']/g, ch => ({
+      "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
+    })[ch]);
+  }
+
+  function fmt(v) {
+    if (v === undefined || v === null || v === "") return "—";
+    if (typeof v === "number" && Number.isFinite(v)) return Number(v.toFixed(3)).toString();
+    return esc(String(v));
+  }
+
+  function renderPendingTable() {
+    const body = document.getElementById("resultsBody");
+    body.innerHTML = PINNED_MODELS.map(m => `
+      <tr>
+        <td><code>${esc(m.id)}</code></td>
+        <td><code>${esc(m.sha)}</code></td>
+        <td style="color:var(--dim);font-style:italic;">${PENDING_TXT}</td>
+        <td style="color:var(--dim);font-style:italic;">${PENDING_TXT}</td>
+        <td style="color:var(--dim);font-style:italic;">${PENDING_TXT}</td>
+        <td style="color:var(--dim);font-style:italic;">${PENDING_TXT}</td>
+        <td><span class="pill amber" style="margin:0;">PENDING</span></td>
+      </tr>
+    `).join("");
+    document.getElementById("datasetBadge").textContent = "PENDING GPU JSON";
+    document.getElementById("datasetBadge").className = "pill amber";
+    document.getElementById("loadedChartWrap").classList.remove("show");
+  }
+
+  function extractModels(data) {
+    if (data && typeof data === "object") {
+      if (data.models && typeof data.models === "object" && !Array.isArray(data.models)) {
+        return Object.entries(data.models).map(([name, m]) => ({ name, ...(m && typeof m === "object" ? m : { value: m }) }));
+      }
+      if (Array.isArray(data.models)) {
+        return data.models.map((m, idx) => ({ name: m.model || m.id || ("model_" + idx), ...m }));
+      }
+      if (Array.isArray(data.results)) {
+        return data.results.map((m, idx) => ({ name: m.model || m.id || ("model_" + idx), ...m }));
+      }
+      // Fallback: top-level dict keyed by model names containing object values
+      const entries = Object.entries(data).filter(([, v]) => v && typeof v === "object" && !Array.isArray(v));
+      if (entries.length) return entries.map(([name, m]) => ({ name, ...m }));
+    }
+    return [];
+  }
+
+  function pick(obj, keys) {
+    for (const k of keys) {
+      if (obj[k] !== undefined && obj[k] !== null) return obj[k];
+    }
+    return undefined;
+  }
+
+  function renderLoadedJson(data, sourceLabel) {
+    const models = extractModels(data);
+    if (!models.length) {
+      document.getElementById("loaderStatus").textContent = "JSON parsed, but no model entries found (expected .models dict/array or .results array).";
+      return;
+    }
+    const body = document.getElementById("resultsBody");
+    const chartRows = [];
+    body.innerHTML = models.map(m => {
+      const sha = pick(m, ["sha", "revision", "commit"]) || (PINNED_MODELS.find(p => m.name.includes(p.id.split("/")[1] || p.id)) || {}).sha || "—";
+      const rankme = pick(m, ["rankme", "rank_me", "effective_rank", "rankme_raw"]);
+      const aot = pick(m, ["arrow_of_time", "aot_acc", "arrow_of_time_acc", "temporal_auc", "aot"]);
+      const snr = pick(m, ["clutter_snr", "snr", "clutter_ratio"]);
+      const rawC = pick(m, ["raw_cosine", "cos_raw", "anisotropy_raw_cos"]);
+      const whC = pick(m, ["whitened_cosine", "cos_whitened", "centered_cosine", "anisotropy_whitened_cos"]);
+      const cosPair = (rawC !== undefined || whC !== undefined) ? `${fmt(rawC)} / ${fmt(whC)}` : "—";
+      if (typeof rankme === "number" || typeof aot === "number" || typeof snr === "number") {
+        chartRows.push({ name: String(m.name).split("/").pop(), rankme: Number(rankme) || 0, aot: Number(aot) || 0, snr: Number(snr) || 0 });
+      }
+      return `
+        <tr>
+          <td><code>${esc(m.name)}</code></td>
+          <td><code>${esc(String(sha).slice(0, 8))}</code></td>
+          <td>${fmt(rankme)}</td>
+          <td>${fmt(aot)}</td>
+          <td>${fmt(snr)}</td>
+          <td>${cosPair}</td>
+          <td><span class="pill emerald" style="margin:0;">LOADED</span></td>
+        </tr>`;
+    }).join("");
+
+    document.getElementById("datasetBadge").textContent = "LOADED: " + models.length + " MODELS";
+    document.getElementById("datasetBadge").className = "pill emerald";
+    document.getElementById("loaderStatus").textContent = "Loaded " + sourceLabel + " (" + models.length + " model records, parsed client-side).";
+
+    if (chartRows.length) {
+      const wrap = document.getElementById("loadedChartWrap");
+      wrap.classList.add("show");
+      document.getElementById("loadedMetaLbl").textContent = sourceLabel;
+      const maxR = Math.max(...chartRows.map(r => Math.abs(r.rankme)), 1e-6);
+      const maxA = Math.max(...chartRows.map(r => Math.abs(r.aot)), 1e-6);
+      const maxS = Math.max(...chartRows.map(r => Math.abs(r.snr)), 1e-6);
+      const colW = 760 / chartRows.length;
+      const bars = chartRows.map((r, i) => {
+        const bx = 60 + i * colW;
+        const hr = Math.max(2, (Math.max(0, r.rankme) / maxR) * 125);
+        const ha = Math.max(2, (Math.max(0, r.aot) / maxA) * 125);
+        const hs = Math.max(2, (Math.max(0, r.snr) / maxS) * 125);
+        const bw = Math.min(26, colW * 0.22);
+        return `
+          <rect x="${(bx + 4).toFixed(1)}" y="${(164 - hr).toFixed(1)}" width="${bw.toFixed(1)}" height="${hr.toFixed(1)}" fill="#34d399" rx="2"/>
+          <rect x="${(bx + bw + 8).toFixed(1)}" y="${(164 - ha).toFixed(1)}" width="${bw.toFixed(1)}" height="${ha.toFixed(1)}" fill="#38bdf8" rx="2"/>
+          <rect x="${(bx + 2 * bw + 12).toFixed(1)}" y="${(164 - hs).toFixed(1)}" width="${bw.toFixed(1)}" height="${hs.toFixed(1)}" fill="#fbbf24" rx="2"/>
+          <text x="${(bx + 4).toFixed(1)}" y="184" fill="#cbd5e1" font-family="monospace" font-size="10">${esc(r.name.slice(0, 18))}</text>`;
+      }).join("");
+      document.getElementById("loadedSvg").innerHTML = `
+        <rect x="0" y="0" width="860" height="220" fill="#060a12"/>
+        <line x1="44" y1="164" x2="836" y2="164" stroke="#334155"/>
+        ${bars}
+        <g font-family="monospace" font-size="10.5">
+          <rect x="52" y="14" width="10" height="10" fill="#34d399" rx="2"/><text x="67" y="23" fill="#cbd5e1">RankMe (norm)</text>
+          <rect x="190" y="14" width="10" height="10" fill="#38bdf8" rx="2"/><text x="205" y="23" fill="#cbd5e1">Arrow-of-Time (norm)</text>
+          <rect x="372" y="14" width="10" height="10" fill="#fbbf24" rx="2"/><text x="387" y="23" fill="#cbd5e1">Clutter SNR (norm)</text>
+        </g>`;
+    }
+  }
+
+  document.getElementById("jsonFileInput").addEventListener("change", (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      try {
+        renderLoadedJson(JSON.parse(String(reader.result)), file.name);
+      } catch (err) {
+        document.getElementById("loaderStatus").textContent = "Invalid JSON: " + err.message;
+      }
+    };
+    reader.readAsText(file);
+  });
+  document.getElementById("togglePasteBtn").addEventListener("click", () => {
+    document.getElementById("pasteBox").classList.toggle("open");
+  });
+  document.getElementById("parsePasteBtn").addEventListener("click", () => {
+    const raw = document.getElementById("jsonPasteInput").value.trim();
+    if (!raw) return;
+    try {
+      renderLoadedJson(JSON.parse(raw), "pasted JSON");
+    } catch (err) {
+      document.getElementById("loaderStatus").textContent = "Invalid JSON: " + err.message;
+    }
+  });
+  document.getElementById("resetJsonBtn").addEventListener("click", () => {
+    document.getElementById("jsonFileInput").value = "";
+    document.getElementById("jsonPasteInput").value = "";
+    document.getElementById("loaderStatus").textContent = "Reset — displaying pinned Workstation-a model revisions only.";
+    renderPendingTable();
+  });
+
+  renderLoadedJson(DEFAULT_RESULTS, "committed results.json (derived summary)");
+})();
+</script>
+</body>
+</html>

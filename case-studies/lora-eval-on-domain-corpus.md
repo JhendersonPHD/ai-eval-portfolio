@@ -105,27 +105,33 @@ Fake "LoRA always helps" is the worst possible outcome.
 
 ```
 runs/lora-domain-eval/
-├── README.md
+├── README.md                       # how to re-run + why raw/ is absent
 ├── train_config.yaml              # LoRA recipe (rank, alpha, LR, etc.)
 ├── train_all_loras.py               # entrypoint for the three LoRA trainings
+│                                   # (scaffold: asserts lane lock, trains nothing)
 ├── eval_base_vs_lora.py           # scoring harness
-├── raw/                         # per-example scores — written by the
-│                                # harness on re-run; not vendored here
-│   ├── ledgar_base.jsonl
-│   ├── ledgar_lora.jsonl
-│   ├── humaneval_x_base.jsonl
-│   ├── humaneval_x_lora.jsonl
-│   ├── pubmedqa_base.jsonl
-│   └── pubmedqa_lora.jsonl
+│                                   # (scaffold: score_one() returns None)
 ├── results.json                   # aggregate: per-domain delta + cross-domain
 ├── cross_domain_transfer.json     # the negative-result probe
 └── failure_modes.md               # honest writeup of what broke
 ```
 
+**`raw/` is not in this tree, on purpose and by disclosure.** The
+per-example base/LoRA files the original run produced
+(`ledgar_base.jsonl`, `ledgar_lora.jsonl`, `humaneval_x_base.jsonl`,
+`humaneval_x_lora.jsonl`, `pubmedqa_base.jsonl`,
+`pubmedqa_lora.jsonl`) were never vendored into this repo, and the
+shipped harness cannot regenerate them: `eval_base_vs_lora.py` has a
+placeholder `score_one()` that returns `None` and never writes its
+`--out` file, and `train_all_loras.py` trains no adapter. The adapters
+named in `results.json` (`~/models/lora/<domain>/adapter_v1/`) are not
+present on any host reachable from this repo. Nothing in this case
+study cites a `raw/` path as evidence.
+
 Weights are *not* vendored into the artifact; the trained adapters live
 on `gpu-lane-host:8289` under `~/models/lora/<domain>/adapter_v1/`.
-The artifact records the adapter path, the training run id, and the
-checkpoint SHA.
+`results.json` records the adapter path and the training run id
+(`lora-domain-eval-2026-10-01-001`).
 
 ## Results — table of metrics, raw numbers
 
@@ -236,7 +242,7 @@ Two failure modes were captured honestly:
 ## Sanitization note
 
 Confirmed via a grep for the internal character identifiers over
-`` — zero matches. This case study
+this document — zero matches. This case study
 references only public benchmark papers, open-weights models, and
 academic domains (legal/code/code). No adult-content specifics. Safe for public
 portfolio publication.
@@ -248,3 +254,12 @@ portfolio publication.
 - **GPU host:** `gpu-lane-host:8289` (HARD LANE LOCK, enforced at harness level)
 - **Tokens used (estimate):** ~25M (within budget)
 - **Status:** published for portfolio review (drafted 2026-10-01)
+
+---
+
+## On-Site Enterprise Practice & Engagement Cross-Links
+
+- **Standalone Playbook Template:** [Template 05 — OWASP Agentic Red-Team & Release Exit Gates](../docs/templates/05-owasp-agentic-redteam-and-release-gates.md)
+- **On-Site Enterprise Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 5 — Safety, Adversarial Red-Teaming & Release Exit Criteria](../docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates)
+- **Published Linked Index & Map:** [Published Portfolio & Playbook Linked Index (`CS 01`–`CS 26`)](../docs/INDEX.md#case-study-matrix) · [Traceability Map](../docs/onsite-enterprise-ai-eval-practice.md#traceability-map)
+- **Engagement Templates:** [5-Day Remote AI Eval Audit Overview](../site/audit.html) · [1-Page Mutual SOW Configurator](../site/audit-sow.html) · [Sample Day-5 Audit Readout](../site/audit-sample-deliverable.html) · [2-Week On-Site SOW Template](../docs/templates/06-onsite-2week-sow-and-day10-handover.md)

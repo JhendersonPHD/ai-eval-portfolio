@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 28 — Test-Time Compute Scaling: Best-of-N &amp; Verifier Economics — Jonathon Henderson</title>
+<meta name="description" content="Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/test-time-compute-verifier-eval.html">
+<meta property="og:title" content="CS 28 — Test-Time Compute Scaling: Best-of-N &amp; Verifier Economics">
+<meta property="og:description" content="Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/test-time-compute-verifier-eval.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 28 — Test-Time Compute Scaling: Best-of-N &amp; Verifier Economics">
+<meta name="twitter:description" content="Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 28 — Test-Time Compute Scaling: Best-of-N & Verifier Economics",
+  "description": "Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/test-time-compute-verifier-eval.html",
+  "datePublished": "2026-12-18",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="index.html">← Portfolio</a> ·
+      <a href="proof-matrix.html">Proof Matrix</a> ·
+      <a href="playground.html?case=cs28">Playground</a> ·
+      <a href="audit.html#onsite-practice">Playbook</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 28 · Test-Time Compute &amp; Inference Scaling · Offline Reproducible</p>
+  <h1>Test-Time Compute Scaling: Best-of-N, Self-Consistency &amp; Verifier Economics Under Calibration Noise</h1>
+  <p><strong>Date:</strong> 2026-12-18 · <strong>Seed:</strong> <code>20261218</code> · <strong>Digest:</strong> <code>raw_sha256: c794145f341b</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-28-test-time-compute-verifier-eval.md">case-study-28-test-time-compute-verifier-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/test-time-compute-eval">runs/test-time-compute-eval/</a></p>
+
+  <section aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>Using a deterministic synthetic reasoning testbed (<code>600</code> easy/hard problems, <code>5</code> strategies, budgets <code>N=1..64</code>, verifier noise <code>σ_v ∈ {0, 0.25, 0.5, 1, 2}</code>, pure NumPy), this study tests three common test-time-compute claims against controlled baselines and 9 verified 2022–2026 arXiv papers (Self-Consistency, process vs outcome feedback, Let's Verify Step by Step, Math-Shepherd, Large Language Monkeys, Inference Scaling Laws, Snell et al., Sleep-time Compute, and Optimistic Verifiers Get Hacked).</p>
+    <ul>
+      <li><strong>Verifier rerank dominates voting at every budget:</strong> at <code>N=64</code>, verifier-ranked Best-of-N reaches <strong>84.17%</strong> vs <strong>43.83%</strong> pass@1 (<strong>+40.34 pp</strong>, <strong>72.0%</strong> of oracle headroom) while majority-vote self-consistency reaches only <strong>52.00%</strong> (<strong>+8.17 pp</strong>) — for <strong>+15.0%</strong> compute (<code>73.6</code> vs <code>64.0</code> cost units).</li>
+      <li><strong>Hard-regime inversion (negative result):</strong> on hard problems plurality voting collapses to <strong>4.00%</strong> — below the <strong>14.33%</strong> pass@1 baseline — because correlated trap answers become the mode; verifier rerank holds <strong>69.67%</strong> (<strong>+55.34 pp</strong> over hard pass@1).</li>
+      <li><strong>Voting is non-monotone in N:</strong> majority vote peaks at <code>N=16</code> (<strong>54.67%</strong>) and declines to <strong>52.00%</strong> at <code>N=64</code>, while oracle and verifier curves rise monotonically.</li>
+      <li><strong>Noise-bounded verifier economics:</strong> pooled AUC degrades <code>1.0 → 0.5971</code> as <code>σ_v: 0 → 2</code> and rerank accuracy <code>99.83% → 59.83%</code>, yet rerank still beats voting (<strong>59.83% vs 52.00%</strong>) even near-random ranking — the margin shrinks from <strong>+47.83 pp</strong> to <strong>+7.83 pp</strong>. On the iso-compute frontier verifier rerank wins at every affordable budget (<strong>76.67% vs 54.67%</strong> at <code>B=16</code> units).</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Charts</h2>
+    <figure style="margin:18px 0">
+      <img src="../runs/test-time-compute-eval/chart_ttc_scaling.png" alt="4-panel benchmark chart comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets, with easy/hard regime split, verifier noise sweep, and AUC/ECE calibration curves" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Primary 4-panel deterministic offline evaluation (<code>seed=20261218</code>, <code>n=600</code> problems). Panel B exposes the hard-regime inversion: plurality voting falls below pass@1 while verifier rerank holds.</figcaption>
+    </figure>
+    <figure style="margin:18px 0">
+      <img src="../runs/test-time-compute-eval/chart_verifier_economics.png" alt="2-panel benchmark chart showing the iso-compute accuracy frontier across equal cost budgets and the N=64 cost decomposition per strategy" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 2. Iso-compute frontier (left): verifier rerank wins at every feasible equal-cost budget; <code>N_MAX=64</code> caps the frontier. Cost decomposition at <code>N=64</code> (right): generation vs verifier-scoring units.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <p>Reproduce locally with <code>python3 runs/test-time-compute-eval/eval_test_time_compute.py</code> and <code>pytest -q runs/test-time-compute-eval/test_test_time_compute_eval.py</code>.</p>
+    <ul>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md">Template 04 — 3-D Pareto, Agentic Pyramid &amp; CUA Harness Spec</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua">On-Site Enterprise Playbook — Part 4</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">Published Linked Index</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md">Template 06 — 2-Week SOW</a></li>
+      <li><a href="audit.html">5-Day Remote Audit</a> · <a href="audit-sow.html">1-Page Mutual SOW</a> · <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> · <a href="proof-matrix.html?study=cs-28">Proof Matrix (CS 28)</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="index.html">← back to the portfolio</a></span>
+  </div>
+</footer>
+</body>
+</html>

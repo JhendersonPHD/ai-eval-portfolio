@@ -1,0 +1,959 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM — Jonathon Henderson</title>
+<meta name="description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html">
+<meta property="og:title" content="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM">
+<meta property="og:description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM">
+<meta name="twitter:description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference & 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM", "description": "Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving \u003e= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}, "about": ["RDNA4 gfx1201 Local MoE Inference", "DFlash2 Block-Diffusion Speculative Decoding", "NVMe Per-Layer Embedding Offload", "Memory-Bounded 3-Node Fleet Failover"]}
+</script>
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.r4-sim{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.r4-sim h3{margin:0 0 6px;font-size:18px;color:var(--fg)}
+.r4-sim .r4-sub{margin:0 0 14px;font-size:13.5px;color:var(--fg2)}
+.r4-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.r4-ctrl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.r4-ctrl label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.r4-ctrl .r4-val{font-family:var(--mono,ui-monospace,monospace);color:var(--accent);font-size:12.5px}
+.r4-ctrl input[type=range]{width:100%;min-height:46px;accent-color:var(--accent);cursor:pointer}
+.r4-toggle{width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 13px/1.2 inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.r4-toggle[aria-pressed="true"]{border-color:var(--ok);background:rgba(52,211,153,.12);color:var(--ok)}
+.r4-toggle[aria-pressed="false"]{border-color:var(--warn);background:rgba(251,191,36,.12);color:var(--warn)}
+.r4-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.r4-kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.r4-kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.r4-kpi .kv{font-family:var(--mono,ui-monospace,monospace);font-size:15px;font-weight:700;color:var(--fg)}
+.r4-kpi .ks{font-size:11.5px;color:var(--fg2);margin-top:2px}
+.r4-verdict{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13.5px;color:var(--fg)}
+.r4-verdict.ok{border-color:var(--ok);background:rgba(52,211,153,.10)}
+.r4-verdict.bad{border-color:#f87171;background:rgba(248,113,113,.10)}
+@media (max-width:640px){.r4-sim{padding:14px 12px}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> &middot; AI Evaluation</span></div>
+  <nav aria-label="Primary">
+    <div class="nav-links">
+    <a href="../index.html">&larr; All case studies</a>
+    <a href="../proof-matrix.html">Proof matrix</a>
+    <a href="../playground.html#cs22-rdna4-speculative">CS 22 Playground</a>
+    <a href="../recruiter-pack.html">Recruiter Pack</a>
+    </div>
+    <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Flagship Case Study 22 &middot; Speculative Decoding &amp; GPU Fleet Resilience</span>
+  <h1>RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM</h1>
+  <p class="lede">Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM (Speculative Decoding &amp; GPU Fleet Resilience)
+Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html">&#128203; Copy Executive Summary</button>
+    <a class="btn p" href="../playground.html#cs22-rdna4-speculative">Open CS 22 VRAM/Host-RAM Calculator &rarr;</a>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM (Speculative Decoding &amp; GPU Fleet Resilience)
+Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html</pre>
+  </details>
+</div></header>
+
+<section><div class="wrap">
+  <article class="study">
+    <div class="proof-strip" role="region" aria-label="CS 22 Production Scale to Measurable Outcome">
+      <div class="ps-card"><span class="ps-k">3&times; 32 GB RDNA4 Fleet</span><span class="ps-v">1,234.9 tok/s 4-Str E2E</span><span class="ps-s">Node-A 488.7 &middot; Node-B 402.7 &middot; Node-C 343.5 tok/s &middot; $0/1M</span></div>
+      <div class="ps-card"><span class="ps-k">DFlash2 1-Stream Decode</span><span class="ps-v">370.6 tok/s Peak (80.8%)</span><span class="ps-s">332.0 tok/s fleet mean (995.9 sum) &middot; 36.1 ms TTFT</span></div>
+      <div class="ps-card"><span class="ps-k">NVMe Disk-Tier PLE Offload</span><span class="ps-v">19.8 GiB &rarr; 970 MiB (-95.2%)</span><span class="ps-s">&ge;11.76 / 15.49 GiB host RAM free &middot; 0 amdkfd evictions</span></div>
+      <div class="ps-card"><span class="ps-k">Gated-DeltaNet Prefix Cache</span><span class="ps-v">1,327.0 &rarr; 123.8 ms (10.7&times;)</span><span class="ps-s">28 snapshots &middot; 10,240 cached tok &middot; 18&times;160K (2.95M KV)</span></div>
+    </div>
+    <h2>Context &mdash; Why Naive ROCm MoE Serving Livelocks 15 GiB Host Nodes</h2>
+    <p>Deploying a sparse Mixture-of-Experts checkpoint (<code>Qwen4-35B-A3B</code> IQ4R-V4 with <code>DFlash2</code>, 35B total / 3B active parameters, <code>200,000</code> max context, <code>i8</code> KV cache) onto a 3-node enterprise edge pool (<code>Node-A</code>, <code>Node-B</code>, <code>Node-C</code>, each equipped with a <code>32 GB</code> RDNA4 <code>gfx1201</code> GPU and a <code>15.49 GiB</code> host RAM ceiling) looks straightforward from VRAM math alone. In practice, naive ROCm runtimes pin <code>19.8 GiB</code> of Per-Layer Embedding (PLE) and n-gram lookup tables in host RAM.</p>
+    <p>Pinning <code>19.8 GiB</code> on a <code>15.49 GiB</code> host triggers immediate kernel memory pressure: the Linux OOM/reclaim loop starves page tables, the <code>amdkfd</code> kernel driver evicts active GPU compute queues, and severe swap thrashing locks out administrative SSH sessions (<strong>SSH swap-livelock</strong>) with effective throughput collapsing to <code>0 tok/s</code>.</p>
+
+    <h2>Methodology &mdash; NVMe PLE Disk-Tier + 160K&times;6 KV Geometry + 28-Slot Linear-State Prefix Cache</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="RDNA4 gfx1201 NVMe PLE Disk Tier and DFlash2 3-Node Fleet Speculative Decoding Architecture">
+    <defs><marker id="arr22" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="162" height="172" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="93" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Naive ROCm Baseline</text>
+    <text x="93" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">PLE pinned in Host RAM</text>
+    <text x="93" y="88" text-anchor="middle" fill="var(--warn)" font-size="11" font-weight="700">19.8 GiB &gt; 15 GiB cap</text>
+    <text x="93" y="110" text-anchor="middle" fill="var(--muted)" font-size="10">amdkfd queue eviction</text>
+    <text x="93" y="128" text-anchor="middle" fill="var(--muted)" font-size="10">SSH swap-livelock</text>
+    <text x="93" y="152" text-anchor="middle" fill="var(--warn)" font-size="10.5">0 tok/s stalled</text>
+    <text x="93" y="170" text-anchor="middle" fill="var(--muted)" font-size="10">Manual hard reboot</text>
+    <line x1="174" y1="110" x2="202" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr22)"/>
+    <rect x="206" y="24" width="174" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.7"/>
+    <text x="293" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">NVMe Disk-Tier PLE</text>
+    <text x="293" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">ngram-placement: disk</text>
+    <text x="293" y="88" text-anchor="middle" fill="var(--accent)" font-size="10.5">--memory=12g cgroup</text>
+    <text x="293" y="114" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">970 MiB Pinned RAM</text>
+    <text x="293" y="134" text-anchor="middle" fill="var(--ok)" font-size="10.5">&ge;11.76 GiB / 15 GiB free</text>
+    <text x="293" y="154" text-anchor="middle" fill="var(--fg2)" font-size="10">160K&times;6 &middot; 2.95M fleet KV</text>
+    <text x="293" y="172" text-anchor="middle" fill="var(--fg2)" font-size="10">10.7&times; cache &middot; 126.8ms ViT</text>
+    <line x1="380" y1="110" x2="408" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr22)"/>
+    <rect x="412" y="24" width="160" height="172" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="492" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">DFlash2 Speculative</text>
+    <text x="492" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">80.8% Draft Accept</text>
+    <text x="492" y="92" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">370.6 tok/s Peak</text>
+    <text x="492" y="112" text-anchor="middle" fill="var(--fg2)" font-size="10">332.0 tok/s fleet mean</text>
+    <text x="492" y="134" text-anchor="middle" fill="var(--accent)" font-size="10.5">995.9 tok/s 1-str sum</text>
+    <text x="492" y="154" text-anchor="middle" fill="var(--muted)" font-size="10">Qwen4-35B-A3B MoE</text>
+    <text x="492" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">36.1 ms TTFT (Node-A)</text>
+    <line x1="572" y1="110" x2="600" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr22)"/>
+    <rect x="604" y="24" width="144" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="676" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">3-Node Fleet Pool</text>
+    <text x="676" y="72" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Node-A / Node-B / Node-C</text>
+    <text x="676" y="94" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700">1,234.9 tok/s E2E</text>
+    <text x="676" y="116" text-anchor="middle" fill="var(--muted)" font-size="10">4-stream aggregate</text>
+    <text x="676" y="136" text-anchor="middle" fill="var(--muted)" font-size="10">Auto drain on fault</text>
+    <text x="676" y="156" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 SSH livelocks</text>
+    <text x="676" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">$0.00/1M local</text>
+  </svg>
+  <figcaption>Live 2026-12-05 measured 3-node RDNA4 gfx1201 fleet telemetry (Node-A/B/C): NVMe ngram-placement: disk holds >=11.76 GiB / 15.49 GiB host RAM free (970 MiB pinned vs 19.8 GiB naive) while DFlash2 hits 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.</figcaption>
+</figure>
+    <figure class="arch-box">
+  <svg viewBox="0 0 800 225" role="img" aria-label="Measured throughput comparison from 40.78 tok/s Unified-KV Vulkan to 370.6 tok/s DFlash2 1-stream peak and 1,234.9 tok/s 3-node 4-stream fleet aggregate">
+    <text x="16" y="20" font-size="11" font-weight="700" fill="var(--fg2)" font-family="var(--mono)">LOCAL FLEET THROUGHPUT &amp; MEMORY BOUNDARIES (MEASURED TOK/S)</text>
+    <text x="218" y="49" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">CS 21 Unified-KV (8 slots)</text>
+    <rect x="228" y="36" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="36" width="11" height="16" rx="4" fill="var(--accent)"/>
+    <text x="568" y="49" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--accent)">40.78 tok/s · 196k ctx · 18.69 GiB</text>
+
+    <text x="218" y="79" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-C 1-Str (72.2% acc)</text>
+    <rect x="228" y="66" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="66" width="71" height="16" rx="4" fill="var(--accent)"/>
+    <text x="568" y="79" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--fg2)">278.7 tok/s · 60.7 ms TTFT</text>
+
+    <text x="218" y="109" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-B 1-Str (74.9% acc)</text>
+    <rect x="228" y="96" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="96" width="88" height="16" rx="4" fill="var(--accent)"/>
+    <text x="568" y="109" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--fg2)">346.6 tok/s · 52.1 ms TTFT</text>
+
+    <text x="218" y="139" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-A 1-Str Peak (80.8%)</text>
+    <rect x="228" y="126" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="126" width="94" height="16" rx="4" fill="var(--ok)"/>
+    <text x="568" y="139" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--ok)">370.6 tok/s · 36.1 ms TTFT</text>
+
+    <text x="218" y="169" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-A 4-Stream E2E</text>
+    <rect x="228" y="156" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="156" width="124" height="16" rx="4" fill="var(--ok)"/>
+    <text x="568" y="169" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--ok)">488.7 tok/s · 11.94 GiB free</text>
+
+    <text x="218" y="199" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">3-Node 4-Str Aggregate E2E</text>
+    <rect x="228" y="186" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="228" y="186" width="314" height="16" rx="4" fill="var(--ok)"/>
+    <text x="568" y="199" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--ok)">1,234.9 tok/s · 970 MiB RAM</text>
+  </svg>
+  <figcaption>Throughput ladder under strict memory bounds: 40.78 tok/s (CS 21 Unified-KV 8 slots, 18.69 GiB VRAM) vs 370.6 tok/s DFlash2 peak 1-stream vs 488.7 tok/s Node-A 4-stream vs 1,234.9 tok/s 3-node E2E (18&times;160K lanes, Turn-2 TTFT 1,327.0&rarr;123.8 ms = 10.7&times;).</figcaption>
+</figure>
+    <ul>
+      <li><strong>NVMe-Backed PLE Disk Tier (<code>ngram-placement: disk</code>):</strong> Moves cold n-gram and Per-Layer Embedding tables out of pinned host RAM onto local NVMe storage, shrinking resident pinned host memory from <code>19.8 GiB</code> down to <code>970 MiB</code> (<code>-95.2%</code>) and preserving <code>&ge; 11.76 GiB / 15.49 GiB</code> free host RAM on every node (<code>&ge; 8.0 GiB</code> free with full <code>160K&times;6</code> + 28 host snapshots active).</li>
+      <li><strong>160K&times;6 KV Geometry Packing (<code>18</code> Simultaneous 160K Streams / <code>2.95M</code> Fleet KV Tokens):</strong> Retuning per-card KV geometry from <code>200K&times;4</code> (which stranded <code>2.26 GiB</code> of unaddressable VRAM) to <code>163,840</code> (<code>160K</code>) &times; <code>6</code> concurrent streams packs <code>983,040</code> <code>int8</code> KV tokens per <code>32 GB</code> RDNA4 card (<code>18</code> simultaneous <code>160K</code> streams / <code>2.95M</code> KV tokens across <code>Node-A/B/C</code>) while cutting unaddressable VRAM from <code>2.26 GiB</code> down to just <code>479 MiB</code>.</li>
+      <li><strong>28-Slot Gated-DeltaNet Linear-State Prefix Cache (<code>10.7&times;</code> Turn-2 Speedup) + In-VRAM Vision:</strong> Enabling <code>28</code> Gated-DeltaNet linear-state + drafter-window host snapshots (<code>1.92 GiB</code>) with <code>nearest</code> prefix resume drops a measured <code>10,612</code>-token Turn-2 latency from <strong><code>1,327.0 ms</code></strong> (<code>cached_tokens: 0</code>) to <strong><code>123.8 ms</code></strong> (<code>cached_tokens: 10,240</code> = <strong><code>10.7&times;</code> speedup</strong>), while keeping the native <code>852 MiB</code> multimodal ViT vision tower resident in VRAM for <strong><code>126.8 ms</code> E2E</strong> vision responses.</li>
+      <li><strong>DFlash2 Adaptive Block-Diffusion Speculative Decoding &amp; 12 GiB Cgroup Fence:</strong> Delivers <code>370.6 tok/s</code> peak single-stream decode (<code>80.8%</code> draft acceptance, <code>36.1 ms</code> TTFT) and <code>1,234.9 tok/s</code> 4-stream aggregate E2E throughput across <code>Node-A/B/C</code> with <code>0</code> <code>amdkfd</code> evictions and <code>0</code> SSH livelocks.</li>
+    </ul>
+
+    <h2>Measured Results &mdash; KV Geometry, Prefix-Cache &amp; In-VRAM Vision Breakthroughs</h2>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Benchmark Dimension</th>
+          <th scope="col">Baseline Configuration</th>
+          <th scope="col">Tuned Production Fleet (<code>Node-A/B/C</code>)</th>
+          <th scope="col">Measured Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Per-Card / 3-Node KV Geometry</strong></td>
+          <td><code>200K &times; 4</code> (<code>2.26 GiB</code> unaddressable)</td>
+          <td><strong><code>163,840 (160K) &times; 6</code></strong> (<code>983,040</code> tok/card)</td>
+          <td><strong><code>18</code> streams / <code>2.95M</code> KV tok · <code>479 MiB</code> unaddr</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Turn-2 Prefix-Cache Latency (10,612 tok)</strong></td>
+          <td><code>checkpoint_slots: 0</code> &rarr; <code>1,327.0 ms</code> (<code>0</code> cached)</td>
+          <td><strong><code>28</code> Gated-DeltaNet snapshots (<code>1.92 GiB</code>) + <code>nearest</code></strong></td>
+          <td><strong><code>123.8 ms</code> (<code>10,240</code> cached = <code>10.7&times;</code> faster)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Native In-VRAM Multimodal Vision</strong></td>
+          <td>External VLM hop / CPU offload</td>
+          <td><strong><code>852 MiB</code> ViT tower resident in 32 GB VRAM</strong></td>
+          <td><strong><code>126.8 ms</code> E2E vision answer</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Host RAM Headroom (15.49 GiB Ceiling)</strong></td>
+          <td><code>19.8 GiB</code> pinned PLE (<code>amdkfd</code> eviction)</td>
+          <td><strong><code>970 MiB</code> pinned + <code>1.92 GiB</code> snapshots</strong></td>
+          <td><strong><code>&ge; 8.0 GiB</code> free (<code>&ge; 11.76 GiB</code> idle)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Prefix-Hash Sticky Affinity (<code>prefix-hash-sticky-v1</code>)</strong></td>
+          <td>Round-robin cross-node cache miss (<code>2/4 = 50%</code> reuse &middot; <code>462.9 ms</code> median Turn-2 TTFT)</td>
+          <td><strong><code>6/6</code> (<code>100%</code>) consecutive hits</strong> &middot; OTel closed-loop <strong><code>4/4</code> (<code>100%</code>)</strong> (<code>6,080</code> cached tok)</td>
+          <td><strong><code>462.9 ms &rarr; 116.1 ms</code> (<code>4.0&times;</code> median) &middot; <code>Node-B</code> <code>1,005.7 ms &rarr; 110.2 ms</code> (<code>9.1&times;</code>)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Production Quality &amp; Latency Gate</strong></td>
+          <td>Unverified quantized degradation</td>
+          <td><strong><code>100K</code> NIAH <code>5/5</code> &middot; Code <code>10/10</code> pass@1 &middot; Tools <code>10/10</code> &middot; Vision <code>4/4</code></strong></td>
+          <td><strong><code>48 ms</code> p50 TTFT &middot; <code>100%</code> pass</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Unbuffered SSE Gateway Streaming (<code>TCP_NODELAY</code> + <code>read1</code>)</strong></td>
+          <td>Buffered proxy flush jitter / chunk coalescing</td>
+          <td><strong><code>41</code> unbuffered SSE chunks flushed immediately via <code>TCP_NODELAY</code> + <code>read1</code></strong></td>
+          <td><strong><code>53.2 ms</code> first-SSE-token gateway TTFT</strong></td>
+        </tr>
+        <tr>
+          <td><strong><code>n=24</code> (<code>72</code>-Span) OTel Statistical Diagnosis</strong></td>
+          <td>Small-sample <code>n=4</code> claim masking transient load spillover</td>
+          <td><strong><code>12/12</code> same-node hits vs <code>0/12</code> cross-node (<code>Fisher exact p = 7.4&times;10<sup>&minus;7</sup></code>)</strong></td>
+          <td><strong>Caught <code>depth+1</code> spillover misses (<code>p = 0.002</code>) under background multimodal load &rarr; verified router tuning</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Act-3 Tuned Sticky Retention (<code>depth &lt; 5</code> of <code>6</code> VRAM Slots)</strong></td>
+          <td><code>depth &le; min+1</code> spillover evicted sticky turns under 3-card Vision load</td>
+          <td><strong><code>12/12</code> (<code>100%</code>) live same-node retention + <code>12/12</code> (<code>100%</code>) Turn-2 prefix-cache hits</strong></td>
+          <td><strong>Closed-loop 3-Act fix verified under active 3-card Vision load (<code>0</code> spillover misses)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>3-GPU Vision Rubric Calibration &amp; <code>4/4 &times; 3-Mode</code> Gateway E2E</strong></td>
+          <td>Uncalibrated discrete bucket splits (<code>34.7%</code> jitter at <code>&le;3</code>-pt boundary)</td>
+          <td><strong>Cross-GPU <code>pstdev = 0.94</code> pts &middot; <code>100%</code> continuous-veto agreement across <code>3</code> RDNA4 GPUs</strong></td>
+          <td><strong><code>4/4</code> model selectors verified E2E across Text, SSE Streaming &amp; In-VRAM Vision</strong></td>
+        </tr>
+        <tr>
+          <td><strong><code>119,475</code>-Token 2-Needle Cross-Document Synthesis (Multi-Node Local Pool)</strong></td>
+          <td>Unbounded host-RAM prefill spike (&gt;<code>12 GiB</code> OOM risk)</td>
+          <td><strong><code>4/4</code> (<code>100%</code>) synthesis accuracy at <code>2,041&ndash;2,904 tok/s</code> prefill</strong></td>
+          <td><strong>Flat <code>7,466 MiB</code> host RAM under <code>12 GiB</code> container guard</strong></td>
+        </tr>
+        <tr>
+          <td><strong><code>154,067</code>-Token Context Ceiling Proof (<code>94.0%</code> of <code>163,840</code> Window)</strong></td>
+          <td>Context collapse or container OOM near 160K ceiling</td>
+          <td><strong><code>3/3</code> (<code>100%</code>) 3-needle synthesis (<code>10%</code>/<code>50%</code>/<code>90%</code> depth) @ <code>2,845 tok/s</code> cold prefill</strong></td>
+          <td><strong>Flat <code>7,462 MiB</code> host <code>MemAvailable</code> &middot; <code>0</code> restarts under <code>12 GiB</code> guard</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Open WebUI Enterprise Multi-Turn Streaming + <code>SessionTaintGuard</code> E2E</strong></td>
+          <td>Single-turn static smoke check without RAG/tool taint</td>
+          <td><strong><code>4/4</code> enterprise UI model selectors verified in 2-turn streaming RAG + tool-calling (<code>120.9 ms</code> Turn-2 p50 TTFT, <code>16&ndash;25</code> SSE chunks)</strong></td>
+          <td><strong><code>4/4</code> (<code>100%</code>) sleeper-hijack block &middot; <code>0%</code> false-positive rate</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Sub-ms Fused G2P + Prosody Real-Time Avatar Matcher</strong></td>
+          <td><code>-0.068</code> lexical &rarr; <code>+0.162</code> G2P-only correlation</td>
+          <td><strong><code>+0.571</code> fused correlation @ <code>0.001 ms</code> cached p95</strong></td>
+          <td><strong><code>11/11</code> smooth boundaries across a <code>12</code>-clause streamed session</strong></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <h2>Measured Results &mdash; Live 2026-12-05 3-Node Fleet Telemetry (<code>Node-A / Node-B / Node-C</code>)</h2>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Node / Fleet</th>
+          <th scope="col">1-Stream Decode (E2E)</th>
+          <th scope="col">TTFT / DFlash2 Accept</th>
+          <th scope="col">4-Stream Aggregate E2E</th>
+          <th scope="col">Free Host RAM (of 15.49 GiB)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Node-A</strong> (<code>gfx1201</code> 32 GB)</td>
+          <td><strong><code>370.6 tok/s</code></strong> (<code>340.3</code> E2E)</td>
+          <td><code>36.1 ms</code> &middot; <strong><code>80.8%</code></strong> (160/198)</td>
+          <td><strong><code>488.7 tok/s</code></strong> (<code>617.5</code> decode sum)</td>
+          <td><strong><code>11.94 GiB</code> free</strong> (<code>3.55 GiB</code> used)</td>
+        </tr>
+        <tr>
+          <td><strong>Node-B</strong> (<code>gfx1201</code> 32 GB)</td>
+          <td><strong><code>346.6 tok/s</code></strong> (<code>314.5</code> E2E)</td>
+          <td><code>52.1 ms</code> &middot; <code>74.9%</code> (170/227)</td>
+          <td><strong><code>402.7 tok/s</code></strong> (<code>523.6</code> decode sum)</td>
+          <td><strong><code>11.90 GiB</code> free</strong> (<code>0.01 MiB</code> swap)</td>
+        </tr>
+        <tr>
+          <td><strong>Node-C</strong> (<code>gfx1201</code> 32 GB)</td>
+          <td><strong><code>278.7 tok/s</code></strong> (<code>255.2</code> E2E)</td>
+          <td><code>60.7 ms</code> &middot; <code>72.2%</code> (169/234)</td>
+          <td><strong><code>343.5 tok/s</code></strong> (<code>448.3</code> decode sum)</td>
+          <td><strong><code>11.76 GiB</code> free</strong> (<code>0.01 MiB</code> swap)</td>
+        </tr>
+        <tr>
+          <td><strong>3-Node Fleet Total / Mean</strong></td>
+          <td><strong><code>332.0 tok/s</code> mean</strong> (<strong><code>995.9 tok/s</code></strong> sum)</td>
+          <td><code>36.1–60.7 ms</code> &middot; <code>72.2–80.8%</code></td>
+          <td><strong><code>1,234.9 tok/s</code> E2E</strong> (<code>2,400</code> tok)</td>
+          <td><strong><code>&ge; 11.76 GiB</code> free</strong> (<code>0</code> evictions)</td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    
+    <section id="rdna4-calculator" class="r4-sim" aria-label="Interactive RDNA4 VRAM and Host-RAM Placement Calculator">
+      <h3>Interactive RDNA4 <code>gfx1201</code> VRAM &amp; Host-RAM Placement Calculator</h3>
+      <p class="r4-sub">Toggle <code>ngram-placement: disk</code> and <code>DFlash2</code> speculative decoding, and sweep host RAM ceiling (<code>8</code>&ndash;<code>64 GiB</code>) and concurrent streams (<code>1</code>&ndash;<code>4</code>) calibrated to the live 3-node (<code>Node-A/B/C</code>) measured fleet benchmark (<code>370.6 tok/s</code> peak, <code>1,234.9 tok/s</code> 4-stream aggregate).</p>
+      <div class="r4-controls">
+        <div class="r4-ctrl">
+          <label for="r4-ple-toggle">PLE Table Placement</label>
+          <button type="button" id="r4-ple-toggle" class="r4-toggle" aria-pressed="true">
+            <span>ngram-placement</span>
+            <span id="r4-ple-state">disk (970 MiB RAM)</span>
+          </button>
+        </div>
+        <div class="r4-ctrl">
+          <label for="r4-dflash-toggle">Speculative Decoding</label>
+          <button type="button" id="r4-dflash-toggle" class="r4-toggle" aria-pressed="true">
+            <span>DFlash2 (80.8% acc)</span>
+            <span id="r4-dflash-state">ON (370.6 tok/s peak)</span>
+          </button>
+        </div>
+        <div class="r4-ctrl">
+          <label for="r4-ram">Host RAM Ceiling <span id="r4-ram-val" class="r4-val">15 GiB</span></label>
+          <input id="r4-ram" type="range" min="8" max="64" step="1" value="15">
+        </div>
+        <div class="r4-ctrl">
+          <label for="r4-streams">Concurrent Streams <span id="r4-streams-val" class="r4-val">4 streams</span></label>
+          <input id="r4-streams" type="range" min="1" max="4" step="1" value="4">
+        </div>
+      </div>
+      <div class="r4-kpis" aria-live="polite">
+        <div class="r4-kpi"><div class="kl">Pinned Host RAM</div><div id="r4-k-ram" class="kv">970 MiB</div><div id="r4-k-ram-s" class="ks">&ge;11.76 GiB host free</div></div>
+        <div class="r4-kpi"><div class="kl">Host Headroom</div><div id="r4-k-head" class="kv">+13.73 GiB</div><div id="r4-k-head-s" class="ks">Under 12 GiB cgroup</div></div>
+        <div class="r4-kpi"><div class="kl">3-Node Fleet E2E</div><div id="r4-k-tps" class="kv">1,234.9 tok/s</div><div id="r4-k-tps-s" class="ks">370.6 peak 1-str decode</div></div>
+        <div class="r4-kpi"><div class="kl">amdkfd / SSH State</div><div id="r4-k-evict" class="kv">0 EVICTIONS</div><div id="r4-k-evict-s" class="ks">Node-A/B/C healthy</div></div>
+      </div>
+      <div id="r4-verdict" class="r4-verdict ok" role="status" aria-live="polite">
+        <strong>PASS &mdash; Memory-Bounded 3-Node Speculative Serving:</strong> <code>ngram-placement: disk</code> holds pinned host RAM at <code>970 MiB</code> (<code>&ge;11.76 GiB</code> available on 15 GiB hosts) while <code>DFlash2</code> delivers <code>370.6 tok/s</code> peak 1-stream and <code>1,234.9 tok/s</code> 4-stream fleet aggregate with zero <code>amdkfd</code> queue evictions.
+      </div>
+      <noscript><p class="r4-sub">JavaScript is disabled: naive host-pinned PLE tables consume 19.8 GiB (&gt;15 GiB ceiling) and trigger amdkfd queue eviction + SSH swap-livelock; setting <code>ngram-placement: disk</code> cuts pinned host RAM to 970 MiB (-95.2%, &ge;11.76 GiB host RAM free) and DFlash2 speculative decoding reaches 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream fleet aggregate E2E throughput.</p></noscript>
+    </section>
+
+
+    <div class="pg-pointer">
+      <h3>Try the Live CS 22 VRAM &amp; Host-RAM Placement Calculator</h3>
+      <p>Model host RAM ceilings (<code>8</code>&ndash;<code>64 GiB</code>), PLE placement (<code>host-pinned 19.8 GiB</code> vs <code>ngram-placement: disk 970 MiB</code>), <code>DFlash2</code> speculative decoding, and <code>Node-A/B/C</code> failover capacity in the <a href="../playground.html#cs22-rdna4-speculative">CS 22 Playground Panel</a>.</p>
+    </div>
+
+    <h2>What This Study Does NOT Claim</h2>
+    <ul>
+      <li><strong>Not a Dense-Model Substitution:</strong> Measured specifically on sparse <code>Qwen4-35B-A3B</code> MoE (3B active parameters) on <code>32 GB</code> RDNA4 <code>gfx1201</code> GPUs; dense 70B+ checkpoints require proportionally more active memory bandwidth and cannot match <code>370.6 tok/s</code> on a single 32 GB card.</li>
+      <li><strong>Cold NVMe Cache Misses Exist:</strong> First-token latency after a cold container restart includes NVMe page-fault warm-up before hot n-gram blocks settle in OS page cache.</li>
+    </ul>
+
+    <h2>Artifacts &amp; Traceability</h2>
+    <ul>
+      <li><strong>Case Study Generator:</strong> <code>build/build_cs22.py</code> &rarr; <code>site/case-studies/rdna4-moe-speculative-inference-failover.html</code>.</li>
+      <li><strong>Interactive Calculator:</strong> <a href="../playground.html#cs22-rdna4-speculative"><code>playground.html#cs22-rdna4-speculative</code></a> (verified via Playwright at <code>1280&times;900</code> and <code>320&times;844</code>).</li>
+      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Inference &amp; Swap-Wedge Recovery)</a> &middot; <a href="zero-flicker-viseme-motion-graph-avatar.html">CS 23 (Zero-Flicker Viseme Motion-Graph Avatar)</a> &middot; <a href="../multi-provider-quota-routing.html">CS 14 (Multi-Provider Quota Routing)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week On-Site SOW)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../audit.html">5-Day AI Eval Audit</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
+    </ul>
+  </article>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>CS 22 &mdash; RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Fleet Failover</span>
+  <span><a href="../index.html">&larr; Portfolio Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../playground.html#cs22-rdna4-speculative">Playground</a></span>
+</div></footer>
+<script>
+(function(){
+  // theme: respects the OS, remembers the choice, self-heals corrupt storage
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{localStorage.removeItem('theme');}catch(e){}
+    t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__toggleTheme=function(){
+    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  };
+  // scroll reveal
+  //
+  // The observer fires ASYNCHRONOUSLY, and the CSS transition then adds
+  // another 0.5s, so an element that is already on screen at first paint
+  // sits at opacity:0 for roughly three seconds. Measured: opacity 0 at
+  // 530ms, 1 only at 3049ms. On a long page that is a scroll effect; on
+  // the live-interview-mode page - the one that gets pulled up on a
+  // second monitor MID-INTERVIEW - it means the headline numbers are
+  // blank when the interviewer looks at the screen.
+  //
+  // The fix is to reveal what is ALREADY in the viewport synchronously,
+  // before the observer ever runs, and to let the observer handle only
+  // what is below the fold. That removes the blank period entirely for
+  // above-the-fold content instead of shortening it.
+  var reveals=document.querySelectorAll('.reveal');
+  function revealNow(el){
+    // `in` reveals the element; `no-anim` suppresses the 0.5s transition for
+    // THIS reveal only. Without it the element still animates from opacity 0
+    // to 1 over half a second - the class is applied in time, but the
+    // animation is what the reader sees. Both classes are added in the same
+    // task, so the after-change style carries `transition:none` and no
+    // transition is started: the content is simply THERE on first paint.
+    el.classList.add('in','no-anim');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ el.classList.remove('no-anim'); });
+    });
+  }
+  // The same rect test the observer uses, evaluated immediately.
+  reveals.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ revealNow(el); }
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+  },{threshold:.12});
+  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // copy the artifact path on click
+  document.querySelectorAll('code.path').forEach(function(c){
+    c.style.cursor='copy'; c.title='click to copy';
+    c.addEventListener('click',function(){
+      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+    });
+  });
+  // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
+  var lbtns=document.querySelectorAll('.lbtn[data-lens]');
+  var fbtns=document.querySelectorAll('.fbtn[data-fm]');
+  var fcards=document.querySelectorAll('.cards .card[data-fm]');
+  var cmrows=document.querySelectorAll('.cm-row[data-fm]');
+  var fflags=document.querySelectorAll('#studies [data-flagship]');
+  var fflagKicker=document.getElementById('flagship-studies');
+  var fflagCount=document.getElementById('flagship-count');
+  var fsearch=document.getElementById('study-search');
+  var fcount=document.getElementById('study-count');
+  var vbtns=document.querySelectorAll('.vbtn[data-view]');
+  var cardsGrid=document.querySelector('#studies .cards');
+  var compactDetails=document.getElementById('studies-compact-wrap');
+  var copyLensBtn=document.getElementById('copy-lens-link');
+  var lensStatus=document.getElementById('lens-copy-status');
+  var FLAGSHIP_KW={
+    cs21:'cs 21 cs21 unified-kv kv-unified vulkan 196608 196,608 40.78 vram swap-wedge swap watchdog failover local moe gpu',
+    cs22:'cs 22 cs22 rdna4 gfx1201 moe speculative decoding dflash2 370.6 1234.9 1,234.9 nvme ple 970 mib prefix cache ttft 10.7x failover 3-node',
+    cs23:'cs 23 cs23 zero-flicker viseme motion-graph avatar sequencer wang-ssim beam rvfc requestvideoframecallback seam sync skew 45.2 black frames remounts',
+    cs24:'cs 24 cs24 fish_stream streaming voice tts ttfa 275 872 vision taint sessiontaintguard qwen4 w14 footer hijack axe 184 wcag a11y accessibility 353 routes',
+    cs25:'cs 25 cs25 qwen4 35b a3b 3toad 3-node local inference pool mtp speculative decoding dflash2 370.6 prefix cache 93.04 43.61 acceptance cua grounding oracle leak click accuracy 0.667 agent914',
+    cs26:'cs 26 cs26 multimodal agent chat 37.05 fps dit flashhead 144.0 ms cuda whisper fp32 layernorm 26-slot fleet zero burn'
+  };
+  // The searchable text of every study lives ONCE, in a JSON data island.
+  // The card and the compact row for a study are the SAME study, so the
+  // blob used to be written twice per study - byte-identical - and the
+  // page carried ~18 KB of pure duplication. The DOM now carries only the
+  // index. The data-search fallback keeps pages that still ship a literal
+  // blob (interview-mode.html, proof-matrix.html) working unchanged.
+  var searchBlobs=null;
+  var searchBlobIsland=document.getElementById('study-search-blobs');
+  if(searchBlobIsland){
+    try{
+      var parsed=JSON.parse(searchBlobIsland.textContent);
+      if(Object.prototype.toString.call(parsed)==='[object Array]'){searchBlobs=parsed;}
+    }catch(_e){searchBlobs=null;}
+  }
+  function searchBlobOf(el){
+    var si=el.getAttribute('data-si');
+    if(si!==null&&searchBlobs){
+      var blob=searchBlobs[parseInt(si,10)];
+      if(typeof blob==='string'){return blob;}
+    }
+    return el.getAttribute('data-search')||'';
+  }
+  if(fcards.length){
+    var activeLens='all';
+    var activeFm='all';
+    function syncLensButtons(){
+      lbtns.forEach(function(b){
+        var on=(b.getAttribute('data-lens')===activeLens);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    function applyStudyFilter(){
+      var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      var shown=0;
+      fcards.forEach(function(card){
+        var lenses=(card.getAttribute('data-lens')||'all').split(' ');
+        var fms=(card.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(card).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        card.classList.toggle('hidden',!show);
+        if(show){card.classList.add('in');shown++;}
+      });
+      cmrows.forEach(function(row){
+        var lenses=(row.getAttribute('data-lens')||'all').split(' ');
+        var fms=(row.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(row).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+      });
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var shownFlags=0;
+      fflags.forEach(function(fl){
+        var key=fl.getAttribute('data-flagship')||'';
+        var lenses=(fl.getAttribute('data-flens')||'all').split(' ');
+        var fms=(fl.getAttribute('data-ffm')||'all').split(' ');
+        var blob=((fl.textContent||'')+' '+(FLAGSHIP_KW[key]||'')).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        fl.classList.toggle('hidden',!show);
+        fl.classList.toggle('flagship-hit',show&&isFiltered);
+        if(show){shownFlags++;}
+      });
+      if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
+      if(fflagCount){
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
+      }
+    }
+    try{
+      var urlLens=(new URLSearchParams(window.location.search)).get('lens');
+      if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
+        activeLens=urlLens;
+        syncLensButtons();
+        applyStudyFilter();
+      }
+    }catch(_e){}
+    lbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeLens=btn.getAttribute('data-lens')||'all';
+        syncLensButtons();
+        try{
+          var u=new URL(window.location.href);
+          if(activeLens==='all'){u.searchParams.delete('lens');}
+          else{u.searchParams.set('lens',activeLens);}
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      });
+    });
+    if(copyLensBtn){
+      copyLensBtn.addEventListener('click',function(){
+        var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
+          ?(window.location.origin+window.location.pathname)
+          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+        var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(share).then(function(){
+            if(lensStatus){lensStatus.textContent='Copied link: '+share;}
+          },function(){
+            if(lensStatus){lensStatus.textContent=share;}
+          });
+        }else if(lensStatus){
+          lensStatus.textContent=share;
+        }
+      });
+    }
+    fbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeFm=btn.getAttribute('data-fm')||'all';
+        fbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        applyStudyFilter();
+      });
+    });
+    if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){
+        activeLens='all';
+        activeFm='all';
+        if(fsearch){fsearch.value='';}
+        syncLensButtons();
+        fbtns.forEach(function(b){
+          var on=(b.getAttribute('data-fm')==='all');
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        try{
+          var u=new URL(window.location.href);
+          u.searchParams.delete('lens');
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      }
+    });
+    vbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-view')||'cards';
+        vbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        if(cardsGrid){cardsGrid.classList.toggle('view-hidden',mode==='compact');}
+        if(compactDetails){compactDetails.open=(mode==='compact');}
+      });
+    });
+  }
+  // interactive hiring-persona filter on proof matrix (no-JS keeps all rows visible)
+  document.querySelectorAll('.pm-persona-bar').forEach(function(bar){
+    var scope=bar.closest('section')||document;
+    var pills=bar.querySelectorAll('.pm-pill[data-persona]');
+    var rows=scope.querySelectorAll('.pm-row[data-personas]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var cs21=scope.querySelectorAll('.pm-cs21-card');
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){
+        var p=pill.getAttribute('data-persona');
+        pills.forEach(function(b){
+          var on=(b===pill);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+          var isAll=sb.getAttribute('data-stack')==='all';
+          sb.classList.toggle('active',isAll);
+          sb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+          var isAll=kb.getAttribute('data-skill')==='all';
+          kb.classList.toggle('active',isAll);
+          kb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        var matched=0;
+        rows.forEach(function(row){
+          var tags=(row.getAttribute('data-personas')||'all').split(' ');
+          row.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          row.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        cs21.forEach(function(card){
+          var tags=(card.getAttribute('data-personas')||'all infra').split(' ');
+          card.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          card.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        pillars.forEach(function(sec){
+          var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+          sec.classList.toggle('pm-hidden',vis===0);
+        });
+        var cnt=scope.querySelector('.sm-count');
+        var total=rows.length+cs21.length;
+        if(cnt){cnt.textContent=matched+' of '+total+' studies matched';}
+      });
+    });
+  });
+  // Wave 80: interactive "Match My Stack in 15 Seconds" buyer filter (CS 01-CS 21)
+  document.querySelectorAll('.stack-matcher').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.sm-pill[data-stack]');
+    var rows=scope.querySelectorAll('.pm-row[data-stacks]');
+    var cs21=scope.querySelectorAll('.pm-cs21-card[data-stacks]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.sm-count');
+    var descEl=box.querySelector('.sm-desc');
+    var badgesEl=box.querySelector('.sm-badges');
+    var pgLink=box.querySelector('.sm-pg-link');
+    var sowLink=box.querySelector('.sm-sow-link');
+    function applyStack(pill){
+      var key=pill.getAttribute('data-stack')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+        var isAll=kb.getAttribute('data-skill')==='all';
+        kb.classList.toggle('active',isAll);
+        kb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cs21.forEach(function(card){
+        var tags=(card.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cs21.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var sm=(window.__SM_DATA__||{})[key]||{};
+      var descTxt=pill.getAttribute('data-desc')||sm.desc||'';
+      if(descEl){descEl.textContent=descTxt;}
+      if(badgesEl){
+        var attrBadges=pill.getAttribute('data-badges');
+        var raw=attrBadges?attrBadges.split('|').filter(Boolean):(sm.badges||[]);
+        badgesEl.innerHTML='';
+        raw.forEach(function(txt){
+          var sp=document.createElement('span');
+          sp.className='sm-badge';
+          sp.textContent=txt;
+          badgesEl.appendChild(sp);
+        });
+      }
+      if(pgLink){
+        pgLink.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||sm.pg||'cs21-unified-kv'));
+        pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
+      }
+      if(sowLink){
+        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+      }
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applyStack(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allStack=null;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')==='all'){ allStack=p; } });
+      var nonAllStack=false;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')!=='all'&&p.getAttribute('aria-pressed')==='true'){ nonAllStack=true; } });
+      var nonAllPersona=false;
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        if(pb.getAttribute('data-persona')!=='all'&&pb.getAttribute('aria-pressed')==='true'){ nonAllPersona=true; }
+      });
+      if((nonAllStack||nonAllPersona)&&allStack){
+        applyStack(allStack);
+      }
+    });
+    try{
+      var qp=new URLSearchParams(window.location.search).get('stack');
+      if(qp){
+        var pre=null;
+        pills.forEach(function(p){ if(p.getAttribute('data-stack')===qp){ pre=p; } });
+        if(pre){applyStack(pre);}
+      }
+    }catch(e){}
+  });
+  // Wave 143: 1-click Hiring Manager Skill Filter (CS 01-CS 22)
+  document.querySelectorAll('.hm-skill-filter').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.hm-skill-pill[data-skill]');
+    var rows=scope.querySelectorAll('.pm-row[data-skills]');
+    var cards=scope.querySelectorAll('.pm-cs21-card[data-skills]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.hm-skill-count');
+    var studiesEl=box.querySelector('.hm-skill-studies');
+    var metricsEl=box.querySelector('.hm-skill-metrics');
+    var cmdEl=box.querySelector('.hm-skill-cmd');
+    function applySkill(pill){
+      var key=pill.getAttribute('data-skill')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+        var isAll=sb.getAttribute('data-stack')==='all';
+        sb.classList.toggle('active',isAll);
+        sb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cards.forEach(function(card){
+        var tags=(card.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cards.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var smCnt=scope.querySelector('.sm-count');
+      if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
+      var sk=(window.__SK_DATA__||{})[key]||{};
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
+      if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applySkill(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allBtn=null, activeNonAll=false;
+      pills.forEach(function(p){
+        if(p.getAttribute('data-skill')==='all'){allBtn=p;}
+        else if(p.getAttribute('aria-pressed')==='true'){activeNonAll=true;}
+      });
+      if(allBtn&&activeNonAll){applySkill(allBtn);}
+    });
+  });
+  // Wave 163: Market Hiring Signal -> Live Proof Matcher (n=3,255 live AI postings, 75 companies)
+  document.querySelectorAll('.ms-box').forEach(function(box){
+    var pills=box.querySelectorAll('.ms-pill[data-ms]');
+    var shareEl=box.querySelector('.ms-share');
+    var kpiEl=box.querySelector('.ms-kpis');
+    var stEl=box.querySelector('.ms-studies');
+    var prEl=box.querySelector('.ms-proof');
+    var studyA=box.querySelector('.ms-study-link');
+    var pgA=box.querySelector('.ms-pg-link');
+    var sowA=box.querySelector('.ms-sow-link');
+    function applyMs(pill){
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      if(shareEl){shareEl.textContent=pill.getAttribute('data-share')||'';}
+      if(kpiEl){kpiEl.textContent=pill.getAttribute('data-demand')||'';}
+      if(stEl){stEl.textContent='Matched Proof: '+(pill.getAttribute('data-studies')||'');}
+      if(prEl){prEl.textContent=pill.getAttribute('data-proof')||'';}
+      if(studyA){
+        studyA.setAttribute('href',pill.getAttribute('data-study-href')||'proof-matrix.html');
+        studyA.textContent=(pill.getAttribute('data-study-label')||'Read Flagship Study')+' →';
+      }
+      if(pgA){
+        pgA.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||'rubric'));
+        pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
+      }
+      if(sowA){
+        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+      }
+    }
+    pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });
+  });
+  // copy 2-line executive citation on case-study pages (no-JS fallback stays in <details>)
+  document.querySelectorAll('.cite-btn[data-cite]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-cite')||'';
+      var bar=btn.closest('.cite-bar');
+      var st=bar&&bar.querySelector('.cite-status');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(st){st.textContent='Copied 2-line citation.';}
+        },function(){
+          if(st){st.textContent='Open fallback below to copy.';}
+        });
+      }else if(st){
+        st.textContent='Open fallback below to copy.';
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var pleBtn = document.getElementById('r4-ple-toggle');
+  var pleSt = document.getElementById('r4-ple-state');
+  var dfBtn = document.getElementById('r4-dflash-toggle');
+  var dfSt = document.getElementById('r4-dflash-state');
+  var ramEl = document.getElementById('r4-ram');
+  var ramVal = document.getElementById('r4-ram-val');
+  var strEl = document.getElementById('r4-streams');
+  var strVal = document.getElementById('r4-streams-val');
+  if(!pleBtn || !dfBtn || !ramEl || !strEl) return;
+
+  var st = { diskPle: true, dflash2: true, hostRam: 15, streams: 4 };
+
+  function render(){
+    pleBtn.setAttribute('aria-pressed', st.diskPle ? 'true' : 'false');
+    pleSt.textContent = st.diskPle ? 'disk (970 MiB RAM)' : 'host-pinned (19.8 GiB)';
+    dfBtn.setAttribute('aria-pressed', st.dflash2 ? 'true' : 'false');
+    dfSt.textContent = st.dflash2 ? 'ON (370.6 tok/s peak)' : 'OFF (95 tok/s base)';
+    ramVal.textContent = st.hostRam + ' GiB';
+    strVal.textContent = st.streams + (st.streams === 1 ? ' stream/node' : ' streams/node');
+
+    var pinnedGiB = st.diskPle ? 0.947 : 19.80;
+    var kvHostOverhead = st.streams * 0.08;
+    var totalHostGiB = pinnedGiB + kvHostOverhead;
+    var headroom = st.hostRam - totalHostGiB;
+    var evicted = headroom < 1.0;
+
+    var fleetTps = 0;
+    if(!evicted){
+      if(st.dflash2){
+        fleetTps = st.streams === 1 ? 995.9 : (st.streams === 4 ? 1234.9 : +(995.9 + (st.streams - 1) * 79.7).toFixed(1));
+      }else{
+        fleetTps = +(285.0 + (st.streams - 1) * 62.0).toFixed(1);
+      }
+    }
+
+    document.getElementById('r4-k-ram').textContent = st.diskPle ? '970 MiB' : '19.80 GiB';
+    document.getElementById('r4-k-ram-s').textContent = st.diskPle ? '>=11.76 GiB host free' : '+18.85 GiB over disk tier';
+    document.getElementById('r4-k-head').textContent = (headroom >= 0 ? '+' : '') + headroom.toFixed(2) + ' GiB';
+    document.getElementById('r4-k-head-s').textContent = evicted ? 'Exceeds host RAM ceiling' : 'Safely inside 12 GiB cap';
+    document.getElementById('r4-k-tps').textContent = evicted ? '0 tok/s' : (fleetTps.toLocaleString() + ' tok/s');
+    document.getElementById('r4-k-tps-s').textContent = evicted ? 'Swap-livelock stall' : (st.dflash2 ? '370.6 peak · 332.0 mean' : 'Standard autoregressive');
+    document.getElementById('r4-k-evict').textContent = evicted ? 'EVICTED' : '0 EVICTIONS';
+    document.getElementById('r4-k-evict-s').textContent = evicted ? 'amdkfd + SSH livelock' : 'Node-A/B/C healthy';
+
+    var v = document.getElementById('r4-verdict');
+    v.className = 'r4-verdict ' + (evicted ? 'bad' : 'ok');
+    if(evicted){
+      v.innerHTML = '<strong>FAIL &mdash; amdkfd Queue Eviction &amp; SSH Swap-Livelock:</strong> Host-pinned PLE demand (<code>' + totalHostGiB.toFixed(2) + ' GiB</code>) breaches the <code>' + st.hostRam + ' GiB</code> host RAM ceiling (headroom <code>' + headroom.toFixed(2) + ' GiB</code>), causing ROCm queue eviction and OS swap thrash. Switch to <code>ngram-placement: disk</code> (<code>970 MiB</code>) to restore deterministic serving.';
+    }else{
+      v.innerHTML = '<strong>PASS &mdash; Memory-Bounded Speculative Serving:</strong> Pinned host RAM stays at <code>' + (st.diskPle ? '970 MiB' : '19.80 GiB') + '</code> (<code>+' + headroom.toFixed(2) + ' GiB</code> headroom) delivering <strong>' + fleetTps.toLocaleString() + ' tok/s</strong> across <code>Node-A/B/C</code> with zero <code>amdkfd</code> queue evictions.';
+    }
+  }
+
+  pleBtn.addEventListener('click', function(){ st.diskPle = !st.diskPle; render(); });
+  dfBtn.addEventListener('click', function(){ st.dflash2 = !st.dflash2; render(); });
+  ramEl.addEventListener('input', function(){ st.hostRam = parseInt(ramEl.value, 10) || 15; render(); });
+  strEl.addEventListener('input', function(){ st.streams = parseInt(strEl.value, 10) || 4; render(); });
+  render();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,242 @@
+{
+  "study": "coordinate-ruler-perceptual-gate",
+  "version": "1.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "spatial grounding precision (raw pixel VLM vs 0..1000 coordinate-ruler overlay vs coordinate-ruler + Set-of-Marks) and post-click perceptual-diff verification gates (full-frame vs production OR rule vs ROI-primary gate)",
+    "production_architecture": "Work2027/ops/computer_use/jev_controller.py",
+    "screen_resolution": [
+      1920,
+      1080
+    ],
+    "roi_padding_px": [
+      120,
+      90
+    ],
+    "thresholds": {
+      "roi_threshold": 0.5,
+      "full_threshold_v1": 0.2,
+      "full_nav_threshold_v2": 2.5
+    }
+  },
+  "corpus": {
+    "grounding_targets": 120,
+    "grounding_regimes": 3,
+    "grounding_trials_total": 360,
+    "perceptual_episodes": 96,
+    "perceptual_scenarios": 4
+  },
+  "headline": {
+    "raw_pixel_hit_rate": 0.4417,
+    "ruler_norm1000_hit_rate": 0.7917,
+    "ruler_plus_som_hit_rate": 0.9833,
+    "hit_rate_gain_pp": 54.16,
+    "compact_raw_hit_rate": 0.1667,
+    "compact_ruler_hit_rate": 0.6,
+    "compact_som_hit_rate": 0.9667,
+    "raw_median_error_px": 23.55,
+    "ruler_median_error_px": 10.34,
+    "som_median_error_px": 2.29,
+    "full_frame_gate_accuracy": 0.5,
+    "production_or_gate_accuracy": 0.75,
+    "roi_primary_gate_accuracy": 1.0,
+    "small_toggle_recall_full_frame": 0.0,
+    "small_toggle_recall_roi_gate": 1.0,
+    "ambient_noise_fpr_prod_or": 1.0,
+    "ambient_noise_fpr_roi_primary": 0.0
+  },
+  "grounding": {
+    "raw_pixel_vlm": {
+      "n": 120,
+      "hits": 53,
+      "hit_rate": 0.4417,
+      "hit_rate_wilson_95": [
+        0.356,
+        0.531
+      ],
+      "compact_n": 60,
+      "compact_hits": 10,
+      "compact_hit_rate": 0.1667,
+      "compact_hit_rate_wilson_95": [
+        0.0931,
+        0.2803
+      ],
+      "median_error_px": 23.55,
+      "p95_error_px": 51.4,
+      "by_class": {
+        "primary_button": {
+          "n": 30,
+          "hits": 26,
+          "hit_rate": 0.8667,
+          "median_error_px": 19.18
+        },
+        "nav_link": {
+          "n": 30,
+          "hits": 17,
+          "hit_rate": 0.5667,
+          "median_error_px": 28.26
+        },
+        "compact_icon_24px": {
+          "n": 30,
+          "hits": 7,
+          "hit_rate": 0.2333,
+          "median_error_px": 22.91
+        },
+        "dense_checkbox_18px": {
+          "n": 30,
+          "hits": 3,
+          "hit_rate": 0.1,
+          "median_error_px": 24.62
+        }
+      }
+    },
+    "ruler_norm1000": {
+      "n": 120,
+      "hits": 95,
+      "hit_rate": 0.7917,
+      "hit_rate_wilson_95": [
+        0.7105,
+        0.8547
+      ],
+      "compact_n": 60,
+      "compact_hits": 36,
+      "compact_hit_rate": 0.6,
+      "compact_hit_rate_wilson_95": [
+        0.4737,
+        0.7143
+      ],
+      "median_error_px": 10.34,
+      "p95_error_px": 22.39,
+      "by_class": {
+        "primary_button": {
+          "n": 30,
+          "hits": 30,
+          "hit_rate": 1.0,
+          "median_error_px": 10.54
+        },
+        "nav_link": {
+          "n": 30,
+          "hits": 29,
+          "hit_rate": 0.9667,
+          "median_error_px": 11.73
+        },
+        "compact_icon_24px": {
+          "n": 30,
+          "hits": 21,
+          "hit_rate": 0.7,
+          "median_error_px": 9.64
+        },
+        "dense_checkbox_18px": {
+          "n": 30,
+          "hits": 15,
+          "hit_rate": 0.5,
+          "median_error_px": 10.03
+        }
+      }
+    },
+    "ruler_plus_som": {
+      "n": 120,
+      "hits": 118,
+      "hit_rate": 0.9833,
+      "hit_rate_wilson_95": [
+        0.9413,
+        0.9954
+      ],
+      "compact_n": 60,
+      "compact_hits": 58,
+      "compact_hit_rate": 0.9667,
+      "compact_hit_rate_wilson_95": [
+        0.8864,
+        0.9908
+      ],
+      "median_error_px": 2.29,
+      "p95_error_px": 4.95,
+      "by_class": {
+        "primary_button": {
+          "n": 30,
+          "hits": 30,
+          "hit_rate": 1.0,
+          "median_error_px": 2.23
+        },
+        "nav_link": {
+          "n": 30,
+          "hits": 30,
+          "hit_rate": 1.0,
+          "median_error_px": 2.34
+        },
+        "compact_icon_24px": {
+          "n": 30,
+          "hits": 28,
+          "hit_rate": 0.9333,
+          "median_error_px": 2.18
+        },
+        "dense_checkbox_18px": {
+          "n": 30,
+          "hits": 30,
+          "hit_rate": 1.0,
+          "median_error_px": 2.16
+        }
+      }
+    }
+  },
+  "perceptual_gate": {
+    "full_frame_only": {
+      "n": 96,
+      "correct": 48,
+      "accuracy": 0.5,
+      "accuracy_wilson_95": [
+        0.4019,
+        0.5981
+      ],
+      "tp": 24,
+      "fp": 24,
+      "fn": 24,
+      "tn": 24,
+      "small_toggle_recall": 0.0,
+      "small_toggle_caught": 0,
+      "small_toggle_total": 24,
+      "ambient_noise_fpr": 1.0,
+      "ambient_noise_false_accepts": 24,
+      "ambient_noise_total": 24
+    },
+    "production_or_gate": {
+      "n": 96,
+      "correct": 72,
+      "accuracy": 0.75,
+      "accuracy_wilson_95": [
+        0.6549,
+        0.8259
+      ],
+      "tp": 48,
+      "fp": 24,
+      "fn": 0,
+      "tn": 24,
+      "small_toggle_recall": 1.0,
+      "small_toggle_caught": 24,
+      "small_toggle_total": 24,
+      "ambient_noise_fpr": 1.0,
+      "ambient_noise_false_accepts": 24,
+      "ambient_noise_total": 24
+    },
+    "roi_primary_gate": {
+      "n": 96,
+      "correct": 96,
+      "accuracy": 1.0,
+      "accuracy_wilson_95": [
+        0.9615,
+        1.0
+      ],
+      "tp": 48,
+      "fp": 0,
+      "fn": 0,
+      "tn": 48,
+      "small_toggle_recall": 1.0,
+      "small_toggle_caught": 24,
+      "small_toggle_total": 24,
+      "ambient_noise_fpr": 0.0,
+      "ambient_noise_false_accepts": 0,
+      "ambient_noise_total": 24
+    }
+  },
+  "raw_sha256": "7df7f5b3f3825735c04901db12ffd90ed8ead84fdcc2c0d2bc4e121bbb9802f9"
+}

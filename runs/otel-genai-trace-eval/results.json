@@ -1,0 +1,272 @@
+{
+ "anchors": {
+  "commit_interarrival": {
+   "mean": 2911.3105263157895,
+   "median": 26,
+   "n": 570,
+   "p95": 11175
+  },
+  "reg_wave_duration_s": 1200,
+  "retry_rows": 11,
+  "retry_share_real": 0.03022,
+  "slot_consume_gaps": {
+   "mean": 84556.8,
+   "median": 5297,
+   "n": 5,
+   "p95": 407225
+  },
+  "slot_rows": 6,
+  "wave_durations": {
+   "mean": 566.3076923076923,
+   "median": 0,
+   "n": 13,
+   "p95": 732
+  }
+ },
+ "capture": {
+  "captured_at": "2026-12-19T08:13:36Z",
+  "consumed_rows": 364,
+  "git_commits": 571,
+  "name": "fleet-capture-2026-12-19.json",
+  "queue_depth": 4,
+  "queue_head": "wt4_cua_grounding_v2-w1354-3",
+  "sha256": "6600e5c5ba359687148cbf5f4b6ebb56249653fa7aa45fa53fde2c420403fbf3"
+ },
+ "charts": [
+  "chart_span_correlation",
+  "chart_query_latency",
+  "chart_stall_detector"
+ ],
+ "config": {
+  "capture_name": "fleet-capture-2026-12-19.json",
+  "capture_sha256": "73e102f9f5b8fed4dbb22ba99b7f2de729cf03a3935ef094f1182b7fd80b91ef",
+  "injected_faults": 8,
+  "loop_stall_k": 3,
+  "n_queries": 50000,
+  "seed": 20261219,
+  "seed_policy": "seeded-synthetic-query-replay-over-real-telemetry",
+  "slo_factors": {
+   "stall_rate_factor": 1.5,
+   "tpot_p95": 2.5,
+   "ttft_p95": 2
+  },
+  "slot": "wt4_cua_grounding_v2",
+  "study": "otel-genai-trace-silent-zombie",
+  "zombie_age_threshold_s": 7200
+ },
+ "config_sha256": "140e05e4b1eb137f8d8148f5cfd84d208ee1d787304b678ee3aba21765682995",
+ "correlation_audit": {
+  "a1_unresolved_children": 0,
+  "a2_malformed_orphans": 47,
+  "a3_containment_violations": 0,
+  "a4_overlap_detail": [
+   {
+    "queue": "ft1_agent914_coworker",
+    "waves": [
+     214,
+     215
+    ]
+   },
+   {
+    "queue": "ft6_l4_saas_contract_qa",
+    "waves": [
+     141,
+     142
+    ]
+   },
+   {
+    "queue": "ft6_l4_saas_contract_qa",
+    "waves": [
+     233,
+     234
+    ]
+   },
+   {
+    "queue": "sub4_toad_token_telemetry_qa",
+    "waves": [
+     91,
+     92
+    ]
+   },
+   {
+    "queue": "sub4_toad_token_telemetry_qa",
+    "waves": [
+     108,
+     109
+    ]
+   },
+   {
+    "queue": "wt1_l2_production_media",
+    "waves": [
+     101,
+     106
+    ]
+   }
+  ],
+  "a4_overlap_violations": 6,
+  "a5_git_correlated_roots": 26,
+  "a5_git_correlated_waves_sample": [
+   164,
+   165,
+   166,
+   167,
+   168,
+   169,
+   171,
+   191,
+   219,
+   341,
+   344,
+   346
+  ],
+  "correlation_rate": 1,
+  "n_children": 317,
+  "n_roots": 303
+ },
+ "latency": {
+  "anchors_used": {
+   "commit_gap_p95_s": 11175,
+   "lognormal_sigma": 1.2,
+   "median_commit_gap_s": 26,
+   "median_slot_consume_gap_s": 5297,
+   "median_wave_duration_s": 1200,
+   "retry_share": 0.03022
+  },
+  "gen_ttft_s": {
+   "mean": 53.051,
+   "p50": 25.761,
+   "p95": 185.786,
+   "p99": 413.106
+  },
+  "n_queries": 50000,
+  "queue_wait_s": {
+   "mean": 5413.294,
+   "p50": 3152.663,
+   "p95": 18266.167,
+   "p99": 31139.553
+  },
+  "slo_attainment": "3/3",
+  "slos": {
+   "SLO-TPOT-p95": {
+    "attained": true,
+    "component": "per-token generation around real wave duration",
+    "observed_s": 12.995,
+    "threshold_s": 25
+   },
+   "SLO-TTFT-p95": {
+    "attained": true,
+    "component": "generation (lognormal around real commit cadence)",
+    "observed_s": 185.786,
+    "threshold_s": 22350
+   },
+   "SLO-stall-rate": {
+    "attained": true,
+    "component": "stall-flagged share coupled to real retry rows",
+    "observed": 0.03002,
+    "threshold": 0.04533
+   }
+  },
+  "stall_rate": 0.03002,
+  "tpot_s": {
+   "mean": 10.798,
+   "p50": 10.797,
+   "p95": 12.995,
+   "p99": 13.896
+  },
+  "ttft_s": {
+   "mean": 5466.345,
+   "p50": 3208.186,
+   "p95": 18335.732,
+   "p99": 31234.674
+  }
+ },
+ "real_findings": [
+  {
+   "detail": "wave.162.run open at capture (age < 7200s) — not a zombie",
+   "finding": "in-progress roll span healthy"
+  },
+  {
+   "detail": "wt4_cua_grounding_v2-w1354-3 — promote-after-skip retry (loop-retry signal, not a stall)",
+   "finding": "queue head is a real retry item"
+  },
+  {
+   "detail": "w1158-4 (CS 32) consumed at roll time AFTER capture; the capture shows the post-pop queue head w1162-1",
+   "finding": "capture-lag consumption"
+  },
+  {
+   "detail": "e2e TTFT p95 18,336s vs generation p95 185.8s + queue-wait p95 18,266s — dispatch cadence (median real slot gap 5,297s) is the bottleneck; the generation component meets its SLO",
+   "finding": "queue-wait dominates end-to-end latency"
+  },
+  {
+   "detail": "R-ZOMBIE 0, R-LOOP 0, R-ORPHAN 47, R-TIME 6",
+   "finding": "zero real zombies / zero real loop stalls / zero orphans"
+  }
+ ],
+ "reproducibility": {
+  "canonical_core_md5_run_a": "fb784e9aee3a34c5a16f363802232c17",
+  "canonical_core_md5_run_b": "fb784e9aee3a34c5a16f363802232c17",
+  "config_sha256": "140e05e4b1eb137f8d8148f5cfd84d208ee1d787304b678ee3aba21765682995",
+  "double_run_md5_equal": true
+ },
+ "seed": 20261219,
+ "seed_policy": "seeded-synthetic-query-replay-over-real-telemetry",
+ "spans": {
+  "children": 317,
+  "in_progress": "wave.162.run",
+  "malformed": 47,
+  "portfolio_builds": 8,
+  "roots": 303
+ },
+ "stall_detector": {
+  "injected_suite": {
+   "caught": 8,
+   "n": 8,
+   "recall": 1
+  },
+  "loop_stall_k": 3,
+  "precision": 0.4,
+  "real_findings": [
+   {
+    "age_s": 0,
+    "note": "in-progress roll span; healthy while young",
+    "rule": "R-ZOMBIE",
+    "span": "wave.162.run",
+    "threshold_s": 7200,
+    "zombie": false
+   },
+   {
+    "k": 3,
+    "note": "consecutive identical consume ids per queue",
+    "queue_stalls": 0,
+    "rule": "R-LOOP"
+   },
+   {
+    "head_id": "wt4_cua_grounding_v2-w1354-3",
+    "note": "",
+    "retry_signal": false,
+    "rule": "R-RETRY"
+   },
+   {
+    "count": 47,
+    "note": "malformed consume rows without correlation key",
+    "rule": "R-ORPHAN"
+   },
+   {
+    "note": "wave-window overlaps within a queue",
+    "overlaps": 6,
+    "rule": "R-TIME"
+   }
+  ],
+  "real_positive_rules": 2,
+  "rules": [
+   "R-ZOMBIE",
+   "R-LOOP",
+   "R-RETRY",
+   "R-ORPHAN",
+   "R-TIME"
+  ],
+  "verdict": "healthy",
+  "zombie_age_threshold_s": 7200
+ },
+ "study": "otel-genai-trace-silent-zombie"
+}

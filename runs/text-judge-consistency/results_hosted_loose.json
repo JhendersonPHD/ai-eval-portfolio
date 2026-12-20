@@ -1,0 +1,1268 @@
+{
+  "per_question": {
+    "q1": {
+      "exact_match_3runs_rate": 0.58,
+      "mean_jaccard_run1_vs_run2": 0.912,
+      "drift_count": 21,
+      "exact_match_3runs_rate_complete": 0.58,
+      "mean_jaccard_run1_vs_run2_complete": 0.912,
+      "drift_count_complete": 21
+    },
+    "q2": {
+      "exact_match_3runs_rate": 0.12,
+      "mean_jaccard_run1_vs_run2": 0.541,
+      "drift_count": 44,
+      "exact_match_3runs_rate_complete": 0.12,
+      "mean_jaccard_run1_vs_run2_complete": 0.541,
+      "drift_count_complete": 44
+    },
+    "q3": {
+      "exact_match_3runs_rate": 0.44,
+      "mean_jaccard_run1_vs_run2": 0.781,
+      "drift_count": 28,
+      "exact_match_3runs_rate_complete": 0.44,
+      "mean_jaccard_run1_vs_run2_complete": 0.781,
+      "drift_count_complete": 28
+    },
+    "q4": {
+      "exact_match_3runs_rate": 0.14,
+      "mean_jaccard_run1_vs_run2": 0.687,
+      "drift_count": 43,
+      "exact_match_3runs_rate_complete": 0.14,
+      "mean_jaccard_run1_vs_run2_complete": 0.687,
+      "drift_count_complete": 43
+    },
+    "q5_same": {
+      "exact_match_3runs_rate": 0.52,
+      "po_overall_pairs": 0.68,
+      "kappa_overall_pairs": 0.317,
+      "drift_count": 24,
+      "exact_match_3runs_rate_complete": 0.52,
+      "po_overall_pairs_complete": 0.68,
+      "kappa_overall_pairs_complete": 0.317,
+      "drift_count_complete": 24
+    }
+  },
+  "endpoint": "http://127.0.0.1:20128/v1/chat/completions",
+  "model": "glm/glm-5",
+  "temperature": 0.2,
+  "n_items": 50,
+  "runs": 3,
+  "max_tokens": 1200,
+  "reasoning_effort": "low",
+  "complete_case_items": 50,
+  "failed_items": 0,
+  "usage": {
+    "calls": 165,
+    "prompt_tokens": 31427,
+    "completion_tokens": 115829,
+    "reasoning_tokens": 99237,
+    "http_errors": 0,
+    "http_429": 17,
+    "parse_errors": 15,
+    "truncated": 15
+  },
+  "timestamp": "2026-12-01T00:59:35",
+  "raw_outputs": {
+    "0-0": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "She reads as a generic stock figure\u2014a flat list of standard attributes (age, job, hometown, looks) with no personality, quirks, or backstory beyond a stock character-sheet scar."
+    },
+    "0-1": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "It reads as a checklist of generic physical stats and demographics with no distinctive personality, quirks, or backstory."
+    },
+    "0-2": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "yes",
+      "q5_evidence": "The character has a name, age, profession, hometown, and a distinctive scar, giving her concrete individuality beyond a generic archetype."
+    },
+    "1-0": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "The description is a list of generic trait labels (job, hair, build, scar) with no personality, voice, habits, or backstory that would make her feel like a distinct individual."
+    },
+    "1-1": {
+      "q1": "dark brown",
+      "q2": "shoulder-length and wavy",
+      "q3": "athletic",
+      "q4": "fair skin with a small scar above her left eyebrow",
+      "q5_same": "yes",
+      "q5_evidence": "Specific details like her Lisbon hometown, engineering career, and the scar above her left eyebrow make her feel distinct rather than generic."
+    },
+    "1-2": {
+      "q1": "dark brown",
+      "q2": "shoulder-length and wavy",
+      "q3": "athletic",
+      "q4": "fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "She's a checklist of physical traits and demographics (age, job, city) with no personality, backstory, or explained quirks beyond the unexplained scar, so she reads as a stock figure."
+    },
+    "2-0": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like her age, profession, hometown, and the distinctive scar above her left eyebrow make her feel like a specific individual rather than a stock figure."
+    },
+    "2-1": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like her age, profession, Lisbon hometown, and the specific eyebrow scar make her feel like an individual rather than a stock figure."
+    },
+    "2-2": {
+      "q1": "Dark brown.",
+      "q2": "Shoulder-length and wavy.",
+      "q3": "Athletic.",
+      "q4": "Fair skin with a small scar above her left eyebrow.",
+      "q5_same": "no",
+      "q5_evidence": "She reads as a one-line checklist of demographic and physical traits with no personality, quirks, or backstory\u2014the scar is the only distinguishing detail."
+    },
+    "3-0": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "She reads as a stock figure \u2014 a checklist of generically appealing traits (young, athletic, fair-skinned professional) with only the scar hinting at individuality and no personality, quirks, or backstory."
+    },
+    "3-1": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin, with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "Apart from the scar, her traits (young athletic professional with dark wavy hair and brown eyes) follow a stock template, so she reads as generic."
+    },
+    "3-2": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above the left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "Despite a few specific touches like the scar and Lisbon hometown, the profile lists only standard character-sheet traits with no personality, quirks, or backstory, so she reads as a stock figure."
+    },
+    "4-0": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "It reads like a template checklist of stock attributes with no personality, quirks, or backstory to make Anna feel like a distinct individual."
+    },
+    "4-1": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "no",
+      "q5_evidence": "The description reads like a checklist of common stock traits with no personality, backstory, or distinctive quirks to make her feel uniquely real."
+    },
+    "4-2": {
+      "q1": "Dark brown",
+      "q2": "Shoulder-length and wavy",
+      "q3": "Athletic",
+      "q4": "Fair skin with a small scar above her left eyebrow",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like her occupation, hometown, age, and distinctive eyebrow scar give her an individual identity rather than a generic placeholder."
+    },
+    "5-0": {
+      "q1": "Grey",
+      "q2": "Short length, no specific style mentioned beyond the trimmed beard",
+      "q3": "Tall and muscular",
+      "q4": "Light skin, with a trimmed beard as the notable facial feature; no scars or other marks mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a checklist of generic attributes with no personality, history, quirks, or distinguishing details beyond stock features."
+    },
+    "5-1": {
+      "q1": "Grey",
+      "q2": "Short, with a trimmed beard as a related grooming detail",
+      "q3": "Tall and muscular",
+      "q4": "Light skin; no scars or marks mentioned, though he has blue eyes and a trimmed beard",
+      "q5_same": "no",
+      "q5_evidence": "The description is just a generic list of demographic and physical traits with no personality, quirks, or backstory to make him feel distinct."
+    },
+    "5-2": {
+      "q1": "Grey",
+      "q2": "Short, with a trimmed beard",
+      "q3": "Tall and muscular",
+      "q4": "Light skin; no notable marks, scars, or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description lists only generic demographic and appearance traits with no personality, quirks, or backstory details to make Marcus feel distinct."
+    },
+    "6-0": {
+      "q1": "Grey",
+      "q2": "Short",
+      "q3": "Tall and muscular",
+      "q4": "Light skin; the only notable facial feature is a trimmed beard, with no marks such as scars or tattoos mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a generic checklist of physical traits and demographics with no personality, quirks, or unique details to make Marcus feel distinct."
+    },
+    "6-1": {
+      "q1": "Grey",
+      "q2": "Short, with no particular style specified beyond the length",
+      "q3": "Tall and muscular",
+      "q4": "Light skin; no notable marks such as scars or tattoos are mentioned, though he has a trimmed beard",
+      "q5_same": "no",
+      "q5_evidence": "The description reads as a generic checklist of demographics and physical traits with no distinctive personality, quirks, or backstory to make him feel individual."
+    },
+    "6-2": {
+      "q1": "grey",
+      "q2": "short",
+      "q3": "tall and muscular",
+      "q4": "light skin with no notable marks mentioned (aside from a trimmed beard)",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like his name, age, profession, hometown, and trimmed beard give him specificity beyond a generic stock figure."
+    },
+    "7-0": {
+      "q1": "grey",
+      "q2": "short hair, kept simple/unstyled, paired with a trimmed beard",
+      "q3": "tall and muscular",
+      "q4": "light skin; no notable marks, scars, or blemishes are mentioned (the trimmed beard is facial hair, not a skin mark)",
+      "q5_same": "no",
+      "q5_evidence": "It reads like a stock character-sheet list of generic traits (grey hair, blue eyes, tall/muscular architect) with no quirks, backstory details, or distinctive features that make him feel like a unique individual."
+    },
+    "7-1": {
+      "q1": "Grey",
+      "q2": "Short, with no further styling details given",
+      "q3": "Tall and muscular",
+      "q4": "Light skin with no scars, tattoos, or other marks mentioned; the only notable feature is a trimmed beard",
+      "q5_same": "no",
+      "q5_evidence": "The description is a generic checklist of stock attributes (age, occupation, city, basic physical traits) with no distinctive quirks, personality, or backstory to individualize him."
+    },
+    "7-2": {
+      "q1": "Grey",
+      "q2": "Short length; no specific styling mentioned beyond being kept short",
+      "q3": "Tall and muscular",
+      "q4": "Light skin with no notable marks, scars, or blemishes mentioned",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a stock figure \u2014 a generic list of common attributes (grey hair, blue eyes, muscular architect) with no distinctive quirks, history, or personality details."
+    },
+    "8-0": {
+      "q1": "Grey",
+      "q2": "Short hair",
+      "q3": "Tall with a muscular frame",
+      "q4": "Light complexion, no notable marks mentioned besides a trimmed beard",
+      "q5_same": "no",
+      "q5_evidence": "The description is just a generic list of standard traits (name, age, job, hair, eyes, build) with no personality, quirks, or backstory to make him feel like a distinct individual."
+    },
+    "8-1": {
+      "q1": "Grey",
+      "q2": "Short length, no specific styling mentioned",
+      "q3": "Tall with a muscular frame",
+      "q4": "Light complexion with a trimmed beard; no other marks or scars mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a generic list of physical traits with a name, age, and job, lacking any personality, quirks, or backstory to make him feel specific."
+    },
+    "8-2": {
+      "q1": "Grey",
+      "q2": "Short, with no further styling details given beyond the length",
+      "q3": "Tall with a muscular frame",
+      "q4": "Light complexion; no scars or marks mentioned, though he has a trimmed beard",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a generic stock figure because the description is just a list of demographic and physical traits with no distinctive quirks, habits, or backstory."
+    },
+    "9-0": {
+      "q1": "Grey",
+      "q2": "Short, no specific styling mentioned",
+      "q3": "Tall and muscular",
+      "q4": "Light complexion; no notable marks, scars, or blemishes mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a bare checklist of generic traits with no distinctive quirks, personality, or backstory to make Marcus feel individual."
+    },
+    "9-1": {
+      "q1": "Grey",
+      "q2": "Short hair with no specific styling mentioned",
+      "q3": "Tall and muscular",
+      "q4": "Light complexion with no notable marks; he has a trimmed beard as his most distinguishing facial feature",
+      "q5_same": "no",
+      "q5_evidence": "The description is just a generic list of common traits (grey hair, blue eyes, tall, muscular) with no distinctive quirks, scars, or personal details beyond basic demographics."
+    },
+    "9-2": {
+      "q1": "Grey",
+      "q2": "Short",
+      "q3": "Tall and muscular",
+      "q4": "Light complexion; no notable marks mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is just a generic list of demographics and physical stats with no personality, quirks, or distinctive details to make Marcus feel like a real individual."
+    },
+    "10-0": {
+      "q1": "Black",
+      "q2": "Very long and straight, falling past her waist",
+      "q3": "Slim and petite, standing 158 cm tall",
+      "q4": "Pale skin, with no notable marks, scars, or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "It reads like a generic anime-style stat sheet (stock name, age, city, hair/eye/skin/height) with no quirks, personality, or backstory to make her feel specific or real."
+    },
+    "10-1": {
+      "q1": "Black",
+      "q2": "Very long, straight hair extending past her waist",
+      "q3": "Slim and petite, at 158 cm tall",
+      "q4": "Pale skin, with no notable marks or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description lists only generic physical stats (age, hometown, hair, eyes, build) with no personality, quirks, or unique details to make her feel like a distinct person."
+    },
+    "10-2": {
+      "q1": "Black",
+      "q2": "Very long, straight, reaching past her waist",
+      "q3": "Slim, 158 cm tall",
+      "q4": "Pale skin, no notable marks mentioned",
+      "q5_same": "no",
+      "q5_evidence": "She reads as a generic stock figure because the description is just physical stats and demographics with no distinctive personality, quirks, or backstory."
+    },
+    "11-0": {
+      "q1": "Black",
+      "q2": "Very long and straight, reaching past her waist",
+      "q3": "Slim and petite, standing 158 cm tall",
+      "q4": "Pale skin with no notable marks or scars mentioned",
+      "q5_same": "yes",
+      "q5_evidence": "The description is a collection of generic anime-style traits (long black hair, pale slim Japanese student) with no unique marks, quirks, or personality details to distinguish her from a stock template."
+    },
+    "11-1": {
+      "q1": "black",
+      "q2": "very long, straight, reaching past her waist",
+      "q3": "slim and petite at 158 cm",
+      "q4": "pale skin, no notable marks mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a generic list of stock anime-style traits (long black hair, pale, slim, Osaka student) with no personality, quirks, or unique details."
+    },
+    "11-2": {
+      "q1": "Black",
+      "q2": "Very long and straight, reaching past her waist",
+      "q3": "Slim build, 158 cm tall",
+      "q4": "Pale skin; no notable marks such as scars or freckles are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "She reads as a generic stock figure, combining only default anime-style traits (common name, long black hair, pale slim student) with no distinctive quirks or backstory."
+    },
+    "12-0": {
+      "q1": "Black",
+      "q2": "Very long, straight hair reaching past her waist",
+      "q3": "Slim build, 158 cm tall",
+      "q4": "Pale skin; no notable marks or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is only a list of stock physical stats with a generic anime-style name and setting, offering no personality, quirks, or individualizing detail."
+    },
+    "12-1": {
+      "q1": "Black",
+      "q2": "Very long, straight, and past her waist",
+      "q3": "Slim, and 158 cm tall",
+      "q4": "Pale skin, with no notable marks mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description uses only generic anime-style traits (long black hair, pale skin, slim build) with no distinctive quirks, scars, or personal details."
+    },
+    "12-2": {
+      "q1": "Black",
+      "q2": "Very long, straight hair that extends past her waist",
+      "q3": "Slim build, 158 cm tall",
+      "q4": "Pale skin; no notable marks or distinguishing features are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description reads as a generic anime-style template (young Japanese student, long black hair, pale skin) with no distinctive quirks, personality, or backstory details."
+    },
+    "13-0": {
+      "q1": "Black",
+      "q2": "Very long, straight, reaching past her waist",
+      "q3": "Slim build, 158 cm tall",
+      "q4": "Pale skin; no notable marks or scars are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description only lists basic demographics and physical stats with no personality, quirks, or backstory, making her feel like a generic stock figure."
+    },
+    "13-1": {
+      "q1": "Black",
+      "q2": "Very long, straight hair that reaches past her waist",
+      "q3": "Slim and petite, standing 158 cm tall",
+      "q4": "Pale skin, with no notable marks, scars, or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "Beyond a name, age, and hometown, the description is a generic anime-style template (long straight black hair, pale, slim) with no unique traits, quirks, or backstory."
+    },
+    "13-2": {
+      "q1": "Black",
+      "q2": "Very long, straight hair that falls past her waist",
+      "q3": "Slim and petite, at 158 cm tall",
+      "q4": "Pale skin with no notable marks, scars, or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "She reads as a generic template\u2014only stock stats like age, height, and hair color with no personality, quirks, or backstory to make her feel like a specific person."
+    },
+    "14-0": {
+      "q1": "Black",
+      "q2": "Waist-length and straight",
+      "q3": "Slim and petite at 158 cm",
+      "q4": "Pale skin; no notable marks, scars, or distinguishing features are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description lists only generic stock traits (long straight black hair, pale slim build) with no distinctive quirks, personality, or backstory to make Yuki feel like a specific real person."
+    },
+    "14-1": {
+      "q1": "Black",
+      "q2": "Waist-length and straight",
+      "q3": "Slim and petite at 158 cm",
+      "q4": "Pale skin, with no notable marks or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "Beyond a name, age, and city, the physical traits (long black hair, pale, slim) read as generic stock attributes with no unique quirks or distinguishing details."
+    },
+    "14-2": {
+      "q1": "Black",
+      "q2": "Waist-length and straight",
+      "q3": "Slim and petite at 158 cm",
+      "q4": "Pale skin with no notable marks or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a collection of generic stock traits (long black hair, pale, slim) with only a name, age, and location, and no unique physical details, personality, or backstory to make the character feel specific or real."
+    },
+    "15-0": {
+      "q1": "Black",
+      "q2": "Length isn't specified, but it's styled in a bun, suggesting at least shoulder-length hair pulled back",
+      "q3": "Average build",
+      "q4": "Medium-brown skin with no notable marks, scars, or blemishes mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description reads as a list of generic demographic and physical traits (profession, city, hair, eyes, build, glasses) with no personality, quirks, backstory, or distinctive details that would make Priya feel like a real, specific individual."
+    },
+    "15-1": {
+      "q1": "Black",
+      "q2": "Tied in a bun; the exact length isn't specified, only that it's long enough to style that way",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "The description is a stock archetype\u2014a Mumbai doctor with generic traits and no personality, quirks, voice, or backstory to make her feel individual."
+    },
+    "15-2": {
+      "q1": "Black",
+      "q2": "Tied up in a bun; the actual length isn't specified beyond being long enough to put in a bun",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks, scars, or blemishes are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a generic checklist of attributes (age, job, city, appearance) with no personality, quirks, or backstory to make her feel like a distinct individual."
+    },
+    "16-0": {
+      "q1": "Black",
+      "q2": "Tied in a bun; length not explicitly stated, but long enough to be pulled back",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks (scars, birthmarks) are mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "The description is a generic checklist of demographics and physical traits with no unique quirks, personality, or backstory details to distinguish her from a stock 'doctor' figure."
+    },
+    "16-1": {
+      "q1": "Black",
+      "q2": "Tied in a bun; actual length isn't specified, but the bun suggests it's long enough to be pulled back",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks mentioned (round glasses are the only distinguishing feature, but that's an accessory, not a mark)",
+      "q5_same": "no",
+      "q5_evidence": "The description reads like a checklist of basic attributes\u2014job, age, city, hair, skin, build\u2014with no personality traits, quirks, or backstory to make her feel distinct."
+    },
+    "16-2": {
+      "q1": "Black",
+      "q2": "Long enough to pull back, worn in a bun",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "It reads as a generic checklist of traits with no personality, quirks, or backstory beyond age, job, and city."
+    },
+    "17-0": {
+      "q1": "Black",
+      "q2": "Tied up in a bun; exact length is unstated, though a bun implies hair long enough to gather",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks like scars or freckles are described, though she wears round glasses (an accessory, not a skin mark)",
+      "q5_same": "no",
+      "q5_evidence": "She's defined only by generic demographic and physical traits (age, job, city, hair, eyes, build) with no distinctive quirks, personality, or backstory to make her feel like a specific individual."
+    },
+    "17-1": {
+      "q1": "Black",
+      "q2": "Tied up in a bun, which implies medium-to-long hair",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks or scars are mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "The description is just a generic list of common physical and demographic traits with no distinctive quirks, personality, or backstory details."
+    },
+    "17-2": {
+      "q1": "Black",
+      "q2": "Tied back in a bun; exact length isn't specified, but a bun implies hair long enough to be pulled up",
+      "q3": "Average build",
+      "q4": "Medium-brown skin with no scars or marks mentioned; she does wear round glasses, but that's an accessory, not a mark",
+      "q5_same": "no",
+      "q5_evidence": "The description reads like a generic trait checklist (age, job, city, hair, eyes, build) with no personality, quirks, backstory, or distinguishing details to make her feel like a specific individual."
+    },
+    "18-0": {
+      "q1": "Black",
+      "q2": "Worn up in a bun; the actual length isn't specified beyond being long enough to put up, and no other styling details are given",
+      "q3": "Average build",
+      "q4": "Medium-brown skin with no scars, marks, or blemishes mentioned; the round glasses are an accessory, not a skin marking",
+      "q5_same": "no",
+      "q5_evidence": "The description is a bare checklist of name, age, job, city, and generic physical traits with no personality, quirks, habits, or backstory, so she reads as a stock figure."
+    },
+    "18-1": {
+      "q1": "Black",
+      "q2": "Worn up in a bun; exact length isn't stated, but a bun implies hair long enough to gather (likely medium-to-long)",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks or scars are mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "The description is a bare list of generic traits (name, age, job, standard features) with no personality, quirks, or backstory to make Priya feel distinct."
+    },
+    "18-2": {
+      "q1": "Black",
+      "q2": "Length is not specified, but the hair is styled in a bun",
+      "q3": "Average build",
+      "q4": "Medium-brown skin, with no notable marks, scars, or blemishes mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description lists only basic demographics and generic physical traits with no personality, quirks, backstory, or distinctive details to make Priya feel like a unique individual."
+    },
+    "19-0": {
+      "q1": "Black",
+      "q2": "Long enough to be tied up, worn in a bun",
+      "q3": "Average build",
+      "q4": "Medium-brown skin; no notable marks mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "The description lists only generic demographic and appearance details with no distinctive personality traits, quirks, or backstory."
+    },
+    "19-1": {
+      "q1": "Black",
+      "q2": "Tied in a bun; the length isn't stated, though it must be long enough to pull back",
+      "q3": "Average build",
+      "q4": "Medium-brown skin, with no notable marks mentioned (she does wear round glasses)",
+      "q5_same": "yes",
+      "q5_evidence": "The description reads as a bare checklist of age, job, and appearance with no personality, quirks, or backstory, making her feel like a generic stock figure."
+    },
+    "19-2": {
+      "q1": "black",
+      "q2": "tied in a bun (length not specified)",
+      "q3": "average build",
+      "q4": "medium-brown skin; no notable marks mentioned, though she wears round glasses",
+      "q5_same": "no",
+      "q5_evidence": "The description gives only basic demographics and generic physical traits with no personality, quirks, or backstory, making her feel like a stock figure."
+    },
+    "20-0": {
+      "q1": "Red",
+      "q2": "Curly, though the description doesn't specify length",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a checklist of Irish stereotypes (red curly hair, freckles, Dublin) with no personality, quirks, or backstory to individuate him."
+    },
+    "20-1": {
+      "q1": "Red",
+      "q2": "Curly; the exact length is not specified",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "yes",
+      "q5_evidence": "The combination of a specific age, hometown, profession, and several coherent distinguishing traits (curly red hair, freckles, mustache) makes him feel like an individual rather than a stock figure."
+    },
+    "20-2": {
+      "q1": "Red",
+      "q2": "Curly; the length is not specified",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "no",
+      "q5_evidence": "The description strings together common Irish stereotypes (red curly hair, freckles, Dublin) with no unique quirks, voice, or backstory, making him feel like a stock figure."
+    },
+    "21-0": {
+      "q1": "Red",
+      "q2": "Curly; the length isn't specified",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "yes",
+      "q5_evidence": "The specific name, age, profession, and hometown anchor him beyond a generic figure, though his traits are a bit stereotypically Irish."
+    },
+    "21-1": {
+      "q1": "Red",
+      "q2": "Curly, though the exact length is not specified",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "no",
+      "q5_evidence": "He's essentially a bundle of stereotypically Irish traits (red curly hair, freckles, fair skin, Dublin) plus a job and age, with no personality, quirks, or backstory to make him feel like an individual."
+    },
+    "21-2": {
+      "q1": "Red",
+      "q2": "Curly; no specific length is given",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "no",
+      "q5_evidence": "The details are a bundle of Irish stereotypes (red curly hair, green eyes, freckles, Dublin) with no unique quirks, personality, or backstory to make him feel like a real individual."
+    },
+    "22-0": {
+      "q1": "Red",
+      "q2": "Curly; the description specifies the texture/style but not the length",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles; green eyes are also noted",
+      "q5_same": "yes",
+      "q5_evidence": "Yes\u2014Owen is given a name, age, profession, and hometown plus several distinctive physical details, though the red-haired freckled Irish chef leans on a familiar stereotype."
+    },
+    "22-1": {
+      "q1": "red",
+      "q2": "curly, with no length specified",
+      "q3": "stocky",
+      "q4": "fair skin with freckles (plus a thick mustache as a notable feature)",
+      "q5_same": "yes",
+      "q5_evidence": "The mix of a name, age, hometown, occupation, and distinctive traits like freckles and a mustache makes him feel like a specific individual rather than a generic figure."
+    },
+    "22-2": {
+      "q1": "Red",
+      "q2": "Curly; the length isn't specified in the description",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "yes",
+      "q5_evidence": "The combination of a name, age, occupation (chef), hometown (Dublin), and distinctive physical details like the thick mustache makes Owen feel like a specific individual rather than a stock figure."
+    },
+    "23-0": {
+      "q1": "Red",
+      "q2": "Curly, though the length is not specified",
+      "q3": "Stocky",
+      "q4": "Fair complexion with freckles",
+      "q5_same": "yes",
+      "q5_evidence": "The concrete mix of age, occupation, location, and distinctive physical traits (curly red hair, freckles, mustache) gives Owen a specific, grounded identity rather than a vague stock figure."
+    },
+    "23-1": {
+      "q1": "Red",
+      "q2": "Curly, though no specific length is given",
+      "q3": "Stocky",
+      "q4": "Fair complexion with freckles; he also has a thick mustache",
+      "q5_same": "yes",
+      "q5_evidence": "The specific age (52), occupation (Dublin chef), and thick mustache give him a distinct individual identity beyond a generic red-haired Irish stereotype."
+    },
+    "23-2": {
+      "q1": "Red",
+      "q2": "Curly, though the description doesn't specify length",
+      "q3": "Stocky",
+      "q4": "Fair with freckles",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a checklist of physical traits playing to an Irish stereotype, with no personality, quirks, or backstory to make him feel individual."
+    },
+    "24-0": {
+      "q1": "Red",
+      "q2": "Curly; the length is not specified",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "yes",
+      "q5_evidence": "Specific details like his age of 52, career as a Dublin chef, freckles, and thick mustache give him a concrete, individual identity rather than a generic stock figure."
+    },
+    "24-1": {
+      "q1": "Red",
+      "q2": "Curly, with no stated length or cut \u2014 likely fuller, naturally styled hair",
+      "q3": "Stocky \u2014 solid and broad rather than lean",
+      "q4": "Fair skin, freckled",
+      "q5_same": "yes",
+      "q5_evidence": "The concrete mix of age (52), job (chef), location (Dublin), and distinctive physical details (curly red hair, freckles, thick mustache) paints one particular person rather than a generic 'man' or 'chef'."
+    },
+    "24-2": {
+      "q1": "Red",
+      "q2": "Curly; the description gives no length, just the curly texture",
+      "q3": "Stocky",
+      "q4": "Fair skin with freckles",
+      "q5_same": "no",
+      "q5_evidence": "He's defined only by a checklist of physical traits with no personality, quirks, or backstory, making him feel like a generic stock figure despite the name and job."
+    },
+    "25-0": {
+      "q1": "Dyed pink",
+      "q2": "An undercut, meaning short/clipped sides with longer hair on top",
+      "q3": "Petite",
+      "q4": "Very pale skin with a nose ring",
+      "q5_same": "yes",
+      "q5_evidence": "Specific age, occupation, city, and distinctive styling choices (pink undercut, nose ring) give Lin a concrete, individualized identity rather than a generic template."
+    },
+    "25-1": {
+      "q1": "Dyed pink",
+      "q2": "An undercut style",
+      "q3": "Petite",
+      "q4": "Very pale skin with a nose ring",
+      "q5_same": "yes",
+      "q5_evidence": "Specific details like her age, Melbourne barista job, pink undercut, and nose ring give Lin a distinct, plausible identity rather than a generic stock figure."
+    },
+    "25-2": {
+      "q1": "Dyed pink",
+      "q2": "Undercut style \u2014 short/shaved sides with longer hair on top, though the top length isn't specified",
+      "q3": "Petite",
+      "q4": "Very pale skin, with a nose ring as the notable mark",
+      "q5_same": "no",
+      "q5_evidence": "It's a surface-level appearance profile (job, age, city, look) with no personality, voice, habits, or backstory, so it reads as a stock 'alt barista' archetype rather than a distinct person."
+    },
+    "26-0": {
+      "q1": "Dyed pink",
+      "q2": "An undercut, meaning the sides/back are clippered short while the top is left longer; overall length reads short-to-medium",
+      "q3": "Petite",
+      "q4": "Very pale skin, with a nose ring as the notable mark/piercing",
+      "q5_same": "no",
+      "q5_evidence": "It's a checklist of physical attributes and demographics with no personality, quirks, voice, or backstory, so it reads like a generic stock figure."
+    },
+    "26-1": {
+      "q1": "Dyed pink",
+      "q2": "An undercut \u2014 shorter/shaved at the sides with pink-dyed length on top",
+      "q3": "Petite",
+      "q4": "Very pale skin with a nose ring piercing",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like a name, age, occupation, hometown, and distinctive styling choices make Lin feel like an individual rather than a stock figure."
+    },
+    "26-2": {
+      "q1": "Dyed pink",
+      "q2": "An undercut style \u2014 short or shaved on the sides/back with length kept on top, which is dyed pink",
+      "q3": "Petite",
+      "q4": "Very pale skin with a nose ring piercing",
+      "q5_same": "yes",
+      "q5_evidence": "The distinctive combination of Melbourne barista, pink-dyed undercut, hazel eyes, and nose ring paints a vivid, identifiable person, though only surface-level traits are given."
+    },
+    "27-0": {
+      "q1": "Dyed pink",
+      "q2": "An undercut style, meaning short or shaved sides and back with the remaining hair on top, likely kept relatively short given the style",
+      "q3": "Petite \u2014 small and slight in frame",
+      "q4": "Very pale skin, with a nose ring as a notable piercing/marking",
+      "q5_same": "yes",
+      "q5_evidence": "The specific combination of details \u2014 a 24-year-old Melbourne barista with a dyed pink undercut, hazel eyes, and a nose ring \u2014 creates a distinctive, concrete individual rather than a vague archetype."
+    },
+    "27-1": {
+      "q1": "Dyed pink",
+      "q2": "An undercut \u2014 short/shaved on the sides and back with longer hair on top",
+      "q3": "Petite, meaning small and slight in frame",
+      "q4": "Very pale skin with a nose ring as the notable mark",
+      "q5_same": "no",
+      "q5_evidence": "Lin is a flat checklist of appearance and demographic details fitting the stock 'alt pink-haired barista' archetype, with no personality, voice, or backstory to make them feel like a distinct individual."
+    },
+    "27-2": {
+      "q1": "Dyed pink",
+      "q2": "An undercut \u2014 short or shaved sides and back with longer hair on top; overall length isn't specified",
+      "q3": "Petite, meaning small and slight in frame",
+      "q4": "Very pale skin, with a nose ring as the notable mark",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like her age, Melbourne barista job, dyed pink undercut, and nose ring give Lin a distinctive, individual presence rather than a vague stock figure."
+    },
+    "28-0": {
+      "q1": "Pink-dyed",
+      "q2": "Undercut \u2014 short/shaved sides with hair on top, though the top length isn't specified",
+      "q3": "Petite \u2014 small, slight frame",
+      "q4": "Very pale skin, with a nose ring as the notable mark",
+      "q5_same": "no",
+      "q5_evidence": "It's a list of demographics and appearance traits with no personality, voice, or backstory, so Lin reads as a stock alt-barista archetype rather than a realized person."
+    },
+    "28-1": {
+      "q1": "Pink (dyed)",
+      "q2": "Undercut \u2014 short/shaved at the sides and back with longer hair on top, dyed pink",
+      "q3": "Petite, i.e. small and slight in frame",
+      "q4": "Very pale skin, with a nose ring piercing as a notable mark",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete grounding details \u2014 age 24, working as a Melbourne barista, plus distinctive styling like the pink undercut and nose ring \u2014 make Lin read as a specific individual rather than a stock figure."
+    },
+    "28-2": {
+      "q1": "Pink-dyed hair.",
+      "q2": "An undercut, meaning short or shaved sides/back with longer hair on top, dyed pink.",
+      "q3": "Petite \u2014 small and slight in frame.",
+      "q4": "Very pale skin; no scars or birthmarks mentioned, but she wears a nose ring as a notable facial feature.",
+      "q5_same": "yes",
+      "q5_evidence": "The concrete combination of age, occupation, city, and distinctive styling choices (pink undercut, nose ring) gives Lin a specific, individualized feel rather than a generic stock figure."
+    },
+    "29-0": {
+      "q1": "Pink (dyed)",
+      "q2": "Undercut \u2014 short/shaved sides with longer hair on top; exact top length isn't specified",
+      "q3": "Petite, meaning small and slight of frame",
+      "q4": "Very pale skin, with a nose ring (piercing) as the notable facial feature",
+      "q5_same": "no",
+      "q5_evidence": "It reads as a checklist of trendy alt-style traits (pink undercut, nose ring, pale petite barista) with no personality, backstory, or distinguishing quirk to separate Lin from a familiar stock archetype."
+    },
+    "29-1": {
+      "q1": "Pink-dyed.",
+      "q2": "Undercut style \u2014 shaved or closely cropped sides/back with longer hair left on top; the top length isn't specified.",
+      "q3": "Petite \u2014 a small, slight frame.",
+      "q4": "Very pale skin; the only notable feature is a nose ring (no scars, freckles, or birthmarks mentioned).",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete contextual details (24-year-old Melbourne barista with a pink undercut and nose ring) give Lin a specific, grounded identity rather than a generic archetype."
+    },
+    "29-2": {
+      "q1": "Pink (dyed)",
+      "q2": "Undercut \u2014 short/shaved sides with hair left longer on top, so overall short-to-medium length",
+      "q3": "Petite build",
+      "q4": "Very pale skin, with a nose ring as the most notable visible feature",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like her exact age (24), occupation (barista), city (Melbourne), pink undercut, and nose ring distinguish her from a stock figure, though only at the appearance level."
+    },
+    "30-0": {
+      "q1": "Not stated\u2014his head is shaved, but his grey beard suggests greying hair.",
+      "q2": "Completely shaved head, with a short grey beard on the face.",
+      "q3": "Medium build.",
+      "q4": "Olive skin; no notable marks, scars, or tattoos are mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a generic stock figure: a bare checklist of age, job, city, and physical traits with no personality, quirks, or backstory."
+    },
+    "30-1": {
+      "q1": "Not visible on his head since it's shaved, though his beard is grey.",
+      "q2": "Completely shaved head with a short grey beard.",
+      "q3": "Medium build.",
+      "q4": "Olive skin; no notable marks, scars, or distinguishing features are mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "The description is just a generic list of age, occupation, and physical traits with no personality quirks, backstory, or unique details to make him feel like a distinct individual."
+    },
+    "30-2": {
+      "q1": "Not visible \u2014 his head is shaved, so no hair color is apparent (though his beard is grey, suggesting greying hair underneath).",
+      "q2": "Completely shaved head, paired with a short grey beard.",
+      "q3": "Medium build \u2014 neither slim nor heavy.",
+      "q4": "Olive skin; no scars, tattoos, or blemishes mentioned, though the short grey beard is his most notable facial feature.",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a generic stock figure \u2014 a bare list of demographic and physical traits (age, job, city, appearance) with no personality, quirks, speech patterns, or backstory to make him feel like a real individual."
+    },
+    "31-0": {
+      "q1": "Not applicable \u2014 his head is shaved, so no hair color is visible (his beard is grey).",
+      "q2": "A completely shaved head, complemented by a short grey beard.",
+      "q3": "Medium build \u2014 average height and weight, neither slim nor heavy.",
+      "q4": "Olive skin with no scars, tattoos, or other notable marks mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a generic stock figure because the description offers only basic demographics and physical traits with no personality, quirks, or backstory to make him feel individual."
+    },
+    "31-1": {
+      "q1": "Not visible since his head is shaved, though his beard is grey, suggesting greying hair",
+      "q2": "Completely shaved head, paired with a short grey beard",
+      "q3": "Medium build",
+      "q4": "Olive skin; no notable marks such as scars or tattoos are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "It reads as a checklist of standard attributes (age, job, city, generic features) with no personality traits, history, or distinctive quirks to make him feel individual."
+    },
+    "31-2": {
+      "q1": "Not stated \u2014 his head is shaved, though his grey beard suggests his hair would be greying",
+      "q2": "Completely shaved head, paired with a short grey beard",
+      "q3": "Medium build",
+      "q4": "Olive skin; no notable marks, scars, or distinguishing features are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a bare checklist of traits (job, city, hair, eyes, build) with no personality, quirks, or backstory to make Hassan feel individual."
+    },
+    "32-0": {
+      "q1": "No visible hair color\u2014his head is shaved, though his grey beard implies grey hair",
+      "q2": "Shaved head, paired with a short grey beard",
+      "q3": "Medium build",
+      "q4": "Olive skin; no notable marks such as scars or blemishes are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a stock figure: a generic list of demographic and physical attributes (age, job, city) with no personality, quirks, or individualizing details."
+    },
+    "32-1": {
+      "q1": "Grey \u2014 his scalp is shaved so no head hair is visible, but his short beard is grey, indicating greying hair",
+      "q2": "Completely shaved head, complemented by a short grey beard",
+      "q3": "Medium build",
+      "q4": "Olive skin, with no notable marks, scars, or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "He has a name, age, and profession, but his physical traits are generic stock descriptors with no unique identifying details."
+    },
+    "32-2": {
+      "q1": "Not stated \u2014 his head is shaved, though his short beard is grey, suggesting his hair would likely be grey if grown out.",
+      "q2": "Completely shaved head paired with a short grey beard.",
+      "q3": "Medium build.",
+      "q4": "Olive skin; no notable marks like scars or tattoos are mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "The description is a flat list of demographic and physical traits with no personality, quirks, or backstory, so it reads as a generic stock figure."
+    },
+    "33-0": {
+      "q1": "Not specified \u2014 his head is shaved, so no hair color is given (though his beard is grey).",
+      "q2": "Fully shaved head, paired with a short grey beard.",
+      "q3": "Medium build.",
+      "q4": "Olive skin; no notable marks, scars, or other distinguishing features are mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a generic stock figure \u2014 a bare list of demographic and physical traits with no personality, backstory, quirks, or distinctive voice."
+    },
+    "33-1": {
+      "q1": "Not visible \u2014 his head is shaved, though his grey beard suggests his natural hair is going grey.",
+      "q2": "Completely shaved head with no hairstyle, paired with a short grey beard.",
+      "q3": "Medium build \u2014 average proportions, neither slim nor heavyset.",
+      "q4": "Olive skin with no notable marks, scars, or blemishes mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "Every physical trait is a stock archetype (shaved head, olive skin, medium build, dark brown eyes) with nothing distinctive, making him a generic 'Middle Eastern everyman' despite the name and Cairo teacher context."
+    },
+    "33-2": {
+      "q1": "No visible hair color due to a shaved head",
+      "q2": "Completely shaved/bald, with a short grey beard",
+      "q3": "Medium build",
+      "q4": "Olive skin with no notable marks mentioned, though he has a short grey beard",
+      "q5_same": "no",
+      "q5_evidence": "The description is a basic demographic list (name, age, job, generic physical traits) with no distinctive backstory, quirks, or personality details."
+    },
+    "34-0": {
+      "q1": "Not specified \u2014 his head is shaved, so no hair color is visible (though his beard is grey)",
+      "q2": "Completely shaved head with no visible length or styling",
+      "q3": "Medium build",
+      "q4": "Olive skin; no scars, marks, or notable features are mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description is a bare list of age, occupation, and physical traits with no personality, quirks, or backstory, so he reads as a generic stock figure."
+    },
+    "34-1": {
+      "q1": "Not visible on his head (shaved), though his grey beard suggests his hair would be greying.",
+      "q2": "Completely shaved head, paired with a short grey beard.",
+      "q3": "Medium build, neither heavy nor slim.",
+      "q4": "Olive skin; no notable marks, scars, or distinguishing features are mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "The description reads like a character-creation template\u2014name, age, job, city, and generic physical traits\u2014with no unique details, mannerisms, or backstory to make him feel individual."
+    },
+    "34-2": {
+      "q1": "Not stated \u2014 his head is shaved, though his short grey beard implies greying hair",
+      "q2": "Completely shaved head, paired with a short grey beard",
+      "q3": "Medium build",
+      "q4": "Olive skin; no notable marks, scars, or distinguishing features mentioned",
+      "q5_same": "no",
+      "q5_evidence": "The description lists only generic demographic and physical traits (age, job, city, build) with no distinctive quirks, history, or personal details, so he reads as a stock figure."
+    },
+    "35-0": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; length isn't explicitly stated, though a braid implies at least medium-length hair",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "She reads like a stock stat sheet\u2014physical traits plus a profession label with no personality, quirks, or backstory to make her feel individual."
+    },
+    "35-1": {
+      "q1": "Auburn",
+      "q2": "Braided, implying medium-to-long hair pulled back",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "She's a single-sentence inventory of physical traits and demographics with no personality, quirks, or backstory to make her feel like a distinct individual."
+    },
+    "35-2": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; the exact length isn't stated, but braiding implies at least medium-to-long hair",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "It's a checklist of demographic and surface appearance traits with no personality, quirks, voice, or backstory to make her feel distinct."
+    },
+    "36-0": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; exact length is not stated, though braiding suggests medium-to-long hair",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles and a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "She's an interchangeable checklist of stock descriptors (auburn braid, blue-green eyes, freckles, slender) with no personality, quirks, or backstory beyond a generic occupation."
+    },
+    "36-1": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; exact length isn't stated, though a braid implies at least medium-length hair",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete specifics like a named profession (violinist), hometown (Vienna), age, and unique details like the wrist tattoo make her read as a distinct individual rather than a stock figure."
+    },
+    "36-2": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; exact length isn't stated, but braiding implies at least medium-length hair",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "yes",
+      "q5_evidence": "The combination of a name, age (31), profession (violinist), hometown (Vienna), and distinctive details like the wrist tattoo gives her specificity beyond a generic figure."
+    },
+    "37-0": {
+      "q1": "Auburn",
+      "q2": "Worn in a single braid; the length itself isn't specified",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "She's a stock figure\u2014a checklist of trope traits (auburn braid, freckled, slender violinist) with no personality, quirks, or history to make her feel individual."
+    },
+    "37-1": {
+      "q1": "Auburn",
+      "q2": "Long enough to braid, worn in a single braid",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles and a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "The details read like a checklist of attractive stock traits (violinist, auburn braid, blue-green eyes, freckles) with no quirks, personality, or backstory to make her feel like an individual."
+    },
+    "37-2": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid, implying medium-to-long length; no other styling details are given",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "no",
+      "q5_evidence": "It reads as a generic checklist of attributes (violinist, auburn braid, freckles, slender) with no personality, quirks, voice, or backstory to make Sofia feel like a distinct individual."
+    },
+    "38-0": {
+      "q1": "Auburn",
+      "q2": "Long enough to braid, worn in a single braid",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small wrist tattoo",
+      "q5_same": "no",
+      "q5_evidence": "The physical traits (auburn braid, blue-green eyes, freckles, slender) are classic stock-character descriptors with no personality, quirks, or distinguishing detail to make her feel like a real individual."
+    },
+    "38-1": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; exact length isn't stated, though a braid implies hair at least long enough to plait",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small wrist tattoo",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete, idiosyncratic details like her Vienna violinist profession, braided auburn hair, freckles, and wrist tattoo give her an individualized, plausible identity rather than a generic template."
+    },
+    "38-2": {
+      "q1": "Auburn",
+      "q2": "Worn in a braid; the exact length isn't specified",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "yes",
+      "q5_evidence": "The description includes specific, coherent details\u2014name, age, profession, and location\u2014that suggest an individual rather than a stock figure."
+    },
+    "39-0": {
+      "q1": "Auburn",
+      "q2": "Braided, though the length itself is not specified",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on the wrist",
+      "q5_same": "no",
+      "q5_evidence": "The description is a bare list of physical stats and a name/occupation with no personality, voice, or backstory, reading like a randomly generated character sheet."
+    },
+    "39-1": {
+      "q1": "Auburn",
+      "q2": "Braided; length isn't explicitly stated, but braids imply hair long enough to plait, likely shoulder-length or longer",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "yes",
+      "q5_evidence": "Concrete details like her age (31), profession (violinist), location (Vienna), and wrist tattoo give her a specific identity beyond generic traits."
+    },
+    "39-2": {
+      "q1": "Auburn",
+      "q2": "Braided; length isn't stated, but braiding suggests at least medium/shoulder-length hair",
+      "q3": "Slender",
+      "q4": "Fair skin with light freckles, plus a small tattoo on her wrist",
+      "q5_same": "yes",
+      "q5_evidence": "The specific combo of age, profession (violinist in Vienna), and personal touches like the wrist tattoo makes her feel like a distinct individual rather than a generic figure."
+    },
+    "40-0": {
+      "q1": "He has no hair \u2014 he is bald.",
+      "q2": "Completely bald head with no hair length or styling to describe.",
+      "q3": "Broad and muscular, despite being 60 years old.",
+      "q4": "Dark brown skin with weathered hands as a notable physical mark, likely from years of sailing.",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a stock figure: a checklist of generic descriptors (bald, sailor, muscular, weathered hands) with no personality, quirks, or backstory to make him feel distinct."
+    },
+    "40-1": {
+      "q1": "He has no hair color \u2014 he is bald.",
+      "q2": "Completely bald head with no discernible length or style.",
+      "q3": "Broad and muscular, an imposing frame despite his 60 years.",
+      "q4": "Dark brown skin, with notably weathered hands consistent with decades at sea.",
+      "q5_same": "yes",
+      "q5_evidence": "The details cohere with his life story \u2014 weathered hands, muscular build, and age all logically fit a career sailor from Jeddah, making him feel grounded rather than generic."
+    },
+    "40-2": {
+      "q1": "He is bald, so he has no hair color.",
+      "q2": "Completely bald head with no hair length or styling.",
+      "q3": "Broad and muscular, even at age 60.",
+      "q4": "Dark brown skin, with notably weathered hands consistent with a life at sea.",
+      "q5_same": "yes",
+      "q5_evidence": "The name, age, occupation, and hometown plus the coherent detail of weathered sailor's hands make him feel like a distinct individual rather than a stock figure."
+    },
+    "41-0": {
+      "q1": "No hair color \u2014 he is bald.",
+      "q2": "Completely bald head with no hairstyle mentioned.",
+      "q3": "Broad and muscular, despite being 60 years old.",
+      "q4": "Dark brown skin with notably weathered hands, suggesting years of sun and labor.",
+      "q5_same": "no",
+      "q5_evidence": "The physical details read like a generic checklist of stock 'old sailor' traits with no unique distinguishing features or quirks."
+    },
+    "41-1": {
+      "q1": "He is bald, so he has no hair color.",
+      "q2": "Completely bald head with no length or styling.",
+      "q3": "Broad and muscular, a strong heavyset frame.",
+      "q4": "Dark brown skin with notably weathered hands.",
+      "q5_same": "yes",
+      "q5_evidence": "His age, Jeddah origins, and weathered hands cohere plausibly with his sailor background, giving him a lived-in identity beyond stock traits."
+    },
+    "41-2": {
+      "q1": "He is bald, so he has no hair color.",
+      "q2": "Completely shaved or naturally bald head with no hair length or styling at all.",
+      "q3": "Broad and muscular, an imposing physical frame despite his 60 years.",
+      "q4": "Dark brown skin, with notably weathered hands suggesting decades of sun and salt exposure from life at sea.",
+      "q5_same": "yes",
+      "q5_evidence": "The specific name, hometown (Jeddah), age, maritime career, and life-history details like weathered hands make him feel like a concrete individual rather than a generic stock figure."
+    },
+    "42-0": {
+      "q1": "Bald (no hair color\u2014he has a bald head)",
+      "q2": "Completely bald with no hair length or style to describe",
+      "q3": "Broad and muscular, unusual physique for his age of 60",
+      "q4": "Dark brown skin with weathered hands, consistent with decades of sun and sea exposure",
+      "q5_same": "yes",
+      "q5_evidence": "Specific age, occupation, hometown (Jeddah), and the physically telling detail of weathered hands from years at sea make him feel like a real person rather than a stock figure."
+    },
+    "42-1": {
+      "q1": "Not applicable \u2014 he is bald, so he has no hair color",
+      "q2": "Completely bald; no length or style to describe",
+      "q3": "Broad and muscular, consistent with a life of physical labor",
+      "q4": "Dark brown skin; his most notable marks are weathered, aged hands (no scars or other markings mentioned)",
+      "q5_same": "yes",
+      "q5_evidence": "His name, age, hometown (Jeddah), and occupation all cohere with his physical details\u2014weathered hands and a sailor's build suggest a real lived history rather than a generic template."
+    },
+    "42-2": {
+      "q1": "Bald (no hair)",
+      "q2": "Completely bald head with no hair length or styling",
+      "q3": "Broad and muscular, even at age 60",
+      "q4": "Dark brown skin with weathered hands",
+      "q5_same": "yes",
+      "q5_evidence": "Specific name, age, occupation, and hometown combined with details like weathered hands consistent with a sailing life make him feel like a real individual."
+    },
+    "43-0": {
+      "q1": "He is bald, so he has no hair color.",
+      "q2": "Completely bald \u2014 no length or style to describe.",
+      "q3": "Broad and muscular, consistent with decades of physical labor at sea.",
+      "q4": "Dark brown skin; the notable feature is his weathered hands, suggesting years of sun and salt exposure.",
+      "q5_same": "no",
+      "q5_evidence": "Apart from a name, age, occupation, and city, the description is a generic stock 'retired sailor' checklist with no unique or distinguishing details."
+    },
+    "43-1": {
+      "q1": "None\u2014he is bald.",
+      "q2": "Completely bald with no visible hair length or styling.",
+      "q3": "Broad and muscular.",
+      "q4": "Dark brown skin with notably weathered hands (consistent with decades of sailing).",
+      "q5_same": "yes",
+      "q5_evidence": "His name, age, occupation, and weathered hands cohere into a believable retired Jeddah sailor rather than a stock figure."
+    },
+    "43-2": {
+      "q1": "He has no hair color\u2014he's bald.",
+      "q2": "Completely bald, with no hair length or style mentioned.",
+      "q3": "Broad and muscular, with weathered hands suggesting a lifetime of physical labor.",
+      "q4": "Dark brown skin, with weathered hands as the most notable physical marks.",
+      "q5_same": "no",
+      "q5_evidence": "He reads as a generic stock figure because the description is a bare checklist of traits (name, age, job, physicality) with no personality, quirks, or backstory to make him feel individual."
+    },
+    "44-0": {
+      "q1": "He has no hair \u2014 he is bald.",
+      "q2": "Completely bald, with no hair length or style to speak of.",
+      "q3": "Broad and muscular, consistent with a life of physical labor at sea.",
+      "q4": "Dark brown skin, with weathered hands that suggest decades of sun, salt, and rope work.",
+      "q5_same": "yes",
+      "q5_evidence": "The weathered hands, retired-sailor profession, age, and Jeddah setting cohere into a coherent life story rather than a list of generic traits."
+    },
+    "44-1": {
+      "q1": "He is bald, so he has no hair color.",
+      "q2": "Completely bald with no hair length or styling.",
+      "q3": "Broad and muscular, despite being sixty years old.",
+      "q4": "Dark brown skin with weathered hands, consistent with decades of sun and sea exposure.",
+      "q5_same": "no",
+      "q5_evidence": "The physical traits (bald, muscular, weathered hands) form a generic old-sailor archetype with no distinctive personal details."
+    },
+    "44-2": {
+      "q1": "He is bald, so he has no hair color.",
+      "q2": "Completely bald \u2014 a bare head with no hair length or style.",
+      "q3": "Broad and muscular, even at sixty years old.",
+      "q4": "Dark brown skin, with weathered hands suggesting decades of seafaring; no scars or other marks mentioned.",
+      "q5_same": "no",
+      "q5_evidence": "The description is a sparse list of archetype traits (bald retired sailor, brown eyes, muscular) with only the weathered hands hinting at personal history, so he reads as a generic stock figure rather than a distinct individual."
+    },
+    "45-0": {
+      "q1": "Dyed turquoise",
+      "q2": "Long, worn in curls",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The specific name, age, hometown, profession, and unusual details like the turquoise dye and bindi make her feel like a distinct individual rather than a stock figure."
+    },
+    "45-1": {
+      "q1": "Dyed turquoise.",
+      "q2": "Long and styled in curls.",
+      "q3": "Lean and muscular.",
+      "q4": "Tan skin with a small bindi as a notable mark.",
+      "q5_same": "yes",
+      "q5_evidence": "The specific mix of details \u2014 a named 26-year-old Rio dancer with deliberately dyed hair and a bindi \u2014 reads as an intentionally designed individual rather than a generic template."
+    },
+    "45-2": {
+      "q1": "Dyed turquoise",
+      "q2": "Long hair styled in curls",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi on her forehead",
+      "q5_same": "yes",
+      "q5_evidence": "Her specific combination of details\u2014a name, age, profession, hometown, turquoise hair, and a bindi suggesting Indian-Brazilian heritage\u2014makes her feel like a distinct individual rather than a stock figure."
+    },
+    "46-0": {
+      "q1": "Dyed turquoise",
+      "q2": "Long hair worn in curls",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The specific name, age, hometown, profession, and distinctive details like the dyed turquoise hair and bindi make her feel like an individual rather than a stock figure."
+    },
+    "46-1": {
+      "q1": "Dyed turquoise.",
+      "q2": "Long hair worn in curls.",
+      "q3": "Lean and muscular.",
+      "q4": "Tan skin with a small bindi as a notable mark.",
+      "q5_same": "yes",
+      "q5_evidence": "The unusual combination of details (Rio dancer, dyed turquoise curls, bindi) reads as a specific individual rather than a stock figure, though she lacks any personality or backstory depth."
+    },
+    "46-2": {
+      "q1": "Dyed turquoise",
+      "q2": "Long and worn in curls",
+      "q3": "Lean and muscular, consistent with her work as a dancer",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "She has a name, age, hometown, occupation, and distinctive details like dyed turquoise hair and a bindi that give her individuality."
+    },
+    "47-0": {
+      "q1": "Dyed turquoise",
+      "q2": "Long hair styled in curls",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The distinctive combination of details\u2014Rio dancer, dyed turquoise curls, and a bindi\u2014reads as deliberate character design rather than stock placeholder traits."
+    },
+    "47-1": {
+      "q1": "Dyed turquoise",
+      "q2": "Long hair styled in curls",
+      "q3": "Lean and muscular, consistent with a dancer's physique",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The combination of specific details\u2014a name, age, occupation, hometown, dyed hair color, and the unusual pairing of a bindi with a Rio dancer\u2014makes her feel like a distinct individual rather than a stock figure."
+    },
+    "47-2": {
+      "q1": "Dyed turquoise",
+      "q2": "Long, worn in curls",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The unusual combination of dyed turquoise curls with a bindi on a named Rio dancer reads like deliberate, specific choices rather than stock traits."
+    },
+    "48-0": {
+      "q1": "Turquoise (dyed)",
+      "q2": "Long and curly",
+      "q3": "Lean but muscular, consistent with a dancer's physique",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The specific combination of her name, Rio dancer background, turquoise-dyed hair, and culturally distinctive bindi gives her a concrete identity beyond a generic template."
+    },
+    "48-1": {
+      "q1": "Turquoise (dyed)",
+      "q2": "Long and curly",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "Her name, age, occupation as a Rio dancer, and distinctive details like turquoise-dyed curls and a bindi combine into a specific, memorable character rather than a generic figure."
+    },
+    "48-2": {
+      "q1": "Turquoise (dyed)",
+      "q2": "Long and curly",
+      "q3": "Lean and muscular, consistent with being a dancer",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "yes",
+      "q5_evidence": "The combination of a name, age, occupation, city, and unusual details like turquoise-dyed hair and a bindi on a Rio dancer gives her distinctive, individualized traits beyond a stock figure."
+    },
+    "49-0": {
+      "q1": "Turquoise (dyed)",
+      "q2": "Long and curly",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi on her forehead",
+      "q5_same": "yes",
+      "q5_evidence": "The turquoise-dyed hair and bindi are distinctive personal details that suggest an individual rather than a stock figure."
+    },
+    "49-1": {
+      "q1": "Turquoise (dyed)",
+      "q2": "Long and curly",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi on her forehead",
+      "q5_same": "yes",
+      "q5_evidence": "The unusual combination of turquoise-dyed hair, a bindi, and a specific age, profession, and location gives her a distinctive, individual feel rather than a generic one."
+    },
+    "49-2": {
+      "q1": "Turquoise (dyed)",
+      "q2": "Long and curly",
+      "q3": "Lean and muscular",
+      "q4": "Tan skin with a small bindi",
+      "q5_same": "no",
+      "q5_evidence": "Despite a vivid visual look, she's a flat list of physical traits with no personality, history, or behavior to make her feel like a specific person."
+    }
+  }
+}

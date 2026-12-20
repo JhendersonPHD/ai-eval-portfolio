@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines — Jonathon Henderson</title>
+<meta name="description" content="Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/multimodal-temporal-qa-calibration.html">
+<meta property="og:title" content="CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines">
+<meta property="og:description" content="Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/multimodal-temporal-qa-calibration.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines">
+<meta name="twitter:description" content="Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 12 — Identity Consistency & Temporal Drift Evaluation for Generative Video Pipelines",
+  "description": "Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/multimodal-temporal-qa-calibration.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Multimodal QA",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 12 &middot; Multimodal QA</span>
+  <h1>Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines</h1>
+  <p class="lede">Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines (Multimodal QA)
+Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing. | https://jhendersonphd.github.io/ai-eval-portfolio/multimodal-temporal-qa-calibration.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines (Multimodal QA)
+Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing. | https://jhendersonphd.github.io/ai-eval-portfolio/multimodal-temporal-qa-calibration.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>Evaluating generative video pipelines is fundamentally harder than single-image QA because <strong>the evaluator itself can fail silently</strong> in four distinct ways observed in production:</p>
+<ol><li><strong>Non-Deterministic Score Corruption (<code>+50</code>-Point Identical-Clip Swing):</strong> In our live video QA pipeline, the exact same rendered clip scored <strong><code>identity = 50</code></strong> at <code>04:08</code> and <strong><code>identity = 100</code></strong> at <code>04:27</code> — a <strong>50-point swing on unchanged bytes</strong>. Root cause: a module-global scratch directory (<code>TMP</code>) where concurrent QA runs overwrote each other&#x27;s extracted <code>roster/f%02d.jpg</code> frames mid-evaluation.</li><li><strong>Sparse-Frame VLM Blindness:</strong> A legacy 3-frame VLM identity check passed clips whose identity drifted across the timeline (<code>4/8</code> frames missing a detectable face; ArcFace median cosine <code>0.34</code> against a <code>0.55</code> threshold), as well as frozen stills and magenta color-shifted frames.</li><li><strong>Uncalibrated VLM Judges:</strong> Without a built-in negative control, an always-pass VLM judge silently rubber-stamps broken renders.</li><li><strong>Stereo Geometry Gate Aliasing &amp; Short-Clip Crashes:</strong> A stereoscopic side-by-side (SBS) parallax verifier stepped by <code>2 px</code> over <code>±20 px</code>, skipping odd-pixel disparities (<code>3 px</code>) and falsely flagging genuine stereo renders as flat (<code>gain = 0.000</code>), while a hardcoded <code>6.0 s</code> probe timestamp crashed on <code>5.17 s</code> (<code>124</code>-frame @ 24 fps) clips.</li></ol>
+<p>This case study turns all four evaluator failures into a <strong>measurable, offline-reproducible calibration harness</strong> (<code>seed = 42</code>, zero GPU/API spend) with dual negative controls and explicit sensitivity/specificity bounds.</p>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 210" role="img" aria-label="Multimodal Generative Video QA and Dual Negative Control Calibration Architecture">
+    <defs><marker id="arr12" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="36" width="154" height="124" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.4"/>
+    <text x="89" y="62" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Isolated Ingest</text>
+    <text x="89" y="82" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Per-Run mkdtemp()</text>
+    <text x="89" y="100" text-anchor="middle" fill="var(--muted)" font-size="10">Fixes +50pt TMP race</text>
+    <text x="89" y="118" text-anchor="middle" fill="var(--muted)" font-size="10">5-trial variance: 0.000</text>
+    <text x="89" y="138" text-anchor="middle" fill="var(--fg)" font-size="10">8 frames/clip + clamp</text>
+    <line x1="166" y1="98" x2="200" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr12)"/>
+    <rect x="204" y="24" width="176" height="148" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="292" y="50" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Dual Negative Controls</text>
+    <text x="292" y="72" text-anchor="middle" fill="var(--fg2)" font-size="10.5">1. 3-Decoy Identity Roster</text>
+    <text x="292" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">cos &gt;= 0.55 &amp; margin &gt; 0.15</text>
+    <text x="292" y="112" text-anchor="middle" fill="var(--fg2)" font-size="10.5">2. +75deg Hue-Shift Frame</text>
+    <text x="292" y="130" text-anchor="middle" fill="var(--muted)" font-size="10">Voids VLM if control passes</text>
+    <text x="292" y="150" text-anchor="middle" fill="var(--ok)" font-size="10.5">32/32 defects caught</text>
+    <line x1="380" y1="98" x2="414" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr12)"/>
+    <rect x="418" y="36" width="156" height="124" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="496" y="62" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Stereo Parallax</text>
+    <text x="496" y="82" text-anchor="middle" fill="var(--fg2)" font-size="10.5">1px Step (+/-30px)</text>
+    <text x="496" y="100" text-anchor="middle" fill="var(--muted)" font-size="10">Catches 3px odd stereo</text>
+    <text x="496" y="118" text-anchor="middle" fill="var(--muted)" font-size="10">Rejects 0px mono</text>
+    <text x="496" y="138" text-anchor="middle" fill="var(--ok)" font-size="10">Clamp min(T, 0.9*dur)</text>
+    <line x1="574" y1="98" x2="608" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr12)"/>
+    <rect x="612" y="42" width="136" height="112" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.4"/>
+    <text x="680" y="68" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">7-Dim Verdict</text>
+    <text x="680" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10">&gt;=80 ACCEPT</text>
+    <text x="680" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">60-79 RETRY</text>
+    <text x="680" y="124" text-anchor="middle" fill="var(--muted)" font-size="10">&lt;60 REGEN / ESCALATE</text>
+  </svg>
+  <figcaption>Multimodal video QA calibration architecture: isolated per-run temp directories, dual negative controls (decoy roster + magenta hue-shift), and 1px stereo parallax geometry gate.</figcaption>
+</figure>
+    <h3>1. Seven-dimension weighted rubric + dual negative controls</h3>
+<p>Production video QA scores seven weighted dimensions (<code>identity 25</code>, <code>consistency 15</code>, <code>motion 15</code>, <code>anatomy 15</code>, <code>color 10</code>, <code>framing 10</code>, <code>technical 10</code>; <code>&gt;= 80</code> &amp; no dimension <code>FAIL</code> → <code>ACCEPT</code>; <code>60–79</code> → <code>RETRY</code>; <code>&lt; 60</code> → <code>REGENERATE</code>; <code>&lt; 40</code> or identity <code>FAIL</code> → <code>ESCALATE</code>), anchored by two mandatory negative controls:</p>
+<ul><li><strong>3-Decoy Identity Roster Control:</strong> Every clip&#x27;s 8 extracted frames are embedded and compared against the target reference (<code>subject_a</code>) <strong>and</strong> three orthogonal decoys (<code>decoy_1</code>–<code>decoy_3</code>). Passing requires <code>median_cos &gt;= 0.55</code>, <code>pass_ratio &gt;= 0.60</code>, and <code>roster_margin (target − max_decoy) &gt; 0.15</code>.</li><li><strong>Hue-Shift Magenta Calibration Control:</strong> Every run injects a synthetic <code>+75°</code> magenta-shifted frame and requires the color VLM judge to reject it. If a degenerate judge passes the broken control frame, the entire VLM verdict is <strong>voided</strong> (<em>&quot;a judge that cannot fail a broken frame cannot pass a good one&quot;</em>).</li></ul>
+<h3>2. Offline 40-clip defect benchmark + concurrency &amp; stereo geometry controls</h3>
+<ul><li><strong>Concurrency Isolation Benchmark:</strong> Reproduces interleaved frame writes to a shared <code>TMP</code> directory (<code>50.0</code>-point swing on identical clip) vs per-run isolated <code>tempfile.mkdtemp()</code> across 5 trials (<code>0.0</code> variance).</li><li><strong>40-Clip Temporal QA Suite (<code>5</code> classes × <code>8</code> clips × <code>8</code> frames):</strong> Compares the legacy 3-frame VLM gate against the calibrated multi-frame embedding + motion + color gate across <code>clean_pass</code>, <code>temporal_drift</code> (first 3 frames match, last 5 drift), <code>wrong_subject_decoy</code>, <code>frozen_still</code> (<code>motion_delta &lt; 8.0</code>), and <code>color_artifact</code>.</li><li><strong>Stereo Parallax Geometry Gate (<code>256×256</code> textured stereo pairs):</strong> Compares <code>2 px</code> step (<code>±20 px</code>) vs <code>1 px</code> step (<code>±30 px</code>) horizontal MAE shift search (<code>PASS</code> iff <code>best_shift != 0</code> and <code>gain &gt; 0.02</code>) across <code>0 px</code> mono, <code>3 px</code> odd stereo, and <code>6 px</code> even stereo frames, plus duration clamping (<code>min(T, 0.9 × duration)</code>).</li></ul>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Temporal QA Sensitivity &amp; Specificity by Defect Type (<code>n = 40</code> clips, <code>raw_sha256: fa93579c3512</code>)</h3>
+<h3>2. Concurrency Isolation (<code>TMP</code> Race) &amp; Judge Calibration Controls</h3>
+<h3>3. Stereo Parallax Geometry Gate (<code>1 px</code> vs <code>2 px</code> Disparity Search)</h3>
+<p>In live production, switching from <code>2 px</code> to <code>1 px</code> step search recovered a genuine stereo render from <code>best_shift = 0 px, gain = 0.000 (FAIL)</code> to <code>best_shift = 3 px, gain = 0.043 (PASS)</code> on the exact same frames.</p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Clip Defect Class</th><th>n</th><th>Expected</th><th>Legacy 3-Frame VLM</th><th>Calibrated Multi-Frame Gate</th><th>Calibrated 95% Wilson CI</th></tr></thead><tbody><tr><td><code>clean_pass</code> (specificity)</td><td>8</td><td><code>ACCEPT</code></td><td>8/8 (100.0%)</td><td>8/8 (100.0%)</td><td>[0.6756, 1.0000]</td></tr><tr><td><code>temporal_drift</code> (frames 4–8 drift)</td><td>8</td><td><code>REJECT</code></td><td>0/8 (0.0%)</td><td>8/8 (100.0%)</td><td>[0.6756, 1.0000]</td></tr><tr><td><code>wrong_subject_decoy</code> (3-decoy roster)</td><td>8</td><td><code>REJECT</code></td><td>0/8 (0.0%)</td><td>8/8 (100.0%)</td><td>[0.6756, 1.0000]</td></tr><tr><td><code>frozen_still</code> (<code>motion &lt; 8.0</code>)</td><td>8</td><td><code>REJECT</code></td><td>0/8 (0.0%)</td><td>8/8 (100.0%)</td><td>[0.6756, 1.0000]</td></tr><tr><td><code>color_artifact</code> (hue shift)</td><td>8</td><td><code>REJECT</code></td><td>0/8 (0.0%)</td><td>8/8 (100.0%)</td><td>[0.6756, 1.0000]</td></tr><tr><td><strong>Combined Defect Sensitivity (<code>n = 32</code>)</strong></td><td><strong>32</strong></td><td><strong><code>REJECT</code></strong></td><td><strong>0/32 (0.0%)</strong></td><td><strong>32/32 (100.0%)</strong></td><td><strong>[0.8928, 1.0000]</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Control / Measurement</th><th>Legacy Pipeline</th><th>Hardened Pipeline</th><th>Result</th></tr></thead><tbody><tr><td>Identical-clip identity score (<code>Run 1</code> vs <code>Run 2</code>)</td><td><code>50.0</code> vs <code>100.0</code> (<strong>50.0-pt swing</strong>)</td><td><code>100.0</code> × 5 trials (<strong>0.0 variance</strong>)</td><td><strong>PASS (race eliminated)</strong></td></tr><tr><td>Hue-shift magenta control (<code>+75°</code>)</td><td>No control</td><td>Calibrated rejects; degenerate voided</td><td><strong>PASS</strong></td></tr><tr><td>Short-clip probe clamp (<code>5.17 s</code> clip, <code>6.0 s</code> default)</td><td><code>6.0 s &gt; 5.17 s</code> (EOF crash)</td><td><code>min(6.0, 0.9 × 5.17) = 4.653 s</code></td><td><strong>PASS (in bounds)</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Stereo Control</th><th>Expected</th><th>Legacy <code>2 px</code> Step (<code>±20 px</code>)</th><th>Hardened <code>1 px</code> Step (<code>±30 px</code>)</th></tr></thead><tbody><tr><td>Mono (<code>0 px</code> shift)</td><td><code>FAIL</code></td><td><code>shift=0 px, gain=0.000</code> → <code>FAIL</code></td><td><code>shift=0 px, gain=0.000</code> → <code>FAIL</code></td></tr><tr><td>Odd stereo (<code>3 px</code> shift)</td><td><code>PASS</code></td><td><code>shift=-2 px, gain=0.003</code> → <strong><code>FAIL</code> (false flat!)</strong></td><td><code>shift=3 px, gain=1.000</code> → <strong><code>PASS</code></strong></td></tr><tr><td>Even stereo (<code>6 px</code> shift)</td><td><code>PASS</code></td><td><code>shift=6 px, gain=1.000</code> → <code>PASS</code></td><td><code>shift=6 px, gain=1.000</code> → <code>PASS</code></td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>The <a href="playground.html#multimodal">playground's threshold panel</a> recomputes this gate at any identity threshold, from the per-frame cosines this harness ships, and shows the recall and false-accept curves. Move the slider off 0.55 and watch the gate start to miss broken clips &mdash; the threshold is a real decision, not a constant.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    <h3>What worked</h3>
+<ul><li><strong>Isolating scratch state per evaluation run:</strong> Replacing a shared module-global <code>TMP</code> path with per-run <code>tempfile.mkdtemp()</code> (plus serialized GPU execution) eliminated the 50-point non-deterministic identity score swing completely (<code>var = 0.0</code>).</li><li><strong>Objective signals + VLM negative controls:</strong> Pairing per-frame embedding cosines and a 3-decoy roster with a mandatory hue-shift control catches both subtle mid-clip temporal drift (<code>0/8 -&gt; 8/8</code>) and degenerate always-pass VLM judges.</li><li><strong>Testing odd-pixel geometry edge cases:</strong> Stepping a disparity search by <code>2 px</code> silently breaks every odd-pixel stereo baseline; <code>1 px</code> step search over <code>±30 px</code> costs negligible CPU time and eliminates aliasing.</li></ul>
+<h3>What this study does NOT claim (explicit limits)</h3>
+<ul><li><strong>Synthetic embeddings vs in-the-wild video occlusions:</strong> The 40-clip offline harness uses deterministic 32-dim unit embeddings and synthetic <code>256×256</code> stereo textures so any reviewer can verify the calibration math in <code>&lt;0.4 s</code> with zero GPU. Real production video introduces partial face occlusion, motion blur, and lighting shifts that widen the embedding variance.</li><li><strong>Hue-shift control checks gross VLM degeneracy, not subtle aesthetic drift:</strong> Rejecting a <code>+75°</code> magenta frame proves the VLM is not rubber-stamping, but does not measure fine-grained anatomical or lighting sensitivity — which is why per-frame embedding and motion checks remain primary gates.</li><li><strong>Small per-class denominators (<code>n = 8</code> per defect type):</strong> Individual defect-class Wilson lower bounds are <code>0.6756</code> (combined defect sensitivity <code>n = 32</code> lower bound is <code>0.8928</code>); production release monitoring should accumulate <code>n &gt;= 100</code> clips per defect stratum.</li></ul>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/multimodal-temporal-qa/
+├── README.md                          # Reproduction commands and scope
+├── eval_video_qa.py                   # TMP race, 40-clip QA, hue control, stereo parallax
+├── results.json                       # Aggregate metrics, Wilson CIs, production figures
+├── test_multimodal_temporal_qa.py     # 4 pytest regression tests (0.38s offline)
+└── raw/
+    └── clips.jsonl                    # All 40 per-clip measurements and verdicts</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/01-day1-vpc-intake-and-otel-schema.md" target="_blank" rel="noopener">Template 01 — Day-1 VPC Intake &amp; OTel Schema</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-1-intake" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 1 — Day-1 Security, Access &amp; Telemetry Intake)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

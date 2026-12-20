@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One) — Jonathon Henderson</title>
+<meta name="description" content="36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/judge-inter-run-consistency.html">
+<meta property="og:title" content="CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)">
+<meta property="og:description" content="36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/judge-inter-run-consistency.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)">
+<meta name="twitter:description" content="36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)",
+  "description": "36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/judge-inter-run-consistency.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Judge consistency",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 07 &middot; Judge consistency</span>
+  <h1>Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)</h1>
+  <p class="lede">36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One) (Judge consistency)
+36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject. | https://jhendersonphd.github.io/ai-eval-portfolio/judge-inter-run-consistency.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One) (Judge consistency)
+36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject. | https://jhendersonphd.github.io/ai-eval-portfolio/judge-inter-run-consistency.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>The first interview question for anyone who will own an LLM-as-judge pipeline is usually:</p>
+<p>&gt; <em>&quot;Can the judge you&#x27;ve chosen make a stable call about a single example, more than once?&quot;</em></p>
+<p>It is a hard question because the answer is rarely &quot;yes&quot; and is almost never all-or-nothing.
+Most portfolios that claim &quot;I built an eval pipeline&quot; never measured it. This study measures it
+directly — and the finding is a <strong>negative result that is worth more than a positive one</strong>:</p>
+<ul><li>the judge is <strong>noise on four free-text fields</strong> (0% exact agreement, per video), and</li><li>the one field that looks <em>perfect</em> (<code>po = 1.000</code>) is <strong>degenerate</strong> — the judge answered &quot;yes, same person&quot; to <strong>every</strong> comparison, including all 48 cross-character pairs it should have rejected.</li></ul>
+<p>So the study&#x27;s real output is a <strong>method</strong>, not a number: <em>a stability metric computed on a
+degenerate classifier is not evidence of a usable gate.</em> Any eval team that wires up a judge on
+inter-run agreement alone can ship an always-yes judge and never know.</p>
+<p>The skills on display:</p>
+<ul><li><strong>Designing a judge-consistency experiment</strong> — same inputs, repeated runs, paired comparison.</li><li><strong>Checking whether a metric can discriminate at all.</strong> <code>kappa = 0.0</code> here does not mean &quot;the judge is useless&quot;; it means <em>this agreement number cannot tell a good judge from an always-yes one.</em> Knowing the difference between <code>kappa = 0.0</code> and <code>po = 1.000</code> is the whole point.</li><li><strong>Running the discrimination check the metric implies</strong> — feeding the judge pairs it should reject, and reporting that it never rejects anything.</li><li><strong>Free-text vs. binary judgment.</strong> A model that cannot describe a face consistently can still reliably say <em>yes</em> — to everything.</li><li><strong>Reporting a null result honestly</strong>, including about the metric that looked like a win.</li></ul>
+<hr>
+    <h2>Methodology</h2>
+    
+    <div class='tw'><table><thead><tr><th>Component</th><th>Detail</th></tr></thead><tbody><tr><td>Judge</td><td><code>qwen3-vl-8b-abliterated</code> — a local open-weights VLM (Q4_K_M), served over an OpenAI-compatible endpoint</td></tr><tr><td>Inputs</td><td>12 clips in a 3×4 identity matrix: 4 reference characters × 3 videos each</td></tr><tr><td>Frames per clip</td><td>3 (frames 0, 15, 30), shipped as base64 data URLs — <strong>the endpoint rejects a <code>video_url</code> payload</strong></td></tr><tr><td>Runs per clip</td><td>3, at default temperature, seed = wall clock (so the runs are genuinely independent)</td></tr><tr><td>Rubric</td><td>5 questions — q1 face, q2 body/build, q3 clothing, q4 hair (all <strong>free text</strong>), q5 same-identity (<strong>yes/no</strong>)</td></tr><tr><td>Judge calls</td><td><strong>36</strong> (12 clips × 3 runs)</td></tr><tr><td>Failed calls</td><td><strong>0</strong></td></tr></tbody></table></div>
+<p><strong>Why three runs and not two.</strong> A pair can agree while the third run disagrees. With three runs you
+can distinguish &quot;this judge is stable&quot; from &quot;this pair got lucky&quot;, and you can report a per-video
+metric (did all three runs agree?) alongside a per-pair metric (did each pair agree?). <strong>Both are in
+the results, and they are not the same number</strong> — the table below states which is which, because
+conflating them is how a consistency number becomes a misleading one.</p>
+<p><strong>Why frames instead of video.</strong> The first attempt sent a <code>video_url</code>; the endpoint rejected the
+payload type. Rather than switch tools, the harness was changed to extract 3 frames per clip and
+ship them as data URLs. That constraint is now part of the method.</p>
+<hr>
+    <h2>Results</h2>
+    <h3>Table 1 — Free-text fields (q1–q4)</h3>
+<p><strong>&quot;Exact, per-video&quot;</strong> = the share of clips where <strong>all three</strong> runs produced an identical answer
+(this is the metric <code>results.json</code> stores). <strong>&quot;Exact, per-pair&quot;</strong> = the share of the 36 run-<em>pairs</em>
+that were identical — higher, because a pair can match while the third run differs. <strong>Both are
+reported because they answer different questions</strong>, and picking one without saying which is how a
+consistency claim becomes unfalsifiable.</p>
+<p><strong>Reading the table.</strong> q1, q2 and q4 are noise on exact match: <strong>no clip produced three identical
+answers on any of them.</strong> q3 (clothing) is the lone exception — short, low-cardinality, easy to be
+terse-and-right — and even it is only 19% stable per pair. Lenient matching (Jaccard ≥ 0.5 over
+word sets) lifts the numbers into the 0.30–0.69 band, which is the real shape of it: the judge uses
+<strong>overlapping vocabulary but disagrees on the details every single run.</strong></p>
+<h3>Table 2 — The binary field (q5, same identity)</h3>
+<pre><code>kappa = 0.0   po = 1.000   pe = 1.000   n_pairs = 36
+confusion:  yes/yes = 36    no/no = 0    disagree = 0
+</code></pre>
+<p><strong>The judge answered &quot;yes, same person&quot; in 36 of 36 comparisons — including every
+cross-character pair.</strong></p>
+<h3>Table 3 — The discrimination check (computed, not asserted)</h3>
+<p><code>runs/judge-consistency/discrimination_check.py</code> asks the question the agreement
+number implies: <strong>can this judge tell characters apart?</strong></p>
+<pre><code>the clips:                       12
+the same-character pairs:        18
+the cross-character pairs:       48
+the stability, same-char pairs:  54/54
+the stability, cross-char pairs: 144/144
+the cross pairs REJECTED:        0/48  (0.0)
+the same pairs rejected:         0/18  (0.0)
+VERDICT: DEGENERATE - the judge rejects NOTHING, including the 48
+         cross-character pairs it should reject. Its agreement number is
+         uninformative.
+</code></pre>
+<p><strong>Note that the stability is perfect on BOTH pair classes — 54/54 and 144/144 —
+and that is exactly the problem.</strong> The judge agrees with itself about
+same-character pairs and about cross-character pairs <em>equally well</em>, because
+it says &quot;yes&quot; to everything. <strong>An agreement metric that cannot separate the two
+classes is not measuring the thing it claims to measure.</strong></p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Question</th><th>Field</th><th>Exact, per-video</th><th>Exact, per-pair</th><th>Lenient (J≥0.5)</th><th>Mean Jaccard</th><th>Stdev Jaccard</th><th>Videos with drift</th></tr></thead><tbody><tr><td>q1</td><td>face identity</td><td><strong>0.000</strong></td><td>0.028</td><td>0.500</td><td>0.462</td><td>0.196</td><td>12 / 12</td></tr><tr><td>q2</td><td>body / build</td><td><strong>0.000</strong></td><td>0.056</td><td>0.333</td><td>0.436</td><td>0.249</td><td>12 / 12</td></tr><tr><td>q3</td><td>clothing</td><td><strong>0.083</strong></td><td>0.194</td><td>0.694</td><td>0.602</td><td>0.251</td><td>11 / 12</td></tr><tr><td>q4</td><td>hair</td><td><strong>0.000</strong></td><td>0.028</td><td>0.306</td><td>0.404</td><td>0.239</td><td>12 / 12</td></tr></tbody></table></div>
+    
+    <h2>Lessons — what worked and what did not</h2>
+    <p><strong>1. <code>po = 1.000</code> here is NOT a win, and saying so is the finding.</strong>
+The most tempting reading of Table 2 is &quot;the judge is perfectly stable on identity, so use it as a
+gate&quot;. <strong>That reading is wrong, and the raw data says why.</strong> The 12 clips form a <strong>3×4 identity
+matrix</strong> — three reference characters (A, B, C) × four videos each. A discriminating judge must
+answer &quot;no&quot; for the <strong>48 cross-character pairs</strong>. This judge answered <strong>&quot;yes&quot; to all of them</strong>.</p>
+<p>So the judge is a <strong>degenerate always-yes classifier</strong> on this task. <code>po = 1.000</code> measures that it
+reliably repeats itself, and nothing more — it does not measure that it can tell characters apart.
+<strong>A stability metric computed on a degenerate classifier is not evidence of a usable gate</strong>, and
+publishing it without that caveat would be the single most misleading thing this case study could
+do.</p>
+<p><strong>2. <code>kappa = 0.0</code> is the signal that says &quot;this metric is degenerate&quot; — and it must be read as
+such, not as a score.</strong>
+Cohen&#x27;s kappa is <code>(po − pe) / (1 − pe)</code>. When the judge picks one class for every case, <code>pe</code>
+collapses to 1.0, the denominator becomes 0, and kappa is 0 <strong>no matter how perfect the agreement
+is</strong>. So <code>kappa = 0.0</code> here does not mean &quot;the judge is useless&quot; — it means <strong>&quot;this agreement
+number cannot distinguish a good judge from an always-yes judge.&quot;</strong> The artifact&#x27;s own note says it:
+<em>&quot;raw <code>po = 1.000</code> is the honest signal&quot;</em> — and the honest reading of that signal is <em>&quot;it always
+says yes&quot;</em>, not <em>&quot;it is reliable&quot;</em>.</p>
+<p><strong>The methodological lesson is the transferable part: a stability metric must be paired with a
+discrimination check.</strong> Run the same judge against pairs it <em>should</em> reject. If it never rejects
+anything, its agreement is uninformative — and no amount of run-pairs will reveal that.</p>
+<p><strong>3. Free-text identity fields are unusable as gates.</strong> Across 36 comparisons the judge could not
+describe the same face the same way twice. Unlike the binary field, this result is <em>not</em> degenerate:
+there are genuine disagreements to measure. <strong>The operational consequence is concrete: never gate on
+a descriptive field from this model.</strong></p>
+<p><strong>4. Agreement is not accuracy — and this study is about agreement, not accuracy.</strong>
+It measures whether the judge is <em>stable</em>, not whether it is <em>right</em>. The q5 result is the proof
+that those are different: the judge is perfectly stable and uninformative at the same time.</p>
+<p><strong>5. Report the metric you actually computed.</strong>
+The two exact-match columns differ (0.000 vs 0.028 on q1) because they answer different
+questions. Publishing one without saying which is how a number becomes a headline.</p>
+<p><strong>6. The null result is the finding.</strong>
+&quot;Three of four fields are noise, and the one field that looked perfect is degenerate&quot; is a more
+useful thing to hand an eval team than a single agreement percentage — because it says what to do
+next: <strong>do not gate on the descriptive fields, and do not trust the binary field until a judge is
+run against pairs it should reject.</strong></p>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/03-judge-calibration-and-degeneracy-gate.md" target="_blank" rel="noopener">Template 03 — Judge Calibration &amp; Degeneracy Guard</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-3-judge-calibration" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 3 — Human + LLM-as-a-Judge Calibration)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

@@ -1,0 +1,1092 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate — Jonathon Henderson</title>
+<meta name="description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/qwen4-3toad-mtp-cache-agent914.html">
+<meta property="og:title" content="CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate">
+<meta property="og:description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/qwen4-3toad-mtp-cache-agent914.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate">
+<meta name="twitter:description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.cs25-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cs25-table th,.cs25-table td{border:1px solid var(--line2);padding:8px 9px;text-align:left;vertical-align:top}
+.cs25-table th{background:var(--panel2);color:var(--fg)}
+.cs25-table code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
+.cs25-sim{margin:26px 0}
+.cs25-sim input[type="range"]{width:100%;max-width:340px;min-height:45px;accent-color:var(--accent);cursor:pointer;margin:0}
+.cs25-sim label{display:inline-block;min-height:24px;font-size:13.5px;color:var(--fg2);margin-right:6px}
+@media (max-width:640px){.cs25-sim{padding:14px 12px}}
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate", "description": "Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/qwen4-3toad-mtp-cache-agent914.html", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "author": {"@type": "Person", "name": "Jonathon Henderson, PhD"}, "publisher": {"@type": "Organization", "name": "AI Evaluation Portfolio"}, "keywords": "local inference, speculative decoding, MTP, prefix cache, agent architecture, evaluation methodology", "proficiencyLevel": "Expert", "dependencies": "Qwen4-35B-A3B (IQ4R radiance 2.5.0), 3 local RDNA4 nodes, local router"}
+</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav">
+  <nav aria-label="Primary">
+    <a class="brand" href="../index.html">Jonathon Henderson, PhD</a>
+    <div class="nav-links">
+      <a href="../index.html#studies">Case Studies</a>
+      <a href="../proof-matrix.html">Proof Matrix</a>
+      <a href="../recruiter-pack.html">Recruiter Pack</a>
+      <a href="../playground.html">Playground</a>
+      <a href="../audit.html">Audit</a>
+      <a href="../llms.txt">llms.txt</a>
+    </div>
+    <button class="tbtn" type="button" aria-label="Toggle colour theme">Theme</button>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <article>
+    <p class="eyebrow"><i></i>Flagship Case Study 25 &middot; Local Inference Pool, Speculative Decoding, Cache Accounting &amp; Agent Architecture</p>
+    <h1>Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate</h1>
+    <p class="lede">Running one 42.79 GB IQ4R Qwen4-35B-A3B MoE on each of three 32 GB RDNA4 nodes (Node-A/B/C) behind a local router: MTP speculative decoding holds 43.61% mean live draft acceptance across 24 telemetry samples while the prefix cache holds 93.04% mean hit rate, turning a 1,327.0 ms second-turn prefill into 123.8 ms (10.7x). The same pool is graded by a computer-use regression that moved 32 -> 48 graded rows per node across 22 dated wave artifacts (21 distinct wave numbers) plus a pinned wave-9 baseline and, after two oracle leaks were found and retracted, reports the raw model honestly at 0.667 click accuracy alongside the snapped 0.938-0.979. It also serves the Agent914 personal agent runtime, which has run 231 service cycles since 2026-11-29.</p>
+
+    <div class="proof-strip">
+      <div class="ps-card"><span class="ps-k">MTP draft acceptance</span><span class="ps-v">43.61%</span><span class="ps-s">pool mean, 24 live samples</span></div>
+      <div class="ps-card"><span class="ps-k">Prefix cache hit rate</span><span class="ps-v">93.04%</span><span class="ps-s">pool mean, 2,560 MiB cache</span></div>
+      <div class="ps-card"><span class="ps-k">Second-turn prefill</span><span class="ps-v">10.7&times;</span><span class="ps-s">1,327.0 &rarr; 123.8 ms</span></div>
+      <div class="ps-card"><span class="ps-k">CUA raw click accuracy</span><span class="ps-v">0.667</span><span class="ps-s">latest wave, 144 rows</span></div>
+    </div>
+
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 224" role="img" aria-label="Local 3-node Qwen4-35B-A3B inference pool: a local router fronts three speculative-decoding nodes with a prefix cache, and the Agent914 agent runtime consumes the pool">
+    <defs><marker id="arr25" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="8" y="24" width="146" height="176" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="81" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Local Router</text>
+    <text x="81" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">7 candidate backends</text>
+    <text x="81" y="90" text-anchor="middle" fill="var(--fg2)" font-size="10.5">/v1/models probe, 4 s</text>
+    <text x="81" y="112" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">18 fleet streams</text>
+    <text x="81" y="134" text-anchor="middle" fill="var(--fg2)" font-size="10">2 model ids</text>
+    <text x="81" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">$0.00 external</text>
+    <text x="81" y="176" text-anchor="middle" fill="var(--muted)" font-size="10">0 API keys</text>
+    <line x1="154" y1="112" x2="186" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr25)"/>
+    <rect x="190" y="24" width="176" height="176" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.7"/>
+    <text x="278" y="46" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Node-A/B/C &middot; Qwen4-35B-A3B</text>
+    <text x="278" y="66" text-anchor="middle" fill="var(--fg2)" font-size="10.5">IQ4R &middot; 42.79 GB weights</text>
+    <text x="278" y="86" text-anchor="middle" fill="var(--fg2)" font-size="10.5">ctx 163,840 tok &middot; 6 seq</text>
+    <text x="278" y="108" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">MTP 43.61% live accept</text>
+    <text x="278" y="128" text-anchor="middle" fill="var(--accent)" font-size="10.5">Prefix cache 93.04% hit</text>
+    <text x="278" y="148" text-anchor="middle" fill="var(--fg2)" font-size="10">983,040 KV tok / card</text>
+    <text x="278" y="168" text-anchor="middle" fill="var(--fg2)" font-size="10">draft window: adaptive</text>
+    <text x="278" y="188" text-anchor="middle" fill="var(--muted)" font-size="10">thinking OFF</text>
+    <line x1="366" y1="112" x2="398" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr25)"/>
+    <rect x="402" y="24" width="168" height="176" rx="10" fill="var(--panel2)" stroke="var(--accent2)" stroke-width="1.6"/>
+    <text x="486" y="46" text-anchor="middle" fill="var(--accent2)" font-size="12" font-weight="700">Prefix / KV Cache</text>
+    <text x="486" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">2,560 MiB cache</text>
+    <text x="486" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">resume: nearest</text>
+    <text x="486" y="110" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">1,327.0 &rarr; 123.8 ms</text>
+    <text x="486" y="130" text-anchor="middle" fill="var(--ok)" font-size="10.5">10.7x turn-2 prefill</text>
+    <text x="486" y="152" text-anchor="middle" fill="var(--fg2)" font-size="10">28 draft slots (auto)</text>
+    <text x="486" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">prefill &gt; 512 tok thr.</text>
+    <line x1="570" y1="112" x2="602" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr25)"/>
+    <rect x="606" y="24" width="146" height="176" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="679" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Agent Runtime</text>
+    <text x="679" y="72" text-anchor="middle" fill="var(--fg2)" font-size="10.5">cycle &middot; nudge &middot; open</text>
+    <text x="679" y="92" text-anchor="middle" fill="var(--fg2)" font-size="10.5">23 personas &middot; 25 voices</text>
+    <text x="679" y="114" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">231 cycles</text>
+    <text x="679" y="134" text-anchor="middle" fill="var(--fg2)" font-size="10">19 nudges &middot; 15 check-ins</text>
+    <text x="679" y="154" text-anchor="middle" fill="var(--fg2)" font-size="10">3 openers &middot; 3 WARN</text>
+    <text x="679" y="176" text-anchor="middle" fill="var(--muted)" font-size="10">prompt, never action</text>
+  </svg>
+  <figcaption>Local pool architecture measured 2026-12-05 (benchmark) and 2026-12-12/13 (24 live telemetry samples): a local router fronts three Qwen4-35B-A3B IQ4R nodes (163,840-token context, 6 sequences, 983,040 KV tokens per card, 18 concurrent fleet streams) with adaptive-draft MTP speculative decoding at 43.61% mean live acceptance and a 2,560 MiB prefix cache at 93.04% mean hit rate, and the Agent914 agent runtime consumes that pool for check-ins, nudges and work-start openers.</figcaption>
+</figure>
+
+    <h2>Pillar 1 &mdash; MTP Speculative Decoding on a Local 3-Node Pool</h2>
+    <p>The pool serves one <code>Qwen4-35B-A3B</code> MoE per node (<code>davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2</code>, <code>radiance</code> engine <code>2.5.0</code>, <code>42,790,420,480</code> weight bytes, canonical id <code>qwen4-35b-a3b-uncensored</code>) with a <code>163,840</code>-token context, <code>i8</code> KV dtype, <code>6</code> sequences per card, <code>983,040</code> simultaneous KV tokens per card and <code>18</code> concurrent fleet streams (<code>2,949,120</code> fleet KV tokens). Drafting is adaptive (<code>draft_window: adaptive</code>, <code>checkpoint_draft_window: true</code>, <code>28</code> auto slots) and thinking is off (<code>enable_thinking: false</code>), so the measured <code>reasoning_tokens: 0</code> on every sampled completion is expected rather than lucky.</p>
+    <p>Two acceptance regimes must not be conflated, and publishing both is the point. The <strong>benchmark harness</strong> measured DFlash2 draft acceptance at <code>80.8%</code> on the fastest node (<code>draft_n</code> <code>198</code>, <code>160</code> accepted); the <strong>live server gauge</strong> reported MTP acceptance in the <code>42&ndash;45%</code> band across 24 samples under real mixed traffic. A benchmark's acceptance rate is a property of the workload it was handed; the only number that survives contact with production traffic is the live gauge.</p>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">MTP / Speculative Decoding Axis</th>
+          <th scope="col">Benchmark Harness (2026-12-05)</th>
+          <th scope="col">Live Gauge (2026-12-12/13)</th>
+          <th scope="col">Why both are reported</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Draft acceptance rate</strong></td>
+          <td><code>80.8%</code> Node-A &middot; <code>74.9%</code> Node-B &middot; <code>72.2%</code> Node-C</td>
+          <td><strong><code>43.61%</code> pool mean</strong> (Node-A <code>43.20%</code> &middot; Node-B <code>45.39%</code> &middot; Node-C <code>42.25%</code>)</td>
+          <td>The harness runs a fixed 200-token generation; the gauge runs real sessions with a different token mix</td>
+        </tr>
+        <tr>
+          <td><strong>Draft proposal window</strong></td>
+          <td><code>draft_n</code> <code>198&ndash;297</code> per stream (single-stream <code>198/227/234</code>)</td>
+          <td>Server-side <code>draft_window: adaptive</code>, <code>28</code> checkpoint slots (auto)</td>
+          <td>Window size is negotiated, not fixed &mdash; a static window would over-claim on long drafts</td>
+        </tr>
+        <tr>
+          <td><strong>Peak decode throughput</strong></td>
+          <td><code>370.6</code> tok/s peak 1-stream &middot; <code>332.0</code> tok/s fleet mean &middot; <code>1,234.9</code> tok/s 4-stream E2E</td>
+          <td><code>554.2</code> tok/s peak observed live decode across the 24 samples</td>
+          <td>Live peak exceeds the harness peak because the gauge samples instantaneous rate, not a per-request average</td>
+        </tr>
+        <tr>
+          <td><strong>Per-stream acceptance spread (4-stream run)</strong></td>
+          <td><code>38.8&ndash;92.5%</code> across the 12 measured streams</td>
+          <td>Pool mean <code>43.61%</code> under mixed traffic</td>
+          <td>A single-stream number hides the spread; the same node's streams varied by more than 2&times;</td>
+        </tr>
+        <tr>
+          <td><strong>Queueing behaviour</strong></td>
+          <td>4-stream runs: <code>4</code> concurrent, no queue measured</td>
+          <td><strong>max HTTP queue depth <code>8</code></strong>, max <code>1</code> request waiting, max <code>6</code> active connections</td>
+          <td>Queue depth is the first number that degrades before latency does</td>
+        </tr>
+        <tr>
+          <td><strong>Failure surface</strong></td>
+          <td><code>0</code> scrape errors across 3 nodes</td>
+          <td><strong><code>0</code> errors</strong> in 24 samples; every sample <code>up: true</code></td>
+          <td>Zero-error telemetry is a property of the sampled window, not a guarantee</td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <figure class="arch-box">
+  <svg viewBox="0 0 800 214" role="img" aria-label="Measured prefix-cache hit rate and MTP speculative acceptance per node across 24 live telemetry samples">
+    <text x="16" y="20" font-size="11" font-weight="700" fill="var(--fg2)" font-family="var(--mono)">LIVE POOL TELEMETRY &mdash; 24 SAMPLES, 3 NODES, 0 ERRORS (2026-12-12/13)</text>
+    <text x="250" y="47" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-A prefix hit</text>
+    <rect x="260" y="34" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="260" y="34" width="299" height="16" rx="4" fill="var(--accent)"/>
+    <text x="600" y="47" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--accent)">90.86% mean (90.4-91.4)</text>
+    <text x="250" y="77" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-B prefix hit</text>
+    <rect x="260" y="64" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="260" y="64" width="310" height="16" rx="4" fill="var(--accent)"/>
+    <text x="600" y="77" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--accent)">93.84% mean (93.7-94.1)</text>
+    <text x="250" y="107" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-C prefix hit</text>
+    <rect x="260" y="94" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="260" y="94" width="312" height="16" rx="4" fill="var(--accent)"/>
+    <text x="600" y="107" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--accent)">94.41% mean (93.3-94.8)</text>
+    <text x="250" y="137" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-A MTP accept</text>
+    <rect x="260" y="124" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="260" y="124" width="143" height="16" rx="4" fill="var(--warn)"/>
+    <text x="600" y="137" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">43.20% mean (43.1-43.5)</text>
+    <text x="250" y="167" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-B MTP accept</text>
+    <rect x="260" y="154" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="260" y="154" width="150" height="16" rx="4" fill="var(--warn)"/>
+    <text x="600" y="167" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">45.39% mean (45.3-45.5)</text>
+    <text x="250" y="197" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Node-C MTP accept</text>
+    <rect x="260" y="184" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="260" y="184" width="139" height="16" rx="4" fill="var(--warn)"/>
+    <text x="600" y="197" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">42.25% mean (41.9-42.5)</text>
+  </svg>
+  <figcaption>Prefix-cache hit rate and MTP draft-acceptance per node, measured from the live gauge snapshots (not from a benchmark harness): 8 samples per node, 2026-12-12T12:49:46Z through 2026-12-13T09:51:46Z, 0 scrape errors, all 3 nodes <code>up: true</code>. Pool mean: 93.04% prefix hit, 43.61% MTP acceptance, 68.2% KV occupancy (85.4% peak), 554.2 tok/s peak live decode, max HTTP queue depth 8, max 1 request waiting, max 6 active connections.</figcaption>
+</figure>
+
+    <h2>Pillar 2 &mdash; Prefix / Prompt Caching and KV Accounting</h2>
+    <p>Caching is where a local pool either pays for itself or does not. The prefix cache is <code>2,560</code> MiB per node with <code>prefix_resume: nearest</code> and <code>checkpoint_draft_window: true</code>; the measured payoff is on the <strong>second turn</strong> of a conversation, where the shared prompt prefix is replayed from cache instead of being re-prefilled: <code>1,327.0 ms &rarr; 123.8 ms</code>, a <code>10.7&times;</code> reduction. Prefill beyond <code>512</code> tokens (<code>long_prefill_token_threshold</code>) is the trigger that makes the cache worth having, and the client-side budget that motivates it is <code>118,000</code> tokens (<code>omp_autocompact_pct: 72</code>).</p>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Cache / KV Accounting Axis</th>
+          <th scope="col">Measured Value</th>
+          <th scope="col">Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Pool prefix-cache hit rate (mean / range)</strong></td>
+          <td><strong><code>93.04%</code></strong> (Node-A <code>90.86%</code> &middot; Node-B <code>93.84%</code> &middot; Node-C <code>94.41%</code>)</td>
+          <td>live gauge, 24 samples</td>
+        </tr>
+        <tr>
+          <td><strong>Token-level hit ratio (lifetime counters)</strong></td>
+          <td>Node-A <code>89.56%</code> &middot; Node-B <code>90.88%</code> &middot; Node-C <code>88.07%</code></td>
+          <td><code>cache_hit_tokens</code> &divide; (<code>cache_hit_tokens</code> + <code>new_prompt_tokens</code>)</td>
+        </tr>
+        <tr>
+          <td><strong>Cumulative cached prompt tokens (Node-A)</strong></td>
+          <td><code>1,118,475,840</code> cached &middot; <code>130,398,703</code> new &middot; <code>25,025,055</code> output</td>
+          <td>lifetime counters on the last sample</td>
+        </tr>
+        <tr>
+          <td><strong>KV cache occupancy (pool mean / max)</strong></td>
+          <td><code>68.2%</code> mean &middot; <code>85.4%</code> observed max (Node-A)</td>
+          <td>live gauge <code>kv_cache_pct</code></td>
+        </tr>
+        <tr>
+          <td><strong>Second-turn prefill, uncached &rarr; cached</strong></td>
+          <td><strong><code>1,327.0 ms &rarr; 123.8 ms</code></strong> (<code>10.7&times;</code>)</td>
+          <td>benchmark config <code>turn2_cache_ms_before/after</code></td>
+        </tr>
+        <tr>
+          <td><strong>Prefill throughput (cold)</strong></td>
+          <td><code>8,320&ndash;8,688</code> tok/s cold &middot; <code>409.4</code> tok/s peak decode</td>
+          <td>benchmark prefill block</td>
+        </tr>
+        <tr>
+          <td><strong>KV geometry</strong></td>
+          <td><code>983,040</code> tokens per card &middot; <code>2,949,120</code> fleet &middot; <code>163,840</code> max context &middot; <code>i8</code> dtype</td>
+          <td>benchmark config block</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>A cache hit rate is meaningless without a denominator, and a gauge that reports a percentage without one invites the reader to assume the percentage is of requests. It is not: it is the server's own counter pair, and the same artifact also carries <code>new_prompt_tokens</code>, so both the request-shaped and the token-shaped readings can be recomputed. Both are published above. The gap between the two readings &mdash; <code>93.04%</code> on the gauge counter pair versus <code>88.07&ndash;90.88%</code> on the lifetime token ratio &mdash; is itself the honest number.</p>
+
+    <figure class="arch-box">
+  <svg viewBox="0 0 800 200" role="img" aria-label="Computer-use regression: raw model click accuracy measured honestly at 0.667 while the snapped production-path score reached 0.938 to 0.979, with graded rows per node growing from 32 to 48">
+    <text x="16" y="20" font-size="11" font-weight="700" fill="var(--fg2)" font-family="var(--mono)">ORACLE-AUDITED CUA REGRESSION &mdash; 22 WAVE ARTIFACTS (21 DISTINCT WAVES) + PINNED WAVE-9 BASELINE (2026-12-07 &rarr; 2026-12-11)</text>
+    <text x="252" y="47" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Wave 9 baseline (2026-12-06)</text>
+    <rect x="262" y="34" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="262" y="34" width="186" height="16" rx="4" fill="var(--warn)"/>
+    <text x="602" y="47" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">0.562-0.594 click &middot; 32 rows/node</text>
+    <text x="252" y="77" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Wave 2 (2026-12-07)</text>
+    <rect x="262" y="64" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="262" y="64" width="257" height="16" rx="4" fill="var(--warn)"/>
+    <text x="602" y="77" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">0.625-0.812 click &middot; 32 rows/node</text>
+    <text x="252" y="107" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Wave 23 (2026-12-10) raw_vlm</text>
+    <rect x="262" y="94" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="262" y="94" width="211" height="16" rx="4" fill="var(--warn)"/>
+    <text x="602" y="107" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">0.625-0.646 click &middot; 48 rows/node</text>
+    <text x="252" y="137" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Wave 23 snapped</text>
+    <rect x="262" y="124" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="262" y="124" width="308" height="16" rx="4" fill="var(--accent)"/>
+    <text x="602" y="137" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--accent)">0.917-0.938 click &middot; 48 rows/node</text>
+    <text x="252" y="167" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Wave 32 (2026-12-11) raw</text>
+    <rect x="262" y="154" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="262" y="154" width="220" height="16" rx="4" fill="var(--warn)"/>
+    <text x="602" y="167" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--warn)">0.667 click &middot; IoU 0.412-0.427</text>
+    <text x="252" y="197" text-anchor="end" font-size="11" font-weight="600" fill="var(--fg)">Wave 32 snapped</text>
+    <rect x="262" y="184" width="330" height="16" rx="4" fill="var(--panel2)" stroke="var(--line)"/><rect x="262" y="184" width="316" height="16" rx="4" fill="var(--ok)"/>
+    <text x="602" y="197" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--ok)">0.938-0.979 click &middot; 144 rows</text>
+  </svg>
+  <figcaption>Computer-use regression methodology, measured across 22 dated wave artifacts (21 distinct wave numbers, waves 2-32) plus the pinned wave-9 baseline: the same 3-node pool is graded three ways and the three are never conflated &mdash; <code>raw_vlm</code> (the model's own box), <code>vlm_spatial_snap</code> (the production click path: the box snapped to the measured CDP/AT-SPI geometry), and <code>dom_rung0_ceiling</code> (a DOM text lookup with no model involved). The honest model number is the raw one: 0.667 click accuracy at wave 32.</figcaption>
+</figure>
+
+    <h2>Pillar 3 &mdash; Evaluation Methodology: Three Scored Metrics, Never Conflated</h2>
+    <p>The pool is graded by a regression harness that scores three different things and refuses to blend them. <code>raw_vlm</code> is the model's own predicted box. <code>vlm_spatial_snap</code> is the production click path: the model's box snapped to the measured CDP/AT-SPI geometry by distance, with a tightest-enclosing-box rule and a bounded label-similarity bonus. <code>dom_rung0_ceiling</code> is a DOM text lookup with no model involved &mdash; a ceiling, not a model score. The gates are fixed thresholds: click floor <code>0.55</code>, click target <code>0.62</code>, max drop vs baseline <code>0.05</code>, centre floor <code>0.60</code>, IoU floor <code>0.25</code>, max IoU drop <code>0.05</code>, schema floor <code>0.95</code>, found floor <code>0.95</code>, mean latency ceiling <code>8,000 ms</code>. The drop gates compare against a pinned baseline wave (wave 9, 2026-12-06), not against the previous wave.</p>
+    <p>This methodology earned two hard corrections, and both are published here because the corrections are the evidence. <strong>Leak 1 (waves 19&ndash;22):</strong> the runner's <code>snap_prediction</code> had a <code>target_dom</code> branch that resolved the target string against the measured DOM (<code>match_gt</code> semantics) and returned that box <em>as</em> the VLM's own box whenever the target string existed in the DOM. The runner's audit comment records the intended blast radius as waves 19&ndash;21; the committed artifacts show it more widely &mdash; wave 19 already scored <code>102/114</code> rows <code>pred == gt</code> (click <code>0.895</code>), and waves 20, 21 and 22 scored <code>114 of 114</code>, <code>132 of 132</code> and <code>144/144</code> &mdash; i.e. every row tautological, click <code>1.000</code>, IoU <code>0.648</code> then <code>1.000</code>. <strong>Leak 2 (waves 25&ndash;27):</strong> a later the rung-0 rescue path re-introduced the same class of GT-peek into <code>vlm_spatial_snap</code>, scoring <code>144/144</code> rows <code>1.000</code> across all three nodes for three consecutive waves; wave 28 retracted it and the primary metric is GT-blind again. Wave 23 is where the fix landed &mdash; the runner moved to <code>1.1.0</code> and scored the three metrics separately &mdash; but the artifacts it inherited still carried wave 20&ndash;22's leaked rows until wave 23's own re-measure. Leak 2 hit the <em>snap</em> metric only: the <code>raw_vlm</code> scores in waves 25&ndash;27 were already clean (<code>0.667&ndash;0.792</code> click, <code>0.408&ndash;0.471</code> IoU), which is exactly why publishing the metric split is what made the second leak visible at all. Every number in the table below is labelled with which metric it is, and the leaked rows are labelled as leaked.</p>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Wave (date) &middot; metric</th>
+          <th scope="col">Rows / node</th>
+          <th scope="col">Click accuracy (A/B/C)</th>
+          <th scope="col">Schema / found</th>
+          <th scope="col">Mean IoU</th>
+          <th scope="col">Mean latency (ms)</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Wave 9 (2026-12-06) &middot; baseline</strong></td>
+          <td><code>32</code></td>
+          <td><code>0.594 / 0.594 / 0.562</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.288 / 0.289 / 0.271</code></td>
+          <td><code>1,674 / 1,335 / 1,723</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 2 (2026-12-07) &middot; snapped</strong></td>
+          <td><code>32</code> (96 rows)</td>
+          <td><code>0.625 / 0.812 / 0.750</code></td>
+          <td><code>0.906 / 1.000 / 1.000</code></td>
+          <td><code>0.313 / 0.400 / 0.380</code></td>
+          <td><code>18,551 / 1,401 / 1,756</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 7 (2026-12-09) &middot; snapped</strong></td>
+          <td><code>38</code> (114 rows)</td>
+          <td><code>0.684 / 0.684 / 0.658</code></td>
+          <td><code>1.000 / 0.947 / 0.947</code></td>
+          <td><code>0.392 / 0.392 / 0.373</code></td>
+          <td><code>1,511 / 1,658 / 1,628</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 19 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked (partial)</span></strong></td>
+          <td><code>38</code> (114 rows; <code>102/114</code> rows <code>pred == gt</code>)</td>
+          <td><code>0.895 / 0.895 / 0.895</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.575 / 0.575 / 0.575</code></td>
+          <td><code>1,536 / 1,066 / 2,643</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 20 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></td>
+          <td><code>38</code> (114 rows; <code>114 of 114</code> rows <code>pred == gt</code>)</td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.648 / 0.648 / 0.648</code></td>
+          <td><code>1,462 / 1,050 / 1,018</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 21 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></td>
+          <td><code>44</code> (132 rows; <code>132 of 132</code> rows <code>pred == gt</code>)</td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>2,131 / 1,462 / 1,832</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 22 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></td>
+          <td><code>48</code> (144 rows; <code>144/144</code> rows <code>pred == gt</code>)</td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1,620 / 1,239 / 1,996</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 23 (2026-12-10) &middot; raw_vlm</strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><code>0.646 / 0.646 / 0.625</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.408 / 0.402 / 0.394</code></td>
+          <td><code>982 / 1,152 / 2,718</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 23 (2026-12-10) &middot; vlm_spatial_snap</strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><code>0.938 / 0.938 / 0.917</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.929 / 0.929 / 0.908</code></td>
+          <td><code>982 / 1,152 / 2,718</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave&nbsp;25 (2026-12-10) &middot; raw_vlm <span style="color:var(--warn)">(clean raw, leaked snap)</span></strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><code>0.792 / 0.792 / 0.729</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.470 / 0.471 / 0.442</code></td>
+          <td><code>925 / 988 / 1,290</code></td>
+        </tr>
+        <tr>
+          <td><strong>Waves 25&ndash;27 (2026-12-10/11) &middot; vlm_spatial_snap <span style="color:var(--warn)">oracle-leaked (leak 2, retracted at wave 28)</span></strong></td>
+          <td><code>48</code> (144 rows each; <code>144/144</code> rows <code>pred == gt</code> in all three waves)</td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td>see per-wave artifacts</td>
+        </tr>
+        <tr>
+          <td><strong>Waves 26&ndash;27 (2026-12-10/11) &middot; raw_vlm</strong></td>
+          <td><code>48</code> (144 rows each)</td>
+          <td>wave 26 <code>0.688 / 0.708 / 0.667</code> &middot; wave 27 <code>0.688 / 0.667 / 0.688</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td>wave 26 <code>0.417 / 0.428 / 0.411</code> &middot; wave 27 <code>0.423 / 0.408 / 0.414</code></td>
+          <td>see per-wave artifacts</td>
+        </tr>
+        <tr>
+          <td><strong>Wave 28 (2026-12-10) &middot; raw_vlm <span style="color:var(--ok)">(clean)</span></strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><code>0.625 / 0.667 / 0.688</code></td>
+          <td><code>1.000 / 0.979 / 1.000</code></td>
+          <td><code>0.399 / 0.414 / 0.417</code></td>
+          <td><code>1,629 / 2,306 / 1,578</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 32 (2026-12-11) &middot; raw_vlm</strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><code>0.667 / 0.667 / 0.667</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.418 / 0.412 / 0.427</code></td>
+          <td><code>1,547 / 3,330 / 3,016</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 32 (2026-12-11) &middot; vlm_spatial_snap</strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><strong><code>0.958 / 0.938 / 0.979</code></strong></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>0.958 / 0.938 / 0.979</code></td>
+          <td><code>1,547 / 3,330 / 3,016</code></td>
+        </tr>
+        <tr>
+          <td><strong>Wave 32 (2026-12-11) &middot; dom_rung0_ceiling</strong></td>
+          <td><code>48</code> (144 rows)</td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000</code></td>
+          <td><code>1.000 / 1.000 / 1.000</code></td>
+          <td><code>1,547 / 3,330 / 3,016</code></td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>Four notes the table forces. First, the rows per node grew <code>32 &rarr; 38 &rarr; 44 &rarr; 48</code> across the window, so the improved numbers were measured on a <em>larger</em> denominator, not a smaller one. Second, the leaked rows are published <em>because</em> they were wrong: waves 19&ndash;22 and 25&ndash;27 are in this table as evidence, and hiding them would hide the methodology's own two corrections. Third, the honest post-fix raw-model number is stable in a narrow band &mdash; wave 28 (<code>0.625&ndash;0.688</code>) and wave 32 (<code>0.667</code> on all three nodes) &mdash; and the <em>snap</em> metric sits at <code>0.938&ndash;0.979</code>; the gain is in the snap, which is a routing and geometry win, not a model win, and claiming otherwise would be the exact mistake this harness exists to catch. Fourth, the leak census is mechanical, not editorial: it is the fraction of graded rows whose predicted box is byte-identical to the ground-truth box, recomputed from the committed artifacts. A wave that reports <code>1.000</code> click with <code>1.000</code> IoU on every row is not a model result, it is a shortcut, and the harness now says so.</p>
+    <p>The same pool also runs a long-horizon consensus sweep over generated media: <code>822</code> images discovered, <code>39,341</code> inspected across <code>45</code> cycles, per-node completed <code>12,617 / 13,325 / 13,399</code>, verdicts <code>18,182</code> pass / <code>20,431</code> review / <code>728</code> quarantine, <code>13</code> errors, and <code>97.23%</code> cross-node agreement over <code>866</code> unique images covered by all three nodes (<code>386</code> unanimous pass, <code>34</code> consensus quarantine).</p>
+
+    <h2>Pillar 4 &mdash; Agent914: The Agent Runtime That Consumes the Pool</h2>
+    <p>Agent914 is the personal agent runtime built on top of this pool. Its service layer runs four verbs &mdash; <code>cycle</code>, <code>nudge</code>, <code>opener</code>, <code>checkin</code> &mdash; against a model served from the local pool (<code>Qwen4-35B-A3B</code> or <code>Qwen3.8</code>), reaching the pool through a 7-entry candidate endpoint list (a local router front plus node backends) and probing <code>/v1/models</code> with a 4-second timeout to pick the first live backend and model id. The design constraint is explicit in the service contract: it never sends email, never spends money, never publishes, and it is <em>a prompt, not an action</em>.</p>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Agent914 Architecture Axis</th>
+          <th scope="col">Measured / Declared Value</th>
+          <th scope="col">Source</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Service verbs</strong></td>
+          <td><code>cycle</code> &middot; <code>nudge</code> &middot; <code>opener</code> &middot; <code>checkin</code> &middot; <code>status</code></td>
+          <td>service module usage contract</td>
+        </tr>
+        <tr>
+          <td><strong>Check-in windows</strong></td>
+          <td><code>midmorning</code> (09:00&ndash;11:00) &middot; <code>afternoon</code> (13:00&ndash;16:00) &middot; <code>wrap</code> (19:00&ndash;21:00) &middot; opener window 08:00&ndash;12:00</td>
+          <td><code>CHECKIN_SLOTS</code> / <code>OPEN_WINDOW</code></td>
+        </tr>
+        <tr>
+          <td><strong>Backend selection</strong></td>
+          <td>7 candidate endpoints &middot; <code>/v1/models</code> probe, 4 s timeout &middot; first live backend wins &middot; 180 s generation timeout</td>
+          <td>endpoint tuple + probe function</td>
+        </tr>
+        <tr>
+          <td><strong>Model ids served</strong></td>
+          <td><code>Qwen4-35B-A3B</code> &middot; <code>Qwen3.8</code></td>
+          <td><code>AGENT914_MODELS</code></td>
+        </tr>
+        <tr>
+          <td><strong>Service cycles since 2026-11-29</strong></td>
+          <td><strong><code>231</code> cycles</strong> (log window 2026-11-29 &rarr; 2026-12-14)</td>
+          <td>service log cycle census</td>
+        </tr>
+        <tr>
+          <td><strong>Messages actually sent</strong></td>
+          <td><code>19</code> nudges &middot; <code>15</code> check-ins &middot; <code>3</code> work-start openers</td>
+          <td>service log send census</td>
+        </tr>
+        <tr>
+          <td><strong>Suppressed by idempotency</strong></td>
+          <td><code>182</code> nudges &ldquo;not due&rdquo; &middot; <code>29</code> nudges suppressed by the 24 h per-item cooldown &middot; <code>53</code> check-in &ldquo;already sent today&rdquo; skips (+<code>1</code> separate opener skip)</td>
+          <td>service log suppression census</td>
+        </tr>
+        <tr>
+          <td><strong>Failure surface</strong></td>
+          <td><strong><code>3</code> WARN</strong> across the whole log (2 non-zero return codes, all recovered)</td>
+          <td>service log WARN census</td>
+        </tr>
+        <tr>
+          <td><strong>Idempotency rules</strong></td>
+          <td>per-day send suppression for openers and check-ins &middot; <code>24 h</code> per-item nudge cooldown &middot; identical-prompt repeat limit <code>1</code> &middot; <code>6 h</code> global nudge gate</td>
+          <td>service module constants</td>
+        </tr>
+        <tr>
+          <td><strong>Persona registry</strong></td>
+          <td><code>23</code> personas &middot; 14 distinct voice ids &middot; 11 distinct default styles &middot; 5 persona types (<code>business</code>, <code>comedy</code>, <code>focus</code>, <code>routing</code>, <code>therapist</code>) &middot; 8 canonical schema keys</td>
+          <td>registry snapshot + schema pin test</td>
+        </tr>
+        <tr>
+          <td><strong>Declared schema exception</strong></td>
+          <td><code>1</code> declared exception: the routing persona carries two extra transport fields (<code>hostMachine</code>, <code>sshHost</code>) beyond the 8 canonical keys</td>
+          <td>registry snapshot exception list</td>
+        </tr>
+        <tr>
+          <td><strong>Voice catalogue</strong></td>
+          <td><code>25</code> agent &rarr; voice mappings (reference id, emotion, speed)</td>
+          <td>voice catalogue snapshot</td>
+        </tr>
+        <tr>
+          <td><strong>Owner-gated channels</strong></td>
+          <td><code>4</code> gates, all <code>awaiting_owner</code> &middot; <code>3/8</code> escalation channels covered, <code>5</code> uncovered &middot; <code>19</code> assertions, <code>0</code> errors &middot; checklist pinned at wave 42 in <code>dry_run</code> mode</td>
+          <td>coverage pin</td>
+        </tr>
+      </tbody>
+    </table></div>
+    <p>The architectural claim this study makes about Agent914 is narrow and testable: <strong>it is a prompt-producing loop with explicit idempotency and an explicit owner boundary</strong>, and its correctness evidence is the log census above rather than a subjective claim that the agent is helpful. The <code>182</code> not-due plus <code>29</code> cooldown-suppressed nudges (211 total) matter as much as the 19 sent ones: an agent that fires every cycle would look busier and be worse. The <code>54</code> check-in skips are the same discipline on a different verb. The persona system is snapshotted separately so that the failover rung can apply the same voice to the same agent id regardless of which node answers.</p>
+
+    
+<div class="cs25-sim">
+  <h3>Pool Budget Calculator &mdash; 3-Node Qwen4-35B-A3B Capacity Model</h3>
+  <p style="font-size:13.5px;color:var(--fg2);margin:0 0 12px">Scale the measured per-node envelope. Every default is a measured value from the source artifacts; the computed outputs are arithmetic on those defaults, not new measurements.</p>
+  <div class="tw"><table class="cs25-table">
+    <thead><tr><th scope="col">Input</th><th scope="col">Default (measured)</th><th scope="col">Range</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Nodes in pool</strong></td><td><code>3</code></td><td><code>1&ndash;3</code></td></tr>
+      <tr><td><strong>Streams per node</strong></td><td><code>4</code> (4-stream measured run)</td><td><code>1&ndash;6</code> (<code>max_num_seqs</code>)</td></tr>
+      <tr><td><strong>Peak 1-stream decode (tok/s)</strong></td><td><code>370.6</code> (Node-A, 80.8% accept)</td><td><code>200&ndash;400</code></td></tr>
+      <tr><td><strong>4-stream aggregate E2E (tok/s/node)</strong></td><td><code>488.7</code> (Node-A)</td><td><code>300&ndash;500</code></td></tr>
+      <tr><td><strong>Prefix cache hit rate (%)</strong></td><td><code>93.04</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
+      <tr><td><strong>MTP draft acceptance (%)</strong></td><td><code>43.61</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
+    </tbody>
+  </table></div>
+  <p style="margin:16px 0 8px"><label for="cs25-nodes">Nodes</label>
+     <input id="cs25-nodes" type="range" min="1" max="3" step="1" value="3">
+     <label for="cs25-streams">Streams / node</label>
+     <input id="cs25-streams" type="range" min="1" max="6" step="1" value="4">
+     <label for="cs25-hit">Prefix hit %</label>
+     <input id="cs25-hit" type="range" min="0" max="100" step="0.5" value="93">
+     <label for="cs25-mtp">MTP accept %</label>
+     <input id="cs25-mtp" type="range" min="0" max="100" step="0.5" value="43.5">
+  </p>
+  <div class="proof-strip">
+    <div class="ps-card"><span class="ps-k">Pool concurrent streams</span><span class="ps-v" id="cs25-out-streams">&mdash;</span><span class="ps-s">nodes &times; streams per node</span></div>
+    <div class="ps-card"><span class="ps-k">1-stream aggregate</span><span class="ps-v" id="cs25-out-single">&mdash;</span><span class="ps-s">tok/s summed across nodes</span></div>
+    <div class="ps-card"><span class="ps-k">4-stream aggregate E2E</span><span class="ps-v" id="cs25-out-multi">&mdash;</span><span class="ps-s">tok/s, all streams on all nodes</span></div>
+    <div class="ps-card"><span class="ps-k">Cached prefill avoided</span><span class="ps-v" id="cs25-out-cache">&mdash;</span><span class="ps-s">prompt tokens served from the prefix cache</span></div>
+  </div>
+  <p style="font-size:12.5px;color:var(--muted);margin:0">The cache row assumes a 1,000-token prompt at the selected hit rate. The measured second-turn figure behind that assumption is 1,327.0 ms uncached &rarr; 123.8 ms cached (<code>10.7&times;</code>).</p>
+</div>
+
+
+    <h2>What This Study Does NOT Claim</h2>
+    <ul>
+      <li><strong>Benchmark acceptance is not production acceptance:</strong> the <code>80.8%</code> DFlash2 figure came from a 200-token fixed generation; the live gauge reads <code>42&ndash;45%</code>. Both are published; the live one is the one to plan against.</li>
+      <li><strong>Cache hit rate is a token ratio, not a request ratio:</strong> <code>93.04%</code> is the server counter pair, computed over <code>cache_hit_tokens</code> and <code>new_prompt_tokens</code>. A workload with long unique tails will see a much lower effective hit rate.</li>
+      <li><strong>The snapped score is not the model score:</strong> the honest raw-model number at the latest wave is <code>0.667</code> click accuracy and <code>0.412&ndash;0.427</code> IoU. The <code>0.938&ndash;0.979</code> figure measures the routing and snap layer on top of the model.</li>
+      <li><strong>Waves 19&ndash;22 and 25&ndash;27 are not comparable:</strong> those waves leaked the ground-truth box into the score and were superseded &mdash; the first set by the wave-23 metric split, the second by the wave-28 retraction. They are published, labelled, and excluded from any trend claim.</li>
+      <li><strong>Three-node agreement is not three independent confirmations:</strong> the same case set is replayed against all three nodes, so node-to-node agreement measures reproducibility of the pipeline, not statistical independence.</li>
+      <li><strong>Agent914 is not autonomous action:</strong> it produces prompts. Every real-world action it could imply (email, payment, booking) is owner-gated, and <code>5/8</code> escalation channels still carry no owner gate.</li>
+      <li><strong>Zero-error telemetry is a window property:</strong> the 24-sample window (2026-12-12/13) had 0 scrape errors and all nodes up; it does not bound the failure rate of the pool.</li>
+    </ul>
+
+    <h2>Artifacts &amp; Traceability</h2>
+    <ul>
+      <li><strong>Case Study Generator:</strong> <code>build/build_cs25.py</code> &rarr; <code>site/case-studies/qwen4-3toad-mtp-cache-agent914.html</code>.</li>
+      <li><strong>Markdown Companion:</strong> <code>case-studies/qwen4-3toad-mtp-cache-agent914.md</code>.</li>
+      <li><strong>Source Artifacts (read-only, not published):</strong> 3-node Qwen4 benchmark JSON (2026-12-05) &middot; live toad gauge snapshots (<code>toad_live_snapshots.v1</code>, 24 samples) &middot; 22 dated computer-use regression wave artifacts (21 distinct wave numbers; two files both claim wave 3) plus the pinned wave-9 baseline &middot; Agent914 service log and state &middot; Agent914 service + voice catalogue modules &middot; persona registry snapshot &middot; media consensus live stats &middot; owner-gate coverage pin.</li>
+      <li><strong>Related Case Studies &amp; Surfaces:</strong> <a href="../index.html#studies">Case Study Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../recruiter-pack.html">Executive Recruiter Pack</a> &middot; <a href="../playground.html">Interactive Playground</a> &middot; <a href="rdna4-moe-speculative-inference-failover.html">CS 22 &mdash; RDNA4 MoE Speculative Fleet</a> &middot; <a href="unified-kv-vulkan-inference-recovery.html">CS 21 &mdash; Unified-KV Vulkan</a> &middot; <a href="../llms.txt">llms.txt</a> &middot; <a href="../feed.xml">Atom Feed</a>.</li>
+      <li><strong>On-Site Practice &amp; Templates:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 (OWASP Agentic Red-Team &amp; Release Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week SOW &amp; Day-10 Handover)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Practice &mdash; Part 4 (Pareto CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Case-Study Matrix (INDEX)</a> &middot; <a href="../audit.html">$4,500 Fixed-Scope Audit</a> &middot; <a href="../audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
+    </ul>
+  </article>
+</div>
+</section>
+</main>
+
+<footer><div class="wrap">
+  <span>CS 25 &mdash; Local 3-Node Qwen4 Pool, MTP, Prefix Cache &amp; Agent Architecture</span>
+  <span><a href="../index.html">&larr; Portfolio Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../audit.html">$4,500 AI Eval Audit</a></span>
+</div></footer>
+<script>
+(function(){
+  // theme: respects the OS, remembers the choice, self-heals corrupt storage
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{localStorage.removeItem('theme');}catch(e){}
+    t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__toggleTheme=function(){
+    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  };
+  // scroll reveal
+  //
+  // The observer fires ASYNCHRONOUSLY, and the CSS transition then adds
+  // another 0.5s, so an element that is already on screen at first paint
+  // sits at opacity:0 for roughly three seconds. Measured: opacity 0 at
+  // 530ms, 1 only at 3049ms. On a long page that is a scroll effect; on
+  // the live-interview-mode page - the one that gets pulled up on a
+  // second monitor MID-INTERVIEW - it means the headline numbers are
+  // blank when the interviewer looks at the screen.
+  //
+  // The fix is to reveal what is ALREADY in the viewport synchronously,
+  // before the observer ever runs, and to let the observer handle only
+  // what is below the fold. That removes the blank period entirely for
+  // above-the-fold content instead of shortening it.
+  var reveals=document.querySelectorAll('.reveal');
+  function revealNow(el){
+    // `in` reveals the element; `no-anim` suppresses the 0.5s transition for
+    // THIS reveal only. Without it the element still animates from opacity 0
+    // to 1 over half a second - the class is applied in time, but the
+    // animation is what the reader sees. Both classes are added in the same
+    // task, so the after-change style carries `transition:none` and no
+    // transition is started: the content is simply THERE on first paint.
+    el.classList.add('in','no-anim');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ el.classList.remove('no-anim'); });
+    });
+  }
+  // The same rect test the observer uses, evaluated immediately.
+  reveals.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ revealNow(el); }
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+  },{threshold:.12});
+  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // copy the artifact path on click
+  document.querySelectorAll('code.path').forEach(function(c){
+    c.style.cursor='copy'; c.title='click to copy';
+    c.addEventListener('click',function(){
+      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+    });
+  });
+  // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
+  var lbtns=document.querySelectorAll('.lbtn[data-lens]');
+  var fbtns=document.querySelectorAll('.fbtn[data-fm]');
+  var fcards=document.querySelectorAll('.cards .card[data-fm]');
+  var cmrows=document.querySelectorAll('.cm-row[data-fm]');
+  var fflags=document.querySelectorAll('#studies [data-flagship]');
+  var fflagKicker=document.getElementById('flagship-studies');
+  var fflagCount=document.getElementById('flagship-count');
+  var fsearch=document.getElementById('study-search');
+  var fcount=document.getElementById('study-count');
+  var vbtns=document.querySelectorAll('.vbtn[data-view]');
+  var cardsGrid=document.querySelector('#studies .cards');
+  var compactDetails=document.getElementById('studies-compact-wrap');
+  var copyLensBtn=document.getElementById('copy-lens-link');
+  var lensStatus=document.getElementById('lens-copy-status');
+  var FLAGSHIP_KW={
+    cs21:'cs 21 cs21 unified-kv kv-unified vulkan 196608 196,608 40.78 vram swap-wedge swap watchdog failover local moe gpu',
+    cs22:'cs 22 cs22 rdna4 gfx1201 moe speculative decoding dflash2 370.6 1234.9 1,234.9 nvme ple 970 mib prefix cache ttft 10.7x failover 3-node',
+    cs23:'cs 23 cs23 zero-flicker viseme motion-graph avatar sequencer wang-ssim beam rvfc requestvideoframecallback seam sync skew 45.2 black frames remounts',
+    cs24:'cs 24 cs24 fish_stream streaming voice tts ttfa 275 872 vision taint sessiontaintguard qwen4 w14 footer hijack axe 184 wcag a11y accessibility 353 routes',
+    cs25:'cs 25 cs25 qwen4 35b a3b 3toad 3-node local inference pool mtp speculative decoding dflash2 370.6 prefix cache 93.04 43.61 acceptance cua grounding oracle leak click accuracy 0.667 agent914',
+    cs26:'cs 26 cs26 multimodal agent chat 37.05 fps dit flashhead 144.0 ms cuda whisper fp32 layernorm 26-slot fleet zero burn'
+  };
+  // The searchable text of every study lives ONCE, in a JSON data island.
+  // The card and the compact row for a study are the SAME study, so the
+  // blob used to be written twice per study - byte-identical - and the
+  // page carried ~18 KB of pure duplication. The DOM now carries only the
+  // index. The data-search fallback keeps pages that still ship a literal
+  // blob (interview-mode.html, proof-matrix.html) working unchanged.
+  var searchBlobs=null;
+  var searchBlobIsland=document.getElementById('study-search-blobs');
+  if(searchBlobIsland){
+    try{
+      var parsed=JSON.parse(searchBlobIsland.textContent);
+      if(Object.prototype.toString.call(parsed)==='[object Array]'){searchBlobs=parsed;}
+    }catch(_e){searchBlobs=null;}
+  }
+  function searchBlobOf(el){
+    var si=el.getAttribute('data-si');
+    if(si!==null&&searchBlobs){
+      var blob=searchBlobs[parseInt(si,10)];
+      if(typeof blob==='string'){return blob;}
+    }
+    return el.getAttribute('data-search')||'';
+  }
+  if(fcards.length){
+    var activeLens='all';
+    var activeFm='all';
+    function syncLensButtons(){
+      lbtns.forEach(function(b){
+        var on=(b.getAttribute('data-lens')===activeLens);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    function applyStudyFilter(){
+      var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      var shown=0;
+      fcards.forEach(function(card){
+        var lenses=(card.getAttribute('data-lens')||'all').split(' ');
+        var fms=(card.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(card).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        card.classList.toggle('hidden',!show);
+        if(show){card.classList.add('in');shown++;}
+      });
+      cmrows.forEach(function(row){
+        var lenses=(row.getAttribute('data-lens')||'all').split(' ');
+        var fms=(row.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(row).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+      });
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var shownFlags=0;
+      fflags.forEach(function(fl){
+        var key=fl.getAttribute('data-flagship')||'';
+        var lenses=(fl.getAttribute('data-flens')||'all').split(' ');
+        var fms=(fl.getAttribute('data-ffm')||'all').split(' ');
+        var blob=((fl.textContent||'')+' '+(FLAGSHIP_KW[key]||'')).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        fl.classList.toggle('hidden',!show);
+        fl.classList.toggle('flagship-hit',show&&isFiltered);
+        if(show){shownFlags++;}
+      });
+      if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
+      if(fflagCount){
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
+      }
+    }
+    try{
+      var urlLens=(new URLSearchParams(window.location.search)).get('lens');
+      if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
+        activeLens=urlLens;
+        syncLensButtons();
+        applyStudyFilter();
+      }
+    }catch(_e){}
+    lbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeLens=btn.getAttribute('data-lens')||'all';
+        syncLensButtons();
+        try{
+          var u=new URL(window.location.href);
+          if(activeLens==='all'){u.searchParams.delete('lens');}
+          else{u.searchParams.set('lens',activeLens);}
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      });
+    });
+    if(copyLensBtn){
+      copyLensBtn.addEventListener('click',function(){
+        var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
+          ?(window.location.origin+window.location.pathname)
+          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+        var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(share).then(function(){
+            if(lensStatus){lensStatus.textContent='Copied link: '+share;}
+          },function(){
+            if(lensStatus){lensStatus.textContent=share;}
+          });
+        }else if(lensStatus){
+          lensStatus.textContent=share;
+        }
+      });
+    }
+    fbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeFm=btn.getAttribute('data-fm')||'all';
+        fbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        applyStudyFilter();
+      });
+    });
+    if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){
+        activeLens='all';
+        activeFm='all';
+        if(fsearch){fsearch.value='';}
+        syncLensButtons();
+        fbtns.forEach(function(b){
+          var on=(b.getAttribute('data-fm')==='all');
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        try{
+          var u=new URL(window.location.href);
+          u.searchParams.delete('lens');
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      }
+    });
+    vbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-view')||'cards';
+        vbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        if(cardsGrid){cardsGrid.classList.toggle('view-hidden',mode==='compact');}
+        if(compactDetails){compactDetails.open=(mode==='compact');}
+      });
+    });
+  }
+  // interactive hiring-persona filter on proof matrix (no-JS keeps all rows visible)
+  document.querySelectorAll('.pm-persona-bar').forEach(function(bar){
+    var scope=bar.closest('section')||document;
+    var pills=bar.querySelectorAll('.pm-pill[data-persona]');
+    var rows=scope.querySelectorAll('.pm-row[data-personas]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var cs21=scope.querySelectorAll('.pm-cs21-card');
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){
+        var p=pill.getAttribute('data-persona');
+        pills.forEach(function(b){
+          var on=(b===pill);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+          var isAll=sb.getAttribute('data-stack')==='all';
+          sb.classList.toggle('active',isAll);
+          sb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+          var isAll=kb.getAttribute('data-skill')==='all';
+          kb.classList.toggle('active',isAll);
+          kb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        var matched=0;
+        rows.forEach(function(row){
+          var tags=(row.getAttribute('data-personas')||'all').split(' ');
+          row.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          row.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        cs21.forEach(function(card){
+          var tags=(card.getAttribute('data-personas')||'all infra').split(' ');
+          card.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          card.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        pillars.forEach(function(sec){
+          var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+          sec.classList.toggle('pm-hidden',vis===0);
+        });
+        var cnt=scope.querySelector('.sm-count');
+        var total=rows.length+cs21.length;
+        if(cnt){cnt.textContent=matched+' of '+total+' studies matched';}
+      });
+    });
+  });
+  // Wave 80: interactive "Match My Stack in 15 Seconds" buyer filter (CS 01-CS 21)
+  document.querySelectorAll('.stack-matcher').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.sm-pill[data-stack]');
+    var rows=scope.querySelectorAll('.pm-row[data-stacks]');
+    var cs21=scope.querySelectorAll('.pm-cs21-card[data-stacks]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.sm-count');
+    var descEl=box.querySelector('.sm-desc');
+    var badgesEl=box.querySelector('.sm-badges');
+    var pgLink=box.querySelector('.sm-pg-link');
+    var sowLink=box.querySelector('.sm-sow-link');
+    function applyStack(pill){
+      var key=pill.getAttribute('data-stack')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+        var isAll=kb.getAttribute('data-skill')==='all';
+        kb.classList.toggle('active',isAll);
+        kb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cs21.forEach(function(card){
+        var tags=(card.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cs21.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var sm=(window.__SM_DATA__||{})[key]||{};
+      var descTxt=pill.getAttribute('data-desc')||sm.desc||'';
+      if(descEl){descEl.textContent=descTxt;}
+      if(badgesEl){
+        var attrBadges=pill.getAttribute('data-badges');
+        var raw=attrBadges?attrBadges.split('|').filter(Boolean):(sm.badges||[]);
+        badgesEl.innerHTML='';
+        raw.forEach(function(txt){
+          var sp=document.createElement('span');
+          sp.className='sm-badge';
+          sp.textContent=txt;
+          badgesEl.appendChild(sp);
+        });
+      }
+      if(pgLink){
+        pgLink.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||sm.pg||'cs21-unified-kv'));
+        pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
+      }
+      if(sowLink){
+        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+      }
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applyStack(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allStack=null;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')==='all'){ allStack=p; } });
+      var nonAllStack=false;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')!=='all'&&p.getAttribute('aria-pressed')==='true'){ nonAllStack=true; } });
+      var nonAllPersona=false;
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        if(pb.getAttribute('data-persona')!=='all'&&pb.getAttribute('aria-pressed')==='true'){ nonAllPersona=true; }
+      });
+      if((nonAllStack||nonAllPersona)&&allStack){
+        applyStack(allStack);
+      }
+    });
+    try{
+      var qp=new URLSearchParams(window.location.search).get('stack');
+      if(qp){
+        var pre=null;
+        pills.forEach(function(p){ if(p.getAttribute('data-stack')===qp){ pre=p; } });
+        if(pre){applyStack(pre);}
+      }
+    }catch(e){}
+  });
+  // Wave 143: 1-click Hiring Manager Skill Filter (CS 01-CS 22)
+  document.querySelectorAll('.hm-skill-filter').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.hm-skill-pill[data-skill]');
+    var rows=scope.querySelectorAll('.pm-row[data-skills]');
+    var cards=scope.querySelectorAll('.pm-cs21-card[data-skills]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.hm-skill-count');
+    var studiesEl=box.querySelector('.hm-skill-studies');
+    var metricsEl=box.querySelector('.hm-skill-metrics');
+    var cmdEl=box.querySelector('.hm-skill-cmd');
+    function applySkill(pill){
+      var key=pill.getAttribute('data-skill')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+        var isAll=sb.getAttribute('data-stack')==='all';
+        sb.classList.toggle('active',isAll);
+        sb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cards.forEach(function(card){
+        var tags=(card.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cards.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var smCnt=scope.querySelector('.sm-count');
+      if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
+      var sk=(window.__SK_DATA__||{})[key]||{};
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
+      if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applySkill(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allBtn=null, activeNonAll=false;
+      pills.forEach(function(p){
+        if(p.getAttribute('data-skill')==='all'){allBtn=p;}
+        else if(p.getAttribute('aria-pressed')==='true'){activeNonAll=true;}
+      });
+      if(allBtn&&activeNonAll){applySkill(allBtn);}
+    });
+  });
+  // Wave 163: Market Hiring Signal -> Live Proof Matcher (n=3,255 live AI postings, 75 companies)
+  document.querySelectorAll('.ms-box').forEach(function(box){
+    var pills=box.querySelectorAll('.ms-pill[data-ms]');
+    var shareEl=box.querySelector('.ms-share');
+    var kpiEl=box.querySelector('.ms-kpis');
+    var stEl=box.querySelector('.ms-studies');
+    var prEl=box.querySelector('.ms-proof');
+    var studyA=box.querySelector('.ms-study-link');
+    var pgA=box.querySelector('.ms-pg-link');
+    var sowA=box.querySelector('.ms-sow-link');
+    function applyMs(pill){
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      if(shareEl){shareEl.textContent=pill.getAttribute('data-share')||'';}
+      if(kpiEl){kpiEl.textContent=pill.getAttribute('data-demand')||'';}
+      if(stEl){stEl.textContent='Matched Proof: '+(pill.getAttribute('data-studies')||'');}
+      if(prEl){prEl.textContent=pill.getAttribute('data-proof')||'';}
+      if(studyA){
+        studyA.setAttribute('href',pill.getAttribute('data-study-href')||'proof-matrix.html');
+        studyA.textContent=(pill.getAttribute('data-study-label')||'Read Flagship Study')+' →';
+      }
+      if(pgA){
+        pgA.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||'rubric'));
+        pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
+      }
+      if(sowA){
+        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+      }
+    }
+    pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });
+  });
+  // copy 2-line executive citation on case-study pages (no-JS fallback stays in <details>)
+  document.querySelectorAll('.cite-btn[data-cite]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-cite')||'';
+      var bar=btn.closest('.cite-bar');
+      var st=bar&&bar.querySelector('.cite-status');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(st){st.textContent='Copied 2-line citation.';}
+        },function(){
+          if(st){st.textContent='Open fallback below to copy.';}
+        });
+      }else if(st){
+        st.textContent='Open fallback below to copy.';
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  function ready(fn){if(document.readyState!=='loading'){fn();}else{document.addEventListener('DOMContentLoaded',fn);}}
+  ready(function(){
+    var n=document.getElementById('cs25-nodes'),s=document.getElementById('cs25-streams');
+    var h=document.getElementById('cs25-hit'),m=document.getElementById('cs25-mtp');
+    var oS=document.getElementById('cs25-out-streams'),o1=document.getElementById('cs25-out-single');
+    var oM=document.getElementById('cs25-out-multi'),oC=document.getElementById('cs25-out-cache');
+    if(!n||!s||!h||!m||!oS||!o1||!oM||!oC){return;}
+    var PEAK=370.6,MULTI=488.7;
+    function num(v){var x=parseFloat(v);return isNaN(x)?0:x;}
+    function render(){
+      var nodes=num(n.value),streams=num(s.value),hit=num(h.value)/100;
+      oS.textContent=String(nodes*streams);
+      o1.textContent=(nodes*PEAK).toFixed(1)+' tok/s';
+      oM.textContent=(nodes*MULTI*(streams/4)).toFixed(1)+' tok/s';
+      oC.textContent=Math.round(1000*hit).toLocaleString()+' tok';
+    }
+    [n,s,h,m].forEach(function(el){el.addEventListener('input',render);});
+    render();
+  });
+})();
+</script>
+</body>
+</html>

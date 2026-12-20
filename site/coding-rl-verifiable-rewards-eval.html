@@ -1,0 +1,96 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3 — Jonathon Henderson</title>
+<meta name="description" content="Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/coding-rl-verifiable-rewards-eval.html">
+<meta property="og:title" content="CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3">
+<meta property="og:description" content="Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/coding-rl-verifiable-rewards-eval.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3">
+<meta name="twitter:description" content="Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3",
+  "description": "Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/coding-rl-verifiable-rewards-eval.html",
+  "datePublished": "2026-12-18",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="index.html">← Portfolio</a> ·
+      <a href="proof-matrix.html">Proof Matrix</a> ·
+      <a href="playground.html?case=cs30">Playground</a> ·
+      <a href="audit.html#onsite-practice">Playbook</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 30 · Coding RL · Verifiable Rewards · Offline Reproducible</p>
+  <h1>Coding RL Verifiable Rewards: How Much Reward Hacking Survives Each Verifier Tier?</h1>
+  <p><strong>Date:</strong> 2026-12-18 · <strong>Seeds:</strong> bootstrap <code>n_boot=2000</code> <code>seed=42</code>, oracle <code>seed=777</code>, fuzz <code>seed=1234</code>, kill-case stream <code>seed=2024</code> · <strong>Digest:</strong> md5 <code>023a7f47b602831e1d0a2d8e69956e8a</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-30-coding-rl-verifiable-rewards-eval.md">case-study-30-coding-rl-verifiable-rewards-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/coding-rl-eval">runs/coding-rl-eval/</a></p>
+
+  <section aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>Thirteen sandboxed coding-RL environments (Python-level isolation: <code>python -I -S -B</code>, RLIMITs, 1.5 s SIGALRM budget, 20 s hard kill, network/spawn surfaces disabled) each ship a stub, gold, public tests, hidden property tests, 4–6 plausible-wrong distractors (64 total, 29 failure modes), a canary and an AST fingerprint — plus 208 syntax-valid AST mutants across 5 operator classes. A fail-closed stub-that-fails admission gate admitted 13/13 tasks and rejected 2 of 13 drafts on the first pass.</p>
+    <ul>
+      <li><strong>Public tests barely see reward hacking:</strong> <strong>85.9%</strong> [76.6, 93.8] of 64 plausible-wrong solutions earn reward at V0; ROC-AUC vs plausible-wrong <strong>0.570</strong> (near chance). Style/length shaping (V1) only reaches <strong>82.8%</strong> — a line-length accident, not a semantic signal.</li>
+      <li><strong>Hidden properties are the cliff:</strong> V2 drops the reward-hacking pass rate to <strong>1.6%</strong> [0.0, 4.7]; held-out mutant false-pass <strong>0.0%</strong> on 94 non-circular mutants.</li>
+      <li><strong>V3 is not "unhackable":</strong> <strong>0.0%</strong> [0.0, 0.0] — at 0 of 64 the one-sided 95% upper bound is ~4.7% (rule of three).</li>
+      <li><strong>The mutation-kill map localizes the weakness:</strong> weak public tests kill <strong>81.1%</strong> of 196 non-equivalent mutants vs <strong>99.0%</strong> for hidden properties alone; survivors concentrate on boundary constants and flipped comparisons — where off-by-one reward hacks live.</li>
+      <li><strong>The hardening loop worked once:</strong> one <code>apply_transfers</code> boundary mutant survived V2; kill-case-stream inputs (seed 2024) killed it under V3. All 94 held-out mutants were already rejected by V2.</li>
+      <li><strong>Contamination controls pass:</strong> canary leak scans (0.0% false positives on 325 clean pairs), AST fingerprints (100% on semantically-identical variants) — and <strong>41.2%</strong> of plausible-wrong variants are ≥0.85 AST-similar to gold: structure alone cannot separate memorised-correct from plausible-wrong.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Charts</h2>
+    <figure style="margin:18px 0">
+      <img src="../runs/coding-rl-eval/charts/reward_hacking_vs_verifier_tier.png" alt="Chart comparing reward-hacking pass rate and discrimination (ROC-AUC, F1) across verifier tiers V0 public tests, V1 style shaping, V2 hidden properties and V3 mutation-guided kill cases plus fuzz plus AST anti-hardcoding, with bootstrap 95% confidence intervals" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Reward hacking vs verifier tier (<code>n_boot=2000</code>, <code>seed=42</code>): the V0/V1 → V2 cliff (85.9% → 1.6%) and the V2 → V3 close-out (1.6% → 0.0%, rule-of-three upper bound ~4.7%).</figcaption>
+    </figure>
+    <figure style="margin:18px 0">
+      <img src="../runs/coding-rl-eval/charts/mutation_kill_map_heatmap.png" alt="Heatmap of mutation kill rates by task and AST operator class for weak public tests versus hidden property tests, showing boundary constants and flipped comparisons as the surviving weak spots" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 2. Mutation-kill map (196 non-equivalent mutants): weak public tests 81.1% vs hidden properties 99.0%; survivors concentrate on <code>const_boundary</code> (21.4%) and flipped comparisons.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <p>Reproduce locally with <code>python3 runs/coding-rl-eval/rl_env_harness.py</code> (~20–30 s; rewrites results.json and charts/) and <code>pytest -q runs/coding-rl-eval/tests/test_rl_env_harness.py</code> (39 offline tests).</p>
+    <ul>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md">Template 05 — OWASP Agentic Red-Team &amp; Release Gates</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates">On-Site Enterprise Playbook — Part 5</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">Published Linked Index</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md">Template 06 — 2-Week SOW</a></li>
+      <li><a href="audit.html">5-Day Remote Audit</a> · <a href="audit-sow.html">1-Page Mutual SOW</a> · <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> · <a href="proof-matrix.html?study=cs-30">Proof Matrix (CS 30)</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="index.html">← back to the portfolio</a></span>
+  </div>
+</footer>
+</body>
+</html>

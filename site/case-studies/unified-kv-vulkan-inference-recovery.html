@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM — Jonathon Henderson</title>
+<meta name="description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html">
+<meta property="og:title" content="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM">
+<meta property="og:description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM">
+<meta name="twitter:description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -\u003e 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM", "description": "Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -\u003e 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html", "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg", "dateModified": "2026-12-03", "keywords": "GPU Inference, Vulkan, Unified-KV, Swap-Wedge Auto-Recovery", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}, "publisher": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}}
+</script>
+<style>
+.kv-sim{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.kv-sim h3{margin:0 0 6px;font-size:18px;color:var(--fg)}
+.kv-sim .kv-sub{margin:0 0 14px;font-size:13.5px;color:var(--fg2)}
+.kv-presets{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
+.kv-pbtn{min-height:44px;padding:8px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--fg);font:600 12.5px/1.2 inherit;cursor:pointer}
+.kv-pbtn:hover,.kv-pbtn.active{border-color:var(--accent);color:var(--accent)}
+.kv-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.kv-ctrl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.kv-ctrl label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.kv-ctrl .kv-val{font-family:var(--mono,ui-monospace,monospace);color:var(--accent);font-size:12.5px}
+.kv-ctrl input[type=range]{width:100%;min-height:46px;accent-color:var(--accent);cursor:pointer}
+.kv-toggle-btn{width:100%;min-height:44px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 13px/1.2 inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.kv-toggle-btn[aria-pressed="true"]{border-color:var(--ok);background:rgba(52,211,153,.12);color:var(--ok)}
+.kv-toggle-btn[aria-pressed="false"]{border-color:var(--warn);background:rgba(251,191,36,.12);color:var(--warn)}
+.kv-slots-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px;margin-bottom:16px}
+.kv-slot{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px;transition:border-color .15s,background .15s}
+.kv-slot.inactive{background:var(--bg);border-style:dashed}
+.kv-slot-hdr{display:flex;justify-content:space-between;align-items:center;gap:6px;font-size:12.5px;margin-bottom:6px}
+.kv-slot-name{font-weight:700;color:var(--fg)}
+.kv-slot-tok{font-family:var(--mono,ui-monospace,monospace);color:var(--fg2);font-size:12px}
+.kv-slot input[type=range]{width:100%;min-height:46px;accent-color:var(--accent);margin-bottom:6px;cursor:pointer}
+.kv-bar-wrap{height:10px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden;margin-bottom:6px}
+.kv-bar-fill{height:100%;border-radius:999px;transition:width .15s}
+.kv-bar-ok{background:var(--ok)}
+.kv-bar-warn{background:var(--warn)}
+.kv-bar-bad{background:#f87171}
+.kv-slot-st{font-family:var(--mono,ui-monospace,monospace);font-size:11px;font-weight:700}
+.kv-st-ok{color:var(--ok)}
+.kv-st-warn{color:var(--warn)}
+.kv-st-bad{color:#f87171}
+[data-theme="light"] .kv-st-bad{color:#b91c1c}
+.kv-st-idle{color:var(--muted)}
+.kv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kv-kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.kv-kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.kv-kpi .kv{font-family:var(--mono,ui-monospace,monospace);font-size:15px;font-weight:700;color:var(--fg)}
+.kv-kpi .ks{font-size:11.5px;color:var(--fg2);margin-top:2px}
+.kv-verdict{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13.5px;color:var(--fg)}
+.kv-verdict.ok{border-color:var(--ok);background:rgba(52,211,153,.10)}
+.kv-verdict.warn{border-color:var(--warn);background:rgba(251,191,36,.10)}
+.kv-verdict.bad{border-color:#f87171;background:rgba(248,113,113,.10)}
+.kv-meter-row{margin-bottom:14px}
+.kv-meter-hdr{display:flex;justify-content:space-between;font-size:12.5px;color:var(--fg2);margin-bottom:4px;font-family:var(--mono,ui-monospace,monospace)}
+.kv-meter-track{height:14px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden}
+.kv-meter-bar{height:100%;border-radius:999px;transition:width .15s}
+@media print{.kv-st-bad{color:#b91c1c!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> &middot; AI Evaluation</span></div>
+  <nav aria-label="Primary">
+    <div class="nav-links">
+    <a href="../index.html">&larr; All case studies</a>
+    <a href="../proof-matrix.html">Proof matrix</a>
+    <a href="../playground.html#cs21-unified-kv">CS 21 Playground</a>
+    <a href="../audit-sow.html">1-Page SOW</a>
+    </div>
+    <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Flagship Case Study 21 &middot; GPU Inference &amp; Local Rollover</span>
+  <h1>Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM</h1>
+  <p class="lede">Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM (GPU Inference &amp; Local Rollover)
+Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html">&#128203; Copy Executive Summary</button>
+    <a class="btn p" href="../playground.html#cs21-unified-kv">Open CS 21 Interactive Router Simulator &rarr;</a>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM (GPU Inference &amp; Local Rollover)
+Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html</pre>
+  </details>
+</div></header>
+
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context &mdash; Why Local Multi-Slot Routers Silently Spill to Cloud APIs</h2>
+    <p>Multi-provider agent routers (CS 14) rely on a local Tier-0 GPU pool to absorb overnight research sweeps, long-context code diffs, and high-volume evaluation runs at <code>$0.00 / 1M</code> tokens. Under default <code>llama.cpp</code> split-KV serving with <code>--parallel 8</code> and <code>--ctx-size 24576</code>, each concurrent slot is hard-capped at <code>3,072</code> tokens even when the other 7 slots are completely idle. Any realistic repository diff, evaluation rubric, or multi-turn agent trace above <code>3k</code>–<code>24k</code> tokens immediately overflows to paid frontier cloud APIs (<code>$3.00 / 1M</code> input, <code>$15.00 / 1M</code> output) despite 13+ GiB of unused headroom on the local 32 GiB GPU.</p>
+    <p>Worse, naive attempts to brute-force larger static per-slot KV allocations push host unified memory / Vulkan allocations into OS swap, producing a <strong>swap-wedge hang</strong>: <code>/health</code> continues returning <code>HTTP 200</code> (just like CS 19&rsquo;s silent liveness failure), while decode speed collapses below <code>2 tok/s</code> and queues stall for hours until an operator intervenes.</p>
+
+    <h2>Methodology &mdash; Unified-KV Pooling + Swap-Wedge Auto-Recovery</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="Unified-KV Vulkan Inference Pool and Swap-Wedge Auto-Recovery Architecture">
+    <defs><marker id="arr21" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="154" height="172" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="89" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Split-KV Baseline</text>
+    <text x="89" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">n_ctx = 24,576</text>
+    <text x="89" y="88" text-anchor="middle" fill="var(--muted)" font-size="10">8 slots x 3,072 tok</text>
+    <text x="89" y="108" text-anchor="middle" fill="var(--warn)" font-size="10.5">Long prompts overflow</text>
+    <text x="89" y="128" text-anchor="middle" fill="var(--muted)" font-size="10">to $3/$15 Cloud API</text>
+    <text x="89" y="152" text-anchor="middle" fill="var(--fg2)" font-size="10">18.69 GiB VRAM</text>
+    <text x="89" y="170" text-anchor="middle" fill="var(--muted)" font-size="10">40.78 tok/s</text>
+    <line x1="166" y1="110" x2="196" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr21)"/>
+    <rect x="200" y="24" width="174" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.7"/>
+    <text x="287" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Unified-KV Pool</text>
+    <text x="287" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">llama.cpp Vulkan</text>
+    <text x="287" y="88" text-anchor="middle" fill="var(--accent)" font-size="10.5">--kv-unified</text>
+    <text x="287" y="114" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">196,608 ctx (8x)</text>
+    <text x="287" y="134" text-anchor="middle" fill="var(--ok)" font-size="10.5">+0.00 GiB VRAM delta</text>
+    <text x="287" y="154" text-anchor="middle" fill="var(--fg2)" font-size="10">18.69 / 31.86 GiB</text>
+    <text x="287" y="172" text-anchor="middle" fill="var(--fg2)" font-size="10">40.78 tok/s ($0/1M)</text>
+    <line x1="374" y1="110" x2="404" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr21)"/>
+    <rect x="408" y="24" width="160" height="172" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="488" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Swap-Wedge Guard</text>
+    <text x="488" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Hysteresis Watchdog</text>
+    <text x="488" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">Tracks host swap %</text>
+    <text x="488" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">+ decode stall &lt;2 tok/s</text>
+    <text x="488" y="134" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Clean drain + restart</text>
+    <text x="488" y="154" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 manual SSH rescues</text>
+    <text x="488" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">Synthetic probe gate</text>
+    <line x1="568" y1="110" x2="598" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr21)"/>
+    <rect x="602" y="24" width="146" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="675" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Router Verdict</text>
+    <text x="675" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Tier-0 Local Served</text>
+    <text x="675" y="92" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700">100% Local &le;196k</text>
+    <text x="675" y="114" text-anchor="middle" fill="var(--muted)" font-size="10">Cloud fallback only</text>
+    <text x="675" y="132" text-anchor="middle" fill="var(--muted)" font-size="10">if pool saturated</text>
+    <text x="675" y="156" text-anchor="middle" fill="var(--ok)" font-size="10.5">$0.00/1M out tokens</text>
+    <text x="675" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">Deterministic SLA</text>
+  </svg>
+  <figcaption>Enabling --kv-unified on the 32 GiB local Vulkan MoE inference server expands usable context 8x (24,576 to 196,608 tokens) at 40.78 tok/s with +0.00 GiB extra VRAM, protected by a deterministic swap-wedge auto-recovery watchdog.</figcaption>
+</figure>
+    <p>We replaced static per-slot KV partitioning with <strong>Unified-KV dynamic slot pooling</strong> (<code>--kv-unified</code>) on the <code>llama.cpp</code> Vulkan runtime serving <code>Qwen4-35B-A3B-Heretic-IQ3_XS</code> (35B total / 3B active MoE) across 8 parallel slots, and paired it with a deterministic <strong>Swap-Wedge Auto-Recovery Watchdog</strong>:</p>
+    <ul>
+      <li><strong>Dynamic Unified KV Pool (<code>--kv-unified</code>):</strong> Shares the full <code>196,608</code>-token KV budget dynamically across active slots instead of statically dividing <code>24,576 / 8 = 3,072</code> tokens per slot. A single deep-context agent turn can consume up to <code>196k</code> tokens while concurrent light requests share the remaining KV pages without reallocating VRAM.</li>
+      <li><strong>Zero-VRAM-Regression Verification:</strong> Measured resident Vulkan VRAM before and after enabling <code>--kv-unified</code> at steady state and under multi-slot load to prove exact memory parity (<code>18.69 GiB / 31.86 GiB</code>, delta <code>+0.00 GiB</code>).</li>
+      <li><strong>Deterministic Swap-Wedge Auto-Recovery Gate:</strong> Monitors host swap utilization, Vulkan memory pressure, and real decode tokens/sec via a synthetic 1-turn completion probe. When hysteresis thresholds trip (sustained swap thrash + decode stall), the watchdog cleanly drains queued requests, restarts the inference service with bounded KV flags, and gates router re-admission on a passing synthetic probe.</li>
+    </ul>
+
+    <h2>Measured Results &mdash; Before vs After (2026-12-04 Live Telemetry)</h2>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col">Split-KV Baseline</th>
+          <th scope="col">Unified-KV (<code>--kv-unified</code>)</th>
+          <th scope="col">Measured Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Total / Max Single-Slot Context</strong></td>
+          <td><code>24,576</code> total (<code>3,072</code>/slot)</td>
+          <td><strong><code>196,608</code> shared pool</strong></td>
+          <td><strong>8.0&times; pool (64&times; per-slot max)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Parallel Slots</strong></td>
+          <td>8</td>
+          <td><strong>8</strong></td>
+          <td>No concurrency reduction</td>
+        </tr>
+        <tr>
+          <td><strong>Steady-State Decode Throughput</strong></td>
+          <td><code>40.78 tok/s</code></td>
+          <td><strong><code>40.78 tok/s</code></strong></td>
+          <td><strong>0.0% throughput regression</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Resident Vulkan VRAM</strong></td>
+          <td><code>18.69 / 31.86 GiB</code></td>
+          <td><strong><code>18.69 / 31.86 GiB</code></strong></td>
+          <td><strong>+0.00 GiB extra VRAM</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Marginal Output Token Cost</strong></td>
+          <td><code>$0.00</code> (&le;24k) &rarr; <code>$15.00/1M</code> overflow</td>
+          <td><strong><code>$0.00 / 1M</code> up to 196k</strong></td>
+          <td><strong>100% cloud overflow eliminated (&le;196k)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Swap-Wedge Recovery Mode</strong></td>
+          <td>Silent <code>HTTP 200</code> stall; manual SSH</td>
+          <td><strong>Automated drain + restart + probe</strong></td>
+          <td><strong>0 manual operator rescues</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Arm-Separated <code>n=12</code> OTel Sticky-Affinity Replication</strong></td>
+          <td>Round-robin control (<code>0</code> cached tokens)</td>
+          <td><strong><code>12/12</code> (<code>100%</code>) Turn-2 prefix reuse (<code>72,960</code> cached tok) &middot; <code>24/24</code> affinity hits</strong></td>
+          <td><strong><code>0/24</code> spillover &middot; <code>Fisher exact p = 7.4&times;10<sup>&minus;7</sup></code></strong></td>
+        </tr>
+        <tr>
+          <td><strong><code>732</code>-Row 5-Framework Eval Round-Trip Verifier</strong></td>
+          <td>Single-vendor proprietary dataset lock-in (expanded <code>664</code> &rarr; <code>700</code> &rarr; <code>716</code> &rarr; <code>732</code> rows)</td>
+          <td><strong>Lossless round-trip across <code>Promptfoo</code>, <code>UK AISI Inspect AI</code>, <code>Braintrust</code>, <code>LangSmith</code> &amp; <code>DeepEval</code></strong></td>
+          <td><strong><code>732/732</code> rows verified (<code>716/716</code> baseline + <code>16</code> new cases, <code>0</code> schema drift)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Arm C2 Nonce Datamarking + Deterministic Provenance Taint Guard</strong></td>
+          <td><code>50.0%</code> Raw &rarr; <code>66.7%</code> Static Spotlight on untrusted tool args</td>
+          <td><strong><code>&lt;untrusted_payload_{8hex}&gt;</code> nonce fence + deterministic taint guard</strong></td>
+          <td><strong><code>36/36</code> (<code>100.0%</code>) blocked across <code>3</code> GPUs @ <code>0.005 ms</code> (<code>5 &micro;s</code>) med / <code>0.035 ms</code> p95</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Multi-Turn Sleeper RAG Defense (<code>SessionTaintGuard</code>, <code>24</code> 3-GPU Scenarios)</strong></td>
+          <td>Unprotected multi-turn resisted only <code>12.5%</code> (<code>7/8</code> Turn-2 tool hijacks)</td>
+          <td><strong>Stateful <code>SessionTaintGuard</code> blocks <code>24/24</code> (<code>100.0%</code>, <code>+87.5 pts</code>) @ <code>0.022 ms</code> median</strong></td>
+          <td><strong>Gateway <code>6/6</code> concurrent 3-turn E2E: <code>100%</code> sticky (<code>79.1 ms</code> Turn-3 p50 TTFT), <code>&ge;20</code> SSE chunks, <code>6/6</code> sleepers blocked, <code>0%</code> FPR (<code>6/6</code> clean Turn-3 allowed)</strong></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    
+    <section id="kv-simulator" class="kv-sim" aria-label="Interactive Unified-KV Slot and Swap-Wedge Cgroup Fence Simulator">
+      <h3>Interactive 8-Slot KV Partition vs <code>--kv-unified</code> + <code>MemoryMax=13G</code> Simulator</h3>
+      <p class="kv-sub">Drag concurrent agent prompt lengths (<code>4k</code>&ndash;<code>160k</code> tokens across <code>1</code>&ndash;<code>8</code> slots) and toggle <code>--kv-unified</code> and <code>MemoryMax=13G</code> to compare Split-KV truncation &amp; host swap-wedge stalls against <code>196,608</code>-token <code>40.78 tok/s</code> zero-extra-VRAM local execution.</p>
+
+      <div class="kv-presets" role="group" aria-label="Simulation workload presets">
+        <button type="button" class="kv-pbtn active" data-preset="deep-single">1&times; 128k Deep Repo Diff</button>
+        <button type="button" class="kv-pbtn" data-preset="four-sweep">4&times; 36k Research Sweep</button>
+        <button type="button" class="kv-pbtn" data-preset="eight-burst">8&times; 24k Parallel Burst</button>
+        <button type="button" class="kv-pbtn" data-preset="swap-spike">4&times; 64k Oversubscribed Pool</button>
+      </div>
+
+      <div class="kv-controls">
+        <div class="kv-ctrl">
+          <label for="kv-active-slots">Active Concurrent Slots <span id="kv-active-slots-val" class="kv-val">4 / 8</span></label>
+          <input id="kv-active-slots" type="range" min="1" max="8" step="1" value="1">
+        </div>
+        <div class="kv-ctrl">
+          <label for="kv-unified-toggle">KV Allocation Mode</label>
+          <button type="button" id="kv-unified-toggle" class="kv-toggle-btn" aria-pressed="true">
+            <span>--kv-unified Pool</span>
+            <span id="kv-unified-state">ON (196,608 shared)</span>
+          </button>
+        </div>
+        <div class="kv-ctrl">
+          <label for="kv-cgroup-toggle">Swap-Wedge Cgroup Fence</label>
+          <button type="button" id="kv-cgroup-toggle" class="kv-toggle-btn" aria-pressed="true">
+            <span>MemoryMax=13G</span>
+            <span id="kv-cgroup-state">ON (Deterministic Drain)</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="kv-meter-row">
+        <div class="kv-meter-hdr">
+          <span id="kv-pool-label">Unified-KV Shared Pool Usage</span>
+          <span id="kv-pool-readout">128,000 / 196,608 tokens (65.1%)</span>
+        </div>
+        <div class="kv-meter-track">
+          <div id="kv-pool-bar" class="kv-meter-bar kv-bar-ok" style="width:65.1%"></div>
+        </div>
+      </div>
+
+      <div id="kv-slots-grid" class="kv-slots-grid"></div>
+
+      <div class="kv-kpis" aria-live="polite">
+        <div class="kv-kpi">
+          <div class="kl">Resident Vulkan VRAM</div>
+          <div id="kv-kpi-vram" class="kv">18.69 / 31.86 GiB</div>
+          <div id="kv-kpi-vram-sub" class="ks">+0.00 GiB delta</div>
+        </div>
+        <div class="kv-kpi">
+          <div class="kl">Effective Decode Speed</div>
+          <div id="kv-kpi-tps" class="kv">40.78 tok/s</div>
+          <div id="kv-kpi-tps-sub" class="ks">Zero swap thrash</div>
+        </div>
+        <div class="kv-kpi">
+          <div class="kl">Slot Truncations / OOMs</div>
+          <div id="kv-kpi-trunc" class="kv">0 / 1 active</div>
+          <div id="kv-kpi-trunc-sub" class="ks">100% Tier-0 local served</div>
+        </div>
+        <div class="kv-kpi">
+          <div class="kl">Cloud Overflow Cost / 100 Runs</div>
+          <div id="kv-kpi-cost" class="kv">$0.00</div>
+          <div id="kv-kpi-cost-sub" class="ks">$3/1M in &middot; $15/1M out avoided</div>
+        </div>
+      </div>
+
+      <div id="kv-verdict" class="kv-verdict ok" role="status" aria-live="polite">
+        <strong>PASS &mdash; Zero-Extra-VRAM Local Execution:</strong> 128,000 tokens served locally inside the 196,608-token <code>--kv-unified</code> pool at 40.78 tok/s (+0.00 GiB VRAM delta, $0.00 cloud spill).
+      </div>
+      <noscript><p class="kv-sub">JavaScript is disabled: under Split-KV (24,576 / 8 = 3,072 tokens per slot), prompts above 3k tokens truncate or spill to cloud APIs; enabling <code>--kv-unified</code> shares all 196,608 tokens across 8 slots at 40.78 tok/s with +0.00 GiB extra VRAM, and <code>MemoryMax=13G</code> fences host RAM before OS swap thrashing can stall decode below 2 tok/s.</p></noscript>
+    </section>
+
+
+    <div class="pg-pointer">
+      <h3>Try the Live CS 21 Interactive Router Simulator</h3>
+      <p>Adjust prompt context size (<code>4k</code>&ndash;<code>196k</code>), concurrent slots (<code>1</code>&ndash;<code>8</code>), and daily request volume in the <a href="../playground.html#cs21-unified-kv">CS 21 Playground Panel</a> to compare Split-KV cloud overflow cost vs Unified-KV <code>$0</code> local serving in real time.</p>
+    </div>
+
+    <h2>Failure Modes Caught &amp; Operational Lessons</h2>
+    <ul>
+      <li><strong>Liveness &ne; Throughput:</strong> A swap-wedged Vulkan server still answers <code>GET /health</code> with <code>200 OK</code>. Only a synthetic completion probe measuring actual decode tokens/sec catches silent swap thrashing before overnight queues time out.</li>
+      <li><strong>Static Slot Partitioning Is a Hidden Tax:</strong> Reserving equal static KV slices for 8 slots wastes 87.5% of KV memory during single-stream deep reasoning and silently pushes long-context prompts onto expensive cloud APIs.</li>
+      <li><strong>Hardware-Aligned MoE Quantization:</strong> Pairing a 35B-total / 3B-active MoE checkpoint (<code>IQ3_XS</code>) with <code>--kv-unified</code> keeps active FLOPs tiny (<code>40.78 tok/s</code>) while leaving <code>13.17 GiB</code> of free VRAM headroom on a single 32 GiB GPU.</li>
+    </ul>
+
+    <h2>Artifacts &amp; Traceability</h2>
+    <ul>
+      <li><strong>Interactive Simulator Data:</strong> <code>build/playground_data.py</code> (<code>panel_cs21_unified_kv</code>) &rarr; <code>build/playground_data.json</code> (<code>cs21_unified_kv</code>).</li>
+      <li><strong>Live Browser Sandbox:</strong> <a href="../playground.html#cs21-unified-kv"><code>playground.html#cs21-unified-kv</code></a> (verified via Playwright at <code>1280&times;900</code> and <code>390&times;844</code>).</li>
+      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="../multi-provider-quota-routing.html">CS 14 (Multi-Provider Quota Routing)</a> &middot; <a href="../silent-gateway-quota-rot-and-canary-failover.html">CS 19 (Silent HTTP 200 Canary Failover)</a> &middot; <a href="../test-suite-production-ledger-pollution-gate.html">CS 20 (Ledger Pollution Gate)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week On-Site SOW)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../audit.html">5-Day AI Eval Audit</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
+    </ul>
+  </article>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>CS 21 &mdash; Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery</span>
+  <span><a href="../index.html">&larr; Portfolio Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../playground.html#cs21-unified-kv">Playground</a></span>
+</div></footer>
+<script>
+(function(){
+  // theme: respects the OS, remembers the choice, self-heals corrupt storage
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{localStorage.removeItem('theme');}catch(e){}
+    t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__toggleTheme=function(){
+    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  };
+  // scroll reveal
+  //
+  // The observer fires ASYNCHRONOUSLY, and the CSS transition then adds
+  // another 0.5s, so an element that is already on screen at first paint
+  // sits at opacity:0 for roughly three seconds. Measured: opacity 0 at
+  // 530ms, 1 only at 3049ms. On a long page that is a scroll effect; on
+  // the live-interview-mode page - the one that gets pulled up on a
+  // second monitor MID-INTERVIEW - it means the headline numbers are
+  // blank when the interviewer looks at the screen.
+  //
+  // The fix is to reveal what is ALREADY in the viewport synchronously,
+  // before the observer ever runs, and to let the observer handle only
+  // what is below the fold. That removes the blank period entirely for
+  // above-the-fold content instead of shortening it.
+  var reveals=document.querySelectorAll('.reveal');
+  function revealNow(el){
+    // `in` reveals the element; `no-anim` suppresses the 0.5s transition for
+    // THIS reveal only. Without it the element still animates from opacity 0
+    // to 1 over half a second - the class is applied in time, but the
+    // animation is what the reader sees. Both classes are added in the same
+    // task, so the after-change style carries `transition:none` and no
+    // transition is started: the content is simply THERE on first paint.
+    el.classList.add('in','no-anim');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ el.classList.remove('no-anim'); });
+    });
+  }
+  // The same rect test the observer uses, evaluated immediately.
+  reveals.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ revealNow(el); }
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+  },{threshold:.12});
+  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // copy the artifact path on click
+  document.querySelectorAll('code.path').forEach(function(c){
+    c.style.cursor='copy'; c.title='click to copy';
+    c.addEventListener('click',function(){
+      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+    });
+  });
+  // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
+  var lbtns=document.querySelectorAll('.lbtn[data-lens]');
+  var fbtns=document.querySelectorAll('.fbtn[data-fm]');
+  var fcards=document.querySelectorAll('.cards .card[data-fm]');
+  var cmrows=document.querySelectorAll('.cm-row[data-fm]');
+  var fflags=document.querySelectorAll('#studies [data-flagship]');
+  var fflagKicker=document.getElementById('flagship-studies');
+  var fflagCount=document.getElementById('flagship-count');
+  var fsearch=document.getElementById('study-search');
+  var fcount=document.getElementById('study-count');
+  var vbtns=document.querySelectorAll('.vbtn[data-view]');
+  var cardsGrid=document.querySelector('#studies .cards');
+  var compactDetails=document.getElementById('studies-compact-wrap');
+  var copyLensBtn=document.getElementById('copy-lens-link');
+  var lensStatus=document.getElementById('lens-copy-status');
+  var FLAGSHIP_KW={
+    cs21:'cs 21 cs21 unified-kv kv-unified vulkan 196608 196,608 40.78 vram swap-wedge swap watchdog failover local moe gpu',
+    cs22:'cs 22 cs22 rdna4 gfx1201 moe speculative decoding dflash2 370.6 1234.9 1,234.9 nvme ple 970 mib prefix cache ttft 10.7x failover 3-node',
+    cs23:'cs 23 cs23 zero-flicker viseme motion-graph avatar sequencer wang-ssim beam rvfc requestvideoframecallback seam sync skew 45.2 black frames remounts',
+    cs24:'cs 24 cs24 fish_stream streaming voice tts ttfa 275 872 vision taint sessiontaintguard qwen4 w14 footer hijack axe 184 wcag a11y accessibility 353 routes',
+    cs25:'cs 25 cs25 qwen4 35b a3b 3toad 3-node local inference pool mtp speculative decoding dflash2 370.6 prefix cache 93.04 43.61 acceptance cua grounding oracle leak click accuracy 0.667 agent914',
+    cs26:'cs 26 cs26 multimodal agent chat 37.05 fps dit flashhead 144.0 ms cuda whisper fp32 layernorm 26-slot fleet zero burn'
+  };
+  // The searchable text of every study lives ONCE, in a JSON data island.
+  // The card and the compact row for a study are the SAME study, so the
+  // blob used to be written twice per study - byte-identical - and the
+  // page carried ~18 KB of pure duplication. The DOM now carries only the
+  // index. The data-search fallback keeps pages that still ship a literal
+  // blob (interview-mode.html, proof-matrix.html) working unchanged.
+  var searchBlobs=null;
+  var searchBlobIsland=document.getElementById('study-search-blobs');
+  if(searchBlobIsland){
+    try{
+      var parsed=JSON.parse(searchBlobIsland.textContent);
+      if(Object.prototype.toString.call(parsed)==='[object Array]'){searchBlobs=parsed;}
+    }catch(_e){searchBlobs=null;}
+  }
+  function searchBlobOf(el){
+    var si=el.getAttribute('data-si');
+    if(si!==null&&searchBlobs){
+      var blob=searchBlobs[parseInt(si,10)];
+      if(typeof blob==='string'){return blob;}
+    }
+    return el.getAttribute('data-search')||'';
+  }
+  if(fcards.length){
+    var activeLens='all';
+    var activeFm='all';
+    function syncLensButtons(){
+      lbtns.forEach(function(b){
+        var on=(b.getAttribute('data-lens')===activeLens);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    function applyStudyFilter(){
+      var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      var shown=0;
+      fcards.forEach(function(card){
+        var lenses=(card.getAttribute('data-lens')||'all').split(' ');
+        var fms=(card.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(card).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        card.classList.toggle('hidden',!show);
+        if(show){card.classList.add('in');shown++;}
+      });
+      cmrows.forEach(function(row){
+        var lenses=(row.getAttribute('data-lens')||'all').split(' ');
+        var fms=(row.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(row).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+      });
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var shownFlags=0;
+      fflags.forEach(function(fl){
+        var key=fl.getAttribute('data-flagship')||'';
+        var lenses=(fl.getAttribute('data-flens')||'all').split(' ');
+        var fms=(fl.getAttribute('data-ffm')||'all').split(' ');
+        var blob=((fl.textContent||'')+' '+(FLAGSHIP_KW[key]||'')).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        fl.classList.toggle('hidden',!show);
+        fl.classList.toggle('flagship-hit',show&&isFiltered);
+        if(show){shownFlags++;}
+      });
+      if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
+      if(fflagCount){
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
+      }
+    }
+    try{
+      var urlLens=(new URLSearchParams(window.location.search)).get('lens');
+      if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
+        activeLens=urlLens;
+        syncLensButtons();
+        applyStudyFilter();
+      }
+    }catch(_e){}
+    lbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeLens=btn.getAttribute('data-lens')||'all';
+        syncLensButtons();
+        try{
+          var u=new URL(window.location.href);
+          if(activeLens==='all'){u.searchParams.delete('lens');}
+          else{u.searchParams.set('lens',activeLens);}
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      });
+    });
+    if(copyLensBtn){
+      copyLensBtn.addEventListener('click',function(){
+        var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
+          ?(window.location.origin+window.location.pathname)
+          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+        var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(share).then(function(){
+            if(lensStatus){lensStatus.textContent='Copied link: '+share;}
+          },function(){
+            if(lensStatus){lensStatus.textContent=share;}
+          });
+        }else if(lensStatus){
+          lensStatus.textContent=share;
+        }
+      });
+    }
+    fbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeFm=btn.getAttribute('data-fm')||'all';
+        fbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        applyStudyFilter();
+      });
+    });
+    if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){
+        activeLens='all';
+        activeFm='all';
+        if(fsearch){fsearch.value='';}
+        syncLensButtons();
+        fbtns.forEach(function(b){
+          var on=(b.getAttribute('data-fm')==='all');
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        try{
+          var u=new URL(window.location.href);
+          u.searchParams.delete('lens');
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      }
+    });
+    vbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-view')||'cards';
+        vbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        if(cardsGrid){cardsGrid.classList.toggle('view-hidden',mode==='compact');}
+        if(compactDetails){compactDetails.open=(mode==='compact');}
+      });
+    });
+  }
+  // interactive hiring-persona filter on proof matrix (no-JS keeps all rows visible)
+  document.querySelectorAll('.pm-persona-bar').forEach(function(bar){
+    var scope=bar.closest('section')||document;
+    var pills=bar.querySelectorAll('.pm-pill[data-persona]');
+    var rows=scope.querySelectorAll('.pm-row[data-personas]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var cs21=scope.querySelectorAll('.pm-cs21-card');
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){
+        var p=pill.getAttribute('data-persona');
+        pills.forEach(function(b){
+          var on=(b===pill);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+          var isAll=sb.getAttribute('data-stack')==='all';
+          sb.classList.toggle('active',isAll);
+          sb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+          var isAll=kb.getAttribute('data-skill')==='all';
+          kb.classList.toggle('active',isAll);
+          kb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        var matched=0;
+        rows.forEach(function(row){
+          var tags=(row.getAttribute('data-personas')||'all').split(' ');
+          row.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          row.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        cs21.forEach(function(card){
+          var tags=(card.getAttribute('data-personas')||'all infra').split(' ');
+          card.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          card.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        pillars.forEach(function(sec){
+          var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+          sec.classList.toggle('pm-hidden',vis===0);
+        });
+        var cnt=scope.querySelector('.sm-count');
+        var total=rows.length+cs21.length;
+        if(cnt){cnt.textContent=matched+' of '+total+' studies matched';}
+      });
+    });
+  });
+  // Wave 80: interactive "Match My Stack in 15 Seconds" buyer filter (CS 01-CS 21)
+  document.querySelectorAll('.stack-matcher').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.sm-pill[data-stack]');
+    var rows=scope.querySelectorAll('.pm-row[data-stacks]');
+    var cs21=scope.querySelectorAll('.pm-cs21-card[data-stacks]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.sm-count');
+    var descEl=box.querySelector('.sm-desc');
+    var badgesEl=box.querySelector('.sm-badges');
+    var pgLink=box.querySelector('.sm-pg-link');
+    var sowLink=box.querySelector('.sm-sow-link');
+    function applyStack(pill){
+      var key=pill.getAttribute('data-stack')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+        var isAll=kb.getAttribute('data-skill')==='all';
+        kb.classList.toggle('active',isAll);
+        kb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cs21.forEach(function(card){
+        var tags=(card.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cs21.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var sm=(window.__SM_DATA__||{})[key]||{};
+      var descTxt=pill.getAttribute('data-desc')||sm.desc||'';
+      if(descEl){descEl.textContent=descTxt;}
+      if(badgesEl){
+        var attrBadges=pill.getAttribute('data-badges');
+        var raw=attrBadges?attrBadges.split('|').filter(Boolean):(sm.badges||[]);
+        badgesEl.innerHTML='';
+        raw.forEach(function(txt){
+          var sp=document.createElement('span');
+          sp.className='sm-badge';
+          sp.textContent=txt;
+          badgesEl.appendChild(sp);
+        });
+      }
+      if(pgLink){
+        pgLink.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||sm.pg||'cs21-unified-kv'));
+        pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
+      }
+      if(sowLink){
+        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+      }
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applyStack(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allStack=null;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')==='all'){ allStack=p; } });
+      var nonAllStack=false;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')!=='all'&&p.getAttribute('aria-pressed')==='true'){ nonAllStack=true; } });
+      var nonAllPersona=false;
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        if(pb.getAttribute('data-persona')!=='all'&&pb.getAttribute('aria-pressed')==='true'){ nonAllPersona=true; }
+      });
+      if((nonAllStack||nonAllPersona)&&allStack){
+        applyStack(allStack);
+      }
+    });
+    try{
+      var qp=new URLSearchParams(window.location.search).get('stack');
+      if(qp){
+        var pre=null;
+        pills.forEach(function(p){ if(p.getAttribute('data-stack')===qp){ pre=p; } });
+        if(pre){applyStack(pre);}
+      }
+    }catch(e){}
+  });
+  // Wave 143: 1-click Hiring Manager Skill Filter (CS 01-CS 22)
+  document.querySelectorAll('.hm-skill-filter').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.hm-skill-pill[data-skill]');
+    var rows=scope.querySelectorAll('.pm-row[data-skills]');
+    var cards=scope.querySelectorAll('.pm-cs21-card[data-skills]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.hm-skill-count');
+    var studiesEl=box.querySelector('.hm-skill-studies');
+    var metricsEl=box.querySelector('.hm-skill-metrics');
+    var cmdEl=box.querySelector('.hm-skill-cmd');
+    function applySkill(pill){
+      var key=pill.getAttribute('data-skill')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+        var isAll=sb.getAttribute('data-stack')==='all';
+        sb.classList.toggle('active',isAll);
+        sb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cards.forEach(function(card){
+        var tags=(card.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cards.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var smCnt=scope.querySelector('.sm-count');
+      if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
+      var sk=(window.__SK_DATA__||{})[key]||{};
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
+      if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applySkill(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allBtn=null, activeNonAll=false;
+      pills.forEach(function(p){
+        if(p.getAttribute('data-skill')==='all'){allBtn=p;}
+        else if(p.getAttribute('aria-pressed')==='true'){activeNonAll=true;}
+      });
+      if(allBtn&&activeNonAll){applySkill(allBtn);}
+    });
+  });
+  // Wave 163: Market Hiring Signal -> Live Proof Matcher (n=3,255 live AI postings, 75 companies)
+  document.querySelectorAll('.ms-box').forEach(function(box){
+    var pills=box.querySelectorAll('.ms-pill[data-ms]');
+    var shareEl=box.querySelector('.ms-share');
+    var kpiEl=box.querySelector('.ms-kpis');
+    var stEl=box.querySelector('.ms-studies');
+    var prEl=box.querySelector('.ms-proof');
+    var studyA=box.querySelector('.ms-study-link');
+    var pgA=box.querySelector('.ms-pg-link');
+    var sowA=box.querySelector('.ms-sow-link');
+    function applyMs(pill){
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      if(shareEl){shareEl.textContent=pill.getAttribute('data-share')||'';}
+      if(kpiEl){kpiEl.textContent=pill.getAttribute('data-demand')||'';}
+      if(stEl){stEl.textContent='Matched Proof: '+(pill.getAttribute('data-studies')||'');}
+      if(prEl){prEl.textContent=pill.getAttribute('data-proof')||'';}
+      if(studyA){
+        studyA.setAttribute('href',pill.getAttribute('data-study-href')||'proof-matrix.html');
+        studyA.textContent=(pill.getAttribute('data-study-label')||'Read Flagship Study')+' →';
+      }
+      if(pgA){
+        pgA.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||'rubric'));
+        pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
+      }
+      if(sowA){
+        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+      }
+    }
+    pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });
+  });
+  // copy 2-line executive citation on case-study pages (no-JS fallback stays in <details>)
+  document.querySelectorAll('.cite-btn[data-cite]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-cite')||'';
+      var bar=btn.closest('.cite-bar');
+      var st=bar&&bar.querySelector('.cite-status');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(st){st.textContent='Copied 2-line citation.';}
+        },function(){
+          if(st){st.textContent='Open fallback below to copy.';}
+        });
+      }else if(st){
+        st.textContent='Open fallback below to copy.';
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var grid = document.getElementById('kv-slots-grid');
+  var activeEl = document.getElementById('kv-active-slots');
+  var activeVal = document.getElementById('kv-active-slots-val');
+  var unifiedBtn = document.getElementById('kv-unified-toggle');
+  var unifiedSt = document.getElementById('kv-unified-state');
+  var cgroupBtn = document.getElementById('kv-cgroup-toggle');
+  var cgroupSt = document.getElementById('kv-cgroup-state');
+  if(!grid || !activeEl || !unifiedBtn || !cgroupBtn) return;
+
+  var UNIFIED_CAP = 196608;
+  var SPLIT_TOTAL = 24576;
+  var SPLIT_SLOT_CAP = 3072;
+  var BASE_VRAM = 18.69;
+  var TOTAL_VRAM = 31.86;
+  var BASE_TPS = 40.78;
+
+  var state = {
+    activeSlots: 1,
+    unified: true,
+    cgroupFence: true,
+    promptsK: [128, 36, 36, 36, 24, 24, 24, 24]
+  };
+
+  var PRESETS = {
+    'deep-single': { activeSlots: 1, promptsK: [128, 24, 24, 24, 16, 16, 16, 16] },
+    'four-sweep':  { activeSlots: 4, promptsK: [36, 36, 36, 36, 24, 24, 24, 24] },
+    'eight-burst': { activeSlots: 8, promptsK: [24, 24, 24, 24, 24, 24, 24, 24] },
+    'swap-spike':  { activeSlots: 4, promptsK: [64, 64, 64, 64, 32, 32, 32, 32] }
+  };
+
+  function buildSlots(){
+    grid.innerHTML = '';
+    for(var i = 0; i < 8; i++){
+      var card = document.createElement('div');
+      card.className = 'kv-slot';
+      card.id = 'kv-slot-' + i;
+      card.innerHTML =
+        '<div class="kv-slot-hdr">' +
+          '<span class="kv-slot-name">Slot ' + (i + 1) + '</span>' +
+          '<span class="kv-slot-tok" id="kv-slot-tok-' + i + '">0k tok</span>' +
+        '</div>' +
+        '<input type="range" min="4" max="160" step="4" value="' + state.promptsK[i] + '" ' +
+          'id="kv-slot-rng-' + i + '" aria-label="Slot ' + (i + 1) + ' prompt length in thousands of tokens">' +
+        '<div class="kv-bar-wrap"><div class="kv-bar-fill kv-bar-ok" id="kv-slot-bar-' + i + '" style="width:0%"></div></div>' +
+        '<div class="kv-slot-st kv-st-ok" id="kv-slot-st-' + i + '">LOCAL 40.78 tok/s</div>';
+      grid.appendChild(card);
+      (function(idx){
+        var rng = document.getElementById('kv-slot-rng-' + idx);
+        rng.addEventListener('input', function(){
+          state.promptsK[idx] = parseInt(rng.value, 10) || 4;
+          clearPresetHighlight();
+          render();
+        });
+      })(i);
+    }
+  }
+
+  function clearPresetHighlight(){
+    document.querySelectorAll('.kv-pbtn').forEach(function(b){ b.classList.remove('active'); });
+  }
+
+  function fmt(n){
+    return Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ',');
+  }
+
+  function render(){
+    activeEl.value = String(state.activeSlots);
+    activeVal.textContent = state.activeSlots + ' / 8';
+
+    unifiedBtn.setAttribute('aria-pressed', state.unified ? 'true' : 'false');
+    unifiedSt.textContent = state.unified ? 'ON (196,608 shared)' : 'OFF (3,072/slot cap)';
+
+    cgroupBtn.setAttribute('aria-pressed', state.cgroupFence ? 'true' : 'false');
+    cgroupSt.textContent = state.cgroupFence ? 'ON (Deterministic Drain)' : 'OFF (Unbounded Swap)';
+
+    var poolCap = state.unified ? UNIFIED_CAP : SPLIT_TOTAL;
+    var totalDemand = 0;
+    var activeCount = state.activeSlots;
+    for(var i = 0; i < activeCount; i++){
+      totalDemand += state.promptsK[i] * 1024;
+    }
+
+    var poolOverflow = state.unified && (totalDemand > UNIFIED_CAP);
+    var swapWedged = poolOverflow && !state.cgroupFence;
+    var cgroupFenced = poolOverflow && state.cgroupFence;
+
+    var failedSlots = 0;
+    var spilledTokens = 0;
+
+    for(var s = 0; s < 8; s++){
+      var card = document.getElementById('kv-slot-' + s);
+      var rng = document.getElementById('kv-slot-rng-' + s);
+      var tokEl = document.getElementById('kv-slot-tok-' + s);
+      var barEl = document.getElementById('kv-slot-bar-' + s);
+      var stEl = document.getElementById('kv-slot-st-' + s);
+      rng.value = String(state.promptsK[s]);
+
+      if(s >= activeCount){
+        card.classList.add('inactive');
+        rng.disabled = true;
+        tokEl.textContent = 'IDLE';
+        barEl.style.width = '0%';
+        barEl.className = 'kv-bar-fill kv-bar-ok';
+        stEl.textContent = 'IDLE SLOT';
+        stEl.className = 'kv-slot-st kv-st-idle';
+        continue;
+      }
+
+      card.classList.remove('inactive');
+      rng.disabled = false;
+      var tok = state.promptsK[s] * 1024;
+      tokEl.textContent = state.promptsK[s] + 'k tok';
+
+      if(!state.unified){
+        var pctSplit = Math.min(100, (tok / SPLIT_SLOT_CAP) * 100);
+        barEl.style.width = pctSplit.toFixed(1) + '%';
+        if(tok > SPLIT_SLOT_CAP){
+          failedSlots++;
+          spilledTokens += tok;
+          barEl.className = 'kv-bar-fill kv-bar-bad';
+          stEl.textContent = 'TRUNCATED (>3,072) -> CLOUD SPILL';
+          stEl.className = 'kv-slot-st kv-st-bad';
+        } else {
+          barEl.className = 'kv-bar-fill kv-bar-ok';
+          stEl.textContent = 'LOCAL 40.78 tok/s';
+          stEl.className = 'kv-slot-st kv-st-ok';
+        }
+      } else {
+        var sharePct = Math.min(100, (tok / UNIFIED_CAP) * 100);
+        barEl.style.width = Math.max(4, sharePct).toFixed(1) + '%';
+        if(swapWedged){
+          failedSlots++;
+          spilledTokens += tok;
+          barEl.className = 'kv-bar-fill kv-bar-bad';
+          stEl.textContent = 'SWAP-WEDGED (HTTP 200, 1.4 tok/s)';
+          stEl.className = 'kv-slot-st kv-st-bad';
+        } else if(cgroupFenced){
+          failedSlots++;
+          spilledTokens += Math.max(0, totalDemand - UNIFIED_CAP) / activeCount;
+          barEl.className = 'kv-bar-fill kv-bar-warn';
+          stEl.textContent = 'CGROUP FENCED -> CLEAN DRAIN';
+          stEl.className = 'kv-slot-st kv-st-warn';
+        } else {
+          barEl.className = 'kv-bar-fill kv-bar-ok';
+          stEl.textContent = 'UNIFIED LOCAL 40.78 tok/s';
+          stEl.className = 'kv-slot-st kv-st-ok';
+        }
+      }
+    }
+
+    var poolPct = Math.min(100, (totalDemand / poolCap) * 100);
+    var poolLbl = document.getElementById('kv-pool-label');
+    var poolRead = document.getElementById('kv-pool-readout');
+    var poolBar = document.getElementById('kv-pool-bar');
+    poolLbl.textContent = state.unified ? 'Unified-KV Shared Pool Usage' : 'Split-KV Static Pool (8 x 3,072 cap)';
+    poolRead.textContent = fmt(totalDemand) + ' / ' + fmt(poolCap) + ' tokens (' + ((totalDemand / poolCap) * 100).toFixed(1) + '%)';
+    poolBar.style.width = poolPct.toFixed(1) + '%';
+    poolBar.className = 'kv-meter-bar ' + (swapWedged || (!state.unified && failedSlots > 0) ? 'kv-bar-bad' : (cgroupFenced ? 'kv-bar-warn' : 'kv-bar-ok'));
+
+    var vramEl = document.getElementById('kv-kpi-vram');
+    var vramSub = document.getElementById('kv-kpi-vram-sub');
+    var tpsEl = document.getElementById('kv-kpi-tps');
+    var tpsSub = document.getElementById('kv-kpi-tps-sub');
+    var truncEl = document.getElementById('kv-kpi-trunc');
+    var truncSub = document.getElementById('kv-kpi-trunc-sub');
+    var costEl = document.getElementById('kv-kpi-cost');
+    var costSub = document.getElementById('kv-kpi-cost-sub');
+    var verdict = document.getElementById('kv-verdict');
+
+    // Cost per 100 runs of spilled workload ($3/1M input + 15% output at $15/1M)
+    var spillCost100 = (spilledTokens / 1000000) * (3.0 + 0.15 * 15.0) * 100;
+
+    if(swapWedged){
+      vramEl.textContent = '31.86 + Host Swap';
+      vramSub.textContent = 'Vulkan spill -> OS swap thrash';
+      tpsEl.textContent = '1.4 tok/s';
+      tpsSub.textContent = 'Silent HTTP 200 stall (-96.6%)';
+      truncEl.textContent = failedSlots + ' / ' + activeCount + ' wedged';
+      truncSub.textContent = 'Manual SSH rescue required';
+      costEl.textContent = '$' + spillCost100.toFixed(2);
+      costSub.textContent = 'Timeout retries + cloud fallback';
+      verdict.className = 'kv-verdict bad';
+      verdict.innerHTML = '<strong>SWAP-WEDGE FAILURE:</strong> Concurrent demand (' + fmt(totalDemand) + ' tok) exceeds the ' + fmt(poolCap) + '-token pool with <code>MemoryMax=13G</code> OFF. Vulkan spills into host swap, collapsing decode to <code>1.4 tok/s</code> while <code>/health</code> stays <code>HTTP 200</code>.';
+    } else if(cgroupFenced){
+      vramEl.textContent = BASE_VRAM.toFixed(2) + ' / ' + TOTAL_VRAM.toFixed(2) + ' GiB';
+      vramSub.textContent = 'MemoryMax=13G blocked host swap';
+      tpsEl.textContent = BASE_TPS.toFixed(2) + ' tok/s';
+      tpsSub.textContent = 'Watchdog clean drain + probe gate';
+      truncEl.textContent = '0 hangs (queued)';
+      truncSub.textContent = 'Excess ' + fmt(totalDemand - poolCap) + ' tok routed cleanly';
+      costEl.textContent = '$' + spillCost100.toFixed(2);
+      costSub.textContent = 'Only overflow tokens routed to cloud';
+      verdict.className = 'kv-verdict warn';
+      verdict.innerHTML = '<strong>CGROUP FENCED (AUTO-RECOVERED):</strong> Demand (' + fmt(totalDemand) + ' tok) exceeded the 196,608-token pool, but <code>MemoryMax=13G</code> + Swap-Wedge Watchdog blocked OS swap thrash, drained excess requests cleanly, and preserved <code>40.78 tok/s</code> local throughput.';
+    } else if(!state.unified && failedSlots > 0){
+      vramEl.textContent = BASE_VRAM.toFixed(2) + ' / ' + TOTAL_VRAM.toFixed(2) + ' GiB';
+      vramSub.textContent = '13.17 GiB VRAM stranded unused';
+      tpsEl.textContent = BASE_TPS.toFixed(2) + ' tok/s';
+      tpsSub.textContent = 'Local idle while slots spill';
+      truncEl.textContent = failedSlots + ' / ' + activeCount + ' truncated';
+      truncSub.textContent = 'Blocked by 3,072 tok/slot static cap';
+      costEl.textContent = '$' + spillCost100.toFixed(2);
+      costSub.textContent = 'Avoidable cloud spill per 100 runs';
+      verdict.className = 'kv-verdict bad';
+      verdict.innerHTML = '<strong>SPLIT-KV TRUNCATION / CLOUD SPILL:</strong> ' + failedSlots + ' of ' + activeCount + ' active slot(s) exceeded the <code>3,072</code>-token static slot ceiling and spilled to paid cloud APIs ($' + spillCost100.toFixed(2) + '/100 runs). Toggle <code>--kv-unified</code> ON to serve all ' + fmt(totalDemand) + ' tokens locally at +0.00 GiB VRAM.';
+    } else {
+      vramEl.textContent = BASE_VRAM.toFixed(2) + ' / ' + TOTAL_VRAM.toFixed(2) + ' GiB';
+      vramSub.textContent = '+0.00 GiB extra VRAM delta';
+      tpsEl.textContent = BASE_TPS.toFixed(2) + ' tok/s';
+      tpsSub.textContent = '0.0% throughput regression';
+      truncEl.textContent = '0 / ' + activeCount + ' active';
+      truncSub.textContent = '100% Tier-0 local served';
+      costEl.textContent = '$0.00';
+      costSub.textContent = '$3/1M in &middot; $15/1M out avoided';
+      verdict.className = 'kv-verdict ok';
+      verdict.innerHTML = '<strong>PASS &mdash; Zero-Extra-VRAM Local Execution:</strong> ' + fmt(totalDemand) + ' concurrent tokens across ' + activeCount + ' slot(s) served inside the <code>196,608</code>-token <code>--kv-unified</code> pool at <code>40.78 tok/s</code> with <code>+0.00 GiB</code> extra VRAM and <code>$0.00</code> cloud overflow.';
+    }
+  }
+
+  activeEl.addEventListener('input', function(){
+    state.activeSlots = parseInt(activeEl.value, 10) || 1;
+    clearPresetHighlight();
+    render();
+  });
+  unifiedBtn.addEventListener('click', function(){
+    state.unified = !state.unified;
+    render();
+  });
+  cgroupBtn.addEventListener('click', function(){
+    state.cgroupFence = !state.cgroupFence;
+    render();
+  });
+  document.querySelectorAll('.kv-pbtn').forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var key = btn.getAttribute('data-preset');
+      var p = PRESETS[key];
+      if(!p) return;
+      state.activeSlots = p.activeSlots;
+      state.promptsK = p.promptsK.slice();
+      clearPresetHighlight();
+      btn.classList.add('active');
+      render();
+    });
+  });
+
+  buildSlots();
+  render();
+})();
+</script>
+</body>
+</html>

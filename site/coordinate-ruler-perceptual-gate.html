@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate — Jonathon Henderson</title>
+<meta name="description" content="120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/coordinate-ruler-perceptual-gate.html">
+<meta property="og:title" content="CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate">
+<meta property="og:description" content="120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/coordinate-ruler-perceptual-gate.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate">
+<meta name="twitter:description" content="120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 16 — Coordinate-Ruler + Set-of-Marks Grounding & Post-Click ROI Perceptual-Diff Gate",
+  "description": "120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -\u003e 98.3% (compact \u003c=28px: 16.7% -\u003e 96.7%, median error 23.6 -\u003e 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -\u003e 0%.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/coordinate-ruler-perceptual-gate.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Computer-use grounding",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 16 &middot; Computer-use grounding</span>
+  <h1>Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate</h1>
+  <p class="lede">120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate (Computer-use grounding)
+120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%. | https://jhendersonphd.github.io/ai-eval-portfolio/coordinate-ruler-perceptual-gate.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate (Computer-use grounding)
+120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%. | https://jhendersonphd.github.io/ai-eval-portfolio/coordinate-ruler-perceptual-gate.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>Case Study 13 audited the CUA parser and safety gate (<code>ops/computer_use/jev_controller.py</code>). Once a VLM outputs valid coordinates and passes the safety gate, two harder reliability failures remain in real desktop automation:</p>
+<ol><li><strong>Compact UI click miss:</strong> Raw pixel VLMs exhibit aspect-ratio scale drift near screen borders and ~20 px localization jitter on <code>1920×1080</code> displays. On large buttons (<code>148×44 px</code>) that jitter still lands inside the box; on <code>24×24</code> toolbar icons and <code>18×18</code> checkboxes it collapses into silent misses.</li><li><strong>Silent no-op verification failure:</strong> After clicking, an agent must verify whether the UI actually changed. A naive full-frame RGB diff (<code>delta_full &gt;= 0.2</code>) fails in <em>both</em> directions: - <strong>False Negative on small toggles:</strong> Flipping an <code>18×18</code> checkbox on a <code>1920×1080</code> (<code>2.07M px</code>) canvas changes the full-frame mean RGB by <code>&lt; 0.08</code> — invisible to a <code>0.2</code> full-frame threshold. - <strong>False Positive on ambient noise:</strong> A missed click while an unrelated banner, toast, or clock animates elsewhere on screen produces <code>delta_full &gt;= 0.35</code> with <code>delta_roi == 0.0</code>, fooling both full-frame-only diffing AND the shipped <code>delta_roi &gt;= 0.5 or delta_full &gt;= 0.2</code> OR rule.</li></ol>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 226" role="img" aria-label="Coordinate-Ruler and Set-of-Marks Grounding plus ROI-Primary Perceptual-Diff Gate Architecture">
+    <defs><marker id="arr16" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="150" height="176" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="87" y="48" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">1920x1080 Canvas</text>
+    <text x="87" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">120 UI targets</text>
+    <text x="87" y="88" text-anchor="middle" fill="var(--muted)" font-size="10">buttons / nav links</text>
+    <text x="87" y="104" text-anchor="middle" fill="var(--muted)" font-size="10">24px icons / 18px box</text>
+    <text x="87" y="130" text-anchor="middle" fill="var(--warn)" font-size="10.5">Raw VLM: 44.2%</text>
+    <text x="87" y="148" text-anchor="middle" fill="var(--muted)" font-size="10">compact: 16.7%</text>
+    <text x="87" y="166" text-anchor="middle" fill="var(--muted)" font-size="10">median err 23.6 px</text>
+    <line x1="162" y1="112" x2="192" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr16)"/>
+    <rect x="196" y="24" width="166" height="176" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="279" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">0..1000 Ruler + SoM</text>
+    <text x="279" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">100-unit hairlines</text>
+    <text x="279" y="88" text-anchor="middle" fill="var(--muted)" font-size="10">Ruler alone: 79.2%</text>
+    <text x="279" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">median err 10.3 px</text>
+    <text x="279" y="132" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700">+ Set-of-Marks: 98.3%</text>
+    <text x="279" y="150" text-anchor="middle" fill="var(--ok)" font-size="10.5">compact: 96.7%</text>
+    <text x="279" y="168" text-anchor="middle" fill="var(--fg2)" font-size="10.5">median err 2.3 px</text>
+    <line x1="362" y1="112" x2="392" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr16)"/>
+    <rect x="396" y="24" width="168" height="176" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="480" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Post-Click Diffs</text>
+    <text x="480" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">96 click episodes</text>
+    <text x="480" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">ROI pad (120, 90) px</text>
+    <text x="480" y="114" text-anchor="middle" fill="var(--warn)" font-size="10">Full-frame: 50% acc</text>
+    <text x="480" y="132" text-anchor="middle" fill="var(--muted)" font-size="10">0/24 small toggles</text>
+    <text x="480" y="154" text-anchor="middle" fill="var(--warn)" font-size="10">v1 OR gate: 75% acc</text>
+    <text x="480" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">24/24 ambient FP</text>
+    <line x1="564" y1="112" x2="594" y2="112" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr16)"/>
+    <rect x="598" y="24" width="150" height="176" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="673" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">ROI-Primary Gate</text>
+    <text x="673" y="72" text-anchor="middle" fill="var(--fg2)" font-size="10.5">roi &gt;= 0.5</text>
+    <text x="673" y="90" text-anchor="middle" fill="var(--fg2)" font-size="10.5">or full &gt;= 2.5</text>
+    <text x="673" y="118" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">96/96 (100%)</text>
+    <text x="673" y="140" text-anchor="middle" fill="var(--ok)" font-size="10.5">24/24 small toggles</text>
+    <text x="673" y="158" text-anchor="middle" fill="var(--ok)" font-size="10.5">0/24 ambient FP</text>
+    <text x="673" y="180" text-anchor="middle" fill="var(--muted)" font-size="10">0.000 vs PIL prod</text>
+  </svg>
+  <figcaption>Coordinate-ruler + Set-of-Marks grounding cuts median click error 10.3x (23.6 to 2.3 px) and rescues compact &lt;=28 px targets (16.7% to 96.7%); the ROI-primary post-click gate eliminates 100% of ambient-noise false accepts while catching 24/24 small toggles.</figcaption>
+</figure>
+    <p>The harness (<code>eval_ruler_perceptual.py</code>) reproduces the exact geometry of <code>ops/computer_use/jev_controller.py</code>: <code>1920×1080</code> canvas, <code>0..1000</code> normalized coordinate-ruler hairlines every 100 units (<code>draw_ruler_grid()</code>), and padded-ROI mean RGB difference (<code>pad_x=120, pad_y=90</code>, verified to <code>0.000</code> difference against <code>jev_controller.perceptual_delta()</code> on real PIL images in <code>test_closed_form_perceptual_delta_matches_production_pil</code>).</p>
+<div class='tw'><table><thead><tr><th>Experiment</th><th>Corpus</th><th>Regimes / Gates Compared</th></tr></thead><tbody><tr><td><strong>A. Spatial Grounding</strong></td><td><code>120</code> UI targets (<code>30</code> each: <code>primary_button</code>, <code>nav_link</code>, <code>compact_icon_24px</code>, <code>dense_checkbox_18px</code>) across <code>center</code>, <code>edge</code>, and <code>dense_toolbar</code></td><td><code>raw_pixel_vlm</code> vs <code>ruler_norm1000</code> vs <code>ruler_plus_som</code></td></tr><tr><td><strong>B. Post-Click Verification</strong></td><td><code>96</code> click episodes (<code>24</code> each: <code>true_large_change</code>, <code>true_small_toggle</code>, <code>miss_static_screen</code>, <code>miss_ambient_noise</code>)</td><td><code>full_frame_only</code> (<code>full &gt;= 0.2</code>) vs <code>production_or_gate</code> (<code>roi &gt;= 0.5 or full &gt;= 0.2</code>) vs <code>roi_primary_gate</code> (<code>roi &gt;= 0.5 or full &gt;= 2.5</code>)</td></tr></tbody></table></div>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Spatial Grounding Precision (<code>120</code> targets, <code>1920×1080</code>)</h3>
+<ul><li><strong>Overall delta:</strong> <strong><code>44.17% → 98.33%</code></strong> (<strong><code>+54.16 pp</code></strong>), cutting median click error <strong><code>10.3×</code></strong> (<code>23.55 px → 2.29 px</code>).</li><li><strong>Compact-target rescue:</strong> On <code>&lt;=28 px</code> icons and checkboxes, raw pixel grounding hits only <strong><code>16.67%</code></strong> (<code>10/60</code>); adding the <code>0..1000</code> ruler lifts it to <strong><code>60.00%</code></strong> (<code>36/60</code>), and Set-of-Marks lifts it to <strong><code>96.67%</code></strong> (<code>58/60</code>, <strong><code>+80.00 pp</code></strong>).</li></ul>
+<h3>2. Post-Click Perceptual-Diff Verification Gate (<code>96</code> episodes)</h3>
+<p><strong>The real defect surfaced by Experiment B:</strong> Adding padded-ROI diffing (<code>pad_x=120, pad_y=90</code>) fixed small-toggle recall (<code>0% → 100%</code>), <strong>but</strong> keeping the loose <code>or delta_full &gt;= 0.2</code> clause allowed unrelated background toasts and tickers to forge a <code>ui_changed: true</code> signal on <strong>24/24</strong> missed clicks. Raising the full-frame fallback threshold to <code>2.5</code> (full-page navigation / modal transitions only) eliminates <strong>100%</strong> of ambient-noise false accepts while preserving <strong>100%</strong> recall on both small toggles and large modal transitions.</p>
+<h3>3. Live 3-Node Local <code>Qwen4-35B-A3B</code> Visual CUA Grounding &amp; Multi-Step ATS Sandbox Validation (2026-12-06 → 2026-12-08)</h3>
+<p>To verify that the offline ruler and ROI mechanics hold against real rendered Chromium surfaces and live local VLM inference, we benchmarked the production grounding router (<code>cua_router</code>) across deterministic DOM/AT-SPI layers, a legacy <code>qwen3-vl-8b-abliterated</code> baseline, and the 3-node <code>Qwen4-35B-A3B</code> pool (<code>local-node-1</code> <code>23bca43fc270</code>, <code>local-node-2</code> <code>f2b20d9944db</code>, <code>local-node-3</code> <code>25ab26e1c6ef</code>) over <code>n=96</code> tasks per wave (<code>16</code> UI targets × <code>2</code> viewports × <code>3</code> nodes), alongside deterministic loopback ATS multi-step validation (<code>sandbox_ats</code>):</p>
+<ul><li><strong>Deterministic Rung-0 <code>measured_cdp</code> (<code>cua_router</code> DOM snap, <code>n=11</code>):</strong> <strong><code>100.0%</code></strong> (<code>11/11</code> exact, 95% Wilson CI <code>[0.7412, 1.0000]</code>), exact DOM bounding rect (<code>0 px</code> model drift), p50 <code>11.5 ms</code> · mean <code>51.6 ms</code> · max <code>455.5 ms</code>.</li><li><strong>Deterministic Desktop AT-SPI (<code>a11y_inspector.py</code>, <code>n=17</code>):</strong> <strong><code>100%</code></strong> visible/focusable tree (Wilson <code>[0.8157, 1.0000]</code>), <code>17</code> focused els (<code>6</code> terminal, <code>5</code> X11 windows), <code>174.9 ms</code> filtered (<code>2566.1 ms</code> full, <code>5.3 ms</code> X11 windows).</li><li><strong>Legacy VLM-only (<code>qwen3-vl-8b-abliterated</code> local, <code>n=11</code>):</strong> <strong><code>0.0%</code> exact</strong> (<code>0/11</code> exact; <code>11/11</code> coarse, Wilson <code>[0.0000, 0.2588]</code>), VLM guess only (no DOM snap), p50 <code>~11,000 ms</code> · max <code>23,285 ms</code>.</li><li><strong>Raw Local <code>Qwen4-35B-A3B</code> (<code>norm1000</code>, Wave 9, <code>n=96</code>):</strong> <strong><code>58.3%</code></strong> (<code>56/96</code>, Wilson <code>[0.4834, 0.6769]</code>), desktop <code>85.4%</code> · mobile <code>31.2%</code> · mean IoU <code>0.283</code>, mean <code>1577.2 ms</code> · p50 <code>1481.3 ms</code> · p95 <code>2452.1 ms</code>.</li><li><strong>Live A/B Baseline vs. Negative Control vs. Upgraded Area-Ratio CDP Snap (<code>Qwen4-35B-A3B</code>, Dec 6, <code>n=96</code> each):</strong></li><li><em>Baseline arm (<code>Qwen4-35B-A3B</code> raw):</em> <strong><code>57.3%</code></strong> (<code>55/96</code>, Wilson <code>[0.4730, 0.6672]</code>), desktop <code>89.6%</code> · mobile <code>25.0%</code> · mean IoU <code>0.286</code>, mean <code>1297.3 ms</code> · p50 <code>1419.8 ms</code> · p95 <code>1609.6 ms</code>.</li><li><em>Negative control (<code>d=0</code> containment snap):</em> <strong><code>45.8%</code></strong> (<code>44/96</code>, <code>-10.4 pp</code>, Wilson <code>[0.3622, 0.5577]</code>), <code>15</code> desktop container hijacks · mean IoU <code>0.248</code> (<code>~1,300–1,420 ms</code>, negative control FAIL).</li><li><em>Upgraded area-ratio CDP snap (<code>cua_router</code>):</em> <strong><code>72.9%</code></strong> (<code>70/96</code>, <strong><code>+15.6 pp</code></strong>, Wilson <code>[0.6327, 0.8080]</code>), desktop <code>89.6%</code> · mobile <strong><code>56.2%</code></strong> · mean IoU <code>0.366</code>, mean <code>1297.3 ms</code> · p50 <code>1419.8 ms</code> · p95 <code>1609.6 ms</code>.</li><li><strong>3-Node Regression Waves 1 → 2 → 3 (<code>n=96</code> per wave, Dec 7):</strong></li><li><em>Wave 1 (pre-scroll fix):</em> <strong><code>63.5%</code></strong> (<code>61/96</code>, Wilson <code>[0.5357, 0.7248]</code>), desktop <code>95.8%</code> (<code>46/48</code>) · <code>mobile/demo</code> <code>0.0%</code> (<code>0/24</code>, <code>-39..-50</code> norm-unit shift) · mean IoU <code>0.431</code>, mean <code>1193.4 ms</code> · p50 <code>1247.2 ms</code>.</li><li><em>Wave 2 (post-scroll fix, <code>local-node-3</code> queued):</em> <strong><code>72.9%</code></strong> (<code>70/96</code>, Wilson <code>[0.6327, 0.8080]</code>), desktop <code>87.5%</code> (<code>42/48</code>) · <code>mobile/demo</code> <code>58.3%</code> (<code>14/24</code>, <code>dy=0</code>) · mean IoU <code>0.364</code>, p50 <code>1992.5 ms</code> · <code>2/3</code> nodes PASS (<code>local-node-3</code> <code>6/9</code> gates, <code>3</code> schema misses).</li><li><em>Wave 3 (all <code>3/3</code> nodes <code>9/9</code> gates PASS):</em> <strong><code>71.9%</code></strong> (<code>69/96</code>, Wilson <code>[0.6217, 0.7989]</code>), desktop <strong><code>91.7%</code></strong> (<code>44/48</code>) · mobile <code>52.1%</code> (<code>mob/demo 12/24</code>, <code>dy=0</code>) · mean IoU <code>0.360</code>, mean <code>3401.1 ms</code> · p50 <code>2479.6 ms</code>, <code>0</code> schema/transport misses (<code>27/27</code> misses = <code>compact_thin_strip_off_target</code>).</li><li><strong>Per-node Wave 3 parity (<code>n=32</code> each):</strong> <code>local-node-1</code> (<code>23bca43fc270</code>) <code>23/32</code> (<code>71.9%</code>, IoU <code>0.362</code>, p50 <code>1536.0 ms</code>, <code>9/9</code> gates), <code>local-node-2</code> (<code>f2b20d9944db</code>) <code>22/32</code> (<code>68.8%</code>, IoU <code>0.343</code>, p50 <code>2351.4 ms</code>, <code>9/9</code> gates), and <code>local-node-3</code> (<code>25ab26e1c6ef</code>) <code>24/32</code> (<code>75.0%</code>, IoU <code>0.377</code>, p50 <code>5547.4 ms</code>, <code>9/9</code> gates). All <code>27/27</code> Wave 3 misses belong to <code>compact_thin_strip_off_target</code> (<code>&lt;20</code> norm-unit nav strips), validating the exact failure mechanism isolated offline in Experiment A.</li><li><strong>Scroll-offset AST defect closure (<code>ops/computer_use/cua_ground_truth.py</code>):</strong> Adding <code>window.scrollX</code>/<code>window.scrollY</code> offsets to <code>_FULLPAGE_EXPRESSION</code> and calling <code>window.scrollTo({left: 0, top: 0, behavior: &#x27;instant&#x27;})</code> prior to <code>Page.captureScreenshot</code> eliminated the <code>-39..-50</code> norm-unit vertical <code>gt_box</code> shift (<code>dy=0</code> across <code>8/8</code> demo tasks), lifting <code>mobile/demo</code> from <code>0/24</code> (<code>0.0%</code>) in Wave 1 to <code>14/24</code> (<code>58.3%</code>, Wave 2) and <code>12/24</code> (<code>50.0%</code>, Wave 3).</li><li><strong>Local Loopback-Only Multi-Step ATS Sandbox (<code>sandbox_ats</code>, 2026-12-08):</strong> Verified deterministic multi-step form clones (<code>Greenhouse</code>, <code>Ashby</code>, <code>Lever</code>) enforcing non-loopback host refusal, bad-email/phone traps, unpicked searchable-combobox rejection, non-PDF resume refusal, and <code>POST /api/submit</code> HTTP <code>422</code>/<code>201</code> JSONL receipt validation. In <code>test_sandbox_ats.py</code> (<code>2026-12-08</code>), <strong><code>7/8</code> checks passed</strong> (loopback safety, HTTP API receipt round-trips, and full multi-step <code>Greenhouse</code> and <code>Ashby</code> Playwright trap-recovery E2E); <strong><code>1/8</code> failed</strong> on <code>Lever</code>&#x27;s <code>#loc-listbox li[role=&#x27;option&#x27;]</code> visibility timeout (<code>30000 ms</code>) — disclosed directly rather than masked. External portals stay strictly <code>--stop-before-submit</code>.</li></ul>
+<hr>
+    <div class="tw"><table><thead><tr><th>Grounding Regime</th><th>Overall Hit Rate</th><th>95% Wilson CI</th><th>Compact (<code>&lt;=28 px</code>) Hit Rate</th><th>Median Error</th><th>p95 Error</th></tr></thead><tbody><tr><td><strong>Raw Pixel VLM</strong></td><td><strong>44.17%</strong> (<code>53/120</code>)</td><td><code>[0.3560, 0.5310]</code></td><td><strong>16.67%</strong> (<code>10/60</code>)</td><td><code>23.55 px</code></td><td><code>51.40 px</code></td></tr><tr><td><strong><code>0..1000</code> Coordinate-Ruler</strong></td><td><strong>79.17%</strong> (<code>95/120</code>)</td><td><code>[0.7105, 0.8547]</code></td><td><strong>60.00%</strong> (<code>36/60</code>)</td><td><code>10.34 px</code></td><td><code>22.39 px</code></td></tr><tr><td><strong>Coordinate-Ruler + Set-of-Marks (SoM)</strong></td><td><strong>98.33%</strong> (<code>118/120</code>)</td><td><code>[0.9413, 0.9954]</code></td><td><strong>96.67%</strong> (<code>58/60</code>)</td><td><strong><code>2.29 px</code></strong></td><td><strong><code>4.95 px</code></strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Verification Gate</th><th>Overall Accuracy</th><th>95% Wilson CI</th><th>Small-Toggle Recall (<code>24</code> cases)</th><th>Ambient-Noise False Accepts (<code>24</code> misses)</th></tr></thead><tbody><tr><td><strong>Full-Frame Only</strong> (<code>delta_full &gt;= 0.2</code>)</td><td><strong>50.00%</strong> (<code>48/96</code>)</td><td><code>[0.4019, 0.5981]</code></td><td><strong>0.00%</strong> (<code>0/24</code>)</td><td><strong>100.00%</strong> (<code>24/24</code>)</td></tr><tr><td><strong>Shipped v1 OR Gate</strong> (<code>roi &gt;= 0.5 or full &gt;= 0.2</code>)</td><td><strong>75.00%</strong> (<code>72/96</code>)</td><td><code>[0.6549, 0.8259]</code></td><td><strong>100.00%</strong> (<code>24/24</code>)</td><td><strong>100.00%</strong> (<code>24/24</code>)</td></tr><tr><td><strong>ROI-Primary v2 Gate</strong> (<code>roi &gt;= 0.5 or full &gt;= 2.5</code>)</td><td><strong>100.00%</strong> (<code>96/96</code>)</td><td><code>[0.9615, 1.0000]</code></td><td><strong>100.00%</strong> (<code>24/24</code>)</td><td><strong>0.00%</strong> (<code>0/24</code>)</td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>Explore the live <a href="playground.html#cs16-ruler">CS 16 Coordinate-Ruler &amp; ROI Perceptual-Gate Sandbox</a> (toggle Raw Pixel VLM vs <code>0..1000</code> Ruler vs Ruler + Set-of-Marks and drag ROI vs ambient full-frame pixel diff sliders), compare with <a href="vlm-computer-use-grounding.html">CS 13 (parser &amp; safety gate)</a>, or run <code>python3 runs/coordinate-ruler-perceptual-gate/eval_ruler_perceptual.py</code> offline in under 0.5 s to reproduce every grounding error curve and ROI perceptual-diff table.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    <ul><li><strong>Coordinate normalization is necessary but not sufficient for dense toolbars.</strong> The <code>0..1000</code> ruler removes global scale bias (<code>+35.0 pp</code> overall), but sub-10 px precision on <code>18×18</code> checkboxes requires discrete Set-of-Marks anchor selection (<code>+19.2 pp</code> further gain, <code>96.67%</code> compact hit rate).</li><li><strong>Post-action verification must be localized.</strong> Global pixel diffing conflates unrelated screen activity with click success and blinds the agent to small-element state flips.</li><li><strong>Exact closed-form math matches PIL to <code>0.000</code>.</strong> The offline harness reproduces the production PIL <code>perceptual_delta()</code> calculation bit-for-bit in pure Python stdlib so any hiring manager can verify every number in <code>&lt;0.5 s</code> with zero dependencies.</li></ul>
+<h3>What this study does NOT claim (Honest Scope &amp; Caveats)</h3>
+<ul><li><strong>Offline geometry model vs. live 3-node telemetry:</strong> Experiments A &amp; B (<code>120</code> targets, <code>360</code> grounding trials, <code>96</code> perceptual episodes; <code>raw_sha256: 7df7f5b3f382</code>) run a deterministic stdlib geometry model (<code>seed=42</code>, <code>&lt;0.5 s</code>) so any stranger can reproduce the exact numbers offline; Section 3 separately reports real <code>Qwen4-35B-A3B</code> 3-node runs (<code>n=96</code>/wave) and local <code>sandbox_ats</code> runs (<code>7/8</code> passed, <code>1</code> Lever combobox visibility failure open).</li><li><strong>Selective CDP proxy-snap caveat:</strong> In live <code>cua_router</code> A/B and regression waves, predictions within <code>SNAP_MAX_DIST_NORM=60</code> snap to measured CDP bounding boxes; predictions beyond <code>60</code> norm units remain <code>off_target</code> (<code>26/96</code> in Wave 2, <code>27/96</code> in Wave 3), so snap is selective rather than an oracle leak.</li><li><strong>No autonomous external form submission:</strong> All multi-step ATS form validation runs strictly against local loopback clones; real external job portals remain <code>--stop-before-submit</code> behind explicit human review.</li></ul>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/coordinate-ruler-perceptual-gate/
+├── README.md
+├── eval_ruler_perceptual.py          # stdlib-only deterministic harness (&lt;0.5s)
+├── results.json                      # grounding + perceptual-gate tables &amp; CIs
+├── test_ruler_perceptual.py          # 7 pytest tests (incl. PIL equivalence)
+└── raw/
+    ├── grounding_trials.jsonl        # 360 trials (120 targets x 3 regimes)
+    └── perceptual_episodes.jsonl     # 96 post-click verification episodes</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 — 3-D Pareto, Agentic Pyramid &amp; CUA Spec</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 4 — 3-D Pareto &amp; Agentic/CUA Evals)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

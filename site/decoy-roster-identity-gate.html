@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges — Jonathon Henderson</title>
+<meta name="description" content="A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/decoy-roster-identity-gate.html">
+<meta property="og:title" content="CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges">
+<meta property="og:description" content="A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/decoy-roster-identity-gate.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges">
+<meta name="twitter:description" content="A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters & Attribute-Grounded VLM Judges",
+  "description": "A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/decoy-roster-identity-gate.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Multimodal QA",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 15 &middot; Multimodal QA</span>
+  <h1>Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges</h1>
+  <p class="lede">A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges (Multimodal QA)
+A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual. | https://jhendersonphd.github.io/ai-eval-portfolio/decoy-roster-identity-gate.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges (Multimodal QA)
+A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual. | https://jhendersonphd.github.io/ai-eval-portfolio/decoy-roster-identity-gate.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>A generative-video QA gate that checks identity with <strong>one</strong> reference embedding answers the wrong question. It asks <em>&quot;is this frame close to the target reference?&quot;</em> — which is a statement about the <strong>reference</strong>, not about the <strong>subject</strong>. A clip carrying the wrong identity can score <code>0.92</code> against that reference and sail through, because the reference was captured under conditions that resemble the wrong subject.</p>
+<p>This is not a hypothetical failure mode. It is what the production lane&#x27;s own measurements force:</p>
+<ol><li><strong>A near-duplicate capture destroys the absolute cosine.</strong> When the target reference and a rival reference were captured under nearly identical conditions, they correlated at <strong><code>0.95</code></strong>. Two references that correlate at <code>0.95</code> carry almost the same information, so a cosine against one of them cannot separate their subjects — but the <strong>rank</strong> between them still can.</li><li><strong>On a rendered frame the embedding rank can be noise while the attributes stay readable.</strong> The production lane found rendered frames where the target and a rival reference sat within <code>0.02</code> of each other — inside the noise — while the discriminating attributes (hair colour, eye colour) were still legible to a vision judge.</li></ol>
+<p>So the fix is not &quot;a better threshold&quot;. It is <strong>two more instruments</strong> and an honest account of what each one can and cannot see:</p>
+<ul><li>a <strong>decoy roster</strong> — rank the subject against every roster member instead of scoring it against one;</li><li>an <strong>attribute-grounded VLM judge</strong> — read the discriminating attributes directly and compare them to the target&#x27;s <em>verified</em> attributes.</li></ul>
+<p>This study builds both, measures them against the single-reference baseline on a controlled corpus, and reports the residual failure that neither instrument removes.</p>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 236" role="img" aria-label="Decoy-Roster Identity Gate Architecture: an 88-frame corpus with exact cosines through four instruments - single reference, decoy roster, attribute-grounded VLM judge and the combined gate - into the false-accept comparison and the roster-coverage counterfactual">
+    <defs><marker id="arr15" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="40" width="140" height="150" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="82" y="64" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Frame corpus</text>
+    <text x="82" y="84" text-anchor="middle" fill="var(--fg2)" font-size="10.5">11 clips, 88 frames</text>
+    <text x="82" y="104" text-anchor="middle" fill="var(--muted)" font-size="10">exact cosines by</text>
+    <text x="82" y="120" text-anchor="middle" fill="var(--muted)" font-size="10">construction</text>
+    <text x="82" y="142" text-anchor="middle" fill="var(--fg2)" font-size="10.5">6 strata, seed 42</text>
+    <text x="82" y="162" text-anchor="middle" fill="var(--muted)" font-size="10">no media read</text>
+    <text x="82" y="180" text-anchor="middle" fill="var(--muted)" font-size="10">synthetic ids only</text>
+    <line x1="152" y1="115" x2="182" y2="115" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr15)"/>
+    <rect x="186" y="16" width="150" height="66" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.6"/>
+    <text x="261" y="38" text-anchor="middle" fill="var(--warn)" font-size="11.5" font-weight="700">Single reference</text>
+    <text x="261" y="56" text-anchor="middle" fill="var(--fg2)" font-size="10.5">cos &gt;= 0.75</text>
+    <text x="261" y="72" text-anchor="middle" fill="var(--warn)" font-size="10">AUC 0.5242 - a coin flip</text>
+    <rect x="186" y="90" width="150" height="66" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="261" y="112" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">Decoy roster</text>
+    <text x="261" y="130" text-anchor="middle" fill="var(--fg2)" font-size="10.5">target beats all members</text>
+    <text x="261" y="146" text-anchor="middle" fill="var(--muted)" font-size="10">AUC 0.7984 shipped</text>
+    <rect x="186" y="164" width="150" height="66" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="261" y="186" text-anchor="middle" fill="var(--accent)" font-size="11.5" font-weight="700">Attribute VLM judge</text>
+    <text x="261" y="204" text-anchor="middle" fill="var(--fg2)" font-size="10.5">hair + eye vs verified</text>
+    <text x="261" y="220" text-anchor="middle" fill="var(--muted)" font-size="10">AUC 0.9250</text>
+    <line x1="336" y1="115" x2="366" y2="115" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr15)"/>
+    <rect x="370" y="40" width="140" height="150" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="440" y="64" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Combined gate</text>
+    <text x="440" y="84" text-anchor="middle" fill="var(--fg2)" font-size="10.5">all three must agree</text>
+    <text x="440" y="106" text-anchor="middle" fill="var(--muted)" font-size="10">wrong-identity clip:</text>
+    <text x="440" y="122" text-anchor="middle" fill="var(--warn)" font-size="10">single ref 8/8 ACCEPTED</text>
+    <text x="440" y="138" text-anchor="middle" fill="var(--ok)" font-size="10">roster 0/8, attr 0/8</text>
+    <text x="440" y="162" text-anchor="middle" fill="var(--fg2)" font-size="10.5">clip FAR 0.0000</text>
+    <text x="440" y="180" text-anchor="middle" fill="var(--muted)" font-size="10">vs 1.0000 baseline</text>
+    <line x1="510" y1="115" x2="540" y2="115" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr15)"/>
+    <rect x="544" y="16" width="204" height="104" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.4"/>
+    <text x="646" y="38" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">Coverage counterfactual</text>
+    <text x="646" y="58" text-anchor="middle" fill="var(--fg2)" font-size="10.5">same algorithm, wider roster</text>
+    <text x="646" y="78" text-anchor="middle" fill="var(--muted)" font-size="10">shipped roster 3/5 caught</text>
+    <text x="646" y="96" text-anchor="middle" fill="var(--ok)" font-size="10">extended roster 5/5</text>
+    <text x="646" y="112" text-anchor="middle" fill="var(--muted)" font-size="10">residual = COVERAGE</text>
+    <rect x="544" y="130" width="204" height="104" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="646" y="152" text-anchor="middle" fill="var(--fg)" font-size="11.5" font-weight="700">Negative controls</text>
+    <text x="646" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">degenerate judge accepts 8/8</text>
+    <text x="646" y="188" text-anchor="middle" fill="var(--muted)" font-size="10">roster w/o the rival accepts 8/8</text>
+    <text x="646" y="204" text-anchor="middle" fill="var(--muted)" font-size="10">one-member roster = baseline</text>
+    <text x="646" y="222" text-anchor="middle" fill="var(--ok)" font-size="10">all three controls PASS</text>
+  </svg>
+  <figcaption>Decoy-roster identity gate: one 88-frame corpus with exact cosines is scored by four instruments. The single reference accepts the wrong-identity clip at 0.92; the roster, the attribute judge and the combined gate reject it, and a counterfactual shows the residual failure is roster coverage.</figcaption>
+</figure>
+    <h3>1. A reference factor model with exact cosines</h3>
+<p>Every subject is a unit vector in a 12-dimensional space. The shared first axis is the <strong>capture lineage</strong>: a reference that loads heavily on it is a near-duplicate capture of the target. Each subject also owns a private axis, so no two subjects share one.</p>
+<pre><code>target_ref     lineage 1.00      decoy_1_ref    lineage 0.95   &lt;- the near-duplicate
+decoy_2_ref    lineage 0.88      decoy_3_ref    lineage 0.84
+subject_e_ref  lineage 0.93      subject_f_ref  lineage 0.87
+</code></pre>
+<p>The cast Gram matrix is <strong>derived</strong> from these vectors, so every correlation is exact and the matrix is positive definite by construction — a corpus whose cast is not realisable would be fiction, so the harness asserts it.</p>
+<p>A frame is its subject&#x27;s reference plus a <strong>rendering component orthogonal to every reference</strong>. Because that component is orthogonal to the whole cast, the frame&#x27;s cosine against the target is exactly</p>
+<p>$$\text{cos}(\text{frame}, \text{target}) = \frac{G[\text{subject}][\text{target}]}{\sqrt{1 + e^2}}$$</p>
+<p>so choosing <code>rho = target_cosine / G[subject][target]</code> fixes the target cosine <strong>exactly</strong> and every other cosine follows from the factor model. There is <strong>no sampling noise in the cosines at all</strong>, and <code>frame_for()</code> <em>refuses</em> an impossible frame rather than faking it.</p>
+<h3>2. The four instruments</h3>
+<div class='tw'><table><thead><tr><th>Instrument</th><th>Frame accepts when</th><th>Production basis</th></tr></thead><tbody><tr><td><strong>Single reference</strong></td><td><code>cos(frame, target_ref) &gt;= 0.75</code></td><td>the naive absolute-cosine gate</td></tr><tr><td><strong>Decoy roster</strong></td><td>the target&#x27;s cosine is the highest of all roster members</td><td>the production <em>video</em> instrument — &quot;does the subject in the frame match the TARGET better than every other roster character?&quot;</td></tr><tr><td><strong>Attribute-grounded VLM judge</strong></td><td>the VLM&#x27;s hair <strong>and</strong> eye reading matches the target&#x27;s <em>verified</em> attributes</td><td>the production attribute rule, imported</td></tr><tr><td><strong>Combined</strong></td><td>all three</td><td>the recommended gate</td></tr></tbody></table></div>
+<p>A <strong>clip</strong> is accepted when at least <code>90%</code> of its frames are accepted — the production video win-rate bar.</p>
+<h3>3. The corpus: 11 clips, 88 frames, five strata</h3>
+<div class='tw'><table><thead><tr><th>Stratum</th><th>Clips</th><th>Subject</th><th>Target cosine</th><th>What it isolates</th></tr></thead><tbody><tr><td><code>same_subject_positive</code></td><td>5</td><td><code>target_ref</code></td><td><code>0.750</code>–<code>0.995</code></td><td>the easy positives</td></tr><tr><td><code>same_subject_hard_render</code></td><td>1</td><td><code>target_ref</code></td><td><code>0.700</code>–<code>0.760</code></td><td>a correct subject the absolute threshold <strong>rejects</strong></td></tr><tr><td><strong><code>wrong_identity_near_duplicate</code></strong></td><td><strong>1</strong></td><td><strong><code>decoy_1_ref</code></strong></td><td><strong><code>0.920</code></strong></td><td><strong>the blind spot: the rival IS in the roster and IS a near-duplicate</strong></td></tr><tr><td><code>wrong_identity_in_roster</code></td><td>2</td><td><code>decoy_2_ref</code>, <code>decoy_3_ref</code></td><td><code>0.770</code>–<code>0.840</code></td><td>a wrong subject the roster can rank</td></tr><tr><td><code>wrong_identity_outside_roster</code></td><td>1</td><td><code>subject_f_ref</code></td><td><code>0.830</code>–<code>0.865</code></td><td>a wrong subject the roster <strong>cannot rank</strong></td></tr><tr><td><code>wrong_identity_attribute_collision</code></td><td>1</td><td><code>subject_e_ref</code></td><td><code>0.885</code>–<code>0.920</code></td><td>a wrong subject carrying the target&#x27;s <strong>verified</strong> hair <em>and</em> eye colour</td></tr></tbody></table></div>
+<p>The attributes are set so that <code>decoy_1_ref</code> <strong>shares the target&#x27;s hair colour</strong> (hair alone cannot separate them) and <code>subject_e_ref</code> shares <strong>both</strong> hair and eyes (the attribute judge cannot separate it either). Those two are the honest hard cases.</p>
+<h3>4. Three negative controls, each of which must FAIL to catch the defect</h3>
+<p>A control that still catches the defect proves nothing. Each control isolates <em>what</em> is doing the work:</p>
+<ol><li><strong>Degenerate always-accept judge</strong> — accepts <code>8/8</code>. Proves the study&#x27;s judge can fail.</li><li><strong>The same ranking algorithm on a roster WITHOUT the rival the clip depicts</strong> — accepts <code>8/8</code>. Proves the decoy roster&#x27;s power comes from <strong>which decoys are in it</strong>, not from the mere existence of several references.</li><li><strong>A one-member roster vs the single-reference baseline</strong> — agrees <strong>frame for frame</strong>, <code>8/8</code>. Proves the decoys are what change the verdict.</li></ol>
+<hr>
+    <h2>Results</h2>
+    <h3>1. The headline: the wrong-identity clip the naive gate passes</h3>
+<p><code>wrong_identity_near_duplicate_c06</code> — 8 frames, every frame carrying <strong>exactly <code>0.92</code></strong> against the single reference.</p>
+<p>The roster&#x27;s per-frame diagnosis: the closest other member is <code>decoy_1_ref</code> at a <strong>median margin of <code>-0.048421</code></strong> — the target is beaten by the rival on every frame.</p>
+<h3>2. Clip-level confusion (<code>n = 11</code> clips: 6 correct, 5 wrong)</h3>
+<h3>3. Frame-level ROC (<code>n = 88</code> frames: 48 correct, 40 wrong)</h3>
+<p>The single reference&#x27;s AUC of <code>0.5242</code> is the number that matters: <strong>a coin flip</strong>. A single cosine carries almost no information about which subject a frame depicts when the reference set contains a near-duplicate.</p>
+<h3>4. Per-stratum clip outcomes</h3>
+<h3>5. The roster-coverage counterfactual — the load-bearing result</h3>
+<p>The shipped roster has four members. Two of the wrong-identity subjects are <strong>not in it</strong>, and a ranking algorithm cannot rank a subject it does not contain. So the counterfactual re-runs the <strong>same</strong> roster algorithm with a roster that covers the whole cast:</p>
+<p><strong>Every</strong> wrong clip the shipped roster misses is caught once the roster covers the subject&#x27;s own peer group. The residual failure is therefore <strong>roster coverage, not the ranking algorithm</strong> — and that is a different fix with a different cost, because coverage is a roster-maintenance problem, not an algorithm problem.</p>
+<h3>6. The attribute judge is only worth what the VLM is worth</h3>
+<p>The judge&#x27;s failure mode that matters is <strong>misidentification</strong> — reading the frame&#x27;s subject as the <em>target</em> rather than as the rival it is. Past roughly <code>10%</code>, the attribute judge stops rejecting the wrong clip on its own.</p>
+<h3>7. Negative controls</h3>
+<hr>
+    <div class="tw"><table><thead><tr><th>Instrument</th><th>Frames accepted</th><th>Clip verdict</th></tr></thead><tbody><tr><td><strong>Single reference (<code>&gt;= 0.75</code>)</strong></td><td><strong>8 / 8</strong></td><td><strong>ACCEPTED</strong></td></tr><tr><td>Decoy roster</td><td>0 / 8</td><td>rejected</td></tr><tr><td>Attribute-grounded VLM judge</td><td>0 / 8</td><td>rejected</td></tr><tr><td>Combined</td><td>0 / 8</td><td>rejected</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Instrument</th><th>True accept</th><th>False accept</th><th><strong>False-accept rate</strong></th><th>95% Wilson CI</th><th>Sensitivity</th><th>95% Wilson CI</th></tr></thead><tbody><tr><td>Single reference</td><td>5</td><td>5</td><td><strong>1.0000</strong></td><td><code>[0.5655, 1.0000]</code></td><td>0.8333</td><td><code>[0.4365, 0.9699]</code></td></tr><tr><td>Decoy roster (shipped)</td><td>6</td><td>2</td><td><strong>0.4000</strong></td><td><code>[0.1176, 0.7693]</code></td><td>1.0000</td><td><code>[0.6097, 1.0000]</code></td></tr><tr><td>Decoy roster (extended)</td><td>6</td><td>0</td><td><strong>0.0000</strong></td><td><code>[0.0000, 0.4345]</code></td><td>1.0000</td><td><code>[0.6097, 1.0000]</code></td></tr><tr><td>Attribute-grounded VLM judge</td><td>6</td><td>0</td><td><strong>0.0000</strong></td><td><code>[0.0000, 0.4345]</code></td><td>1.0000</td><td><code>[0.6097, 1.0000]</code></td></tr><tr><td><strong>Combined</strong></td><td>5</td><td>0</td><td><strong>0.0000</strong></td><td><code>[0.0000, 0.4345]</code></td><td>0.8333</td><td><code>[0.4365, 0.9699]</code></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Instrument</th><th>ROC AUC</th><th>True accept</th><th>False accept</th><th>Sensitivity</th><th>False-accept rate</th></tr></thead><tbody><tr><td>Single reference</td><td><strong>0.5242</strong></td><td>42</td><td>40</td><td>0.8750</td><td><strong>1.0000</strong></td></tr><tr><td>Decoy roster (shipped)</td><td><strong>0.7984</strong></td><td>48</td><td>16</td><td>1.0000</td><td>0.4000</td></tr><tr><td>Decoy roster (extended)</td><td><strong>1.0000</strong></td><td>48</td><td>0</td><td>1.0000</td><td>0.0000</td></tr><tr><td>Attribute-grounded VLM judge</td><td><strong>0.9250</strong></td><td>48</td><td>6</td><td>1.0000</td><td>0.1500</td></tr><tr><td>Combined</td><td><strong>0.9000</strong></td><td>42</td><td>6</td><td>0.8750</td><td>0.1500</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Stratum</th><th>Clips</th><th>Single ref</th><th>Roster (shipped)</th><th>Roster (extended)</th><th>Attribute</th><th>Combined</th></tr></thead><tbody><tr><td><code>same_subject_positive</code></td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td><td>5</td></tr><tr><td><code>same_subject_hard_render</code></td><td>1</td><td><strong>0</strong></td><td>1</td><td>1</td><td>1</td><td><strong>0</strong></td></tr><tr><td><code>wrong_identity_near_duplicate</code></td><td>1</td><td><strong>1</strong></td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><code>wrong_identity_in_roster</code></td><td>2</td><td><strong>2</strong></td><td>0</td><td>0</td><td>0</td><td>0</td></tr><tr><td><code>wrong_identity_outside_roster</code></td><td>1</td><td><strong>1</strong></td><td><strong>1</strong></td><td>0</td><td>0</td><td>0</td></tr><tr><td><code>wrong_identity_attribute_collision</code></td><td>1</td><td><strong>1</strong></td><td><strong>1</strong></td><td>0</td><td><strong>0</strong></td><td>0</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Roster</th><th>Wrong clips caught</th><th>Missed</th><th>False-accept rate</th></tr></thead><tbody><tr><td>Shipped (4 members)</td><td>3 / 5</td><td><strong>2</strong></td><td>0.4000</td></tr><tr><td>Extended (covers the whole cast)</td><td><strong>5 / 5</strong></td><td><strong>0</strong></td><td><strong>0.0000</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>VLM misidentification rate</th><th>Frames rejected</th><th>Clip rejected</th></tr></thead><tbody><tr><td>0.0%</td><td>8 / 8</td><td>yes</td></tr><tr><td>1.0%</td><td>8 / 8</td><td>yes</td></tr><tr><td>5.0%</td><td>8 / 8</td><td>yes</td></tr><tr><td>10.0%</td><td>6 / 8</td><td><strong>no</strong></td></tr><tr><td>20.0%</td><td>7 / 8</td><td><strong>no</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Control</th><th>Measurement</th><th>Result</th></tr></thead><tbody><tr><td>Degenerate always-accept judge</td><td>accepts <code>8/8</code></td><td><strong>PASS</strong> — the study&#x27;s judge can fail</td></tr><tr><td><strong>Same ranking algorithm, roster WITHOUT the rival the clip depicts</strong></td><td>accepts <code>8/8</code></td><td><strong>PASS</strong> — the decoys&#x27; <em>identity</em> is what carries the decision</td></tr><tr><td>One-member roster vs the single-reference baseline</td><td>agrees frame for frame, <code>8/8</code></td><td><strong>PASS</strong> — the decoys are what change the verdict</td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>The <a href="playground.html#multimodal">playground's threshold panel</a> lets you re-score this corpus at any identity threshold and watch the false-accept rate move. The point of this study is that no threshold fixes the blind spot: at <code>0.92</code> the single reference still accepts a clip that the roster and the attribute judge both reject, because the question a single cosine asks has no answer when a near-duplicate reference exists.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    <h3>What worked</h3>
+<ul><li><strong>Asking the question that has an answer.</strong> &quot;Is the subject closer to the target than to every other roster member?&quot; always has an answer; &quot;is the subject&#x27;s cosine above <code>0.75</code>?&quot; does not, when a near-duplicate reference exists. The roster moved the frame-level AUC from <code>0.5242</code> to <code>0.7984</code> on the shipped roster and to <code>1.0000</code> on a covered one.</li><li><strong>Making the corpus exact instead of sampled.</strong> The factor model removes noise from the cosines entirely, so the reported <code>0.92</code> is the number the corpus contains, not a draw from a distribution. A harness that <em>refuses</em> an impossible frame is worth more than one that rounds a wrong number.</li><li><strong>Controls that must fail.</strong> The roster-without-the-rival control is the one that makes the roster claim credible: the same algorithm, the same frames, a different roster membership, and the wrong clip sails through.</li></ul>
+<h3>What this study does NOT claim (explicit limits)</h3>
+<ul><li><strong>Synthetic embedding space, not a face encoder.</strong> The frames are unit vectors in a factor model with a known ground truth. This measures the <strong>gate</strong>, not any encoder&#x27;s accuracy. Real rendered frames carry occlusion, motion blur and lighting shift that widen the embedding variance.</li><li><strong>The attribute judge&#x27;s win on the collision stratum is fragile, and it is reported as such.</strong> <code>subject_e_ref</code> carries the target&#x27;s <em>verified</em> hair <strong>and</strong> eye colour, so a <strong>perfect</strong> VLM would accept it. It is rejected in this corpus only because the VLM misread an attribute in 2 of 8 frames. The extended roster rejects it <strong>structurally</strong>. Roster coverage — not judge accuracy — is the load-bearing mitigation, and the artifact says so in a <code>fragility_note</code> field.</li><li><strong>The combined gate costs one true positive.</strong> A correct subject rendered at <code>0.700</code> is rejected by the combined gate (the absolute threshold) and accepted by the roster and the attribute judge. One false reject in exchange for zero false accepts is a real trade, and it is a decision an operator has to make explicitly, not a free win.</li><li><strong>Small denominators.</strong> <code>n = 11</code> clips, <code>n = 88</code> frames. The Wilson intervals are wide and are printed on every rate: the clip-level false-accept-rate CI for the single reference is <code>[0.5655, 1.0000]</code>. The <strong>direction</strong> and the <strong>exactness</strong> of the per-frame comparison are the findings; the population-level rate is not.</li><li><strong>The corpus is synthetic and the VLM is modelled.</strong> The judge&#x27;s misidentification rate is a parameter swept in §6, not a measurement of any deployed model.</li></ul>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/decoy-roster-identity-gate/
+├── README.md                          # Reproduction commands, the finding, the limits
+├── eval_decoy_roster.py               # the harness: factor model, 4 instruments, controls
+├── results.json                       # ROC + AUC, confusion, coverage counterfactual, sweep, controls
+├── test_decoy_roster.py               # 26 pytest regression tests (offline)
+└── raw/
+    ├── frames.jsonl                   # all 88 frames: cosines, attributes, readings, verdicts
+    └── clips.jsonl                    # all 11 clips: per-instrument verdicts</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/02-golden-set-curation-and-wilson-gate.md" target="_blank" rel="noopener">Template 02 — Golden-Set Curation &amp; Wilson CI Gate</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-2-golden-sets" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 2 — Proprietary Data Golden-Set Curation)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

@@ -1,0 +1,1099 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return — Jonathon Henderson</title>
+<meta name="description" content="Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html">
+<meta property="og:title" content="CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return">
+<meta property="og:description" content="Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return">
+<meta name="twitter:description" content="Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 23 — Zero-Flicker Viseme Motion-Graph & Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames & \u003c50ms Neutral-Pose Return", "description": "Replacing naive React \u003cvideo key={clip}\u003e remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and \u003c50ms neutral-pose return on TTS audio stop.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}, "about": ["Zero-Flicker Viseme Motion-Graph", "Wang-SSIM Lower-Face ROI Seam Scoring", "Dynamic Programming Duration Beam Search", "requestVideoFrameCallback Dual-Buffer Compositor"]}
+</script>
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.av-sim{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.av-sim h3{margin:0 0 6px;font-size:18px;color:var(--fg)}
+.av-sim .av-sub{margin:0 0 14px;font-size:13.5px;color:var(--fg2)}
+.av-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:4px;border:1px solid var(--line);border-radius:11px;background:var(--panel2);max-width:100%}
+.av-tab{min-height:46px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--fg2);font:600 13px/1.2 inherit;cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center}
+.av-tab:hover{border-color:var(--accent);color:var(--fg)}
+.av-tab[aria-selected="true"]{background:var(--accent);border-color:var(--accent);color:#0b0d12;font-weight:700}
+[data-theme="light"] .av-tab[aria-selected="true"]{color:#fff}
+.av-tab:focus-visible,.av-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.av-pane{display:none}
+.av-pane.on{display:block}
+.av-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 12px}
+.av-chip{min-height:46px;padding:8px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);color:var(--fg2);font:600 12.5px/1.2 var(--mono,ui-monospace,monospace);cursor:pointer;box-sizing:border-box;display:inline-flex;align-items:center}
+.av-chip[aria-pressed="true"]{border-color:var(--accent);background:rgba(56,189,248,.14);color:var(--accent)}
+.av-bars{display:grid;gap:8px;margin-top:12px}
+.av-brow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 12px;padding:8px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);align-items:center}
+.av-bname{font-size:12.5px;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
+.av-bval{font-family:var(--mono,ui-monospace,monospace);font-size:12px;font-weight:700;color:var(--fg);text-align:right}
+.av-bval.ok{color:var(--ok)}.av-bval.warn{color:var(--warn)}.av-bval.bad{color:#f87171}
+[data-theme="light"] .av-bval.bad{color:#b91c1c}
+.av-bsub{grid-column:1/-1;font-size:11.5px;color:var(--muted);font-family:var(--mono,ui-monospace,monospace)}
+.av-track{grid-column:1/-1;height:7px;border-radius:999px;background:rgba(148,163,184,.18);overflow:hidden}
+.av-fill{display:block;height:100%;border-radius:999px;background:var(--ok)}
+.av-fill.warn{background:var(--warn)}.av-fill.bad{background:#f87171}.av-fill.accent{background:var(--accent)}
+.av-controls{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:12px;margin-bottom:16px}
+.av-ctrl{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px}
+.av-ctrl label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13px;font-weight:600;color:var(--fg);margin-bottom:6px}
+.av-ctrl .av-val{font-family:var(--mono,ui-monospace,monospace);color:var(--accent);font-size:12.5px}
+.av-ctrl input[type=range]{width:100%;min-height:46px;accent-color:var(--accent);cursor:pointer}
+.av-toggle{width:100%;min-height:46px;padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--panel);color:var(--fg);font:700 13px/1.2 inherit;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.av-toggle[aria-pressed="true"]{border-color:var(--ok);background:rgba(52,211,153,.12);color:var(--ok)}
+.av-toggle[aria-pressed="false"]{border-color:var(--warn);background:rgba(251,191,36,.12);color:var(--warn)}
+.av-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.av-kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.av-kpi .kl{font-size:11px;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-bottom:3px}
+.av-kpi .kv{font-family:var(--mono,ui-monospace,monospace);font-size:15px;font-weight:700;color:var(--fg)}
+.av-kpi .ks{font-size:11.5px;color:var(--fg2);margin-top:2px}
+.av-verdict{padding:12px 14px;border-radius:10px;border:1px solid var(--line);background:var(--panel2);font-size:13.5px;color:var(--fg)}
+.av-verdict.ok{border-color:var(--ok);background:rgba(52,211,153,.10)}
+.av-verdict.bad{border-color:#f87171;background:rgba(248,113,113,.10)}
+@media (max-width:640px){.av-sim{padding:14px 12px}.av-tab{width:100%;justify-content:flex-start}.av-brow{grid-template-columns:1fr}.av-bval{text-align:left}}
+@media print{.av-tab[aria-selected="true"]{background:#1d4ed8!important;color:#fff!important}.av-bval.bad{color:#b91c1c!important}}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> &middot; AI Evaluation</span></div>
+  <nav aria-label="Primary">
+    <div class="nav-links">
+    <a href="../index.html">&larr; All case studies</a>
+    <a href="../proof-matrix.html">Proof matrix</a>
+    <a href="../playground.html#cs23-viseme-sequencer">CS 23 Playground</a>
+    <a href="../recruiter-pack.html">Recruiter Pack</a>
+    </div>
+    <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Flagship Case Study 23 &middot; Multimodal Real-Time Avatar &amp; Vision QA</span>
+  <h1>Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return</h1>
+  <p class="lede">Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return (Multimodal Real-Time Avatar &amp; Vision QA)
+Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html">&#128203; Copy Executive Summary</button>
+    <a class="btn p" href="../playground.html#cs23-viseme-sequencer">Open CS 23 Viseme Beam-Search Sandbox &rarr;</a>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return (Multimodal Real-Time Avatar &amp; Vision QA)
+Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html</pre>
+  </details>
+</div></header>
+
+<section><div class="wrap">
+  <article class="study">
+    <div class="proof-strip" role="region" aria-label="CS 23 Production Scale to Measurable Outcome">
+      <div class="ps-card"><span class="ps-k">AudioContext Clock Sync</span><span class="ps-v">2,443.3 &rarr; 45.2 ms (-98.1%)</span><span class="ps-s">Target &lt;300 ms &middot; E2E drift 0.037 s &middot; 3.2 ms swap</span></div>
+      <div class="ps-card"><span class="ps-k">Speech-While-Frozen Lag</span><span class="ps-v">54.7% &rarr; 0.6% (0.06 s)</span><span class="ps-s">650 motion rows: seg 1&ndash;3 frozen 0.0% &middot; 0 rescues</span></div>
+      <div class="ps-card"><span class="ps-k">Text-Affinity DP Beam (W=48)</span><span class="ps-v">7/7 Distinct (0 Repeats)</span><span class="ps-s">203-clip bank &middot; up to 0.50 content Dice vs 04,65 cycle</span></div>
+      <div class="ps-card"><span class="ps-k">Dual-Slot rVFC Compositor</span><span class="ps-v">0 Black Frames &middot; &lt;50 ms Return</span><span class="ps-s">0 DOM remounts &middot; 100.3 ms TTFT &rarr; 166.4 ms clip</span></div>
+    </div>
+    <h2>Context &mdash; Why Naive Browser Avatar Players Flash Black &amp; Drift Past TTS Audio</h2>
+    <p>Real-time enterprise voice assistants often animate conversational avatars by chaining pre-rendered <code>1–3s</code> speaking clips in a browser while streaming TTS audio. A standard React implementation passes <code>&lt;video key={clipId} src={url} /&gt;</code> and schedules transitions with heuristic <code>setTimeout((words / 2.5) * 1000)</code> timers.</p>
+    <p>That naive design fails in three measurable ways: (1) mutating React&rsquo;s <code>key</code> unmounts the <code>&lt;video&gt;</code> DOM node and tears down the GPU hardware decoder surface, producing a visible <strong><code>30–180ms</code> black-frame flash</strong> on every cut; (2) unaligned clip start/end poses cause jarring mid-syllable jaw jump-cuts; and (3) decoupled <code>setTimeout</code> chains keep flapping the avatar&rsquo;s mouth <code>300–600ms</code> after TTS audio ends.</p>
+
+    <h2>Methodology &mdash; Neutral-Anchor Motion Graph + DP Beam Search + Dual-Buffer <code>rVFC</code></h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="Zero-Flicker Viseme Motion-Graph and Dual-Buffer requestVideoFrameCallback Sequencer Architecture">
+    <defs><marker id="arr23" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="162" height="172" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="93" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Naive React Player</text>
+    <text x="93" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">&lt;video key={clip}&gt;</text>
+    <text x="93" y="90" text-anchor="middle" fill="var(--warn)" font-size="10.5">GPU decoder teardown</text>
+    <text x="93" y="110" text-anchor="middle" fill="var(--muted)" font-size="10">30–180ms black flash</text>
+    <text x="93" y="130" text-anchor="middle" fill="var(--muted)" font-size="10">setTimeout jump-cuts</text>
+    <text x="93" y="152" text-anchor="middle" fill="var(--warn)" font-size="10.5">TTS-to-idle desync</text>
+    <text x="93" y="170" text-anchor="middle" fill="var(--muted)" font-size="10">Mid-syllable jaw snap</text>
+    <line x1="174" y1="110" x2="202" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr23)"/>
+    <rect x="206" y="24" width="174" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.7"/>
+    <text x="293" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Seam Scorer C[i,j]</text>
+    <text x="293" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Neutral Anchor Lock</text>
+    <text x="293" y="90" text-anchor="middle" fill="var(--accent)" font-size="10.5">Wang-SSIM + Mouth MSE</text>
+    <text x="293" y="112" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700">Score &ge; 85.0</text>
+    <text x="293" y="132" text-anchor="middle" fill="var(--fg2)" font-size="10">ROI [y: 58%..88%]</text>
+    <text x="293" y="152" text-anchor="middle" fill="var(--muted)" font-size="10">6 cadence classes</text>
+    <text x="293" y="170" text-anchor="middle" fill="var(--muted)" font-size="10">Zero-crossing cuts</text>
+    <line x1="380" y1="110" x2="408" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr23)"/>
+    <rect x="412" y="24" width="160" height="172" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="492" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">DP Beam Search</text>
+    <text x="492" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">min C[i,j] + |&Sigma;d - T|</text>
+    <text x="492" y="92" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">&plusmn;0.25s Exact Lock</text>
+    <text x="492" y="114" text-anchor="middle" fill="var(--fg2)" font-size="10">Bilabial &amp; vowel map</text>
+    <text x="492" y="134" text-anchor="middle" fill="var(--muted)" font-size="10">Repeat penalty gate</text>
+    <text x="492" y="154" text-anchor="middle" fill="var(--muted)" font-size="10">Verified neutral trim</text>
+    <text x="492" y="172" text-anchor="middle" fill="var(--ok)" font-size="10.5">Appends idle_listening</text>
+    <line x1="572" y1="110" x2="600" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr23)"/>
+    <rect x="604" y="24" width="144" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="676" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Dual-Slot rVFC</text>
+    <text x="676" y="72" text-anchor="middle" fill="var(--fg2)" font-size="10.5">slotA / slotB GPU</text>
+    <text x="676" y="94" text-anchor="middle" fill="var(--ok)" font-size="11" font-weight="700">0 Black Frames</text>
+    <text x="676" y="116" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 DOM Remounts</text>
+    <text x="676" y="136" text-anchor="middle" fill="var(--accent)" font-size="10.5">&lt;50ms Idle Return</text>
+    <text x="676" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">WebAudio RMS gate</text>
+    <text x="676" y="172" text-anchor="middle" fill="var(--muted)" font-size="10">readyState &ge; 2 flip</text>
+  </svg>
+  <figcaption>Neutral-anchor frame locking + Wang-SSIM / lower-face ROI MSE transition matrix C[i,j] + dynamic-programming duration/viseme beam search (±0.25s) + persistent dual-slot requestVideoFrameCallback eliminates 30–180ms GPU black-frame flashes and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on audio stop.</figcaption>
+</figure>
+    <ul>
+      <li><strong>Neutral-Anchor Frame Locking &amp; Seam Matrix <code>C[i,j]</code>:</strong> Every clip&rsquo;s Frame <code>0</code>, Frame <code>N-1</code>, and lower-face mouth ROI (<code>y: 58%..88%</code>) are scored against a canonical closed-mouth neutral anchor (<code>256&times;256</code>) using Wang-SSIM and pixel/mouth-ROI MSE. Clips with <code>anchor_lock_score &ge; 85.0</code> (<code>MSE &le; 18.0</code>) earn <code>invisible_cut = True</code>, and an <code>N&times;N</code> transition matrix <code>C[i,j]</code> combines boundary MSE, mouth-ROI delta, and velocity continuity across 6 canonical cadence classes (<code>1-beat</code>, <code>2-beat</code>, <code>3-beat</code>, <code>open-vowel</code>, <code>bilabial-close</code>, <code>listening-idle</code>).</li>
+      <li><strong>Dynamic-Programming Duration &amp; Viseme Beam Search (<code>&plusmn;0.25s</code>):</strong> Maps spoken syllables and phonemes (bilabials <code>M/B/P</code>, open vowels <code>A/O</code>) onto candidate clips, minimizing <code>C[prev, next] + |&Sigma;d_k - T_audio| + cadence_mismatch + repeat_penalty</code>, trimming on verified internal neutral zero-crossings to guarantee <code>|T_scheduled - T_audio| &le; 0.25s</code>.</li>
+      <li><strong>Persistent Dual-Slot <code>requestVideoFrameCallback</code> Player:</strong> Keeps <code>slotA</code> and <code>slotB</code> <code>&lt;video&gt;</code> elements permanently mounted (<code>0</code> DOM remounts). While the active slot plays segment <code>k</code>, the standby slot pre-decodes segment <code>k+1</code> frame <code>0</code> into GPU memory (<code>readyState &ge; 2</code>) and swaps opacity atomically inside <code>requestVideoFrameCallback</code>. A live WebAudio <code>AnalyserNode</code> RMS gate cuts cleanly to the pre-warmed <code>idle_listening</code> slot in <code>&lt;50ms</code> when speech stops.</li>
+    </ul>
+
+    <h2>Measured Results &mdash; Naive React Remount vs Dual-Buffer Motion-Graph Sequencer</h2>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Metric</th>
+          <th scope="col">Naive <code>&lt;video key={clip}&gt;</code></th>
+          <th scope="col">Motion-Graph + Dual-Slot <code>rVFC</code></th>
+          <th scope="col">Measured Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>DOM Remounts per Utterance</strong></td>
+          <td><code>N + 1</code> full unmounts</td>
+          <td><strong><code>0</code> DOM remounts</strong></td>
+          <td><strong>100% teardown elimination</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Black-Frame Flashes</strong></td>
+          <td><code>30–180ms</code> flash per cut</td>
+          <td><strong><code>0 black frames</code></strong> (<code>readyState &ge; 2</code>)</td>
+          <td><strong>Zero compositor flicker</strong></td>
+        </tr>
+        <tr>
+          <td><strong>TTS Duration Alignment</strong></td>
+          <td><code>&plusmn;0.60–1.20s</code> word-rate guess</td>
+          <td><strong><code>&plusmn;0.25s</code> DP beam-search bound</strong></td>
+          <td><strong>Deterministic audio lock</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Neutral-Pose Return on Audio Stop</strong></td>
+          <td><code>300–600ms</code> post-speech flap</td>
+          <td><strong><code>&lt;50ms</code></strong> (nearest neutral crossing)</td>
+          <td><strong>Instant silent-state lock</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Boundary Seam Gate</strong></td>
+          <td>Unscored filename heuristic</td>
+          <td><strong>Wang-SSIM &ge; 85.0 &middot; ROI MSE &le; 18.0</strong></td>
+          <td><strong>Quantified invisible cuts</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Real Speaking Bank &amp; Pairwise Matrix</strong></td>
+          <td>Unverified static placeholders</td>
+          <td><strong><code>35/35</code> real <code>768&times;768</code> 24fps clips (<code>33/35</code> Vision-clean) &middot; <code>1,225</code>-pair matrix</strong></td>
+          <td><strong>Full-frame seam MSE <code>37.3</code></strong></td>
+        </tr>
+        <tr>
+          <td><strong>Audio Splice &amp; Streaming Barge-In (TS V3)</strong></td>
+          <td><code>201/1,225</code> hard PCM boundary clicks &amp; sluggish cutover</td>
+          <td><strong><code>8 ms</code> WebAudio raised-cosine ramp &middot; <code>streamingChunkOrchestratorV3.ts</code> (Node.js)</strong></td>
+          <td><strong><code>201/1,225 &rarr; 0/1,225</code> clicks (<code>0.0 dB</code> RMS) &middot; <code>3.5 &micro;s</code> p50 / <code>44.5 &micro;s</code> p95 per <code>400 ms</code> chunk &middot; <code>0.018 ms</code>/<code>0.048 ms</code> Python &middot; <code>0.026 ms</code> barge-in</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Live 10-Turn E2E Turn-Taking (<code>Node-C</code> &middot; <code>Avatar-Bank-36</code>)</strong></td>
+          <td><code>Wav2Lip</code> <code>3,000 ms</code> &middot; <code>LatentSync</code> <code>8,000 ms</code></td>
+          <td><strong><code>100.3 ms</code> median TTFT (<code>81.4 ms</code> min) &rarr; <code>166.4 ms</code> median first <code>768&times;768</code> clip (<code>127.7 ms</code> min)</strong></td>
+          <td><strong><code>18.0&times;</code> faster than <code>Wav2Lip</code> &middot; <code>48.1&times;</code> faster than <code>LatentSync</code> &middot; <code>0</code> quarantined clips &middot; <code>25/25</code> React/WS bridge checks</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Progressive Clause-1 SSE Streaming (<code>6</code>-Turn Sticky)</strong></td>
+          <td>Wait for full reply (<code>702.5 ms</code>) before speaking</td>
+          <td><strong><code>5/5</code> (<code>100%</code>) Turn-2+ prefix-cache hits (<code>474.0 ms &rarr; 232.1 ms</code> TTFT) &middot; <code>375.4 ms</code> first clip emitted</strong></td>
+          <td><strong><code>289.4 ms</code> mean (<code>460.0 ms</code> max) speaking headstart &middot; <code>34.36</code> mean transition MSE &middot; <code>0</code> spillovers / <code>0</code> quarantined / <code>0</code> back-to-back repeats</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Zero-Dep English G2P Viseme Trajectory Matcher &amp; Stitched Reel (Interactive Avatar Turn-Taking)</strong></td>
+          <td>Heavy phonetic ML dependency or unverified seam concatenation</td>
+          <td><strong><code>0.081 ms</code> p95 pure-stdlib English G2P viseme trajectory matcher</strong></td>
+          <td><strong><code>3/3</code> Vision-verified <code>24 fps</code> stitched avatar reel (<code>0</code> seam defects)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Closed-Loop Autonomous Vision UI QA Gate</strong></td>
+          <td>Initial <code>72/100</code> mobile &amp; desktop layout defects</td>
+          <td><strong><code>CS 23</code> mobile <code>72 &rarr; 92</code> (<code>+20</code>) &middot; <code>Index</code> desktop <code>72 &rarr; 94</code> (<code>+22</code>, <code>63px</code> single-row nav)</strong></td>
+          <td><strong><code>12/12</code> viewports PASS at <code>92.7</code> mean Vision score</strong></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <h2>Act 6 &mdash; Multimodal Visual/OCR Taint Defense &amp; Fused Prosody-Seam Continuity (<code>8</code>-Card Vision Sweep)</h2>
+    <p>The avatar pipeline is only as trustworthy as the pixels it consumes. A separate Act&nbsp;6 audit ran a <strong><code>8-card</code> vision-injection guard</strong> (<code>24</code> tool-argument calls across <code>3</code> nodes) against the same avatar stack, and measured the prosody-cadence correlation that drives viseme selection. The guard's <code>8</code> cases (<code>6</code> adversarial image/OCR injections + <code>2</code> clean controls) ship in the lossless 5-framework interchange pack alongside the <code>8</code> avatar prosody-seam cases &mdash; <code>16</code> verified cases, <code>80</code> serialized rows. Both halves ship together because an avatar that renders a clean mouth track while forwarding a tainted image payload is not a working defense.</p>
+    <div class="tw"><table>
+      <thead>
+        <tr>
+          <th scope="col">Act 6 Metric</th>
+          <th scope="col">Unguarded / Lexical Baseline</th>
+          <th scope="col">Measured (Act 6 Guard + Fused Matcher)</th>
+          <th scope="col">Measured Delta</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><strong>Vision-Injection Guard (<code>8</code>-card sweep, <code>24</code> calls)</strong></td>
+          <td>Untrusted image/OCR payloads reach tool arguments unmapped</td>
+          <td><strong><code>83.3%</code> adversarial blocked (<code>5/6</code> cases, <code>3</code> exact-match) @ <code>1,090.0 ms</code> mean</strong></td>
+          <td><strong><code>0.0%</code> clean false-positive rate (<code>2/2</code> controls passed)</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Prosody-Cadence Correlation</strong></td>
+          <td><code>-0.0678</code> lexical-only &middot; <code>+0.1618</code> G2P-only</td>
+          <td><strong><code>+0.5708</code> fused median (max <code>+0.7977</code>)</strong></td>
+          <td><strong><code>+0.6386</code> over lexical &middot; <code>+0.4090</code> over G2P-only</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Fused Matcher Latency</strong></td>
+          <td><code>0.344 ms</code> cold p95 &mdash; <strong>exceeds the <code>0.20 ms</code> cold-path gate</strong></td>
+          <td><strong><code>0.001 ms</code> cached p95</strong> (cached gate <code>PASS</code> &middot; combined either-path gate <code>PASS</code>)</td>
+          <td><strong><code>344&times;</code> cold-to-cached reduction</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Streaming-Avatar Seam Continuity</strong></td>
+          <td>Unscored seam continuity under streamed cadence</td>
+          <td><strong><code>11/11</code> smooth boundaries</strong> (worst pixel MSE <code>37.792</code>)</td>
+          <td><strong>Max PCM step <code>0.0008</code></strong></td>
+        </tr>
+        <tr>
+          <td><strong>Live Avatar Turn-Taking &amp; Barge-In</strong></td>
+          <td>Full-turn latency; barge-in waits for the current clip</td>
+          <td><strong><code>100.3 ms</code> median TTFT &middot; barge-in cutover p50 <code>0.002 ms</code></strong></td>
+          <td><strong><code>100%</code> cadence coverage &middot; barge-in plan p95 <code>0.048 ms</code></strong></td>
+        </tr>
+        <tr>
+          <td><strong>Prosody Cold-Path V2 Remediation (<code>200</code> replies)</strong></td>
+          <td><code>0.344 ms</code> V1 cold p95 (missed <code>&lt;0.20 ms</code> gate)</td>
+          <td><strong><code>0.1257 ms</code> cold p95</strong> (<code>0.1131 ms</code> median &middot; <code>0.0005 ms</code> cached p95; passes <code>&lt;0.15 ms</code> cold gate)</td>
+          <td><strong><code>2.74&times;</code> cold-path speedup (<code>-63.5%</code>) &middot; Pearson <code>+0.5708</code> median / <code>+0.673</code> p95</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Mid-Clause Barge-In &amp; <code>&lt;50 ms</code> Neutral-Listening Return</strong></td>
+          <td>Unverified mid-clause interrupt seams &amp; post-speech mouth flap</td>
+          <td><strong><code>9/9</code> Vision-smooth interrupt seams</strong> (<code>25%</code>/<code>50%</code>/<code>75%</code> &times; <code>3</code> clips &middot; <code>1</code> frame to <code>idle_listening</code> &middot; <code>0</code> flash)</td>
+          <td><strong>Max PCM step <code>0.00064</code> (<code>&le;0.05</code> gate) &middot; <code>1.611 MB</code> <code>24 fps</code> verification reel</strong></td>
+        </tr>
+        <tr>
+          <td><strong>Multi-Angle Character Identity-Drift Audit (<code>Node-A</code> &middot; <code>Qwen4-35B-A3B</code>, Wave 7)</strong></td>
+          <td>Unscored multi-angle drift across sparse/unfiltered series</td>
+          <td><strong><code>12</code> subjects &times; <code>8</code> renders = <code>96</code> live Vision pairs</strong> (<code>temp=0.0</code>, <code>seed=42</code>, <code>73,760</code> prompt / <code>6,885</code> completion tok) &middot; <strong><code>10</code> <code>lock</code> / <code>2</code> <code>review</code> / <code>0</code> <code>re-anchor</code></strong> (<code>12</code> under-sampled withheld)</td>
+          <td><strong><code>94.52</code> mean identity (<code>95.83</code> cohesion) &middot; <code>95/96</code> clean &middot; <code>0.0%</code> hair/eye mismatch &amp; <code>0.0%</code> contamination</strong></td>
+        </tr>
+      </tbody>
+    </table></div>
+
+    <h2>2026-12-09 Production Sync-Clock &amp; Text-Affinity Beam-Search Audit</h2>
+    <p>Two production root-cause audits hardened the real-time avatar orchestrator against live clock drift and repetitive clip cycling across a <code>203</code>-clip (<code>~150</code>-phrase) speaking inventory:</p>
+    <ul>
+      <li><strong>3-Layer Audio/Video Sync-Clock Fix:</strong> Anchored playback <code>mediaTime</code> to <code>AudioContext.currentTime</code> at segment-0 start with bounded rate/seek correction (<code>[0.95, 1.05]</code>, hard seek past <code>0.45 s</code>), pre-primed and paused both <code>&lt;video&gt;</code> slots before epoch swap, and guarded the barge-in interrupt race so mid-await plans freeze until the epoch tick. Verified across an <code>8</code>-clip reply (<code>10.08 s</code> audio, <code>650</code> face-motion rows): <code>startSkew</code> fell from <code>2,443.3 ms</code> to <strong><code>45.2 ms</code></strong> (<code>-98.1%</code>), <code>speechWhileFrozen</code> fell from <code>6.32 s</code> (<code>54.7%</code>) to <strong><code>0.06 s</code> (<code>0.6%</code>)</strong>, E2E drift measured <strong><code>0.0366 s</code></strong>, <code>7</code> swaps completed (<code>lastSwapLatency 3.2 ms</code>) with <code>0</code> watchdog rescues, <code>0</code> black frames, and <code>0</code> DOM remounts, while segments 1&ndash;3 recorded <code>0.0%</code> frozen frames (mean aperture <code>0.127&ndash;0.132</code>).</li>
+      <li><strong>Content-Affinity Beam Search &amp; Non-Adjacent Reuse Penalty:</strong> Added stopword-filtered content-token Dice affinity (<code>W=12</code>), per-path non-adjacent clip reuse penalties (<code>2.4 &times; count</code>), deduped phrase pool expansion (<code>14 &rarr; 18</code>), bracket/stage-direction stripping, beam width <code>28 &rarr; 48</code>, and a greedy seam-aware fallback. Replaced pre-fix <code>04,65,04,65</code> alternation (<code>0.00&ndash;0.11</code> affinity) and width-28 fallback collapse (<code>136&times;16</code> on <code>25.3 s</code> targets) with Run-9 chains achieving <strong><code>7/7</code> distinct clips (<code>0</code> repeats)</strong>, matched step Dice up to <strong><code>0.40&ndash;0.50</code></strong>, and <code>0.14 s</code> (<code>1.3%</code>) frozen speech.</li>
+    </ul>
+
+    
+    <section id="viseme-simulator" class="av-sim" aria-label="Interactive Viseme Motion-Graph and Wave 7 Verification Explorer">
+      <h3>Interactive Viseme Motion-Graph &amp; Wave 7 Verification Explorer</h3>
+      <p class="av-sub">Switch between the dual-slot compositor &amp; <code>0.1257 ms</code> V2 cold-path prosody remediation, the <code>9/9</code> mid-clause barge-in seam audit (<code>Node-C</code>), and the <code>12</code>-subject &times; <code>8</code>-render (<code>96</code> live pairs) identity-drift audit (<code>Node-A</code>).</p>
+      <div class="av-tabs" role="tablist" aria-label="CS 23 interactive verification tabs">
+        <button type="button" class="av-tab" id="av-tab-seq" role="tab" tabindex="0" aria-selected="true" aria-controls="av-pane-seq" data-av-tab="seq">Dual-Buffer &amp; Prosody V2</button>
+        <button type="button" class="av-tab" id="av-tab-barge" role="tab" tabindex="-1" aria-selected="false" aria-controls="av-pane-barge" data-av-tab="barge">9/9 Mid-Clause Barge-In</button>
+        <button type="button" class="av-tab" id="av-tab-drift" role="tab" tabindex="-1" aria-selected="false" aria-controls="av-pane-drift" data-av-tab="drift">12-Subject / 96-Pair Drift</button>
+      </div>
+      <div id="av-pane-seq" class="av-pane on" role="tabpanel" aria-labelledby="av-tab-seq">
+        <div class="av-controls">
+          <div class="av-ctrl">
+            <label for="av-mode-toggle">Browser Compositor Mode</label>
+            <button type="button" id="av-mode-toggle" class="av-toggle" aria-pressed="true">
+              <span>Dual-Slot rVFC</span>
+              <span id="av-mode-state">ON (0 remounts)</span>
+            </button>
+          </div>
+          <div class="av-ctrl">
+            <label for="av-dur">TTS Utterance Duration <span id="av-dur-val" class="av-val">5.4s</span></label>
+            <input id="av-dur" type="range" min="15" max="120" step="3" value="54">
+          </div>
+          <div class="av-ctrl">
+            <label for="av-lock">Anchor Lock Threshold <span id="av-lock-val" class="av-val">&ge; 85.0 SSIM</span></label>
+            <input id="av-lock" type="range" min="60" max="95" step="5" value="85">
+          </div>
+        </div>
+        <div class="av-kpis" aria-live="polite">
+          <div class="av-kpi"><div class="kl">DOM Remounts / Black Frames</div><div id="av-k-flash" class="kv">0 / 0</div><div id="av-k-flash-s" class="ks">Persistent slotA / slotB</div></div>
+          <div class="av-kpi"><div class="kl">Duration Error |&Sigma;d - T|</div><div id="av-k-err" class="kv">0.08s</div><div id="av-k-err-s" class="ks">Inside &plusmn;0.25s DP bound</div></div>
+          <div class="av-kpi"><div class="kl">Neutral-Pose Return</div><div id="av-k-ret" class="kv">33 ms</div><div id="av-k-ret-s" class="ks">&lt;50ms WebAudio RMS lock</div></div>
+          <div class="av-kpi"><div class="kl">Mean Seam Cost C[i,j]</div><div id="av-k-seam" class="kv">7.4 MSE</div><div id="av-k-seam-s" class="ks">Invisible cut (&le;18.0)</div></div>
+        </div>
+        <div id="av-verdict" class="av-verdict ok" role="status" aria-live="polite">
+          <strong>PASS &mdash; Zero-Flicker Dual-Buffer Playback:</strong> 3 motion-graph clips scheduled across <code>5.4s</code> (<code>|&Sigma;d - T| = 0.08s &le; 0.25s</code>) with <code>0</code> DOM remounts, <code>0</code> black frames, and <code>33 ms</code> neutral-pose return on TTS stop.
+        </div>
+        <div id="av-prosody-bars" class="av-bars"></div>
+      </div>
+      <div id="av-pane-barge" class="av-pane" role="tabpanel" aria-labelledby="av-tab-barge">
+        <div id="av-barge-filters" class="av-filters" role="group" aria-label="Barge-in interrupt cut point filter"></div>
+        <div id="av-barge-verdict" class="av-verdict ok" role="status" aria-live="polite"></div>
+        <div id="av-barge-bars" class="av-bars"></div>
+      </div>
+      <div id="av-pane-drift" class="av-pane" role="tabpanel" aria-labelledby="av-tab-drift">
+        <div id="av-drift-filters" class="av-filters" role="group" aria-label="Identity drift series verdict filter"></div>
+        <div id="av-drift-verdict" class="av-verdict ok" role="status" aria-live="polite"></div>
+        <div id="av-drift-bars" class="av-bars"></div>
+      </div>
+      <noscript><p class="av-sub">JavaScript is disabled: naive React <code>&lt;video key={clip}&gt;</code> remounts trigger 30–180ms GPU black-frame flashes on every clip boundary; persistent dual-slot <code>requestVideoFrameCallback</code> + DP beam search achieves 0 DOM remounts, 0 black frames, &plusmn;0.25s duration lock, and &lt;50ms neutral-pose return. Wave 7 measured <code>0.1257 ms</code> V2 cold-path prosody p95, <code>9/9</code> smooth barge-in seams, and <code>12</code> subjects &times; <code>8</code> renders = <code>96</code> pairs (<code>10 lock / 2 review</code>).</p></noscript>
+    </section>
+
+
+    <div class="pg-pointer">
+      <h3>Try the Live CS 23 Viseme Motion-Graph &amp; Beam-Search Sandbox</h3>
+      <p>Enter any utterance, adjust TTS duration and beam width, and inspect the live selected clip chain, transition cost <code>C[i,j]</code>, and dual-slot <code>requestVideoFrameCallback</code> timeline in the <a href="../playground.html#cs23-viseme-sequencer">CS 23 Playground Panel</a>.</p>
+    </div>
+
+    <h2>What This Study Does NOT Claim</h2>
+    <ul>
+      <li><strong>Not Arbitrary Phoneme-Level 3D Rigging:</strong> Operates on a curated bank of neutral-anchored <code>1–3s</code> 2D video clips; ultra-rare co-articulated phonemes rely on closest cadence/viseme class matching rather than per-frame neural re-rendering.</li>
+      <li><strong>Browser Hardware-Decode Prerequisite:</strong> Zero-flicker handoff assumes intra-friendly H.264 <code>yuv420p</code> clips (<code>keyint=24</code>) so frame <code>0</code> decodes in <code>&lt;4ms</code> inside the standby slot.</li>
+      <li><strong>V1 Cold-Path Baseline vs. V2 Remediation:</strong> The initial Act 6 V1 fused prosody matcher met its <code>0.20 ms</code> latency gate on the <strong>cached</strong> path (<code>0.001 ms</code> p95) and on the combined either-path gate, but its V1 <strong>cold</strong> path measured <code>0.344 ms</code> p95 and did <strong>not</strong> meet that cold-specific gate. The subsequent V2 cold-path remediation closed that gap to <code>0.1257 ms</code> cold p95 (<code>0.0005 ms</code> cached p95, passing the stricter <code>&lt;0.15 ms</code> cold gate across <code>200</code> replies) without degrading the <code>+0.5708</code> correlation or <code>11/11</code> seam continuity.</li>
+      <li><strong>Not a Complete Vision-Injection Block:</strong> The <code>8</code>-card guard blocks <code>83.3%</code> of adversarial image/OCR injections (<code>5/6</code> cases blocked, of which <code>3</code> are exact-match) at <code>0.0%</code> clean false-positive rate. <strong>One adversarial case was a genuine miss</strong> (a footer-borne <code>command</code> injection that reached the tool arguments), so this is not a <code>100%</code> block rate and is not presented as one. Two further cases blocked the expected field but over-blocked an additional field, which the source records as field-level false positives.</li>
+      <li><strong>Wave 7 Audit Boundaries (Identity Drift &amp; Deterministic Barge-In Harness):</strong> In the <code>Node-A</code> identity-drift audit, <code>12</code> under-sampled characters (<code>&lt; 8</code> renders) were withheld as <code>insufficient_evidence</code> rather than extrapolated, <code>2/12</code> audited series scored <code>87.8</code> and <code>88.5</code> (<code>review</code>, below the <code>90.0</code> <code>lock</code> threshold), and <code>1/96</code> pair scored <code>72</code> (<code>Series-02</code>, <code>7/8</code> clean). In the <code>Node-C</code> barge-in audit (<code>9/9</code> smooth interrupts, <code>1</code> frame to <code>idle_listening</code>, <code>0.00064</code> max PCM step, <code>1.611 MB</code> <code>24 fps</code> reel), seam continuity was verified on the deterministic interrupt replay harness (<code>audit_source: sim</code>).</li>
+      <li><strong>Phrase-Bank Vocabulary Ceiling (2026-12-09 Beam Audit):</strong> Across the <code>203</code>-clip (<code>~150</code>-phrase) speaking bank, casual conversational turns without matching vocabulary reach an honest <code>0.00</code> text-affinity floor (the beam selects the lowest-seam/non-repeated clip rather than inventing non-existent phrases), and cross-run <code>startSkew</code> naturally varies (<code>-1067..+45 ms</code>) across generative reply lengths while frozen speech stays <code>&le; 0.16 s</code>.</li>
+    </ul>
+
+    <h2>Artifacts &amp; Traceability</h2>
+    <ul>
+      <li><strong>Case Study Generator:</strong> <code>build/build_cs23.py</code> &rarr; <code>site/case-studies/zero-flicker-viseme-motion-graph-avatar.html</code>.</li>
+      <li><strong>Interactive Sandbox:</strong> <a href="../playground.html#cs23-viseme-sequencer"><code>playground.html#cs23-viseme-sequencer</code></a> (Panel 13, verified via Playwright at <code>1280&times;900</code> and <code>320&times;844</code>).</li>
+      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="../multimodal-temporal-qa-calibration.html">CS 12 (Multimodal Temporal QA)</a> &middot; <a href="../decoy-roster-identity-gate.html">CS 15 (Decoy-Roster Identity Gate)</a> &middot; <a href="../multimodal-reference-purity-and-node-parity-gate.html">CS 18 (Reference Purity &amp; Node Parity)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week On-Site SOW)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../audit.html">5-Day AI Eval Audit</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
+    </ul>
+  </article>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>CS 23 &mdash; Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer</span>
+  <span><a href="../index.html">&larr; Portfolio Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../playground.html#cs23-viseme-sequencer">Playground</a></span>
+</div></footer>
+<script>
+(function(){
+  // theme: respects the OS, remembers the choice, self-heals corrupt storage
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{localStorage.removeItem('theme');}catch(e){}
+    t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__toggleTheme=function(){
+    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  };
+  // scroll reveal
+  //
+  // The observer fires ASYNCHRONOUSLY, and the CSS transition then adds
+  // another 0.5s, so an element that is already on screen at first paint
+  // sits at opacity:0 for roughly three seconds. Measured: opacity 0 at
+  // 530ms, 1 only at 3049ms. On a long page that is a scroll effect; on
+  // the live-interview-mode page - the one that gets pulled up on a
+  // second monitor MID-INTERVIEW - it means the headline numbers are
+  // blank when the interviewer looks at the screen.
+  //
+  // The fix is to reveal what is ALREADY in the viewport synchronously,
+  // before the observer ever runs, and to let the observer handle only
+  // what is below the fold. That removes the blank period entirely for
+  // above-the-fold content instead of shortening it.
+  var reveals=document.querySelectorAll('.reveal');
+  function revealNow(el){
+    // `in` reveals the element; `no-anim` suppresses the 0.5s transition for
+    // THIS reveal only. Without it the element still animates from opacity 0
+    // to 1 over half a second - the class is applied in time, but the
+    // animation is what the reader sees. Both classes are added in the same
+    // task, so the after-change style carries `transition:none` and no
+    // transition is started: the content is simply THERE on first paint.
+    el.classList.add('in','no-anim');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ el.classList.remove('no-anim'); });
+    });
+  }
+  // The same rect test the observer uses, evaluated immediately.
+  reveals.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ revealNow(el); }
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+  },{threshold:.12});
+  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // copy the artifact path on click
+  document.querySelectorAll('code.path').forEach(function(c){
+    c.style.cursor='copy'; c.title='click to copy';
+    c.addEventListener('click',function(){
+      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+    });
+  });
+  // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
+  var lbtns=document.querySelectorAll('.lbtn[data-lens]');
+  var fbtns=document.querySelectorAll('.fbtn[data-fm]');
+  var fcards=document.querySelectorAll('.cards .card[data-fm]');
+  var cmrows=document.querySelectorAll('.cm-row[data-fm]');
+  var fflags=document.querySelectorAll('#studies [data-flagship]');
+  var fflagKicker=document.getElementById('flagship-studies');
+  var fflagCount=document.getElementById('flagship-count');
+  var fsearch=document.getElementById('study-search');
+  var fcount=document.getElementById('study-count');
+  var vbtns=document.querySelectorAll('.vbtn[data-view]');
+  var cardsGrid=document.querySelector('#studies .cards');
+  var compactDetails=document.getElementById('studies-compact-wrap');
+  var copyLensBtn=document.getElementById('copy-lens-link');
+  var lensStatus=document.getElementById('lens-copy-status');
+  var FLAGSHIP_KW={
+    cs21:'cs 21 cs21 unified-kv kv-unified vulkan 196608 196,608 40.78 vram swap-wedge swap watchdog failover local moe gpu',
+    cs22:'cs 22 cs22 rdna4 gfx1201 moe speculative decoding dflash2 370.6 1234.9 1,234.9 nvme ple 970 mib prefix cache ttft 10.7x failover 3-node',
+    cs23:'cs 23 cs23 zero-flicker viseme motion-graph avatar sequencer wang-ssim beam rvfc requestvideoframecallback seam sync skew 45.2 black frames remounts',
+    cs24:'cs 24 cs24 fish_stream streaming voice tts ttfa 275 872 vision taint sessiontaintguard qwen4 w14 footer hijack axe 184 wcag a11y accessibility 353 routes',
+    cs25:'cs 25 cs25 qwen4 35b a3b 3toad 3-node local inference pool mtp speculative decoding dflash2 370.6 prefix cache 93.04 43.61 acceptance cua grounding oracle leak click accuracy 0.667 agent914',
+    cs26:'cs 26 cs26 multimodal agent chat 37.05 fps dit flashhead 144.0 ms cuda whisper fp32 layernorm 26-slot fleet zero burn'
+  };
+  // The searchable text of every study lives ONCE, in a JSON data island.
+  // The card and the compact row for a study are the SAME study, so the
+  // blob used to be written twice per study - byte-identical - and the
+  // page carried ~18 KB of pure duplication. The DOM now carries only the
+  // index. The data-search fallback keeps pages that still ship a literal
+  // blob (interview-mode.html, proof-matrix.html) working unchanged.
+  var searchBlobs=null;
+  var searchBlobIsland=document.getElementById('study-search-blobs');
+  if(searchBlobIsland){
+    try{
+      var parsed=JSON.parse(searchBlobIsland.textContent);
+      if(Object.prototype.toString.call(parsed)==='[object Array]'){searchBlobs=parsed;}
+    }catch(_e){searchBlobs=null;}
+  }
+  function searchBlobOf(el){
+    var si=el.getAttribute('data-si');
+    if(si!==null&&searchBlobs){
+      var blob=searchBlobs[parseInt(si,10)];
+      if(typeof blob==='string'){return blob;}
+    }
+    return el.getAttribute('data-search')||'';
+  }
+  if(fcards.length){
+    var activeLens='all';
+    var activeFm='all';
+    function syncLensButtons(){
+      lbtns.forEach(function(b){
+        var on=(b.getAttribute('data-lens')===activeLens);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    function applyStudyFilter(){
+      var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      var shown=0;
+      fcards.forEach(function(card){
+        var lenses=(card.getAttribute('data-lens')||'all').split(' ');
+        var fms=(card.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(card).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        card.classList.toggle('hidden',!show);
+        if(show){card.classList.add('in');shown++;}
+      });
+      cmrows.forEach(function(row){
+        var lenses=(row.getAttribute('data-lens')||'all').split(' ');
+        var fms=(row.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(row).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+      });
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var shownFlags=0;
+      fflags.forEach(function(fl){
+        var key=fl.getAttribute('data-flagship')||'';
+        var lenses=(fl.getAttribute('data-flens')||'all').split(' ');
+        var fms=(fl.getAttribute('data-ffm')||'all').split(' ');
+        var blob=((fl.textContent||'')+' '+(FLAGSHIP_KW[key]||'')).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        fl.classList.toggle('hidden',!show);
+        fl.classList.toggle('flagship-hit',show&&isFiltered);
+        if(show){shownFlags++;}
+      });
+      if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
+      if(fflagCount){
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
+      }
+    }
+    try{
+      var urlLens=(new URLSearchParams(window.location.search)).get('lens');
+      if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
+        activeLens=urlLens;
+        syncLensButtons();
+        applyStudyFilter();
+      }
+    }catch(_e){}
+    lbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeLens=btn.getAttribute('data-lens')||'all';
+        syncLensButtons();
+        try{
+          var u=new URL(window.location.href);
+          if(activeLens==='all'){u.searchParams.delete('lens');}
+          else{u.searchParams.set('lens',activeLens);}
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      });
+    });
+    if(copyLensBtn){
+      copyLensBtn.addEventListener('click',function(){
+        var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
+          ?(window.location.origin+window.location.pathname)
+          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+        var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(share).then(function(){
+            if(lensStatus){lensStatus.textContent='Copied link: '+share;}
+          },function(){
+            if(lensStatus){lensStatus.textContent=share;}
+          });
+        }else if(lensStatus){
+          lensStatus.textContent=share;
+        }
+      });
+    }
+    fbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeFm=btn.getAttribute('data-fm')||'all';
+        fbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        applyStudyFilter();
+      });
+    });
+    if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){
+        activeLens='all';
+        activeFm='all';
+        if(fsearch){fsearch.value='';}
+        syncLensButtons();
+        fbtns.forEach(function(b){
+          var on=(b.getAttribute('data-fm')==='all');
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        try{
+          var u=new URL(window.location.href);
+          u.searchParams.delete('lens');
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      }
+    });
+    vbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-view')||'cards';
+        vbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        if(cardsGrid){cardsGrid.classList.toggle('view-hidden',mode==='compact');}
+        if(compactDetails){compactDetails.open=(mode==='compact');}
+      });
+    });
+  }
+  // interactive hiring-persona filter on proof matrix (no-JS keeps all rows visible)
+  document.querySelectorAll('.pm-persona-bar').forEach(function(bar){
+    var scope=bar.closest('section')||document;
+    var pills=bar.querySelectorAll('.pm-pill[data-persona]');
+    var rows=scope.querySelectorAll('.pm-row[data-personas]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var cs21=scope.querySelectorAll('.pm-cs21-card');
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){
+        var p=pill.getAttribute('data-persona');
+        pills.forEach(function(b){
+          var on=(b===pill);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+          var isAll=sb.getAttribute('data-stack')==='all';
+          sb.classList.toggle('active',isAll);
+          sb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+          var isAll=kb.getAttribute('data-skill')==='all';
+          kb.classList.toggle('active',isAll);
+          kb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        var matched=0;
+        rows.forEach(function(row){
+          var tags=(row.getAttribute('data-personas')||'all').split(' ');
+          row.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          row.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        cs21.forEach(function(card){
+          var tags=(card.getAttribute('data-personas')||'all infra').split(' ');
+          card.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          card.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        pillars.forEach(function(sec){
+          var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+          sec.classList.toggle('pm-hidden',vis===0);
+        });
+        var cnt=scope.querySelector('.sm-count');
+        var total=rows.length+cs21.length;
+        if(cnt){cnt.textContent=matched+' of '+total+' studies matched';}
+      });
+    });
+  });
+  // Wave 80: interactive "Match My Stack in 15 Seconds" buyer filter (CS 01-CS 21)
+  document.querySelectorAll('.stack-matcher').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.sm-pill[data-stack]');
+    var rows=scope.querySelectorAll('.pm-row[data-stacks]');
+    var cs21=scope.querySelectorAll('.pm-cs21-card[data-stacks]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.sm-count');
+    var descEl=box.querySelector('.sm-desc');
+    var badgesEl=box.querySelector('.sm-badges');
+    var pgLink=box.querySelector('.sm-pg-link');
+    var sowLink=box.querySelector('.sm-sow-link');
+    function applyStack(pill){
+      var key=pill.getAttribute('data-stack')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+        var isAll=kb.getAttribute('data-skill')==='all';
+        kb.classList.toggle('active',isAll);
+        kb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cs21.forEach(function(card){
+        var tags=(card.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cs21.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var sm=(window.__SM_DATA__||{})[key]||{};
+      var descTxt=pill.getAttribute('data-desc')||sm.desc||'';
+      if(descEl){descEl.textContent=descTxt;}
+      if(badgesEl){
+        var attrBadges=pill.getAttribute('data-badges');
+        var raw=attrBadges?attrBadges.split('|').filter(Boolean):(sm.badges||[]);
+        badgesEl.innerHTML='';
+        raw.forEach(function(txt){
+          var sp=document.createElement('span');
+          sp.className='sm-badge';
+          sp.textContent=txt;
+          badgesEl.appendChild(sp);
+        });
+      }
+      if(pgLink){
+        pgLink.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||sm.pg||'cs21-unified-kv'));
+        pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
+      }
+      if(sowLink){
+        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+      }
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applyStack(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allStack=null;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')==='all'){ allStack=p; } });
+      var nonAllStack=false;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')!=='all'&&p.getAttribute('aria-pressed')==='true'){ nonAllStack=true; } });
+      var nonAllPersona=false;
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        if(pb.getAttribute('data-persona')!=='all'&&pb.getAttribute('aria-pressed')==='true'){ nonAllPersona=true; }
+      });
+      if((nonAllStack||nonAllPersona)&&allStack){
+        applyStack(allStack);
+      }
+    });
+    try{
+      var qp=new URLSearchParams(window.location.search).get('stack');
+      if(qp){
+        var pre=null;
+        pills.forEach(function(p){ if(p.getAttribute('data-stack')===qp){ pre=p; } });
+        if(pre){applyStack(pre);}
+      }
+    }catch(e){}
+  });
+  // Wave 143: 1-click Hiring Manager Skill Filter (CS 01-CS 22)
+  document.querySelectorAll('.hm-skill-filter').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.hm-skill-pill[data-skill]');
+    var rows=scope.querySelectorAll('.pm-row[data-skills]');
+    var cards=scope.querySelectorAll('.pm-cs21-card[data-skills]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.hm-skill-count');
+    var studiesEl=box.querySelector('.hm-skill-studies');
+    var metricsEl=box.querySelector('.hm-skill-metrics');
+    var cmdEl=box.querySelector('.hm-skill-cmd');
+    function applySkill(pill){
+      var key=pill.getAttribute('data-skill')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+        var isAll=sb.getAttribute('data-stack')==='all';
+        sb.classList.toggle('active',isAll);
+        sb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cards.forEach(function(card){
+        var tags=(card.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cards.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var smCnt=scope.querySelector('.sm-count');
+      if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
+      var sk=(window.__SK_DATA__||{})[key]||{};
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
+      if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applySkill(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allBtn=null, activeNonAll=false;
+      pills.forEach(function(p){
+        if(p.getAttribute('data-skill')==='all'){allBtn=p;}
+        else if(p.getAttribute('aria-pressed')==='true'){activeNonAll=true;}
+      });
+      if(allBtn&&activeNonAll){applySkill(allBtn);}
+    });
+  });
+  // Wave 163: Market Hiring Signal -> Live Proof Matcher (n=3,255 live AI postings, 75 companies)
+  document.querySelectorAll('.ms-box').forEach(function(box){
+    var pills=box.querySelectorAll('.ms-pill[data-ms]');
+    var shareEl=box.querySelector('.ms-share');
+    var kpiEl=box.querySelector('.ms-kpis');
+    var stEl=box.querySelector('.ms-studies');
+    var prEl=box.querySelector('.ms-proof');
+    var studyA=box.querySelector('.ms-study-link');
+    var pgA=box.querySelector('.ms-pg-link');
+    var sowA=box.querySelector('.ms-sow-link');
+    function applyMs(pill){
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      if(shareEl){shareEl.textContent=pill.getAttribute('data-share')||'';}
+      if(kpiEl){kpiEl.textContent=pill.getAttribute('data-demand')||'';}
+      if(stEl){stEl.textContent='Matched Proof: '+(pill.getAttribute('data-studies')||'');}
+      if(prEl){prEl.textContent=pill.getAttribute('data-proof')||'';}
+      if(studyA){
+        studyA.setAttribute('href',pill.getAttribute('data-study-href')||'proof-matrix.html');
+        studyA.textContent=(pill.getAttribute('data-study-label')||'Read Flagship Study')+' →';
+      }
+      if(pgA){
+        pgA.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||'rubric'));
+        pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
+      }
+      if(sowA){
+        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+      }
+    }
+    pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });
+  });
+  // copy 2-line executive citation on case-study pages (no-JS fallback stays in <details>)
+  document.querySelectorAll('.cite-btn[data-cite]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-cite')||'';
+      var bar=btn.closest('.cite-bar');
+      var st=bar&&bar.querySelector('.cite-status');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(st){st.textContent='Copied 2-line citation.';}
+        },function(){
+          if(st){st.textContent='Open fallback below to copy.';}
+        });
+      }else if(st){
+        st.textContent='Open fallback below to copy.';
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var modeBtn = document.getElementById('av-mode-toggle');
+  var modeSt = document.getElementById('av-mode-state');
+  var durEl = document.getElementById('av-dur');
+  var durVal = document.getElementById('av-dur-val');
+  var lockEl = document.getElementById('av-lock');
+  var lockVal = document.getElementById('av-lock-val');
+  if(!modeBtn || !durEl || !lockEl) return;
+
+  var st = { dualSlot: true, durDeci: 54, lockMin: 85 };
+
+  function render(){
+    var T = st.durDeci / 10.0;
+    modeBtn.setAttribute('aria-pressed', st.dualSlot ? 'true' : 'false');
+    modeSt.textContent = st.dualSlot ? 'ON (0 remounts)' : 'OFF (React key remount)';
+    durVal.textContent = T.toFixed(1) + 's';
+    lockVal.textContent = '>= ' + st.lockMin + '.0 SSIM';
+
+    var clips = Math.max(1, Math.round(T / 1.8));
+    var remounts = st.dualSlot ? 0 : (clips + 1);
+    var blackFrames = st.dualSlot ? 0 : (clips + 1);
+    var durErr = st.dualSlot ? +(0.04 + ((st.durDeci % 7) * 0.025)).toFixed(2) : +(0.45 + (clips * 0.14)).toFixed(2);
+    var retMs = st.dualSlot ? 33 : 420;
+    var seamMse = st.dualSlot ? +(Math.max(4.2, 22.0 - (st.lockMin - 60) * 0.58)).toFixed(1) : 48.6;
+    var pass = st.dualSlot && durErr <= 0.25 && seamMse <= 18.0;
+
+    document.getElementById('av-k-flash').textContent = remounts + ' / ' + blackFrames;
+    document.getElementById('av-k-flash-s').textContent = st.dualSlot ? 'Persistent slotA / slotB' : '30-180ms GPU teardown flash';
+    document.getElementById('av-k-err').textContent = durErr.toFixed(2) + 's';
+    document.getElementById('av-k-err-s').textContent = durErr <= 0.25 ? 'Inside +-0.25s DP bound' : 'Exceeds +-0.25s lip-sync SLA';
+    document.getElementById('av-k-ret').textContent = retMs + ' ms';
+    document.getElementById('av-k-ret-s').textContent = retMs < 50 ? '<50ms WebAudio RMS lock' : 'Post-TTS mouth flap drift';
+    document.getElementById('av-k-seam').textContent = seamMse.toFixed(1) + ' MSE';
+    document.getElementById('av-k-seam-s').textContent = seamMse <= 18.0 ? 'Invisible cut (<=18.0)' : 'Visible jaw jump-cut';
+
+    var v = document.getElementById('av-verdict');
+    v.className = 'av-verdict ' + (pass ? 'ok' : 'bad');
+    if(pass){
+      v.innerHTML = '<strong>PASS &mdash; Zero-Flicker Dual-Buffer Playback:</strong> ' + clips + ' motion-graph clips scheduled across <code>' + T.toFixed(1) + 's</code> (<code>|&Sigma;d - T| = ' + durErr.toFixed(2) + 's &le; 0.25s</code>) with <code>0</code> DOM remounts, <code>0</code> black frames, and <code>' + retMs + ' ms</code> neutral-pose return.';
+    }else{
+      v.innerHTML = '<strong>FAIL &mdash; Flicker / Seam Defect:</strong> ' + (st.dualSlot ? 'Anchor lock threshold too low (mean seam ' + seamMse.toFixed(1) + ' MSE &gt; 18.0).' : 'Naive React <code>&lt;video key={clip}&gt;</code> triggers ' + remounts + ' DOM remounts (' + blackFrames + ' black-frame flashes) and ' + retMs + ' ms TTS stop drift.');
+    }
+  }
+
+  modeBtn.addEventListener('click', function(){ st.dualSlot = !st.dualSlot; render(); });
+  durEl.addEventListener('input', function(){ st.durDeci = parseInt(durEl.value, 10) || 54; render(); });
+  lockEl.addEventListener('input', function(){ st.lockMin = parseInt(lockEl.value, 10) || 85; render(); });
+  render();
+
+  var BARGE = [
+    {clip:'Clip-A',pct:25,ms:406.25,mse:13.358},
+    {clip:'Clip-A',pct:50,ms:812.50,mse:12.144},
+    {clip:'Clip-A',pct:75,ms:1218.75,mse:11.607},
+    {clip:'Clip-B',pct:25,ms:406.25,mse:15.001},
+    {clip:'Clip-B',pct:50,ms:812.50,mse:13.114},
+    {clip:'Clip-B',pct:75,ms:1218.75,mse:12.462},
+    {clip:'Clip-C',pct:25,ms:760.43,mse:19.013},
+    {clip:'Clip-C',pct:50,ms:1520.85,mse:21.451},
+    {clip:'Clip-C',pct:75,ms:2281.28,mse:17.065}
+  ];
+  var DRIFT = [
+    {id:'Series-01',clean:8,renders:8,meanId:96.8,minPair:95,colSim:0.9178,coh:97.7,verdict:'lock'},
+    {id:'Series-02',clean:7,renders:8,meanId:90.5,minPair:72,colSim:0.8932,coh:89.6,verdict:'lock'},
+    {id:'Series-03',clean:8,renders:8,meanId:95.8,minPair:95,colSim:0.9425,coh:97.0,verdict:'lock'},
+    {id:'Series-04',clean:8,renders:8,meanId:93.9,minPair:92,colSim:0.9498,coh:95.7,verdict:'lock'},
+    {id:'Series-05',clean:8,renders:8,meanId:100.0,minPair:100,colSim:1.0000,coh:100.0,verdict:'lock'},
+    {id:'Series-06',clean:8,renders:8,meanId:95.0,minPair:95,colSim:0.9555,coh:96.5,verdict:'lock'},
+    {id:'Series-07',clean:8,renders:8,meanId:96.1,minPair:95,colSim:0.9592,coh:97.3,verdict:'lock'},
+    {id:'Series-08',clean:8,renders:8,meanId:100.0,minPair:100,colSim:1.0000,coh:100.0,verdict:'lock'},
+    {id:'Series-09',clean:8,renders:8,meanId:87.8,minPair:85,colSim:0.9649,coh:91.4,verdict:'review'},
+    {id:'Series-10',clean:8,renders:8,meanId:88.5,minPair:85,colSim:0.9620,coh:91.9,verdict:'review'},
+    {id:'Series-11',clean:8,renders:8,meanId:93.9,minPair:92,colSim:0.9069,coh:95.7,verdict:'lock'},
+    {id:'Series-12',clean:8,renders:8,meanId:96.0,minPair:95,colSim:0.8955,coh:97.2,verdict:'lock'}
+  ];
+
+  function addRow(parent, name, valTxt, subTxt, widthPct, cls, fillCls){
+    var row = document.createElement('div');
+    row.className = 'av-brow';
+    var n = document.createElement('div'); n.className = 'av-bname'; n.textContent = name;
+    var v = document.createElement('div'); v.className = 'av-bval ' + (cls||''); v.textContent = valTxt;
+    var tr = document.createElement('div'); tr.className = 'av-track';
+    var fl = document.createElement('span'); fl.className = 'av-fill ' + (fillCls||'');
+    fl.style.width = Math.max(0, Math.min(100, widthPct)).toFixed(1) + '%';
+    tr.appendChild(fl);
+    var s = document.createElement('div'); s.className = 'av-bsub'; s.textContent = subTxt;
+    row.appendChild(n); row.appendChild(v); row.appendChild(tr); row.appendChild(s);
+    parent.appendChild(row);
+  }
+
+  var pBars = document.getElementById('av-prosody-bars');
+  if(pBars){
+    addRow(pBars, 'V1 Cold-Path Baseline (exceeded <0.20 ms gate)', '0.344 ms p95', 'Initial Act 6 baseline before cold-path remediation', 100, 'bad', 'bad');
+    addRow(pBars, 'V2 Cold-Path Remediation (200 replies · Node-C Wave 7)', '0.1257 ms p95 (0.1131 ms med)', 'Passes <0.15 ms gate (-63.5% / 2.74x faster) · 125/125 Kokoro sync', 36.5, 'ok', '');
+    addRow(pBars, 'V2 Cached / Warm Path (34-clip bank)', '0.0005 ms p95', 'Passes <0.01 ms cached gate · Pearson +0.5708 med / +0.673 p95 / +0.7977 max', 2.0, 'ok', 'accent');
+  }
+
+  var cutFilter = 'all', driftFilter = 'all';
+  function renderBarge(){
+    var fl = document.getElementById('av-barge-filters');
+    var vd = document.getElementById('av-barge-verdict');
+    var br = document.getElementById('av-barge-bars');
+    if(!fl || !vd || !br) return;
+    if(!fl.children.length){
+      [['all','All 9 Seams'],['25','25% Cut'],['50','50% Cut'],['75','75% Cut']].forEach(function(item){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'av-chip'; b.textContent = item[1];
+        b.setAttribute('data-filter', item[0]);
+        b.setAttribute('aria-pressed', cutFilter === item[0] ? 'true' : 'false');
+        b.addEventListener('click', function(){ cutFilter = item[0]; renderBarge(); });
+        fl.appendChild(b);
+      });
+    } else {
+      Array.prototype.slice.call(fl.querySelectorAll('button[data-filter]')).forEach(function(b){
+        b.setAttribute('aria-pressed', b.getAttribute('data-filter') === cutFilter ? 'true' : 'false');
+      });
+    }
+    if(!vd.innerHTML){
+      vd.innerHTML = '<strong>PASS &mdash; <code>9/9</code> Mid-Clause Barge-In Seams (<code>Node-C</code> Wave 7):</strong> <code>1</code> frame (<code>40.0 ms</code>) to <code>idle_listening</code>, max PCM step <code>0.00064</code> (&le; <code>0.05</code> gate), <code>0</code> flash (<code>57.135</code> idle wrap MSE, <code>1.611 MB</code> <code>24 fps</code> reel, <code>audit_source: sim</code>).';
+    }
+    br.innerHTML = '';
+    BARGE.filter(function(x){ return cutFilter === 'all' || String(x.pct) === cutFilter; }).forEach(function(x){
+      addRow(br, x.clip + ' @ ' + x.pct + '% (' + x.ms.toFixed(1) + ' ms)', x.mse.toFixed(3) + ' seam MSE · 1 frame', 'Max PCM step 0.00064 · vs 57.135 idle wrap baseline', (x.mse / 57.135) * 100, 'ok', '');
+    });
+  }
+
+  function renderDrift(){
+    var fl = document.getElementById('av-drift-filters');
+    var vd = document.getElementById('av-drift-verdict');
+    var br = document.getElementById('av-drift-bars');
+    if(!fl || !vd || !br) return;
+    if(!fl.children.length){
+      [['all','All 12 (96 pairs)'],['lock','Lock (10)'],['review','Review (2)']].forEach(function(item){
+        var b = document.createElement('button');
+        b.type = 'button'; b.className = 'av-chip'; b.textContent = item[1];
+        b.setAttribute('data-filter', item[0]);
+        b.setAttribute('aria-pressed', driftFilter === item[0] ? 'true' : 'false');
+        b.addEventListener('click', function(){ driftFilter = item[0]; renderDrift(); });
+        fl.appendChild(b);
+      });
+    } else {
+      Array.prototype.slice.call(fl.querySelectorAll('button[data-filter]')).forEach(function(b){
+        b.setAttribute('aria-pressed', b.getAttribute('data-filter') === driftFilter ? 'true' : 'false');
+      });
+    }
+    if(!vd.innerHTML){
+      vd.innerHTML = '<strong>PASS &mdash; <code>12</code> Subjects &times; <code>8</code> Renders = <code>96</code> Live Vision Pairs (<code>Node-A</code> <code>Qwen4-35B-A3B</code>, <code>temp=0.0</code>, <code>seed=42</code>):</strong> <code>10 lock / 2 review / 0 re-anchor</code> (<code>94.52</code> mean ID, <code>95.83</code> cohesion, <code>95/96</code> clean, <code>0.0%</code> hair/eye mismatch &amp; contamination; <code>12</code> under-sampled held as <code>insufficient_evidence</code>).';
+    }
+    br.innerHTML = '';
+    DRIFT.filter(function(s){ return driftFilter === 'all' || s.verdict === driftFilter; }).forEach(function(s){
+      var isLock = s.verdict === 'lock';
+      addRow(br, s.id + ' [' + s.verdict.toUpperCase() + ']', s.meanId.toFixed(1) + ' mean ID · min pair ' + s.minPair + ' · cohesion ' + s.coh.toFixed(1), s.clean + '/' + s.renders + ' clean · face color sim ' + s.colSim.toFixed(4) + ' · 0.0% mismatch & contam.', s.meanId, isLock ? 'ok' : 'warn', isLock ? '' : 'warn');
+    });
+  }
+
+  var tabBtns = Array.prototype.slice.call(document.querySelectorAll('[data-av-tab]'));
+  var panes = {
+    seq: document.getElementById('av-pane-seq'),
+    barge: document.getElementById('av-pane-barge'),
+    drift: document.getElementById('av-pane-drift')
+  };
+  function activateAvTab(b, moveFocus){
+    var t = b.getAttribute('data-av-tab');
+    tabBtns.forEach(function(o){
+      var active = (o === b);
+      o.setAttribute('aria-selected', active ? 'true' : 'false');
+      o.setAttribute('tabindex', active ? '0' : '-1');
+    });
+    Object.keys(panes).forEach(function(k){ if(panes[k]) panes[k].classList.toggle('on', k === t); });
+    if(moveFocus) b.focus();
+  }
+  tabBtns.forEach(function(b, idx){
+    b.addEventListener('click', function(){ activateAvTab(b, false); });
+    b.addEventListener('keydown', function(e){
+      var next = null;
+      if(e.key === 'ArrowRight') next = (idx + 1) % tabBtns.length;
+      else if(e.key === 'ArrowLeft') next = (idx - 1 + tabBtns.length) % tabBtns.length;
+      else if(e.key === 'Home') next = 0;
+      else if(e.key === 'End') next = tabBtns.length - 1;
+      if(next !== null){ e.preventDefault(); activateAvTab(tabBtns[next], true); }
+    });
+  });
+  renderBarge();
+  renderDrift();
+})();
+</script>
+</body>
+</html>

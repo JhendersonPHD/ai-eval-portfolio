@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover — Jonathon Henderson</title>
+<meta name="description" content="120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/silent-gateway-quota-rot-and-canary-failover.html">
+<meta property="og:title" content="CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover">
+<meta property="og:description" content="120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/silent-gateway-quota-rot-and-canary-failover.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover">
+<meta name="twitter:description" content="120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 19 — Silent HTTP 200 Gateway Quota-Rot & Synthetic Tool-Call Canary Failover",
+  "description": "120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-\u003ev2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -\u003e 100% and cuts zero-finding jobs 60 -\u003e 0.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/silent-gateway-quota-rot-and-canary-failover.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Agentic infra",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 19 &middot; Agentic infra</span>
+  <h1>Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover</h1>
+  <p class="lede">120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover (Agentic infra)
+120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0. | https://jhendersonphd.github.io/ai-eval-portfolio/silent-gateway-quota-rot-and-canary-failover.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover (Agentic infra)
+120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0. | https://jhendersonphd.github.io/ai-eval-portfolio/silent-gateway-quota-rot-and-canary-failover.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>In autonomous multi-agent research pipelines, a reverse-proxy or LLM gateway can return <strong><code>HTTP 200 OK</code> on <code>/health</code></strong> while its default upstream model is completely unusable:</p>
+<ol><li><strong>Upstream <code>HTTP 429</code> quota rot:</strong> The gateway process is alive and responds <code>200</code> on <code>/health</code>, but every upstream completion hits a 5-hour or daily quota cap (<code>429</code>), causing unattended research workers to silently emit <code>0</code> findings for an hour.</li><li><strong>Upstream <code>HTTP 400</code> deprecated model-alias drift (<code>model-v2.5 -&gt; model-v2.6</code>):</strong> When a provider retires or renames a model alias, the gateway stays healthy on port checks while every downstream call fails with <code>400</code>.</li><li><strong>Malformed tool-call XML / unparsed JSON:</strong> Upstream returns <code>HTTP 200</code> with raw XML or prose instead of a structured JSON tool call, silently dropping tool invocations.</li></ol>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="Silent HTTP 200 Gateway Quota-Rot and Synthetic Tool-Call Canary Failover Architecture">
+    <defs><marker id="arr19" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="154" height="172" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="89" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">/health == 200</text>
+    <text x="89" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">120 gateway windows</text>
+    <text x="89" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">429 quota rot (20)</text>
+    <text x="89" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">400 alias drift (20)</text>
+    <text x="89" y="126" text-anchor="middle" fill="var(--muted)" font-size="10">bad tool XML (20)</text>
+    <text x="89" y="152" text-anchor="middle" fill="var(--warn)" font-size="10.5">Port probe: 25%</text>
+    <line x1="166" y1="110" x2="196" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr19)"/>
+    <rect x="200" y="24" width="166" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="283" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Tool-Call Canary</text>
+    <text x="283" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">1-tool echo_ping</text>
+    <text x="283" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">HTTP 200 + JSON</text>
+    <text x="283" y="116" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">80/80 (100%)</text>
+    <text x="283" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">0/40 healthy FPR</text>
+    <text x="283" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">+75.00 pp recall</text>
+    <line x1="366" y1="110" x2="396" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr19)"/>
+    <rect x="400" y="24" width="164" height="172" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="482" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Research Jobs</text>
+    <text x="482" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">96 autonomous runs</text>
+    <text x="482" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">Pool A: 429 rot</text>
+    <text x="482" y="108" text-anchor="middle" fill="var(--muted)" font-size="10">Pool B: 400 drift</text>
+    <text x="482" y="134" text-anchor="middle" fill="var(--warn)" font-size="10.5">Naive: 60 empty</text>
+    <text x="482" y="152" text-anchor="middle" fill="var(--muted)" font-size="10">37.5% valid yield</text>
+    <line x1="564" y1="110" x2="594" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr19)"/>
+    <rect x="598" y="24" width="150" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="673" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Tiered Failover</text>
+    <text x="673" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Pool A/B -&gt; C/D</text>
+    <text x="673" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">pre-dispatch gate</text>
+    <text x="673" y="116" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">96/96 (100%)</text>
+    <text x="673" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 empty jobs</text>
+    <text x="673" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">+62.50 pp yield</text>
+  </svg>
+  <figcaption>A 1-tool synthetic canary catches 80/80 gateway faults hidden behind HTTP 200 /health (vs 20/80 for port probes), and deterministic tiered failover across Pool A..D cuts silent zero-finding research jobs from 60 to 0.</figcaption>
+</figure>
+    <p><code>eval_gateway_canary.py</code> executes both experiments deterministically (<code>seed=42</code>, stdlib only, <code>&lt;0.5 s</code> on any fresh <code>git clone</code>):</p>
+<div class='tw'><table><thead><tr><th>Experiment</th><th>Corpus</th><th>Baseline vs Shipped Policy</th></tr></thead><tbody><tr><td><strong>A. Gateway Fault Detection</strong></td><td><code>120</code> health-check windows (<code>40</code> <code>healthy</code>, <code>20</code> <code>quota_rot_429</code>, <code>20</code> <code>alias_drift_400</code>, <code>20</code> <code>malformed_tool_xml</code>, <code>20</code> <code>port_down_502</code>)</td><td><code>liveness_port_probe_only</code> (<code>GET /health == 200</code>) vs <code>synthetic_tool_call_canary_and_tiered_pool_failover</code> (1-tool synthetic <code>echo_ping</code> canary validating HTTP 200 + structured JSON tool-call schema)</td></tr><tr><td><strong>B. Autonomous Research Job Yield</strong></td><td><code>96</code> autonomous research jobs across <code>Pool A..D</code> (<code>36</code> <code>Pool A</code> healthy, <code>36</code> <code>Pool A</code> <code>429</code> quota rot, <code>24</code> <code>Pool B</code> <code>400</code> alias drift)</td><td><code>liveness_port_probe_only</code> vs <code>synthetic_tool_call_canary_and_tiered_pool_failover</code> (pre-dispatch canary + deterministic failover to <code>Pool C</code>/<code>Pool D</code>)</td></tr></tbody></table></div>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Gateway Fault Detection (<code>120</code> health-check windows)</h3>
+<p>- <strong>Measured delta:</strong> <strong><code>25.00% → 100.00%</code></strong> fault recall (<strong><code>+75.00 pp</code></strong>), eliminating <strong><code>60/60</code></strong> <code>HTTP 200 /health</code>-masked silent black-hole windows (<code>20/20</code> quota rot, <code>20/20</code> alias drift, <code>20/20</code> malformed tool XML).</p>
+<h3>2. Autonomous Research Job Yield (<code>96</code> jobs across <code>Pool A..D</code>)</h3>
+<p>- <strong>Measured delta:</strong> <strong><code>60 → 0</code></strong> silent zero-finding research jobs (<strong><code>+62.50 pp</code></strong> valid yield) by triggering deterministic tiered failover to healthy <code>Pool C</code> and <code>Pool D</code> before dispatching jobs.</p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Probe Policy</th><th>Fault Recall (<code>80</code> faulted)</th><th>Healthy FPR (<code>40</code> healthy)</th><th>Silent Black Holes</th><th>Overall Accuracy (<code>120</code>)</th><th>95% Wilson CI</th></tr></thead><tbody><tr><td><strong><code>liveness_port_probe_only</code></strong></td><td><strong>25.00%</strong> (<code>20/80</code>)</td><td><code>0.00%</code> (<code>0/40</code>)</td><td><strong>60</strong></td><td><strong>50.00%</strong> (<code>60/120</code>)</td><td><code>[0.4119, 0.5881]</code></td></tr><tr><td><strong><code>synthetic_tool_call_canary_and_tiered_pool_failover</code></strong></td><td><strong>100.00%</strong> (<code>80/80</code>)</td><td><strong><code>0.00%</code></strong> (<code>0/40</code>)</td><td><strong>0</strong></td><td><strong>100.00%</strong> (<code>120/120</code>)</td><td><code>[0.9690, 1.0000]</code></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Routing Policy</th><th>Valid Research Yield</th><th>95% Wilson CI</th><th>Silent Zero-Finding Jobs</th><th>Silent Loss Rate</th></tr></thead><tbody><tr><td><strong><code>liveness_port_probe_only</code></strong></td><td><strong>37.50%</strong> (<code>36/96</code>)</td><td><code>[0.2847, 0.4749]</code></td><td><strong>60</strong></td><td><code>62.50%</code></td></tr><tr><td><strong><code>synthetic_tool_call_canary_and_tiered_pool_failover</code></strong></td><td><strong>100.00%</strong> (<code>96/96</code>)</td><td><code>[0.9615, 1.0000]</code></td><td><strong>0</strong></td><td><strong><code>0.00%</code></strong></td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>Run <code>python3 runs/silent-gateway-quota-rot/eval_gateway_canary.py</code> offline in under 0.5 s (stdlib only, 100% Enterprise SFW) to reproduce all 120 gateway health windows and 96 autonomous research failover jobs, or explore multi-provider routing in the <a href="playground.html#routing">playground's routing panel</a>.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/silent-gateway-quota-rot/
+├── README.md
+├── eval_gateway_canary.py            # stdlib-only deterministic harness (&lt;0.5s)
+├── results.json                      # canary detection + failover yield tables
+├── test_gateway_canary.py            # 5 offline pytest tests
+└── raw/
+    ├── gateway_canary_windows.jsonl  # 120 health-check windows across 5 states
+    └── research_job_failover.jsonl   # 96 autonomous research job dispatches</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/01-day1-vpc-intake-and-otel-schema.md" target="_blank" rel="noopener">Template 01 — Day-1 VPC Intake &amp; OTel Schema</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-1-intake" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 1 — Day-1 Security, Access &amp; Telemetry Intake)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

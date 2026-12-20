@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment? — Jonathon Henderson</title>
+<meta name="description" content="Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/judge-prompt-variant-comparison.html">
+<meta property="og:title" content="CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?">
+<meta property="og:description" content="Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/judge-prompt-variant-comparison.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?">
+<meta name="twitter:description" content="Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?",
+  "description": "Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/judge-prompt-variant-comparison.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Prompt design",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 08 &middot; Prompt design</span>
+  <h1>Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?</h1>
+  <p class="lede">Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment? (Prompt design)
+Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest. | https://jhendersonphd.github.io/ai-eval-portfolio/judge-prompt-variant-comparison.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment? (Prompt design)
+Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest. | https://jhendersonphd.github.io/ai-eval-portfolio/judge-prompt-variant-comparison.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>Case Study 7 measured one judge, one prompt, and found the free-text fields unreliable. The
+obvious follow-up is the question every eval team actually has to answer:</p>
+<p>&gt; <strong>&quot;I can pick a judge. But what should I write in the prompt?&quot;</strong></p>
+<p>Choosing a prompt is usually a matter of taste, and the failure mode is to pick one, see a number,
+and move on. This study runs the <strong>same model on the same 50 inputs, three times each, under two
+prompt variants</strong> — and the two variants disagree about <em>which fields to trust</em>, by margins that
+would flip a production decision.</p>
+<p>The skills on display:</p>
+<ul><li><strong>Designing a controlled comparison.</strong> Same model, same data, same seed policy, same parser — one variable changed.</li><li><strong>Reading a rubric effect rather than a model effect</strong>, and not attributing a stability problem to the model when the prompt is the cause.</li><li><strong>Producing an actionable rule</strong>, not a ranking.</li><li><strong>Distinguishing &quot;the prompt shape caused this&quot; from &quot;the input caused this.&quot;</strong></li></ul>
+<hr>
+    <h2>Methodology</h2>
+    
+    <div class='tw'><table><thead><tr><th>Component</th><th>Detail</th></tr></thead><tbody><tr><td>Judge</td><td><code>Qwen3.8</code> — a local open-weights model on an OpenAI-compatible endpoint</td></tr><tr><td>Inputs</td><td><strong>50 synthetic text identity descriptions</strong> — deterministic, no real media, no real people</td></tr><tr><td>Runs per input</td><td>3 (so &quot;stable&quot; means <em>all three</em> runs agree, not that one pair did)</td></tr><tr><td>Judge calls</td><td><strong>300</strong> (50 inputs × 3 runs × 2 prompt variants)</td></tr><tr><td>Variant A — <strong>STRICT</strong></td><td>A structured JSON rubric with canonical keys (<code>hair_color</code>, <code>hair_length</code>, <code>build</code>, <code>skin_and_marks</code>) and one phrase per tag</td></tr><tr><td>Variant B — <strong>LOOSE</strong></td><td>The same questions as natural language (&quot;tell me about their hair&quot;), no schema, free-form prose</td></tr><tr><td>Parser</td><td>Identical for both variants — only the prompt differs</td></tr></tbody></table></div>
+<p><strong>Why synthetic text descriptions.</strong> A text-only counterpart to the vision study isolates the
+variable that matters: the judge is the same, the data is the same, and only the <em>prompt shape</em>
+changes. It also means the study is <strong>reproducible with no media at all</strong> — anyone can run it.</p>
+<p><strong>Why three runs and a both-variants design.</strong> One run per input measures nothing about stability.
+Three runs measure it properly, and running both variants on the same items turns the result into a
+comparison rather than a single data point.</p>
+<hr>
+    <h2>Results</h2>
+    <h3>Table 1 — The comparison row</h3>
+<p><code>exact_match_3runs_rate</code> = the share of the 50 inputs where <strong>all three runs returned the same
+answer</strong>. <code>drift</code> = the inputs where the runs disagreed.</p>
+<h3>Table 2 — The binary field in full</h3>
+<h3>Table 3 — Jaccard between two runs (how close the wording is)</h3>
+<hr>
+    <div class="tw"><table><thead><tr><th>Question</th><th>Field</th><th>STRICT</th><th>LOOSE</th><th>Δ (loose − strict)</th><th>drift strict / loose</th></tr></thead><tbody><tr><td>q1</td><td>hair_color</td><td><strong>0.94</strong></td><td>0.76</td><td><strong>−0.18</strong></td><td>3 / 12</td></tr><tr><td>q2</td><td>hair_length</td><td><strong>0.82</strong></td><td>0.66</td><td><strong>−0.16</strong></td><td>9 / 17</td></tr><tr><td>q3</td><td>build</td><td><strong>0.96</strong></td><td>0.84</td><td><strong>−0.12</strong></td><td>2 / 8</td></tr><tr><td>q4</td><td>skin_and_marks</td><td>0.56</td><td><strong>0.60</strong></td><td>+0.04</td><td>22 / 20</td></tr><tr><td>q5</td><td>same-identity (binary)</td><td>0.86</td><td><strong>0.98</strong></td><td><strong>+0.12</strong></td><td>7 / 1</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th></th><th>STRICT</th><th>LOOSE</th></tr></thead><tbody><tr><td>3-run exact match</td><td>0.86</td><td><strong>0.98</strong></td></tr><tr><td>observed agreement (<code>po</code>, over all run-pairs)</td><td>0.907</td><td><strong>0.987</strong></td></tr><tr><td>Cohen&#x27;s kappa</td><td>0.674</td><td><strong>0.969</strong></td></tr><tr><td>drift inputs</td><td>7</td><td><strong>1</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Question</th><th>STRICT</th><th>LOOSE</th></tr></thead><tbody><tr><td>q1</td><td>0.990</td><td>0.933</td></tr><tr><td>q2</td><td>0.944</td><td>0.884</td></tr><tr><td>q3</td><td>0.987</td><td>0.955</td></tr><tr><td>q4</td><td>0.916</td><td>0.859</td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>The <a href="playground.html#rubric">playground's rubric panel</a> reproduces this comparison live: toggle the strict and loose rubric on either judge model and read the cluster-bootstrap interval under each field. It is the same data and the same bootstrap code this table came from, not a re-implementation.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    <p><strong>1. The prompt shape changes <em>which fields you can trust</em> — by 12 to 18 points.</strong>
+On tag extraction the strict rubric wins on q1, q2 and q3 (0.94 / 0.82 / 0.96 against
+0.76 / 0.66 / 0.84). The structured keys and the one-phrase-per-tag instruction keep the judge on
+schema. When the rubric reads as a free-form ask, the model adds adjectives and drifts.</p>
+<p><strong>2. On the binary decision the ranking REVERSES — and the loose prompt wins by a lot.</strong>
+Loose: 0.98 three-run exact match, <code>po</code> 0.987, <strong>kappa 0.969</strong> against strict&#x27;s 0.86 / 0.907 /
+0.674, with 1 drifting input against 7. The natural-language prompt lets the model reason out
+loud, and that appears to <em>stabilize</em> a yes/no decision that does not depend on canonical phrasing.</p>
+<p><strong>3. The production rule: split the calls.</strong> A pipeline that does both tag extraction <em>and</em> binary
+gating should <strong>not</strong> use one prompt for both<strong>:
+- </strong>STRICT<strong> (structured JSON) for any tag-extraction pass.
+- </strong>LOOSE<strong> (natural language) for any single-question yes/no decision.
+- </strong>Do not mix them.** One prompt for both jobs is worse than either prompt used correctly.</p>
+<p><strong>4. q4 is low under <em>both</em> prompts — so the cause is the input, not the rubric.</strong>
+<code>skin_and_marks</code> is a compound field (&quot;fair skin with a small scar above the left eyebrow&quot;) and it
+sits at 0.56 strict / 0.60 loose, with 22 and 20 drifting inputs. <strong>No prompt shape fixes it</strong>,
+because the drift is in the paraphrase of the description itself. <strong>This is the control that keeps
+the finding honest:</strong> if the loose prompt had also rescued q4, the rule would have been &quot;use loose
+everywhere&quot;; it did not, so the rule is about <em>which job the prompt is doing</em>.</p>
+<p><strong>5. Agreement and accuracy are different questions.</strong>
+This study measures stability under a prompt change. It does not measure whether the judge&#x27;s
+answers are <em>correct</em> — and Case Study 7 shows why that distinction has to be made explicitly:
+a judge can be perfectly stable and completely uninformative. <strong>Run the discrimination check before
+trusting any stability number.</strong></p>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/03-judge-calibration-and-degeneracy-gate.md" target="_blank" rel="noopener">Template 03 — Judge Calibration &amp; Degeneracy Guard</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-3-judge-calibration" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 3 — Human + LLM-as-a-Judge Calibration)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

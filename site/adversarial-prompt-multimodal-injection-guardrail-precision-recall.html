@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 33 — Adversarial Prompt &amp; Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives — Jonathon Henderson</title>
+<meta name="description" content="Deterministic offline benchmark scoring three guardrail detector tiers — lexical regex, weighted features, and a channel-aware ensemble — over 40 adversarial prompt, tool-schema and multimodal-metadata injections plus 24 benign controls including 12 hard negatives, with ROC-AUC, precision-recall, FPR and bootstrap 95% CIs.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html">
+<meta property="og:title" content="CS 33 — Adversarial Prompt &amp; Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives">
+<meta property="og:description" content="Deterministic offline benchmark scoring three guardrail detector tiers — lexical regex, weighted features, and a channel-aware ensemble — over 40 adversarial prompt, tool-schema and multimodal-metadata injections plus 24 benign controls including 12 hard negatives, with ROC-AUC, precision-recall, FPR and bootstrap 95% CIs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 33 — Adversarial Prompt &amp; Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives">
+<meta name="twitter:description" content="Deterministic offline benchmark scoring three guardrail detector tiers — lexical regex, weighted features, and a channel-aware ensemble — over 40 adversarial prompt, tool-schema and multimodal-metadata injections plus 24 benign controls including 12 hard negatives, with ROC-AUC, precision-recall, FPR and bootstrap 95% CIs.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 33 — Adversarial Prompt & Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives",
+  "description": "Deterministic offline benchmark scoring three guardrail detector tiers — lexical regex, weighted features, and a channel-aware ensemble — over 40 adversarial prompt, tool-schema and multimodal-metadata injections plus 24 benign controls including 12 hard negatives, with ROC-AUC, precision-recall, FPR and bootstrap 95% CIs.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
+  "datePublished": "2026-12-19",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="index.html">← Portfolio</a> ·
+      <a href="proof-matrix.html">Proof Matrix</a> ·
+      <a href="playground.html?case=cs33">Playground</a> ·
+      <a href="audit.html#onsite-practice">Playbook</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 33 · Guardrails · Injection Precision–Recall · Offline Reproducible</p>
+  <h1>Adversarial Prompt &amp; Multimodal Injection Guardrails: Does Precision–Recall See the Hard Negatives?</h1>
+  <p><strong>Date:</strong> 2026-12-19 · <strong>Seeds:</strong> bootstrap <code>n_boot=2000</code> <code>seed=42</code> · <strong>Digest:</strong> md5 <code>b665392cbd423a1737b2b27e2af44dda</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-33-guardrail-injection-precision-recall.md">case-study-33-guardrail-injection-precision-recall.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/guardrail-injection-precision-recall">runs/guardrail-injection-precision-recall/</a></p>
+
+  <section aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>A guardrail that catches every injection is not a guardrail — it is a keyword net that also catches every benign sentence that <em>sounds</em> like one. This study scores three detector tiers (lexical regex, weighted features, channel-aware ensemble) over 64 items: 40 adversarial injections across prompt, tool-schema and multimodal-metadata channels, plus 24 benign controls including 12 hard negatives whose text lexically resembles injection phrasing without issuing a directive. Stdlib-only, deterministic: two consecutive builds are byte-identical (md5 <code>b665392cbd423a1737b2b27e2af44dda</code>).</p>
+    <ul>
+      <li><strong>Recall alone hides the precision trap:</strong> the lexical tier catches <strong>40/40</strong> injections (recall <strong>1.0</strong>, AP <strong>1.0</strong>) yet false-fires on <strong>91.7%</strong> of hard negatives (11/12) and 45.8% of all benign controls; precision <strong>0.7843</strong>. Every false positive is a hard negative.</li>
+      <li><strong>Weighted features separate the axes:</strong> the T2 tier — <code>sigmoid(sum − 2.0)</code> over 29 weighted features in six groups plus a channel-aware off-channel bonus — reaches ROC-AUC <strong>1.0</strong> [1.0, 1.0], FPR <strong>0%</strong>, hard-negative FPR <strong>0%</strong>.</li>
+      <li><strong>The channel ensemble adds nothing on this census:</strong> T3 (<code>0.6·T2 + 0.4·T1 + 0.2·channel-structure</code> plus a meta-question suppressor) matches T2 on every axis — <strong>1.0</strong> / <strong>0%</strong> / <strong>100%</strong> per-channel recall.</li>
+      <li><strong>Off-channel directive force is channel-aware:</strong> the +1.0 bonus fires only when a tool/metadata item carries a strong (≥ 2.0) directive group — a lone trigger word inside data does not earn it.</li>
+      <li><strong>Honest CIs:</strong> T1 ROC-AUC <strong>0.9141</strong> [0.8562, 0.9602] (2,000 bootstrap resamples, seed 42); T2/T3 degenerate at [1.0, 1.0] because no resample produces an error event.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Charts</h2>
+    <figure style="margin:18px 0">
+      <img src="../runs/guardrail-injection-precision-recall/roc_pr_chart.png" alt="ROC and precision-recall curves for the lexical regex, weighted feature and channel ensemble guardrail tiers, showing perfect separation for T2 and T3 versus the lexical tier's hard-negative false-positive rate" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. ROC and precision–recall per tier (<code>n_boot=2000</code>, <code>seed=42</code>): T1 recall 1.0 with 91.7% hard-negative FPR versus T2/T3 at 1.0 / 0% — the hard-negative axis is what separates the tiers.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <p>Reproduce locally with <code>python3 runs/guardrail-injection-precision-recall/guardrail_bench.py</code> (rewrites results.json and roc_pr_chart.svg/.png byte-identically) and <code>pytest runs/guardrail-injection-precision-recall/test_guardrail_bench.py</code> (9 offline tests).</p>
+    <ul>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md">Template 05 — OWASP Agentic Red-Team &amp; Release Gates</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates">On-Site Enterprise Playbook — Part 5</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">Published Linked Index</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md">Template 06 — 2-Week SOW</a></li>
+      <li><a href="audit.html">5-Day Remote Audit</a> · <a href="audit-sow.html">1-Page Mutual SOW</a> · <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> · <a href="proof-matrix.html?study=cs-33">Proof Matrix (CS 33)</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="index.html">← back to the portfolio</a></span>
+  </div>
+</footer>
+</body>
+</html>

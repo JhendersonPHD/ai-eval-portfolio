@@ -1,0 +1,697 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration — Jonathon Henderson</title>
+<meta name="description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
+<meta property="og:title" content="CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration">
+<meta property="og:description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration">
+<meta name="twitter:description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="../favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../style.css">
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(210px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.cs26-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.cs26-table th,.cs26-table td{border:1px solid var(--line2);padding:8px 9px;text-align:left;vertical-align:top}
+.cs26-table th{background:var(--panel2);color:var(--fg)}
+.cs26-table code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
+.cs26-sim{margin:24px 0}
+.cs26-sim input[type="range"]{width:100%;max-width:300px;min-height:44px;accent-color:var(--accent);cursor:pointer;margin:0}
+.cs26-sim label{display:inline-block;min-height:24px;font-size:13.5px;color:var(--fg2);margin-right:8px}
+</style>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT & 26-Slot Quota-Isolated Fleet Orchestration", "description": "Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Jonathon Henderson, PhD"}, "publisher": {"@type": "Organization", "name": "AI Evaluation Portfolio"}, "keywords": "multimodal avatar, Diffusion Transformer, CUDA Whisper, FP32 LayerNorm, continuous fleet orchestration, AI reliability", "proficiencyLevel": "Expert"}
+</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav">
+  <nav aria-label="Primary">
+    <a class="brand" href="../index.html">Jonathon Henderson, PhD</a>
+    <div class="nav-links">
+      <a href="../index.html#studies">Case Studies</a>
+      <a href="../proof-matrix.html">Proof Matrix</a>
+      <a href="../recruiter-pack.html">Recruiter Pack</a>
+      <a href="../playground.html?case=cs26">Playground</a>
+      <a href="../audit.html">Audit</a>
+      <a href="../llms.txt">llms.txt</a>
+    </div>
+    <button class="tbtn" type="button" aria-label="Toggle colour theme">Theme</button>
+  </nav>
+</header>
+<main id="main">
+<div class="wrap">
+  <article>
+    <p class="eyebrow"><i></i>Flagship Case Study 26 &middot; Real-Time Multimodal Avatar, CUDA STT Stabilization &amp; 26-Slot Fleet</p>
+    <h1>Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT & 26-Slot Quota-Isolated Fleet Orchestration</h1>
+    <p class="lede">Isolating 4-step DiT streaming avatar synthesis (37.05 steady FPS, 647.7 ms steady chunk, 672.7 ms first chunk, 5.023 GiB allocated VRAM) from CUDA Whisper large-v3-turbo STT (FP16 weights + FP32 LayerNorm cutting 2,667.1 ms CPU latency to 144.0 ms direct / 156.9 ms proxied, 11x-16.7x speedup) and decoupled CPU acoustic speaker ID eliminates cross-modality GPU stalls while a 26-slot heterogeneous fleet runs continuously with zero background burn on interactive quotas.</p>
+
+    <div class="proof-strip">
+      <div class="ps-card"><span class="ps-k">DiT Video Synthesis</span><span class="ps-v">37.05 FPS</span><span class="ps-s">647.7 ms steady / 672.7 ms 1st chunk (5.023 GiB)</span></div>
+      <div class="ps-card"><span class="ps-k">CUDA Whisper STT</span><span class="ps-v">144.0 ms</span><span class="ps-s">11x-16.7x vs 2,667.1 ms CPU (FP16 + FP32 LN)</span></div>
+      <div class="ps-card"><span class="ps-k">Edge Proxy Contention</span><span class="ps-v">0% GPU</span><span class="ps-s">Edge GPU idle while serving 156.9 ms proxied STT</span></div>
+      <div class="ps-card"><span class="ps-k">26-Slot Fleet</span><span class="ps-v">0 bg burn</span><span class="ps-s">18 active slots + 8 paused anti-loop churn slots</span></div>
+    </div>
+
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="Decoupled real-time multimodal pipeline across Audio CUDA STT node, CPU speaker verification, Dedicated 32GB Video Diffusion node, and 26-slot Continuous Fleet">
+    <defs><marker id="arr26" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="8" y="22" width="166" height="174" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="91" y="46" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">GPU-Node-T (STT+CPU)</text>
+    <text x="91" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Whisper turbo FP16</text>
+    <text x="91" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">+ FP32 LayerNorm</text>
+    <text x="91" y="110" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">144.0 ms (11x-16.7x)</text>
+    <text x="91" y="132" text-anchor="middle" fill="var(--fg2)" font-size="10">1.629 GiB VRAM</text>
+    <text x="91" y="154" text-anchor="middle" fill="var(--muted)" font-size="10">CPU speaker ID</text>
+    <text x="91" y="176" text-anchor="middle" fill="var(--muted)" font-size="10">Silero VAD + PyAV</text>
+    <line x1="174" y1="109" x2="206" y2="109" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr26)"/>
+    <rect x="210" y="22" width="166" height="174" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="293" y="46" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Voice &amp; Edge Proxy</text>
+    <text x="293" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">STT_WORKER != TTS</text>
+    <text x="293" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Streaming HTTP TTS</text>
+    <text x="293" y="110" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">156.9 ms proxied</text>
+    <text x="293" y="132" text-anchor="middle" fill="var(--fg2)" font-size="10">25 mapped voices</text>
+    <text x="293" y="154" text-anchor="middle" fill="var(--muted)" font-size="10">Kokoro CPU fallback</text>
+    <text x="293" y="176" text-anchor="middle" fill="var(--muted)" font-size="10">Edge GPU: 0% compute</text>
+    <line x1="376" y1="109" x2="408" y2="109" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr26)"/>
+    <rect x="412" y="22" width="166" height="174" rx="10" fill="var(--panel2)" stroke="var(--accent2)" stroke-width="1.6"/>
+    <text x="495" y="46" text-anchor="middle" fill="var(--accent2)" font-size="12" font-weight="700">GPU-Node-D (Avatar)</text>
+    <text x="495" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">4-step DiT streaming</text>
+    <text x="495" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">16 preloaded personas</text>
+    <text x="495" y="110" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">37.05 steady FPS</text>
+    <text x="495" y="132" text-anchor="middle" fill="var(--fg2)" font-size="10">647.7 ms steady chunk</text>
+    <text x="495" y="154" text-anchor="middle" fill="var(--fg2)" font-size="10">672.7 ms first chunk</text>
+    <text x="495" y="176" text-anchor="middle" fill="var(--muted)" font-size="10">5.023 GiB alloc VRAM</text>
+    <line x1="578" y1="109" x2="606" y2="109" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr26)"/>
+    <rect x="610" y="22" width="142" height="174" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="681" y="46" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">26-Slot Fleet</text>
+    <text x="681" y="68" text-anchor="middle" fill="var(--fg2)" font-size="10.5">18 local MoE + 8 API</text>
+    <text x="681" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">18 active / 8 paused</text>
+    <text x="681" y="110" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">0 bg interactive burn</text>
+    <text x="681" y="132" text-anchor="middle" fill="var(--fg2)" font-size="10">Anti-loop churn guard</text>
+    <text x="681" y="154" text-anchor="middle" fill="var(--fg2)" font-size="10">Strict legal firewall</text>
+    <text x="681" y="176" text-anchor="middle" fill="var(--muted)" font-size="10">Secret/IP gate clean</text>
+  </svg>
+  <figcaption>Isolated compute planes prevent CUDA fragmentation, DiT rendering lockups, and interactive quota starvation across live speech, streaming avatar synthesis, and 26-slot continuous orchestration.</figcaption>
+</figure>
+
+    <h2>Pillar 1 &mdash; Mixed-Precision Whisper Stabilization (FP16 + FP32 LayerNorm)</h2>
+    <p>Moving Whisper <code>large-v3-turbo</code> off CPU (<code>2,667.1 ms</code> mean on a 5.01 s English utterance) onto a CUDA GPU node cut latency by <strong>11&times;&ndash;16.7&times;</strong> (<code>144.0 ms</code> direct, <code>156.9 ms</code> edge-proxied, <code>159.4 ms</code> WAV, <code>172.8 ms</code> WebM/Opus in <code>1.629 GiB</code> VRAM). Crucially, naive FP16 autocast caused variance overflow inside normalization layers on dynamic-range audio; casting <code>LayerNorm</code> weights and accumulators to <strong>FP32</strong> while keeping linear/attention projections in FP16 eliminated silent NaN degradation. Separate <code>STT_WORKER</code> and <code>TTS_WORKER</code> thread pools paired with decoupled CPU acoustic speaker ID prevent lock contention across back-to-back voice turns.</p>
+
+    <h2>Pillar 2 &mdash; Dedicated 32 GB GPU 4-Step DiT Video Pipeline</h2>
+    <p>A dedicated 32 GB R9700 compute node (<code>GPU-Node-D</code>) executes 4-step Diffusion Transformer synthesis (<code>SoulX-FlashHead</code> lite) across <code>16</code> pre-encoded persona latent caches inside <code>5.023 GiB</code> allocated (<code>6.477 GiB</code> reserved) VRAM. Measured steady streaming performance reaches <strong><code>37.05</code> FPS</strong> with <strong><code>647.7 ms</code> steady chunk</strong> and <strong><code>672.7 ms</code> first-chunk</strong> turnaround, while the primary display/edge workstation GPU remains at <strong><code>0%</code> compute load</strong>.</p>
+    <div class="tw"><table class="cs26-table">
+      <thead><tr><th scope="col">Pipeline Stage</th><th scope="col">Baseline Bottleneck</th><th scope="col">Isolated Architecture</th><th scope="col">Measured Improvement</th></tr></thead>
+      <tbody>
+        <tr><td><strong>Speech-to-Text (5.01 s clip)</strong></td><td><code>2,667.1 ms</code> CPU Whisper + mixed-format wait</td><td>CUDA <code>large-v3-turbo</code> FP16 + FP32 LayerNorm + PyAV</td><td><strong><code>144.0 ms</code></strong> direct / <code>156.9 ms</code> proxied (<strong>11&times;&ndash;16.7&times;</strong>)</td></tr>
+        <tr><td><strong>Worker Concurrency</strong></td><td>Shared audio thread + CPU speaker-ID blocking</td><td>Separate <code>STT_WORKER</code> / <code>TTS_WORKER</code> + CPU acoustic path</td><td>Zero audio/TTS queue inversion; Kokoro fallback intact</td></tr>
+        <tr><td><strong>DiT Avatar Video</strong></td><td>Shared workstation GPU contention</td><td>Dedicated <code>GPU-Node-D</code> 4-step DiT + preloaded latents</td><td><strong><code>37.05 FPS</code></strong> (<code>647.7 ms</code> chunk, <code>5.023 GiB</code> VRAM)</td></tr>
+        <tr><td><strong>Fleet Orchestration</strong></td><td>Unpaced cron retries &amp; micro-test churn loops</td><td>26-slot heterogeneous router + 8 paused anti-loop slots</td><td><code>0</code> background interactive burn; daily parity enforced</td></tr>
+      </tbody>
+    </table></div>
+
+    
+<div class="cs26-sim">
+  <h3>Turn-Latency Budget Simulator &mdash; STT + TTS + 4-Step DiT Avatar</h3>
+  <p style="font-size:13.5px;color:var(--fg2);margin:0 0 12px">Explore end-to-end multimodal budget using measured defaults (144.0 ms CUDA STT, 275 ms streaming TTS TTFA, 672.7 ms first DiT video chunk, 647.7 ms steady chunk @ 37.05 FPS). Outputs perform arithmetic on the selected pipeline path.</p>
+  <p style="margin:12px 0">
+    <label for="cs26-stt">STT Path (ms)</label>
+    <input id="cs26-stt" type="range" min="144" max="2667" step="1" value="157">
+    <label for="cs26-tts">TTS TTFA (ms)</label>
+    <input id="cs26-tts" type="range" min="250" max="2500" step="10" value="275">
+    <label for="cs26-dit">First Video Chunk (ms)</label>
+    <input id="cs26-dit" type="range" min="400" max="1500" step="5" value="673">
+  </p>
+  <div class="proof-strip">
+    <div class="ps-card"><span class="ps-k">End-to-End Turn TTFF</span><span class="ps-v" id="cs26-out-ttff">&mdash;</span><span class="ps-s">STT + TTS + first video chunk (excluding LLM TTFT)</span></div>
+    <div class="ps-card"><span class="ps-k">CPU STT Baseline Savings</span><span class="ps-v" id="cs26-out-save">&mdash;</span><span class="ps-s">milliseconds saved vs 2,667.1 ms CPU Whisper</span></div>
+    <div class="ps-card"><span class="ps-k">Avatar Chunk Margin</span><span class="ps-v" id="cs26-out-fps">37.05 FPS</span><span class="ps-s">647.7 ms steady DiT render (&gt;1.5x real-time @ 24 fps)</span></div>
+  </div>
+</div>
+
+
+    <h2>What This Study Does NOT Claim</h2>
+    <ul>
+      <li><strong>Single-utterance STT latency is not multi-speaker diarization WER:</strong> Metrics measure clean 5.01 s English clips, not overlapping-speech enterprise call-center audio.</li>
+      <li><strong>Worker chunk FPS excludes upstream LLM TTFT &amp; network RTT:</strong> End-to-end conversational turnaround sums ASR, LLM token streaming, TTS TTFA, and the first DiT chunk.</li>
+      <li><strong>Queue automation is strictly scoped:</strong> External communications, financial actions, and legal workflows remain behind explicit human confirmation gates.</li>
+    </ul>
+
+    <h2>Artifacts &amp; Cross-Links</h2>
+    <ul>
+      <li><strong>Markdown Write-up:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-26-realtime-multimodal-agent-chat-and-fleet-orchestration.md" target="_blank" rel="noopener"><code>case-studies/case-study-26-realtime-multimodal-agent-chat-and-fleet-orchestration.md</code></a></li>
+      <li><strong>Interactive Surfaces:</strong> <a href="../playground.html?case=cs26">Interactive Playground (<code>?case=cs26</code>)</a> &middot; <a href="../proof-matrix.html#cs-26">Proof Matrix (<code>#cs-26</code>)</a> &middot; <a href="../recruiter-pack.html">Executive Recruiter Pack</a> &middot; <a href="../index.html#studies">Full Portfolio Index</a></li>
+      <li><strong>On-Site Practice &amp; Templates:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Linked Case-Study Index</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates" target="_blank" rel="noopener">Part 5 &mdash; Safety &amp; Release Gates</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 (OWASP Red-Team &amp; Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week SOW &amp; Day-10 Handover)</a> &middot; <a href="../audit.html">$4,500 Audit Overview</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a></li>
+    </ul>
+  </article>
+</div>
+</main>
+<footer><div class="wrap">
+  <span>CS 26 &mdash; Real-Time Multimodal Agent Chat, CUDA STT Stabilization &amp; 26-Slot Fleet</span>
+  <span><a href="../index.html">&larr; Portfolio Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../audit.html">$4,500 AI Eval Audit</a></span>
+</div></footer>
+<script>
+(function(){
+  // theme: respects the OS, remembers the choice, self-heals corrupt storage
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{localStorage.removeItem('theme');}catch(e){}
+    t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__toggleTheme=function(){
+    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  };
+  // scroll reveal
+  //
+  // The observer fires ASYNCHRONOUSLY, and the CSS transition then adds
+  // another 0.5s, so an element that is already on screen at first paint
+  // sits at opacity:0 for roughly three seconds. Measured: opacity 0 at
+  // 530ms, 1 only at 3049ms. On a long page that is a scroll effect; on
+  // the live-interview-mode page - the one that gets pulled up on a
+  // second monitor MID-INTERVIEW - it means the headline numbers are
+  // blank when the interviewer looks at the screen.
+  //
+  // The fix is to reveal what is ALREADY in the viewport synchronously,
+  // before the observer ever runs, and to let the observer handle only
+  // what is below the fold. That removes the blank period entirely for
+  // above-the-fold content instead of shortening it.
+  var reveals=document.querySelectorAll('.reveal');
+  function revealNow(el){
+    // `in` reveals the element; `no-anim` suppresses the 0.5s transition for
+    // THIS reveal only. Without it the element still animates from opacity 0
+    // to 1 over half a second - the class is applied in time, but the
+    // animation is what the reader sees. Both classes are added in the same
+    // task, so the after-change style carries `transition:none` and no
+    // transition is started: the content is simply THERE on first paint.
+    el.classList.add('in','no-anim');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ el.classList.remove('no-anim'); });
+    });
+  }
+  // The same rect test the observer uses, evaluated immediately.
+  reveals.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ revealNow(el); }
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+  },{threshold:.12});
+  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // copy the artifact path on click
+  document.querySelectorAll('code.path').forEach(function(c){
+    c.style.cursor='copy'; c.title='click to copy';
+    c.addEventListener('click',function(){
+      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+    });
+  });
+  // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
+  var lbtns=document.querySelectorAll('.lbtn[data-lens]');
+  var fbtns=document.querySelectorAll('.fbtn[data-fm]');
+  var fcards=document.querySelectorAll('.cards .card[data-fm]');
+  var cmrows=document.querySelectorAll('.cm-row[data-fm]');
+  var fflags=document.querySelectorAll('#studies [data-flagship]');
+  var fflagKicker=document.getElementById('flagship-studies');
+  var fflagCount=document.getElementById('flagship-count');
+  var fsearch=document.getElementById('study-search');
+  var fcount=document.getElementById('study-count');
+  var vbtns=document.querySelectorAll('.vbtn[data-view]');
+  var cardsGrid=document.querySelector('#studies .cards');
+  var compactDetails=document.getElementById('studies-compact-wrap');
+  var copyLensBtn=document.getElementById('copy-lens-link');
+  var lensStatus=document.getElementById('lens-copy-status');
+  var FLAGSHIP_KW={
+    cs21:'cs 21 cs21 unified-kv kv-unified vulkan 196608 196,608 40.78 vram swap-wedge swap watchdog failover local moe gpu',
+    cs22:'cs 22 cs22 rdna4 gfx1201 moe speculative decoding dflash2 370.6 1234.9 1,234.9 nvme ple 970 mib prefix cache ttft 10.7x failover 3-node',
+    cs23:'cs 23 cs23 zero-flicker viseme motion-graph avatar sequencer wang-ssim beam rvfc requestvideoframecallback seam sync skew 45.2 black frames remounts',
+    cs24:'cs 24 cs24 fish_stream streaming voice tts ttfa 275 872 vision taint sessiontaintguard qwen4 w14 footer hijack axe 184 wcag a11y accessibility 353 routes',
+    cs25:'cs 25 cs25 qwen4 35b a3b 3toad 3-node local inference pool mtp speculative decoding dflash2 370.6 prefix cache 93.04 43.61 acceptance cua grounding oracle leak click accuracy 0.667 agent914',
+    cs26:'cs 26 cs26 multimodal agent chat 37.05 fps dit flashhead 144.0 ms cuda whisper fp32 layernorm 26-slot fleet zero burn'
+  };
+  // The searchable text of every study lives ONCE, in a JSON data island.
+  // The card and the compact row for a study are the SAME study, so the
+  // blob used to be written twice per study - byte-identical - and the
+  // page carried ~18 KB of pure duplication. The DOM now carries only the
+  // index. The data-search fallback keeps pages that still ship a literal
+  // blob (interview-mode.html, proof-matrix.html) working unchanged.
+  var searchBlobs=null;
+  var searchBlobIsland=document.getElementById('study-search-blobs');
+  if(searchBlobIsland){
+    try{
+      var parsed=JSON.parse(searchBlobIsland.textContent);
+      if(Object.prototype.toString.call(parsed)==='[object Array]'){searchBlobs=parsed;}
+    }catch(_e){searchBlobs=null;}
+  }
+  function searchBlobOf(el){
+    var si=el.getAttribute('data-si');
+    if(si!==null&&searchBlobs){
+      var blob=searchBlobs[parseInt(si,10)];
+      if(typeof blob==='string'){return blob;}
+    }
+    return el.getAttribute('data-search')||'';
+  }
+  if(fcards.length){
+    var activeLens='all';
+    var activeFm='all';
+    function syncLensButtons(){
+      lbtns.forEach(function(b){
+        var on=(b.getAttribute('data-lens')===activeLens);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    function applyStudyFilter(){
+      var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      var shown=0;
+      fcards.forEach(function(card){
+        var lenses=(card.getAttribute('data-lens')||'all').split(' ');
+        var fms=(card.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(card).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        card.classList.toggle('hidden',!show);
+        if(show){card.classList.add('in');shown++;}
+      });
+      cmrows.forEach(function(row){
+        var lenses=(row.getAttribute('data-lens')||'all').split(' ');
+        var fms=(row.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(row).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+      });
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var shownFlags=0;
+      fflags.forEach(function(fl){
+        var key=fl.getAttribute('data-flagship')||'';
+        var lenses=(fl.getAttribute('data-flens')||'all').split(' ');
+        var fms=(fl.getAttribute('data-ffm')||'all').split(' ');
+        var blob=((fl.textContent||'')+' '+(FLAGSHIP_KW[key]||'')).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        fl.classList.toggle('hidden',!show);
+        fl.classList.toggle('flagship-hit',show&&isFiltered);
+        if(show){shownFlags++;}
+      });
+      if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
+      if(fflagCount){
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
+      }
+    }
+    try{
+      var urlLens=(new URLSearchParams(window.location.search)).get('lens');
+      if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
+        activeLens=urlLens;
+        syncLensButtons();
+        applyStudyFilter();
+      }
+    }catch(_e){}
+    lbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeLens=btn.getAttribute('data-lens')||'all';
+        syncLensButtons();
+        try{
+          var u=new URL(window.location.href);
+          if(activeLens==='all'){u.searchParams.delete('lens');}
+          else{u.searchParams.set('lens',activeLens);}
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      });
+    });
+    if(copyLensBtn){
+      copyLensBtn.addEventListener('click',function(){
+        var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
+          ?(window.location.origin+window.location.pathname)
+          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+        var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(share).then(function(){
+            if(lensStatus){lensStatus.textContent='Copied link: '+share;}
+          },function(){
+            if(lensStatus){lensStatus.textContent=share;}
+          });
+        }else if(lensStatus){
+          lensStatus.textContent=share;
+        }
+      });
+    }
+    fbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeFm=btn.getAttribute('data-fm')||'all';
+        fbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        applyStudyFilter();
+      });
+    });
+    if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){
+        activeLens='all';
+        activeFm='all';
+        if(fsearch){fsearch.value='';}
+        syncLensButtons();
+        fbtns.forEach(function(b){
+          var on=(b.getAttribute('data-fm')==='all');
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        try{
+          var u=new URL(window.location.href);
+          u.searchParams.delete('lens');
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      }
+    });
+    vbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-view')||'cards';
+        vbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        if(cardsGrid){cardsGrid.classList.toggle('view-hidden',mode==='compact');}
+        if(compactDetails){compactDetails.open=(mode==='compact');}
+      });
+    });
+  }
+  // interactive hiring-persona filter on proof matrix (no-JS keeps all rows visible)
+  document.querySelectorAll('.pm-persona-bar').forEach(function(bar){
+    var scope=bar.closest('section')||document;
+    var pills=bar.querySelectorAll('.pm-pill[data-persona]');
+    var rows=scope.querySelectorAll('.pm-row[data-personas]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var cs21=scope.querySelectorAll('.pm-cs21-card');
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){
+        var p=pill.getAttribute('data-persona');
+        pills.forEach(function(b){
+          var on=(b===pill);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+          var isAll=sb.getAttribute('data-stack')==='all';
+          sb.classList.toggle('active',isAll);
+          sb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+          var isAll=kb.getAttribute('data-skill')==='all';
+          kb.classList.toggle('active',isAll);
+          kb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        var matched=0;
+        rows.forEach(function(row){
+          var tags=(row.getAttribute('data-personas')||'all').split(' ');
+          row.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          row.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        cs21.forEach(function(card){
+          var tags=(card.getAttribute('data-personas')||'all infra').split(' ');
+          card.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          card.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        pillars.forEach(function(sec){
+          var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+          sec.classList.toggle('pm-hidden',vis===0);
+        });
+        var cnt=scope.querySelector('.sm-count');
+        var total=rows.length+cs21.length;
+        if(cnt){cnt.textContent=matched+' of '+total+' studies matched';}
+      });
+    });
+  });
+  // Wave 80: interactive "Match My Stack in 15 Seconds" buyer filter (CS 01-CS 21)
+  document.querySelectorAll('.stack-matcher').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.sm-pill[data-stack]');
+    var rows=scope.querySelectorAll('.pm-row[data-stacks]');
+    var cs21=scope.querySelectorAll('.pm-cs21-card[data-stacks]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.sm-count');
+    var descEl=box.querySelector('.sm-desc');
+    var badgesEl=box.querySelector('.sm-badges');
+    var pgLink=box.querySelector('.sm-pg-link');
+    var sowLink=box.querySelector('.sm-sow-link');
+    function applyStack(pill){
+      var key=pill.getAttribute('data-stack')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+        var isAll=kb.getAttribute('data-skill')==='all';
+        kb.classList.toggle('active',isAll);
+        kb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cs21.forEach(function(card){
+        var tags=(card.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cs21.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var sm=(window.__SM_DATA__||{})[key]||{};
+      var descTxt=pill.getAttribute('data-desc')||sm.desc||'';
+      if(descEl){descEl.textContent=descTxt;}
+      if(badgesEl){
+        var attrBadges=pill.getAttribute('data-badges');
+        var raw=attrBadges?attrBadges.split('|').filter(Boolean):(sm.badges||[]);
+        badgesEl.innerHTML='';
+        raw.forEach(function(txt){
+          var sp=document.createElement('span');
+          sp.className='sm-badge';
+          sp.textContent=txt;
+          badgesEl.appendChild(sp);
+        });
+      }
+      if(pgLink){
+        pgLink.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||sm.pg||'cs21-unified-kv'));
+        pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
+      }
+      if(sowLink){
+        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+      }
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applyStack(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allStack=null;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')==='all'){ allStack=p; } });
+      var nonAllStack=false;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')!=='all'&&p.getAttribute('aria-pressed')==='true'){ nonAllStack=true; } });
+      var nonAllPersona=false;
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        if(pb.getAttribute('data-persona')!=='all'&&pb.getAttribute('aria-pressed')==='true'){ nonAllPersona=true; }
+      });
+      if((nonAllStack||nonAllPersona)&&allStack){
+        applyStack(allStack);
+      }
+    });
+    try{
+      var qp=new URLSearchParams(window.location.search).get('stack');
+      if(qp){
+        var pre=null;
+        pills.forEach(function(p){ if(p.getAttribute('data-stack')===qp){ pre=p; } });
+        if(pre){applyStack(pre);}
+      }
+    }catch(e){}
+  });
+  // Wave 143: 1-click Hiring Manager Skill Filter (CS 01-CS 22)
+  document.querySelectorAll('.hm-skill-filter').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.hm-skill-pill[data-skill]');
+    var rows=scope.querySelectorAll('.pm-row[data-skills]');
+    var cards=scope.querySelectorAll('.pm-cs21-card[data-skills]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.hm-skill-count');
+    var studiesEl=box.querySelector('.hm-skill-studies');
+    var metricsEl=box.querySelector('.hm-skill-metrics');
+    var cmdEl=box.querySelector('.hm-skill-cmd');
+    function applySkill(pill){
+      var key=pill.getAttribute('data-skill')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+        var isAll=sb.getAttribute('data-stack')==='all';
+        sb.classList.toggle('active',isAll);
+        sb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cards.forEach(function(card){
+        var tags=(card.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cards.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var smCnt=scope.querySelector('.sm-count');
+      if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
+      var sk=(window.__SK_DATA__||{})[key]||{};
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
+      if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applySkill(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allBtn=null, activeNonAll=false;
+      pills.forEach(function(p){
+        if(p.getAttribute('data-skill')==='all'){allBtn=p;}
+        else if(p.getAttribute('aria-pressed')==='true'){activeNonAll=true;}
+      });
+      if(allBtn&&activeNonAll){applySkill(allBtn);}
+    });
+  });
+  // Wave 163: Market Hiring Signal -> Live Proof Matcher (n=3,255 live AI postings, 75 companies)
+  document.querySelectorAll('.ms-box').forEach(function(box){
+    var pills=box.querySelectorAll('.ms-pill[data-ms]');
+    var shareEl=box.querySelector('.ms-share');
+    var kpiEl=box.querySelector('.ms-kpis');
+    var stEl=box.querySelector('.ms-studies');
+    var prEl=box.querySelector('.ms-proof');
+    var studyA=box.querySelector('.ms-study-link');
+    var pgA=box.querySelector('.ms-pg-link');
+    var sowA=box.querySelector('.ms-sow-link');
+    function applyMs(pill){
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      if(shareEl){shareEl.textContent=pill.getAttribute('data-share')||'';}
+      if(kpiEl){kpiEl.textContent=pill.getAttribute('data-demand')||'';}
+      if(stEl){stEl.textContent='Matched Proof: '+(pill.getAttribute('data-studies')||'');}
+      if(prEl){prEl.textContent=pill.getAttribute('data-proof')||'';}
+      if(studyA){
+        studyA.setAttribute('href',pill.getAttribute('data-study-href')||'proof-matrix.html');
+        studyA.textContent=(pill.getAttribute('data-study-label')||'Read Flagship Study')+' →';
+      }
+      if(pgA){
+        pgA.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||'rubric'));
+        pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
+      }
+      if(sowA){
+        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+      }
+    }
+    pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });
+  });
+  // copy 2-line executive citation on case-study pages (no-JS fallback stays in <details>)
+  document.querySelectorAll('.cite-btn[data-cite]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-cite')||'';
+      var bar=btn.closest('.cite-bar');
+      var st=bar&&bar.querySelector('.cite-status');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(st){st.textContent='Copied 2-line citation.';}
+        },function(){
+          if(st){st.textContent='Open fallback below to copy.';}
+        });
+      }else if(st){
+        st.textContent='Open fallback below to copy.';
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  function ready(fn){if(document.readyState!=='loading'){fn();}else{document.addEventListener('DOMContentLoaded',fn);}}
+  ready(function(){
+    var s=document.getElementById('cs26-stt'),t=document.getElementById('cs26-tts'),d=document.getElementById('cs26-dit');
+    var o1=document.getElementById('cs26-out-ttff'),o2=document.getElementById('cs26-out-save');
+    if(!s||!t||!d||!o1||!o2){return;}
+    function render(){
+      var sv=parseFloat(s.value)||0,tv=parseFloat(t.value)||0,dv=parseFloat(d.value)||0;
+      o1.textContent=Math.round(sv+tv+dv)+' ms';
+      o2.textContent='+'+Math.max(0,Math.round(2667.1-sv))+' ms saved';
+    }
+    [s,t,d].forEach(function(el){el.addEventListener('input',render);});
+    render();
+  });
+})();
+</script>
+</body>
+</html>

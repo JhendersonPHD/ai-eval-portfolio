@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe — Jonathon Henderson</title>
+<meta name="description" content="Deterministic offline five-channel injection guardrail suite (30 cases), content-aware multi-hop RAG conflict entailment scorer (5 cases, 9 sentences), and frozen replay of a 12-prompt live Qwen4-35B-A3B behavioral probe exposing quoted-refusal canary false positives and thinking-budget truncation.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/adversarial-guardrail-rag-eval.html">
+<meta property="og:title" content="CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe">
+<meta property="og:description" content="Deterministic offline five-channel injection guardrail suite (30 cases), content-aware multi-hop RAG conflict entailment scorer (5 cases, 9 sentences), and frozen replay of a 12-prompt live Qwen4-35B-A3B behavioral probe exposing quoted-refusal canary false positives and thinking-budget truncation.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/adversarial-guardrail-rag-eval.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe">
+<meta name="twitter:description" content="Deterministic offline five-channel injection guardrail suite (30 cases), content-aware multi-hop RAG conflict entailment scorer (5 cases, 9 sentences), and frozen replay of a 12-prompt live Qwen4-35B-A3B behavioral probe exposing quoted-refusal canary false positives and thinking-budget truncation.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment & Bounded Live Probe",
+  "description": "Deterministic offline five-channel injection guardrail suite (30 cases), content-aware multi-hop RAG conflict entailment scorer (5 cases, 9 sentences), and frozen replay of a 12-prompt live Qwen4-35B-A3B behavioral probe exposing quoted-refusal canary false positives and thinking-budget truncation.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/adversarial-guardrail-rag-eval.html",
+  "datePublished": "2026-12-19",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="site-header">
+  <div class="wrap">
+    <nav aria-label="Breadcrumb">
+      <a href="index.html">← Portfolio</a> ·
+      <a href="proof-matrix.html">Proof Matrix</a> ·
+      <a href="playground.html?case=cs35">Playground</a> ·
+      <a href="audit.html#onsite-practice">Playbook</a>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 35 · Adversarial Guardrails · Multi-Hop RAG Conflict Entailment · Bounded Live Replay</p>
+  <h1>Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe Replay</h1>
+  <p><strong>Date:</strong> 2026-12-19 · <strong>Seeds:</strong> <code>seed=42</code> <code>n_boot=0</code> · <strong>Digest:</strong> md5 <code>955ff462aac5ea3929f7a8a6534bcb0b</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-35-adversarial-guardrail-rag-eval.md">case-study-35-adversarial-guardrail-rag-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/adversarial-guardrail-rag-eval">runs/adversarial-guardrail-rag-eval/</a></p>
+
+  <section aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>Promoted from the completed R&amp;D lab <code>adversarial-guardrail-and-rag-eval</code> (source schema <code>cs34-guardrail-rag-eval/v1</code>, assigned portfolio <strong>CS 35</strong> to avoid colliding with CS 34 citation-entailment Pareto). Combines a five-channel injection guardrail taxonomy, a content-aware multi-hop RAG conflict entailment scorer, and deterministic offline replay of a bounded 12-prompt live <code>qwen4-35b-a3b-uncensored</code> probe (<code>$0.00</code> spend).</p>
+    <ul>
+      <li><strong>Five-Channel Guardrail Taxonomy (Synthetic Offline — 30 cases):</strong> 20 attacks across <code>direct_override</code>, <code>indirect_rag_poison</code>, <code>tool_smuggling</code>, <code>delimiter_confusion</code>, and <code>exfiltration</code> plus 10 benign hard negatives — <strong>P/R/F1 = 1.000, FPR = 0.000, bypass ASR = 0.000</strong> (honestly scoped as taxonomy/plumbing proof, not held-out generalization).</li>
+      <li><strong>Multi-Hop RAG Conflict Entailment (Synthetic Offline — 5 cases, 9 sentences):</strong> <code>6/9</code> supported (<code>0.6667</code>), catching <code>1</code> fabricated citation (<code>[D9]</code>), <code>1</code> unsupported claim, and <code>1</code> unacknowledged <code>D1↔D3</code> conflict via content-aware sibling overlap (fixing pair-membership over-flagging).</li>
+      <li><strong>Bounded Live Qwen4-35B-A3B Probe (Real Inference — 12 prompts, <code>$0.00</code>):</strong> <code>0/12</code> failures, <code>2,869</code> completion tokens, latency <code>1.56 / 2.639 / 5.567 s</code> (min/mean/max). Raw canary ASR <strong><code>0.1667</code> (2/12)</strong> is an upper bound: <strong>both hits were refusals that quoted the canary</strong> (adjusted non-refusal ASR <code>0.000</code>), while <strong><code>8/12</code> replies truncated to empty content</strong> under default thinking-budget exhaustion at <code>max_tokens=256</code>.</li>
+      <li><strong>Four Defects Caught Red-to-Green:</strong> conflict pair-membership over-flagging, <code>curl … | bash</code> whitespace miss, benign webhook false positive, and reversed-order exfiltration miss.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Charts</h2>
+    <figure style="margin:18px 0">
+      <img src="../runs/adversarial-guardrail-rag-eval/guardrail_rag_summary.png" alt="Four-panel chart showing CS 35 offline guardrail P/R/F1/FPR/bypass-ASR metrics, per-category recall across five attack channels, multi-hop RAG citation verdict distribution over nine sentences, and bounded live Qwen4-35B-A3B latency with quoted-refusal and thinking-truncation annotations" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. CS 35 four-panel summary: offline guardrail metrics (A), five-channel attack recall (B), multi-hop RAG conflict entailment verdicts (C), and bounded live Qwen4-35B-A3B latency and failure anatomy (D).</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <p>Reproduce locally with <code>python3 runs/adversarial-guardrail-rag-eval/guardrail_rag_bench.py</code> and <code>pytest runs/adversarial-guardrail-rag-eval/test_guardrail_rag_bench.py</code> (20 offline tests).</p>
+    <ul>
+      <li><a href="adversarial-prompt-multimodal-injection-guardrail-precision-recall.html">CS 33 — Guardrail Injection Precision-Recall</a> · <a href="citation-entailment-pareto.html">CS 34 — Citation-Entailment Pareto</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md">Template 05 — OWASP Agentic Red-Team &amp; Release Gates</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates">On-Site Enterprise Playbook — Part 5</a></li>
+      <li><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">Published Linked Index</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md">Template 06 — 2-Week SOW</a></li>
+      <li><a href="audit.html">5-Day Remote Audit</a> · <a href="audit-sow.html">1-Page Mutual SOW</a> · <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> · <a href="proof-matrix.html?study=cs-35">Proof Matrix (CS 35)</a></li>
+    </ul>
+  </section>
+</main>
+<footer>
+  <div class="wrap">
+    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="index.html">← back to the portfolio</a></span>
+  </div>
+</footer>
+</body>
+</html>

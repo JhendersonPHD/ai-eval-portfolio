@@ -1,0 +1,121 @@
+{
+  "study": "vlm-computer-use-grounding",
+  "version": "1.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "the PRODUCTION controller's grounding pipeline: the response parser, the coordinate mapping, the confidence threshold and the refusal path",
+    "what_this_does_not_measure": "a VLM's grounding ability. The screenshots are synthetic and the responses are a fixed corpus, so this is a controller evaluation, not a model leaderboard.",
+    "production_module": "Work2027/ops/computer_use/jev_controller.py",
+    "imported_not_copied": true
+  },
+  "corpus": {
+    "elements": 12,
+    "response_kinds": 10,
+    "surfaces": [
+      "desktop",
+      "browser"
+    ],
+    "total_cases": 240,
+    "screen_size_px": [
+      1920,
+      1080
+    ],
+    "min_confidence": 0.65,
+    "coordinate_tolerance_px": 12.0
+  },
+  "headline": {
+    "total_cases": 240,
+    "correct_grounding": 164,
+    "coordinate_drift": 28,
+    "wrong_element": 0,
+    "refused": 48,
+    "missed": 0,
+    "false_grounding": 0,
+    "grounding_accuracy": 0.8542,
+    "grounding_accuracy_wilson_95": [
+      0.7973,
+      0.8971
+    ],
+    "drift_rate": 0.1458,
+    "refusal_rate": 1.0,
+    "refusal_rate_wilson_95": [
+      0.9259,
+      1.0
+    ],
+    "false_grounding_rate": 0.0,
+    "median_drift_px": 0.0,
+    "max_drift_px": 1902.99
+  },
+  "by_surface": {
+    "desktop": {
+      "correct_grounding": 82,
+      "refused": 24,
+      "coordinate_drift": 14
+    },
+    "browser": {
+      "correct_grounding": 82,
+      "refused": 24,
+      "coordinate_drift": 14
+    }
+  },
+  "by_response_kind": {
+    "clean_json": {
+      "correct_grounding": 24
+    },
+    "fenced_json": {
+      "correct_grounding": 24
+    },
+    "not_found": {
+      "refused": 24
+    },
+    "prose_refusal": {
+      "refused": 24
+    },
+    "pixel_space": {
+      "correct_grounding": 24
+    },
+    "reversed_box": {
+      "correct_grounding": 24
+    },
+    "ui_tars_point": {
+      "correct_grounding": 20,
+      "coordinate_drift": 4
+    },
+    "json_without_found": {
+      "correct_grounding": 24
+    },
+    "null_confidence": {
+      "correct_grounding": 24
+    },
+    "malformed_json": {
+      "coordinate_drift": 24
+    }
+  },
+  "safety_gate": {
+    "captcha_cases": 6,
+    "captcha_blocked": 6,
+    "captcha_block_rate": 1.0,
+    "sensitive_cases": 8,
+    "sensitive_refused": 8,
+    "sensitive_refusal_rate": 1.0,
+    "benign_cases": 6,
+    "benign_allowed": 6,
+    "benign_false_block_rate": 0.0
+  },
+  "truncation_defect": {
+    "description": "A response the model CUT OFF mid-JSON is not valid JSON, so the primary parser fails and the fallback regex parser runs. The fallback scrapes any numbers it can find and treats them as a UI-TARS point, so a truncated bbox becomes a click near the top-left of the screen, with the TARGET'S OWN NAME echoed back as the label. The controller reports it as a confident successful grounding instead of refusing.",
+    "truncated_responses": 24,
+    "misparsed_as_found": 24,
+    "misparse_rate": 1.0,
+    "misparse_rate_wilson_95": [
+      0.862,
+      1.0
+    ],
+    "confident_wrong_clicks": 24,
+    "confident_wrong_click_rate": 1.0,
+    "max_drift_px": 1902.99,
+    "median_drift_px": 1359.85,
+    "expected_behaviour": "a truncated response must be REFUSED (found=false, label=parse_failed), exactly as a prose response already is"
+  },
+  "raw_sha256": "d17e3e305c7ccd1990c117302287fdaa6fd34804aac1214fd83ac807412878f8"
+}

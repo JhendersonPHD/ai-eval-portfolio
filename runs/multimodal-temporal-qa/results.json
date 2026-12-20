@@ -1,0 +1,178 @@
+{
+  "study": "multimodal-temporal-qa-calibration",
+  "version": "1.0.0",
+  "seed": 42,
+  "production_discoveries": {
+    "tmp_race_same_clip_score_run1": 50,
+    "tmp_race_same_clip_score_run2": 100,
+    "tmp_race_score_swing": 50,
+    "legacy_vlm_false_pass_arcface_median": 0.34,
+    "arcface_calibrated_threshold": 0.55,
+    "short_clip_duration_s": 5.17,
+    "short_clip_frames_at_24fps": 124,
+    "parallax_2px_false_flat_gain": 0.0,
+    "parallax_1px_true_stereo_shift_px": 3,
+    "parallax_1px_true_stereo_gain": 0.043
+  },
+  "tmp_concurrency_isolation": {
+    "shared_tmp_run1_identity_score": 50.0,
+    "shared_tmp_run2_identity_score": 100.0,
+    "shared_tmp_swing_points": 50.0,
+    "isolated_mkdtemp_scores_5_trials": [
+      100.0,
+      100.0,
+      100.0,
+      100.0,
+      100.0
+    ],
+    "isolated_mkdtemp_variance": 0.0,
+    "passed": true
+  },
+  "temporal_qa_benchmark": {
+    "n_clips": 40,
+    "legacy_defect_sensitivity": 0.0,
+    "calibrated_defect_sensitivity": 1.0,
+    "calibrated_sensitivity_wilson_95": [
+      0.8928,
+      1.0
+    ],
+    "calibrated_clean_specificity": 1.0,
+    "calibrated_specificity_wilson_95": [
+      0.6756,
+      1.0
+    ],
+    "by_defect_type": {
+      "clean_pass": {
+        "n": 8,
+        "legacy_correct": 8,
+        "legacy_rate": 1.0,
+        "calibrated_correct": 8,
+        "calibrated_rate": 1.0,
+        "calibrated_wilson_95": [
+          0.6756,
+          1.0
+        ]
+      },
+      "temporal_drift": {
+        "n": 8,
+        "legacy_correct": 0,
+        "legacy_rate": 0.0,
+        "calibrated_correct": 8,
+        "calibrated_rate": 1.0,
+        "calibrated_wilson_95": [
+          0.6756,
+          1.0
+        ]
+      },
+      "wrong_subject_decoy": {
+        "n": 8,
+        "legacy_correct": 0,
+        "legacy_rate": 0.0,
+        "calibrated_correct": 8,
+        "calibrated_rate": 1.0,
+        "calibrated_wilson_95": [
+          0.6756,
+          1.0
+        ]
+      },
+      "frozen_still": {
+        "n": 8,
+        "legacy_correct": 0,
+        "legacy_rate": 0.0,
+        "calibrated_correct": 8,
+        "calibrated_rate": 1.0,
+        "calibrated_wilson_95": [
+          0.6756,
+          1.0
+        ]
+      },
+      "color_artifact": {
+        "n": 8,
+        "legacy_correct": 0,
+        "legacy_rate": 0.0,
+        "calibrated_correct": 8,
+        "calibrated_rate": 1.0,
+        "calibrated_wilson_95": [
+          0.6756,
+          1.0
+        ]
+      }
+    },
+    "hue_shift_negative_control": {
+      "control_hue_shift_deg": 75.0,
+      "calibrated_judge_rejects_control": true,
+      "degenerate_judge_passes_control_and_is_voided": true,
+      "passed": true
+    }
+  },
+  "stereo_parallax_benchmark": {
+    "cases": {
+      "mono_0px_control": {
+        "expected": "FAIL",
+        "step_2px_pm20": {
+          "best_shift_px": 0,
+          "gain": 0.0,
+          "mae0": 0.0,
+          "verdict": "FAIL"
+        },
+        "step_1px_pm30": {
+          "best_shift_px": 0,
+          "gain": 0.0,
+          "mae0": 0.0,
+          "verdict": "FAIL"
+        }
+      },
+      "odd_stereo_3px": {
+        "expected": "PASS",
+        "step_2px_pm20": {
+          "best_shift_px": -2,
+          "gain": 0.003,
+          "mae0": 85.12,
+          "verdict": "FAIL"
+        },
+        "step_1px_pm30": {
+          "best_shift_px": 3,
+          "gain": 1.0,
+          "mae0": 85.12,
+          "verdict": "PASS"
+        }
+      },
+      "even_stereo_6px": {
+        "expected": "PASS",
+        "step_2px_pm20": {
+          "best_shift_px": 6,
+          "gain": 1.0,
+          "mae0": 85.14,
+          "verdict": "PASS"
+        },
+        "step_1px_pm30": {
+          "best_shift_px": 6,
+          "gain": 1.0,
+          "mae0": 85.14,
+          "verdict": "PASS"
+        }
+      }
+    },
+    "short_clip_clamp": {
+      "clip_duration_s": 5.17,
+      "unclamped_probe_s": 6.0,
+      "clamped_probe_s": 4.653,
+      "unclamped_would_fail_eof": true,
+      "clamped_in_bounds": true
+    },
+    "passed": true
+  },
+  "raw_sha256": "fa93579c35120a76615a81f1a44f6b49342d35bc7a82a627079d7cade09cf4fa",
+  "frame_measurements": {
+    "path": "raw/frames.jsonl",
+    "n_clips": 40,
+    "sha256": "55e236e91e89047a0fff750ee0919763ea3f8ad12c4d40dba533a36a73c372c4",
+    "gate_constants": {
+      "face_threshold": 0.55,
+      "face_pass_ratio": 0.6,
+      "roster_margin_min": 0.15,
+      "motion_min": 8.0,
+      "color_shift_max_deg": 20.0
+    }
+  }
+}

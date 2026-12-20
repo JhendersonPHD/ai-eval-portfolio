@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate — Jonathon Henderson</title>
+<meta name="description" content="120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/memory-split-brain-and-fact-drift-gate.html">
+<meta property="og:title" content="CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate">
+<meta property="og:description" content="120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/memory-split-brain-and-fact-drift-gate.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate">
+<meta name="twitter:description" content="120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 17 — Multi-Agent Memory Split-Brain & Cross-Lane Fact-Drift Gate",
+  "description": "120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -\u003e 100.0% (70 -\u003e 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -\u003e 100.0% with 0% clean FPR.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/memory-split-brain-and-fact-drift-gate.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Multi-agent memory",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 17 &middot; Multi-agent memory</span>
+  <h1>Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate</h1>
+  <p class="lede">120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate (Multi-agent memory)
+120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR. | https://jhendersonphd.github.io/ai-eval-portfolio/memory-split-brain-and-fact-drift-gate.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate (Multi-agent memory)
+120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR. | https://jhendersonphd.github.io/ai-eval-portfolio/memory-split-brain-and-fact-drift-gate.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>When a multi-agent fleet runs across parallel lanes over weeks, two silent failure modes corrupt downstream decisions without ever raising an exception:</p>
+<ol><li><strong>Memory namespace split-brain during bank migration:</strong> When a fleet introduces a cleaner memory namespace (<code>v2_bank</code>) while historical decisions still live in <code>legacy_bank</code>, naive single-bank retrieval (<code>v2_only_naive</code>) returns HTTP <code>200</code> with an empty or partial context. The agent has no idea it missed <code>58%</code> of relevant history and confidently re-proposes already-rejected plans.</li><li><strong>Cross-lane numeric &amp; policy fact-drift:</strong> When Lane A hands off a status summary to a Coordinator or Lane B, prose-only review checks whether the summary &quot;sounds clean&quot; — missing stale study/test counts, inverted owner-approval policy flags, omitted schema fields, or ungrounded artifact SHAs.</li></ol>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 220" role="img" aria-label="Multi-Agent Memory Split-Brain Dual-Recall and Cross-Lane Fact-Drift Invariant Gate Architecture">
+    <defs><marker id="arr17" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="24" width="154" height="172" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+    <text x="89" y="48" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Split-Brain Banks</text>
+    <text x="89" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">legacy_bank + v2_bank</text>
+    <text x="89" y="92" text-anchor="middle" fill="var(--muted)" font-size="10">120 retrieval queries</text>
+    <text x="89" y="114" text-anchor="middle" fill="var(--warn)" font-size="10.5">v2_only: 41.7%</text>
+    <text x="89" y="132" text-anchor="middle" fill="var(--muted)" font-size="10">70 silent misses</text>
+    <text x="89" y="152" text-anchor="middle" fill="var(--muted)" font-size="10">legacy_only: 38.3%</text>
+    <line x1="166" y1="110" x2="196" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr17)"/>
+    <rect x="200" y="24" width="166" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="283" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Dual-Recall Router</text>
+    <text x="283" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">deduped union read</text>
+    <text x="283" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">canonical v2 write</text>
+    <text x="283" y="116" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">120/120 (100%)</text>
+    <text x="283" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">0 silent misses</text>
+    <text x="283" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">+58.33 pp recall@5</text>
+    <line x1="366" y1="110" x2="396" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr17)"/>
+    <rect x="400" y="24" width="164" height="172" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+    <text x="482" y="48" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Cross-Lane Handoffs</text>
+    <text x="482" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">96 handoff packets</text>
+    <text x="482" y="90" text-anchor="middle" fill="var(--muted)" font-size="10">48 clean / 48 drifted</text>
+    <text x="482" y="114" text-anchor="middle" fill="var(--warn)" font-size="10.5">Prose-only: 16.7%</text>
+    <text x="482" y="132" text-anchor="middle" fill="var(--muted)" font-size="10">40/48 drifts missed</text>
+    <text x="482" y="152" text-anchor="middle" fill="var(--muted)" font-size="10">58.3% overall acc</text>
+    <line x1="564" y1="110" x2="594" y2="110" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr17)"/>
+    <rect x="598" y="24" width="150" height="172" rx="10" fill="var(--panel2)" stroke="var(--ok)" stroke-width="1.6"/>
+    <text x="673" y="48" text-anchor="middle" fill="var(--ok)" font-size="12" font-weight="700">Invariant Gate</text>
+    <text x="673" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">schema + numeric</text>
+    <text x="673" y="88" text-anchor="middle" fill="var(--fg2)" font-size="10.5">+ policy assertions</text>
+    <text x="673" y="116" text-anchor="middle" fill="var(--ok)" font-size="11.5" font-weight="700">48/48 (100%)</text>
+    <text x="673" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">0/48 clean FPR</text>
+    <text x="673" y="156" text-anchor="middle" fill="var(--muted)" font-size="10">+83.33 pp catch</text>
+  </svg>
+  <figcaption>Dual-recall + canonical write routing eliminates 70/70 silent memory split-brain misses (41.7% to 100% recall@5); the deterministic schema and invariant gate lifts cross-lane fact-drift detection from 16.7% to 100% with 0% false positives on clean handoffs.</figcaption>
+</figure>
+    <p><code>eval_memory_drift.py</code> runs two controlled offline experiments (<code>seed=42</code>, stdlib only, <code>&lt;0.5 s</code> on any fresh <code>git clone</code>):</p>
+<div class='tw'><table><thead><tr><th>Experiment</th><th>Corpus</th><th>Policies / Gates Compared</th></tr></thead><tbody><tr><td><strong>A. Memory Namespace Split-Brain</strong></td><td><code>120</code> retrieval queries across <code>3</code> provenance strata (<code>50</code> <code>recent_v2</code>, <code>46</code> <code>historical_legacy</code>, <code>24</code> <code>cross_lane_split</code>)</td><td><code>v2_only_naive</code> vs <code>legacy_only</code> vs <code>dual_recall_canonical</code> (parallel dual-bank recall + canonical write routing)</td></tr><tr><td><strong>B. Cross-Lane Fact-Drift Gate</strong></td><td><code>96</code> inter-agent handoff packets (<code>48</code> clean + <code>48</code> drifted across <code>stale_metric_count</code>, <code>policy_gate_inversion</code>, <code>ungrounded_status_claim</code>, <code>schema_field_omission</code>)</td><td><code>prose_only_review</code> vs <code>deterministic_invariant_gate</code> (schema + canonical numeric cross-check + policy invariant assertions)</td></tr></tbody></table></div>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Memory Namespace Split-Brain (<code>120</code> retrieval queries)</h3>
+<p>- <strong>Measured delta:</strong> <strong><code>41.67% → 100.00%</code></strong> (<strong><code>+58.33 pp</code></strong>), eliminating <strong><code>70/70</code></strong> silent split-brain misses across historical and cross-lane queries.</p>
+<h3>2. Cross-Lane Fact-Drift Gate (<code>96</code> handoff packets)</h3>
+<p>- <strong>Measured delta:</strong> <strong><code>16.67% → 100.00%</code></strong> drift recall (<strong><code>+83.33 pp</code></strong>) with <strong><code>0/48</code></strong> false positives on clean handoffs — catching <code>12/12</code> stale metric counts, <code>12/12</code> policy gate inversions, <code>12/12</code> ungrounded status claims, and <code>12/12</code> schema omissions.</p>
+<hr>
+    <div class="tw"><table><thead><tr><th>Retrieval Policy</th><th><code>recall@5</code></th><th>95% Wilson CI</th><th>Silent Misses</th><th>Silent Loss Rate</th></tr></thead><tbody><tr><td><strong><code>v2_only_naive</code></strong> (new bank only)</td><td><strong>41.67%</strong> (<code>50/120</code>)</td><td><code>[0.3324, 0.5061]</code></td><td><strong>70</strong></td><td><code>58.33%</code></td></tr><tr><td><strong><code>legacy_only</code></strong> (old bank only)</td><td><strong>38.33%</strong> (<code>46/120</code>)</td><td><code>[0.3012, 0.4727]</code></td><td><strong>74</strong></td><td><code>61.67%</code></td></tr><tr><td><strong><code>dual_recall_canonical</code></strong> (dual-bank + canonical write)</td><td><strong>100.00%</strong> (<code>120/120</code>)</td><td><code>[0.9690, 1.0000]</code></td><td><strong>0</strong></td><td><strong><code>0.00%</code></strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Verification Gate</th><th>Drift Recall (<code>48</code> drifted)</th><th>Clean FPR (<code>48</code> clean)</th><th>Overall Accuracy (<code>96</code> total)</th><th>95% Wilson CI</th></tr></thead><tbody><tr><td><strong><code>prose_only_review</code></strong></td><td><strong>16.67%</strong> (<code>8/48</code>)</td><td><code>0.00%</code> (<code>0/48</code>)</td><td><strong>58.33%</strong> (<code>56/96</code>)</td><td><code>[0.4834, 0.6769]</code></td></tr><tr><td><strong><code>deterministic_invariant_gate</code></strong></td><td><strong>100.00%</strong> (<code>48/48</code>)</td><td><strong><code>0.00%</code></strong> (<code>0/48</code>)</td><td><strong>100.00%</strong> (<code>96/96</code>)</td><td><code>[0.9615, 1.0000]</code></td></tr></tbody></table></div>
+    <div class="pg-pointer"><h3>Try it yourself</h3><p>Run <code>python3 runs/memory-split-brain-fact-drift/eval_memory_drift.py</code> offline in under 0.5 s (stdlib only, zero credentials) to reproduce all 120 split-brain retrieval queries and 96 cross-lane fact-drift handoffs, or open the <a href="proof-matrix.html">60-second proof matrix</a> and filter by <strong>Agentic Infra &amp; Cost/Quota</strong>.</p></div>
+    <h2>Lessons — what worked and what did not</h2>
+    
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/memory-split-brain-fact-drift/
+├── README.md
+├── eval_memory_drift.py              # stdlib-only deterministic harness (&lt;0.5s)
+├── results.json                      # split-brain + fact-drift tables &amp; CIs
+├── test_memory_drift.py              # 5 offline pytest tests
+└── raw/
+    ├── split_brain_queries.jsonl     # 120 retrieval queries across 3 strata
+    └── fact_drift_handoffs.jsonl     # 96 handoff packets (48 clean + 48 drifted)</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 — 3-D Pareto, Agentic Pyramid &amp; CUA Spec</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 4 — 3-D Pareto &amp; Agentic/CUA Evals)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

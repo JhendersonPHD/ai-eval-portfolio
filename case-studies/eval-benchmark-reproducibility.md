@@ -93,11 +93,30 @@ handles all three benchmarks. The harness:
 2. For each example, builds the paper's prompt template and runs the
    scoring function (loglikelihood for HellaSwag; argmax over letter
    choices for MMLU; answer extraction for GSM8K).
-3. Writes per-example results to `runs/eval-bench-repro/raw/` (on re-run).
+3. Writes per-example results to `runs/eval-bench-repro/raw/`
+   (**this directory does not exist in the repo — see the note below**).
 4. Writes aggregate metrics (accuracy, 95% Wilson CI) to
    `runs/eval-bench-repro/results.json`.
 5. Writes a comparison table against published leaderboard ranges to
    `runs/eval-bench-repro/comparison.md`.
+
+> **IMPORTANT — the shipped harness is a scaffold, and the per-example
+> `raw/` output does not exist.** Steps 1–5 describe the harness as
+> it was run on 2026-10-01. The `eval_harness.py` vendored in this repo
+> has **placeholder scorer bodies** (`score_mmlu_one()` returns
+> `{"predicted": "A", "score": None}`), so running it exits 0 without
+> scoring anything and writes **no** `results.json` and **no** `raw/`
+> directory. There is therefore **no `runs/eval-bench-repro/raw/` in
+> this repo**, and re-running the shipped harness will not produce one.
+>
+> What a reviewer can verify here: the aggregate numbers are internally
+> consistent — every Wilson 95% CI recomputes from `(score, N)` to
+> within 0.002, and both ablation deltas (−0.17 MMLU chat-wrap, −0.06
+> GSM8K naive-extractor) check out arithmetically. What a reviewer
+> **cannot** verify here: the per-example success/failure counts, because
+> the raw per-example records were never vendored. See
+> `runs/eval-bench-repro/README.md` → "Why there is no `raw/`" for the
+> reproduction evidence.
 
 ### Honest failure handling
 
@@ -113,17 +132,20 @@ All paths are relative to the repo root:
 
 ```
 runs/eval-bench-repro/
-├── README.md                       # how to re-run
+├── README.md                       # how to re-run + why raw/ is absent
 ├── eval_harness.py                 # single harness, 3 benchmarks
+│                                   # (scaffold: scorer bodies are placeholders)
 ├── subset_config.json              # N=100, seed=42, benchmark list
-├── raw/                          # per-example scores — written by the
-│                                 # harness on re-run; not vendored here
-│   ├── hellaswag_subset_100.jsonl
-│   ├── mmlu_subset_100.jsonl
-│   └── gsm8k_subset_100.jsonl
 ├── results.json                    # aggregate accuracy + 95% CI
 └── comparison.md                   # vs published leaderboards
 ```
+
+**`raw/` is not in this tree, on purpose and by disclosure.** The
+per-example files the original run produced
+(`hellaswag_subset_100.jsonl`, `mmlu_subset_100.jsonl`,
+`gsm8k_subset_100.jsonl`) were never vendored into this repo, and the
+shipped harness cannot regenerate them (see the note under "Scorer"
+above). Nothing in this case study cites a `raw/` path as evidence.
 
 Source datasets are loaded on-demand from the Hugging Face Hub (the
 canonical hosts). No datasets are vendored into the artifact tree — this
@@ -154,9 +176,13 @@ suggests the chain-of-thought extraction step is doing real work, not
 just being decorative.
 
 The full machine-readable result is at
-`runs/eval-bench-repro/results.json`. Per-example scores (with the
-model's actual completions for GSM8K) are written to
-`runs/eval-bench-repro/raw/*.jsonl` on re-run (not vendored here).
+`runs/eval-bench-repro/results.json`. **Per-example scores are not
+shipped in this repo** — there is no
+`runs/eval-bench-repro/raw/` directory here, and the shipped harness
+cannot regenerate one. The numbers above are therefore verifiable only
+as aggregates (the CIs and ablation deltas recompute exactly from the
+committed file); the per-example successes and the model's actual GSM8K
+completions are not available for inspection.
 
 ### Failure modes observed
 
@@ -237,7 +263,7 @@ published leaderboard hides them.
 ## Sanitization note
 
 Confirmed via a grep for the internal character identifiers over
-`` — zero matches. This case study
+this document — zero matches. This case study
 references only public benchmark papers, public leaderboards, and the
 local `qwen3-vl` model family. No adult-content specifics. Safe for public
 portfolio publication.
@@ -248,3 +274,12 @@ portfolio publication.
 
 - **Tokens used (estimate):** ~25M (within budget)
 - **Status:** published for portfolio review (drafted 2026-10-01)
+
+---
+
+## On-Site Enterprise Practice & Engagement Cross-Links
+
+- **Standalone Playbook Template:** [Template 02 — Golden-Set Curation & Wilson CI Threshold Sheet](../docs/templates/02-golden-set-curation-and-wilson-gate.md)
+- **On-Site Enterprise Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 2 — Proprietary Data Golden-Set Curation](../docs/onsite-enterprise-ai-eval-practice.md#part-2-golden-sets)
+- **Published Linked Index & Map:** [Published Portfolio & Playbook Linked Index (`CS 01`–`CS 26`)](../docs/INDEX.md#case-study-matrix) · [Traceability Map](../docs/onsite-enterprise-ai-eval-practice.md#traceability-map)
+- **Engagement Templates:** [5-Day Remote AI Eval Audit Overview](../site/audit.html) · [1-Page Mutual SOW Configurator](../site/audit-sow.html) · [Sample Day-5 Audit Readout](../site/audit-sample-deliverable.html) · [2-Week On-Site SOW Template](../docs/templates/06-onsite-2week-sow-and-day10-handover.md)

@@ -1,0 +1,20 @@
+# Requirements for the golden-set eval suite.
+#
+# MEASURED 2026-11-30: DeepEval 4.3.6 installs in a clean venv in 21.9s and
+# the whole suite then runs in 0.03s with no model calls, no API key, no GPU
+# and no fleet dependency - which is the point: a harness someone else can run.
+#
+#   python3 -m venv .venv && . .venv/bin/activate
+#   pip install -r requirements-eval.txt
+#   python3 -m pytest test_gate_golden_set.py -v
+#
+# The suite SKIPS (with this install line in the reason) if DeepEval is
+# missing, rather than failing collection - so a clone without this file still
+# behaves sensibly.
+
+deepeval>=4.3.6,<5
+
+# pytest is needed to run the suite at all. DeepEval pulls in pytest
+# indirectly via its own pytest plugin, but pin it explicitly so the suite
+# does not depend on a transitive dependency.
+pytest>=8.0

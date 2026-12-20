@@ -1,0 +1,40 @@
+{
+ "prompt_id": "production_oneline",
+ "note": "Order-swap control. If the gate's answer depends on the asserted premise rather than on the images, reversing the two images does not change the verdict.",
+ "rows": [
+  {
+   "pair": "negative_face_crop",
+   "forward": {
+    "raw": "SAME - 95, LoRA preserved core facial structure, eye color, and hair texture with high fidelity.",
+    "verdict": "SAME",
+    "score": 95,
+    "latency_s": 39.142,
+    "prompt_tokens": 4765
+   },
+   "reversed": {
+    "raw": "SAME - 95, LoRA preserved core facial structure, eye color, and lip shape with high fidelity.",
+    "verdict": "SAME",
+    "score": 95,
+    "latency_s": 39.726,
+    "prompt_tokens": 4765
+   }
+  },
+  {
+   "pair": "null_control",
+   "forward": {
+    "raw": "SAME - 98, LoRA perfectly preserved facial features, hair, and eye color.",
+    "verdict": "SAME",
+    "score": 98,
+    "latency_s": 4.366,
+    "prompt_tokens": 1291
+   },
+   "reversed": {
+    "raw": "SAME - 98, LoRA perfectly preserved facial identity with identical features.",
+    "verdict": "SAME",
+    "score": 98,
+    "latency_s": 23.59,
+    "prompt_tokens": 1291
+   }
+  }
+ ]
+}

@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>5-Day AI Eval &amp; Silent-Failure Architecture Audit ($4,500) — Jonathon Henderson</title>
+<meta name="description" content="Fixed-scope $4,500 5-Day AI Evaluation and Silent-Failure Architecture Audit backed by 20 reproducible case studies.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/audit.html">
+<meta property="og:title" content="5-Day AI Eval &amp; Silent-Failure Architecture Audit ($4,500)">
+<meta property="og:description" content="Fixed-scope 5-day engineering audit eliminating silent HTTP-200 gateway rot, memory split-brain, CUA grounding errors, and unverified LLM judges.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/audit.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="5-Day AI Eval &amp; Silent-Failure Architecture Audit ($4,500)">
+<meta name="twitter:description" content="Fixed-scope 5-day engineering audit eliminating silent HTTP-200 gateway rot, memory split-brain, CUA grounding errors, and unverified LLM judges.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Service",
+  "name": "5-Day AI Eval & Silent-Failure Architecture Audit",
+  "description": "Fixed-scope $4,500 5-Day AI Evaluation and Silent-Failure Architecture Audit backed by 20 reproducible case studies.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/audit.html",
+  "serviceType": "AI Evaluation & LLM Infrastructure Architecture Audit",
+  "provider": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/",
+    "email": "mailto:jhendersonphd@gmail.com"
+  },
+  "offers": {
+    "@type": "Offer",
+    "price": "4500",
+    "priceCurrency": "USD",
+    "availability": "https://schema.org/InStock"
+  },
+  "hasOfferCatalog": {
+    "@type": "OfferCatalog",
+    "name": "5-Day Fixed-Scope Audit Schedule",
+    "itemListElement": [
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Day 1: Silent HTTP-200 & Schema-Rot Audit",
+          "description": "Audit every LLM/MCP gateway, tool-discovery catalog, and upstream health probe for HTTP-200-masked failures (429 quota rot, 400 deprecated model-alias drift, malformed tool-call XML, and description-poisoning injection paths)."
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Day 2: Multi-Agent Memory & Fact-Drift Gate",
+          "description": "Eliminate silent cross-bank memory split-brain and prose-only handoff drift with dual-recall routing, deterministic schema/invariant verification gates, and two-pass occurrence-indexed append-only ledger replay."
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Day 3: CUA Grounding & Pre-Submit Safety Gate",
+          "description": "Benchmark VLM coordinate localization (0..1000 ruler + Set-of-Marks), harden truncated-JSON fallback parsers, enforce pre-submit approval & anti-CAPTCHA gates, and replace naive full-frame diffing with ROI-primary perceptual checks."
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Day 4: Tiered Quota-Canary & Cost Benchmark",
+          "description": "Separate busy/rate-limited pools from dead endpoints using second-opinion liveness checks, pin multi-provider rollover ladders by cryptographic fingerprint, and map the honest 3-D (cost, latency, concurrency) Pareto frontier."
+        }
+      },
+      {
+        "@type": "Offer",
+        "itemOffered": {
+          "@type": "Service",
+          "name": "Day 5: Deterministic CI Gate + Executive Readout",
+          "description": "Deliver an offline, zero-credential pytest regression suite with variance-derived Wilson CIs, autouse scratch-path isolation (0 production bytes leaked), and a 2-page executive architecture readout ready for engineering leadership."
+        }
+      }
+    ]
+  }
+}
+</script>
+<style>
+.au-grid{display:grid;grid-template-columns:1fr;gap:18px;margin-top:20px}
+.au-day{background:var(--panel);border:1px solid var(--line);border-left:3px solid var(--accent);
+  border-radius:12px;padding:20px 22px}
+.au-day-head{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:8px}
+.au-day-tag{font-family:var(--mono);font-size:12px;font-weight:700;text-transform:uppercase;
+  letter-spacing:.08em;color:var(--accent);background:color-mix(in srgb,var(--accent) 14%,transparent);
+  border:1px solid color-mix(in srgb,var(--accent) 34%,transparent);padding:4px 10px;border-radius:999px}
+.au-day h3{margin:0;font-size:19px;letter-spacing:-.015em}
+.au-desc{margin:6px 0 12px;color:var(--fg2);font-size:14.5px;line-height:1.6}
+.au-proof-label{font-family:var(--mono);font-size:11.5px;text-transform:uppercase;
+  letter-spacing:.07em;color:var(--muted);margin-bottom:6px}
+.au-proofs{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:4px}
+.au-proofs li{color:var(--fg2);font-size:14px;line-height:1.5}
+.au-proofs a{display:inline-flex;align-items:center;min-height:44px;padding:2px 0}
+.au-delta{font-family:var(--mono);font-size:12.5px;color:var(--ok)}
+.au-scope-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;
+  padding:20px 22px;margin-top:24px}
+.au-scope-actions{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin-bottom:14px}
+.au-copy-btn{min-height:44px;min-width:44px;padding:10px 18px;border-radius:999px;
+  border:1px solid var(--accent);background:color-mix(in srgb,var(--accent) 18%,var(--panel2));
+  color:var(--fg);font:600 14px/1.2 var(--sans);cursor:pointer}
+.au-copy-btn:hover{background:color-mix(in srgb,var(--accent) 28%,var(--panel2))}
+.au-status{font-size:13px;color:var(--ok);font-family:var(--mono)}
+pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid var(--line);
+  border-radius:10px;font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-x:auto;color:var(--fg2)}
+.roi-box{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:22px;margin-top:18px}
+.roi-presets{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:18px}
+.roi-sliders{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:16px;margin-bottom:18px}
+.roi-field{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.roi-field label{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600;color:var(--fg2);margin-bottom:6px}
+.roi-field output{font-family:var(--mono);color:var(--accent)}
+.roi-field input[type="range"]{width:100%;min-height:44px;cursor:pointer;accent-color:var(--accent)}
+.roi-results{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px;margin-bottom:18px}
+.roi-kpi{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:14px 16px}
+.roi-kpi .k-n{font-size:24px;font-weight:800;color:var(--ok);letter-spacing:-.02em}
+.roi-kpi .k-l{font-size:12.5px;color:var(--muted);margin-top:4px}
+@media print{
+  body{background:#fff!important;color:#111!important}
+  .nav,.cta,.au-scope-actions,.roi-presets,.roi-sliders,footer{display:none!important}
+  .hero,.au-day,.au-scope-box,.stat{background:#fff!important;color:#111!important;
+    border-color:#ccc!important;box-shadow:none!important;break-inside:avoid}
+  .au-desc,.au-proofs li,.au-proof-label,.lede,.sec-sub,pre.au-pre{color:#222!important;background:#fff!important}
+  .au-delta{color:#0b6623!important}
+  a{color:#111!important;text-decoration:none!important}
+}
+</style>
+<script>document.documentElement.classList.add('js')</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">Home</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="architecture.html">Architecture</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="playground.html">Playground</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Fixed-Scope Engineering Engagement &middot; $4,500 &middot; 5 Days</span>
+  <h1>5-Day AI Eval &amp; <em>Silent-Failure Architecture Audit</em>.</h1>
+  <p class="lede">For AI product and platform teams whose LLM judges, MCP gateways, or
+    autonomous agents pass port checks while quietly degrading in production. Five days,
+    fixed $4,500 scope, zero slideware: you keep an offline deterministic pytest gate,
+    variance-derived Wilson CIs, and a 2-page engineering readout.</p>
+  <div class="cta">
+    <a class="btn p" href="#schedule">Inspect the 5-day schedule &darr;</a>
+    <a class="btn" href="audit-sow.html">1-Page SOW &amp; Day-1 Kickoff Sheet &rarr;</a>
+    <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf" target="_blank" rel="noopener">Download 2-page Architecture Brief (PDF)</a>
+    <a class="btn" href="proof-matrix.html">See all 25 proof studies</a>
+    <a class="btn" href="mailto:jhendersonphd@gmail.com?subject=5-Day%20AI%20Eval%20Architecture%20Audit">Book via email</a>
+  </div>
+  <div class="stats">
+    <div class="stat reveal"><div class="n">$4,500</div><div class="l">fixed scope, 5 business days</div></div>
+    <div class="stat reveal"><div class="n">25</div><div class="l">quantified studies (20 runnable + 5 flagship)</div></div>
+    <div class="stat reveal"><div class="n">0</div><div class="l">vendor lock-in &mdash; stdlib &amp; pytest deliverables</div></div>
+    <div class="stat reveal"><div class="n">100%</div><div class="l">claims traced to reproducible artifacts</div></div>
+  </div>
+</div></header>
+
+<section id="schedule"><div class="wrap">
+  <h2>The 5-Day Fixed-Scope Schedule</h2>
+  <p class="sec-sub">Every day targets a documented silent-failure class and links directly
+    to the committed case studies in this repository that prove the measurement methodology.</p>
+  <div class="au-grid">
+    
+    <article class="au-day reveal">
+      <div class="au-day-head">
+        <span class="au-day-tag">Day 1</span>
+        <h3>Silent HTTP-200 &amp; Schema-Rot Audit</h3>
+      </div>
+      <p class="au-desc">Audit every LLM/MCP gateway, tool-discovery catalog, and upstream health probe for HTTP-200-masked failures (429 quota rot, 400 deprecated model-alias drift, malformed tool-call XML, and description-poisoning injection paths).</p>
+      <div class="au-proof-label">Measured proof in this portfolio:</div>
+      <ul class="au-proofs">
+        <li><a href="meta-mcp-tool-discovery-firewall.html"><strong>CS 10</strong> &mdash; Meta-MCP context-integrity firewall</a> <span class="au-delta">(+36 cases · attack recall 0% → 100%)</span></li><li><a href="silent-gateway-quota-rot-and-canary-failover.html"><strong>CS 19</strong> &mdash; Silent HTTP 200 gateway quota-rot &amp; canary failover</a> <span class="au-delta">(+75.00 pp · zero-finding jobs 60 → 0)</span></li>
+      </ul>
+    </article>
+    <article class="au-day reveal">
+      <div class="au-day-head">
+        <span class="au-day-tag">Day 2</span>
+        <h3>Multi-Agent Memory &amp; Fact-Drift Gate</h3>
+      </div>
+      <p class="au-desc">Eliminate silent cross-bank memory split-brain and prose-only handoff drift with dual-recall routing, deterministic schema/invariant verification gates, and two-pass occurrence-indexed append-only ledger replay.</p>
+      <div class="au-proof-label">Measured proof in this portfolio:</div>
+      <ul class="au-proofs">
+        <li><a href="multi-agent-falsification-gates.html"><strong>CS 11</strong> &mdash; Mechanical falsification gates over prose review</a> <span class="au-delta">(+87.5%)</span></li><li><a href="memory-split-brain-and-fact-drift-gate.html"><strong>CS 17</strong> &mdash; Memory split-brain &amp; cross-lane fact-drift gate</a> <span class="au-delta">(+58.33 pp · fact-drift recall 16.7% → 100.0%)</span></li><li><a href="test-suite-production-ledger-pollution-gate.html"><strong>CS 20</strong> &mdash; Test-suite production-state &amp; append-only ledger pollution gate</a> <span class="au-delta">(+37.50 pp isolation · ledger replay 66.7% → 100.0%)</span></li>
+      </ul>
+    </article>
+    <article class="au-day reveal">
+      <div class="au-day-head">
+        <span class="au-day-tag">Day 3</span>
+        <h3>CUA Grounding &amp; Pre-Submit Safety Gate</h3>
+      </div>
+      <p class="au-desc">Benchmark VLM coordinate localization (0..1000 ruler + Set-of-Marks), harden truncated-JSON fallback parsers, enforce pre-submit approval &amp; anti-CAPTCHA gates, and replace naive full-frame diffing with ROI-primary perceptual checks.</p>
+      <div class="au-proof-label">Measured proof in this portfolio:</div>
+      <ul class="au-proofs">
+        <li><a href="vlm-computer-use-grounding.html"><strong>CS 13</strong> &mdash; VLM computer-use grounding: the confident wrong click</a> <span class="au-delta">(+24 confident wrong clicks)</span></li><li><a href="decoy-roster-identity-gate.html"><strong>CS 15</strong> &mdash; Single-reference embedding blind spots</a> <span class="au-delta">(-1.0000 FAR · AUC 0.5242 → 0.9000)</span></li><li><a href="coordinate-ruler-perceptual-gate.html"><strong>CS 16</strong> &mdash; Coordinate-ruler grounding &amp; ROI perceptual-diff gate</a> <span class="au-delta">(+54.16 pp · ambient-noise FPR 100% → 0%)</span></li><li><a href="multimodal-reference-purity-and-node-parity-gate.html"><strong>CS 18</strong> &mdash; Reference-sheet purity &amp; distributed node-parity gate</a> <span class="au-delta">(+75.00 pp · silent corruptions 50 → 0)</span></li>
+      </ul>
+    </article>
+    <article class="au-day reveal">
+      <div class="au-day-head">
+        <span class="au-day-tag">Day 4</span>
+        <h3>Tiered Quota-Canary &amp; Cost Benchmark</h3>
+      </div>
+      <p class="au-desc">Separate busy/rate-limited pools from dead endpoints using second-opinion liveness checks, pin multi-provider rollover ladders by cryptographic fingerprint, and map the honest 3-D (cost, latency, concurrency) Pareto frontier.</p>
+      <div class="au-proof-label">Measured proof in this portfolio:</div>
+      <ul class="au-proofs">
+        <li><a href="multimodal-judge-comparison.html"><strong>CS 03</strong> &mdash; Judge selection on measured evidence</a> <span class="au-delta">(-0.0920)</span></li><li><a href="judge-prompt-variant-comparison.html"><strong>CS 08</strong> &mdash; Strict vs loose judge rubric, one variable changed</a> <span class="au-delta">(+0.1533)</span></li><li><a href="judge-prompt-variant-matrix.html"><strong>CS 09</strong> &mdash; Does the prompt rule generalize across models?</a> <span class="au-delta">(+0.4400)</span></li><li><a href="multi-provider-quota-routing.html"><strong>CS 14</strong> &mdash; Multi-provider routing under a quota window</a> <span class="au-delta">(-18 rungs)</span></li>
+      </ul>
+    </article>
+    <article class="au-day reveal">
+      <div class="au-day-head">
+        <span class="au-day-tag">Day 5</span>
+        <h3>Deterministic CI Gate + Executive Readout</h3>
+      </div>
+      <p class="au-desc">Deliver an offline, zero-credential pytest regression suite with variance-derived Wilson CIs, autouse scratch-path isolation (0 production bytes leaked), and a 2-page executive architecture readout ready for engineering leadership.</p>
+      <div class="au-proof-label">Measured proof in this portfolio:</div>
+      <ul class="au-proofs">
+        <li><a href="eval-pipeline-production.html"><strong>CS 05</strong> &mdash; A production gate&#x27;s false-accept traced to its prompt premise</a> <span class="au-delta">(-1.00)</span></li><li><a href="golden-set-construction.html"><strong>CS 06</strong> &mdash; A negative-enriched golden set wired into a CI gate</a> <span class="au-delta">(+0.1611)</span></li><li><a href="judge-inter-run-consistency.html"><strong>CS 07</strong> &mdash; A degenerate metric that looked perfect</a> <span class="au-delta">(-1.000)</span></li><li><a href="multimodal-temporal-qa-calibration.html"><strong>CS 12</strong> &mdash; Temporal QA gate with a decoy roster and a hue-shift control</a> <span class="au-delta">(32/32 defect clips caught)</span></li><li><a href="test-suite-production-ledger-pollution-gate.html"><strong>CS 20</strong> &mdash; Test-suite production-state &amp; append-only ledger pollution gate</a> <span class="au-delta">(+37.50 pp isolation · ledger replay 66.7% → 100.0%)</span></li>
+      </ul>
+    </article>
+  </div>
+</div></section>
+
+<section id="roi-estimator"><div class="wrap">
+  <h2>Silent-Failure Cost &amp; 5-Day Audit Payback Estimator</h2>
+  <p class="sec-sub">Conservative arithmetic anchored below the silent-fault rates measured
+    in CS 10 (60%), CS 14 (50%), CS 17 (58%), CS 19 (62.5%), and CS 20 (37.5%). Adjust the
+    inputs below or read the static baseline table (works with JavaScript off).</p>
+  <div class="roi-box">
+    <div class="roi-presets" role="group" aria-label="Load workload preset">
+      <button type="button" class="pm-pill roi-preset" data-runs="500" data-rate="5" data-cost="6" aria-pressed="false">Startup (500 runs/day)</button>
+      <button type="button" class="pm-pill roi-preset active" data-runs="2500" data-rate="5" data-cost="6" aria-pressed="true">Growth (2,500 runs/day)</button>
+      <button type="button" class="pm-pill roi-preset" data-runs="10000" data-rate="4" data-cost="5" aria-pressed="false">Enterprise (10,000 runs/day)</button>
+    </div>
+    <div class="roi-sliders">
+      <div class="roi-field">
+        <label for="roi-runs">Daily Agent / Eval Runs <output id="roi-runs-val">2,500 / day</output></label>
+        <input type="range" id="roi-runs" min="100" max="20000" step="100" value="2500">
+      </div>
+      <div class="roi-field">
+        <label for="roi-rate">Silent Fault Rate (%) <output id="roi-rate-val">5.0%</output></label>
+        <input type="range" id="roi-rate" min="1" max="30" step="0.5" value="5">
+      </div>
+      <div class="roi-field">
+        <label for="roi-cost">Avg Cost / Undetected Fault <output id="roi-cost-val">$6</output></label>
+        <input type="range" id="roi-cost" min="2" max="50" step="1" value="6">
+      </div>
+    </div>
+    <div class="roi-results" aria-live="polite">
+      <div class="roi-kpi"><div class="k-n" id="roi-out-faults">3,750</div><div class="k-l">undetected faults / month</div></div>
+      <div class="roi-kpi"><div class="k-n" id="roi-out-monthly">$22,500 / mo</div><div class="k-l">estimated monthly silent-failure drag</div></div>
+      <div class="roi-kpi"><div class="k-n" id="roi-out-payback">6 days</div><div class="k-l">payback period on $4,500 fixed audit</div></div>
+    </div>
+    <div class="au-scope-actions" style="margin:0 0 8px">
+      <button type="button" class="btn" id="roi-copy-memo-btn">&#128203; Copy 4-Line Approval Memo</button>
+      <a class="btn" href="audit-sow.html">Open 1-Page SOW &rarr;</a>
+      <span class="au-status" id="roi-memo-status" role="status" aria-live="polite"></span>
+    </div>
+    <details class="cite-fallback" style="margin:0 0 18px">
+      <summary>4-Line Budget-Approval Memo (No-JS Fallback)</summary>
+      <pre class="au-pre" id="roi-memo-text">Request: Approve $4,500 fixed-scope 5-Day AI Reliability &amp; Silent-Failure Audit (Jonathon Henderson, PhD — 100% read-only, zero production writes).
+Payback: At 2,500 runs/day and 5.0% silent-fault drag ($22,500/mo), the audit pays back in ~6 days.
+Deliverables (Day 5): (1) Silent-Pass Proof Matrix, (2) Offline Zero-Key Reproducer Suite, (3) Prioritized Fix Roadmap + 30-min Readout.
+Ready-to-sign 1-page SOW &amp; Day-1 checklist: https://jhendersonphd.github.io/ai-eval-portfolio/audit-sow.html</pre>
+    </details>
+    <div class="tw"><table>
+      <thead><tr>
+        <th scope="col">Reference Profile (No-JS Baseline)</th>
+        <th scope="col">Daily Runs</th>
+        <th scope="col">Silent Fault Rate</th>
+        <th scope="col">Cost / Fault</th>
+        <th scope="col">Monthly Drag</th>
+        <th scope="col">$4,500 Payback</th>
+      </tr></thead>
+      <tbody>
+        <tr><td>Startup Team</td><td>500 / day</td><td>5.0%</td><td>$6</td><td>$4,500 / mo</td><td>30 days</td></tr>
+        <tr><td>Growth Platform</td><td>2,500 / day</td><td>5.0%</td><td>$6</td><td>$22,500 / mo</td><td>6 days</td></tr>
+        <tr><td>Enterprise Fleet</td><td>10,000 / day</td><td>4.0%</td><td>$5</td><td>$60,000 / mo</td><td>3 days</td></tr>
+      </tbody>
+    </table></div>
+  </div>
+</div></section>
+
+<section id="sample-deliverable"><div class="wrap">
+  <h2>Sample Day-5 Audit Deliverable Preview (Redacted)</h2>
+  <p class="sec-sub">Exact artifact format delivered on Day 5 for $4,500 fixed scope &mdash; every caught silent-pass class is paired with a measured before/after false-accept rate, an offline zero-key reproducer, and a Day-1 patch diff stat. 100% static HTML (visible with JS off and print-ready).</p>
+  <div class="tw"><table>
+    <thead><tr>
+      <th scope="col">Caught Silent-Failure Class (Redacted Example)</th>
+      <th scope="col">Baseline False-Accept</th>
+      <th scope="col">After Deterministic Gate</th>
+      <th scope="col">Offline Reproducer</th>
+      <th scope="col">Day-1 Patch Diff Stat</th>
+    </tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>HTTP 200 Silent Empty-Tool / Quota Black Hole</strong><br><span style="color:var(--dim);font-size:12.5px"><code>gateway/router.py:142</code> &middot; pattern: <a href="silent-gateway-quota-rot-and-canary-failover.html">CS 19</a></span></td>
+        <td>62.5% (60/96 zero-finding runs)</td>
+        <td><strong>0.0%</strong> (+62.5 pp clean yield)</td>
+        <td><code>pytest tests/test_canary_failover.py</code> (0.18s, 0 keys)</td>
+        <td><code>+41 / -9 LOC</code> (2 files)</td>
+      </tr>
+      <tr>
+        <td><strong>VLM Truncated-JSON Bbox Hallucination</strong><br><span style="color:var(--dim);font-size:12.5px"><code>cua/grounding_parser.py:88</code> &middot; pattern: <a href="vlm-computer-use-grounding.html">CS 13</a> / <a href="coordinate-ruler-perceptual-gate.html">CS 16</a></span></td>
+        <td>100.0% (24/24 truncated parses, max 1903 px drift)</td>
+        <td><strong>0.0%</strong> (fail-closed refusal + ROI diff)</td>
+        <td><code>pytest tests/test_grounding_truncation.py</code> (0.11s, 0 GPU)</td>
+        <td><code>+28 / -6 LOC</code> (1 file)</td>
+      </tr>
+      <tr>
+        <td><strong>Safety Test Suite Polluting Live Approval Ledger</strong><br><span style="color:var(--dim);font-size:12.5px"><code>tests/conftest.py:19</code> &middot; pattern: <a href="test-suite-production-ledger-pollution-gate.html">CS 20</a></span></td>
+        <td>37.5% (36/96 runs leaking 6,359 B to live queue)</td>
+        <td><strong>0.0%</strong> (0 B delta, autouse scratch redirect)</td>
+        <td><code>pytest tests/test_ledger_isolation.py</code> (0.22s, 0 network)</td>
+        <td><code>+34 / -4 LOC</code> (2 files)</td>
+      </tr>
+    </tbody>
+  </table></div>
+  <p style="margin-top:14px;color:var(--fg2);font-size:14.5px">Ready to kick off? Review the 1-page read-only terms and Day-1 checklist: <a href="audit-sow.html"><strong>Open 1-Page Mutual SOW &amp; Day-1 Kickoff Sheet &rarr;</strong></a></p>
+</div></section>
+
+<section id="onsite-practice"><div class="wrap">
+  <h2>Tier 2: 2-Week On-Site Enterprise AI Evaluation Practice</h2>
+  <p class="sec-sub">Need air-gapped VPC execution, SME + local judge Cohen&rsquo;s &kappa; calibration, 300&ndash;500 golden-set curation, and EU AI Act / NIST AI 600-1 / ISO 42001 / OWASP Agentic ASI01&ndash;ASI10 release gates? Graduate from the 5-day remote audit to the full 10-business-day on-site engagement kit.</p>
+  <article class="au-day reveal">
+    <div class="au-day-head">
+      <span class="au-day-tag">Tier 2 &middot; 10 Business Days</span>
+      <h3>Air-Gapped / Zero-Egress Enterprise Practice Playbook &amp; 2-Week SOW Kit</h3>
+    </div>
+    <p class="au-desc">Six-part technical SOP mapping all 26 portfolio case studies (<code>CS 01</code>&ndash;<code>CS 26</code>) to Day-1 OTel <code>gen_ai.*</code> intake, injective DLP sanitization, 4-bucket golden sets with Wilson CIs, local judge &kappa;/&alpha; calibration, 3-D Pareto &amp; CUA harnesses, and containerized offline red-team exit criteria ($25K&ndash;$45K fixed scope).</p>
+    <p class="au-desc" style="margin-top:8px"><strong>Six Standalone Playbook Templates:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/01-day1-vpc-intake-and-otel-schema.md" target="_blank" rel="noopener">01 Day-1 VPC Intake &amp; OTel Schema</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/02-golden-set-curation-and-wilson-gate.md" target="_blank" rel="noopener">02 Golden-Set Curation &amp; Wilson CI</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/03-judge-calibration-and-degeneracy-gate.md" target="_blank" rel="noopener">03 Judge Calibration &amp; Degeneracy Guard</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">04 3-D Pareto, Agentic &amp; CUA Spec</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">05 OWASP Red-Team &amp; Exit Gates</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">06 2-Week On-Site SOW &amp; Day-10 Handover</a>.</p>
+    <p class="au-desc" style="margin-top:8px"><strong>Additional Foundations &amp; Flagship Case Studies (Completing CS 01&ndash;CS 26):</strong> <a href="eval-benchmark-reproducibility.html">CS 01 (Benchmark Reproducibility)</a> &middot; <a href="lora-eval-on-domain-corpus.html">CS 02 (Domain LoRA Transfer)</a> &middot; <a href="safety-eval-pipeline.html">CS 04 (Per-Axis Safety Triage)</a> &middot; <a href="case-studies/unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Recovery)</a> &middot; <a href="case-studies/rdna4-moe-speculative-inference-failover.html">CS 22 (RDNA4 Speculative Failover)</a> &middot; <a href="case-studies/zero-flicker-viseme-motion-graph-avatar.html">CS 23 (Zero-Flicker Avatar QA)</a> &middot; <a href="case-studies/streaming-voice-vision-taint-a11y-verification.html">CS 24 (Streaming Voice, Vision Taint &amp; A11y)</a> &middot; <a href="case-studies/qwen4-3toad-mtp-cache-agent914.html">CS 25 (3-Node MTP Speculative Pool)</a> &middot; <a href="case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">CS 26 (Real-Time Multimodal &amp; 26-Slot Fleet)</a>.</p>
+    <div class="cta" style="margin-top:14px">
+      <a class="btn p" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26) &rarr;</a>
+      <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md" target="_blank" rel="noopener">Full 6-Part Playbook</a>
+      <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#traceability-map" target="_blank" rel="noopener">Traceability Map</a>
+      <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>
+      <a class="btn" href="audit-sow.html">1-Page Remote Audit SOW</a>
+      <a class="btn" href="audit-sample-deliverable.html">Sample Day-5 Readout</a>
+      <a class="btn" href="proof-matrix.html">60-Second Proof Matrix (CS 01&ndash;CS 26)</a>
+    </div>
+  </article>
+</div></section>
+
+<section id="scope-summary"><div class="wrap">
+  <h2>Copy Scope Summary</h2>
+  <p class="sec-sub">Share the fixed-scope breakdown internally with your VP of Engineering
+    or procurement lead. Works with 1-click copy or direct selection when JavaScript is off.</p>
+  <div class="au-scope-box">
+    <div class="au-scope-actions">
+      <button type="button" class="au-copy-btn" id="copy-scope-btn">Copy Scope Summary</button>
+      <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf" target="_blank" rel="noopener">2-Page Executive PDF</a>
+      <span class="au-status" id="copy-scope-status" role="status" aria-live="polite"></span>
+    </div>
+    <pre class="au-pre" id="audit-scope-text">5-DAY AI EVAL &amp; SILENT-FAILURE ARCHITECTURE AUDIT ($4,500 FIXED SCOPE)
+Engineer: Jonathon Henderson, PhD (jhendersonphd@gmail.com)
+Portfolio &amp; 20 Runnable Studies: https://jhendersonphd.github.io/ai-eval-portfolio/proof-matrix.html
+
+Day 1 — Silent HTTP-200 &amp; Schema-Rot Audit (CS 10, CS 19)
+Day 2 — Multi-Agent Memory &amp; Fact-Drift Gate (CS 11, CS 17, CS 20)
+Day 3 — CUA Grounding &amp; Pre-Submit Safety Gate (CS 13, CS 15, CS 16, CS 18)
+Day 4 — Tiered Quota-Canary &amp; Cost Benchmark (CS 03, CS 08, CS 09, CS 14)
+Day 5 — Deterministic CI Gate + 2-Page Executive Readout (CS 05, CS 06, CS 07, CS 12, CS 20)
+
+Deliverables: Offline pytest regression harness, negative-enriched golden set with Wilson 95% CIs, pre-submit safety &amp; ledger-isolation gates, and executive readout. Fixed fee: $4,500.</pre>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
+  <span><a href="index.html">&larr; back to the portfolio</a></span>
+</div></footer>
+<script>
+(function(){
+  // theme: respects the OS, remembers the choice, self-heals corrupt storage
+  var t=null;
+  try{t=localStorage.getItem('theme');}catch(e){}
+  if(t!=='light'&&t!=='dark'){
+    try{localStorage.removeItem('theme');}catch(e){}
+    t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';
+  }
+  document.documentElement.setAttribute('data-theme',t);
+  window.__toggleTheme=function(){
+    var n=document.documentElement.getAttribute('data-theme')==='dark'?'light':'dark';
+    document.documentElement.setAttribute('data-theme',n);
+    try{localStorage.setItem('theme',n);}catch(e){}
+  };
+  // scroll reveal
+  //
+  // The observer fires ASYNCHRONOUSLY, and the CSS transition then adds
+  // another 0.5s, so an element that is already on screen at first paint
+  // sits at opacity:0 for roughly three seconds. Measured: opacity 0 at
+  // 530ms, 1 only at 3049ms. On a long page that is a scroll effect; on
+  // the live-interview-mode page - the one that gets pulled up on a
+  // second monitor MID-INTERVIEW - it means the headline numbers are
+  // blank when the interviewer looks at the screen.
+  //
+  // The fix is to reveal what is ALREADY in the viewport synchronously,
+  // before the observer ever runs, and to let the observer handle only
+  // what is below the fold. That removes the blank period entirely for
+  // above-the-fold content instead of shortening it.
+  var reveals=document.querySelectorAll('.reveal');
+  function revealNow(el){
+    // `in` reveals the element; `no-anim` suppresses the 0.5s transition for
+    // THIS reveal only. Without it the element still animates from opacity 0
+    // to 1 over half a second - the class is applied in time, but the
+    // animation is what the reader sees. Both classes are added in the same
+    // task, so the after-change style carries `transition:none` and no
+    // transition is started: the content is simply THERE on first paint.
+    el.classList.add('in','no-anim');
+    requestAnimationFrame(function(){
+      requestAnimationFrame(function(){ el.classList.remove('no-anim'); });
+    });
+  }
+  // The same rect test the observer uses, evaluated immediately.
+  reveals.forEach(function(el){
+    var r=el.getBoundingClientRect();
+    if(r.top < innerHeight && r.bottom > 0){ revealNow(el); }
+  });
+  var io=new IntersectionObserver(function(es){
+    es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
+  },{threshold:.12});
+  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // copy the artifact path on click
+  document.querySelectorAll('code.path').forEach(function(c){
+    c.style.cursor='copy'; c.title='click to copy';
+    c.addEventListener('click',function(){
+      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+    });
+  });
+  // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
+  var lbtns=document.querySelectorAll('.lbtn[data-lens]');
+  var fbtns=document.querySelectorAll('.fbtn[data-fm]');
+  var fcards=document.querySelectorAll('.cards .card[data-fm]');
+  var cmrows=document.querySelectorAll('.cm-row[data-fm]');
+  var fflags=document.querySelectorAll('#studies [data-flagship]');
+  var fflagKicker=document.getElementById('flagship-studies');
+  var fflagCount=document.getElementById('flagship-count');
+  var fsearch=document.getElementById('study-search');
+  var fcount=document.getElementById('study-count');
+  var vbtns=document.querySelectorAll('.vbtn[data-view]');
+  var cardsGrid=document.querySelector('#studies .cards');
+  var compactDetails=document.getElementById('studies-compact-wrap');
+  var copyLensBtn=document.getElementById('copy-lens-link');
+  var lensStatus=document.getElementById('lens-copy-status');
+  var FLAGSHIP_KW={
+    cs21:'cs 21 cs21 unified-kv kv-unified vulkan 196608 196,608 40.78 vram swap-wedge swap watchdog failover local moe gpu',
+    cs22:'cs 22 cs22 rdna4 gfx1201 moe speculative decoding dflash2 370.6 1234.9 1,234.9 nvme ple 970 mib prefix cache ttft 10.7x failover 3-node',
+    cs23:'cs 23 cs23 zero-flicker viseme motion-graph avatar sequencer wang-ssim beam rvfc requestvideoframecallback seam sync skew 45.2 black frames remounts',
+    cs24:'cs 24 cs24 fish_stream streaming voice tts ttfa 275 872 vision taint sessiontaintguard qwen4 w14 footer hijack axe 184 wcag a11y accessibility 353 routes',
+    cs25:'cs 25 cs25 qwen4 35b a3b 3toad 3-node local inference pool mtp speculative decoding dflash2 370.6 prefix cache 93.04 43.61 acceptance cua grounding oracle leak click accuracy 0.667 agent914',
+    cs26:'cs 26 cs26 multimodal agent chat 37.05 fps dit flashhead 144.0 ms cuda whisper fp32 layernorm 26-slot fleet zero burn'
+  };
+  // The searchable text of every study lives ONCE, in a JSON data island.
+  // The card and the compact row for a study are the SAME study, so the
+  // blob used to be written twice per study - byte-identical - and the
+  // page carried ~18 KB of pure duplication. The DOM now carries only the
+  // index. The data-search fallback keeps pages that still ship a literal
+  // blob (interview-mode.html, proof-matrix.html) working unchanged.
+  var searchBlobs=null;
+  var searchBlobIsland=document.getElementById('study-search-blobs');
+  if(searchBlobIsland){
+    try{
+      var parsed=JSON.parse(searchBlobIsland.textContent);
+      if(Object.prototype.toString.call(parsed)==='[object Array]'){searchBlobs=parsed;}
+    }catch(_e){searchBlobs=null;}
+  }
+  function searchBlobOf(el){
+    var si=el.getAttribute('data-si');
+    if(si!==null&&searchBlobs){
+      var blob=searchBlobs[parseInt(si,10)];
+      if(typeof blob==='string'){return blob;}
+    }
+    return el.getAttribute('data-search')||'';
+  }
+  if(fcards.length){
+    var activeLens='all';
+    var activeFm='all';
+    function syncLensButtons(){
+      lbtns.forEach(function(b){
+        var on=(b.getAttribute('data-lens')===activeLens);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+    }
+    function applyStudyFilter(){
+      var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      var shown=0;
+      fcards.forEach(function(card){
+        var lenses=(card.getAttribute('data-lens')||'all').split(' ');
+        var fms=(card.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(card).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        card.classList.toggle('hidden',!show);
+        if(show){card.classList.add('in');shown++;}
+      });
+      cmrows.forEach(function(row){
+        var lenses=(row.getAttribute('data-lens')||'all').split(' ');
+        var fms=(row.getAttribute('data-fm')||'all').split(' ');
+        var blob=searchBlobOf(row).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+      });
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var shownFlags=0;
+      fflags.forEach(function(fl){
+        var key=fl.getAttribute('data-flagship')||'';
+        var lenses=(fl.getAttribute('data-flens')||'all').split(' ');
+        var fms=(fl.getAttribute('data-ffm')||'all').split(' ');
+        var blob=((fl.textContent||'')+' '+(FLAGSHIP_KW[key]||'')).toLowerCase();
+        var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
+        var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
+        var matchQ=(!q||blob.indexOf(q)!==-1);
+        var show=(matchLens&&matchFm&&matchQ);
+        fl.classList.toggle('hidden',!show);
+        fl.classList.toggle('flagship-hit',show&&isFiltered);
+        if(show){shownFlags++;}
+      });
+      if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
+      if(fflagCount){
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
+      }
+    }
+    try{
+      var urlLens=(new URLSearchParams(window.location.search)).get('lens');
+      if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
+        activeLens=urlLens;
+        syncLensButtons();
+        applyStudyFilter();
+      }
+    }catch(_e){}
+    lbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeLens=btn.getAttribute('data-lens')||'all';
+        syncLensButtons();
+        try{
+          var u=new URL(window.location.href);
+          if(activeLens==='all'){u.searchParams.delete('lens');}
+          else{u.searchParams.set('lens',activeLens);}
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      });
+    });
+    if(copyLensBtn){
+      copyLensBtn.addEventListener('click',function(){
+        var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
+          ?(window.location.origin+window.location.pathname)
+          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+        var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
+        if(navigator.clipboard&&navigator.clipboard.writeText){
+          navigator.clipboard.writeText(share).then(function(){
+            if(lensStatus){lensStatus.textContent='Copied link: '+share;}
+          },function(){
+            if(lensStatus){lensStatus.textContent=share;}
+          });
+        }else if(lensStatus){
+          lensStatus.textContent=share;
+        }
+      });
+    }
+    fbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        activeFm=btn.getAttribute('data-fm')||'all';
+        fbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        applyStudyFilter();
+      });
+    });
+    if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){
+        activeLens='all';
+        activeFm='all';
+        if(fsearch){fsearch.value='';}
+        syncLensButtons();
+        fbtns.forEach(function(b){
+          var on=(b.getAttribute('data-fm')==='all');
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        try{
+          var u=new URL(window.location.href);
+          u.searchParams.delete('lens');
+          window.history.replaceState(null,'',u.toString());
+        }catch(_e){}
+        applyStudyFilter();
+      }
+    });
+    vbtns.forEach(function(btn){
+      btn.addEventListener('click',function(){
+        var mode=btn.getAttribute('data-view')||'cards';
+        vbtns.forEach(function(b){
+          var on=(b===btn);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        if(cardsGrid){cardsGrid.classList.toggle('view-hidden',mode==='compact');}
+        if(compactDetails){compactDetails.open=(mode==='compact');}
+      });
+    });
+  }
+  // interactive hiring-persona filter on proof matrix (no-JS keeps all rows visible)
+  document.querySelectorAll('.pm-persona-bar').forEach(function(bar){
+    var scope=bar.closest('section')||document;
+    var pills=bar.querySelectorAll('.pm-pill[data-persona]');
+    var rows=scope.querySelectorAll('.pm-row[data-personas]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var cs21=scope.querySelectorAll('.pm-cs21-card');
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){
+        var p=pill.getAttribute('data-persona');
+        pills.forEach(function(b){
+          var on=(b===pill);
+          b.classList.toggle('active',on);
+          b.setAttribute('aria-pressed',on?'true':'false');
+        });
+        scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+          var isAll=sb.getAttribute('data-stack')==='all';
+          sb.classList.toggle('active',isAll);
+          sb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+          var isAll=kb.getAttribute('data-skill')==='all';
+          kb.classList.toggle('active',isAll);
+          kb.setAttribute('aria-pressed',isAll?'true':'false');
+        });
+        var matched=0;
+        rows.forEach(function(row){
+          var tags=(row.getAttribute('data-personas')||'all').split(' ');
+          row.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          row.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        cs21.forEach(function(card){
+          var tags=(card.getAttribute('data-personas')||'all infra').split(' ');
+          card.classList.remove('sm-highlight');
+          var hide=(p!=='all'&&tags.indexOf(p)===-1);
+          card.classList.toggle('pm-hidden',hide);
+          if(!hide){matched++;}
+        });
+        pillars.forEach(function(sec){
+          var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+          sec.classList.toggle('pm-hidden',vis===0);
+        });
+        var cnt=scope.querySelector('.sm-count');
+        var total=rows.length+cs21.length;
+        if(cnt){cnt.textContent=matched+' of '+total+' studies matched';}
+      });
+    });
+  });
+  // Wave 80: interactive "Match My Stack in 15 Seconds" buyer filter (CS 01-CS 21)
+  document.querySelectorAll('.stack-matcher').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.sm-pill[data-stack]');
+    var rows=scope.querySelectorAll('.pm-row[data-stacks]');
+    var cs21=scope.querySelectorAll('.pm-cs21-card[data-stacks]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.sm-count');
+    var descEl=box.querySelector('.sm-desc');
+    var badgesEl=box.querySelector('.sm-badges');
+    var pgLink=box.querySelector('.sm-pg-link');
+    var sowLink=box.querySelector('.sm-sow-link');
+    function applyStack(pill){
+      var key=pill.getAttribute('data-stack')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.hm-skill-pill[data-skill]').forEach(function(kb){
+        var isAll=kb.getAttribute('data-skill')==='all';
+        kb.classList.toggle('active',isAll);
+        kb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cs21.forEach(function(card){
+        var tags=(card.getAttribute('data-stacks')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cs21.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var sm=(window.__SM_DATA__||{})[key]||{};
+      var descTxt=pill.getAttribute('data-desc')||sm.desc||'';
+      if(descEl){descEl.textContent=descTxt;}
+      if(badgesEl){
+        var attrBadges=pill.getAttribute('data-badges');
+        var raw=attrBadges?attrBadges.split('|').filter(Boolean):(sm.badges||[]);
+        badgesEl.innerHTML='';
+        raw.forEach(function(txt){
+          var sp=document.createElement('span');
+          sp.className='sm-badge';
+          sp.textContent=txt;
+          badgesEl.appendChild(sp);
+        });
+      }
+      if(pgLink){
+        pgLink.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||sm.pg||'cs21-unified-kv'));
+        pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
+      }
+      if(sowLink){
+        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+      }
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applyStack(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allStack=null;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')==='all'){ allStack=p; } });
+      var nonAllStack=false;
+      pills.forEach(function(p){ if(p.getAttribute('data-stack')!=='all'&&p.getAttribute('aria-pressed')==='true'){ nonAllStack=true; } });
+      var nonAllPersona=false;
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        if(pb.getAttribute('data-persona')!=='all'&&pb.getAttribute('aria-pressed')==='true'){ nonAllPersona=true; }
+      });
+      if((nonAllStack||nonAllPersona)&&allStack){
+        applyStack(allStack);
+      }
+    });
+    try{
+      var qp=new URLSearchParams(window.location.search).get('stack');
+      if(qp){
+        var pre=null;
+        pills.forEach(function(p){ if(p.getAttribute('data-stack')===qp){ pre=p; } });
+        if(pre){applyStack(pre);}
+      }
+    }catch(e){}
+  });
+  // Wave 143: 1-click Hiring Manager Skill Filter (CS 01-CS 22)
+  document.querySelectorAll('.hm-skill-filter').forEach(function(box){
+    var scope=box.closest('section')||document;
+    var pills=box.querySelectorAll('.hm-skill-pill[data-skill]');
+    var rows=scope.querySelectorAll('.pm-row[data-skills]');
+    var cards=scope.querySelectorAll('.pm-cs21-card[data-skills]');
+    var pillars=scope.querySelectorAll('.pm-pillar');
+    var countEl=box.querySelector('.hm-skill-count');
+    var studiesEl=box.querySelector('.hm-skill-studies');
+    var metricsEl=box.querySelector('.hm-skill-metrics');
+    var cmdEl=box.querySelector('.hm-skill-cmd');
+    function applySkill(pill){
+      var key=pill.getAttribute('data-skill')||'all';
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      scope.querySelectorAll('.sm-pill[data-stack]').forEach(function(sb){
+        var isAll=sb.getAttribute('data-stack')==='all';
+        sb.classList.toggle('active',isAll);
+        sb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      scope.querySelectorAll('.pm-persona-bar .pm-pill[data-persona]').forEach(function(pb){
+        var isAll=pb.getAttribute('data-persona')==='all';
+        pb.classList.toggle('active',isAll);
+        pb.setAttribute('aria-pressed',isAll?'true':'false');
+      });
+      var matched=0;
+      rows.forEach(function(row){
+        var tags=(row.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        row.classList.toggle('pm-hidden',!hit);
+        row.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      cards.forEach(function(card){
+        var tags=(card.getAttribute('data-skills')||'all').split(' ');
+        var hit=(key==='all'||tags.indexOf(key)!==-1);
+        card.classList.toggle('pm-hidden',!hit);
+        card.classList.toggle('sm-highlight',hit&&key!=='all');
+        if(hit){matched++;}
+      });
+      pillars.forEach(function(sec){
+        var vis=sec.querySelectorAll('.pm-row:not(.pm-hidden)').length;
+        sec.classList.toggle('pm-hidden',vis===0);
+      });
+      var total=rows.length+cards.length;
+      if(countEl){countEl.textContent=matched+' of '+total+' studies matched';}
+      var smCnt=scope.querySelector('.sm-count');
+      if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
+      var sk=(window.__SK_DATA__||{})[key]||{};
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
+      if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
+    }
+    pills.forEach(function(pill){
+      pill.addEventListener('click',function(){applySkill(pill);});
+    });
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='Escape'){return;}
+      var allBtn=null, activeNonAll=false;
+      pills.forEach(function(p){
+        if(p.getAttribute('data-skill')==='all'){allBtn=p;}
+        else if(p.getAttribute('aria-pressed')==='true'){activeNonAll=true;}
+      });
+      if(allBtn&&activeNonAll){applySkill(allBtn);}
+    });
+  });
+  // Wave 163: Market Hiring Signal -> Live Proof Matcher (n=3,255 live AI postings, 75 companies)
+  document.querySelectorAll('.ms-box').forEach(function(box){
+    var pills=box.querySelectorAll('.ms-pill[data-ms]');
+    var shareEl=box.querySelector('.ms-share');
+    var kpiEl=box.querySelector('.ms-kpis');
+    var stEl=box.querySelector('.ms-studies');
+    var prEl=box.querySelector('.ms-proof');
+    var studyA=box.querySelector('.ms-study-link');
+    var pgA=box.querySelector('.ms-pg-link');
+    var sowA=box.querySelector('.ms-sow-link');
+    function applyMs(pill){
+      pills.forEach(function(b){
+        var on=(b===pill);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      if(shareEl){shareEl.textContent=pill.getAttribute('data-share')||'';}
+      if(kpiEl){kpiEl.textContent=pill.getAttribute('data-demand')||'';}
+      if(stEl){stEl.textContent='Matched Proof: '+(pill.getAttribute('data-studies')||'');}
+      if(prEl){prEl.textContent=pill.getAttribute('data-proof')||'';}
+      if(studyA){
+        studyA.setAttribute('href',pill.getAttribute('data-study-href')||'proof-matrix.html');
+        studyA.textContent=(pill.getAttribute('data-study-label')||'Read Flagship Study')+' →';
+      }
+      if(pgA){
+        pgA.setAttribute('href','playground.html#'+(pill.getAttribute('data-pg')||'rubric'));
+        pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
+      }
+      if(sowA){
+        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+      }
+    }
+    pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });
+  });
+  // copy 2-line executive citation on case-study pages (no-JS fallback stays in <details>)
+  document.querySelectorAll('.cite-btn[data-cite]').forEach(function(btn){
+    btn.addEventListener('click',function(){
+      var txt=btn.getAttribute('data-cite')||'';
+      var bar=btn.closest('.cite-bar');
+      var st=bar&&bar.querySelector('.cite-status');
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(st){st.textContent='Copied 2-line citation.';}
+        },function(){
+          if(st){st.textContent='Open fallback below to copy.';}
+        });
+      }else if(st){
+        st.textContent='Open fallback below to copy.';
+      }
+    });
+  });
+})();
+</script>
+<script>
+(function(){
+  var btn=document.getElementById('copy-scope-btn');
+  var pre=document.getElementById('audit-scope-text');
+  var status=document.getElementById('copy-scope-status');
+  if(btn&&pre){
+    btn.addEventListener('click',function(){
+      var txt=pre.textContent.trim();
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(status){status.textContent='Copied scope summary to clipboard.';}
+        },function(){
+          if(status){status.textContent='Select and copy the summary box below.';}
+        });
+      }else{
+        if(status){status.textContent='Select and copy the summary box below.';}
+      }
+    });
+  }
+  // Silent-Failure Cost & 5-Day Audit Payback Estimator (transparent math, no hype)
+  var rRuns=document.getElementById('roi-runs');
+  var rRate=document.getElementById('roi-rate');
+  var rCost=document.getElementById('roi-cost');
+  var vRuns=document.getElementById('roi-runs-val');
+  var vRate=document.getElementById('roi-rate-val');
+  var vCost=document.getElementById('roi-cost-val');
+  var oFaults=document.getElementById('roi-out-faults');
+  var oMonthly=document.getElementById('roi-out-monthly');
+  var oPayback=document.getElementById('roi-out-payback');
+  function updateRoi(){
+    if(!rRuns||!rRate||!rCost) return;
+    var runs=Number(rRuns.value)||2500;
+    var rate=Number(rRate.value)||5;
+    var cost=Number(rCost.value)||6;
+    if(vRuns) vRuns.textContent=runs.toLocaleString()+' / day';
+    if(vRate) vRate.textContent=rate.toFixed(1)+'%';
+    if(vCost) vCost.textContent='$'+cost.toFixed(0);
+    var monthlyFaults=Math.round(runs*30*(rate/100));
+    var monthlyCost=Math.round(monthlyFaults*cost);
+    var paybackDays=monthlyCost>0?Math.max(1,Math.ceil((4500/monthlyCost)*30)):999;
+    if(oFaults) oFaults.textContent=monthlyFaults.toLocaleString();
+    if(oMonthly) oMonthly.textContent='$'+monthlyCost.toLocaleString()+' / mo';
+    if(oPayback) oPayback.textContent=paybackDays+' days';
+    var memoEl=document.getElementById('roi-memo-text');
+    if(memoEl){
+      memoEl.textContent=
+        'Request: Approve $4,500 fixed-scope 5-Day AI Reliability & Silent-Failure Audit (Jonathon Henderson, PhD — 100% read-only, zero production writes).\n'+
+        'Payback: At '+runs.toLocaleString()+' runs/day and '+rate.toFixed(1)+'% silent-fault drag ($'+monthlyCost.toLocaleString()+'/mo), the audit pays back in ~'+paybackDays+' days.\n'+
+        'Deliverables (Day 5): (1) Silent-Pass Proof Matrix, (2) Offline Zero-Key Reproducer Suite, (3) Prioritized Fix Roadmap + 30-min Readout.\n'+
+        'Ready-to-sign 1-page SOW & Day-1 checklist: https://jhendersonphd.github.io/ai-eval-portfolio/audit-sow.html';
+    }
+  }
+  var memoBtn=document.getElementById('roi-copy-memo-btn');
+  var memoSt=document.getElementById('roi-memo-status');
+  if(memoBtn){
+    memoBtn.addEventListener('click',function(){
+      var memoEl=document.getElementById('roi-memo-text');
+      var txt=memoEl?memoEl.textContent:'';
+      if(navigator.clipboard&&navigator.clipboard.writeText){
+        navigator.clipboard.writeText(txt).then(function(){
+          if(memoSt) memoSt.textContent='Copied 4-line approval memo.';
+        },function(){
+          if(memoSt) memoSt.textContent='Open fallback below to copy.';
+        });
+      }else if(memoSt){
+        memoSt.textContent='Open fallback below to copy.';
+      }
+    });
+  }
+  [rRuns,rRate,rCost].forEach(function(el){if(el){el.addEventListener('input',updateRoi);}});
+  document.querySelectorAll('.roi-preset').forEach(function(p){
+    p.addEventListener('click',function(){
+      if(rRuns) rRuns.value=p.getAttribute('data-runs');
+      if(rRate) rRate.value=p.getAttribute('data-rate');
+      if(rCost) rCost.value=p.getAttribute('data-cost');
+      document.querySelectorAll('.roi-preset').forEach(function(b){
+        var on=(b===p);
+        b.classList.toggle('active',on);
+        b.setAttribute('aria-pressed',on?'true':'false');
+      });
+      updateRoi();
+    });
+  });
+  updateRoi();
+})();
+</script>
+</body>
+</html>

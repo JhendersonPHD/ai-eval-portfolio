@@ -1,0 +1,146 @@
+{
+  "study": "multimodal-reference-purity-and-node-parity-gate",
+  "version": "1.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "multi-panel presenter reference-sheet contamination recall (naive_single_centroid vs per_panel_alias_aware_embedding_gate) and distributed GPU worker silent render corruption under custom-operator/pack-hash drift (blind_round_robin_dispatch vs preflight_object_info_and_hash_parity_gate)",
+    "domain": "Enterprise Synthetic Presenter & Localization Video Pipeline",
+    "offline_deterministic": true,
+    "dependencies": "stdlib only"
+  },
+  "corpus": {
+    "reference_sheets": 96,
+    "contamination_classes": 4,
+    "render_jobs": 120,
+    "workers": 4,
+    "presenter_packs": 3
+  },
+  "headline": {
+    "naive_contamination_recall": 0.25,
+    "gated_contamination_recall": 1.0,
+    "contamination_recall_gain_pp": 75.0,
+    "gated_pure_fpr": 0.0,
+    "blind_silent_corruption_rate": 0.4167,
+    "gated_silent_corruption_rate": 0.0,
+    "blind_silent_corruptions": 50,
+    "gated_silent_corruptions": 0,
+    "clean_yield_gain_pp": 41.67
+  },
+  "reference_purity": {
+    "naive_single_centroid": {
+      "n": 96,
+      "correct": 60,
+      "accuracy": 0.625,
+      "accuracy_wilson_95": [
+        0.5251,
+        0.7153
+      ],
+      "contamination_caught": 12,
+      "contamination_total": 48,
+      "contamination_recall": 0.25,
+      "contamination_recall_wilson_95": [
+        0.1492,
+        0.3878
+      ],
+      "pure_false_rejects": 0,
+      "pure_total": 48,
+      "pure_fpr": 0.0,
+      "by_contamination_class": {
+        "single_panel_intruder": {
+          "n": 12,
+          "caught": 0,
+          "recall": 0.0
+        },
+        "split_gallery_alias": {
+          "n": 12,
+          "caught": 0,
+          "recall": 0.0
+        },
+        "low_res_composite_bleed": {
+          "n": 12,
+          "caught": 0,
+          "recall": 0.0
+        },
+        "mirror_occluded_swap": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        }
+      }
+    },
+    "per_panel_alias_aware_embedding_gate": {
+      "n": 96,
+      "correct": 96,
+      "accuracy": 1.0,
+      "accuracy_wilson_95": [
+        0.9615,
+        1.0
+      ],
+      "contamination_caught": 48,
+      "contamination_total": 48,
+      "contamination_recall": 1.0,
+      "contamination_recall_wilson_95": [
+        0.9259,
+        1.0
+      ],
+      "pure_false_rejects": 0,
+      "pure_total": 48,
+      "pure_fpr": 0.0,
+      "by_contamination_class": {
+        "single_panel_intruder": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        },
+        "split_gallery_alias": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        },
+        "low_res_composite_bleed": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        },
+        "mirror_occluded_swap": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "node_parity": {
+    "blind_round_robin_dispatch": {
+      "n": 120,
+      "clean_renders": 70,
+      "silent_corruptions": 50,
+      "clean_yield": 0.5833,
+      "clean_yield_wilson_95": [
+        0.4939,
+        0.6676
+      ],
+      "silent_corruption_rate": 0.4167
+    },
+    "preflight_object_info_and_hash_parity_gate": {
+      "n": 120,
+      "clean_renders": 120,
+      "silent_corruptions": 0,
+      "clean_yield": 1.0,
+      "clean_yield_wilson_95": [
+        0.969,
+        1.0
+      ],
+      "silent_corruption_rate": 0.0,
+      "quarantined_workers": [
+        "Worker C",
+        "Worker D"
+      ],
+      "healthy_workers": [
+        "Worker A",
+        "Worker B"
+      ]
+    }
+  },
+  "raw_sha256": "6456080e09ec2c08ef9e966d460c4d3e2afc52543e5595a0bd46793c28bef93f"
+}

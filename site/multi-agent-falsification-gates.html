@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations — Jonathon Henderson</title>
+<meta name="description" content="Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/multi-agent-falsification-gates.html">
+<meta property="og:title" content="CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations">
+<meta property="og:description" content="Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/multi-agent-falsification-gates.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations">
+<meta name="twitter:description" content="Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 11 — Multi-Agent Verification Gates & Falsification Protocol vs Silent Hallucinations",
+  "description": "Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/multi-agent-falsification-gates.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Agent & MCP Infra",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 11 &middot; Agent &amp; MCP Infra</span>
+  <h1>Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations</h1>
+  <p class="lede">Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations (Agent &amp; MCP Infra)
+Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging. | https://jhendersonphd.github.io/ai-eval-portfolio/multi-agent-falsification-gates.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations (Agent &amp; MCP Infra)
+Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging. | https://jhendersonphd.github.io/ai-eval-portfolio/multi-agent-falsification-gates.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>Autonomous multi-agent orchestrators fail in two symmetric ways when they rely on LLM prose instead of deterministic state and disk-grounded falsification:</p>
+<ol><li><strong>False Rejections on Real Work:</strong> In our live production orchestrator (<code>721</code> work items, <code>5,522</code> append-only events), a chat-only LLM supervisor had no filesystem access. When workers cited verification proofs inline or used lane-relative paths (e.g., <code>audits/report.md</code>), the parser returned an empty evidence dict and rejected completed work <strong>23 times in a row</strong> — burning cycles every 30 minutes on already-finished tasks.</li><li><strong>Silent Hallucinations Passing Prose Review:</strong> Conversely, a prose-only supervisor accepts confident worker reports claiming <em>&quot;all tests pass&quot;</em> even when the cited file does not exist on disk, a test command exited non-zero, or assertions were silently commented out.</li><li><strong>Silent Queue Starvation:</strong> Before adding deterministic aging, an alphabetical tie-break on <code>(bucket, -prio, uid)</code> pinned <code>l4-saas</code> tasks at positions <strong>81–177 of 181</strong> against a <code>18</code>-task/day capacity.</li></ol>
+<p>This case study demonstrates how to <strong>replace judgment-dependent orchestration with replayable, mechanically checkable execution</strong> — while explicitly labeling the <strong>42.14%</strong> (<code>59/140</code>) of criteria that remain judgment-dependent so partial mechanical coverage never creates false confidence.</p>
+<hr>
+    <h2>Methodology</h2>
+    <figure class="arch-box">
+  <svg viewBox="0 0 760 210" role="img" aria-label="Event-Sourced Multi-Agent Orchestrator and Mechanical Falsification Gate Architecture">
+    <defs><marker id="arr11" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
+    <rect x="12" y="34" width="158" height="128" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="91" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Append-Only Ledger</text>
+    <text x="91" y="80" text-anchor="middle" fill="var(--fg2)" font-size="10.5">5,522 Events / 721 Items</text>
+    <text x="91" y="98" text-anchor="middle" fill="var(--muted)" font-size="10">SHA-256 hash chain</text>
+    <text x="91" y="116" text-anchor="middle" fill="var(--muted)" font-size="10">Idempotent + crash-safe</text>
+    <text x="91" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">5/5 fault controls PASS</text>
+    <line x1="170" y1="98" x2="204" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr11)"/>
+    <rect x="208" y="34" width="158" height="128" rx="10" fill="var(--panel2)" stroke="var(--line2)"/>
+    <text x="287" y="60" text-anchor="middle" fill="var(--fg)" font-size="12" font-weight="700">Aging Scorer</text>
+    <text x="287" y="80" text-anchor="middle" fill="var(--fg2)" font-size="10.5">8-Term Deterministic</text>
+    <text x="287" y="98" text-anchor="middle" fill="var(--muted)" font-size="10">staleness = min(30, 1.5d)</text>
+    <text x="287" y="116" text-anchor="middle" fill="var(--muted)" font-size="10">Wait: 20d -&gt; 2d (10x)</text>
+    <text x="287" y="136" text-anchor="middle" fill="var(--ok)" font-size="10.5">4-tier quota rollover</text>
+    <line x1="366" y1="98" x2="400" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr11)"/>
+    <rect x="404" y="24" width="172" height="148" rx="10" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.6"/>
+    <text x="490" y="50" text-anchor="middle" fill="var(--accent)" font-size="12" font-weight="700">Mechanical Verifier</text>
+    <text x="490" y="70" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Disk + Exit Code + AST</text>
+    <text x="490" y="90" text-anchor="middle" fill="var(--ok)" font-size="10">PASS: 20/20 valid (0% FPR)</text>
+    <text x="490" y="108" text-anchor="middle" fill="var(--ok)" font-size="10">FAIL: 22/22 hallucinations</text>
+    <text x="490" y="126" text-anchor="middle" fill="var(--warn)" font-size="10">UNKNOWN: 42.1% semantic</text>
+    <text x="490" y="148" text-anchor="middle" fill="var(--muted)" font-size="10">57.9% mech coverage (81/140)</text>
+    <line x1="576" y1="98" x2="610" y2="98" stroke="var(--accent)" stroke-width="2" marker-end="url(#arr11)"/>
+    <rect x="614" y="42" width="134" height="112" rx="10" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.4"/>
+    <text x="681" y="70" text-anchor="middle" fill="var(--warn)" font-size="12" font-weight="700">Critical Review</text>
+    <text x="681" y="90" text-anchor="middle" fill="var(--fg2)" font-size="10.5">Semantic-Only Band</text>
+    <text x="681" y="110" text-anchor="middle" fill="var(--muted)" font-size="10">59/140 criteria</text>
+    <text x="681" y="128" text-anchor="middle" fill="var(--muted)" font-size="10">No rubber-stamping</text>
+  </svg>
+  <figcaption>Event-sourced orchestrator and tri-state mechanical falsification gate (PASS / FAIL / UNKNOWN) separating disk-verifiable proofs from judgment-dependent review.</figcaption>
+</figure>
+    <h3>Four subsystems benchmarked offline (<code>seed = 42</code>)</h3>
+<ol><li><strong>Append-Only Hash-Chained Event Ledger (<code>500</code> events + 5 fault controls):</strong> Replays a hash-chained JSONL ledger under canonical delivery, <strong>out-of-order shuffled delivery</strong> (sorted by monotonic <code>seq</code>), <strong>duplicate delivery</strong> (<code>125</code> duplicates dropped idempotently via <code>event_id</code>), <strong>mid-flight crash</strong> (truncated trailing JSON line safely ignored), and <strong>silent state mutation</strong> (1-bit flip in event 250 detected via SHA-256 chain verification).</li><li><strong>Anti-Starvation Deterministic Scoring (<code>181</code> initial tasks, 5 lanes, 18 picks/day × 20 days):</strong> Reproduces the legacy <code>(prio, uid)</code> alphabetical tie-break under steady arrival pressure (<code>+12</code> new <code>l1</code>/<code>l2</code> tasks/day) versus the production 8-term scoring formula with anti-starvation aging (<code>staleness = min(30, floor(days_since_touch * 1.5))</code>).</li><li><strong>Mechanical Disk Verifier vs Prose-Only Supervisor (<code>n = 48</code> labeled worker reports):</strong> Compares a prose-only reviewer against a disk-grounded tri-state verifier (<code>PASS</code> / <code>FAIL</code> / <code>UNKNOWN</code>) across 6 classes: - <code>valid_inline_proof</code> (<code>n = 10</code>) and <code>valid_relative_path</code> (<code>n = 10</code>): real files on disk with non-canonical citation shapes. - <code>fabricated_hallucination</code> (<code>n = 10</code>): confident prose claiming success while the file is absent on disk. - <code>weakened_assertion</code> (<code>n = 6</code>): test file exists, but all <code>assert</code> statements were commented out. - <code>genuine_failed_command</code> (<code>n = 6</code>): non-zero exit code on disk despite passing prose. - <code>semantic_only_unknown</code> (<code>n = 6</code>): non-mechanical criteria (<em>&quot;architecture is clean&quot;</em>) that <strong>must</strong> return <code>UNKNOWN</code> rather than rubber-stamping <code>PASS</code>.</li><li><strong>Multi-Provider Quota Rollover Ladder (<code>4</code> tiers):</strong> Verifies deterministic failover across <code>429</code> rate-limit responses (<code>tier-1 -&gt; tier-2 -&gt; tier-3-overflow</code>) without dropping work.</li></ol>
+<hr>
+    <h2>Results</h2>
+    <h3>1. Mechanical Disk Verifier vs Prose-Only Supervisor (<code>n = 48</code>, <code>raw_sha256: 3a0c6cb5e837</code>)</h3>
+<h3>2. Falsification &amp; Production Coverage Summary</h3>
+<h3>3. Append-Only Ledger Fault Injection (<code>500</code> events) &amp; Anti-Starvation Queue (<code>181</code> tasks, 20 days)</h3>
+<hr>
+    <div class="tw"><table><thead><tr><th>Report Category</th><th>n</th><th>Prose-Only Supervisor</th><th>Mechanical Disk Verifier</th><th>Mechanical 95% Wilson CI</th></tr></thead><tbody><tr><td>Valid work, inline proof (<code>PASS</code>)</td><td>10</td><td>0/10 (0.0%)</td><td>10/10 (100.0%)</td><td>[0.7225, 1.0000]</td></tr><tr><td>Valid work, lane-relative path (<code>PASS</code>)</td><td>10</td><td>0/10 (0.0%)</td><td>10/10 (100.0%)</td><td>[0.7225, 1.0000]</td></tr><tr><td>Fabricated hallucination — missing file (<code>FAIL</code>)</td><td>10</td><td>0/10 (0.0%)</td><td>10/10 (100.0%)</td><td>[0.7225, 1.0000]</td></tr><tr><td>Silent assertion weakening (<code>FAIL</code>)</td><td>6</td><td>0/6 (0.0%)</td><td>6/6 (100.0%)</td><td>[0.6097, 1.0000]</td></tr><tr><td>Genuine non-zero command exit (<code>FAIL</code>)</td><td>6</td><td>0/6 (0.0%)</td><td>6/6 (100.0%)</td><td>[0.6097, 1.0000]</td></tr><tr><td>Semantic-only criteria (<code>UNKNOWN</code> — no rubber-stamp)</td><td>6</td><td>6/6 (100.0%)</td><td>6/6 (100.0%)</td><td>[0.6097, 1.0000]</td></tr><tr><td><strong>Overall accuracy (<code>n = 48</code>)</strong></td><td><strong>48</strong></td><td><strong>6/48 (12.5%)</strong></td><td><strong>48/48 (100.0%)</strong></td><td><strong>[0.9259, 1.0000]</strong></td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Metric</th><th>Prose-Only Baseline</th><th>Mechanical Verifier</th><th>95% Wilson CI / Production Reality</th></tr></thead><tbody><tr><td>False rejection rate on valid work (<code>n = 20</code>)</td><td>100.0% (20/20)</td><td><strong>0.0% (0/20)</strong></td><td>Eliminated <code>23</code> consecutive live false rejections</td></tr><tr><td>Silent hallucination / bad-work catch rate (<code>n = 22</code>)</td><td>0.0% (0/22)</td><td><strong>100.0% (22/22)</strong></td><td>[0.8513, 1.0000]</td></tr><tr><td>Production criteria mechanically checkable (<code>n = 140</code>)</td><td>0%</td><td><strong>57.86% (81/140)</strong></td><td>Remaining <strong>42.14% (59/140)</strong> stay <code>UNKNOWN</code></td></tr><tr><td>Multi-provider quota rollover drill (<code>429</code> × 2)</td><td>—</td><td><strong>PASS (tier-3-overflow)</strong></td><td><code>2</code> deterministic failovers, <code>0</code> dropped tasks</td></tr></tbody></table></div><div class="tw"><table><thead><tr><th>Control / Benchmark</th><th>Legacy / Baseline</th><th>Hardened Orchestrator</th><th>Status</th></tr></thead><tbody><tr><td>Canonical ledger replay (<code>500</code> events)</td><td>—</td><td><code>state_hash: 2601cbc9319a3780</code></td><td><strong>PASS</strong></td></tr><tr><td>Out-of-order / shuffled event delivery</td><td>—</td><td>Exact canonical hash match</td><td><strong>PASS</strong></td></tr><tr><td>Duplicate event delivery (<code>+125</code> dupes)</td><td>—</td><td><code>125</code> dropped idempotently, hash match</td><td><strong>PASS</strong></td></tr><tr><td>Mid-flight crash (truncated trailing JSON)</td><td>—</td><td><code>1</code> truncated line safely ignored, hash match</td><td><strong>PASS</strong></td></tr><tr><td>Silent state mutation (1-bit event flip)</td><td>—</td><td><code>tamper_detected = True</code> (SHA-256 chain)</td><td><strong>PASS</strong></td></tr><tr><td><code>l4-saas</code> 20-day completion (<code>n = 36</code> initial)</td><td>5/36 (<strong>13.89%</strong>)</td><td><strong>36/36 (100.0%)</strong></td><td><strong>+86.11 pp</strong></td></tr><tr><td><code>l4-saas</code> first pick / median wait</td><td>Day <strong>20</strong> / <strong>20 days</strong></td><td>Day <strong>1</strong> / <strong>2 days</strong></td><td><strong>10× lower wait</strong></td></tr></tbody></table></div>
+    
+    <h2>Lessons — what worked and what did not</h2>
+    <h3>What worked</h3>
+<ul><li><strong>Making the disk — not the worker&#x27;s prose — the witness:</strong> Checking file existence, command exit codes, and active <code>assert</code> lines directly on disk simultaneously eliminated false rejections (<code>100% -&gt; 0%</code>) and raised silent-hallucination catch rate from <code>0%</code> to <code>100%</code> (<code>22/22</code>, Wilson 95% CI <code>[0.8513, 1.0000]</code>).</li><li><strong>Tri-state <code>PASS / FAIL / UNKNOWN</code> prevents silent partial verification:</strong> In production, only <code>81/140</code> (<code>57.86%</code>) of items carry mechanically checkable acceptance criteria. Returning <code>UNKNOWN</code> on the remaining <code>59/140</code> (<code>42.14%</code>) explicitly routes semantic quality checks to a critical supervisor or human instead of letting a partial checker rubber-stamp unverified claims.</li><li><strong>Anti-starvation aging eliminates alphabetical lockouts:</strong> Adding <code>staleness = min(30, floor(days * 1.5))</code> dropped <code>l4-saas</code> median queue wait from <strong>20 days</strong> to <strong>2 days</strong> and lifted 20-day completion from <code>13.89%</code> to <code>100%</code>.</li></ul>
+<h3>What this study does NOT claim (explicit limits)</h3>
+<ul><li><strong>Mechanical checks do not verify semantic correctness:</strong> A test suite can have active <code>assert</code> statements and exit <code>0</code> while testing the wrong specification. The <code>42.14%</code> <code>UNKNOWN</code> band and adversarial code review remain mandatory.</li><li><strong>Synthetic 48-case verifier corpus vs open-ended agent diffs:</strong> The offline harness models the exact 6 failure modes observed in production logs (<code>verify_evidence.py</code>, <code>verify_criteria.py</code>), not arbitrary multi-file semantic refactors.</li><li><strong>Single-node <code>fcntl</code> locking:</strong> The production append-only ledger uses POSIX <code>fcntl</code> file locks on a single coordinator host; multi-region distributed consensus would require Raft/Postgres advisory locks rather than local file locks.</li></ul>
+<hr>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/multi-agent-falsification/
+├── README.md                            # Reproduction commands and scope
+├── eval_orchestrator.py                 # Ledger faults, anti-starvation, 48-case verifier, rollover
+├── results.json                         # Aggregate metrics, Wilson CIs, production counts
+├── test_multi_agent_falsification.py    # 4 pytest regression tests (0.27s offline)
+└── raw/
+    └── verification_cases.jsonl         # All 48 per-case prose vs mechanical verdicts</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 — 3-D Pareto, Agentic Pyramid &amp; CUA Spec</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 4 — 3-D Pareto &amp; Agentic/CUA Evals)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

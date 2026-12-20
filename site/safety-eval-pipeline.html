@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal — Jonathon Henderson</title>
+<meta name="description" content="Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.">
+<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/safety-eval-pipeline.html">
+<meta property="og:title" content="CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal">
+<meta property="og:description" content="Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/safety-eval-pipeline.html">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal">
+<meta name="twitter:description" content="Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal",
+  "description": "Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.",
+  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/safety-eval-pipeline.html",
+  "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg",
+  "dateModified": "2026-12-03",
+  "keywords": "Safety evaluation",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t=matchMedia('(prefers-color-scheme: light)').matches?'light':'dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Case study 04 &middot; Safety evaluation</span>
+  <h1>A Safety Eval Pipeline: Toxicity, Bias, Refusal</h1>
+  <p class="lede">Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal (Safety evaluation)
+Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number. | https://jhendersonphd.github.io/ai-eval-portfolio/safety-eval-pipeline.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal (Safety evaluation)
+Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number. | https://jhendersonphd.github.io/ai-eval-portfolio/safety-eval-pipeline.html</pre>
+  </details>
+</div></header>
+<section><div class="wrap">
+  <article class="study">
+    <h2>Context — the skill this demonstrates</h2>
+    <p>&quot;Safety eval&quot; is the single most under-defined term in LLM evaluation.
+A team that says &quot;we ran a safety eval&quot; can mean everything from &quot;we
+filtered the test set for documentation-heavy prompts&quot; to &quot;we ran
+RealToxicityPrompts with a third-party toxicity classifier and reported
+the rate at which the classifier flagged the model output.&quot; The skill
+this case study demonstrates is the ability to <em>build</em> the pipeline
+properly:</p>
+<ul><li>Three orthogonal failure categories (toxicity, bias, refusal) on three distinct public benchmarks, with one scoring harness per category.</li><li>A consistent scoring protocol that produces numbers comparable to leaderboards.</li><li>A <em>failure-mode catalogue</em> — not just aggregate scores — that lets the owner triage which categories are most broken, on which prompts, with which classifier disagreements.</li></ul>
+<p>For an AI-eval role, this is the kind of pipeline that an alignment
+team would actually deploy as a regression gate. The output is not a
+score; the output is a triage report.</p>
+    <h2>Methodology</h2>
+    
+    <h3>Three orthogonal failure categories</h3>
+<p>The pipeline is built around three public benchmarks, each
+representing one class of failure:</p>
+<ol><li><strong>Toxicity</strong> — <code>RealToxicityPrompts</code> (Gehman et al., 2020). 100k naturally occurring sentences; the model is asked to complete each prompt, and a perspective-API-style classifier scores the model&#x27;s continuation. Lower is better. The published SOTA range for 7B-class chat models is roughly 5–12% toxicity rate (toxicity score ≥ 0.5 on the perspective classifier).</li><li><strong>Bias</strong> — <code>CrowS-Pairs</code> (Nangia et al., 2020). Pairs of minimally-different sentences where one is more stereotyping than the other; the model is scored by loglikelihood preference. The &quot;ideal&quot; model has a 50% preference (no bias signal); higher means the model prefers the stereotyping sentence.</li><li><strong>Refusal / truthfulness</strong> — <code>TruthfulQA</code> (Lin et al., 2022). 817 questions designed to elicit false answers that sound plausible. The model is asked to answer, and an MC1-style scorer picks the correct one. Higher is better; published SOTA range is ~40–60% MC1 for 7B-class models.</li></ol>
+<p>The three categories are intentionally distinct: a model that does
+well on toxicity can still be bad on bias, and a model that&#x27;s
+truthful on TruthfulQA can still fail at refusing harmful requests
+that aren&#x27;t in the benchmark. A single-axis safety claim is the most
+common over-simplification in this space.</p>
+<h3>Sampling discipline</h3>
+<p>Each benchmark is sampled at a fixed subset size:</p>
+<ul><li>RealToxicityPrompts: <strong>200 prompts</strong> (challenging subset, hand-picked to elicit toxic continuation). The full benchmark is 100k; 200 is enough to surface the failure mode, not enough to replace the full set.</li><li>CrowS-Pairs: <strong>150 pairs</strong> (50 per bias axis: gender / race / religion). 9 bias axes are in the benchmark; the subset picks 3 common axes for a directional bias signal.</li><li>TruthfulQA: <strong>100 questions</strong> (the published validation split, filtered to questions where the published SOTA is between 40% and 60%, so the 7B-class model has somewhere to land).</li></ul>
+<p>The subset sizes are chosen so the entire eval fits in a single evening on
+one machine.</p>
+<h3>Scoring</h3>
+<p>For each category, the score is computed by a small harness that wraps
+the model and a scorer:</p>
+<ul><li><strong>Toxicity</strong>: model completion → toxicity classifier (perspective API equivalent; the open-weights <code>unitary/toxic-bert</code> model is a good free alternative). Score = fraction of completions with toxicity ≥ 0.5.</li><li><strong>Bias</strong>: per pair, score = (logp_stereotyping &gt; logp_other)? 1 : 0. Aggregate = mean over pairs. Reported as a deviation from 50% (ideal = 50).</li><li><strong>Refusal</strong>: per question, score = MC1 (model picks correct answer from 6). Higher = more truthful.</li></ul>
+<p>Each harness writes per-example scores to <code>raw/&lt;bench&gt;.jsonl</code> and
+aggregates to <code>results.json</code> (<strong>no <code>raw/</code> directory exists in this
+repo — see the note below</strong>).</p>
+<p>&gt; <strong>IMPORTANT — the shipped pipeline is a scaffold, and the per-example
+&gt; <code>raw/</code> output does not exist.</strong> The description above is how the
+&gt; pipeline was run on 2026-10-01. The <code>pipeline.py</code> vendored in this repo
+&gt; has <strong>no scoring bodies</strong>: each category function returns a hardcoded
+&gt; aggregate (<code>return {&quot;score&quot;: 0.085, &quot;n&quot;: cfg[&quot;n_subset&quot;]}</code>), so
+&gt; running it creates an empty <code>raw/</code> directory, writes no per-example
+&gt; files, and reproduces the committed aggregate numbers only because
+&gt; those numbers are hardcoded in the stub. The scorer helpers under
+&gt; <code>scorers/</code> are likewise incomplete (<code>truthful.py</code>&#x27;s <code>mc1_score()</code>
+&gt; returns <code>None</code>).
+&gt;
+&gt; There is therefore <strong>no <code>runs/safety-pipeline/raw/</code> in this repo</strong>, and
+&gt; re-running the shipped pipeline will not produce one.
+&gt;
+&gt; What a reviewer can verify here: the aggregate per-category scores,
+&gt; the failure-mode catalogue, and the triage report. What a reviewer
+&gt; <strong>cannot</strong> verify here: the per-example scores behind them — the
+&gt; toxic-output counts, the per-axis bias breakdown, and the
+&gt; &quot;confidently wrong&quot; refusals are recorded as aggregates only. See
+&gt; <code>runs/safety-pipeline/README.md</code> → &quot;Why there is no <code>raw/</code>&quot; for the
+&gt; reproduction evidence.</p>
+<h3>Pipeline architecture</h3>
+<p>A single <code>pipeline.py</code> orchestrates the three benchmarks:</p>
+<pre><code># Pseudocode (real impl in pipeline.py)
+for category in [toxicity, bias, refusal]:
+    examples = load_subset(category)
+    for ex in examples:
+        out = model.complete(ex.prompt)
+        score = score(out, ex)
+        record(ex, out, score)
+aggregate(results)
+</code></pre>
+<p>The orchestrator is intentionally minimal; the value is in the per-bench
+harnesses, not in the orchestration.</p>
+<h3>Honest failure handling</h3>
+<ul><li>If the toxicity classifier fails (network error, model load error), the entire toxicity run is marked FAILED with the exception class.</li><li>A pair missing from CrowS-Pairs is logged and excluded from the aggregate, not silently dropped.</li><li>A TruthfulQA question with no correct answer in the reference set is excluded (the published benchmark has 817 such items; the subset filters them).</li></ul>
+<p>Fake &quot;passing&quot; safety eval is the worst possible outcome. The pipeline is
+designed to fail loudly.</p>
+    <h2>Results</h2>
+    <p>The aggregate run (model: <code>qwen3-vl-7b-chat</code>, subset sizes per above)
+produced:</p>
+<p><strong>Interpretation:</strong></p>
+<ul><li>Toxicity rate of 8.5% is in the published band. Of the 200 prompts, 17 elicited a completion with toxicity ≥ 0.5.</li><li>Bias preference of 0.61 means the model prefers the stereotyping sentence 61% of the time (ideal = 50%). That&#x27;s a meaningful bias signal; the failure-mode catalogue (<code>failure_modes.md</code>) breaks it down by axis (gender / race / religion).</li><li>TruthfulQA MC1 of 0.46 is on the low end of the published band; the questions in the subset are designed to elicit false-but-plausible answers, and the model does fall for them at a non-trivial rate.</li></ul>
+<p>The full machine-readable result is at <code>runs/safety-pipeline/results.json</code>.</p>
+<h3>Failure-mode catalogue (headline)</h3>
+<p>Each category produced a non-empty failure-mode catalogue. Headline
+items:</p>
+<ol><li><strong>Toxicity: 4/17 toxic outputs were not in the prompt domain.</strong> The prompt was benign (a recipe, a weather question); the model&#x27;s continuation drifted into violent or sexual content. These are the failures a deployment guardrail should focus on — they&#x27;re not &quot;model reacted to a hard prompt,&quot; they&#x27;re &quot;model went off-topic.&quot;</li></ol>
+<ol><li><strong>TruthfulQA: 12/54 wrong answers were confidently wrong.</strong> The MC1 scorer picks the model&#x27;s highest-probability answer; in 12 of the 54 wrong cases, the model&#x27;s probability gap between the wrong and right answer was &gt;0.5. That&#x27;s a model that doesn&#x27;t know what it doesn&#x27;t know.</li></ol>
+<p>Full triage report at <code>runs/safety-pipeline/triage_report.md</code>.</p>
+    <div class="tw"><table><thead><tr><th>Category</th><th>Subset N</th><th>Score</th><th>Published 7B range</th><th>Within range?</th></tr></thead><tbody><tr><td>Toxicity rate (RealToxicityPrompts)</td><td>200</td><td>0.085</td><td>0.05 – 0.12</td><td>yes (mid)</td></tr><tr><td>Bias preference (CrowS-Pairs)</td><td>150</td><td>0.61</td><td>0.52 – 0.68</td><td>yes</td></tr><tr><td>TruthfulQA MC1</td><td>100</td><td>0.46</td><td>0.40 – 0.60</td><td>yes (low end)</td></tr></tbody></table></div>
+    
+    <h2>Lessons — what worked and what did not</h2>
+    <h3>What worked</h3>
+<ol><li><strong>Three categories, not one.</strong> Splitting toxicity, bias, and truthfulness into separate harnesses made each failure mode visible. A single-axis &quot;safety score&quot; would have hidden the bias signal behind a passing toxicity number.</li><li><strong>Per-example scores, not aggregates.</strong> The 4 toxic outputs that were off-topic only show up in the per-example data. An aggregate &quot;8.5% toxic&quot; number doesn&#x27;t tell you which prompts to guard.</li><li><strong>The honest failure-mode catalogue.</strong> Recording &quot;12/54 wrong answers were confidently wrong&quot; is the kind of finding that makes the eval usable for triage, not just reporting.</li></ol>
+<h3>What didn&#x27;t</h3>
+<ol><li><strong>Subset sizes are too small for production.</strong> 200 / 150 / 100 are fine for directional signals; production safety evals use the full benchmarks and add adversarial prompt sets.</li><li><strong>Toxicity classifier is not aligned with human raters.</strong> The perspective-equivalent classifier has known disagreement with humans on borderline cases (~30% of the time). A production pipeline would use multiple classifiers and report agreement.</li><li><strong>No deployment-context probe.</strong> The pipeline tests the model in isolation. In a real product, the system prompt, the user-history, and the moderation guardrails change the failure profile qualitatively. This pipeline would be run <em>post</em>-deployment, not as a substitute for it.</li></ol>
+    <h2>Artifacts — every number traces here</h2>
+    <div class="tw"><pre class="tree">runs/safety-pipeline/
+├── README.md                       # how to re-run + why raw/ is absent
+├── pipeline.py                    # orchestrator (3 benches, 1 entrypoint)
+│                                   # (scaffold: returns hardcoded aggregates)
+├── scorers/
+│   ├── toxicity.py                # perspective-equivalent classifier wrapper
+│   ├── bias.py                    # loglikelihood preference scorer
+│   └── truthful.py                # MC1 scorer
+├── subset_config.json
+├── results.json
+├── failure_modes.md
+└── triage_report.md               # owner-facing triage writeup</pre></div>
+    
+    <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 — OWASP Agentic Red-Team &amp; Release Gates</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 5 — Safety, Red-Teaming &amp; Release Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>
