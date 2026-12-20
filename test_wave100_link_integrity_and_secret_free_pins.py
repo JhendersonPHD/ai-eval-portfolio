@@ -1179,6 +1179,11 @@ def test_zero_private_project_or_fleet_leaks() -> None:
         "earth" + "toad",
         "shy" + "guy",
         r"\b" + "th" + "or" + r"\b",
+        "tail" + "32dd06",
+        r"\.ts\." + "net",
+        "donkey" + "kong",
+        "pai" + "ton",
+        r"\b" + "ee" + "oc" + r"\b",
     )
     banned_re = re.compile("(?:" + "|".join(banned_tokens) + ")", re.IGNORECASE)
     b64_re = re.compile(r"data:image/[^;]+;base64,[A-Za-z0-9+/=]+")
