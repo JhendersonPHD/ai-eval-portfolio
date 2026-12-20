@@ -51,11 +51,25 @@ pre{max-width:100%;overflow-x:auto}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="nav"><div class="wrap"><div class="brand">JH<span> · AI Evaluation</span></div><nav aria-label="Primary"><div class="nav-links"><a href="index.html">Home</a><a href="proof-matrix.html">Proof Matrix</a><a href="playground.html">Playground</a><a href="architecture.html">Architecture</a></div><button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav></div></div>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs31">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
 <main id="main" class="wrap" style="max-width:980px;margin:0 auto;padding:28px 18px 60px">
 <p><a href="index.html">← Portfolio</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-31-live-3toad-moe-kv-slo.md">Markdown version</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/moe-kv-slo-eval">runs/moe-kv-slo-eval/</a></p>
 <h1>CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs, Concurrency Curve &amp; Long-Context Profiler</h1>
-<p><strong>Audience:</strong> inference-infrastructure / agentic-systems hiring managers (inference-infrastructure &amp; agentic-systems engineering teams). <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-18. <strong>Spend:</strong> $0.00.</p>
+<p><strong>Audience:</strong> inference-infrastructure &amp; agentic-systems engineering teams. <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-18. <strong>Spend:</strong> $0.00.</p>
 <p><em>Sanitization:</em> zero secrets, zero LAN IPs, zero hostnames. Every number comes from a committed artifact: a 2026-12-18 live <code>/metrics</code> scrape (3/3 nodes, 0 failures), the 2026-12-05 three-node benchmark, the proxy-contention artifact, the 148k multi-needle RAM ladder, the 156k ceiling proof, the 24×7 lane live stats, and the CS 25 live-gauge window. Profiler output md5-pinned <code>cebf2a928b36bd9d123e8185d8708d71</code>, re-derived byte-identically in CI.</p>
 
 <div class="proof-strip">
@@ -101,7 +115,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>Queue (ms)</td><td>C</td><td>155.6</td><td>295.7</td><td>501.1</td><td>26,583</td></tr>
 </table></div>
 <p><em>Measurement notes, published with the leak:</em> histograms export seconds (converted to ms; the first run's “0.237 ms” was a unit trap, now CI-pinned); radiance exports identical TPOT and ITL histograms (single-token decode steps — equality by construction); quantiles interpolate linearly inside the bracketing bucket, +Inf targets return the largest finite boundary.</p>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy" decoding="async"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
 
 <h2>The concurrency curve — 5.2× aggregate vs 10.4× tail</h2>
 <div class="tw"><table class="cs-table">
@@ -111,7 +125,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>6</td><td>1,055.5</td><td>1,415.2</td><td>18.7</td><td>540.6</td><td>90.1</td><td>0</td></tr>
 <tr><td>12</td><td>1,296.8</td><td>2,626.0</td><td>21.6</td><td>761.2</td><td>63.4</td><td>0</td></tr>
 </table></div>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy" decoding="async"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
 
 <h2>Long-context memory scaling — 148k ladder + 156k ceiling</h2>
 <div class="tw"><table class="cs-table">
@@ -122,7 +136,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>119,475</td><td>58,660.8</td><td>156.3</td><td>✅</td></tr>
 </table></div>
 <p>4/4 needles; host RAM never below 7,460 MiB available — the KV cache is the binding resource, not host memory. Ceiling proof: warm-prefix <strong>154,067-token</strong> prompts in <strong>254.3 / 221.8 / 293.3 ms</strong> TTFT, 3/3 needles. Cold prefill 8,320–8,688 tok/s; peak decode 409.4 tok/s; turn-2 cache speedup <strong>10.7×</strong>.</p>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy" decoding="async"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
 
 <h2>MTP speculative decoding — ceiling vs operating point vs lifetime</h2>
 <div class="tw"><table class="cs-table">
@@ -132,7 +146,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>Node-C</td><td>72.2%</td><td>42.25%</td><td>44.05% (11.2M / 25.5M)</td><td>44.1%</td><td>5.0</td></tr>
 </table></div>
 <p>The CS 25 correction holds on a third window: lifetime acceptance lands within ~2.5 points of the 24-sample live gauge on every node. Anomaly published, not smoothed: per-position acceptance <em>rises</em> with draft depth (Node-A 64.9% at position 0 → 83.6% at position 6) — the binding cost is the first drafted token, not the last.</p>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy" decoding="async"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
 
 <h2>Masked faults &amp; indicators</h2>
 <div class="tw"><table class="cs-table">
@@ -151,7 +165,17 @@ pre{max-width:100%;overflow-x:auto}
 <p><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-31-live-3toad-moe-kv-slo.md">Full Markdown case study →</a> · <a href="index.html">Portfolio index →</a></p>
 <p style="color:var(--muted);font-size:12.5px">Case Study 31 · 2026-12-18 · built on Case Study 25's pool, identity rule, and correction discipline.</p>
 </main>
-<footer><div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><p style="margin:0">Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems.</p><nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a> · <a href="proof-matrix.html">Proof Matrix</a> · <a href="playground.html">Playground</a> · <a href="architecture.html">Architecture</a></nav></div></footer>
+<footer class="cs-foot">
+  <div class="wrap">
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+  </div>
+</footer>
 <script src="app.js" defer></script>
 </body>
 </html>

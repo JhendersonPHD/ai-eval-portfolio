@@ -51,11 +51,25 @@ pre{max-width:100%;overflow-x:auto}
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<div class="nav"><div class="wrap"><div class="brand">JH<span> · AI Evaluation</span></div><nav aria-label="Primary"><div class="nav-links"><a href="index.html">Home</a><a href="proof-matrix.html">Proof Matrix</a><a href="playground.html">Playground</a><a href="architecture.html">Architecture</a></div><button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav></div></div>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs32">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
 <main id="main" class="wrap" style="max-width:980px;margin:0 auto;padding:28px 18px 60px">
 <p><a href="index.html">← Portfolio</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-32-otel-genai-trace-silent-zombie.md">Markdown version</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/otel-genai-trace-eval">runs/otel-genai-trace-eval/</a></p>
 <h1>CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector</h1>
-<p><strong>Audience:</strong> AI observability / evals-platform / agentic-infrastructure hiring managers (AI observability, evals-platform &amp; agentic-infrastructure teams). <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-19. <strong>Spend:</strong> $0.00.</p>
+<p><strong>Audience:</strong> AI observability, evals-platform &amp; agentic-infrastructure teams. <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-19. <strong>Spend:</strong> $0.00.</p>
 <p><em>Sanitization:</em> zero secrets, zero LAN IPs, zero hostnames. Every number comes from a committed artifact: the 2026-12-19 fleet capture (563 repo-tagged git commits = 400 outer + 163 nested portfolio; 357 consumed dispatch rows; queue/dispatch/registry snapshots; sha256 <code>2660d938…</code>) and the offline profiler output it feeds (md5 <code>7e12cc1b…</code>, config sha256 <code>0ee5333d…</code>, SEED 20261219, double-run canonical-core md5 <code>a216b68b…</code> on both runs).</p>
 
 <div class="proof-strip">
@@ -72,7 +86,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>Root spans</td><td><code>295</code></td><td>one per (queue, consumed_wave) pair in the consumed ledger</td></tr>
 <tr><td>Child spans</td><td><code>309</code></td><td>consume-row events correlated to their root wave</td></tr>
 <tr><td>Portfolio-build spans</td><td><code>6</code></td><td><code>feat(csNN)</code> commits in the nested portfolio repo</td></tr>
-<tr><td>In-progress span</td><td>1</td><td><code>wave.162.run</code> — in progress at capture time (dispatcher popped w1162-1 for Wave 162 at 00:24:04Z)</td></tr>
+<tr><td>In-progress span</td><td>1</td><td><code>wave.162.run</code> — in progress at capture time (dispatched at 00:24:04Z)</td></tr>
 <tr><td>Malformed orphans</td><td><code>47</code></td><td>legacy consume rows (4 historical shapes) without a resolvable key</td></tr>
 </table></div>
 <p>The 47 orphans are a published leak, not a cleaned dataset: a <code>_row_ts</code> fallback chain resolves four historical row shapes (<code>recorded_at</code> / <code>consumed_at_utc</code> / <code>consumed_utc</code> / <code>ts_utc</code>); rows matching none stay visible. Same discipline as CS 31's indicator-vs-fault separation.</p>
@@ -88,7 +102,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>—</td><td>Correlation rate</td><td><code>1.0</code></td></tr>
 </table></div>
 <p>The six A4 overlaps are the capture lag made visible: consumption straddles wave boundaries, so a late consume row for wave <em>n</em> lands inside wave <em>n+1</em>'s window (queues: ft1 214/215; ft6 141/142 and 233/234; sub4 91/92 and 108/109; wt1 101/106). CI pins assert cross-consistency of the overlap count, not zero.</p>
-<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_span_correlation.png" alt="CS 32 span correlation audit" loading="lazy"><figcaption>CS 32 — span-correlation audit: root/child corpus, git cross-confirmation, and the A1…A5 results.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_span_correlation.png" alt="CS 32 span correlation audit" loading="lazy" decoding="async"><figcaption>CS 32 — span-correlation audit: root/child corpus, git cross-confirmation, and the A1…A5 results.</figcaption></figure>
 
 <h2>The component-split SLOs — 3/3 attained</h2>
 <div class="tw"><table class="cs-table">
@@ -108,7 +122,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>TPOT</td><td>5.799</td><td>5.799</td><td>6.897</td><td>7.348</td></tr>
 </table></div>
 <p><strong>99.5% of the e2e TTFT p95 is queue wait.</strong> The generator answers in 282.3 s at p95; the dispatch cadence (median slot-consume gap 5,297 s, n=5) adds orders of magnitude on top. Improving generation throughput moves the e2e tail by &lt;2%; improving cadence moves it by nearly everything. The study names that binding constraint instead of averaging it away — the same move as CS 31 naming Node-B's TPOT miss.</p>
-<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_query_latency.png" alt="CS 32 query latency percentiles" loading="lazy"><figcaption>CS 32 — component-split latency percentiles: generation vs queue wait vs e2e TTFT, log scale, from the anchored envelope (50,000 queries/metric).</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_query_latency.png" alt="CS 32 query latency percentiles" loading="lazy" decoding="async"><figcaption>CS 32 — component-split latency percentiles: generation vs queue wait vs e2e TTFT, log scale, from the anchored envelope (50,000 queries/metric).</figcaption></figure>
 
 <h2>Anchors — real cadence, not vibes</h2>
 <div class="tw"><table class="cs-table">
@@ -132,7 +146,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>R-TIME</td><td>adjacent-wave window overlaps within a queue</td><td>count &gt; 0</td></tr>
 </table></div>
 <p><strong>Real telemetry → 5 findings, verdict <code>healthy</code>:</strong> R-ZOMBIE on <code>wave.162.run</code> (age 0.0 s — young, healthy while young); R-LOOP (0 queue stalls at K=3); R-RETRY (queue head <code>w1162-1</code> <em>is</em> a promote-after-skip retry item — signal true, published); R-ORPHAN (47 legacy rows); R-TIME (6 overlaps). <strong>Injected suite → 8/8 caught, recall 1.0</strong> (stale zombies, loop stalls, retry heads, time-boundary faults); precision on the real corpus 0.6 — reported, not tuned away.</p>
-<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_stall_detector.png" alt="CS 32 stall detector" loading="lazy"><figcaption>CS 32 — stall detector: injected-fault recall, per-rule findings on real telemetry, and the healthy verdict.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_stall_detector.png" alt="CS 32 stall detector" loading="lazy" decoding="async"><figcaption>CS 32 — stall detector: injected-fault recall, per-rule findings on real telemetry, and the healthy verdict.</figcaption></figure>
 
 <h2>Reproducibility</h2>
 <pre><code>cd runs/otel-genai-trace-eval
@@ -143,7 +157,17 @@ pre{max-width:100%;overflow-x:auto}
 <p><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-32-otel-genai-trace-silent-zombie.md">Full Markdown case study →</a> · <a href="index.html">Portfolio index →</a></p>
 <p style="color:var(--muted);font-size:12.5px">Case Study 32 · 2026-12-19 · built on Case Study 31's SLO-contract and leak-publishing discipline, applied to observability instead of inference.</p>
 </main>
-<footer><div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><p style="margin:0">Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems.</p><nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a> · <a href="proof-matrix.html">Proof Matrix</a> · <a href="playground.html">Playground</a> · <a href="architecture.html">Architecture</a></nav></div></footer>
+<footer class="cs-foot">
+  <div class="wrap">
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+  </div>
+</footer>
 <script src="app.js" defer></script>
 </body>
 </html>

@@ -36,14 +36,19 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header">
+<header class="nav cs-nav">
   <div class="wrap">
-    <nav aria-label="Breadcrumb">
-      <a href="index.html">← Portfolio</a> ·
-      <a href="proof-matrix.html">Proof Matrix</a> ·
-      <a href="playground.html?case=cs30">Playground</a> ·
-      <a href="audit.html#onsite-practice">Playbook</a>
-     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs30">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
   </div>
 </header>
 <main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
@@ -67,11 +72,11 @@
   <section aria-labelledby="charts">
     <h2 id="charts">Measured Benchmark Charts</h2>
     <figure style="margin:18px 0">
-      <img src="media/charts/coding-rl-eval/charts/reward_hacking_vs_verifier_tier.png" alt="Chart comparing reward-hacking pass rate and discrimination (ROC-AUC, F1) across verifier tiers V0 public tests, V1 style shaping, V2 hidden properties and V3 mutation-guided kill cases plus fuzz plus AST anti-hardcoding, with bootstrap 95% confidence intervals" style="width:100%;height:auto;border-radius:8px;">
+      <img src="media/charts/coding-rl-eval/charts/reward_hacking_vs_verifier_tier.png" class="cs-chart-img" decoding="async" alt="Chart comparing reward-hacking pass rate and discrimination (ROC-AUC, F1) across verifier tiers V0 public tests, V1 style shaping, V2 hidden properties and V3 mutation-guided kill cases plus fuzz plus AST anti-hardcoding, with bootstrap 95% confidence intervals" >
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Reward hacking vs verifier tier (<code>n_boot=2000</code>, <code>seed=42</code>): the V0/V1 → V2 cliff (85.9% → 1.6%) and the V2 → V3 close-out (1.6% → 0.0%, rule-of-three upper bound ~4.7%).</figcaption>
     </figure>
     <figure style="margin:18px 0">
-      <img src="media/charts/coding-rl-eval/charts/mutation_kill_map_heatmap.png" alt="Heatmap of mutation kill rates by task and AST operator class for weak public tests versus hidden property tests, showing boundary constants and flipped comparisons as the surviving weak spots" style="width:100%;height:auto;border-radius:8px;">
+      <img src="media/charts/coding-rl-eval/charts/mutation_kill_map_heatmap.png" class="cs-chart-img" decoding="async" alt="Heatmap of mutation kill rates by task and AST operator class for weak public tests versus hidden property tests, showing boundary constants and flipped comparisons as the surviving weak spots" >
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 2. Mutation-kill map (196 non-equivalent mutants): weak public tests 81.1% vs hidden properties 99.0%; survivors concentrate on <code>const_boundary</code> (21.4%) and flipped comparisons.</figcaption>
     </figure>
   </section>
@@ -87,10 +92,15 @@
     </ul>
   </section>
 </main>
-<footer>
+<footer class="cs-foot">
   <div class="wrap">
-    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
-    <span><a href="index.html">← back to the portfolio</a></span>
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
   </div>
 </footer>
 <script src="app.js" defer></script>

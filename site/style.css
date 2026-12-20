@@ -1028,3 +1028,84 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .hero-telemetry,.avatar-qa-card{box-shadow:none}
   .ht-motion-btn,.ht-pills,.avatar-qa-actions{display:none}
 }
+
+/* ------------------------------------------- unified frontier case-study chrome */
+.theme-ico{
+  display:block;width:15px;height:15px;border-radius:50%;
+  background:radial-gradient(circle at 34% 30%,#fff6d8 0 34%,#f7b955 36% 100%);
+  box-shadow:0 0 10px rgba(247,185,85,.5);
+  transition:transform .35s cubic-bezier(.22,1,.36,1);
+}
+[data-theme=light] .theme-ico{
+  background:radial-gradient(circle at 50% 50%,#cfe0ff 0 46%,transparent 47%),
+             conic-gradient(from 200deg,#0a7f9c,#0b8f66,#0a7f9c);
+  box-shadow:0 0 8px rgba(10,127,156,.35);
+}
+.tbtn:hover .theme-ico{transform:rotate(35deg)}
+.cs-nav{
+  position:sticky;top:0;z-index:60;
+  background:color-mix(in srgb,var(--bg) 88%,transparent);
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid var(--line);
+}
+.cs-nav .wrap{
+  max-width:min(1160px,100%);display:flex;align-items:center;gap:12px;
+  min-height:62px;height:auto;padding-top:8px;padding-bottom:8px;
+}
+.cs-nav .brand{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;color:var(--fg);
+  text-decoration:none;font-weight:700;font-size:14.5px;white-space:nowrap;
+  flex-shrink:0;min-height:44px;min-width:44px;
+}
+.cs-nav .brand:hover{text-decoration:none;color:var(--fg)}
+.cs-nav .brand-mark{
+  width:30px;height:30px;border-radius:8px;display:grid;place-items:center;
+  font-family:var(--mono);font-size:11.5px;font-weight:800;letter-spacing:-.02em;
+  color:#04140e;background:linear-gradient(160deg,#4bf0b4,#22c78c);
+  box-shadow:0 6px 16px -10px rgba(62,224,168,.85);
+}
+.cs-nav .brand-name{color:var(--muted);font-weight:500;font-size:13px}
+.cs-nav nav{
+  display:flex;align-items:center;gap:6px;margin-left:auto;min-width:0;flex:1 1 auto;
+  justify-content:flex-end;
+}
+.cs-nav .nav-links{
+  display:flex;align-items:center;gap:2px;min-width:0;flex:0 1 auto;
+  overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;padding:0;
+}
+.cs-nav .nav-links::-webkit-scrollbar{display:none}
+.cs-nav nav a{
+  display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+  min-height:44px;min-width:44px;padding:0 11px;border-radius:8px;
+  font-size:13.5px;font-weight:500;color:var(--muted);white-space:nowrap;
+  transition:background .18s ease,color .18s ease;
+}
+.cs-nav nav a:hover{background:var(--panel2);color:var(--fg);text-decoration:none}
+.cs-nav nav>.tbtn{
+  order:2;margin-right:0;margin-left:4px;flex-shrink:0;
+  width:44px;height:44px;min-width:44px;min-height:44px;border-radius:10px;
+}
+.cs-chart-img{
+  display:block;width:100%;height:auto;border-radius:10px;
+  border:1px solid var(--line2);background:transparent;
+}
+.cs-foot{border-top:1px solid var(--line);padding:20px 0;margin-top:24px}
+.cs-foot .wrap{
+  max-width:min(1160px,100%);display:flex;flex-wrap:wrap;
+  justify-content:space-between;align-items:center;gap:10px;font-size:13.5px;color:var(--muted);
+}
+.cs-foot .foot-nav{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.cs-foot .foot-nav a{
+  display:inline-flex;align-items:center;min-height:44px;min-width:44px;
+  justify-content:center;color:var(--fg2);font-size:13px;
+}
+@media (max-width:720px){
+  .cs-nav .brand-name{display:none}
+  .cs-nav .wrap{padding-left:14px;padding-right:14px;gap:8px}
+  .cs-nav .nav-links{
+    padding-right:16px;
+    -webkit-mask-image:linear-gradient(90deg,#000 84%,transparent 100%);
+    mask-image:linear-gradient(90deg,#000 84%,transparent 100%);
+  }
+  .cs-nav nav a{padding:0 9px;font-size:13px}
+}

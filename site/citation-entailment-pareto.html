@@ -36,14 +36,19 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header">
+<header class="nav cs-nav">
   <div class="wrap">
-    <nav aria-label="Breadcrumb">
-      <a href="index.html">← Portfolio</a> ·
-      <a href="proof-matrix.html">Proof Matrix</a> ·
-      <a href="playground.html?case=cs34">Playground</a> ·
-      <a href="audit.html#onsite-practice">Playbook</a>
-     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs34">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
   </div>
 </header>
 <main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
@@ -66,7 +71,7 @@
   <section aria-labelledby="charts">
     <h2 id="charts">Measured Benchmark Charts</h2>
     <figure style="margin:18px 0">
-      <img src="media/charts/citation-entailment-pareto/citation_pareto_chart.png" alt="Pareto scatter of graded accuracy versus assumed latency with bubble sizes proportional to total tokens for depths d=1 through d=8, plus grouped bars of precision, recall, one-minus-hallucination-rate and accuracy per depth" style="width:100%;height:auto;border-radius:8px;">
+      <img src="media/charts/citation-entailment-pareto/citation_pareto_chart.png" class="cs-chart-img" decoding="async" alt="Pareto scatter of graded accuracy versus assumed latency with bubble sizes proportional to total tokens for depths d=1 through d=8, plus grouped bars of precision, recall, one-minus-hallucination-rate and accuracy per depth" >
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Accuracy–latency-token Pareto (left; bubble = tokens/6) and per-depth quality metrics (right). The frontier is <strong>{1, 5, 6, 7, 8}</strong>: depths 2–4 are dominated because leaking planted claims hold graded accuracy flat while latency climbs.</figcaption>
     </figure>
   </section>
@@ -82,10 +87,15 @@
     </ul>
   </section>
 </main>
-<footer>
+<footer class="cs-foot">
   <div class="wrap">
-    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
-    <span><a href="index.html">← back to the portfolio</a></span>
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
   </div>
 </footer>
 <script src="app.js" defer></script>

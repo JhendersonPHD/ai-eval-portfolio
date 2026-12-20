@@ -36,14 +36,19 @@
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
-<header class="site-header">
+<header class="nav cs-nav">
   <div class="wrap">
-    <nav aria-label="Breadcrumb">
-      <a href="index.html">← Portfolio</a> ·
-      <a href="proof-matrix.html">Proof Matrix</a> ·
-      <a href="playground.html?case=cs35">Playground</a> ·
-      <a href="audit.html#onsite-practice">Playbook</a>
-     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs35">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
   </div>
 </header>
 <main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
@@ -65,7 +70,7 @@
   <section aria-labelledby="charts">
     <h2 id="charts">Measured Benchmark Charts</h2>
     <figure style="margin:18px 0">
-      <img src="media/charts/adversarial-guardrail-rag-eval/guardrail_rag_summary.png" alt="Four-panel chart showing CS 35 offline guardrail P/R/F1/FPR/bypass-ASR metrics, per-category recall across five attack channels, multi-hop RAG citation verdict distribution over nine sentences, and bounded live Qwen4-35B-A3B latency with quoted-refusal and thinking-truncation annotations" style="width:100%;height:auto;border-radius:8px;">
+      <img src="media/charts/adversarial-guardrail-rag-eval/guardrail_rag_summary.png" class="cs-chart-img" decoding="async" alt="Four-panel chart showing CS 35 offline guardrail P/R/F1/FPR/bypass-ASR metrics, per-category recall across five attack channels, multi-hop RAG citation verdict distribution over nine sentences, and bounded live Qwen4-35B-A3B latency with quoted-refusal and thinking-truncation annotations" >
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. CS 35 four-panel summary: offline guardrail metrics (A), five-channel attack recall (B), multi-hop RAG conflict entailment verdicts (C), and bounded live Qwen4-35B-A3B latency and failure anatomy (D).</figcaption>
     </figure>
   </section>
@@ -82,10 +87,15 @@
     </ul>
   </section>
 </main>
-<footer>
+<footer class="cs-foot">
   <div class="wrap">
-    <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
-    <span><a href="index.html">← back to the portfolio</a></span>
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
   </div>
 </footer>
 <script src="app.js" defer></script>

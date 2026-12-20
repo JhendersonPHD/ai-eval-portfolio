@@ -29,9 +29,28 @@
     --radius: 14px;
     --maxw: 1180px;
   }
+  [data-theme="light"] {
+    --bg: #f6f8fc;
+    --bg-elev: #eef2f8;
+    --card: #ffffff;
+    --card-hi: #f2f6fb;
+    --line: rgba(15, 23, 42, 0.14);
+    --line-hi: rgba(2, 132, 199, 0.45);
+    --text: #0f172a;
+    --muted: #334155;
+    --dim: #475569;
+    --cyan: #0369a1;
+    --cyan-soft: rgba(3, 105, 161, 0.10);
+    --emerald: #047857;
+    --emerald-soft: rgba(4, 120, 87, 0.10);
+    --amber: #b45309;
+    --amber-soft: rgba(180, 83, 9, 0.10);
+    --rose: #be123c;
+    --rose-soft: rgba(190, 18, 60, 0.10);
+  }
 
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     margin: 0;
     background:
@@ -42,6 +61,13 @@
     font-family: var(--sans);
     line-height: 1.55;
     -webkit-font-smoothing: antialiased;
+    overflow-x: clip;
+  }
+  [data-theme="light"] body {
+    background:
+      radial-gradient(1200px 600px at 12% -5%, rgba(3, 105, 161, 0.08), transparent 58%),
+      radial-gradient(900px 500px at 90% 4%, rgba(4, 120, 87, 0.06), transparent 55%),
+      var(--bg);
   }
 
   a { color: var(--cyan); text-decoration: none; }
@@ -58,44 +84,126 @@
     position: sticky;
     top: 0;
     z-index: 20;
-    backdrop-filter: blur(10px);
-    background: rgba(7, 11, 19, 0.84);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    background: rgba(7, 11, 19, 0.88);
     border-bottom: 1px solid var(--line);
+  }
+  [data-theme="light"] header.topbar {
+    background: rgba(255, 255, 255, 0.90);
   }
   .topbar-inner {
     max-width: var(--maxw);
     margin: 0 auto;
-    padding: 12px 22px;
+    padding: 8px 22px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 16px;
-    flex-wrap: wrap;
+    gap: 12px;
+    min-height: 62px;
   }
   .brand {
-    display: flex;
+    display: inline-flex;
     align-items: center;
-    gap: 10px;
+    gap: 9px;
     font-family: var(--mono);
     font-size: 12px;
-    letter-spacing: 0.06em;
+    letter-spacing: 0.05em;
     text-transform: uppercase;
     color: var(--text);
+    white-space: nowrap;
+    flex-shrink: 0;
+    min-height: 44px;
+    text-decoration: none;
   }
+  .brand:hover { text-decoration: none; color: var(--cyan); }
   .brand-dot {
     width: 9px;
     height: 9px;
     border-radius: 50%;
     background: var(--cyan);
     box-shadow: 0 0 12px var(--cyan);
+    flex-shrink: 0;
+  }
+  .topbar-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-width: 0;
+    flex: 1 1 auto;
+    justify-content: flex-end;
   }
   nav.links {
     display: flex;
-    gap: 18px;
+    align-items: center;
+    gap: 4px;
     font-size: 13px;
+    min-width: 0;
+    flex: 0 1 auto;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
   }
-  nav.links a { color: var(--muted); }
-  nav.links a:hover { color: var(--text); text-decoration: none; }
+  nav.links::-webkit-scrollbar { display: none; }
+  nav.links a {
+    color: var(--muted);
+    white-space: nowrap;
+    flex: 0 0 auto;
+    min-height: 44px;
+    min-width: 44px;
+    padding: 0 10px;
+    border-radius: 8px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+  nav.links a:hover { color: var(--text); background: var(--card-hi); text-decoration: none; }
+  .topbar .tbtn {
+    width: 44px;
+    height: 44px;
+    min-width: 44px;
+    min-height: 44px;
+    flex-shrink: 0;
+    border-radius: 10px;
+    border: 1px solid var(--line);
+    background: var(--card);
+    color: var(--text);
+    display: inline-grid;
+    place-items: center;
+    cursor: pointer;
+  }
+  .topbar .tbtn:hover { border-color: var(--line-hi); }
+  .theme-ico {
+    display: block;
+    width: 15px;
+    height: 15px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 34% 30%, #fff6d8 0 34%, #f7b955 36% 100%);
+    box-shadow: 0 0 10px rgba(247, 185, 85, 0.5);
+    transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+  }
+  [data-theme="light"] .theme-ico {
+    background: radial-gradient(circle at 50% 50%, #cfe0ff 0 46%, transparent 47%),
+                conic-gradient(from 200deg, #0a7f9c, #0b8f66, #0a7f9c);
+    box-shadow: 0 0 8px rgba(10, 127, 156, 0.35);
+  }
+  .topbar .tbtn:hover .theme-ico { transform: rotate(35deg); }
+  .panel, .compare-grid > *, .sim-layout > *, .meta-strip > *, .frame-detail > * { min-width: 0; }
+  @media (max-width: 720px) {
+    .topbar-inner { padding: 6px 14px 4px; gap: 6px; flex-wrap: wrap; }
+    .brand-label-long { display: none; }
+    .topbar-nav { display: contents; }
+    .topbar .tbtn { order: 2; margin-left: auto; }
+    nav.links {
+      order: 3;
+      flex: 1 0 100%;
+      width: 100%;
+      justify-content: flex-start;
+      padding: 0 14px 2px 0;
+      -webkit-mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+      mask-image: linear-gradient(90deg, #000 88%, transparent 100%);
+    }
+  }
 
   /* Hero */
   .hero {
@@ -511,7 +619,7 @@
     gap: 14px;
     font-size: 13px;
   }
-  .frame-detail h4 {
+  .frame-detail h3, .frame-detail h4 {
     font-family: var(--mono);
     font-size: 10.5px;
     text-transform: uppercase;
@@ -561,7 +669,7 @@
   .loader-paste textarea {
     width: 100%;
     min-height: 110px;
-    background: #060a12;
+    background: var(--bg-elev);
     color: var(--text);
     border: 1px solid var(--line);
     border-radius: 9px;
@@ -586,14 +694,14 @@
     text-transform: uppercase;
     letter-spacing: 0.05em;
     color: var(--dim);
-    background: #0a101b;
+    background: var(--bg-elev);
   }
   table.metrics td code {
     font-family: var(--mono);
     font-size: 11.5px;
     color: var(--cyan);
   }
-  .table-scroll { overflow-x: auto; }
+  .table-scroll { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
   #loadedChartWrap { margin-top: 16px; display: none; }
   #loadedChartWrap.show { display: block; }
 
@@ -643,15 +751,18 @@
 
 <header class="topbar">
   <div class="topbar-inner">
-    <div class="brand"><span class="brand-dot"></span>JEPA World-Model Eval Lab · Self-Contained Diagnostic</div>
-    <nav class="links">
-      <a href="#switcher">Failure Modes</a>
-      <a href="#simulator">Anisotropy / RankMe</a>
-      <a href="#frames">Perturbation Strip</a>
-      <a href="#loader">Real GPU JSON</a>
-      <a href="#charts">Measured Charts</a>
-      <a href="#matrix">Matrix &amp; Refs</a>
-     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
+    <a class="brand" href="index.html"><span class="brand-dot" aria-hidden="true"></span><span>&larr; Portfolio<span class="brand-label-long"> &middot; JEPA Eval Lab</span></span></a>
+    <div class="topbar-nav">
+      <nav class="links" aria-label="Page sections">
+        <a href="#switcher">Failure Modes</a>
+        <a href="#simulator">Anisotropy / RankMe</a>
+        <a href="#frames">Perturbation Strip</a>
+        <a href="#loader">Real GPU JSON</a>
+        <a href="#charts">Measured Charts</a>
+        <a href="#matrix">Matrix &amp; Refs</a>
+      </nav>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </div>
   </div>
 </header>
 
@@ -917,15 +1028,15 @@
 
       <div class="frame-detail">
         <div>
-          <h4>Perturbation Specification</h4>
+          <h3>Perturbation Specification</h3>
           <p id="fdSpec"></p>
         </div>
         <div>
-          <h4>Why Naive Eval Gets Fooled</h4>
+          <h3>Why Naive Eval Gets Fooled</h3>
           <p id="fdNaive"></p>
         </div>
         <div>
-          <h4>Latent Probe &amp; Harness Link</h4>
+          <h3>Latent Probe &amp; Harness Link</h3>
           <p id="fdProbe"></p>
         </div>
       </div>
@@ -1005,7 +1116,7 @@
           <span>Clutter SNR &amp; Temporal Arrow-of-Time AUC by Occlusion Level (0 / 25 / 50 / 75)</span>
           <span>jepa_clutter_temporal_comparison</span>
         </div>
-        <img src="media/charts/jepa-real-weights-eval/jepa_clutter_temporal_comparison.png" alt="Clutter SNR and arrow-of-time AUC comparison across V-JEPA 2, I-JEPA, DINOv2 and CLIP at occlusion levels 0, 25, 50 and 75" style="width:100%;height:auto;border-radius:10px;">
+        <img src="media/charts/jepa-real-weights-eval/jepa_clutter_temporal_comparison.png" alt="Clutter SNR and arrow-of-time AUC comparison across V-JEPA 2, I-JEPA, DINOv2 and CLIP at occlusion levels 0, 25, 50 and 75" decoding="async" style="width:100%;height:auto;border-radius:10px;">
         <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="media/charts/jepa-real-weights-eval/jepa_clutter_temporal_comparison.svg" style="color:var(--cyan);">jepa_clutter_temporal_comparison.svg</a></p>
       </div>
       <div class="sim-box" style="margin-top:16px;">
@@ -1013,7 +1124,7 @@
           <span>RankME Anisotropy, Occlusion Retrieval &amp; the Raw-vs-Centered Cosine Gap</span>
           <span>jepa_occlusion_rankme_anisotropy</span>
         </div>
-        <img src="media/charts/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.png" alt="RankME anisotropy and top-1 instance retrieval under occlusion across four Workstation-a models; raw versus centered cosine gap on unrelated pairs" style="width:100%;height:auto;border-radius:10px;">
+        <img src="media/charts/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.png" alt="RankME anisotropy and top-1 instance retrieval under occlusion across four Workstation-a models; raw versus centered cosine gap on unrelated pairs" decoding="async" style="width:100%;height:auto;border-radius:10px;">
         <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="media/charts/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.svg" style="color:var(--cyan);">jepa_occlusion_rankme_anisotropy.svg</a></p>
       </div>
     </div>
@@ -1108,7 +1219,7 @@
       metaFailure: "Silent Collapse: finite unit-norm vectors pass pipeline health checks while effective rank craters.",
       metaCite: "RankMe: Garrido et al. (2023), arXiv:2210.02885 · I-JEPA: Assran et al. (2023), arXiv:2301.08243",
       metaStatus: "measured — RankME token-0: V-JEPA 2 628.53 · I-JEPA 328.51 · DINOv2 434.34 · CLIP 366.41 (results.json)",
-      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Failure diagram: unregularized latent collapse under naive loss">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">LATENT PREDICTION LOSS vs. STEP</text>
         <line x1="42" y1="168" x2="210" y2="168" stroke="#334155" stroke-width="1.5"/>
@@ -1128,7 +1239,7 @@
         <text x="275" y="156" fill="#fda4af" font-family="monospace" font-size="10">all clips &rarr; 1 point</text>
         <text x="262" y="188" fill="#fb7185" font-family="monospace" font-size="10">downstream utility: random</text>
       </svg>`,
-      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix diagram: RankMe and variance floors detecting silent collapse">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">SINGULAR-VALUE SPECTRUM (&sigma;&#x2096;)</text>
         <line x1="34" y1="162" x2="412" y2="162" stroke="#334155" stroke-width="1.5"/>
@@ -1164,7 +1275,7 @@
       metaFailure: "Correlation-Shortcut Physics: single-frame textures carry action labels while reversed clips score identically.",
       metaCite: "V-JEPA 2: Assran et al. (2025), arXiv:2506.09985 · Causal-JEPA: Nam et al. (2026), arXiv:2602.11389",
       metaStatus: "measured — arrow-of-time AUC (clip-pooled): V-JEPA 2 0.9965 vs 0.5 chance for I-JEPA / DINOv2 / CLIP",
-      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Failure diagram: narrow anisotropy cone inflating raw cosine similarity">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">APPEARANCE CLASSIFIER (NO CAUSAL TEST)</text>
         <rect x="28" y="50" width="150" height="54" rx="8" fill="#101828" stroke="#38bdf8"/>
@@ -1180,7 +1291,7 @@
         <text x="278" y="126" fill="#fda4af" font-family="monospace" font-size="10">&quot;bouncing_ball&quot;</text>
         <text x="115" y="196" fill="#fb7185" font-family="monospace" font-size="10">impossible physics goes unnoticed</text>
       </svg>`,
-      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix diagram: whitening and isotropic spectrum restoring discriminative cosine">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">PAIRED ARROW-OF-TIME &amp; CONTROL MATRIX</text>
         <rect x="24" y="48" width="186" height="64" rx="9" fill="#0c1524" stroke="#34d399"/>
@@ -1209,7 +1320,7 @@
       metaFailure: "Latent Rollout Drift Without Readable Hallucination: planners pick impossible trajectories with zero visible glitch.",
       metaCite: "V-JEPA: Bardes et al. (2024), arXiv:2404.08471 · V-JEPA 2: Assran et al. (2025), arXiv:2506.09985",
       metaStatus: "measured — clutter SNR mean: V-JEPA 2 0.4494 · DINOv2 0.2245 · I-JEPA 0.1500 · CLIP 0.1232",
-      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Failure diagram: pixel-level reconstruction chasing stochastic clutter">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">UNROLLED LATENT TRAJECTORY (NO DECODER)</text>
         <path d="M36,142 Q170,136 402,126" fill="none" stroke="#38bdf8" stroke-width="2" stroke-dasharray="5 4"/>
@@ -1224,7 +1335,7 @@
         <rect x="36" y="162" width="368" height="28" rx="6" fill="rgba(251,113,133,0.12)" stroke="rgba(251,113,133,0.35)"/>
         <text x="58" y="180" fill="#fecdd3" font-family="monospace" font-size="10">No text string or frame exists to flag &quot;hallucination&quot;</text>
       </svg>`,
-      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix diagram: latent prediction ignoring background distractors">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">CLUTTER SNR = ||&Delta; semantic|| / ||&Delta; nuisance||</text>
         <rect x="34" y="56" width="160" height="106" rx="9" fill="#0c1524" stroke="#34d399"/>
@@ -1251,7 +1362,7 @@
       metaFailure: "Linear-Probe Shortcut Illusion & Anisotropy Cone: inflated similarity hides collapsed semantic separation.",
       metaCite: "Ethayarajh (2019), arXiv:1909.00512 · Su et al. (2021), arXiv:2103.15316 · AIM: Liu (2026), arXiv:2603.20327",
       metaStatus: "measured — unrelated-pair cosine raw → centered: V-JEPA 2 0.7010 → 0.2561 · CLIP 0.8536 → 0.0963",
-      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Failure diagram: single-frame evaluation missing temporal arrow-of-time reversal">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">RAW COSINE INSIDE A NARROW CONE</text>
         <circle cx="130" cy="112" r="70" fill="none" stroke="#1e293b" stroke-width="1.5"/>
@@ -1263,7 +1374,7 @@
         <text x="220" y="130" fill="#93a4bc" font-family="monospace" font-size="10">shared mean offset</text>
         <text x="220" y="145" fill="#93a4bc" font-family="monospace" font-size="10">tricks naive judge</text>
       </svg>`,
-      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix diagram: multi-step counterfactual rollout checking temporal ordering">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">WHITENED SPHERE + PASSIVE AIM QUANTIZER</text>
         <circle cx="122" cy="112" r="68" fill="none" stroke="#34d399" stroke-width="1.5" stroke-dasharray="4 3"/>
@@ -1288,7 +1399,7 @@
       metaFailure: "Brittle Context Reliance: removing 50% of the subject or adding peripheral motion hijacks predicted dynamics.",
       metaCite: "I-JEPA: Assran et al. (2023), arXiv:2301.08243 · Causal-JEPA: Nam et al. (2026), arXiv:2602.11389",
       metaStatus: "measured — top-1 instance retrieval @75% occlusion: V-JEPA 2 0.6319 vs ≤0.0486 for I-JEPA / DINOv2 / CLIP",
-      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      failSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Failure diagram: z-scored linear probe masking low-variance embedding collapse">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">DISTRACTOR HIJACKS ATTENTION</text>
         <rect x="34" y="48" width="166" height="122" rx="8" fill="#0d1320" stroke="#334155"/>
@@ -1302,7 +1413,7 @@
         <text x="264" y="104" fill="#fecdd3" font-family="monospace" font-size="11">PREDICTOR LOCKED</text>
         <text x="264" y="122" fill="#fda4af" font-family="monospace" font-size="10">onto peripheral tile</text>
       </svg>`,
-      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg">
+      passSvg: `<svg viewBox="0 0 440 210" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Fix diagram: unnormalized variance and effective-rank guardrails exposing collapse">
         <rect x="0" y="0" width="440" height="210" fill="#060a12"/>
         <text x="20" y="26" fill="#93a4bc" font-family="monospace" font-size="11">50% TARGET BLOCK MASKING AUDIT</text>
         <rect x="34" y="48" width="166" height="122" rx="8" fill="#0d1320" stroke="#38bdf8"/>
