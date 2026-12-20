@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
@@ -637,6 +637,7 @@
     .wrap { padding: 0 14px 56px; }
   }
 </style>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
 </head>
 <body>
 
@@ -650,7 +651,7 @@
       <a href="#loader">Real GPU JSON</a>
       <a href="#charts">Measured Charts</a>
       <a href="#matrix">Matrix &amp; Refs</a>
-    </nav>
+     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
   </div>
 </header>
 
@@ -1004,16 +1005,16 @@
           <span>Clutter SNR &amp; Temporal Arrow-of-Time AUC by Occlusion Level (0 / 25 / 50 / 75)</span>
           <span>jepa_clutter_temporal_comparison</span>
         </div>
-        <img src="../runs/jepa-real-weights-eval/jepa_clutter_temporal_comparison.png" alt="Clutter SNR and arrow-of-time AUC comparison across V-JEPA 2, I-JEPA, DINOv2 and CLIP at occlusion levels 0, 25, 50 and 75" style="width:100%;height:auto;border-radius:10px;">
-        <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="../runs/jepa-real-weights-eval/jepa_clutter_temporal_comparison.svg" style="color:var(--cyan);">jepa_clutter_temporal_comparison.svg</a></p>
+        <img src="media/charts/jepa-real-weights-eval/jepa_clutter_temporal_comparison.png" alt="Clutter SNR and arrow-of-time AUC comparison across V-JEPA 2, I-JEPA, DINOv2 and CLIP at occlusion levels 0, 25, 50 and 75" style="width:100%;height:auto;border-radius:10px;">
+        <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="media/charts/jepa-real-weights-eval/jepa_clutter_temporal_comparison.svg" style="color:var(--cyan);">jepa_clutter_temporal_comparison.svg</a></p>
       </div>
       <div class="sim-box" style="margin-top:16px;">
         <div class="sim-box-title">
           <span>RankME Anisotropy, Occlusion Retrieval &amp; the Raw-vs-Centered Cosine Gap</span>
           <span>jepa_occlusion_rankme_anisotropy</span>
         </div>
-        <img src="../runs/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.png" alt="RankME anisotropy and top-1 instance retrieval under occlusion across four Workstation-a models; raw versus centered cosine gap on unrelated pairs" style="width:100%;height:auto;border-radius:10px;">
-        <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="../runs/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.svg" style="color:var(--cyan);">jepa_occlusion_rankme_anisotropy.svg</a></p>
+        <img src="media/charts/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.png" alt="RankME anisotropy and top-1 instance retrieval under occlusion across four Workstation-a models; raw versus centered cosine gap on unrelated pairs" style="width:100%;height:auto;border-radius:10px;">
+        <p style="margin:10px 0 0;color:var(--dim);font-size:12px;">Vector source: <a href="media/charts/jepa-real-weights-eval/jepa_occlusion_rankme_anisotropy.svg" style="color:var(--cyan);">jepa_occlusion_rankme_anisotropy.svg</a></p>
       </div>
     </div>
   </section>
@@ -1724,5 +1725,6 @@
   renderLoadedJson(DEFAULT_RESULTS, "committed results.json (derived summary)");
 })();
 </script>
+<script src="app.js" defer></script>
 </body>
 </html>

@@ -20,21 +20,61 @@ import matplotlib.pyplot as plt
 import numpy as np
 
 
-# Clean scientific palette (colorblind-safe Okabe-Ito inspired)
+import re as _re
+from xml.sax.saxutils import escape as _xml_escape
+
+# Obsidian dark telemetry palette matching site/style.css (colorblind-safe accents)
 PALETTE = {
-    "bg": "#ffffff",
-    "panel": "#f8fafc",
-    "grid": "#e2e8f0",
-    "ink": "#0f172a",
-    "muted": "#475569",
-    "greedy": "#64748b",
-    "majority": "#d97706",     # Amber
-    "verifier": "#0284c7",     # Strong Cobalt Blue
-    "oracle": "#7c3aed",       # Violet
-    "raw": "#dc2626",          # Crimson
-    "compacted": "#059669",    # Emerald
-    "accent": "#0ea5e9",
+    "bg": "#0f1319",
+    "panel": "#141922",
+    "grid": "#242c38",
+    "ink": "#e9edf4",
+    "muted": "#c2cbda",
+    "greedy": "#94a3b8",
+    "majority": "#ffb454",     # Amber
+    "verifier": "#5b9dff",     # Cobalt Accent
+    "oracle": "#a78bfa",       # Violet
+    "raw": "#f87171",          # Coral Red
+    "compacted": "#3ddc97",    # Emerald
+    "accent": "#38bdf8",
 }
+
+_SVG_META = {
+    "ttc_pareto_frontier": (
+        "Experiment A — Test-time compute Pareto frontier and cost per correct answer",
+        "Two-panel chart plotting accuracy against mean total tokens for greedy pass@1, majority@k, verifier-guided Best-of-N, and oracle pass@k alongside expected tokens per solved task.",
+    ),
+    "context_rot_and_tool_recovery": (
+        "Experiment B — Context-rot decay and tool-error recovery cost",
+        "Two-panel figure showing state retention exact match and per-field accuracy from 2k to 32k tokens for raw vs compacted scratchpad history, plus token cost per recovered tool-error episode.",
+    ),
+    "ttc_domain_breakdown": (
+        "Experiment A — Domain scaling breakdown and failure-mode anatomy",
+        "Two-panel chart comparing coding, math, and reasoning accuracy at k=4 across strategies alongside counts of failed candidate samples by failure mode.",
+    ),
+}
+
+
+def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+    text = svg_path.read_text(encoding="utf-8")
+    slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+    tid, did = f"{slug}-title", f"{slug}-desc"
+    et = _xml_escape(title, {'"': "&quot;"})
+    ed = _xml_escape(desc, {'"': "&quot;"})
+    text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+    text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+    def _inject(m):
+        tag = m.group(0)
+        for attr in ("role", "aria-label", "aria-labelledby"):
+            tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+        return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+    text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+    block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+    text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+    text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+    svg_path.write_text(text, encoding="utf-8")
 
 
 def _configure_style() -> None:
@@ -45,12 +85,24 @@ def _configure_style() -> None:
             "axes.titlesize": 11,
             "axes.titleweight": "bold",
             "axes.labelsize": 9.5,
-            "axes.edgecolor": "#cbd5e1",
+            "axes.edgecolor": "#2f3947",
+            "axes.labelcolor": PALETTE["muted"],
+            "axes.titlecolor": PALETTE["ink"],
             "axes.facecolor": PALETTE["panel"],
+            "text.color": PALETTE["ink"],
+            "xtick.color": "#98a6bc",
+            "ytick.color": "#98a6bc",
             "figure.facecolor": PALETTE["bg"],
+            "savefig.facecolor": PALETTE["bg"],
+            "savefig.edgecolor": "#2f3947",
             "grid.color": PALETTE["grid"],
             "grid.linestyle": "--",
             "grid.linewidth": 0.7,
+            "patch.edgecolor": "#2f3947",
+            "legend.facecolor": "#1a2029",
+            "legend.edgecolor": "#2f3947",
+            "legend.labelcolor": PALETTE["ink"],
+            "svg.fonttype": "none",
             "svg.hashsalt": "ttc-memory-eval-20261218",
         }
     )
@@ -61,8 +113,10 @@ def _save_dual(fig: plt.Figure, out_dir: Path, stem: str) -> Dict[str, str]:
     svg_path = out_dir / f"{stem}.svg"
     png_path = out_dir / f"{stem}.png"
     fig.savefig(svg_path, format="svg", bbox_inches="tight", metadata={"Date": None})
-    fig.savefig(png_path, format="png", dpi=160, bbox_inches="tight", metadata={"Date": None})
+    fig.savefig(png_path, format="png", dpi=160, bbox_inches="tight", metadata={"Software": None})
     plt.close(fig)
+    title, desc = _SVG_META.get(stem, (stem.replace("_", " "), f"Benchmark chart {stem}"))
+    _annotate_svg_a11y(svg_path, title, desc)
     return {"svg": str(svg_path), "png": str(png_path)}
 
 
@@ -144,7 +198,7 @@ def plot_ttc_pareto(ttc: Dict[str, Any], out_dir: Path) -> Dict[str, str]:
                 fontsize=7.8,
                 fontweight="bold",
                 color=PALETTE["ink"],
-                bbox={"boxstyle": "round,pad=0.28", "fc": "#ffffff", "ec": PALETTE["verifier"], "alpha": 0.94},
+                bbox={"boxstyle": "round,pad=0.28", "fc": "#1a2029", "ec": PALETTE["verifier"], "alpha": 0.94},
                 arrowprops={"arrowstyle": "->", "color": PALETTE["verifier"], "lw": 1.2},
             )
 
@@ -193,7 +247,7 @@ def plot_ttc_pareto(ttc: Dict[str, Any], out_dir: Path) -> Dict[str, str]:
     ]
 
     x = np.arange(len(present))
-    bars = ax2.bar(x, tpc, color=colors, width=0.58, edgecolor="#1e293b", linewidth=0.6, alpha=0.9)
+    bars = ax2.bar(x, tpc, color=colors, width=0.58, edgecolor="#2f3947", linewidth=0.6, alpha=0.9)
     for bar, val, acc in zip(bars, tpc, accs):
         ax2.text(
             bar.get_x() + bar.get_width() / 2.0,
@@ -261,7 +315,7 @@ def plot_context_rot_and_tool_recovery(mem: Dict[str, Any], out_dir: Path) -> Di
         transform=ax1.transAxes,
         fontsize=8,
         color=PALETTE["ink"],
-        bbox={"boxstyle": "round,pad=0.3", "fc": "#ffffff", "ec": "#cbd5e1", "alpha": 0.94},
+        bbox={"boxstyle": "round,pad=0.3", "fc": "#1a2029", "ec": "#2f3947", "alpha": 0.94},
     )
 
     ax1.set_title("A. Multi-Turn Context-Rot Decay Across Context Lengths")
@@ -288,8 +342,8 @@ def plot_context_rot_and_tool_recovery(mem: Dict[str, Any], out_dir: Path) -> Di
     raw_rec = [tr["by_error_class"][c[0]]["raw_unstructured"]["recovery_rate"] * 100.0 for c in classes]
     sp_rec = [tr["by_error_class"][c[0]]["structured_error_scratchpad"]["recovery_rate"] * 100.0 for c in classes]
 
-    b1 = ax2.bar(cx - width / 2, raw_toks, width=width, color=PALETTE["raw"], alpha=0.85, edgecolor="#1e293b", lw=0.6, label="Raw Unstructured History")
-    b2 = ax2.bar(cx + width / 2, sp_toks, width=width, color=PALETTE["compacted"], alpha=0.90, edgecolor="#1e293b", lw=0.6, label="Structured Error-Scratchpad")
+    b1 = ax2.bar(cx - width / 2, raw_toks, width=width, color=PALETTE["raw"], alpha=0.85, edgecolor="#2f3947", lw=0.6, label="Raw Unstructured History")
+    b2 = ax2.bar(cx + width / 2, sp_toks, width=width, color=PALETTE["compacted"], alpha=0.90, edgecolor="#2f3947", lw=0.6, label="Structured Error-Scratchpad")
 
     max_h = max(raw_toks + sp_toks + [100.0])
     for bar, tok, rec in zip(b1, raw_toks, raw_rec):
@@ -329,7 +383,7 @@ def plot_context_rot_and_tool_recovery(mem: Dict[str, Any], out_dir: Path) -> Di
         fontsize=7.8,
         fontweight="bold",
         color=PALETTE["ink"],
-        bbox={"boxstyle": "round,pad=0.3", "fc": "#ffffff", "ec": "#cbd5e1", "alpha": 0.94},
+        bbox={"boxstyle": "round,pad=0.3", "fc": "#1a2029", "ec": "#2f3947", "alpha": 0.94},
     )
 
     ax2.set_title("B. Tool-Error Recovery Cost per Episode (with Recovery %)")
@@ -371,7 +425,7 @@ def plot_domain_and_failures(ttc: Dict[str, Any], out_dir: Path) -> Dict[str, st
 
     for idx, (label, vals, col) in enumerate(series):
         offset = (idx - 1.5) * w
-        bars = ax1.bar(x + offset, vals, width=w, color=col, edgecolor="#1e293b", lw=0.5, label=label)
+        bars = ax1.bar(x + offset, vals, width=w, color=col, edgecolor="#2f3947", lw=0.5, label=label)
         for bar, v in zip(bars, vals):
             ax1.text(
                 bar.get_x() + bar.get_width() / 2.0,
@@ -399,7 +453,7 @@ def plot_domain_and_failures(ttc: Dict[str, Any], out_dir: Path) -> Dict[str, st
         f_labels = [k.replace("_", " ") for k, _ in reversed(top_items)]
         f_vals = [v for _, v in reversed(top_items)]
         y = np.arange(len(f_labels))
-        bars = ax2.barh(y, f_vals, color="#334155", alpha=0.88, edgecolor="#0f172a", lw=0.5)
+        bars = ax2.barh(y, f_vals, color="#5b9dff", alpha=0.85, edgecolor="#2f3947", lw=0.5)
         for bar, v in zip(bars, f_vals):
             ax2.text(
                 v + max(f_vals) * 0.02,

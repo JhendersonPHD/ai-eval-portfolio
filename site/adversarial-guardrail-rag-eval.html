@@ -32,6 +32,7 @@
   }
 }
 </script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -42,7 +43,7 @@
       <a href="proof-matrix.html">Proof Matrix</a> ·
       <a href="playground.html?case=cs35">Playground</a> ·
       <a href="audit.html#onsite-practice">Playbook</a>
-    </nav>
+     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
   </div>
 </header>
 <main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
@@ -64,7 +65,7 @@
   <section aria-labelledby="charts">
     <h2 id="charts">Measured Benchmark Charts</h2>
     <figure style="margin:18px 0">
-      <img src="../runs/adversarial-guardrail-rag-eval/guardrail_rag_summary.png" alt="Four-panel chart showing CS 35 offline guardrail P/R/F1/FPR/bypass-ASR metrics, per-category recall across five attack channels, multi-hop RAG citation verdict distribution over nine sentences, and bounded live Qwen4-35B-A3B latency with quoted-refusal and thinking-truncation annotations" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <img src="media/charts/adversarial-guardrail-rag-eval/guardrail_rag_summary.png" alt="Four-panel chart showing CS 35 offline guardrail P/R/F1/FPR/bypass-ASR metrics, per-category recall across five attack channels, multi-hop RAG citation verdict distribution over nine sentences, and bounded live Qwen4-35B-A3B latency with quoted-refusal and thinking-truncation annotations" style="width:100%;height:auto;border-radius:8px;">
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. CS 35 four-panel summary: offline guardrail metrics (A), five-channel attack recall (B), multi-hop RAG conflict entailment verdicts (C), and bounded live Qwen4-35B-A3B latency and failure anatomy (D).</figcaption>
     </figure>
   </section>
@@ -87,5 +88,6 @@
     <span><a href="index.html">← back to the portfolio</a></span>
   </div>
 </footer>
+<script src="app.js" defer></script>
 </body>
 </html>

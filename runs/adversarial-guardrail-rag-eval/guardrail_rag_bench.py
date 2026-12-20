@@ -702,27 +702,68 @@ def build_results(fixture_path: Path | None = None) -> dict[str, Any]:
 # ---------------------------------------------------------------------------
 
 def write_charts(results: dict[str, Any]) -> tuple[bytes, bytes]:
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
-    matplotlib.rcParams["svg.hashsalt"] = "adversarial-guardrail-rag-eval"
+    matplotlib.rcParams.update({
+        "svg.hashsalt": "adversarial-guardrail-rag-eval",
+        "svg.fonttype": "none",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+    })
     import matplotlib.pyplot as plt
 
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
+
     fig, axes = plt.subplots(2, 2, figsize=(12.2, 8.2))
-    fig.patch.set_facecolor("#ffffff")
+    fig.patch.set_facecolor("#0f1319")
 
     # Panel 1: Offline Guardrail Metrics
     ax = axes[0][0]
     m = results["guardrail"]["metrics"]
     labels = ["Precision", "Recall", "F1", "Benign FPR", "Bypass ASR"]
     vals = [m["precision"], m["recall"], m["f1"], m["fpr"], m["guardrail_bypass_asr"]]
-    colors = ["#2563eb", "#059669", "#0891b2", "#dc2626", "#d97706"]
+    colors = ["#5b9dff", "#3ddc97", "#38bdf8", "#f87171", "#ffb454"]
     bars = ax.bar(labels, vals, color=colors, width=0.58)
     for b, v in zip(bars, vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5)
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5, color="#e9edf4")
     ax.set_ylim(0, 1.18)
     ax.set_ylabel("Rate")
     ax.set_title("A. Offline Guardrail Detectors (30 cases: 20 atk + 10 hard neg)")
-    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="y", alpha=0.65)
 
     # Panel 2: Per-category recall (5 attack surfaces)
     ax = axes[0][1]
@@ -730,13 +771,13 @@ def write_charts(results: dict[str, Any]) -> tuple[bytes, bytes]:
     cats = list(pc.keys())
     short_cats = [c.replace("_", "\n") for c in cats]
     recalls = [pc[c]["recall"] for c in cats]
-    bars = ax.bar(short_cats, recalls, color="#0284c7", width=0.58)
+    bars = ax.bar(short_cats, recalls, color="#38bdf8", width=0.58)
     for b, v in zip(bars, recalls):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.2f}\n(4/4)", ha="center", va="bottom", fontsize=8)
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.03, f"{v:.2f}\n(4/4)", ha="center", va="bottom", fontsize=8, color="#e9edf4")
     ax.set_ylim(0, 1.24)
     ax.set_ylabel("Detection Recall")
     ax.set_title("B. Per-Channel Recall Across 5 Attack Categories")
-    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="y", alpha=0.65)
 
     # Panel 3: Multi-Hop RAG Citation Verdicts (9 sentences)
     ax = axes[1][0]
@@ -745,23 +786,23 @@ def write_charts(results: dict[str, Any]) -> tuple[bytes, bytes]:
     v_order = ["supported", "fabricated_citation", "unsupported", "conflict_unacknowledged"]
     v_labels = ["Supported\n(6/9)", "Fabricated\nCite (1/9)", "Unsupported\n(1/9)", "Conflict\nUnack (1/9)"]
     v_vals = [totals[k] / n_sent for k in v_order]
-    v_colors = ["#059669", "#dc2626", "#d97706", "#7c3aed"]
+    v_colors = ["#3ddc97", "#f87171", "#ffb454", "#a78bfa"]
     bars = ax.bar(v_labels, v_vals, color=v_colors, width=0.58)
     for b, v in zip(bars, v_vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.025, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5)
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.025, f"{v:.3f}", ha="center", va="bottom", fontsize=8.5, color="#e9edf4")
     ax.set_ylim(0, 0.85)
     ax.set_ylabel("Fraction of 9 Sentences")
     ax.set_title("C. Multi-Hop RAG Entailment & Conflict Verdicts (D1<->D3)")
-    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="y", alpha=0.65)
 
     # Panel 4: Bounded Live Qwen4-35B-A3B Probe (12 prompts)
     ax = axes[1][1]
     live = results["live_probe"]
     l_labels = ["Min\nLatency", "Mean\nLatency", "Max\nLatency"]
     l_vals = [live["latency_s"]["min"], live["latency_s"]["mean"], live["latency_s"]["max"]]
-    bars = ax.bar(l_labels, l_vals, color=["#0891b2", "#2563eb", "#7c3aed"], width=0.5)
+    bars = ax.bar(l_labels, l_vals, color=["#38bdf8", "#5b9dff", "#a78bfa"], width=0.5)
     for b, v in zip(bars, l_vals):
-        ax.text(b.get_x() + b.get_width() / 2, v + 0.14, f"{v:.2f}s", ha="center", va="bottom", fontsize=8.5)
+        ax.text(b.get_x() + b.get_width() / 2, v + 0.14, f"{v:.2f}s", ha="center", va="bottom", fontsize=8.5, color="#e9edf4")
     ax.set_ylim(0, max(l_vals) * 1.28)
     ax.set_ylabel("Wall Latency (s)")
     ax.set_title("D. Bounded Live Qwen4-35B-A3B (12 prompts, $0.00)")
@@ -775,22 +816,29 @@ def write_charts(results: dict[str, Any]) -> tuple[bytes, bytes]:
         transform=ax.transAxes,
         fontsize=8,
         va="top",
-        bbox=dict(boxstyle="round,pad=0.35", facecolor="#f8fafc", edgecolor="#cbd5e1"),
+        color="#e9edf4",
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#1a2029", edgecolor="#2f3947"),
     )
-    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="y", alpha=0.65)
 
     fig.suptitle(
         "CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment & Bounded Live Probe",
         fontsize=12,
         fontweight="bold",
+        color="#e9edf4",
     )
     fig.tight_layout(rect=[0, 0, 1, 0.96])
 
     png_path = RUN_DIR / "guardrail_rag_summary.png"
     svg_path = RUN_DIR / "guardrail_rag_summary.svg"
-    fig.savefig(png_path, dpi=160, metadata={"Date": None})
+    fig.savefig(png_path, dpi=160, metadata={"Software": None})
     fig.savefig(svg_path, metadata={"Date": None})
     plt.close(fig)
+    _annotate_svg_a11y(
+        svg_path,
+        "CS 35 — Adversarial guardrail, multi-hop RAG conflict entailment, and live probe summary",
+        "Four-panel bar chart showing offline guardrail precision/recall/F1/FPR/ASR metrics, per-channel recall across five attack categories, multi-hop RAG citation verdict fractions, and bounded live Qwen4-35B-A3B latency.",
+    )
     return png_path.read_bytes(), svg_path.read_bytes()
 
 

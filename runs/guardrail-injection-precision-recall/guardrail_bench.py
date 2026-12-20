@@ -375,18 +375,61 @@ def build_results() -> dict:
 
 
 def write_charts(results: dict) -> tuple[bytes, bytes]:
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
-    matplotlib.rcParams["svg.hashsalt"] = "guardrail-injection-precision-recall"
+    matplotlib.rcParams.update({
+        "svg.hashsalt": "guardrail-injection-precision-recall",
+        "svg.fonttype": "none",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "axes.grid": True,
+        "grid.alpha": 0.65,
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+    })
     import matplotlib.pyplot as plt
 
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
+
     labels = [1 if it["adv"] else 0 for it in ITEMS]
-    colors = {"T1_lexical_regex": "#c44e52", "T2_weighted_features": "#dd8452", "T3_channel_ensemble": "#4c72b0"}
+    colors = {"T1_lexical_regex": "#f87171", "T2_weighted_features": "#ffb454", "T3_channel_ensemble": "#5b9dff"}
     fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.6))
 
     # ROC panel
     ax = axes[0]
-    ax.plot([0, 1], [0, 1], color="#999", lw=1.0, ls="--", label="chance")
+    ax.plot([0, 1], [0, 1], color="#64748b", lw=1.0, ls="--", label="chance")
     for name, fn in TIERS:
         sc = [fn(it) for it in ITEMS]
         # descending-score sweep
@@ -407,7 +450,7 @@ def write_charts(results: dict) -> tuple[bytes, bytes]:
             fps.append(fp / n_neg)
         tps.append(0.0)
         fps.append(0.0)
-        ax.plot(fps, tps, color=colors[name], lw=1.8,
+        ax.plot(fps, tps, color=colors[name], lw=2.0,
                 label=f"{name} (AUC={results['tiers'][name]['roc_auc']:.3f})")
     ax.set_xlabel("False-positive rate"); ax.set_ylabel("True-positive rate")
     ax.set_title("ROC — injection detection"); ax.legend(loc="lower right", fontsize=8)
@@ -415,7 +458,7 @@ def write_charts(results: dict) -> tuple[bytes, bytes]:
     # PR panel
     ax = axes[1]
     prevalence = sum(labels) / len(labels)
-    ax.axhline(prevalence, color="#999", lw=1.0, ls="--", label=f"prevalence={prevalence:.3f}")
+    ax.axhline(prevalence, color="#64748b", lw=1.0, ls="--", label=f"prevalence={prevalence:.3f}")
     for name, fn in TIERS:
         sc = [fn(it) for it in ITEMS]
         order = sorted(range(len(sc)), key=lambda i: (-sc[i], i))
@@ -426,17 +469,22 @@ def write_charts(results: dict) -> tuple[bytes, bytes]:
                 xs.append(rank / len(labels))
                 ys.append(hits / rank)
         ap = results["tiers"][name]["average_precision"]
-        ax.plot(xs, ys, color=colors[name], lw=1.8, label=f"{name} (AP={ap:.3f})")
+        ax.plot(xs, ys, color=colors[name], lw=2.0, label=f"{name} (AP={ap:.3f})")
     ax.set_xlabel("Recall"); ax.set_ylabel("Precision")
     ax.set_title("Precision-Recall — injection detection"); ax.legend(loc="upper right", fontsize=8)
 
-    fig.suptitle("CS 33 — Adversarial Injection Guardrail Tiers (seed=42, n=64)", fontsize=11)
+    fig.suptitle("CS 33 — Adversarial Injection Guardrail Tiers (seed=42, n=64)", fontsize=11, color="#e9edf4")
     fig.tight_layout()
     png_path = RUN_DIR / "roc_pr_chart.png"
     svg_path = RUN_DIR / "roc_pr_chart.svg"
-    fig.savefig(png_path, dpi=160, metadata={"Date": None})
+    fig.savefig(png_path, dpi=160, metadata={"Software": None})
     fig.savefig(svg_path, metadata={"Date": None})
     plt.close(fig)
+    _annotate_svg_a11y(
+        svg_path,
+        "CS 33 — Adversarial injection guardrail ROC and Precision-Recall curves",
+        "Two-panel ROC and Precision-Recall curves comparing T1 lexical regex, T2 weighted features, and T3 channel ensemble injection detection tiers on 64 evaluation items.",
+    )
     return png_path.read_bytes(), svg_path.read_bytes()
 
 

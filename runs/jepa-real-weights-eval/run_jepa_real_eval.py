@@ -1290,7 +1290,7 @@ def run_analysis(feats, labels, cfg, models):
 # =====================================================================================
 # 5. Charts
 # =====================================================================================
-PALETTE = {"vjepa2": "#d62728", "ijepa": "#ff7f0e", "dinov2": "#1f77b4", "clip": "#2ca02c"}
+PALETTE = {"vjepa2": "#f87171", "ijepa": "#ffb454", "dinov2": "#5b9dff", "clip": "#3ddc97"}
 SHORT = {"vjepa2": "V-JEPA 2", "ijepa": "I-JEPA", "dinov2": "DINOv2", "clip": "CLIP"}
 
 
@@ -1308,24 +1308,72 @@ def _grouped(ax, groups, models, getter_fn, ylabel, title, log_y=False, hline=No
             pts.append(max(s["point"], 1e-9) if log_y else s["point"])
             lo.append(max(s["point"] - s["ci_lo"], 0)); hi.append(max(s["ci_hi"] - s["point"], 0))
         ax.bar(x + (j - (len(models) - 1) / 2) * w, pts, w, yerr=[lo, hi], capsize=2, color=PALETTE[m],
-               label=SHORT[m], error_kw={"lw": 0.8})
+               label=SHORT[m], error_kw={"lw": 0.8, "ecolor": "#c2cbda"})
     if hline is not None:
-        ax.axhline(hline, color="k", ls="--", lw=0.8, label=hl_label)
+        ax.axhline(hline, color="#94a3b8", ls="--", lw=0.9, label=hl_label)
     ax.set_xticks(x); ax.set_xticklabels(groups, fontsize=8)
     ax.set_ylabel(ylabel); ax.set_title(title, fontsize=9.5, loc="left")
     if log_y:
         ax.set_yscale("log")
-    ax.grid(axis="y", alpha=0.25)
+    ax.grid(axis="y", alpha=0.65)
     if legend:
         ax.legend(fontsize=7, frameon=False)
 
 
 def make_charts(R, charts_dir, stem1="jepa_clutter_temporal_comparison", stem2="jepa_occlusion_rankme_anisotropy"):
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
+    from cycler import cycler
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
-    plt.rcParams.update({"font.size": 9, "axes.spines.top": False, "axes.spines.right": False, "figure.dpi": 150})
+    plt.rcParams.update({
+        "font.size": 9,
+        "axes.spines.top": False,
+        "axes.spines.right": False,
+        "figure.dpi": 150,
+        "svg.fonttype": "none",
+        "svg.hashsalt": "jepa-real-weights-eval-20261218",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+        "axes.prop_cycle": cycler(color=["#5b9dff", "#ffb454", "#3ddc97", "#f87171", "#a78bfa", "#38bdf8"]),
+    })
+
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
+
     charts_dir.mkdir(parents=True, exist_ok=True)
     res = R["results"]
     models = [m for m in MODEL_ORDER if m in res["exp1"]]
@@ -1357,18 +1405,25 @@ def make_charts(R, charts_dir, stem1="jepa_clutter_temporal_comparison", stem2="
                 p = max(s["point"], 1e-12) if logy else s["point"]
                 pts.append(p); lo.append(max(p - s["ci_lo"], 0) if not logy else max(p - max(s["ci_lo"], 1e-12), 0)); hi.append(max(s["ci_hi"] - s["point"], 0))
             ax.bar(np.arange(3) + (j - (len(models) - 1) / 2) * w, pts, w, yerr=[lo, hi], capsize=2, color=PALETTE[m],
-                   label=SHORT[m], error_kw={"lw": 0.8})
+                   label=SHORT[m], error_kw={"lw": 0.8, "ecolor": "#c2cbda"})
         ax.set_xticks(range(3)); ax.set_xticklabels(subl, fontsize=8)
-        ax.set_ylabel(ylab); ax.set_title(title, fontsize=9.5, loc="left"); ax.grid(axis="y", alpha=0.25)
+        ax.set_ylabel(ylab); ax.set_title(title, fontsize=9.5, loc="left"); ax.grid(axis="y", alpha=0.65)
         if logy:
             ax.set_yscale("log")
         else:
-            ax.axhline(0.5, color="k", ls="--", lw=0.8, label="chance"); ax.set_ylim(0.0, 1.05)
+            ax.axhline(0.5, color="#94a3b8", ls="--", lw=0.9, label="chance"); ax.set_ylim(0.0, 1.05)
     fig.suptitle("Real pretrained weights on Workstation-a: clutter invariance and temporal arrow  (error bars: bootstrap 95%% CI, n_boot=%d, seed 42)"
-                 % res["exp1"][models[0]]["synth"]["distance"]["snr_mean"]["n_boot"], fontsize=11, y=0.995)
+                 % res["exp1"][models[0]]["synth"]["distance"]["snr_mean"]["n_boot"], fontsize=11, y=0.995, color="#e9edf4")
     fig.tight_layout()
     for ext in ("png", "svg"):
-        fig.savefig(charts_dir / f"{stem1}.{ext}", bbox_inches="tight")
+        p = charts_dir / f"{stem1}.{ext}"
+        fig.savefig(p, bbox_inches="tight", metadata={"Software": None} if ext == "png" else {"Date": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "Real-weights JEPA evaluation — Clutter invariance and temporal arrow",
+                "Six-panel grouped bar chart with 95% bootstrap confidence intervals comparing V-JEPA 2, I-JEPA, DINOv2, and CLIP on synthetic and real clutter SNR, probe accuracy, retrieval, and temporal forward-vs-reversed discrimination.",
+            )
     plt.close(fig)
     # ---------------- figure 2 ----------------
     fig, axs = plt.subplots(2, 3, figsize=(15, 8.2))
@@ -1379,9 +1434,9 @@ def make_charts(R, charts_dir, stem1="jepa_clutter_temporal_comparison", stem2="
             ss = [fn(m, L) for L in lv]
             y = np.array([s["point"] for s in ss]); lo = np.array([s["ci_lo"] for s in ss]); hi = np.array([s["ci_hi"] for s in ss])
             ax.plot(lv, y, marker="o", color=PALETTE[m], label=SHORT[m], ms=4, ls=ls)
-            ax.fill_between(lv, lo, hi, color=PALETTE[m], alpha=0.15)
+            ax.fill_between(lv, lo, hi, color=PALETTE[m], alpha=0.18)
         ax.set_xlabel("occluded area (%)"); ax.set_ylabel(ylab); ax.set_title(title, fontsize=9.5, loc="left")
-        ax.set_xticks(lv); ax.grid(alpha=0.25)
+        ax.set_xticks(lv); ax.grid(alpha=0.65)
         if logy:
             ax.set_yscale("log")
 
@@ -1393,7 +1448,7 @@ def make_charts(R, charts_dir, stem1="jepa_clutter_temporal_comparison", stem2="
     line(axs[1, 0], lambda m, L: res["exp3"][m][str(L)]["retrieval_top1_instance"],
          "(d) Exp 3 - occluded-query Top-1 instance retrieval", "Top-1")
     spaces = ["raw", "centered", "whitened"]
-    sp_col = {"raw": "#444444", "centered": "#4c9be8", "whitened": "#e8a24c"}
+    sp_col = {"raw": "#94a3b8", "centered": "#5b9dff", "whitened": "#ffb454"}
     for ax, dom, title in ((axs[1, 1], "synth", "(e) Exp 4 - mean cosine of UNRELATED clips (synthetic)"),
                            (axs[1, 2], "synth", "(f) Exp 4 - SNR in each space (synthetic, log)")):
         for j, sp in enumerate(spaces):
@@ -1403,19 +1458,26 @@ def make_charts(R, charts_dir, stem1="jepa_clutter_temporal_comparison", stem2="
                 s = ps[f"{sp}_cos_unrelated"] if ax is axs[1, 1] else ps[f"{sp}_snr_mean"]
                 pts.append(s["point"]); lo.append(max(s["point"] - s["ci_lo"], 0)); hi.append(max(s["ci_hi"] - s["point"], 0))
             xs = np.arange(len(models)) + (j - 1) * 0.26
-            ax.bar(xs, pts, 0.26, yerr=[lo, hi], capsize=2, color=sp_col[sp], label=sp, error_kw={"lw": 0.8})
+            ax.bar(xs, pts, 0.26, yerr=[lo, hi], capsize=2, color=sp_col[sp], label=sp, error_kw={"lw": 0.8, "ecolor": "#c2cbda"})
         ax.set_xticks(range(len(models))); ax.set_xticklabels([SHORT[m] for m in models])
-        ax.set_title(title, fontsize=9.5, loc="left"); ax.grid(axis="y", alpha=0.25)
+        ax.set_title(title, fontsize=9.5, loc="left"); ax.grid(axis="y", alpha=0.65)
         if ax is axs[1, 2]:
             ax.set_yscale("log"); ax.set_ylabel("SNR (mean over 4 nuisances)")
         else:
-            ax.set_ylabel("mean cos"); ax.axhline(0, color="k", lw=0.6)
+            ax.set_ylabel("mean cos"); ax.axhline(0, color="#94a3b8", lw=0.7)
     axs[1, 1].legend(fontsize=7, frameon=False)
     fig.suptitle("Real pretrained weights on Workstation-a: occlusion, effective dimensionality and anisotropy  (bands/bars: bootstrap 95% CI; RankMe panels: 95% half-sample interval)",
-                 fontsize=11, y=0.995)
+                 fontsize=11, y=0.995, color="#e9edf4")
     fig.tight_layout()
     for ext in ("png", "svg"):
-        fig.savefig(charts_dir / f"{stem2}.{ext}", bbox_inches="tight")
+        p = charts_dir / f"{stem2}.{ext}"
+        fig.savefig(p, bbox_inches="tight", metadata={"Software": None} if ext == "png" else {"Date": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "Real-weights JEPA evaluation — Occlusion, RankMe effective dimensionality, and anisotropy",
+                "Six-panel figure plotting RankMe dimensionality, cone cosine, occluded Top-1 retrieval across 0–75% occlusion, and raw vs centered vs whitened unrelated-pair cosine and SNR across V-JEPA 2, I-JEPA, DINOv2, and CLIP.",
+            )
     plt.close(fig)
 
 

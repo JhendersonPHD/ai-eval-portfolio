@@ -503,10 +503,51 @@ def build_results() -> dict:
 
 
 def write_charts(results: dict) -> tuple:
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
-    matplotlib.rcParams["svg.hashsalt"] = "citation-entailment-pareto"
+    matplotlib.rcParams.update({
+        "svg.hashsalt": "citation-entailment-pareto",
+        "svg.fonttype": "none",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+    })
     import matplotlib.pyplot as plt
+
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
 
     depths = results["depths"]
     frontier = results["headline"]["pareto_frontier_depths"]
@@ -517,25 +558,25 @@ def write_charts(results: dict) -> tuple:
     xs = [p["latency_ms"] for p in depths]
     ys = [p["accuracy"] for p in depths]
     ss = [p["total_tokens"] / 6.0 for p in depths]
-    ax.scatter(xs, ys, s=ss, c="#4c72b0", alpha=0.75, edgecolors="#2b4a75", zorder=3)
+    ax.scatter(xs, ys, s=ss, c="#5b9dff", alpha=0.82, edgecolors="#93c5fd", zorder=3)
     fx = [p["latency_ms"] for p in depths if p["depth"] in frontier]
     fy = [p["accuracy"] for p in depths if p["depth"] in frontier]
-    ax.plot(fx, fy, color="#c44e52", lw=1.6, ls="--", zorder=2, label="Pareto frontier")
+    ax.plot(fx, fy, color="#f87171", lw=1.8, ls="--", zorder=2, label="Pareto frontier")
     for p in depths:
         ax.annotate(f"d={p['depth']}", (p["latency_ms"], p["accuracy"]),
-                    textcoords="offset points", xytext=(6, 6), fontsize=8)
+                    textcoords="offset points", xytext=(6, 6), fontsize=8, color="#e9edf4")
     ax.set_xlabel("Assumed latency (ms, 4-query aggregate)")
     ax.set_ylabel("Graded accuracy (gold recall − planted-citation rate)")
     ax.set_title("Accuracy–latency Pareto (bubble = total tokens / 6)")
     ax.legend(loc="lower right", fontsize=8)
-    ax.grid(alpha=0.3)
+    ax.grid(alpha=0.65)
 
     # Panel 2 — per-depth quality bars.
     ax = axes[1]
     x = range(len(depths))
     w = 0.2
-    series = [("precision", "#4c72b0"), ("recall", "#55a868"),
-              ("1 − hallucination", "#dd8452"), ("accuracy", "#c44e52")]
+    series = [("precision", "#5b9dff"), ("recall", "#3ddc97"),
+              ("1 − hallucination", "#ffb454"), ("accuracy", "#f87171")]
     vals = [[p["precision"] for p in depths],
             [p["recall"] for p in depths],
             [round(1 - p["hallucination_rate"], 4) for p in depths],
@@ -548,16 +589,21 @@ def write_charts(results: dict) -> tuple:
     ax.set_ylabel("Rate")
     ax.set_title("Quality metrics by retrieval depth")
     ax.legend(fontsize=8)
-    ax.grid(alpha=0.3, axis="y")
+    ax.grid(alpha=0.65, axis="y")
 
     fig.suptitle("CS 34 — Citation Entailment × Accuracy-Latency-Token Pareto "
-                 "(4 cached queries, 24 claims, lexical entailment proxy)", fontsize=11)
+                 "(4 cached queries, 24 claims, lexical entailment proxy)", fontsize=11, color="#e9edf4")
     fig.tight_layout()
     png_path = RUN_DIR / "citation_pareto_chart.png"
     svg_path = RUN_DIR / "citation_pareto_chart.svg"
-    fig.savefig(png_path, dpi=160, metadata={"Date": None})
+    fig.savefig(png_path, dpi=160, metadata={"Software": None})
     fig.savefig(svg_path, metadata={"Date": None})
     plt.close(fig)
+    _annotate_svg_a11y(
+        svg_path,
+        "CS 34 — Citation entailment accuracy-latency-token Pareto chart",
+        "Two-panel figure showing an accuracy-versus-latency Pareto scatter plot with token-scaled bubbles and grouped quality metric bars (precision, recall, 1 minus hallucination, and accuracy) by retrieval depth.",
+    )
     return png_path.read_bytes(), svg_path.read_bytes()
 
 

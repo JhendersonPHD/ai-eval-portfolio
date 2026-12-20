@@ -592,13 +592,57 @@ def detect_stalls(capture: dict, corpus: dict) -> dict:
 # --------------------------------------------------------------------------
 
 def draw_charts(results: dict, charts_dir: Path) -> list[str]:
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
 
     charts_dir.mkdir(parents=True, exist_ok=True)
     written: list[str] = []
-    plt.rcParams.update({"font.size": 9, "axes.grid": True, "grid.alpha": 0.3})
+    plt.rcParams.update({
+        "font.size": 9,
+        "axes.grid": True,
+        "grid.alpha": 0.65,
+        "svg.fonttype": "none",
+        "svg.hashsalt": "otel-genai-trace-eval-20261219",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+    })
+
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
 
     # Chart 1 — span correlation audit.
     audit = results["correlation_audit"]
@@ -610,10 +654,10 @@ def draw_charts(results: dict, charts_dir: Path) -> list[str]:
             audit["n_children"] - audit["a3_containment_violations"],
             audit["n_roots"] - audit["a4_overlap_violations"],
             audit["a5_git_correlated_roots"]]
-    colors = ["#4c78a8", "#54a24b", "#54a24b", "#54a24b", "#f58518"]
+    colors = ["#5b9dff", "#3ddc97", "#3ddc97", "#3ddc97", "#ffb454"]
     ax.bar(cats, vals, color=colors)
     for i, v in enumerate(vals):
-        ax.text(i, v, str(v), ha="center", va="bottom", fontsize=8)
+        ax.text(i, v, str(v), ha="center", va="bottom", fontsize=8, color="#e9edf4")
     ax.set_title("CS 32 — OTel GenAI span correlation on real Work2027 telemetry "
                  f"({audit['n_roots']} roots / {audit['n_children']} children)")
     ax.set_ylabel("spans")
@@ -621,7 +665,13 @@ def draw_charts(results: dict, charts_dir: Path) -> list[str]:
     fig.tight_layout()
     for ext in ("svg", "png"):
         p = charts_dir / f"chart_span_correlation.{ext}"
-        fig.savefig(p)
+        fig.savefig(p, metadata={"Date": None} if ext == "svg" else {"Software": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "CS 32 — OTel GenAI span correlation audit",
+                f"Bar chart of span correlation counts across {audit['n_roots']} roots and {audit['n_children']} children: resolved, containment OK, no overlap, and git-correlated roots.",
+            )
         written.append(str(p))
     plt.close(fig)
 
@@ -634,14 +684,14 @@ def draw_charts(results: dict, charts_dir: Path) -> list[str]:
     tpot = [lat["tpot_s"][p] for p in ("p50", "p95", "p99")]
     w = 0.27
     ax.bar([i - w for i in x], gen, width=w, label="TTFT generation (s)",
-           color="#4c78a8")
-    ax.bar(x, wait, width=w, label="queue wait (s)", color="#f58518")
-    ax.bar([i + w for i in x], tpot, width=w, label="TPOT (s)", color="#e45756")
+           color="#5b9dff")
+    ax.bar(x, wait, width=w, label="queue wait (s)", color="#ffb454")
+    ax.bar([i + w for i in x], tpot, width=w, label="TPOT (s)", color="#f87171")
     thr_ttft = lat["slos"]["SLO-TTFT-p95"]["threshold_s"]
     thr_tpot = lat["slos"]["SLO-TPOT-p95"]["threshold_s"]
-    ax.axhline(thr_ttft, ls="--", lw=1, color="#4c78a8",
+    ax.axhline(thr_ttft, ls="--", lw=1, color="#5b9dff",
                label=f"TTFT-gen p95 SLO ({thr_ttft:.0f}s)")
-    ax.axhline(thr_tpot, ls="--", lw=1, color="#e45756",
+    ax.axhline(thr_tpot, ls="--", lw=1, color="#f87171",
                label=f"TPOT p95 SLO ({thr_tpot:.1f}s)")
     ax.set_xticks(x)
     ax.set_xticklabels(["p50", "p95", "p99"])
@@ -653,7 +703,13 @@ def draw_charts(results: dict, charts_dir: Path) -> list[str]:
     fig.tight_layout()
     for ext in ("svg", "png"):
         p = charts_dir / f"chart_query_latency.{ext}"
-        fig.savefig(p)
+        fig.savefig(p, metadata={"Date": None} if ext == "svg" else {"Software": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "CS 32 — Seeded query latency percentiles vs SLOs",
+                f"Grouped bar chart comparing p50, p95, and p99 generation TTFT, queue wait, and TPOT seconds across {lat['n_queries']:,} seeded queries with horizontal SLO threshold lines.",
+            )
         written.append(str(p))
     plt.close(fig)
 
@@ -666,17 +722,18 @@ def draw_charts(results: dict, charts_dir: Path) -> list[str]:
         n_rule = sum(1 for f in det["real_findings"] if f["rule"] == rule)
         caught_per_rule.append(n_rule)
     suite = det["injected_suite"]
-    bars = ax.bar(rules, caught_per_rule, color="#72b7b2",
+    bars = ax.bar(rules, caught_per_rule, color="#38bdf8",
                   label="real finding carriers")
     for b, v in zip(bars, caught_per_rule):
         ax.text(b.get_x() + b.get_width() / 2, v, str(v), ha="center",
-                va="bottom", fontsize=8)
+                va="bottom", fontsize=8, color="#e9edf4")
     ax2 = ax.twinx()
-    ax2.plot(rules, [suite["recall"]] * len(rules), ls=":", color="#f58518",
+    ax2.grid(False)
+    ax2.plot(rules, [suite["recall"]] * len(rules), ls=":", color="#ffb454",
              label=f"injected recall {suite['recall']:.2f} "
                    f"({suite['caught']}/{suite['n']})")
     ax2.set_ylim(0, 1.05)
-    ax2.set_ylabel("recall")
+    ax2.set_ylabel("recall", color="#ffb454")
     ax.set_title("CS 32 — silent-zombie / loop-stall detector: real corpus + "
                  f"injected suite (precision {det['precision']:.2f}, verdict "
                  f"{det['verdict']})")
@@ -684,7 +741,13 @@ def draw_charts(results: dict, charts_dir: Path) -> list[str]:
     fig.tight_layout()
     for ext in ("svg", "png"):
         p = charts_dir / f"chart_stall_detector.{ext}"
-        fig.savefig(p)
+        fig.savefig(p, metadata={"Date": None} if ext == "svg" else {"Software": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "CS 32 — Silent-zombie and loop-stall detector findings",
+                f"Dual-axis bar and dotted line chart showing real-corpus finding counts per rule alongside injected-suite recall ({suite['caught']}/{suite['n']}).",
+            )
         written.append(str(p))
     plt.close(fig)
 

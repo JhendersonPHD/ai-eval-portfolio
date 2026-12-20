@@ -204,7 +204,8 @@ def test_case_study_sanitization():
 def test_charts_surface():
     assert tuple(R["charts"]) == CHART_STEMS
     for stem in CHART_STEMS:
-        for ext, floor in ((".svg", 20_000), (".png", 20_000)):
+        # svg.fonttype='none' emits compact selectable <text> instead of glyph <use> paths.
+        for ext, floor in ((".svg", 10_000), (".png", 20_000)):
             p = HERE / "charts" / (stem + ext)
             assert p.exists(), p
             assert p.stat().st_size >= floor, (p, p.stat().st_size)

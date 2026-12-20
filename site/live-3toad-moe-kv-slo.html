@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -33,7 +33,7 @@
 }
 </script>
 <style>
-.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:0 0 22px}
 .ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
 .ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
 .ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
@@ -41,18 +41,21 @@
 .cs-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 18px}
 .cs-table th,.cs-table td{border:1px solid var(--line2);padding:8px 9px;text-align:left;vertical-align:top}
 .cs-table th{background:var(--panel2);color:var(--fg)}
-.cs-table code{font-family:var(--mono,ui-monospace,monospace;font-size:12.5px}
+.cs-table code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
 .cs-fig{margin:14px 0 22px}
-.cs-fig img{width:100%;height:auto;border:1px solid var(--line2);border-radius:10px}
+.cs-fig img{display:block;max-width:100%;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px}
+pre{max-width:100%;overflow-x:auto}
 .cs-fig figcaption{font-size:12px;color:var(--muted);margin-top:5px}
 </style>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap"><div class="brand">JH<span> · AI Evaluation</span></div><nav aria-label="Primary"><div class="nav-links"><a href="index.html">Home</a><a href="proof-matrix.html">Proof Matrix</a><a href="playground.html">Playground</a><a href="architecture.html">Architecture</a></div><button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav></div></div>
 <main id="main" class="wrap" style="max-width:980px;margin:0 auto;padding:28px 18px 60px">
-<p><a href="index.html">← Portfolio</a> · <a href="../case-studies/case-study-31-live-3toad-moe-kv-slo.md">Markdown version</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/moe-kv-slo-eval">runs/moe-kv-slo-eval/</a></p>
+<p><a href="index.html">← Portfolio</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-31-live-3toad-moe-kv-slo.md">Markdown version</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/moe-kv-slo-eval">runs/moe-kv-slo-eval/</a></p>
 <h1>CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs, Concurrency Curve &amp; Long-Context Profiler</h1>
-<p><strong>Audience:</strong> inference-infrastructure / agentic-systems hiring managers (built against the Cohere FDE Inference profile — 53% ATS gap, $340k–$415k band). <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-18 (Wave 160). <strong>Spend:</strong> $0.00.</p>
+<p><strong>Audience:</strong> inference-infrastructure / agentic-systems hiring managers (inference-infrastructure &amp; agentic-systems engineering teams). <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-18. <strong>Spend:</strong> $0.00.</p>
 <p><em>Sanitization:</em> zero secrets, zero LAN IPs, zero hostnames. Every number comes from a committed artifact: a 2026-12-18 live <code>/metrics</code> scrape (3/3 nodes, 0 failures), the 2026-12-05 three-node benchmark, the proxy-contention artifact, the 148k multi-needle RAM ladder, the 156k ceiling proof, the 24×7 lane live stats, and the CS 25 live-gauge window. Profiler output md5-pinned <code>cebf2a928b36bd9d123e8185d8708d71</code>, re-derived byte-identically in CI.</p>
 
 <div class="proof-strip">
@@ -64,16 +67,16 @@
 </div>
 
 <h2>Node mapping — the CS 25 identity rule, re-applied</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>Label</th><th>Identity rule</th><th>Single-stream decode</th><th>Fixed-harness MTP acceptance</th></tr>
 <tr><td><strong>Node-A</strong></td><td>Highest single-stream decode</td><td><code>370.6 tok/s</code></td><td><code>80.8%</code></td></tr>
 <tr><td><strong>Node-B</strong></td><td>Second-highest</td><td><code>346.6 tok/s</code></td><td><code>74.9%</code></td></tr>
 <tr><td><strong>Node-C</strong></td><td>Lowest</td><td><code>278.7 tok/s</code></td><td><code>72.2%</code></td></tr>
-</table>
+</table></div>
 <p>Fleet single-stream sum <code>995.9 tok/s</code>; four-stream aggregate <code>1,234.9 tok/s</code>; distributed KV budget <code>983,040 tokens/card</code> (<code>2,949,120</code> fleet-wide, i8 cache, 2,560 MiB prefix cache per node).</p>
 
 <h2>The six SLOs</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>SLO</th><th>Definition</th><th>Node-A</th><th>Node-B</th><th>Node-C</th></tr>
 <tr><td>SLO-1</td><td>chat-path TTFT p95 ≤ 3,000 ms</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td></tr>
 <tr><td>SLO-2</td><td>TPOT p95 ≤ 30 ms</td><td>24.1 ✅</td><td><strong>42.8 ❌</strong></td><td>23.7 ✅</td></tr>
@@ -81,11 +84,11 @@
 <tr><td>SLO-4</td><td>KV-cache usage ≤ 90%</td><td>66.1% ✅</td><td>71.4% ✅</td><td>62.5% ✅</td></tr>
 <tr><td>SLO-5</td><td>prefix-cache hit ratio ≥ 50%</td><td>91.4% ✅</td><td>92.4% ✅</td><td>94.1% ✅</td></tr>
 <tr><td>SLO-6</td><td>masked-fault density ≤ 100 / Mtok</td><td>15.0 ✅</td><td>3.1 ✅</td><td>2.0 ✅</td></tr>
-</table>
+</table></div>
 <p>Published design decisions: SLO-1 uses the chat-path contention curve (lifetime p95 — 7,327.5 / 4,373.1 / 2,451.6 ms — is dominated by 148k ladder prefill and is reported separately); SLO-6 counts faults, not the chunked-prefill and prefix-cut <em>indicators</em> (61,185 / 3,588 / 4,843 chunks-capped events mark where long contexts were absorbed silently).</p>
 
 <h2>Latency percentiles (lifetime histograms, capture 2026-12-18)</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>Metric</th><th>Node</th><th>p50</th><th>p95</th><th>p99</th><th>n</th></tr>
 <tr><td>TTFT (ms)</td><td>A</td><td>237.1</td><td>7,327.5</td><td>36,417.6</td><td>197,844</td></tr>
 <tr><td>TTFT (ms)</td><td>B</td><td>249.6</td><td>4,373.1</td><td>26,027.8</td><td>18,614</td></tr>
@@ -96,48 +99,48 @@
 <tr><td>Queue (ms)</td><td>A</td><td>165.7</td><td>823.1</td><td>17,965.2</td><td>197,914</td></tr>
 <tr><td>Queue (ms)</td><td>B</td><td>162.4</td><td>419.5</td><td>742.8</td><td>18,614</td></tr>
 <tr><td>Queue (ms)</td><td>C</td><td>155.6</td><td>295.7</td><td>501.1</td><td>26,583</td></tr>
-</table>
+</table></div>
 <p><em>Measurement notes, published with the leak:</em> histograms export seconds (converted to ms; the first run's “0.237 ms” was a unit trap, now CI-pinned); radiance exports identical TPOT and ITL histograms (single-token decode steps — equality by construction); quantiles interpolate linearly inside the bracketing bucket, +Inf targets return the largest finite boundary.</p>
-<figure class="cs-fig"><img src="../runs/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
 
 <h2>The concurrency curve — 5.2× aggregate vs 10.4× tail</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>Concurrency</th><th>TTFT p50 (ms)</th><th>TTFT p95 (ms)</th><th>ITL p50 (ms)</th><th>Aggregate decode (tok/s)</th><th>Per-stream (tok/s)</th><th>Errors</th></tr>
 <tr><td>1</td><td>251.4</td><td>251.4</td><td>13.7</td><td>146.4</td><td>146.4</td><td>0</td></tr>
 <tr><td>3</td><td>306.4</td><td>713.0</td><td>15.4</td><td>419.0</td><td>139.7</td><td>0</td></tr>
 <tr><td>6</td><td>1,055.5</td><td>1,415.2</td><td>18.7</td><td>540.6</td><td>90.1</td><td>0</td></tr>
 <tr><td>12</td><td>1,296.8</td><td>2,626.0</td><td>21.6</td><td>761.2</td><td>63.4</td><td>0</td></tr>
-</table>
-<figure class="cs-fig"><img src="../runs/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
+</table></div>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
 
 <h2>Long-context memory scaling — 148k ladder + 156k ceiling</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>Prompt tokens</th><th>TTFT (ms)</th><th>Decode (tok/s)</th><th>Needle correct</th></tr>
 <tr><td>51,761</td><td>21,032.5</td><td>107.0</td><td>✅</td></tr>
 <tr><td>77,553</td><td>31,600.8</td><td>18.6</td><td>✅</td></tr>
 <tr><td>103,352</td><td>35,746.4</td><td>171.7</td><td>✅</td></tr>
 <tr><td>119,475</td><td>58,660.8</td><td>156.3</td><td>✅</td></tr>
-</table>
+</table></div>
 <p>4/4 needles; host RAM never below 7,460 MiB available — the KV cache is the binding resource, not host memory. Ceiling proof: warm-prefix <strong>154,067-token</strong> prompts in <strong>254.3 / 221.8 / 293.3 ms</strong> TTFT, 3/3 needles. Cold prefill 8,320–8,688 tok/s; peak decode 409.4 tok/s; turn-2 cache speedup <strong>10.7×</strong>.</p>
-<figure class="cs-fig"><img src="../runs/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
 
 <h2>MTP speculative decoding — ceiling vs operating point vs lifetime</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>Node</th><th>Fixed harness (2026-12-05)</th><th>Live gauge (CS 25)</th><th>Lifetime cumulative (2026-12-18)</th><th>Current gauge</th><th>Adaptive draft depth</th></tr>
 <tr><td>Node-A</td><td>80.8%</td><td>43.20%</td><td>43.21% (79.0M / 182.9M)</td><td>43.2%</td><td>5.75</td></tr>
 <tr><td>Node-B</td><td>74.9%</td><td>45.39%</td><td>47.72% (6.7M / 14.0M)</td><td>47.7%</td><td>2.0</td></tr>
 <tr><td>Node-C</td><td>72.2%</td><td>42.25%</td><td>44.05% (11.2M / 25.5M)</td><td>44.1%</td><td>5.0</td></tr>
-</table>
+</table></div>
 <p>The CS 25 correction holds on a third window: lifetime acceptance lands within ~2.5 points of the 24-sample live gauge on every node. Anomaly published, not smoothed: per-position acceptance <em>rises</em> with draft depth (Node-A 64.9% at position 0 → 83.6% at position 6) — the binding cost is the first drafted token, not the last.</p>
-<figure class="cs-fig"><img src="../runs/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
 
 <h2>Masked faults &amp; indicators</h2>
-<table class="cs-table">
+<div class="tw"><table class="cs-table">
 <tr><th>Node</th><th>Client disconnects</th><th>Other faults</th><th>Total</th><th>Density / Mtok</th><th>Chunks-capped (indicator)</th><th>Prefix-hit cuts (indicator)</th></tr>
 <tr><td>Node-A</td><td>2,003</td><td>0</td><td>2,003</td><td>15.0</td><td>61,185</td><td>113,526</td></tr>
 <tr><td>Node-B</td><td>35</td><td>0</td><td>35</td><td>3.1</td><td>3,588</td><td>12,787</td></tr>
 <tr><td>Node-C</td><td>37</td><td>0</td><td>37</td><td>2.0</td><td>4,843</td><td>15,411</td></tr>
-</table>
+</table></div>
 <p>Two masking layers: the proxy absorbs affinity misses by spillover (rate 0.717 — never reaching a node's error counter), and the engine absorbs long contexts via chunked prefill and prefix-window seeding. Lane 24×7 stats agree: 13 errors / 39,341 inspections (0.033%), 97.23% cross-node agreement, 386 unanimous passes.</p>
 
 <h2>Reproducibility</h2>
@@ -145,8 +148,10 @@
 /usr/bin/python3 capture_live_telemetry.py 2026-12-18   # network step: 3-node /metrics scrape
 /usr/bin/python3 moe_kv_slo_profiler.py                 # offline: results.json (md5 cebf2a928b36bd9d123e8185d8708d71) + 4 charts
 /usr/bin/python3 -m pytest tests/test_moe_kv_slo_eval.py -q   # 10 offline pins</code></pre>
-<p><a href="../case-studies/case-study-31-live-3toad-moe-kv-slo.md">Full Markdown case study →</a> · <a href="index.html">Portfolio index →</a></p>
-<p style="color:var(--muted);font-size:12.5px">Case Study 31 · Wave 160 · 2026-12-18 · built on Case Study 25's pool, identity rule, and correction discipline.</p>
+<p><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-31-live-3toad-moe-kv-slo.md">Full Markdown case study →</a> · <a href="index.html">Portfolio index →</a></p>
+<p style="color:var(--muted);font-size:12.5px">Case Study 31 · 2026-12-18 · built on Case Study 25's pool, identity rule, and correction discipline.</p>
 </main>
+<footer><div class="wrap" style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:center"><p style="margin:0">Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems.</p><nav class="foot-nav" aria-label="Footer"><a href="index.html">Home</a> · <a href="proof-matrix.html">Proof Matrix</a> · <a href="playground.html">Playground</a> · <a href="architecture.html">Architecture</a></nav></div></footer>
+<script src="app.js" defer></script>
 </body>
 </html>

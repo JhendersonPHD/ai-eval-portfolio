@@ -1,0 +1,697 @@
+/* ===========================================================================
+   landing.js — interaction layer for the redesigned portfolio landing page.
+
+   Everything here is offline: no network calls, no third-party fonts, no
+   paid API. The Ask drawer answers from a curated on-page corpus.
+   =========================================================================== */
+(function () {
+  'use strict';
+
+  var REDUCED = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var root = document.documentElement;
+
+  function $(sel, scope) { return (scope || document).querySelector(sel); }
+  function $$(sel, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(sel)); }
+  function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+  function lerp(a, b, t) { return a + (b - a) * t; }
+
+  function readJSON(id) {
+    var el = document.getElementById(id);
+    if (!el) return null;
+    try { return JSON.parse(el.textContent); } catch (e) { return null; }
+  }
+
+  /* ---------------------------------------------------------------- theme */
+  function currentTheme() {
+    return root.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+  }
+  var themeListeners = [];
+  function onThemeChange(fn) { themeListeners.push(fn); }
+  function syncTheme() {
+    var t = currentTheme();
+    themeListeners.forEach(function (fn) { try { fn(t); } catch (e) {} });
+  }
+  if (window.MutationObserver) {
+    new MutationObserver(syncTheme).observe(root, { attributes: true, attributeFilter: ['data-theme'] });
+  }
+  var themeBtn = document.getElementById('theme-toggle');
+  if (themeBtn) {
+    themeBtn.addEventListener('click', function () {
+      if (typeof window.__toggleTheme === 'function') { window.__toggleTheme(); }
+      else {
+        root.setAttribute('data-theme', currentTheme() === 'dark' ? 'light' : 'dark');
+      }
+      syncTheme();
+    });
+  }
+
+  /* -------------------------------------------------------- scroll progress */
+  var progress = $('#scroll-progress');
+  function updateProgress() {
+    if (!progress) return;
+    var h = document.documentElement.scrollHeight - window.innerHeight;
+    var p = h > 0 ? clamp(window.scrollY / h, 0, 1) : 0;
+    progress.style.transform = 'scaleX(' + p.toFixed(4) + ')';
+  }
+
+  /* ------------------------------------------------------- background field */
+  var field = document.getElementById('bg-field');
+  var fieldCtx = field && field.getContext ? field.getContext('2d') : null;
+  var fieldNodes = [];
+  var fieldDpr = 1;
+  var pointer = { x: -9999, y: -9999, active: false };
+  var scrollVel = 0;
+  var lastScrollY = window.scrollY;
+
+  function buildField() {
+    if (!field) return;
+    var count = 46;
+    fieldNodes = [];
+    var w = window.innerWidth, h = window.innerHeight;
+    for (var i = 0; i < count; i++) {
+      fieldNodes.push({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        px: Math.random() * Math.PI * 2,
+        py: Math.random() * Math.PI * 2,
+        r: 1 + Math.random() * 2.1,
+        d: 0.25 + Math.random() * 0.75
+      });
+    }
+  }
+  function sizeField() {
+    if (!field) return;
+    fieldDpr = Math.min(window.devicePixelRatio || 1, 2);
+    field.width = Math.floor(window.innerWidth * fieldDpr);
+    field.height = Math.floor(window.innerHeight * fieldDpr);
+    field.style.width = window.innerWidth + 'px';
+    field.style.height = window.innerHeight + 'px';
+    if (fieldCtx) fieldCtx.setTransform(fieldDpr, 0, 0, fieldDpr, 0, 0);
+  }
+  function drawField(t) {
+    if (!fieldCtx) return;
+    var w = window.innerWidth, h = window.innerHeight;
+    fieldCtx.clearRect(0, 0, w, h);
+    var light = currentTheme() === 'light';
+    var base = light ? '16,32,56' : '150,176,215';
+    var glow = light ? '11,127,156' : '62,224,168';
+    var i, n, x, y, dx, dy, d, alpha;
+    var drift = scrollVel * 0.4;
+    for (i = 0; i < fieldNodes.length; i++) {
+      n = fieldNodes[i];
+      n.px += 0.0016 + n.d * 0.0012;
+      n.py += 0.0013;
+      x = n.x + Math.sin(n.px) * 26 + Math.cos(n.py * 0.7) * 18;
+      y = n.y + Math.cos(n.py) * 22 - drift * (n.d);
+      if (pointer.active) {
+        dx = pointer.x - x, dy = pointer.y - y;
+        d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 320 && d > 0.5) {
+          var pull = (1 - d / 320) * 16;
+          x += (dx / d) * pull;
+          y += (dy / d) * pull;
+        }
+      }
+      n.rx = x; n.ry = y;
+    }
+    fieldCtx.lineWidth = 1;
+    for (i = 0; i < fieldNodes.length; i++) {
+      var a = fieldNodes[i];
+      for (var j = i + 1; j < fieldNodes.length; j++) {
+        var b = fieldNodes[j];
+        dx = a.rx - b.rx; dy = a.ry - b.ry;
+        d = Math.sqrt(dx * dx + dy * dy);
+        if (d < 190) {
+          alpha = (1 - d / 190) * (light ? 0.16 : 0.26);
+          fieldCtx.strokeStyle = 'rgba(' + base + ',' + alpha.toFixed(3) + ')';
+          fieldCtx.beginPath();
+          fieldCtx.moveTo(a.rx, a.ry);
+          fieldCtx.lineTo(b.rx, b.ry);
+          fieldCtx.stroke();
+        }
+      }
+    }
+    for (i = 0; i < fieldNodes.length; i++) {
+      var n2 = fieldNodes[i];
+      var near = pointer.active ? Math.max(0, 1 - Math.hypot(n2.rx - pointer.x, n2.ry - pointer.y) / 300) : 0;
+      alpha = (light ? 0.24 : 0.44) + near * 0.5;
+      fieldCtx.fillStyle = 'rgba(' + (near > 0.25 ? glow : base) + ',' + alpha.toFixed(3) + ')';
+      fieldCtx.beginPath();
+      fieldCtx.arc(n2.rx, n2.ry, n2.r + near * 1.6, 0, Math.PI * 2);
+      fieldCtx.fill();
+    }
+  }
+
+  /* ------------------------------------------------------- 2.5D constellation */
+  var NODES = readJSON('landing-nodes') || [];
+  var BENTO = readJSON('landing-bento') || [];
+  var EDGES = [
+    ['judge', 'ledger'], ['judge', 'mcp'], ['router', 'canary'], ['router', 'kv'],
+    ['cua', 'avatar'], ['cua', 'voice'], ['qa', 'voice'], ['mcp', 'canary'],
+    ['kv', 'spec'], ['spec', 'avatar'], ['ledger', 'canary'], ['qa', 'cua'],
+    ['voice', 'spec'], ['router', 'kv']
+  ];
+  var NODE_POS = {
+    judge: [-0.72, -0.46, 0.35], router: [-0.18, -0.72, -0.15], cua: [0.42, -0.60, 0.2],
+    qa: [-0.86, 0.12, -0.35], mcp: [-0.34, 0.05, 0.55], ledger: [0.12, 0.16, 0.1],
+    canary: [0.62, -0.06, -0.45], kv: [0.82, 0.34, 0.25], spec: [0.36, 0.72, -0.2],
+    avatar: [-0.26, 0.74, 0.42], voice: [-0.72, 0.66, -0.2], otel: [0.84, -0.68, -0.3]
+  };
+  var NODE_ACCENT = { em: '#3ee0a8', cy: '#3ad6f2', am: '#f7b955' };
+
+  var stage = document.getElementById('hero-constellation');
+  var sctx = stage && stage.getContext ? stage.getContext('2d') : null;
+  var tip = document.getElementById('stage-tip');
+  var frame = document.getElementById('stage-frame-el') || $('.stage-frame');
+  var hovered = null;
+  var stageT = 0;
+  var stagePointer = { x: 0, y: 0, tx: 0, ty: 0 };
+
+  function project(p, w, h, rot) {
+    var cos = Math.cos(rot), sin = Math.sin(rot);
+    var x = p[0] * cos - p[1] * sin;
+    var y = p[0] * sin + p[1] * cos;
+    var z = p[2];
+    var persp = 1 / (1 + z * 0.34);
+    return {
+      x: w * 0.5 + x * w * 0.40 * persp,
+      y: h * 0.5 + y * h * 0.40 * persp,
+      z: z, s: persp
+    };
+  }
+
+  function drawStage(dt) {
+    if (!sctx) return;
+    var w = stage.width, h = stage.height;
+    stageT += dt;
+    sctx.clearRect(0, 0, w, h);
+    stagePointer.x += (stagePointer.tx - stagePointer.x) * 0.07;
+    stagePointer.y += (stagePointer.ty - stagePointer.y) * 0.07;
+    var rot = Math.sin(stageT * 0.00021) * 0.30 + stagePointer.x * 0.16;
+    var tilt = stagePointer.y * 0.12;
+    var light = currentTheme() === 'light';
+    var pts = [];
+    var i;
+    for (i = 0; i < NODES.length; i++) {
+      var pos = NODE_POS[NODES[i].id] || [0, 0, 0];
+      var bob = REDUCED ? 0 : Math.sin(stageT * 0.0009 + i * 1.7) * 0.035;
+      var p = project([pos[0], pos[1] + bob + tilt * 0.25, pos[2]], w, h, rot);
+      p.node = NODES[i];
+      p.r = (9 + p.s * 9) * (hovered === NODES[i].id ? 1.45 : 1);
+      pts.push(p);
+    }
+    /* edges */
+    for (i = 0; i < EDGES.length; i++) {
+      var a = null, b = null;
+      for (var q = 0; q < pts.length; q++) {
+        if (pts[q].node.id === EDGES[i][0]) a = pts[q];
+        if (pts[q].node.id === EDGES[i][1]) b = pts[q];
+      }
+      if (!a || !b) continue;
+      var depth = (a.z + b.z) / 2;
+      var alpha = (light ? 0.20 : 0.34) * clamp(1.25 - depth, 0.25, 1);
+      var active = hovered && (a.node.id === hovered || b.node.id === hovered);
+      if (active) alpha = 0.72;
+      sctx.strokeStyle = active ? 'rgba(62,224,168,.72)' : 'rgba(150,176,215,' + alpha.toFixed(3) + ')';
+      sctx.lineWidth = active ? 1.6 : 1;
+      sctx.beginPath();
+      sctx.moveTo(a.x, a.y);
+      sctx.lineTo(b.x, b.y);
+      sctx.stroke();
+    }
+    /* nodes */
+    for (i = 0; i < pts.length; i++) {
+      var n = pts[i];
+      var accent = NODE_ACCENT[n.node.accent] || '#3ee0a8';
+      var isHover = hovered === n.node.id;
+      sctx.beginPath();
+      sctx.arc(n.x, n.y, n.r, 0, Math.PI * 2);
+      sctx.fillStyle = isHover ? accent : (light ? 'rgba(16,32,56,.5)' : 'rgba(14,19,28,.72)');
+      sctx.fill();
+      sctx.lineWidth = isHover ? 2 : 1.3;
+      sctx.strokeStyle = accent;
+      sctx.globalAlpha = isHover ? 1 : 0.72;
+      sctx.stroke();
+      sctx.globalAlpha = 1;
+      if (isHover) {
+        var grd = sctx.createRadialGradient(n.x, n.y, 0, n.x, n.y, n.r * 5.2);
+        grd.addColorStop(0, 'rgba(62,224,168,.30)');
+        grd.addColorStop(1, 'rgba(62,224,168,0)');
+        sctx.fillStyle = grd;
+        sctx.beginPath();
+        sctx.arc(n.x, n.y, n.r * 5.2, 0, Math.PI * 2);
+        sctx.fill();
+      }
+      sctx.fillStyle = light ? 'rgba(16,32,56,.86)' : 'rgba(226,236,248,.82)';
+      sctx.font = '600 13px ui-monospace, SFMono-Regular, Menlo, monospace';
+      sctx.textAlign = 'center';
+      sctx.fillText(n.node.label, n.x, n.y - n.r - 10);
+    }
+  }
+
+  function stageHit(cx, cy) {
+    if (!sctx) return null;
+    var w = stage.width, h = stage.height;
+    var rect = stage.getBoundingClientRect();
+    var sx = (cx - rect.left) * (w / rect.width);
+    var sy = (cy - rect.top) * (h / rect.height);
+    var best = null, bestD = 1e9;
+    for (var i = 0; i < NODES.length; i++) {
+      var pos = NODE_POS[NODES[i].id] || [0, 0, 0];
+      var p = project(pos, w, h, Math.sin(stageT * 0.00021) * 0.30);
+      var d = Math.hypot(p.x - sx, p.y - sy);
+      if (d < 34 && d < bestD) { bestD = d; best = NODES[i]; }
+    }
+    return best;
+  }
+
+  function setHovered(node, clientX, clientY) {
+    if (hovered !== (node ? node.id : null)) {
+      hovered = node ? node.id : null;
+      if (frame) {
+        frame.style.setProperty('--accent', node ? (NODE_ACCENT[node.accent] || '#3ee0a8') : '#3ee0a8');
+      }
+    }
+    if (!tip) return;
+    if (!node) { tip.hidden = true; return; }
+    tip.hidden = false;
+    tip.innerHTML = '<span class="tip-cs">' + node.cs + '</span> <b>' + node.label + '</b>' +
+      '<span class="tip-metric">' + node.metric + '</span>' + node.detail;
+  }
+
+  if (stage) {
+    stage.addEventListener('mousemove', function (ev) {
+      var r = stage.getBoundingClientRect();
+      stagePointer.tx = ((ev.clientX - r.left) / r.width - 0.5) * 2;
+      stagePointer.ty = ((ev.clientY - r.top) / r.height - 0.5) * 2;
+      var hit = stageHit(ev.clientX, ev.clientY);
+      setHovered(hit, ev.clientX, ev.clientY);
+      if (frame) {
+        frame.style.setProperty('--gx', ((ev.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+        frame.style.setProperty('--gy', ((ev.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+      }
+    });
+    stage.addEventListener('mouseleave', function () { setHovered(null); });
+    stage.addEventListener('click', function (ev) {
+      var hit = stageHit(ev.clientX, ev.clientY);
+      if (hit) {
+        var b = BENTO.filter(function (x) { return x.num === hit.cs; })[0];
+        if (b) { openDrawer(b); return; }
+        window.location.href = hit.href;
+      }
+    });
+    stage.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Enter' && ev.key !== ' ') return;
+      ev.preventDefault();
+      var b = BENTO[0];
+      if (hovered) {
+        b = BENTO.filter(function (x) { return x.num === (NODES.filter(function (n) { return n.id === hovered; })[0] || {}).cs; })[0] || b;
+      }
+      openDrawer(b);
+    });
+    stage.setAttribute('tabindex', '0');
+  }
+
+  /* ------------------------------------------------------------ deep drawer */
+  var drawer = document.getElementById('deep-drawer');
+  var drawerInner = document.getElementById('deep-inner');
+  var scrim = document.getElementById('drawer-scrim');
+  var lastFocus = null;
+
+  function escXml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function diagramSVG(b) {
+    var rows = b.architecture;
+    var h = 34 + rows.length * 34;
+    var out = '<svg viewBox="0 0 520 ' + h + '" role="img" aria-label="Architecture of ' + escXml(b.title) + '">';
+    var y = 22;
+    for (var i = 0; i < rows.length; i++) {
+      out += '<rect class="db" x="10" y="' + (y - 14) + '" width="356" height="26" rx="7"/>';
+      out += '<text class="dt" x="20" y="' + (y + 3) + '">' + escXml(rows[i]) + '</text>';
+      out += '<path class="dn" d="M370 ' + (y - 1) + ' H 448"/>';
+      out += '<circle class="dn" cx="456" cy="' + (y - 1) + '" r="4"/>';
+      out += '<path class="dn" d="M464 ' + (y - 1) + ' H 510"/>';
+      y += 34;
+    }
+    out += '</svg>';
+    return out;
+  }
+
+  function openDrawer(b) {
+    if (!drawer || !drawerInner || !b) return;
+    lastFocus = document.activeElement;
+    var chips = b.metrics.map(function (m) {
+      return '<div class="d-metric"><span class="mk">' + m[0] + '</span>' +
+        '<span class="mb">' + m[1] + '</span><span class="arw">&rarr;</span>' +
+        '<span class="ma">' + m[2] + '</span></div>';
+    }).join('');
+    var arch = b.architecture.map(function (a) { return '<li>' + a + '</li>'; }).join('');
+    drawerInner.innerHTML =
+      '<span class="d-kicker">' + b.num + ' &middot; ' + b.kicker + '</span>' +
+      '<h2 id="deep-title">' + b.title + '</h2>' +
+      '<p class="d-lede">' + b.story + '</p>' +
+      '<div class="d-block"><p class="d-label">The problem</p><p class="d-lede">' + b.problem + '</p></div>' +
+      '<div class="d-block"><p class="d-label">Architecture</p><div class="d-diagram">' + diagramSVG(b) + '</div></div>' +
+      '<div class="d-block"><p class="d-label">Verified metrics</p><div class="d-metrics">' + chips + '</div></div>' +
+      '<div class="d-actions">' +
+      '<a class="btn p" href="' + b.href + '">Read the full case study</a>' +
+      '<a class="btn" href="' + b.playground + '">Open the sandbox</a>' +
+      '</div>';
+    drawer.hidden = false;
+    if (scrim) scrim.hidden = false;
+    document.body.style.overflow = 'hidden';
+    var close = document.getElementById('deep-close');
+    if (close) close.focus();
+  }
+
+  function closeDrawers() {
+    if (drawer) drawer.hidden = true;
+    if (askDrawer) askDrawer.hidden = true;
+    if (scrim) scrim.hidden = true;
+    document.body.style.overflow = '';
+    if (lastFocus && lastFocus.focus) lastFocus.focus();
+  }
+
+  $$('.bento').forEach(function (tile) {
+    var key = tile.getAttribute('data-bento');
+    var b = BENTO.filter(function (x) { return x.key === key; })[0];
+    if (!b) return;
+    tile.addEventListener('click', function () { openDrawer(b); });
+    tile.addEventListener('keydown', function (ev) {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); openDrawer(b); }
+    });
+    tile.addEventListener('mousemove', function (ev) {
+      var r = tile.getBoundingClientRect();
+      tile.style.setProperty('--mx', (ev.clientX - r.left).toFixed(1) + 'px');
+      tile.style.setProperty('--my', (ev.clientY - r.top).toFixed(1) + 'px');
+    });
+  });
+
+  var deepClose = document.getElementById('deep-close');
+  if (deepClose) deepClose.addEventListener('click', closeDrawers);
+  if (scrim) scrim.addEventListener('click', closeDrawers);
+
+  /* ------------------------------------------------------------ ask drawer */
+  var askDrawer = document.getElementById('ask-drawer');
+  var askAnswers = document.getElementById('ask-answers');
+  var askInput = document.getElementById('ask-input');
+
+  var CORPUS = [
+    {
+      k: ['router', 'routing', 'quota', 'pool', 'burn', 'rung', 'timeout'],
+      q: 'How does the router avoid burning quota?',
+      a: 'A live chat-completion probe tells a busy queue apart from a dead endpoint before anything is failed over. Across 63 live decisions it classified every case correctly, so the fallback ladder went from 18 burned rungs to 0, with a median live rung latency of 3,345.5 ms.',
+      src: 'CS 14 · multi-provider-quota-routing.html'
+    },
+    {
+      k: ['cua', 'grounding', 'click', 'coordinate', 'ruler', 'vlm', 'agent'],
+      q: 'What did the CUA grounding gate catch?',
+      a: 'A 0–1000 normalised ruler plus a Set-of-Marks overlay and a [120, 90] px ROI gate lifted offline click accuracy from 44.2% to 98.3% (+54.16 pp, n=120) with 96/96 ROI hits and 0% ambient false positives. It caught 24 wrong clicks the raw model made.',
+      src: 'CS 16 · coordinate-ruler-perceptual-gate.html'
+    },
+    {
+      k: ['gpu', 'fleet', 'node', 'tok/s', 'throughput', 'vulkan', 'rdna', 'spec', 'cache'],
+      q: 'What runs on the local GPU fleet?',
+      a: 'Three RDNA4 gfx1201 nodes running a Qwen4-35B-A3B pool: 370.6 tok/s peak decode, 1,234.9 tok/s end-to-end across four streams in 970 MiB of host RAM, 93.04% prefix-cache hit rate and 43.61% live MTP acceptance. Unified-KV on Vulkan expands context 8× to 196,608 tokens at flat VRAM.',
+      src: 'CS 21–CS 25 · case-studies/'
+    },
+    {
+      k: ['audit', '4500', '$4,500', 'price', 'cost', 'consult', 'engagement', 'sow'],
+      q: 'What does the $4,500 audit deliver?',
+      a: 'Five read-only days and a 60-case adversarial pytest gate run against your repo. You get the gaps it opens, which parts of your stack are load-bearing, and a day-5 readout — with the negative results written down rather than buried.',
+      src: 'audit.html · audit-sow.html'
+    },
+    {
+      k: ['judge', 'kappa', 'κ', 'consistency', 'rubric', 'llm-as-judge', 'prompt'],
+      q: 'How do you know an LLM judge is any good?',
+      a: 'Inter-run consistency first: κ = 0.0 at p_o = 1.0, with a cluster-bootstrap band rather than a point estimate. Then a 2×2 prompt × model matrix, strict-versus-loose prompt variants, and a golden set built from the negatives — so a judge that only says yes is caught before it is trusted.',
+      src: 'CS 07–CS 09 · judge-inter-run-consistency.html'
+    },
+    {
+      k: ['repro', 'reproduce', 'byte', 'harness', 'offline', 'deterministic'],
+      q: 'How reproducible is the work?',
+      a: 'All 14 harnesses reproduce byte-for-byte from committed artifacts with fixed seeds and no credentials. The offline suite is 401 pytest checks, and each of them can fail: the counts quoted in the README are recomputed from the suite rather than trusted.',
+      src: 'proof-matrix.html'
+    },
+    {
+      k: ['frontend', 'web', 'site', 'portfolio', 'design', 'built'],
+      q: 'Who built this site?',
+      a: 'Jonathon did — no framework, no CDN and no build step. The page you are reading is static HTML, CSS and vanilla JavaScript, and it works with the network unplugged.',
+      src: 'site/index.html'
+    }
+  ];
+
+  function answerFor(text) {
+    var q = (text || '').toLowerCase().trim();
+    if (!q) return null;
+    var best = null, bestScore = 0;
+    CORPUS.forEach(function (entry) {
+      var score = 0;
+      entry.k.forEach(function (kw) { if (q.indexOf(kw) !== -1) score += kw.length; });
+      if (score > bestScore) { bestScore = score; best = entry; }
+    });
+    if (best) return best;
+    return {
+      k: [],
+      q: text,
+      a: 'No offline entry matches that one yet. The portfolio index is the honest answer: 36 case studies, each with the number it produced and the artifact it came from. Ask about routing, grounding, the GPU fleet, judges, reproducibility or the audit, or open the full index.',
+      src: 'index.html#studies'
+    };
+  }
+
+  function renderAnswer(q, entry) {
+    if (!askAnswers) return;
+    var box = document.createElement('div');
+    box.className = 'ask-answer';
+    var a = document.createElement('p');
+    a.className = 'aq';
+    a.textContent = q;
+    var body = document.createElement('p');
+    body.className = 'aa';
+    body.textContent = entry.a;
+    var src = document.createElement('a');
+    src.className = 'asrc';
+    src.href = entry.src.indexOf('http') === 0 ? entry.src : entry.src;
+    src.textContent = entry.src;
+    box.appendChild(a);
+    box.appendChild(body);
+    box.appendChild(src);
+    askAnswers.appendChild(box);
+    askAnswers.scrollTop = askAnswers.scrollHeight;
+  }
+
+  function openAsk() {
+    if (!askDrawer) return;
+    askDrawer.hidden = false;
+    if (scrim) scrim.hidden = false;
+    document.body.style.overflow = 'hidden';
+    if (askInput) setTimeout(function () { askInput.focus(); }, 60);
+  }
+  $$('#ask-trigger, #ask-trigger-2').forEach(function (btn) {
+    btn.addEventListener('click', openAsk);
+  });
+  var askClose = document.getElementById('ask-close');
+  if (askClose) askClose.addEventListener('click', closeDrawers);
+  $$('.ask-sug').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var entry = CORPUS.filter(function (e) {
+        return e.k.indexOf(btn.getAttribute('data-ask')) !== -1;
+      })[0];
+      if (entry) renderAnswer(entry.q, entry);
+    });
+  });
+  var askForm = document.getElementById('ask-form');
+  if (askForm) {
+    askForm.addEventListener('submit', function (ev) {
+      ev.preventDefault();
+      if (!askInput) return;
+      var q = askInput.value.trim();
+      if (!q) return;
+      renderAnswer(q, answerFor(q));
+      askInput.value = '';
+    });
+  }
+
+  document.addEventListener('keydown', function (ev) {
+    if (ev.key === 'Escape') {
+      if ((drawer && !drawer.hidden) || (askDrawer && !askDrawer.hidden)) closeDrawers();
+    }
+  });
+
+  /* ------------------------------------------------------------- magnetic */
+  if (!REDUCED) {
+    $$('[data-magnetic]').forEach(function (el) {
+      el.addEventListener('mousemove', function (ev) {
+        var r = el.getBoundingClientRect();
+        var dx = (ev.clientX - (r.left + r.width / 2)) * 0.18;
+        var dy = (ev.clientY - (r.top + r.height / 2)) * 0.28;
+        el.style.transform = 'translate(' + dx.toFixed(1) + 'px,' + dy.toFixed(1) + 'px)';
+      });
+      el.addEventListener('mouseleave', function () { el.style.transform = ''; });
+    });
+  }
+
+  /* -------------------------------------------------------- explorer views */
+  var listBtn = document.getElementById('ex-list-btn');
+  var cardsEl = $('.cards');
+  if (listBtn && cardsEl) {
+    listBtn.addEventListener('click', function () {
+      var on = cardsEl.classList.toggle('is-list');
+      listBtn.classList.toggle('active', on);
+      listBtn.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  /* ------------------------------------------------------------ mini eval */
+  var ME_PAIRS = [
+    { title: 'CUA click accuracy', before: 44.2, after: 98.3, unit: '%', delta: '+54.16 pp', src: 'CS 16', href: 'coordinate-ruler-perceptual-gate.html' },
+    { title: 'Quota rungs burned', before: 18, after: 0, unit: '', delta: '18 → 0 rungs', src: 'CS 14', href: 'multi-provider-quota-routing.html' },
+    { title: 'axe violations', before: 184, after: 0, unit: '', delta: '184 → 0', src: 'CS 24', href: 'case-studies/streaming-voice-vision-taint-a11y-verification.html' }
+  ];
+  var meIndex = 0;
+  var meSlider = document.getElementById('me-slider');
+  var meVal = document.getElementById('me-val');
+  var meDelta = document.getElementById('me-delta');
+  var meTitle = document.getElementById('me-title');
+
+  function renderMini() {
+    var p = ME_PAIRS[meIndex];
+    if (!p || !meVal) return;
+    var t = (parseFloat(meSlider && meSlider.value) || 0) / 100;
+    var v = lerp(p.before, p.after, t);
+    var shown = Math.abs(v - Math.round(v)) < 0.05 ? String(Math.round(v)) : v.toFixed(1);
+    meVal.textContent = shown + p.unit;
+    meDelta.textContent = p.delta;
+    if (meTitle) meTitle.textContent = p.title;
+  }
+  if (meSlider) meSlider.addEventListener('input', renderMini);
+  $$('.me-pill').forEach(function (pill) {
+    pill.addEventListener('click', function () {
+      meIndex = parseInt(pill.getAttribute('data-me'), 10) || 0;
+      $$('.me-pill').forEach(function (p) { p.classList.toggle('active', p === pill); });
+      renderMini();
+    });
+  });
+  renderMini();
+
+  /* ----------------------------------------------------------- nav / menu */
+  var burger = document.getElementById('nav-burger');
+  var navLinks = $('.nav-links');
+  if (burger && navLinks) {
+    burger.addEventListener('click', function () {
+      var open = navLinks.classList.toggle('is-open');
+      burger.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    navLinks.addEventListener('click', function (ev) {
+      if (ev.target.tagName === 'A') {
+        navLinks.classList.remove('is-open');
+        burger.setAttribute('aria-expanded', 'false');
+      }
+    });
+  }
+
+  var navAnchors = $$('.nav-links a');
+  var sectionIds = navAnchors.map(function (a) { return (a.getAttribute('href') || '').replace('#', ''); });
+  function markCurrent() {
+    var y = window.scrollY + 140;
+    var current = sectionIds[0];
+    for (var i = 0; i < sectionIds.length; i++) {
+      var el = document.getElementById(sectionIds[i]);
+      if (el && el.offsetTop <= y) current = sectionIds[i];
+    }
+    navAnchors.forEach(function (a) {
+      a.classList.toggle('is-current', a.getAttribute('href') === '#' + current);
+    });
+  }
+
+  /* ------------------------------------------------------- scroll reveal */
+  function observeReveals() {
+    var els = $$('.reveal');
+    if (!('IntersectionObserver' in window)) {
+      els.forEach(function (el) { el.classList.add('in'); });
+      return;
+    }
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (en.isIntersecting) {
+          en.target.classList.add('in');
+          io.unobserve(en.target);
+        }
+      });
+    }, { rootMargin: '0px 0px 80px 0px', threshold: 0.01 });
+    var fold = window.innerHeight * 1.15;
+    els.forEach(function (el, i) {
+      if (el.getBoundingClientRect().top < fold) {
+        el.classList.add('in');
+      } else {
+        el.style.transitionDelay = (Math.min(i % 8, 7) * 45) + 'ms';
+        io.observe(el);
+      }
+    });
+  }
+
+  /* -------------------------------------------------- deep-link housekeeping */
+  function openDeepLinkedDetails() {
+    var params = new URLSearchParams(window.location.search);
+    if (params.get('bench') || params.get('chapter') || params.get('intro')) {
+      var det = document.getElementById('hb-details');
+      if (det) det.open = true;
+      var intro = document.getElementById('intro-showcase');
+      if (intro && intro.scrollIntoView) {
+        setTimeout(function () { intro.scrollIntoView({ behavior: REDUCED ? 'auto' : 'smooth', block: 'center' }); }, 220);
+      }
+    }
+  }
+
+  /* ------------------------------------------------------------- pointer */
+  window.addEventListener('mousemove', function (ev) {
+    pointer.x = ev.clientX; pointer.y = ev.clientY; pointer.active = true;
+  }, { passive: true });
+  window.addEventListener('mouseleave', function () { pointer.active = false; });
+
+  window.addEventListener('scroll', function () {
+    var y = window.scrollY;
+    scrollVel = clamp((y - lastScrollY) * 0.4, -26, 26);
+    lastScrollY = y;
+    updateProgress();
+    markCurrent();
+  }, { passive: true });
+
+  window.addEventListener('resize', function () {
+    sizeField();
+    buildField();
+  });
+
+  /* ----------------------------------------------------------- the loop */
+  var lastT = 0;
+  function loop(t) {
+    var dt = Math.min(48, t - lastT || 16);
+    lastT = t;
+    scrollVel *= 0.9;
+    if (!REDUCED) {
+      drawField(t);
+      drawStage(dt);
+    }
+    requestAnimationFrame(loop);
+  }
+
+  function boot() {
+    sizeField();
+    buildField();
+    updateProgress();
+    markCurrent();
+    observeReveals();
+    openDeepLinkedDetails();
+    onThemeChange(function () { if (REDUCED) { drawField(0); drawStage(16); } });
+    if (REDUCED) { drawField(0); drawStage(16); }
+    requestAnimationFrame(loop);
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', boot);
+  } else {
+    boot();
+  }
+})();

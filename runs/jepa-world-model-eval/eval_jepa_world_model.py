@@ -742,6 +742,8 @@ def run_benchmark(seed: int = DEFAULT_SEED) -> dict[str, Any]:
 
 def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     """Generate publication-grade SVG and PNG benchmark charts."""
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -752,24 +754,57 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
         "axes.titlesize": 10.2,
         "axes.titleweight": "bold",
         "axes.labelsize": 9.2,
-        "axes.edgecolor": "#334155",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "axes.facecolor": "#141922",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
         "axes.linewidth": 0.9,
         "axes.grid": True,
-        "grid.color": "#e2e8f0",
+        "grid.color": "#242c38",
         "grid.linewidth": 0.7,
         "grid.linestyle": "--",
+        "patch.edgecolor": "#2f3947",
         "legend.frameon": True,
-        "legend.facecolor": "#ffffff",
-        "legend.edgecolor": "#cbd5e1",
-        "figure.facecolor": "#ffffff",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+        "figure.facecolor": "#0f1319",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "svg.fonttype": "none",
+        "svg.hashsalt": "jepa-world-model-eval-20261218",
     })
 
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
+
     colors = {
-        "jepa_vicreg_ema": "#0f766e",
-        "jepa_no_ema_vicreg": "#7c3aed",
-        "jepa_no_reg_ema": "#d97706",
-        "jepa_naive_collapse": "#64748b",
-        "pixel_recon": "#dc2626",
+        "jepa_vicreg_ema": "#3ddc97",
+        "jepa_no_ema_vicreg": "#a78bfa",
+        "jepa_no_reg_ema": "#ffb454",
+        "jepa_naive_collapse": "#94a3b8",
+        "pixel_recon": "#f87171",
     }
     labels = {
         "jepa_vicreg_ema": "JEPA + VICReg + EMA",
@@ -791,7 +826,7 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
         "CS 27: JEPA Latent Prediction vs Pixel Reconstruction (Offline Deterministic Eval, n=360 test, seed=20261218)",
         fontsize=11.8,
         fontweight="bold",
-        color="#0f172a",
+        color="#e9edf4",
         y=0.98,
     )
 
@@ -846,19 +881,19 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     x_idx = np.arange(len(ema))
     accs = [r["probe_accuracy"] * 100.0 for r in ema]
     cos_vals = [r["pred_cosine_sim"] for r in ema]
-    bars = ax.bar(x_idx, accs, width=0.58, color="#0f766e", alpha=0.84, label="Probe Accuracy (%)")
+    bars = ax.bar(x_idx, accs, width=0.58, color="#3ddc97", alpha=0.84, label="Probe Accuracy (%)")
     ax.set_xticks(x_idx)
     ax.set_xticklabels(m_labels)
     ax.set_ylim(0, 110)
     ax.set_title("D. EMA Momentum Ablation (JEPA+VICReg, sigma=1.0, occ=0.25)")
     ax.set_xlabel("Target Encoder EMA Momentum (m)")
-    ax.set_ylabel("Linear-Probe Accuracy (%)", color="#0f766e")
+    ax.set_ylabel("Linear-Probe Accuracy (%)", color="#3ddc97")
     for b, val in zip(bars, accs):
-        ax.text(b.get_x() + b.get_width() / 2.0, val + 1.8, f"{val:.1f}", ha="center", va="bottom", fontsize=7.3, color="#0f172a")
+        ax.text(b.get_x() + b.get_width() / 2.0, val + 1.8, f"{val:.1f}", ha="center", va="bottom", fontsize=7.3, color="#e9edf4")
     ax2 = ax.twinx()
-    ax2.plot(x_idx, cos_vals, color="#d97706", marker="o", linewidth=2.0, markersize=5.2, label="Pred. Cosine Sim.")
+    ax2.plot(x_idx, cos_vals, color="#ffb454", marker="o", linewidth=2.0, markersize=5.2, label="Pred. Cosine Sim.")
     ax2.set_ylim(-0.05, 0.55)
-    ax2.set_ylabel("One-Step Latent Cosine Sim.", color="#b45309")
+    ax2.set_ylabel("One-Step Latent Cosine Sim.", color="#ffb454")
     ax2.grid(False)
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
@@ -867,9 +902,14 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     plt.tight_layout(rect=[0.0, 0.01, 1.0, 0.945])
     svg_path = out_dir / "chart_jepa_vs_recon.svg"
     png_path = out_dir / "chart_jepa_vs_recon.png"
-    fig.savefig(svg_path, format="svg")
-    fig.savefig(png_path, format="png", dpi=180)
+    fig.savefig(svg_path, format="svg", metadata={"Date": None})
+    fig.savefig(png_path, format="png", dpi=180, metadata={"Software": None})
     plt.close(fig)
+    _annotate_svg_a11y(
+        svg_path,
+        "CS 27 — JEPA latent prediction vs pixel reconstruction benchmark",
+        "Four-panel figure comparing JEPA variants and pixel reconstruction across IID distractor accuracy, embedding std collapse diagnostic, correlated clutter accuracy, and EMA momentum ablation.",
+    )
 
     # Secondary chart: Occlusion robustness & FLOPs breakdown
     fig2, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(11.2, 4.2), dpi=180)
@@ -877,7 +917,7 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
         "CS 27: Partial Spatial Occlusion Robustness & Compute Efficiency (sigma_dist=1.0, seed=20261218)",
         fontsize=11.4,
         fontweight="bold",
-        color="#0f172a",
+        color="#e9edf4",
         y=0.98,
     )
     osweep = results["occ_sweep"]
@@ -899,13 +939,13 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     flops_enc = [op_row["models"][m]["compute"]["encoder_flops_per_sample"] for m in m_order]
     flops_head = [op_row["models"][m]["compute"]["head_flops_per_sample"] for m in m_order]
     flops_tgt = [op_row["models"][m]["compute"]["target_encoder_flops_per_sample"] for m in m_order]
-    ax_r.bar(x_pos, flops_enc, width=0.56, color="#0f766e", label="Online Encoder")
-    ax_r.bar(x_pos, flops_head, width=0.56, bottom=flops_enc, color="#0284c7", label="Predictor / Pixel Decoder")
+    ax_r.bar(x_pos, flops_enc, width=0.56, color="#3ddc97", label="Online Encoder")
+    ax_r.bar(x_pos, flops_head, width=0.56, bottom=flops_enc, color="#38bdf8", label="Predictor / Pixel Decoder")
     bottom2 = [e + h for e, h in zip(flops_enc, flops_head)]
-    ax_r.bar(x_pos, flops_tgt, width=0.56, bottom=bottom2, color="#d97706", label="EMA Target Enc. (no grad)")
+    ax_r.bar(x_pos, flops_tgt, width=0.56, bottom=bottom2, color="#ffb454", label="EMA Target Enc. (no grad)")
     for i, (e, h, t) in enumerate(zip(flops_enc, flops_head, flops_tgt)):
         tot = e + h + t
-        ax_r.text(i, tot + 250, f"{tot:,}\n(head {h:,})", ha="center", va="bottom", fontsize=6.8)
+        ax_r.text(i, tot + 250, f"{tot:,}\n(head {h:,})", ha="center", va="bottom", fontsize=6.8, color="#e9edf4")
     ax_r.set_xticks(x_pos)
     ax_r.set_xticklabels(short_labels, fontsize=7.8)
     ax_r.set_ylim(0, max(e + h + t for e, h, t in zip(flops_enc, flops_head, flops_tgt)) * 1.38)
@@ -916,9 +956,14 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     plt.tight_layout(rect=[0.0, 0.01, 1.0, 0.93])
     occ_svg = out_dir / "chart_occlusion_and_flops.svg"
     occ_png = out_dir / "chart_occlusion_and_flops.png"
-    fig2.savefig(occ_svg, format="svg")
-    fig2.savefig(occ_png, format="png", dpi=180)
+    fig2.savefig(occ_svg, format="svg", metadata={"Date": None})
+    fig2.savefig(occ_png, format="png", dpi=180, metadata={"Software": None})
     plt.close(fig2)
+    _annotate_svg_a11y(
+        occ_svg,
+        "CS 27 — Spatial occlusion robustness and forward FLOPs breakdown",
+        "Two-panel figure showing linear-probe accuracy versus context frame spatial occlusion ratio and stacked per-sample analytical forward FLOPs breakdown across five models.",
+    )
 
     return [svg_path.name, png_path.name, occ_svg.name, occ_png.name]
 

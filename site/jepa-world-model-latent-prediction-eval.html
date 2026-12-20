@@ -32,6 +32,7 @@
   }
 }
 </script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -42,7 +43,7 @@
       <a href="proof-matrix.html">Proof Matrix</a> ·
       <a href="playground.html?case=cs27">Playground</a> ·
       <a href="audit.html#onsite-practice">Playbook</a>
-    </nav>
+     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
   </div>
 </header>
 <main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
@@ -64,11 +65,11 @@
   <section aria-labelledby="charts">
     <h2 id="charts">Measured Benchmark Charts</h2>
     <figure style="margin:18px 0">
-      <img src="../runs/jepa-world-model-eval/chart_jepa_vs_recon.png" alt="4-panel benchmark chart comparing JEPA variants and pixel reconstruction across IID distractor accuracy, embedding std collapse diagnostic, correlated clutter accuracy, and EMA momentum ablation" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <img src="media/charts/jepa-world-model-eval/chart_jepa_vs_recon.png" alt="4-panel benchmark chart comparing JEPA variants and pixel reconstruction across IID distractor accuracy, embedding std collapse diagnostic, correlated clutter accuracy, and EMA momentum ablation" style="width:100%;height:auto;border-radius:8px;">
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Primary 4-panel deterministic offline evaluation (<code>seed=20261218</code>, <code>n=360</code> test). Panel B exposes naive collapse (<code>std &lt; 0.05</code>) and unregularized drift (<code>std → 2.11</code>) against VICReg stabilization (<code>≈1.05</code>).</figcaption>
     </figure>
     <figure style="margin:18px 0">
-      <img src="../runs/jepa-world-model-eval/chart_occlusion_and_flops.png" alt="2-panel benchmark chart showing linear-probe accuracy under spatial block occlusion and analytical per-sample forward FLOPs breakdown" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <img src="media/charts/jepa-world-model-eval/chart_occlusion_and_flops.png" alt="2-panel benchmark chart showing linear-probe accuracy under spatial block occlusion and analytical per-sample forward FLOPs breakdown" style="width:100%;height:auto;border-radius:8px;">
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 2. Context block-masking robustness (left) and exact analytical forward FLOPs breakdown accounting for the EMA target-encoder branch (right).</figcaption>
     </figure>
   </section>
@@ -90,5 +91,6 @@
     <span><a href="index.html">← back to the portfolio</a></span>
   </div>
 </footer>
+<script src="app.js" defer></script>
 </body>
 </html>

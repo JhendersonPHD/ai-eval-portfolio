@@ -469,18 +469,68 @@ def main() -> int:
     out.write_text(blob)
 
     # ---- Charts -------------------------------------------------------------
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
+    from cycler import cycler
     import matplotlib.pyplot as plt
+
+    plt.rcParams.update({
+        "svg.fonttype": "none",
+        "svg.hashsalt": "moe-kv-slo-eval-20261218",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "axes.grid": True,
+        "grid.alpha": 0.65,
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+        "axes.prop_cycle": cycler(color=["#5b9dff", "#ffb454", "#3ddc97", "#f87171", "#a78bfa", "#38bdf8"]),
+    })
+
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
 
     nodes = [node_of[h] for h in TOADS]
     chart_dir = HERE / "charts"
     chart_dir.mkdir(exist_ok=True)
 
-    def save(fig, stem):
-        fig.savefig(chart_dir / f"{stem}.svg")
-        fig.savefig(chart_dir / f"{stem}.png", dpi=180)
+    def save(fig, stem, title, desc):
+        svg_path = chart_dir / f"{stem}.svg"
+        png_path = chart_dir / f"{stem}.png"
+        fig.savefig(svg_path, metadata={"Date": None})
+        fig.savefig(png_path, dpi=180, metadata={"Software": None})
         plt.close(fig)
+        _annotate_svg_a11y(svg_path, title, desc)
 
     # Chart 1 — latency percentiles (TTFT/TPOT/ITL p50/p95/p99) per node.
     fig, axes = plt.subplots(1, 3, figsize=(15, 4.6))
@@ -501,28 +551,39 @@ def main() -> int:
                  f"capture {CAPTURE_DATE})")
     fig.legend(loc="upper right")
     fig.tight_layout()
-    save(fig, "chart_latency_percentiles")
+    save(
+        fig,
+        "chart_latency_percentiles",
+        "CS 31 — Live TTFT, TPOT, and ITL latency percentiles per node",
+        f"Three-panel log-scale grouped bar chart showing p50, p95, and p99 TTFT, TPOT, and ITL milliseconds across Node-A, Node-B, and Node-C from capture {CAPTURE_DATE}.",
+    )
 
     # Chart 2 — concurrency curve.
     cs = [lv["concurrency"] for lv in levels]
     fig, ax1 = plt.subplots(figsize=(8, 5))
     ax1.plot(cs, [lv["aggregate_decode_tps"] for lv in levels], "o-",
-             color="#1f77b4", label="aggregate decode tok/s")
+             color="#5b9dff", label="aggregate decode tok/s")
     ax1.set_xlabel("concurrent streams (sticky 2-turn conversations)")
-    ax1.set_ylabel("aggregate decode tok/s", color="#1f77b4")
+    ax1.set_ylabel("aggregate decode tok/s", color="#5b9dff")
     ax2 = ax1.twinx()
+    ax2.grid(False)
     ax2.plot(cs, [lv["ttft_p95_ms"] for lv in levels], "s--",
-             color="#d62728", label="TTFT p95 (ms)")
+             color="#f87171", label="TTFT p95 (ms)")
     ax2.plot(cs, [lv["ttft_p50_ms"] for lv in levels], "s:",
-             color="#d62728", alpha=0.55, label="TTFT p50 (ms)")
-    ax2.set_ylabel("TTFT (ms)", color="#d62728")
+             color="#f87171", alpha=0.65, label="TTFT p50 (ms)")
+    ax2.set_ylabel("TTFT (ms)", color="#f87171")
     h1, l1_ = ax1.get_legend_handles_labels()
     h2, l2_ = ax2.get_legend_handles_labels()
     ax1.legend(h1 + h2, l1_ + l2_, loc="upper left", fontsize=8)
     ax1.set_title(f"CS 31 — concurrency curve (c=1..12): {curve['agg_tps_scaling_x']}x "
                   f"aggregate vs {curve['ttft_p95_growth_x']}x TTFT-p95 growth")
     fig.tight_layout()
-    save(fig, "chart_concurrency_curve")
+    save(
+        fig,
+        "chart_concurrency_curve",
+        "CS 31 — Concurrency curve (c=1 to 12 streams)",
+        f"Dual-axis line chart comparing aggregate decode tokens per second ({curve['agg_tps_scaling_x']}x scaling) against TTFT p50 and p95 latency ({curve['ttft_p95_growth_x']}x growth) across concurrency levels 1, 3, 6, and 12.",
+    )
 
     # Chart 3 — long-context memory scaling.
     rows = longctx["ladder_148k"] + [r for r in longctx["ceiling_156k"] if r]
@@ -530,19 +591,25 @@ def main() -> int:
     ttfts = [r["ttft_ms"] for r in rows if r.get("prompt_tokens")]
     decs = [r["decode_tok_per_s"] for r in rows if r.get("prompt_tokens")]
     fig, ax1 = plt.subplots(figsize=(8, 5))
-    ax1.plot(xs, ttfts, "o-", color="#d62728", label="TTFT (ms)")
+    ax1.plot(xs, ttfts, "o-", color="#f87171", label="TTFT (ms)")
     ax1.set_xlabel("prompt tokens (needles in context)")
-    ax1.set_ylabel("TTFT (ms)", color="#d62728")
+    ax1.set_ylabel("TTFT (ms)", color="#f87171")
     ax2 = ax1.twinx()
-    ax2.plot(xs, decs, "o--", color="#2ca02c", label="decode tok/s")
-    ax2.set_ylabel("decode tok/s", color="#2ca02c")
+    ax2.grid(False)
+    ax2.plot(xs, decs, "o--", color="#3ddc97", label="decode tok/s")
+    ax2.set_ylabel("decode tok/s", color="#3ddc97")
     h1, l1_ = ax1.get_legend_handles_labels()
     h2, l2_ = ax2.get_legend_handles_labels()
     ax1.legend(h1 + h2, l1_ + l2_, loc="upper left", fontsize=8)
     ax1.set_title("CS 31 — long-context scaling: prefill TTFT grows, decode "
                   "holds (148k ladder + 156k ceiling, needles 4/4 correct)")
     fig.tight_layout()
-    save(fig, "chart_long_context_scaling")
+    save(
+        fig,
+        "chart_long_context_scaling",
+        "CS 31 — Long-context scaling: TTFT and decode speed up to 156k tokens",
+        "Dual-axis line chart showing prompt prefill TTFT milliseconds and steady decode tokens per second across the 148k needle ladder and warm-prefix 156k ceiling runs.",
+    )
 
     # Chart 4 — MTP acceptance: fixed harness vs live gauge vs lifetime.
     fig, ax = plt.subplots(figsize=(9, 5))
@@ -560,7 +627,12 @@ def main() -> int:
     ax.set_title("CS 31 — MTP acceptance: ceiling probe vs operating point vs lifetime")
     ax.legend(fontsize=8)
     fig.tight_layout()
-    save(fig, "chart_mtp_acceptance")
+    save(
+        fig,
+        "chart_mtp_acceptance",
+        "CS 31 — MTP speculative draft acceptance by node",
+        "Grouped bar chart comparing fixed-harness ceiling probe, live gauge operating point, and lifetime cumulative speculative draft acceptance percentages for Node-A, Node-B, and Node-C.",
+    )
 
     md5 = hashlib.md5(blob.encode()).hexdigest()
     print(f"WROTE {out} md5={md5} charts=4 slo_fleet="

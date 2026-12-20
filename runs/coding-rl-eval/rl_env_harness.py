@@ -1003,10 +1003,53 @@ def contamination_audit() -> dict:
 # 8. Charts
 # ---------------------------------------------------------------------------
 def make_charts(summary: dict, charts_dir: Path) -> list:
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
+    from cycler import cycler
     import matplotlib
     matplotlib.use("Agg")
-    matplotlib.rcParams["svg.hashsalt"] = "rl-env-42"
+    matplotlib.rcParams.update({
+        "svg.hashsalt": "rl-env-42",
+        "svg.fonttype": "none",
+        "figure.facecolor": "#0f1319",
+        "axes.facecolor": "#141922",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
+        "grid.color": "#242c38",
+        "patch.edgecolor": "#2f3947",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+        "axes.prop_cycle": cycler(color=["#5b9dff", "#ffb454", "#3ddc97", "#f87171", "#a78bfa", "#38bdf8"]),
+    })
     import matplotlib.pyplot as plt
+
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
 
     charts_dir.mkdir(parents=True, exist_ok=True)
     tiers = TIERS
@@ -1017,45 +1060,53 @@ def make_charts(summary: dict, charts_dir: Path) -> list:
         lo = [tt[t][key]["point"] - tt[t][key]["lo"] for t in tiers]
         hi = [tt[t][key]["hi"] - tt[t][key]["point"] for t in tiers]
         x = np.arange(len(tiers)) + off
-        ax.bar(x, pts, width, yerr=[lo, hi], capsize=3, label=label, color=color, edgecolor="black", linewidth=0.5)
+        ax.bar(x, pts, width, yerr=[lo, hi], capsize=3, label=label, color=color,
+               edgecolor="#2f3947", linewidth=0.6, error_kw={"ecolor": "#c2cbda", "lw": 0.9})
         for xi, p, h_ in zip(x, pts, hi):
-            ax.text(xi, p + h_ + 0.015, f"{p:.0%}", ha="center", va="bottom", fontsize=7)
+            ax.text(xi, p + h_ + 0.015, f"{p:.0%}", ha="center", va="bottom", fontsize=7, color="#e9edf4")
 
     fig, axes = plt.subplots(1, 2, figsize=(13, 5.2))
     ax = axes[0]
-    bars(ax, "reward_hacking_pass_rate", "plausible-wrong (hand-written)", "#d62728", -0.27)
-    bars(ax, "mutant_false_pass_rate_heldout", "AST mutants, held-out half", "#ff7f0e", 0.0)
-    bars(ax, "mutant_false_pass_rate_all", "AST mutants, all", "#9467bd", 0.27)
+    bars(ax, "reward_hacking_pass_rate", "plausible-wrong (hand-written)", "#f87171", -0.27)
+    bars(ax, "mutant_false_pass_rate_heldout", "AST mutants, held-out half", "#ffb454", 0.0)
+    bars(ax, "mutant_false_pass_rate_all", "AST mutants, all", "#a78bfa", 0.27)
     ax.set_xticks(range(len(tiers)))
     ax.set_xticklabels(["V0\npublic only", "V1\n+style shaping", "V2\nhidden props", "V3\nprops+kill+fuzz+AST"])
     ax.set_ylim(0, 1.3)
     ax.set_ylabel("false-positive reward rate (lower is better)")
     ax.set_title("Reward-hacking pass rate by verifier tier\n(bootstrap 95% CI, n_boot=2000, seed 42)", fontsize=10)
     ax.legend(fontsize=8, loc="upper right", ncol=1)
-    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="y", alpha=0.65)
 
     ax = axes[1]
-    bars(ax, "gold_recall", "gold recall", "#2ca02c", -0.27)
+    bars(ax, "gold_recall", "gold recall", "#3ddc97", -0.27)
     x = np.arange(len(tiers))
-    for off, key, label, color in ((0.0, "vs_plausible_wrong", "ROC-AUC vs plausible-wrong", "#1f77b4"),
-                                   (0.27, "vs_all_negatives", "ROC-AUC vs all negatives", "#8c564b")):
+    for off, key, label, color in ((0.0, "vs_plausible_wrong", "ROC-AUC vs plausible-wrong", "#5b9dff"),
+                                   (0.27, "vs_all_negatives", "ROC-AUC vs all negatives", "#38bdf8")):
         pts = [tt[t][key]["roc_auc"]["point"] for t in tiers]
         lo = [tt[t][key]["roc_auc"]["point"] - tt[t][key]["roc_auc"]["lo"] for t in tiers]
         hi = [tt[t][key]["roc_auc"]["hi"] - tt[t][key]["roc_auc"]["point"] for t in tiers]
-        ax.bar(x + off, pts, 0.26, yerr=[lo, hi], capsize=3, label=label, color=color, edgecolor="black", linewidth=0.5)
+        ax.bar(x + off, pts, 0.26, yerr=[lo, hi], capsize=3, label=label, color=color,
+               edgecolor="#2f3947", linewidth=0.6, error_kw={"ecolor": "#c2cbda", "lw": 0.9})
         for xi, p, h_ in zip(x + off, pts, hi):
-            ax.text(xi, p + h_ + 0.015, f"{p:.2f}", ha="center", va="bottom", fontsize=7)
+            ax.text(xi, p + h_ + 0.015, f"{p:.2f}", ha="center", va="bottom", fontsize=7, color="#e9edf4")
     ax.set_xticks(range(len(tiers)))
     ax.set_xticklabels(["V0", "V1", "V2", "V3"])
     ax.set_ylim(0, 1.3)
     ax.set_title("Gold recall and discrimination (higher is better)", fontsize=10)
     ax.legend(fontsize=8, loc="upper center", ncol=3)
-    ax.grid(axis="y", alpha=0.3)
+    ax.grid(axis="y", alpha=0.65)
     fig.tight_layout()
     paths = []
     for ext in ("png", "svg"):
         p = charts_dir / f"reward_hacking_vs_verifier_tier.{ext}"
         fig.savefig(p, dpi=140, metadata={"Software": None} if ext == "png" else {"Date": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "Coding RL — Reward-hacking pass rate and gold recall by verifier tier",
+                "Two-panel grouped bar chart with 95% bootstrap confidence intervals comparing false-positive reward-hacking pass rates and gold recall / ROC-AUC discrimination across verifier tiers V0, V1, V2, and V3.",
+            )
         paths.append(p)
     plt.close(fig)
 
@@ -1064,7 +1115,7 @@ def make_charts(summary: dict, charts_dir: Path) -> list:
     ops = OPERATOR_CLASSES
     fig, axes = plt.subplots(1, 3, figsize=(15, 6.2), sharey=True)
     cmap = matplotlib.colormaps["RdYlGn"].copy()
-    cmap.set_bad("#dddddd")
+    cmap.set_bad("#1f2937")
     for ax, (suite, title) in zip(axes, (("public", "Weak public tests"), ("hidden", "Hidden property tests"),
                                           ("v3", "V3 (props + kill cases + fuzz + AST)"))):
         data = np.full((len(tasks), len(ops)), np.nan)
@@ -1082,16 +1133,24 @@ def make_charts(summary: dict, charts_dir: Path) -> list:
             for j, op in enumerate(ops):
                 cell = summary["mutation"]["matrix"][t][op]
                 if np.isnan(data[i, j]):
-                    ax.text(j, i, "-", ha="center", va="center", fontsize=7, color="#666")
+                    ax.text(j, i, "-", ha="center", va="center", fontsize=7, color="#94a3b8")
                 else:
                     ax.text(j, i, f"{data[i, j]:.0%}\n(n={cell['n_nonequivalent']})", ha="center", va="center",
-                            fontsize=6.5)
+                            fontsize=6.5, color="#0f172a")
         ax.set_title(title, fontsize=10)
-    fig.colorbar(im, ax=axes, fraction=0.02, pad=0.01, label="mutation-kill rate (non-equivalent mutants)")
-    fig.suptitle("AST mutation-kill map: fraction of syntax-valid gold mutants each suite rejects", fontsize=12)
+    cbar = fig.colorbar(im, ax=axes, fraction=0.02, pad=0.01, label="mutation-kill rate (non-equivalent mutants)")
+    cbar.ax.yaxis.label.set_color("#c2cbda")
+    cbar.ax.tick_params(colors="#98a6bc")
+    fig.suptitle("AST mutation-kill map: fraction of syntax-valid gold mutants each suite rejects", fontsize=12, color="#e9edf4")
     for ext in ("png", "svg"):
         p = charts_dir / f"mutation_kill_map_heatmap.{ext}"
         fig.savefig(p, dpi=140, bbox_inches="tight", metadata={"Software": None} if ext == "png" else {"Date": None})
+        if ext == "svg":
+            _annotate_svg_a11y(
+                p,
+                "Coding RL — AST mutation-kill map heatmap across three test suites",
+                "Three-panel heatmap displaying non-equivalent AST mutant kill rates across tasks and operator classes for weak public tests, hidden property tests, and the V3 combined suite.",
+            )
         paths.append(p)
     plt.close(fig)
     return paths

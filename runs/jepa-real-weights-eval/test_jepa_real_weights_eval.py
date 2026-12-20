@@ -177,7 +177,7 @@ def test_site_html_charts_section() -> None:
     html = SITE_HTML.read_text(encoding="utf-8")
     assert 'id="charts"' in html
     for name in ("jepa_clutter_temporal_comparison.png", "jepa_occlusion_rankme_anisotropy.png"):
-        assert f"../runs/jepa-real-weights-eval/{name}" in html
+        assert f"media/charts/jepa-real-weights-eval/{name}" in html and (SITE_HTML.parent / "media/charts/jepa-real-weights-eval" / name).exists()
         assert (SITE_HTML.parent.parent / "runs" / "jepa-real-weights-eval" / name).is_file()
 
 

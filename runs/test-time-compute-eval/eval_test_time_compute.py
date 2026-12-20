@@ -368,6 +368,8 @@ def run_benchmark(seed: int = DEFAULT_SEED) -> dict[str, Any]:
 
 def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     """Generate publication-grade SVG and PNG benchmark charts."""
+    import re as _re
+    from xml.sax.saxutils import escape as _xml_escape
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
@@ -378,24 +380,57 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
         "axes.titlesize": 10.2,
         "axes.titleweight": "bold",
         "axes.labelsize": 9.2,
-        "axes.edgecolor": "#334155",
+        "axes.edgecolor": "#2f3947",
+        "axes.labelcolor": "#c2cbda",
+        "axes.titlecolor": "#e9edf4",
+        "axes.facecolor": "#141922",
+        "text.color": "#e9edf4",
+        "xtick.color": "#98a6bc",
+        "ytick.color": "#98a6bc",
         "axes.linewidth": 0.9,
         "axes.grid": True,
-        "grid.color": "#e2e8f0",
+        "grid.color": "#242c38",
         "grid.linewidth": 0.7,
         "grid.linestyle": "--",
+        "patch.edgecolor": "#2f3947",
         "legend.frameon": True,
-        "legend.facecolor": "#ffffff",
-        "legend.edgecolor": "#cbd5e1",
-        "figure.facecolor": "#ffffff",
+        "legend.facecolor": "#1a2029",
+        "legend.edgecolor": "#2f3947",
+        "legend.labelcolor": "#e9edf4",
+        "figure.facecolor": "#0f1319",
+        "savefig.facecolor": "#0f1319",
+        "savefig.edgecolor": "#2f3947",
+        "svg.fonttype": "none",
+        "svg.hashsalt": "test-time-compute-eval-20261218",
     })
 
+    def _annotate_svg_a11y(svg_path: Path, title: str, desc: str) -> None:
+        text = svg_path.read_text(encoding="utf-8")
+        slug = _re.sub(r"[^a-z0-9]+", "-", svg_path.stem.lower()).strip("-") or "chart"
+        tid, did = f"{slug}-title", f"{slug}-desc"
+        et = _xml_escape(title, {'"': "&quot;"})
+        ed = _xml_escape(desc, {'"': "&quot;"})
+        text = _re.sub(rf'<title id="{_re.escape(tid)}">.*?</title>\s*', "", text, flags=_re.S)
+        text = _re.sub(rf'<desc id="{_re.escape(did)}">.*?</desc>\s*', "", text, flags=_re.S)
+
+        def _inject(m):
+            tag = m.group(0)
+            for attr in ("role", "aria-label", "aria-labelledby"):
+                tag = _re.sub(rf'\s+{attr}="[^"]*"', "", tag)
+            return tag[:-1] + f' role="img" aria-label="{et}" aria-labelledby="{tid} {did}">'
+
+        text = _re.sub(r"<svg\b[^>]*>", _inject, text, count=1)
+        block = f'\n <title id="{tid}">{et}</title>\n <desc id="{did}">{ed}</desc>'
+        text = _re.sub(r"(<svg\b[^>]*>)", lambda m: m.group(1) + block, text, count=1)
+        text = _re.sub(r"<dc:date>[^<]*</dc:date>", "<dc:date/>", text)
+        svg_path.write_text(text, encoding="utf-8")
+
     colors = {
-        "pass_at_1": "#64748b",
-        "majority_vote": "#0284c7",
-        "best_of_n_oracle": "#94a3b8",
-        "best_of_n_verifier": "#0f766e",
-        "verify_then_vote": "#7c3aed",
+        "pass_at_1": "#94a3b8",
+        "majority_vote": "#38bdf8",
+        "best_of_n_oracle": "#cbd5e1",
+        "best_of_n_verifier": "#3ddc97",
+        "verify_then_vote": "#a78bfa",
     }
     labels = {
         "pass_at_1": "Pass@1 (no extra compute)",
@@ -416,7 +451,7 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     fig, axes = plt.subplots(2, 2, figsize=(12.4, 8.4), dpi=180)
     fig.suptitle(
         "CS 28: Test-Time Compute Scaling — Strategy Economics (offline deterministic, n=600 problems, seed=20261218)",
-        fontsize=11.6, fontweight="bold", color="#0f172a", y=0.98,
+        fontsize=11.6, fontweight="bold", color="#e9edf4", y=0.98,
     )
 
     bs = results["budget_sweep"]
@@ -458,16 +493,16 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     cal = results["verifier_calibration"]
     ax = axes[1, 0]
     cx = [r["noise"] for r in cal]
-    ax.plot(cx, [r["auc"] for r in cal], color="#0f766e", marker="o", linewidth=2.0,
+    ax.plot(cx, [r["auc"] for r in cal], color="#3ddc97", marker="o", linewidth=2.0,
             markersize=5.5, label="Verifier AUC")
     ax2 = ax.twinx()
-    ax2.plot(cx, [r["ece"] for r in cal], color="#d97706", marker="s", linewidth=2.0,
+    ax2.plot(cx, [r["ece"] for r in cal], color="#ffb454", marker="s", linewidth=2.0,
              markersize=5.2, label="Verifier ECE")
     ax2.grid(False)
     ax.set_title("C. Verifier Ranking Quality & Calibration vs. Noise")
     ax.set_xlabel("Verifier Noise Std (sigma_v)")
-    ax.set_ylabel("Ranking AUC", color="#0f766e")
-    ax2.set_ylabel("Expected Calibration Error", color="#b45309")
+    ax.set_ylabel("Ranking AUC", color="#3ddc97")
+    ax2.set_ylabel("Expected Calibration Error", color="#ffb454")
     h1, l1 = ax.get_legend_handles_labels()
     h2, l2 = ax2.get_legend_handles_labels()
     ax.legend(h1 + h2, l1 + l2, loc="center right", fontsize=7.2)
@@ -480,14 +515,14 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     width = 0.36
     easy = [next(r for r in iso64 if r["strategy"] == s)["easy_accuracy"] * 100.0 for s in order]
     hard = [next(r for r in iso64 if r["strategy"] == s)["hard_accuracy"] * 100.0 for s in order]
-    ax.bar(x_pos - width / 2, easy, width=width, color="#0f766e", alpha=0.88, label="Easy regime")
-    ax.bar(x_pos + width / 2, hard, width=width, color="#dc2626", alpha=0.88, label="Hard regime")
+    ax.bar(x_pos - width / 2, easy, width=width, color="#3ddc97", alpha=0.88, label="Easy regime")
+    ax.bar(x_pos + width / 2, hard, width=width, color="#f87171", alpha=0.88, label="Hard regime")
     ax.set_xticks(x_pos)
     ax.set_xticklabels(["Pass@1", "Majority\nVote", "BoN\nOracle", "BoN\nVerifier", "Verify-\nthen-Vote"], fontsize=7.4)
     ax.set_ylim(0, 112)
     for xi, (e, h) in enumerate(zip(easy, hard)):
-        ax.text(xi - width / 2, e + 1.5, f"{e:.1f}", ha="center", va="bottom", fontsize=6.8)
-        ax.text(xi + width / 2, h + 1.5, f"{h:.1f}", ha="center", va="bottom", fontsize=6.8)
+        ax.text(xi - width / 2, e + 1.5, f"{e:.1f}", ha="center", va="bottom", fontsize=6.8, color="#e9edf4")
+        ax.text(xi + width / 2, h + 1.5, f"{h:.1f}", ha="center", va="bottom", fontsize=6.8, color="#e9edf4")
     ax.set_title("D. Difficulty Regimes at Iso-Compute (B=64 units)")
     ax.set_ylabel("Accuracy (%)")
     ax.legend(loc="upper right", fontsize=7.4)
@@ -495,15 +530,20 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     plt.tight_layout(rect=[0.0, 0.01, 1.0, 0.945])
     svg_path = out_dir / "chart_ttc_scaling.svg"
     png_path = out_dir / "chart_ttc_scaling.png"
-    fig.savefig(svg_path, format="svg")
-    fig.savefig(png_path, format="png", dpi=180)
+    fig.savefig(svg_path, format="svg", metadata={"Date": None})
+    fig.savefig(png_path, format="png", dpi=180, metadata={"Software": None})
     plt.close(fig)
+    _annotate_svg_a11y(
+        svg_path,
+        "CS 28 — Test-time compute scaling curves and verifier calibration",
+        "Four-panel figure comparing accuracy versus compute budget N, verifier noise sweep, AUC and ECE calibration curves, and easy vs hard regime accuracy at B=64 iso-compute.",
+    )
 
     # ---- Chart 2: iso-compute frontier & cost decomposition ----
     fig2, (ax_l, ax_r) = plt.subplots(1, 2, figsize=(11.6, 4.6), dpi=180)
     fig2.suptitle(
         "CS 28: Verifier Economics — Iso-Compute Frontier & Cost Decomposition (seed=20261218)",
-        fontsize=11.2, fontweight="bold", color="#0f172a", y=0.98,
+        fontsize=11.2, fontweight="bold", color="#e9edf4", y=0.98,
     )
 
     for strat in STRATEGIES:
@@ -515,7 +555,7 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
                   linewidth=2.0, markersize=5.5, label=labels[strat])
         for r in rows:
             ax_l.annotate(f"N={r['n_used']}", (r["cost_units"], r["accuracy"] * 100.0),
-                          textcoords="offset points", xytext=(4, 5), fontsize=6.4, color="#334155")
+                          textcoords="offset points", xytext=(4, 5), fontsize=6.4, color="#c2cbda")
     ax_l.set_xscale("log")
     ax_l.set_title("A. Iso-Compute Frontier: Accuracy vs. Total Compute Units")
     ax_l.set_xlabel("Total Compute Units (N x C_GEN [+ N x C_VER])")
@@ -531,10 +571,10 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
         r = next(rr for rr in bs if rr["strategy"] == s and rr["n"] == 64)
         gen_cost.append(r["n"] * C_GEN)
         ver_cost.append(r["n"] * C_VER if r["uses_verifier"] else 0.0)
-    ax_r.bar(x_pos, gen_cost, width=0.56, color="#0284c7", label="Sampling cost (N x C_GEN)")
-    ax_r.bar(x_pos, ver_cost, width=0.56, bottom=gen_cost, color="#d97706", label="Verifier cost (N x C_VER)")
+    ax_r.bar(x_pos, gen_cost, width=0.56, color="#38bdf8", label="Sampling cost (N x C_GEN)")
+    ax_r.bar(x_pos, ver_cost, width=0.56, bottom=gen_cost, color="#ffb454", label="Verifier cost (N x C_VER)")
     for i, (g, v) in enumerate(zip(gen_cost, ver_cost)):
-        ax_r.text(i, g + v + 2.0, f"{g + v:.0f}u", ha="center", va="bottom", fontsize=7.0)
+        ax_r.text(i, g + v + 2.0, f"{g + v:.0f}u", ha="center", va="bottom", fontsize=7.0, color="#e9edf4")
     short = ["Pass@1", "Majority\nVote", "BoN\nOracle", "BoN\nVerifier", "Verify-\nthen-Vote"]
     ax_r.set_xticks(x_pos)
     ax_r.set_xticklabels(short, fontsize=7.6)
@@ -546,9 +586,14 @@ def generate_charts(results: dict[str, Any], out_dir: Path) -> list[str]:
     plt.tight_layout(rect=[0.0, 0.02, 1.0, 0.92])
     econ_svg = out_dir / "chart_verifier_economics.svg"
     econ_png = out_dir / "chart_verifier_economics.png"
-    fig2.savefig(econ_svg, format="svg")
-    fig2.savefig(econ_png, format="png", dpi=180)
+    fig2.savefig(econ_svg, format="svg", metadata={"Date": None})
+    fig2.savefig(econ_png, format="png", dpi=180, metadata={"Software": None})
     plt.close(fig2)
+    _annotate_svg_a11y(
+        econ_svg,
+        "CS 28 — Verifier economics iso-compute frontier and cost decomposition",
+        "Two-panel chart showing accuracy versus total compute units across five strategies and the stacked sampling versus verifier cost decomposition at N=64.",
+    )
 
     return [svg_path.name, png_path.name, econ_svg.name, econ_png.name]
 

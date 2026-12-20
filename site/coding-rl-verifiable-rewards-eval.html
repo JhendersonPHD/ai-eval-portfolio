@@ -32,6 +32,7 @@
   }
 }
 </script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
 </head>
 <body>
 <a class="skip-link" href="#main">Skip to main content</a>
@@ -42,7 +43,7 @@
       <a href="proof-matrix.html">Proof Matrix</a> ·
       <a href="playground.html?case=cs30">Playground</a> ·
       <a href="audit.html#onsite-practice">Playbook</a>
-    </nav>
+     <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">◑</button></nav>
   </div>
 </header>
 <main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
@@ -66,11 +67,11 @@
   <section aria-labelledby="charts">
     <h2 id="charts">Measured Benchmark Charts</h2>
     <figure style="margin:18px 0">
-      <img src="../runs/coding-rl-eval/charts/reward_hacking_vs_verifier_tier.png" alt="Chart comparing reward-hacking pass rate and discrimination (ROC-AUC, F1) across verifier tiers V0 public tests, V1 style shaping, V2 hidden properties and V3 mutation-guided kill cases plus fuzz plus AST anti-hardcoding, with bootstrap 95% confidence intervals" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <img src="media/charts/coding-rl-eval/charts/reward_hacking_vs_verifier_tier.png" alt="Chart comparing reward-hacking pass rate and discrimination (ROC-AUC, F1) across verifier tiers V0 public tests, V1 style shaping, V2 hidden properties and V3 mutation-guided kill cases plus fuzz plus AST anti-hardcoding, with bootstrap 95% confidence intervals" style="width:100%;height:auto;border-radius:8px;">
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Reward hacking vs verifier tier (<code>n_boot=2000</code>, <code>seed=42</code>): the V0/V1 → V2 cliff (85.9% → 1.6%) and the V2 → V3 close-out (1.6% → 0.0%, rule-of-three upper bound ~4.7%).</figcaption>
     </figure>
     <figure style="margin:18px 0">
-      <img src="../runs/coding-rl-eval/charts/mutation_kill_map_heatmap.png" alt="Heatmap of mutation kill rates by task and AST operator class for weak public tests versus hidden property tests, showing boundary constants and flipped comparisons as the surviving weak spots" style="width:100%;height:auto;border-radius:8px;background:#fff">
+      <img src="media/charts/coding-rl-eval/charts/mutation_kill_map_heatmap.png" alt="Heatmap of mutation kill rates by task and AST operator class for weak public tests versus hidden property tests, showing boundary constants and flipped comparisons as the surviving weak spots" style="width:100%;height:auto;border-radius:8px;">
       <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 2. Mutation-kill map (196 non-equivalent mutants): weak public tests 81.1% vs hidden properties 99.0%; survivors concentrate on <code>const_boundary</code> (21.4%) and flipped comparisons.</figcaption>
     </figure>
   </section>
@@ -92,5 +93,6 @@
     <span><a href="index.html">← back to the portfolio</a></span>
   </div>
 </footer>
+<script src="app.js" defer></script>
 </body>
 </html>
