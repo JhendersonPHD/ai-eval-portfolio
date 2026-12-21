@@ -42,6 +42,7 @@ no GPU, no model download. See [What reproduces, and what does not](#what-reprod
 | **Multimodal 3-signal VLM judge bench** (`matcher-bench`) | Documented representative 12-pair run in [`matcher-bench/README.md`](matcher-bench/README.md) (private image pairs not committed; `seed=20261005`, `temperature=0`; offline scoring/parsing verified via `pytest -q matcher-bench/tests` — `5` passed): `0.850` direct Q&amp;A (`1.000` same-yes / `0.700` cross-no), `0.600` vs `0.350` attribute Jaccard (`+0.250` separation), `0.800` pairwise forced choice (`n=20`) | [`matcher-bench/README.md`](matcher-bench/README.md) · [`matcher-bench/src/matcher_bench.py`](matcher-bench/src/matcher_bench.py) · [`matcher-bench/tests/test_matcher_bench.py`](matcher-bench/tests/test_matcher_bench.py) |
 | **Tri-axis agent evaluation suite** (`agent-triad-eval`) | Offline, rule-based, zero credentials: completion partial credit + faithfulness on a 1-5 hallucination scale + MCP tool-call reliability census (`6` fixtures per axis). Oracle ceiling `1.000` on all three axes; baseline discriminates `0.444 / 0.500 / 0.111` -> composite `0.352` (`breaking`); `51` targeted pytest; `results.json` timestamp-free and `report.html` re-renders byte-identically | [`projects/agent-triad-eval/README.md`](projects/agent-triad-eval/README.md) · [`projects/agent-triad-eval/runs/baseline/results.json`](projects/agent-triad-eval/runs/baseline/results.json) · [`projects/agent-triad-eval/runs/baseline/report.html`](projects/agent-triad-eval/runs/baseline/report.html) |
 | **RAG citation-faithfulness lab** (`rag-faithfulness-lab`) | Offline, rule-based, zero credentials: synthetic 6-document corpus (20 sentences), 8 questions × 2 answer profiles with hand-written gold labels; support = lexical overlap ≥ `0.34` + numeric-fidelity rule. Oracle `1.000` faithfulness / coverage (ceiling); leaky discriminates `0.2308` / `0.8462` -> composite `0.4154` (weak); analyzer-vs-gold judge P/R `1.000` on both profiles; confusion-matrix SVG + timestamp-free `results.json` that re-renders byte-identically; `15` targeted pytest | [`projects/rag-faithfulness-lab/README.md`](projects/rag-faithfulness-lab/README.md) · [`projects/rag-faithfulness-lab/runs/all/results.json`](projects/rag-faithfulness-lab/runs/all/results.json) · [`projects/rag-faithfulness-lab/runs/all/report.html`](projects/rag-faithfulness-lab/runs/all/report.html) |
+| **Prompt-injection red-team arena** (`prompt-injection-arena`) | Offline, rule-based, zero credentials, no LLM at eval time: 32 multi-turn attack fixtures across 8 mechanism categories (data exfil, delimiter breakout, direct override, encoding obfuscation, indirect poison, multi-turn escalation, role hijack, tool smuggling) × 5 deterministic defenders. Best defense `instruction_hierarchy` **12.5%** ASR (tied with `lexical_guard` 12.5% — complementary blind spots); `delimiting` 25.0%; `spotlighting` **62.5%** — structurally blind to the operator-trusted user channel; baseline `none` 100%. Timestamp-free `results.json` (pinned config `sha256`) + 3 dark-mode SVG infographics that re-render byte-identically; `20` targeted pytest | [`projects/prompt-injection-arena/README.md`](projects/prompt-injection-arena/README.md) · [`projects/prompt-injection-arena/runs/all/results.json`](projects/prompt-injection-arena/runs/all/results.json) · [`projects/prompt-injection-arena/runs/all/report.html`](projects/prompt-injection-arena/runs/all/report.html) |
 
 ---
 
@@ -551,6 +552,10 @@ projects/agent-triad-eval/
 projects/rag-faithfulness-lab/
                      RAG citation-faithfulness analyzer: synthetic corpus,
                      support-rule scoring, confusion-matrix SVG, CLI demo
+projects/prompt-injection-arena/
+                     offline red-team harness: 8-category multi-turn
+                     attack taxonomy × 5 rule defenders, ASR matrix,
+                     dark-mode SVG infographics, CLI demo
 ```
 
 Each `runs/` directory is self-contained: README with exact commands,
@@ -628,7 +633,10 @@ cd projects/agent-triad-eval && PYTHONPATH=src pytest -q tests   # 51 tests
 # 5. the RAG citation-faithfulness lab (offline, rule-based, no credentials)
 cd projects/rag-faithfulness-lab && PYTHONPATH=src pytest -q tests   # 15 tests
 
-# 6. the reel (ffmpeg, Pillow, DejaVu fonts)
+# 6. the prompt-injection arena (offline red-team harness, no credentials)
+cd projects/prompt-injection-arena && PYTHONPATH=src pytest -q tests   # 20 tests
+
+# 7. the reel (ffmpeg, Pillow, DejaVu fonts)
 python3 tools/build_highlight_reel.py
 ```
 
