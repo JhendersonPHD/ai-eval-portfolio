@@ -1,0 +1,147 @@
+{
+ "config": {
+  "ARTIFACT_METADATA_FIELDS": [
+   "seed",
+   "seed_policy",
+   "config",
+   "config_sha256"
+  ],
+  "FORCE_EAGER_JS": "\nasync () => {\n  const imgs = Array.from(document.querySelectorAll('img[loading=\"lazy\"]'));\n  imgs.forEach(i => { i.loading = 'eager'; });\n  const deadline = Date.now() + 6000;\n  while (Date.now() < deadline) {\n    if (imgs.every(i => i.complete)) break;\n    await new Promise(r => setTimeout(r, 100));\n  }\n  return imgs.length;\n}\n",
+  "PROBE_JS": "\n() => {\n  const vw = document.documentElement.clientWidth;\n  const out = {vw: vw, docW: document.documentElement.scrollWidth,\n               elements: [], text: [], unresolved: [], media: []};\n\n  // An <svg> root clips its own descendants to the viewBox by spec; that\n  // is viewport geometry, not a layout defect, so it never counts as a\n  // clipping ancestor.  Keep walking to the nearest HTML scroll context.\n  const overflowCtx = el => {\n    let n = el.parentElement;\n    while (n) {\n      if (n.tagName.toLowerCase() !== 'svg') {\n        const o = getComputedStyle(n).overflowX;\n        if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip')\n          return {mode: o, sel: n.tagName + '.' + String(n.className || '').slice(0, 40)};\n      }\n      n = n.parentElement;\n    }\n    return null;\n  };\n\n  for (const el of document.querySelectorAll('body *')) {\n    const r = el.getBoundingClientRect();\n    if (!r.width && !r.height) continue;\n    if (r.right <= vw + 1) continue;\n    const ctx = overflowCtx(el);\n    out.elements.push({\n      tag: el.tagName,\n      cls: String(el.className && el.className.baseVal !== undefined\n                  ? el.className.baseVal : el.className || '').slice(0, 50),\n      right: Math.round(r.right),\n      ctx: ctx ? ctx.mode : 'none',\n      ctxSel: ctx ? ctx.sel : ''\n    });\n  }\n\n  const chan = s => (s.match(/[\\d.]+/g) || []).map(Number);\n  const lum = c => {\n    const s = c.slice(0, 3).map(v => {\n      v /= 255;\n      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);\n    });\n    return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];\n  };\n  const ratio = (a, b) => {\n    const L1 = lum(a), L2 = lum(b);\n    return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);\n  };\n  // Source-over compositing of a possibly translucent colour onto an\n  // opaque backdrop, the way the browser paints it.\n  const over = (fg, bg) => {\n    const a = fg.length > 3 ? fg[3] : 1;\n    if (a >= 1) return fg.slice(0, 3);\n    return [0, 1, 2].map(i => Math.round(fg[i] * a + bg[i] * (1 - a)));\n  };\n  const solidBg = el => {\n    let n = el;\n    while (n) {\n      const c = chan(getComputedStyle(n).backgroundColor);\n      if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) return c.slice(0, 3);\n      n = n.parentElement;\n    }\n    return [255, 255, 255];\n  };\n\n  for (const el of document.querySelectorAll(\n        'p,span,a,h1,h2,h3,h4,h5,h6,li,td,th,button,label,div,code,pre')) {\n    const txt = Array.from(el.childNodes)\n      .filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');\n    if (txt.length < 3) continue;\n    const cs = getComputedStyle(el);\n    if (cs.visibility === 'hidden' || cs.display === 'none') continue;\n    if (parseFloat(cs.opacity) < 0.5) continue;\n    const r = el.getBoundingClientRect();\n    if (r.width < 2 || r.height < 2) continue;\n    const fgRaw = chan(cs.color);\n    if (fgRaw.length < 3 || (fgRaw.length > 3 && fgRaw[3] < 0.5)) continue;\n\n    let candidates;\n    // Walk UP for the first layer that actually paints something: the\n    // text sits on the nearest painted ancestor, not on the element's\n    // own (possibly transparent) box.  An ancestor `url()` image is the\n    // case a self-only check silently mis-measures against white.\n    let painted = null, paintedNode = null, imageAncestor = null;\n    for (let n = el; n && !painted; n = n.parentElement) {\n      const ns = getComputedStyle(n);\n      const img = ns.backgroundImage && ns.backgroundImage !== 'none'\n        ? ns.backgroundImage : '';\n      if (/url\\(/.test(img)) { imageAncestor = img; break; }\n      if (/gradient\\(/.test(img)) {\n        painted = {kind: 'gradient', value: img}; paintedNode = n; break;\n      }\n      const bgc = chan(ns.backgroundColor);\n      if (bgc.length >= 3 && (bgc.length < 4 || bgc[3] > 0.9)) {\n        painted = {kind: 'solid', rgb: bgc.slice(0, 3)}; paintedNode = n; break;\n      }\n    }\n    if (imageAncestor) {\n      out.unresolved.push({text: txt.slice(0, 60),\n        why: 'text over a background image', bgImage: imageAncestor.slice(0, 120)});\n      continue;\n    }\n    // What a translucent stop composites over: the first opaque colour\n    // BELOW the painted layer.\n    const backdrop = paintedNode ? solidBg(paintedNode.parentElement)\n                                 : [255, 255, 255];\n    if (painted && painted.kind === 'gradient') {\n      // The FIRST layer paints on top, so its stops are what the text\n      // actually sits on.\n      const layer = painted.value.slice(painted.value.indexOf('gradient('));\n      const stops = (layer.match(/rgba?\\([^)]+\\)/g) || []).map(chan)\n        .filter(c => c.length >= 3);\n      if (!stops.length) { out.unresolved.push({text: txt.slice(0, 60),\n        why: 'gradient stops not parseable', bgImage: painted.value.slice(0, 120)}); continue; }\n      // Sample along every stretch: browsers blend the STORED sRGB\n      // channels, and the blend can be darker than either stop, so\n      // measuring the stops alone can pass text that fails mid-gradient.\n      candidates = [];\n      for (let i = 0; i < stops.length; i++) {\n        candidates.push(stops[i]);\n        if (i === stops.length - 1) break;\n        const a = stops[i], b = stops[i + 1];\n        for (let s = 1; s < 48; s++) {\n          const t = s / 48;\n          candidates.push([0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t)\n            .concat([(a.length > 3 ? a[3] : 1)\n              + ((b.length > 3 ? b[3] : 1) - (a.length > 3 ? a[3] : 1)) * t]));\n        }\n      }\n      candidates = candidates.map(c => over(c, backdrop));\n    } else {\n      candidates = [painted ? painted.rgb : [255, 255, 255]];\n    }\n\n    let worst = null;\n    for (const bg of candidates) {\n      const rt = ratio(over(fgRaw, bg), bg);\n      if (worst === null || rt < worst.ratio)\n        worst = {ratio: Math.round(rt * 100) / 100, bg: 'rgb(' + bg.join(',') + ')'};\n    }\n    const px = parseFloat(cs.fontSize);\n    const bold = parseInt(cs.fontWeight, 10) >= 700;\n    const need = (px >= 24 || (px >= 18.66 && bold)) ? 3.0 : 4.5;\n    if (worst && worst.ratio < need) {\n      out.text.push({text: txt.slice(0, 60), fg: cs.color, bg: worst.bg,\n                     ratio: worst.ratio, need: need,\n                     px: Math.round(px * 10) / 10,\n                     cls: String(el.className || '').slice(0, 50)});\n    }\n  }\n\n  // NB: JS arrays have no negative indexing \u2014 index by length - 1, never [-1].\n  const tail = (s, sep) => { const p = String(s || '').split(sep); return p[p.length - 1]; };\n  for (const img of document.querySelectorAll('img')) {\n    out.media.push({\n      kind: 'img',\n      src: tail(img.getAttribute('src') || img.currentSrc, '/site/'),\n      complete: img.complete, nw: img.naturalWidth\n    });\n  }\n  for (const v of document.querySelectorAll('video')) {\n    const err = v.error ? v.error.code : (v.networkState === 3 ? 3 : null);\n    out.media.push({kind: 'video',\n                    src: tail(v.getAttribute('src') || v.currentSrc, '/site/'),\n                    error: err});\n  }\n  return out;\n}\n",
+  "SEED": null,
+  "SEED_POLICY": "unseeded deterministic QA - fixed page list and contrast/tap thresholds rendered by Playwright; no RNG; timestamp-free results.json",
+  "VIEWPORTS": {
+   "desktop": [
+    1440,
+    900
+   ],
+   "mobile": [
+    390,
+    844
+   ]
+  }
+ },
+ "config_sha256": "8d859382919b3319f3bc64ae28e0b75f072a8c73bd6595e87edb1876a5cd50f7",
+ "report": {
+  "pages": [
+   "index.html"
+  ],
+  "results": {
+   "desktop:index.html": {
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "mobile:index.html": {
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tablewrap",
+      "right": 510,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tablewrap",
+      "right": 510,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tablewrap",
+      "right": 510,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tablewrap",
+      "right": 427,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tablewrap",
+      "right": 510,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tablewrap",
+      "right": 427,
+      "tag": "TD"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   }
+  },
+  "schema": "mm2.visual_qa/1",
+  "site": "site",
+  "viewports": {
+   "desktop": [
+    1440,
+    900
+   ],
+   "mobile": [
+    390,
+    844
+   ]
+  }
+ },
+ "seed": null,
+ "seed_policy": "unseeded deterministic QA - fixed page list and contrast/tap thresholds rendered by Playwright; no RNG; timestamp-free results.json",
+ "summary": {
+  "clean": true,
+  "per_page": {
+   "desktop:index.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:index.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 6,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   }
+  },
+  "totals": {
+   "console_errors": 0,
+   "contrast": 0,
+   "media": 0,
+   "page_overflow": 0,
+   "request_failures": 0,
+   "uncontained": 0,
+   "unresolved_contrast": 0
+  }
+ }
+}

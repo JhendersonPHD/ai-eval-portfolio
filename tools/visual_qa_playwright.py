@@ -397,10 +397,16 @@ def main(argv: list[str] | None = None) -> int:
     if args.json:
         print(json.dumps({"report": report, "summary": summary}, indent=1))
 
+    payload = {"report": report, "summary": summary, "seed": SEED,
+               "seed_policy": SEED_POLICY, "config": benchmark_config(),
+               "config_sha256": config_sha256()}
+
     if args.check:
         want = json.loads(Path(args.check).read_text())
-        got = {"report": report, "summary": summary}
-        ok = want == got
+        # the comparison must cover EVERY field --out writes: a 2-key dict
+        # against the 6-key artefact can never match, so --check was red on
+        # every run no matter how faithful the reproduction was
+        ok = want == payload
         print("results.json match" if ok else "results.json MISMATCH")
         return 0 if ok else 1
 
@@ -408,8 +414,7 @@ def main(argv: list[str] | None = None) -> int:
         out = Path(args.out)
         out.mkdir(parents=True, exist_ok=True)
         (out / "results.json").write_text(
-            json.dumps({"report": report, "summary": summary}, indent=1,
-                       sort_keys=True) + "\n")
+            json.dumps(payload, indent=1, sort_keys=True) + "\n")
         (out / "visual_qa_matrix.svg").write_text(chart_svg(summary))
 
     t = summary["totals"]
@@ -419,6 +424,54 @@ def main(argv: list[str] | None = None) -> int:
           f"media={t['media']} "
           f"console={t['console_errors']} reqfail={t['request_failures']}")
     return 0 if summary["clean"] else 1
+
+
+# --- prompt-cache gate provenance API (verify_prompt_cache_repro.py) -----
+# HARNESS_API: SEED, SEED_POLICY, ARTIFACT_METADATA_FIELDS,
+# benchmark_config(), config_sha256().
+
+SEED = None  # unseeded deterministic tool - no RNG
+
+SEED_POLICY = (
+    "unseeded deterministic QA - fixed page list and contrast/tap thresholds rendered by Playwright; no RNG; timestamp-free results.json"
+)
+
+ARTIFACT_METADATA_FIELDS = ("seed", "seed_policy", "config", "config_sha256")
+
+
+def _canonical_order(value):
+    if isinstance(value, dict):
+        ordered = sorted(value.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+        return {k: _canonical_order(v) for k, v in ordered}
+    if isinstance(value, list):
+        return [_canonical_order(item) for item in value]
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def _canonical_json(value):
+    return json.dumps(_canonical_order(value), sort_keys=False,
+                      separators=(",", ":"), ensure_ascii=False)
+
+
+def benchmark_config() -> dict:
+    """Public module constants are this tool's benchmark configuration.
+
+    Presentation-only constants (CSS/JS/palette) are excluded: the config
+    is the provenance of the numbers, not of the rendering.
+    """
+    raw = {k: v for k, v in sorted(globals().items())
+           if k.isupper() and not k.startswith("_")
+           and k not in ("HTML_CSS", "HTML_JS", "PAL")
+           and isinstance(v, (str, int, float, bool, type(None), list, tuple, dict))}
+    return json.loads(json.dumps(raw, sort_keys=True))
+
+
+def config_sha256() -> str:
+    import hashlib
+    return hashlib.sha256(
+        _canonical_json(benchmark_config()).encode("utf-8")).hexdigest()
 
 
 if __name__ == "__main__":
