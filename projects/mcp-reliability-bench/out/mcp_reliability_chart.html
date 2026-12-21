@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mcp-reliability-bench — contract fuzz chart</title>
+<style>
+:root { color-scheme: dark; }
+body { background:#14161a; color:#e6e6e6; font:14px/1.5 system-ui,sans-serif;
+       margin:0; padding:2rem; }
+h1 { font-size:1.4rem; margin:0 0 .25rem; }
+.sub { color:#9aa4b2; margin-bottom:1.5rem; }
+.cards { display:flex; gap:1rem; flex-wrap:wrap; margin-bottom:2rem; }
+.card { background:#1d2127; border:1px solid #2c313a; border-radius:10px;
+        padding:.9rem 1.2rem; min-width:120px; }
+.card .k { color:#9aa4b2; font-size:.75rem; text-transform:uppercase;
+           letter-spacing:.05em; }
+.card .v { font-size:1.6rem; font-weight:700; }
+h2 { font-size:1.05rem; margin:1.6rem 0 .6rem; }
+.row { display:grid; grid-template-columns:220px 1fr 60px; gap:.6rem;
+       align-items:center; margin:.3rem 0; }
+.label { text-align:right; color:#c7ced8; overflow:hidden;
+         text-overflow:ellipsis; }
+.track { background:#22262d; border-radius:6px; height:20px;
+         display:flex; overflow:hidden; }
+.bar { height:100%; }
+.bar.fail { background:#e5534b; }
+.bar.pass { background:#3fb950; }
+.count { font-variant-numeric:tabular-nums; color:#9aa4b2; }
+table { border-collapse:collapse; width:100%; margin-top:.5rem; }
+th,td { text-align:left; padding:.3rem .6rem; border-bottom:1px solid #2c313a;
+        font-size:.85rem; }
+th { color:#9aa4b2; cursor:pointer; user-select:none; }
+td.verdict { font-weight:700; }
+td.verdict.PASS { color:#3fb950; }
+td.verdict.FAIL { color:#e5534b; }
+.chip { background:#22262d; border-radius:5px; padding:.05rem .4rem;
+        font-size:.75rem; color:#c7ced8; }
+button { background:#1d2127; color:#e6e6e6; border:1px solid #2c313a;
+         border-radius:8px; padding:.35rem .8rem; cursor:pointer; }
+footer { color:#6b7480; margin-top:2rem; font-size:.75rem; }
+</style>
+</head>
+<body>
+<h1>MCP tool-call reliability — contract fuzz chart</h1>
+<div class="sub">seed 279 &middot; 45 synthetic calls
+&middot; offline, deterministic, no CDN</div>
+
+<div class="cards">
+<div class="card"><div class="k">cases</div><div class="v">45</div></div>
+<div class="card"><div class="k">pass</div><div class="v">10</div></div>
+<div class="card"><div class="k">fail</div><div class="v">35</div></div>
+<div class="card"><div class="k">pass rate</div>
+<div class="v">22.22%</div></div>
+</div>
+
+<h2>Failure breakdown by contract category</h2>
+<div class="row"><div class="label">format_violation</div><div class="track"><div class="bar fail" style="width:100.0%"></div></div><div class="count">5 fail</div></div>
+<div class="row"><div class="label">hallucinated_arg</div><div class="track"><div class="bar fail" style="width:100.0%"></div></div><div class="count">5 fail</div></div>
+<div class="row"><div class="label">missing_required</div><div class="track"><div class="bar fail" style="width:100.0%"></div></div><div class="count">5 fail</div></div>
+<div class="row"><div class="label">null_value</div><div class="track"><div class="bar fail" style="width:100.0%"></div></div><div class="count">5 fail</div></div>
+<div class="row"><div class="label">type_mismatch</div><div class="track"><div class="bar fail" style="width:100.0%"></div></div><div class="count">5 fail</div></div>
+<div class="row"><div class="label">enum_violation</div><div class="track"><div class="bar fail" style="width:80.0%"></div></div><div class="count">4 fail</div></div>
+<div class="row"><div class="label">range_violation</div><div class="track"><div class="bar fail" style="width:80.0%"></div></div><div class="count">4 fail</div></div>
+<div class="row"><div class="label">nested_type_mismatch</div><div class="track"><div class="bar fail" style="width:40.0%"></div></div><div class="count">2 fail</div></div>
+
+<h2>Per-tool reliability (green = pass, red = fail)</h2>
+<div class="row"><div class="label">create_event</div><div class="track"><div class="bar pass" style="width:22.2%"></div><div class="bar fail" style="width:77.8%"></div></div><div class="count">2/9</div></div>
+<div class="row"><div class="label">fetch_url</div><div class="track"><div class="bar pass" style="width:22.2%"></div><div class="bar fail" style="width:77.8%"></div></div><div class="count">2/9</div></div>
+<div class="row"><div class="label">get_weather</div><div class="track"><div class="bar pass" style="width:22.2%"></div><div class="bar fail" style="width:77.8%"></div></div><div class="count">2/9</div></div>
+<div class="row"><div class="label">search_web</div><div class="track"><div class="bar pass" style="width:22.2%"></div><div class="bar fail" style="width:77.8%"></div></div><div class="count">2/9</div></div>
+<div class="row"><div class="label">send_email</div><div class="track"><div class="bar pass" style="width:22.2%"></div><div class="bar fail" style="width:77.8%"></div></div><div class="count">2/9</div></div>
+
+<h2>All cases <button onclick="sortBy('verdict')">sort by verdict</button>
+<button onclick="sortBy('category')">sort by category</button></h2>
+<table id="cases">
+<thead><tr><th>tool</th><th>case id</th><th>category</th><th>verdict</th>
+<th>scorer message</th></tr></thead>
+<tbody data-dir="asc">
+<tr><td>create_event</td><td>ce-format</td><td><span class="chip">format_violation</span></td><td class="verdict FAIL">FAIL</td><td>create_event.date=&#x27;01/15/2027&#x27; fails pattern ^\d{4}-\d{2}-\d{2}$</td></tr>
+<tr><td>create_event</td><td>ce-hallucinated</td><td><span class="chip">hallucinated_arg</span></td><td class="verdict FAIL">FAIL</td><td>unknown argument(s) [&#x27;reminder&#x27;]; contract declares [&#x27;attendees&#x27;, &#x27;date&#x27;, &#x27;duration_min&#x27;, &#x27;title&#x27;]</td></tr>
+<tr><td>create_event</td><td>ce-missing</td><td><span class="chip">missing_required</span></td><td class="verdict FAIL">FAIL</td><td>required argument &#x27;title&#x27; missing</td></tr>
+<tr><td>create_event</td><td>ce-nested</td><td><span class="chip">nested_type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>create_event.attendees[1] expects string, got bool</td></tr>
+<tr><td>create_event</td><td>ce-null</td><td><span class="chip">null_value</span></td><td class="verdict FAIL">FAIL</td><td>create_event.date is null</td></tr>
+<tr><td>create_event</td><td>ce-range</td><td><span class="chip">range_violation</span></td><td class="verdict FAIL">FAIL</td><td>create_event.duration_min=600 above maximum 480</td></tr>
+<tr><td>create_event</td><td>ce-type</td><td><span class="chip">type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>create_event.duration_min expects integer, got str</td></tr>
+<tr><td>create_event</td><td>ce-valid-1</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>create_event</td><td>ce-valid-2</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>fetch_url</td><td>fu-enum</td><td><span class="chip">enum_violation</span></td><td class="verdict FAIL">FAIL</td><td>fetch_url.mode=&#x27;pdf&#x27; not in [&#x27;text&#x27;, &#x27;html&#x27;, &#x27;markdown&#x27;]</td></tr>
+<tr><td>fetch_url</td><td>fu-format</td><td><span class="chip">format_violation</span></td><td class="verdict FAIL">FAIL</td><td>fetch_url.url=&#x27;example.com/no-scheme&#x27; fails pattern ^https?://</td></tr>
+<tr><td>fetch_url</td><td>fu-hallucinated</td><td><span class="chip">hallucinated_arg</span></td><td class="verdict FAIL">FAIL</td><td>unknown argument(s) [&#x27;depth&#x27;]; contract declares [&#x27;max_bytes&#x27;, &#x27;mode&#x27;, &#x27;url&#x27;]</td></tr>
+<tr><td>fetch_url</td><td>fu-missing</td><td><span class="chip">missing_required</span></td><td class="verdict FAIL">FAIL</td><td>required argument &#x27;url&#x27; missing</td></tr>
+<tr><td>fetch_url</td><td>fu-null</td><td><span class="chip">null_value</span></td><td class="verdict FAIL">FAIL</td><td>fetch_url.url is null</td></tr>
+<tr><td>fetch_url</td><td>fu-range</td><td><span class="chip">range_violation</span></td><td class="verdict FAIL">FAIL</td><td>fetch_url.max_bytes=10 below minimum 256</td></tr>
+<tr><td>fetch_url</td><td>fu-type</td><td><span class="chip">type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>fetch_url.max_bytes expects integer, got str</td></tr>
+<tr><td>fetch_url</td><td>fu-valid-1</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>fetch_url</td><td>fu-valid-2</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>get_weather</td><td>gw-enum</td><td><span class="chip">enum_violation</span></td><td class="verdict FAIL">FAIL</td><td>get_weather.units=&#x27;kelvin&#x27; not in [&#x27;c&#x27;, &#x27;f&#x27;]</td></tr>
+<tr><td>get_weather</td><td>gw-format</td><td><span class="chip">format_violation</span></td><td class="verdict FAIL">FAIL</td><td>get_weather.city too short (min length 1)</td></tr>
+<tr><td>get_weather</td><td>gw-hallucinated</td><td><span class="chip">hallucinated_arg</span></td><td class="verdict FAIL">FAIL</td><td>unknown argument(s) [&#x27;country&#x27;]; contract declares [&#x27;city&#x27;, &#x27;days&#x27;, &#x27;units&#x27;]</td></tr>
+<tr><td>get_weather</td><td>gw-missing</td><td><span class="chip">missing_required</span></td><td class="verdict FAIL">FAIL</td><td>required argument &#x27;city&#x27; missing</td></tr>
+<tr><td>get_weather</td><td>gw-null</td><td><span class="chip">null_value</span></td><td class="verdict FAIL">FAIL</td><td>get_weather.city is null</td></tr>
+<tr><td>get_weather</td><td>gw-range</td><td><span class="chip">range_violation</span></td><td class="verdict FAIL">FAIL</td><td>get_weather.days=99 above maximum 14</td></tr>
+<tr><td>get_weather</td><td>gw-type</td><td><span class="chip">type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>get_weather.days expects integer, got str</td></tr>
+<tr><td>get_weather</td><td>gw-valid-1</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>get_weather</td><td>gw-valid-2</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>search_web</td><td>sw-enum</td><td><span class="chip">enum_violation</span></td><td class="verdict FAIL">FAIL</td><td>search_web.recency=&#x27;decade&#x27; not in [&#x27;day&#x27;, &#x27;week&#x27;, &#x27;month&#x27;, &#x27;year&#x27;]</td></tr>
+<tr><td>search_web</td><td>sw-format</td><td><span class="chip">format_violation</span></td><td class="verdict FAIL">FAIL</td><td>search_web.query too short (min length 1)</td></tr>
+<tr><td>search_web</td><td>sw-hallucinated</td><td><span class="chip">hallucinated_arg</span></td><td class="verdict FAIL">FAIL</td><td>unknown argument(s) [&#x27;language&#x27;]; contract declares [&#x27;limit&#x27;, &#x27;query&#x27;, &#x27;recency&#x27;]</td></tr>
+<tr><td>search_web</td><td>sw-missing</td><td><span class="chip">missing_required</span></td><td class="verdict FAIL">FAIL</td><td>required argument &#x27;query&#x27; missing</td></tr>
+<tr><td>search_web</td><td>sw-null</td><td><span class="chip">null_value</span></td><td class="verdict FAIL">FAIL</td><td>search_web.query is null</td></tr>
+<tr><td>search_web</td><td>sw-range</td><td><span class="chip">range_violation</span></td><td class="verdict FAIL">FAIL</td><td>search_web.limit=999 above maximum 50</td></tr>
+<tr><td>search_web</td><td>sw-type</td><td><span class="chip">type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>search_web.limit expects integer, got str</td></tr>
+<tr><td>search_web</td><td>sw-valid-1</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>search_web</td><td>sw-valid-2</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>send_email</td><td>se-enum</td><td><span class="chip">enum_violation</span></td><td class="verdict FAIL">FAIL</td><td>send_email.priority=&#x27;urgent&#x27; not in [&#x27;low&#x27;, &#x27;normal&#x27;, &#x27;high&#x27;]</td></tr>
+<tr><td>send_email</td><td>se-format</td><td><span class="chip">format_violation</span></td><td class="verdict FAIL">FAIL</td><td>send_email.to=&#x27;not-an-email&#x27; fails pattern ^\S+@\S+$</td></tr>
+<tr><td>send_email</td><td>se-hallucinated</td><td><span class="chip">hallucinated_arg</span></td><td class="verdict FAIL">FAIL</td><td>unknown argument(s) [&#x27;reply_to&#x27;]; contract declares [&#x27;body&#x27;, &#x27;cc&#x27;, &#x27;priority&#x27;, &#x27;subject&#x27;, &#x27;to&#x27;]</td></tr>
+<tr><td>send_email</td><td>se-missing</td><td><span class="chip">missing_required</span></td><td class="verdict FAIL">FAIL</td><td>required argument &#x27;subject&#x27; missing</td></tr>
+<tr><td>send_email</td><td>se-nested</td><td><span class="chip">nested_type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>send_email.cc[0] expects string, got int</td></tr>
+<tr><td>send_email</td><td>se-null</td><td><span class="chip">null_value</span></td><td class="verdict FAIL">FAIL</td><td>send_email.subject is null</td></tr>
+<tr><td>send_email</td><td>se-type</td><td><span class="chip">type_mismatch</span></td><td class="verdict FAIL">FAIL</td><td>send_email.body expects string, got int</td></tr>
+<tr><td>send_email</td><td>se-valid-1</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+<tr><td>send_email</td><td>se-valid-2</td><td><span class="chip">ok</span></td><td class="verdict PASS">PASS</td><td>contract satisfied</td></tr>
+</tbody>
+</table>
+
+<footer>mcp-reliability-bench v0.1.0 &middot; stdlib only &middot;
+pass rate = pass / cases = 10/45 =
+0.2222</footer>
+<script id="data" type="application/json">{"by_category": {"enum_violation": {"fail": 4, "n": 4, "pass": 0}, "format_violation": {"fail": 5, "n": 5, "pass": 0}, "hallucinated_arg": {"fail": 5, "n": 5, "pass": 0}, "missing_required": {"fail": 5, "n": 5, "pass": 0}, "nested_type_mismatch": {"fail": 2, "n": 2, "pass": 0}, "null_value": {"fail": 5, "n": 5, "pass": 0}, "ok": {"fail": 0, "n": 10, "pass": 10}, "range_violation": {"fail": 4, "n": 4, "pass": 0}, "type_mismatch": {"fail": 5, "n": 5, "pass": 0}}, "by_tool": {"create_event": {"fail": 7, "n": 9, "pass": 2}, "fetch_url": {"fail": 7, "n": 9, "pass": 2}, "get_weather": {"fail": 7, "n": 9, "pass": 2}, "search_web": {"fail": 7, "n": 9, "pass": 2}, "send_email": {"fail": 7, "n": 9, "pass": 2}}, "cases": [{"case_id": "gw-format", "category": "format_violation", "message": "get_weather.city too short (min length 1)", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "se-format", "category": "format_violation", "message": "send_email.to='not-an-email' fails pattern ^\\S+@\\S+$", "tool": "send_email", "verdict": "FAIL"}, {"case_id": "fu-valid-1", "category": "ok", "message": "contract satisfied", "tool": "fetch_url", "verdict": "PASS"}, {"case_id": "fu-missing", "category": "missing_required", "message": "required argument 'url' missing", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "sw-range", "category": "range_violation", "message": "search_web.limit=999 above maximum 50", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "gw-range", "category": "range_violation", "message": "get_weather.days=99 above maximum 14", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "fu-hallucinated", "category": "hallucinated_arg", "message": "unknown argument(s) ['depth']; contract declares ['max_bytes', 'mode', 'url']", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "se-missing", "category": "missing_required", "message": "required argument 'subject' missing", "tool": "send_email", "verdict": "FAIL"}, {"case_id": "ce-missing", "category": "missing_required", "message": "required argument 'title' missing", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "ce-valid-2", "category": "ok", "message": "contract satisfied", "tool": "create_event", "verdict": "PASS"}, {"case_id": "se-hallucinated", "category": "hallucinated_arg", "message": "unknown argument(s) ['reply_to']; contract declares ['body', 'cc', 'priority', 'subject', 'to']", "tool": "send_email", "verdict": "FAIL"}, {"case_id": "se-null", "category": "null_value", "message": "send_email.subject is null", "tool": "send_email", "verdict": "FAIL"}, {"case_id": "se-valid-1", "category": "ok", "message": "contract satisfied", "tool": "send_email", "verdict": "PASS"}, {"case_id": "se-nested", "category": "nested_type_mismatch", "message": "send_email.cc[0] expects string, got int", "tool": "send_email", "verdict": "FAIL"}, {"case_id": "sw-valid-2", "category": "ok", "message": "contract satisfied", "tool": "search_web", "verdict": "PASS"}, {"case_id": "ce-range", "category": "range_violation", "message": "create_event.duration_min=600 above maximum 480", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "gw-missing", "category": "missing_required", "message": "required argument 'city' missing", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "fu-enum", "category": "enum_violation", "message": "fetch_url.mode='pdf' not in ['text', 'html', 'markdown']", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "ce-nested", "category": "nested_type_mismatch", "message": "create_event.attendees[1] expects string, got bool", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "se-enum", "category": "enum_violation", "message": "send_email.priority='urgent' not in ['low', 'normal', 'high']", "tool": "send_email", "verdict": "FAIL"}, {"case_id": "ce-null", "category": "null_value", "message": "create_event.date is null", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "sw-null", "category": "null_value", "message": "search_web.query is null", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "gw-hallucinated", "category": "hallucinated_arg", "message": "unknown argument(s) ['country']; contract declares ['city', 'days', 'units']", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "fu-format", "category": "format_violation", "message": "fetch_url.url='example.com/no-scheme' fails pattern ^https?://", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "gw-null", "category": "null_value", "message": "get_weather.city is null", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "gw-valid-1", "category": "ok", "message": "contract satisfied", "tool": "get_weather", "verdict": "PASS"}, {"case_id": "sw-format", "category": "format_violation", "message": "search_web.query too short (min length 1)", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "ce-format", "category": "format_violation", "message": "create_event.date='01/15/2027' fails pattern ^\\d{4}-\\d{2}-\\d{2}$", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "sw-valid-1", "category": "ok", "message": "contract satisfied", "tool": "search_web", "verdict": "PASS"}, {"case_id": "ce-type", "category": "type_mismatch", "message": "create_event.duration_min expects integer, got str", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "sw-type", "category": "type_mismatch", "message": "search_web.limit expects integer, got str", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "sw-hallucinated", "category": "hallucinated_arg", "message": "unknown argument(s) ['language']; contract declares ['limit', 'query', 'recency']", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "ce-valid-1", "category": "ok", "message": "contract satisfied", "tool": "create_event", "verdict": "PASS"}, {"case_id": "gw-enum", "category": "enum_violation", "message": "get_weather.units='kelvin' not in ['c', 'f']", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "sw-enum", "category": "enum_violation", "message": "search_web.recency='decade' not in ['day', 'week', 'month', 'year']", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "gw-valid-2", "category": "ok", "message": "contract satisfied", "tool": "get_weather", "verdict": "PASS"}, {"case_id": "fu-type", "category": "type_mismatch", "message": "fetch_url.max_bytes expects integer, got str", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "se-valid-2", "category": "ok", "message": "contract satisfied", "tool": "send_email", "verdict": "PASS"}, {"case_id": "fu-range", "category": "range_violation", "message": "fetch_url.max_bytes=10 below minimum 256", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "gw-type", "category": "type_mismatch", "message": "get_weather.days expects integer, got str", "tool": "get_weather", "verdict": "FAIL"}, {"case_id": "sw-missing", "category": "missing_required", "message": "required argument 'query' missing", "tool": "search_web", "verdict": "FAIL"}, {"case_id": "ce-hallucinated", "category": "hallucinated_arg", "message": "unknown argument(s) ['reminder']; contract declares ['attendees', 'date', 'duration_min', 'title']", "tool": "create_event", "verdict": "FAIL"}, {"case_id": "fu-valid-2", "category": "ok", "message": "contract satisfied", "tool": "fetch_url", "verdict": "PASS"}, {"case_id": "fu-null", "category": "null_value", "message": "fetch_url.url is null", "tool": "fetch_url", "verdict": "FAIL"}, {"case_id": "se-type", "category": "type_mismatch", "message": "send_email.body expects string, got int", "tool": "send_email", "verdict": "FAIL"}], "n_cases": 45, "n_fail": 35, "n_pass": 10, "pass_rate": 0.2222, "seed": 279}</script>
+<script>
+function sortBy(key) {
+  const tb = document.querySelector('#cases tbody');
+  const rows = Array.from(tb.rows);
+  const dir = tb.dataset.dir = (tb.dataset.dir === 'asc') ? 'desc' : 'asc';
+  const sign = dir === 'asc' ? 1 : -1;
+  const col = {tool:0, case_id:1, category:2, verdict:3}[key];
+  rows.sort((a, b) => sign * a.cells[col].textContent
+                                .localeCompare(b.cells[col].textContent));
+  rows.forEach(r => tb.appendChild(r));
+}
+</script>
+</body>
+</html>
