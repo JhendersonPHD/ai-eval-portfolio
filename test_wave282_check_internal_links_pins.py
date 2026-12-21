@@ -14,9 +14,9 @@ Pinned behavior:
   5. check_site() on a tmp fixture: broken ref caught, clean refs not.
   6. CLI rc contract (identical to check_seo_meta.py): 0 clean,
      2 broken found, 1 site dir missing.
-  7. Live-site census anchors (measured 2026-12-21): 48 pages,
-     1655 refs total, 1235 file refs checked, 0 broken, exact skip
-     classes {fragment:93, data:5, https:311, mailto:11}.
+  7. Live-site census anchors (measured 2026-12-21): 49 pages,
+     1678 refs total, 1251 file refs checked, 0 broken, exact skip
+     classes {fragment:94, data:5, https:317, mailto:11}.
   8. Determinism: check_site twice -> byte-identical JSON.
 
 Sources: programcreek.com/python/example/2385/HTMLParser.HTMLParser;
@@ -180,12 +180,12 @@ def test_cli_json_flag_parseable(tmp_path, capsys):
 
 def test_live_site_exact_census():
     res = CIL.check_site(CIL.DEFAULT_SITE)
-    assert res["pages"] == 48
-    assert res["refs_total"] == 1655
-    assert res["refs_checked"] == 1235
+    assert res["pages"] == 49
+    assert res["refs_total"] == 1678
+    assert res["refs_checked"] == 1251
     assert res["broken"] == []
-    assert res["skips"] == {"skip:data": 5, "skip:https": 311,
-                            "skip:mailto": 11, "fragment": 93}
+    assert res["skips"] == {"skip:data": 5, "skip:https": 317,
+                            "skip:mailto": 11, "fragment": 94}
 
 
 def test_live_site_census_floor():

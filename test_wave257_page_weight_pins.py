@@ -6,7 +6,7 @@ missing width/height (with and without an aspect-ratio escape), missing alt
 (``alt=""`` passes), oversized bytes, oversized pixels, declared-vs-intrinsic
 mismatch, missing local file, srcset handling, external/data refs skipped,
 page-weight budget, deterministic ordering, and CLI exit codes (0 clean /
-2 violations / --json parses). Plus one real-site smoke (48 pages, budgets
+2 violations / --json parses). Plus one real-site smoke (49 pages, budgets
 default).
 """
 
@@ -173,7 +173,7 @@ def test_cli_exit_codes_and_json(site, capsys):
 # ---------------------------------------------------------------------------
 def test_real_site_smoke():
     violations, stats = cpw.check_site(cpw.DEFAULT_SITE)
-    assert len(stats) == 48  # every site page accounted for
+    assert len(stats) == 49  # every site page accounted for
     assert all(s["asset_kb"] >= 0 for s in stats)
     rules = {v["rule"] for v in violations}
     assert rules <= {
