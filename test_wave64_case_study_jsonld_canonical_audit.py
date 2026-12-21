@@ -92,11 +92,26 @@ def test_v64_case_study_corpus_is_present():
 
 
 def test_v64_exactly_one_jsonld_block_per_case_study():
-    """V64-2: exactly one JSON-LD block per case-study page."""
-    for page, title in _case_study_pages_with_titles():
+    """V64-2: per case-study page, exactly ONE TechArticle JSON-LD block, plus
+    AT MOST ONE SoftwareSourceCode block (the W252 SEO addition) and nothing
+    else. The original one-block law is generalized, not weakened: block
+    count, type multiplicity, and the no-unknown-types law are all still
+    pinned (2026-12-21, W253)."""
+    for page, _title in _case_study_pages_with_titles():
         text = page.read_text(encoding="utf-8")
-        blocks = _LD_RE.findall(text)
-        assert len(blocks) == 1, f"{page.name}: expected 1 JSON-LD block, got {len(blocks)}"
+        blocks = [json.loads(b) for b in _LD_RE.findall(text)]
+        types = [b.get("@type") if isinstance(b, dict) else type(b).__name__ for b in blocks]
+        tech = [t for t in types if t == "TechArticle"]
+        ssc = [t for t in types if t == "SoftwareSourceCode"]
+        assert len(tech) == 1, (
+            f"{page.name}: expected 1 TechArticle JSON-LD block, got {len(tech)} (types: {types})"
+        )
+        assert len(ssc) <= 1, (
+            f"{page.name}: expected <=1 SoftwareSourceCode JSON-LD block, got {len(ssc)} (types: {types})"
+        )
+        assert len(tech) + len(ssc) == len(blocks), (
+            f"{page.name}: unexpected JSON-LD block types {types}"
+        )
 
 
 def test_v64_jsonld_blocks_parse_as_strict_json():
