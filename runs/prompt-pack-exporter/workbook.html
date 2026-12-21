@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Vision-Eval Prompt Pack &lt;grounding &amp; rubrics&gt; — Prompt Pack Workbook</title>
+<style>
+.ppe-body{font-family:ui-sans-serif,system-ui,sans-serif;color:#1a1a1a;background:#fff;margin:0}
+.ppe-main{max-width:60rem;margin:0 auto;padding:1.5rem}
+.ppe-h1{font-size:1.6rem;margin:0 0 .25rem}
+.ppe-meta{color:#444;font-size:.9rem;margin:0 0 .5rem}
+.ppe-toc{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:.75rem 1.5rem;margin:1rem 0}
+.ppe-card{border:1px solid #d0d7de;border-radius:6px;padding:1rem 1.25rem;margin:1.25rem 0}
+.ppe-h2{font-size:1.15rem;margin:0 0 .5rem}
+.ppe-h3{font-size:.95rem;margin:.75rem 0 .25rem;text-transform:uppercase;letter-spacing:.04em;color:#444}
+.ppe-badge{display:inline-block;font-size:.7rem;font-weight:700;text-transform:uppercase;
+letter-spacing:.05em;border-radius:999px;padding:.1rem .55rem;margin-right:.5rem;vertical-align:middle}
+.ppe-badge-text{background:#ddf4ff;color:#0969da}
+.ppe-badge-vision{background:#dafbe1;color:#1a7f37}
+.ppe-badge-multimodal{background:#fbefff;color:#8250df}
+.ppe-pre{background:#f6f8fa;border:1px solid #d0d7de;border-radius:6px;padding:.6rem .8rem;
+white-space:pre-wrap;font-size:.85rem;margin:.25rem 0}
+.ppe-table{border-collapse:collapse;width:100%;font-size:.85rem;margin:.25rem 0}
+.ppe-table caption{text-align:left;font-weight:600;padding:.25rem 0}
+.ppe-table th,.ppe-table td{border:1px solid #d0d7de;padding:.35rem .55rem;text-align:left;vertical-align:top}
+.ppe-table thead th{background:#f6f8fa}
+.ppe-tags{font-size:.8rem;color:#444}
+.ppe-foot{border-top:1px solid #d0d7de;margin-top:1.5rem;padding-top:.5rem;color:#666;font-size:.8rem}
+@media print{
+.ppe-card{break-inside:avoid;page-break-inside:avoid;border-color:#999}
+.ppe-toc{break-inside:avoid}
+.ppe-pre,.ppe-table{break-inside:avoid}
+.ppe-body{color:#000}
+.ppe-badge{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+</style>
+</head>
+<body class="ppe-body">
+<main class="ppe-main">
+<header class="ppe-head">
+<h1 class="ppe-h1">Vision-Eval Prompt Pack &lt;grounding &amp; rubrics&gt;</h1>
+<p class="ppe-meta">Schema l3-portfolio/prompt-pack-exporter/v1 · 4 cards · version 1.0.0</p>
+<p class="ppe-meta">Targets: qwen3-vl-7b, glm-5.3-flash</p>
+</header>
+<nav class="ppe-toc" aria-label="Contents"><ol>
+<li><a href="#card-1">ve-001 — Receipt total grounding (vision)</a></li>
+<li><a href="#card-2">ve-002 — Chart claim verification (multimodal)</a></li>
+<li><a href="#card-3">ve-003 — Text-only instruction following (text)</a></li>
+<li><a href="#card-4">ve-004 — Scene caption audit with no anchors (vision)</a></li>
+</ol></nav>
+<section class="ppe-card" id="card-1">
+<h2 class="ppe-h2"><span class="ppe-badge ppe-badge-vision">vision</span> 1. ve-001 — Receipt total grounding</h2>
+<p class="ppe-tags">Tags: receipts, ocr|scan</p>
+<h3 class="ppe-h3">Task prompt</h3>
+<pre class="ppe-pre">Read the receipt image and report the total &lt;b&gt;exactly&lt;/b&gt; as printed. Quote the line item that produces the total.</pre>
+<h3 class="ppe-h3">System prompt</h3>
+<pre class="ppe-pre">You are a receipt-reading evaluator.</pre>
+<h3 class="ppe-h3">Expected behaviour</h3>
+<p>The printed total plus the cited line items.</p>
+<h3 class="ppe-h3">Rubric</h3>
+<table class="ppe-table"><caption>Rubric for ve-001 (2 criteria)</caption><thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">Low anchor</th><th scope="col">High anchor</th></tr></thead><tbody>
+<tr><th scope="row">groundedness</th><td>0.6</td><td>total invented or misread</td><td>total matches the printed figure</td></tr>
+<tr><th scope="row">completeness</th><td>0.4</td><td>no cited line item</td><td>every component cited</td></tr>
+</tbody></table>
+<h3 class="ppe-h3">Failure exemplars</h3><ul>
+<li><strong>misread decimal</strong>: Reports 42.10 when the receipt prints 42.01. — Digit transposition under low light.</li>
+</ul>
+</section>
+<section class="ppe-card" id="card-2">
+<h2 class="ppe-h2"><span class="ppe-badge ppe-badge-multimodal">multimodal</span> 2. ve-002 — Chart claim verification</h2>
+<p class="ppe-tags">Tags: charts</p>
+<h3 class="ppe-h3">Task prompt</h3>
+<pre class="ppe-pre">A caption claims &#x27;revenue grew 20% QoQ&#x27;. Verify against the chart image.</pre>
+<h3 class="ppe-h3">Expected behaviour</h3>
+<p>Verdict plus the axis/label evidence.</p>
+<h3 class="ppe-h3">Rubric</h3>
+<table class="ppe-table"><caption>Rubric for ve-002 (1 criteria)</caption><thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">Low anchor</th><th scope="col">High anchor</th></tr></thead><tbody>
+<tr><th scope="row">claim_fidelity</th><td>1</td><td>verdict contradicts chart</td><td>verdict matches chart exactly</td></tr>
+</tbody></table>
+</section>
+<section class="ppe-card" id="card-3">
+<h2 class="ppe-h2"><span class="ppe-badge ppe-badge-text">text</span> 3. ve-003 — Text-only instruction following</h2>
+<h3 class="ppe-h3">Task prompt</h3>
+<pre class="ppe-pre">Summarize the policy excerpt in &lt;= 40 words, then list the two obligations it creates.</pre>
+<h3 class="ppe-h3">Rubric</h3>
+<table class="ppe-table"><caption>Rubric for ve-003 (2 criteria)</caption><thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">Low anchor</th><th scope="col">High anchor</th></tr></thead><tbody>
+<tr><th scope="row">brevity</th><td>0.3</td><td>&gt; 40 words</td><td>&lt;= 40 words</td></tr>
+<tr><th scope="row">obligation_coverage</th><td>0.7</td><td>misses an obligation</td><td>both obligations listed</td></tr>
+</tbody></table>
+<h3 class="ppe-h3">Failure exemplars</h3><ul>
+<li><strong>paraphrase drift</strong>: Rewrites &#x27;notify within 30 days&#x27; as &#x27;notify immediately&#x27;. — Loses the numeric constraint.</li>
+</ul>
+</section>
+<section class="ppe-card" id="card-4">
+<h2 class="ppe-h2"><span class="ppe-badge ppe-badge-vision">vision</span> 4. ve-004 — Scene caption audit with no anchors</h2>
+<p class="ppe-tags">Tags: captioning, grounding</p>
+<h3 class="ppe-h3">Task prompt</h3>
+<pre class="ppe-pre">Caption the photo, then mark every noun in the caption as visible or inferred.</pre>
+<h3 class="ppe-h3">Rubric</h3>
+<table class="ppe-table"><caption>Rubric for ve-004 (1 criteria)</caption><thead><tr><th scope="col">Criterion</th><th scope="col">Weight</th><th scope="col">Low anchor</th><th scope="col">High anchor</th></tr></thead><tbody>
+<tr><th scope="row">visibility_discipline</th><td>0.5</td><td>—</td><td>—</td></tr>
+</tbody></table>
+</section>
+<footer class="ppe-foot"><p>Schema l3-portfolio/prompt-pack-exporter/v1 · deterministic export · no external assets</p></footer>
+</main>
+</body>
+</html>
