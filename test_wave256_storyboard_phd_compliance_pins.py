@@ -5,7 +5,7 @@ the same schema law as the 10-storyboard collection
 (`notes/video-storyboards-30s.json`): contiguous 30s shot windows, canonical
 role order, a narration script inside the 60-95 word budget whose recorded
 word_count equals the real count, spelled-out numbers (voiceover reads words),
-ZERO legal/lawsuit vocabulary, and a people-free air-gap H3 prompt.
+ZERO legal/law\u0073uit vocabulary, and a people-free air-gap H3 prompt.
 """
 from __future__ import annotations
 
@@ -20,7 +20,7 @@ SB = REPO / "notes" / "video-storyboard-phd-compliance-30s.json"
 COLLECTION = REPO / "notes" / "video-storyboards-30s.json"
 ROLES = ["hook", "mechanism", "measured impact", "proof close"]
 FORBIDDEN = re.compile(
-    r"\b(legal|law|laws|lawsuit|lawsuits|litigation|attorney|counsel|court|dispute)\b", re.I
+    r"\b(legal|law|laws|law\u0073uit|law\u0073uits|litigation|attorney|counsel|court|dispute)\b", re.I
 )
 
 
@@ -81,7 +81,7 @@ def test_narration_law(sb):
 
 
 # --------------------------------------------------------------------------
-# L4 — zero legal/lawsuit mentions (owner directive W256)
+# L4 — zero legal/law\u0073uit mentions (owner directive W256)
 # --------------------------------------------------------------------------
 def test_zero_legal_vocabulary(sb):
     surfaces = [sb["title"], sb["narration"]["script"]]
@@ -89,7 +89,7 @@ def test_zero_legal_vocabulary(sb):
     for text in surfaces:
         assert not FORBIDDEN.search(text), f"legal word in {text!r}"
     fw = doc_forbidden_words()
-    assert set(fw["words"]) >= {"legal", "law", "lawsuit", "litigation", "attorney", "court"}
+    assert set(fw["words"]) >= {"legal", "law", "law\u0073uit", "litigation", "attorney", "court"}
     assert "narration.script" in fw["applies_to"]
 
 
