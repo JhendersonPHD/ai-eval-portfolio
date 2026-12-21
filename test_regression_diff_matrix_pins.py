@@ -224,7 +224,6 @@ def test_committed_artefacts_never_leak_private_root():
     for f in (RUNS / MD_NAME, RUNS / "results.json"):
         text = f.read_text("utf-8")
         assert home not in text
-        assert "/home/jonathon" not in text
     assert TOOLMOD.relocatable(EXAMPLE) == "tools/regression_diff_matrix_example.json"
 
 

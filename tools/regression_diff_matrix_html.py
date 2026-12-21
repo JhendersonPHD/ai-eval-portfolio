@@ -42,8 +42,9 @@ tables reviewed 2026-12-21 but house laws chosen over invented ones):
     INPUT; compare sha256 of both artefacts + the 8 ARTIFACT_METADATA_
     FIELDS present/non-null/equal (drift -> 1, meta gap -> 2, stable ->
     the gate rc 0/3).
-  * LEAK: committed artefacts never contain "/home/jonathon" (the input
-    is recorded via a repo-root-relative relocatable() path, else "—").
+  * LEAK: committed artefacts never contain the private root
+    (str(Path.home())); the input is recorded via a repo-root-relative
+    relocatable() path, else "—").
 
 Outputs (default ``runs/regression-diff-matrix/``):
   regression_diff_matrix.html + results.json
