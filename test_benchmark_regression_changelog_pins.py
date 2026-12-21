@@ -252,8 +252,8 @@ def test_md_table_shape_and_parity():
 def test_committed_artefacts_never_leak_private_root():
     md = (DOGFOOD / "benchmark_regression_changelog.md").read_text()
     env = (DOGFOOD / "results.json").read_text()
-    assert "/home/jonathon" not in md
-    assert "/home/jonathon" not in env
+    assert str(Path.home()) not in md
+    assert str(Path.home()) not in env
     assert json.loads(env)["input"] == \
         "tools/benchmark_regression_example.json"
 

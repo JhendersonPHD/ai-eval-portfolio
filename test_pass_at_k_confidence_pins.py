@@ -252,7 +252,7 @@ def test_committed_artefacts_never_leak_private_root():
     html = (DOGFOOD_OUT / "index.html").read_text()
     env = json.loads((DOGFOOD_OUT / "results.json").read_text())
     for text in (svg, html, json.dumps(env)):
-        assert "/home/jonathon" not in text
+        assert str(Path.home()) not in text
     assert env["input"] == "tools/pass_at_k_confidence_example.json"
 
 
