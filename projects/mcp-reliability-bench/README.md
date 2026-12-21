@@ -76,7 +76,7 @@ mcp_reliability_bench/
   scorer.py       first-failure contract scorer + corpus breakdown
   chart.py        self-contained HTML chart renderer (deterministic)
   cli.py          python3 -m mcp_reliability_bench
-tests/            test_scorer.py (anchors), test_fuzz.py (invariants), test_cli.py (e2e)
+tests/            test_scorer.py (anchors), test_fuzz.py (invariants), test_cli_e2e.py (e2e)
 out/              committed deterministic default output (chart + results.json)
 ```
 
