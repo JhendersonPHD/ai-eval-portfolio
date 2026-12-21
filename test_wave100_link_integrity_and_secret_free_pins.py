@@ -78,6 +78,7 @@ in a docstring would redden the gate for the very file that audits the corpus.
 from __future__ import annotations
 
 import re
+import subprocess
 from pathlib import Path
 from typing import Dict, List, Set, Tuple
 
@@ -245,18 +246,50 @@ TEXT_SUFFIXES = (".html", ".md", ".js", ".css", ".json", ".jsonl", ".txt",
                  ".py", ".xml", ".yml", ".yaml", ".vtt", ".svg")
 
 
+_TRACKED_CACHE: "Set[str] | None" = None
+
+
+def _tracked_relset() -> Set[str]:
+    """Git-tracked rel-posix paths — the COMMITTED corpus both the census
+    and the leak-gate docstrings promise ("every committed text file",
+    "any tracked text file").
+
+    WAVE-281 (2026-12-21) FIX: the walk was disk-based, so it also saw
+    git-ignored local files (server.py — .gitignore:7, a local Flask dev
+    server whose 127.0.0.1/0.0.0.0 lines drifted the prose census from
+    38/27 to 40/28) and uncommitted scratch (runs/tool-schema-repair/,
+    tools/tool_schema_eval.py). A fresh CI clone has neither — pinning
+    them into PROSE_LOCALHOST_WHITELIST would redden CI. Fail-closed: if
+    git cannot answer, the tracked set is empty and the per-suffix floors
+    fail loudly instead of the census passing vacuously."""
+    global _TRACKED_CACHE
+    if _TRACKED_CACHE is None:
+        r = subprocess.run(
+            ["git", "ls-files", "-z"], cwd=REPO,
+            capture_output=True, text=True, check=False)
+        _TRACKED_CACHE = (
+            {s for s in r.stdout.split("\0") if s}
+            if r.returncode == 0 else set())
+    return _TRACKED_CACHE
+
+
 def _walk_text_files() -> List[Path]:
-    """Every non-pruned, decodable text file of the corpus — by suffix OR
-    by having no suffix at all. Binary content (a NUL byte in the first
-    4 KiB) is excluded, because a secret regex over binary bytes
-    produces noise, not findings."""
+    """Every git-TRACKED, non-pruned, decodable text file of the corpus —
+    by suffix OR by having no suffix at all. Binary content (a NUL byte
+    in the first 4 KiB) is excluded, because a secret regex over binary
+    bytes produces noise, not findings. Wave-281: the walk is now scoped
+    to ``git ls-files`` so git-ignored local files (server.py) and
+    uncommitted scratch cannot drift the census; see _tracked_relset."""
     out: List[Path] = []
+    tracked = _tracked_relset()
     for p in sorted(REPO.rglob("*")):
         if not p.is_file():
             continue
         if set(p.relative_to(REPO).parts) & PRUNE_DIRS:
             continue
         if p.suffix.lower() not in TEXT_SUFFIXES and p.suffix:
+            continue
+        if p.relative_to(REPO).as_posix() not in tracked:
             continue
         try:
             head = p.open("rb").read(4096)
