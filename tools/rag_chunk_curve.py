@@ -200,7 +200,11 @@ def build_sensitivity() -> dict:
     For every combination of the four shape parameters, recompute the recall@5
     argmax per overlap series and report how often the argmax stays INTERIOR
     (the load-bearing claim of the whole chart), where it lands, and how often
-    the optimum shifts DOWN as overlap rises. Deterministic: a fixed product
+    the optimum moves DOWN as overlap rises (peak_shifts_down_frac: peak size
+    non-increasing) versus UP (peak_rises_frac: peak size non-decreasing). Two
+    DIFFERENT laws, not complements — a combination whose peak is constant
+    across overlap satisfies both — so both are reported rather than one being
+    derived from the other. Deterministic: a fixed product
     over a tuple grid — no clock, no randomness, no run order.
     """
     combos = list(
@@ -208,6 +212,7 @@ def build_sensitivity() -> dict:
     )
     interior = 0
     shift_down = 0
+    rise = 0
     peak_sizes: dict[str, list[int]] = {series_name(o): [] for o in OVERLAPS}
     for dil, bnd, g, ovs in combos:
         argmax: list[int] = []
@@ -219,15 +224,20 @@ def build_sensitivity() -> dict:
             argmax.append(j)
             peak_sizes[series_name(o)].append(CHUNK_SIZES[j])
         interior += int(all(0 < j < len(CHUNK_SIZES) - 1 for j in argmax))
-        shift_down += int(
-            all(argmax[i] <= argmax[i + 1] for i in range(len(OVERLAPS) - 1))
-        )
+        # CHUNK_SIZES is ascending, so argmax indexes it: ">=" is the peak
+        # moving DOWN (to a cheaper chunk) as overlap rises, "<=" the peak
+        # moving UP. The first shipped version used "<=" for both names, so
+        # peak_shifts_down_frac reported the opposite law.
+        steps = range(len(OVERLAPS) - 1)
+        shift_down += int(all(argmax[i] >= argmax[i + 1] for i in steps))
+        rise += int(all(argmax[i] <= argmax[i + 1] for i in steps))
     n = len(combos)
     return {
         "grid": {k: list(SENSITIVITY_GRID[k]) for k in SENSITIVITY_KEYS},
         "n_combos": n,
         "interior_peak_frac": round(interior / n, 4),
         "peak_shifts_down_frac": round(shift_down / n, 4),
+        "peak_rises_frac": round(rise / n, 4),
         "peak_size_distribution": {
             s: {str(sz): c for sz, c in sorted(Counter(peak_sizes[s]).items())}
             for s in peak_sizes
@@ -850,7 +860,9 @@ boundary&nbsp;{g["boundary"]}, gain&nbsp;{g["gain"]} and decay
 scale&nbsp;{g["ov_scale"]} tokens, the recall@5 argmax stayed at an INTERIOR
 chunk size in <strong>{sens["interior_peak_frac"]:.1%}</strong> of them, and
 the optimum was non-increasing in overlap across every adjacent step in
-<strong>{sens["peak_shifts_down_frac"]:.1%}</strong> of them.</p>
+<strong>{sens["peak_shifts_down_frac"]:.1%}</strong> of them, while
+<strong>{sens["peak_rises_frac"]:.1%}</strong> are non-DECREASING instead — the
+two are different laws, and a combination whose peak never moves satisfies both.</p>
 <div class="tablewrap"><table>
 <thead><tr><th>overlap</th><th>peak size (tokens)</th><th>combos</th></tr></thead>
 <tbody>
@@ -858,9 +870,10 @@ the optimum was non-increasing in overlap across every adjacent step in
 </tbody>
 </table></div>
 <p class="lede">Reading: the interior peak is robust — not one combination in
-the grid puts it at an edge of the sweep. Its exact position is NOT: at 0%
-overlap the peak is {top_sz} tokens in {top_c:,} of {n:,} combinations. Treat
-the peak size as a range to measure on your own corpus, not a constant.</p>
+the grid puts it at an edge of the sweep, and not one combination lets overlap
+push the optimum to a LARGER chunk. Its exact position is NOT: at 0% overlap the
+peak is {top_sz} tokens in {top_c:,} of {n:,} combinations. Treat the peak size
+as a range to measure on your own corpus, not a constant.</p>
 </div>
 """
 

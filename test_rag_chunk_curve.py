@@ -349,13 +349,41 @@ def test_sensitivity_distribution_counts_sum_to_n_combos():
         }
 
 
-def test_sensitivity_shift_fraction_is_bounded_and_consistent():
+def test_sensitivity_shift_laws_are_rederived_independently():
+    """peak_shifts_down_frac and peak_rises_frac are DIFFERENT laws.
+
+    The first shipped version computed BOTH counters with `<=`, so the field
+    named "shifts down" reported the peak moving UP while the page rendered
+    that number under a sentence claiming the opposite law. Both are re-derived
+    here from the grid, the down-law is asserted INVARIANT because that is the
+    chart's load-bearing claim rather than a measurement of one constant
+    choice, and the two fracs are asserted to DIFFER - which is the only check
+    that would have caught the inversion at the moment it was written.
+    """
     sens = rcc.build_sensitivity()
-    f = sens["peak_shifts_down_frac"]
-    assert 0.0 <= f <= 1.0
-    # the shipped constants must satisfy the asserted law, so they are in the
-    # non-increasing set
-    assert f > 0.0
+    n = sens["n_combos"]
+    down = rise = 0
+    for dil, bnd, g, ovs in itertools.product(
+        *(rcc.SENSITIVITY_GRID[k] for k in rcc.SENSITIVITY_KEYS)
+    ):
+        idx = []
+        for o in rcc.OVERLAPS:
+            vals = [rcc.recall_core(s, o, dil, bnd, g, ovs) for s in rcc.CHUNK_SIZES]
+            best = max(vals)
+            idx.append(min(j for j, v in enumerate(vals) if v == best))
+        steps = range(len(idx) - 1)
+        down += int(all(idx[i] >= idx[i + 1] for i in steps))
+        rise += int(all(idx[i] <= idx[i + 1] for i in steps))
+    assert sens["peak_shifts_down_frac"] == pytest.approx(down / n, abs=1e-4)
+    assert sens["peak_rises_frac"] == pytest.approx(rise / n, abs=1e-4)
+    # THE LAW: raising overlap never pushes the optimum to a LARGER chunk.
+    assert sens["peak_shifts_down_frac"] == 1.0
+    # the companion is not degenerate, so the pair is not one number twice
+    assert 0.0 <= sens["peak_rises_frac"] < 1.0
+    assert sens["peak_rises_frac"] != sens["peak_shifts_down_frac"], (
+        "equal fracs mean the grid cannot tell the two laws apart, i.e. one is "
+        "being computed with the other's inequality"
+    )
 
 
 # --------------------------------------------------------------------------
@@ -700,6 +728,12 @@ def test_sensitivity_panel_is_published(files, res):
     html = files["index.html"]
     assert "Is the interior peak an artifact of the formula?" in html
     assert "{:,}".format(res["sensitivity"]["n_combos"]) in html
+    # BOTH laws must be rendered, not only the one that flatters the chart
+    assert "non-increasing in overlap" in html
+    assert "non-DECREASING" in html
+    assert "{:.1%}".format(res["sensitivity"]["peak_shifts_down_frac"]) in html
+    assert "{:.1%}".format(res["sensitivity"]["peak_rises_frac"]) in html
+    assert "LARGER chunk" in html
 
 
 def test_model_parameters_are_disclosed_in_the_payload(res):
