@@ -108,6 +108,57 @@ def test_low_contrast_on_gradient_worst_stop_is_reported(tmp_path):
     assert all(c["ratio"] < c["need"] for c in r["contrast"])
 
 
+def test_mid_blend_failure_is_caught_when_both_stops_pass(tmp_path):
+    """Black text on red->green passes at both stops and fails mid-blend.
+
+    Browsers blend the STORED sRGB channels; luminance curves against
+    those stored values, so the blend can be darker than either stop.
+    Stop-only sampling reports a pass here and is wrong.
+    """
+    body = (
+        '<div style="background-image:linear-gradient(90deg,rgb(255,0,0),'
+        'rgb(0,200,0));color:rgb(0,0,0);font-size:13px">Black on red to green</div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"], "expected a mid-blend contrast defect"
+    worst = min(c["ratio"] for c in r["contrast"])
+    assert worst < 4.5
+
+
+def test_translucent_gradient_stop_is_composited_over_the_backdrop(tmp_path):
+    """A translucent stop must be composited, not dropped."""
+    body = (
+        '<div style="background:#ffffff">'
+        '<div style="background-image:linear-gradient(rgba(0,0,0,0.05),'
+        'rgba(0,0,0,0.05));color:#bbbbbb;font-size:14px">'
+        'Faint text on a faint scrim</div></div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"], "expected the composited scrim to still fail"
+
+
+def test_text_over_background_image_is_unresolved_not_a_defect(tmp_path):
+    """Pixels under text on a photo cannot be derived from CSS."""
+    body = (
+        '<div style="background-image:url(media/ok.svg);background-size:cover">'
+        '<p style="color:#888888;font-size:14px">Copy over a picture</p></div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"] == []
+    assert r["unresolved_contrast"], "expected an unresolved entry"
+    assert r["unresolved_contrast"][0]["why"] == "text over a background image"
+
+
+def test_unresolved_contrast_does_not_gate_clean(tmp_path):
+    body = (
+        '<div style="background-image:url(media/ok.svg)">'
+        '<p style="color:#888888;font-size:14px">Copy over a picture</p></div>'
+    )
+    s = vqa.summarize(run(build_site(tmp_path / "s", body)))
+    assert s["totals"]["unresolved_contrast"] >= 1
+    assert s["clean"] is True
+
+
 def test_plain_low_contrast_text_is_reported(tmp_path):
     body = '<p style="color:#bbbbbb;font-size:14px">Faint body copy here</p>'
     r = rec(run(build_site(tmp_path / "s", body)))
@@ -259,7 +310,9 @@ def test_live_site_is_clean_at_both_viewports():
     assert len(s["per_page"]) == 14
     assert s["clean"] is True, s["totals"]
     assert s["totals"] == {"page_overflow": 0, "uncontained": 0, "contrast": 0,
-                           "media": 0, "console_errors": 0, "request_failures": 0}
+                           "unresolved_contrast": 0,
+                           "media": 0, "console_errors": 0,
+                           "request_failures": 0}
 
 
 def test_live_mobile_figures_are_scrollable_not_clipped():

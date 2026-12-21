@@ -52,7 +52,7 @@ PROBE_JS = r"""
 () => {
   const vw = document.documentElement.clientWidth;
   const out = {vw: vw, docW: document.documentElement.scrollWidth,
-               elements: [], text: [], media: []};
+               elements: [], text: [], unresolved: [], media: []};
 
   // An <svg> root clips its own descendants to the viewBox by spec; that
   // is viewport geometry, not a layout defect, so it never counts as a
@@ -97,6 +97,13 @@ PROBE_JS = r"""
     const L1 = lum(a), L2 = lum(b);
     return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);
   };
+  // Source-over compositing of a possibly translucent colour onto an
+  // opaque backdrop, the way the browser paints it.
+  const over = (fg, bg) => {
+    const a = fg.length > 3 ? fg[3] : 1;
+    if (a >= 1) return fg.slice(0, 3);
+    return [0, 1, 2].map(i => Math.round(fg[i] * a + bg[i] * (1 - a)));
+  };
   const solidBg = el => {
     let n = el;
     while (n) {
@@ -117,18 +124,68 @@ PROBE_JS = r"""
     if (parseFloat(cs.opacity) < 0.5) continue;
     const r = el.getBoundingClientRect();
     if (r.width < 2 || r.height < 2) continue;
-    const fg = chan(cs.color);
-    if (fg.length < 3 || (fg.length > 3 && fg[3] < 0.5)) continue;
+    const fgRaw = chan(cs.color);
+    if (fgRaw.length < 3 || (fgRaw.length > 3 && fgRaw[3] < 0.5)) continue;
 
-    const stops = (cs.backgroundImage && cs.backgroundImage !== 'none')
-      ? (cs.backgroundImage.match(/rgba?\([^)]+\)/g) || [])
-          .map(chan).filter(c => c.length >= 3 && (c.length < 4 || c[3] >= 0.5))
-          .map(c => c.slice(0, 3))
-      : [];
-    const candidates = stops.length ? stops : [solidBg(el)];
+    let candidates;
+    // Walk UP for the first layer that actually paints something: the
+    // text sits on the nearest painted ancestor, not on the element's
+    // own (possibly transparent) box.  An ancestor `url()` image is the
+    // case a self-only check silently mis-measures against white.
+    let painted = null, paintedNode = null, imageAncestor = null;
+    for (let n = el; n && !painted; n = n.parentElement) {
+      const ns = getComputedStyle(n);
+      const img = ns.backgroundImage && ns.backgroundImage !== 'none'
+        ? ns.backgroundImage : '';
+      if (/url\(/.test(img)) { imageAncestor = img; break; }
+      if (/gradient\(/.test(img)) {
+        painted = {kind: 'gradient', value: img}; paintedNode = n; break;
+      }
+      const bgc = chan(ns.backgroundColor);
+      if (bgc.length >= 3 && (bgc.length < 4 || bgc[3] > 0.9)) {
+        painted = {kind: 'solid', rgb: bgc.slice(0, 3)}; paintedNode = n; break;
+      }
+    }
+    if (imageAncestor) {
+      out.unresolved.push({text: txt.slice(0, 60),
+        why: 'text over a background image', bgImage: imageAncestor.slice(0, 120)});
+      continue;
+    }
+    // What a translucent stop composites over: the first opaque colour
+    // BELOW the painted layer.
+    const backdrop = paintedNode ? solidBg(paintedNode.parentElement)
+                                 : [255, 255, 255];
+    if (painted && painted.kind === 'gradient') {
+      // The FIRST layer paints on top, so its stops are what the text
+      // actually sits on.
+      const layer = painted.value.slice(painted.value.indexOf('gradient('));
+      const stops = (layer.match(/rgba?\([^)]+\)/g) || []).map(chan)
+        .filter(c => c.length >= 3);
+      if (!stops.length) { out.unresolved.push({text: txt.slice(0, 60),
+        why: 'gradient stops not parseable', bgImage: painted.value.slice(0, 120)}); continue; }
+      // Sample along every stretch: browsers blend the STORED sRGB
+      // channels, and the blend can be darker than either stop, so
+      // measuring the stops alone can pass text that fails mid-gradient.
+      candidates = [];
+      for (let i = 0; i < stops.length; i++) {
+        candidates.push(stops[i]);
+        if (i === stops.length - 1) break;
+        const a = stops[i], b = stops[i + 1];
+        for (let s = 1; s < 48; s++) {
+          const t = s / 48;
+          candidates.push([0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t)
+            .concat([(a.length > 3 ? a[3] : 1)
+              + ((b.length > 3 ? b[3] : 1) - (a.length > 3 ? a[3] : 1)) * t]));
+        }
+      }
+      candidates = candidates.map(c => over(c, backdrop));
+    } else {
+      candidates = [painted ? painted.rgb : [255, 255, 255]];
+    }
+
     let worst = null;
     for (const bg of candidates) {
-      const rt = ratio(fg.slice(0, 3), bg);
+      const rt = ratio(over(fgRaw, bg), bg);
       if (worst === null || rt < worst.ratio)
         worst = {ratio: Math.round(rt * 100) / 100, bg: 'rgb(' + bg.join(',') + ')'};
     }
@@ -210,6 +267,7 @@ def classify(raw: dict) -> dict:
         "uncontained": uncontained,
         "scrollable": scrollable,
         "contrast": raw["text"],
+        "unresolved_contrast": raw.get("unresolved", []),
         "media": media,
     }
 
@@ -266,17 +324,22 @@ def summarize(report: dict) -> dict:
             "page_overflow": rec["page_overflow"],
             "uncontained": len(rec["uncontained"]),
             "contrast": len(rec["contrast"]),
+            "unresolved_contrast": len(rec.get("unresolved_contrast") or []),
             "media": len(rec["media"]),
             "console_errors": len(rec["console_errors"]),
             "request_failures": len(rec["request_failures"]),
             "scrollable_info": len(rec["scrollable"]),
         }
     totals = {k: sum(v[k] for v in per.values())
-              for k in ("uncontained", "contrast", "media",
-                        "console_errors", "request_failures")}
+              for k in ("uncontained", "contrast", "unresolved_contrast",
+                        "media", "console_errors", "request_failures")}
     totals["page_overflow"] = sum(1 for v in per.values() if v["page_overflow"])
+    # `unresolved_contrast` is INFORMATION (a human must look), never a
+    # defect: it does not gate `clean`.
+    defect_keys = ("page_overflow", "uncontained", "contrast", "media",
+                   "console_errors", "request_failures")
     return {"per_page": per, "totals": totals,
-            "clean": not any(totals.values())}
+            "clean": not any(totals[k] for k in defect_keys)}
 
 
 def chart_svg(summary: dict) -> str:
@@ -300,7 +363,8 @@ def chart_svg(summary: dict) -> str:
             f'<text x="{x + 8}" y="{y + 15}" font-size="11" fill="#fff">'
             f'{key.replace("&", "&amp;").replace("<", "&lt;")}</text>'
             f'<text x="{x + 8}" y="{y + 27}" font-size="10" fill="#fff">'
-            f'defects={defects} scrollable={v["scrollable_info"]}</text>')
+            f'defects={defects} scrollable={v["scrollable_info"]} '
+            f'unresolved={v["unresolved_contrast"]}</text>')
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
         f'width="{width}" height="{height}" role="img" '
@@ -351,7 +415,8 @@ def main(argv: list[str] | None = None) -> int:
     t = summary["totals"]
     print(f"cells={len(summary['per_page'])} clean={summary['clean']} "
           f"overflow={t['page_overflow']} uncontained={t['uncontained']} "
-          f"contrast={t['contrast']} media={t['media']} "
+          f"contrast={t['contrast']} unresolved={t['unresolved_contrast']} "
+          f"media={t['media']} "
           f"console={t['console_errors']} reqfail={t['request_failures']}")
     return 0 if summary["clean"] else 1
 

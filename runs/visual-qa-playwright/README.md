@@ -9,30 +9,30 @@ mobile (390x844) viewport. Seven pages: `site/index.html` plus all six
 | File | What it is |
 |---|---|
 | `results.json` | Committed measurement: raw per-cell probe output plus a `summary` (`per_page`, `totals`, `clean`). Deterministic — re-derived byte-for-byte by `--check`. |
-| `visual_qa_matrix.svg` | Pass/fail matrix, one cell per page x viewport, defect count and scrollable-figure count per cell. |
-| `test_visual_qa_playwright.py` | 20 pins over fixture sites in `tmp_path` plus two live-site census anchors. |
+| `visual_qa_matrix.svg` | Pass/fail matrix, one cell per page x viewport: defect count, scrollable-figure count and unresolved-contrast count per cell. |
+| `test_visual_qa_playwright.py` | 24 pins over fixture sites in `tmp_path` plus two live-site census anchors. |
 
 The harness itself lives at `tools/visual_qa_playwright.py`.
 
 ## Measured result
 
 ```
-cells=14 clean=True overflow=0 uncontained=0 contrast=0 media=0 console=0 reqfail=0
+cells=14 clean=True overflow=0 uncontained=0 contrast=0 unresolved=0 media=0 console=0 reqfail=0
 ```
 
 Zero page overflow, zero uncontained (clipped) elements, zero WCAG 2.1 AA
-contrast failures, zero broken media, zero console errors, zero failed
-subresource requests at both viewports.
+contrast failures, zero unresolved contrast, zero broken media, zero console
+errors, zero failed subresource requests at both viewports.
 
 Mobile cells additionally report `scrollable_info` (12-15 per page): the wide
 architecture figures and tables sit inside `overflow-x: auto` containers and
 scroll horizontally. That is a layout choice, not a defect, and the harness
 reports it as information so a future regression to real clipping is visible.
 
-## The two false positives this harness exists to kill
+## The three false positives this harness exists to kill
 
-A naive Playwright audit reports 15 contrast failures and 12 broken images on
-this site. Both are artifacts:
+A naive Playwright audit reports 15 contrast failures, 12 broken images and 24
+clipped elements on this site. All three are artifacts:
 
 1. **Lazy images.** The twelve chart `<img loading="lazy">` on `index.html` are
    below the fold at load time, so `complete === false` and
@@ -45,9 +45,36 @@ this site. Both are artifacts:
 2. **Gradient buttons.** Fifteen CTA buttons are dark text (`rgb(3,32,24)`) on a
    green `linear-gradient` with a transparent `background-color`, so a walk that
    reads only `backgroundColor` compares dark-on-near-black and reports ratio
-   1.03. The harness resolves gradient stops and takes the worst stop; the real
-   worst-case ratio passes AA. The suite pins both directions: dark-on-gradient
-   passes, and light text over a near-white stop is still caught.
+   1.03. The harness resolves the gradient itself. The suite pins both
+   directions: dark-on-gradient passes, and light text over a near-white stop is
+   still caught.
+
+3. **SVG viewBox clipping.** See the containment law below.
+
+## Contrast law
+
+For each text node the harness walks UP to the first ancestor that actually
+paints — gradient, `url()` image, or opaque colour — because the text sits on
+the nearest painted layer, not on its own possibly-transparent box.
+
+* **Gradient:** every stop plus 48 interpolated points per stretch, taking the
+  minimum ratio. Stop-only sampling is wrong for dark text: browsers blend the
+  *stored* sRGB channels, and luminance curves against those stored values, so
+  a blend can be darker than either stop. Black text on
+  `linear-gradient(90deg, #ff0000, #00c800)` measures 5.25:1 at the red stop and
+  9.26:1 at the green stop, and 3.49:1 about 37% across — a failure that
+  stop-only sampling reports as a pass. The suite pins this case.
+  (Reference: <https://accessibilityscanner.app/guides/resolving-color-contrast-over-css-gradients>;
+  axe-core leaves gradient text `incomplete` rather than resolving it —
+  [dequelabs/axe-core#4628](https://github.com/dequelabs/axe-core/issues/4628).)
+* **Translucent stops:** composited source-over onto the first opaque colour
+  below the painted layer, the way the browser paints them, never dropped.
+* **`url()` image:** the pixels under the text cannot be derived from CSS, so
+  the element is recorded under `unresolved_contrast` — information for a human,
+  never a defect, and it does not gate `clean`.
+
+Thresholds are WCAG 2.1 SC 1.4.3: 4.5:1 for normal text, 3:1 for large text
+(>= 24px, or >= 18.66px bold).
 
 ## Containment law
 
