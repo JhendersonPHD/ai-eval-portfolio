@@ -611,6 +611,7 @@ across runs.
 | `runs/tool-schema-repair/` | **NO** (standalone tool, not a case-study harness) | Deterministic offline tool-call schema-repair & retry-cost benchmark (`tools/tool_schema_eval.py` + `test_tool_schema_eval.py`): 17 malformed calls over 4 fictional schemas, 16 corruption classes; `results.json` regenerates byte-identically (md5 `77b8e647636b03d174ca7b7b297e1f90`). |
 | `runs/eval-monitor-studio/` | **YES** — `telemetry.json` (5 scenarios) | Interactive 3-theme Eval Monitor Studio telemetry backing `site/eval-monitor-studio.html`: deterministic 5-scenario payloads, SVG health chart, and offline regression suite (`test_eval_monitor_telemetry.py`). |
 | `runs/jepa-real-weights-eval/` | **YES** — `results.json` (`raw_sha256: 17076115f522`) | CS 29 real-weights latent-space diagnostics (`vjepa2`, `ijepa`, `dinov2`, `clip`, pinned HF SHAs in `model_revisions.json`): occlusion SNR, temporal-arrow AUC, RankME anisotropy, and raw-vs-centered cosine gap (`test_jepa_real_weights_eval.py`). |
+| `runs/citation-grounding-report/` | **NO** (standalone tool, not a case-study harness) | Deterministic offline claim-to-source grounding report (`tools/citation_grounding_report.py` + `test_citation_grounding_report.py`, `73` pins): spec validation, `9` span-fault classes, per-sentence lexical coverage, per-source union character coverage, USR; regenerates `grounding_report.md` + `grounding_report.json` byte-identically (md5 `028d2d1a2584b73a21d85a2a612773ce`). |
 
 So: **15 of the 18 case-study run directories ship per-example records** (13 with JSONL
 files under `raw/` plus 2 with per-case outputs embedded in `results.json`).
@@ -644,7 +645,7 @@ published artifact); editing a case study and rebuilding is what updates
 # 1. every offline benchmark, checked against the committed artifacts
 python3 run_all_benchmarks.py --summary
 
-# 2. the full regression suite (4360 tests, no credentials, no network)
+# 2. the full regression suite (4457 tests, no credentials, no network)
 pytest -q
 
 # 3. the standalone judge-matching bench
@@ -670,10 +671,11 @@ reproduced the pinned file byte-for-byte, sha256 `231cfd8c…cbcb7`.
 **The full test suite:**
 
 ```bash
-pytest -q        # 4360 collected
+pytest -q        # 4457 collected
 ```
 
-**4360 tests in this repo**, covering the offline harnesses (`CS 10`–`CS 20`),
+**4457 tests in this repo** (measured `pytest -q --collect-only`, 2026-12-21;
+wave 105 added `73` of them), covering the offline harnesses (`CS 10`–`CS 20`),
 the two golden-set suites (`CS 05`/`CS 06`), the judge-consistency
 discrimination check (`CS 07`), the matcher bench, the CI & 30-second landing
 contract (`test_ci_workflow_contract.py`), the case-study JSON-LD + canonical-URL
@@ -683,6 +685,12 @@ cross-link gate (`test_playbook_crosslinks.py`), the benchmark runner's own cont
 artifact, and that the disclosed stubs stay disclosed), and the pinned demo
 reel's own guard (that it is still the first section, that both copies still
 match the quoted sha, and that the guard rejects a deliberately broken pin).
+
+The claim-to-source grounding report (`tools/citation_grounding_report.py` +
+`test_citation_grounding_report.py`) contributes `73` pins over span faults,
+coverage maths, unsupported-sentence ratio, union character coverage, Markdown
+escaping, determinism and rc codes.
+
 Separate site-build, Playwright, and export-parity gates run in the parent
 workspace outside this standalone repository.
 
