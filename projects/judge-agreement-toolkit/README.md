@@ -11,7 +11,7 @@ Deterministic: same seed -> byte-identical logs, statistics and charts.
 ## Quickstart
 
 ```bash
-cd /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/projects/judge-agreement-toolkit
+cd projects/judge-agreement-toolkit
 
 # generate artifacts (defaults: 200 units x 3 judges, 4 categories,
 # agreement 0.75, seed 42) into ./artifacts/
