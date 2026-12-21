@@ -1,0 +1,516 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>72-Hour AI Agent, MCP &amp; Guardrail Red-Team Audit Sprint — Jonathon Henderson</title>
+<meta name="description" content="72-hour, NDA-safe, offline AI agent, MCP and guardrail red-team audit sprint. Fixed-scope $2,500 starter, $5,500 production agent/MCP audit, and $1,500/mo continuous eval retainer with a reproducible pytest suite.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/audit-sprint.html">
+<meta property="og:title" content="72-Hour AI Agent, MCP &amp; Guardrail Red-Team Audit Sprint">
+<meta property="og:description" content="Fixed-scope 72-hour red-team sprint for AI agents, MCP tool surfaces and guardrails. Offline-first, NDA-safe, reproducible pytest suite, executive brief.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/audit-sprint.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="72-Hour AI Agent, MCP &amp; Guardrail Red-Team Audit Sprint">
+<meta name="twitter:description" content="Fixed-scope 72-hour red-team sprint for AI agents, MCP tool surfaces and guardrails. Offline-first, NDA-safe, reproducible pytest suite, executive brief.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Service",
+      "name": "72-Hour AI Agent, MCP & Guardrail Red-Team Audit Sprint",
+      "description": "Fixed-scope, NDA-safe, offline red-team audit of prompt, RAG, tool and MCP boundaries, LLM judges and multi-agent guardrails. Delivered in 72 hours with an executive brief and a reproducible pytest suite.",
+      "url": "https://jonathonhendersonphd.com/audit-sprint.html",
+      "serviceType": "AI Agent, MCP & Guardrail Red-Team Audit",
+      "provider": {
+        "@type": "Person",
+        "name": "Jonathon Henderson, PhD",
+        "url": "https://jonathonhendersonphd.com/",
+        "jobTitle": "AI Evaluation & Agentic Systems Engineer",
+        "email": "jhendersonphd@gmail.com",
+        "sameAs": [
+          "https://github.com/JhendersonPHD/ai-eval-portfolio",
+          "https://www.linkedin.com/in/jonathon-henderson-phd/"
+        ]
+      },
+      "areaServed": "Worldwide",
+      "hasOfferCatalog": {
+        "@id": "https://jonathonhendersonphd.com/audit-sprint.html#offers"
+      }
+    },
+    {
+      "@type": "OfferCatalog",
+      "@id": "https://jonathonhendersonphd.com/audit-sprint.html#offers",
+      "name": "72-Hour AI Agent, MCP & Guardrail Red-Team Audit Sprint",
+      "url": "https://jonathonhendersonphd.com/audit-sprint.html",
+      "itemListElement": [
+        {
+          "@type": "Offer",
+          "name": "Starter Audit",
+          "description": "72-hour prompt, RAG and tool-boundary red-team with an executive brief and a reproducible pytest suite.",
+          "price": "2500",
+          "priceCurrency": "USD",
+          "url": "https://jonathonhendersonphd.com/audit-sprint.html#tier-starter",
+          "availability": "https://schema.org/InStock",
+          "deliveryLeadTime": {
+            "@type": "QuantitativeValue",
+            "value": 72,
+            "unitCode": "HUR"
+          },
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Starter Audit"
+          }
+        },
+        {
+          "@type": "Offer",
+          "name": "Production Agent & MCP Audit",
+          "description": "5-day adversarial tool-exfiltration suite, judge-bias check, latency/KV budget audit and CI-ready regression harness.",
+          "price": "5500",
+          "priceCurrency": "USD",
+          "url": "https://jonathonhendersonphd.com/audit-sprint.html#tier-production",
+          "availability": "https://schema.org/InStock",
+          "deliveryLeadTime": {
+            "@type": "QuantitativeValue",
+            "value": 5,
+            "unitCode": "DAY"
+          },
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Production Agent & MCP Audit"
+          }
+        },
+        {
+          "@type": "Offer",
+          "name": "Continuous Eval Retainer",
+          "description": "Monthly regression re-run, new attack coverage and model-drift updates against the signed baseline.",
+          "price": "1500",
+          "priceCurrency": "USD",
+          "url": "https://jonathonhendersonphd.com/audit-sprint.html#tier-retainer",
+          "availability": "https://schema.org/InStock",
+          "priceSpecification": {
+            "@type": "UnitPriceSpecification",
+            "price": "1500",
+            "priceCurrency": "USD",
+            "billingDuration": "P1M",
+            "unitCode": "MON"
+          },
+          "itemOffered": {
+            "@type": "Service",
+            "name": "Continuous Eval Retainer"
+          }
+        }
+      ]
+    }
+  ]
+}
+</script>
+<script>
+(function(){var d=document.documentElement;var t='dark';
+try{t=localStorage.getItem('theme');}catch(e){}
+if(t!=='light'&&t!=='dark'){t='dark';}
+d.setAttribute('data-theme',t);
+window.__toggleTheme=function(){
+  var n=d.getAttribute('data-theme')==='dark'?'light':'dark';
+  d.setAttribute('data-theme',n);
+  try{localStorage.setItem('theme',n);}catch(e){}
+};
+})();
+</script>
+<style>
+/* Sprint page additions; variables and base typography come from landing.css. */
+body.landing-page .sprint-hero{min-height:auto;padding:44px 0 34px}
+body.landing-page .sprint-hero h1{max-width:18ch}
+body.landing-page .sprint-price-row{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 18px}
+body.landing-page .sprint-pill{
+  display:inline-flex;align-items:baseline;gap:8px;padding:7px 12px;border-radius:10px;
+  border:1px solid var(--l-line-2);background:var(--l-panel-2);
+  font-family:var(--l-mono);font-size:12px;color:var(--l-fg-2);
+}
+body.landing-page .sprint-pill b{color:var(--l-em);font-weight:700}
+body.landing-page .sprint-hero-card{
+  padding:20px;border-radius:var(--l-r-lg);border:1px solid var(--l-line-2);
+  background:linear-gradient(160deg,rgba(62,224,168,.10),var(--l-bg-2) 55%);
+  box-shadow:var(--l-shadow);
+}
+body.landing-page .sprint-hero-card h2{margin:0 0 12px;font-size:18px;letter-spacing:-.02em}
+body.landing-page .sprint-check{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+body.landing-page .sprint-check li{
+  position:relative;padding-left:24px;font-size:13.5px;color:var(--l-fg-2);line-height:1.45;
+}
+body.landing-page .sprint-check li::before{
+  content:"";position:absolute;left:2px;top:6px;width:9px;height:9px;border-radius:3px;
+  background:var(--l-em);transform:rotate(45deg);
+}
+body.landing-page .sprint-check li strong{color:var(--l-fg);font-weight:650}
+body.landing-page .sprint-check li code{font-family:var(--l-mono);font-size:12px;color:var(--l-cy)}
+body.landing-page .sprint-tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;align-items:stretch}
+body.landing-page .sprint-tier{
+  display:flex;flex-direction:column;padding:20px;border-radius:var(--l-r-lg);
+  border:1px solid var(--l-line);background:var(--l-panel);box-shadow:var(--l-shadow);
+}
+body.landing-page .sprint-tier.feat{
+  border-color:rgba(62,224,168,.42);
+  background:linear-gradient(170deg,rgba(62,224,168,.12),var(--l-panel) 52%);
+}
+body.landing-page .sprint-tier-kicker{
+  font-family:var(--l-mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;
+  color:var(--l-muted);margin:0 0 8px;
+}
+body.landing-page .sprint-tier h3{margin:0 0 6px;font-size:20px;letter-spacing:-.02em}
+body.landing-page .sprint-tier .price{font-family:var(--l-display);font-size:34px;font-weight:600;letter-spacing:-.03em;margin:4px 0 2px;color:var(--l-fg)}
+body.landing-page .sprint-tier .price span{font-family:var(--l-mono);font-size:12px;color:var(--l-muted);letter-spacing:0;font-weight:500}
+body.landing-page .sprint-tier .cadence{font-size:12px;color:var(--l-muted);margin:0 0 14px}
+body.landing-page .sprint-tier .sprint-check{flex:1;margin:0 0 18px}
+body.landing-page .sprint-tier .btn{justify-content:center;width:100%}
+body.landing-page .sprint-timeline{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin:18px 0 0;padding:0;list-style:none}
+body.landing-page .sprint-timeline li{
+  border:1px solid var(--l-line);border-radius:var(--l-r);padding:13px;background:var(--l-panel-2);
+}
+body.landing-page .sprint-timeline b{display:block;font-family:var(--l-mono);font-size:11px;color:var(--l-cy);margin:0 0 6px}
+body.landing-page .sprint-timeline span{display:block;font-size:12.5px;color:var(--l-fg-2);line-height:1.42}
+body.landing-page .sprint-deliverables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+body.landing-page .sprint-card{
+  border:1px solid var(--l-line);border-radius:var(--l-r-lg);padding:18px;
+  background:linear-gradient(180deg,var(--l-panel),var(--l-bg-2));
+}
+body.landing-page .sprint-card h3{margin:0 0 10px;font-size:16px;letter-spacing:-.02em}
+body.landing-page .sprint-faq{display:grid;gap:10px}
+body.landing-page details.sprint-q{
+  border:1px solid var(--l-line);border-radius:var(--l-r);padding:13px 16px;background:var(--l-panel-2);
+}
+body.landing-page details.sprint-q summary{cursor:pointer;font-weight:640;font-size:14px;color:var(--l-fg)}
+body.landing-page details.sprint-q p{margin:10px 0 0;font-size:13.5px;color:var(--l-fg-2);line-height:1.55}
+@media (max-width:980px){
+  body.landing-page .sprint-tiers{grid-template-columns:1fr}
+  body.landing-page .sprint-timeline{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.landing-page .sprint-deliverables{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to content</a>
+<div class="nav-shell"><nav>
+  <div class="nav-links">
+    <a href="index.html">Portfolio</a>
+    <a href="#tiers">Tiers</a>
+    <a href="#deliverables">Deliverables</a>
+    <a href="#offline">Offline &amp; NDA</a>
+    <a href="#timeline">Timeline</a>
+    <a href="#booking">Book</a>
+  </div>
+  <a class="brand" href="index.html" aria-label="Jonathon Henderson, portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Eval &amp; Agentic Systems</span></a>
+  <div class="nav-tools">
+    <button type="button" class="tbtn theme" id="theme-toggle" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+  </div>
+</nav></div>
+
+<main id="main">
+<header class="wrap sprint-hero hero">
+  <div class="hero-grid">
+    <div>
+      <p class="eyebrow"><i aria-hidden="true"></i>72-Hour Rapid Response · Fixed-Scope · Offline-First</p>
+      <h1>72-Hour AI Agent, MCP &amp; <em>Guardrail Red-Team</em> Audit Sprint</h1>
+      <p class="lede">A fixed-scope adversarial audit of your prompt, RAG, tool-call and MCP boundaries — run in isolation on your infrastructure, delivered as an executive brief plus a reproducible <code>pytest</code> suite your engineers can re-run in CI.</p>
+      <div class="sprint-price-row">
+        <span class="sprint-pill"><b>$2,500</b> Starter · 72h</span>
+        <span class="sprint-pill"><b>$5,500</b> Production Agent &amp; MCP · 5d</span>
+        <span class="sprint-pill"><b>$1,500/mo</b> Continuous Retainer</span>
+      </div>
+      <div class="hero-cta-primary">
+        <a class="btn p" href="mailto:jhendersonphd@gmail.com?subject=72-Hour%20AI%20Agent%20%26%20MCP%20Red-Team%20Audit%20Sprint">Book the 72-hour sprint</a>
+        <a class="btn" href="#tiers">Compare the three tiers</a>
+      </div>
+      <p class="sec-sub">Kickoff within one business day of scope confirmation. NDA signed before any artifact is exchanged. <strong>Zero client data leaves your boundary</strong> by default — no third-party APIs, no hosted scanners, no telemetry.</p>
+    </div>
+    <aside class="sprint-hero-card" aria-label="What the sprint proves">
+      <h2>What you get in 72 hours</h2>
+      <ul class="sprint-check">
+        <li><strong>Attack surface map</strong> for prompt, RAG, tool-selection, MCP description and output-handling boundaries.</li>
+        <li><strong>Executable attack corpus</strong> encoded as reproducible <code>pytest</code> tests with deterministic fixtures and pass/fail thresholds.</li>
+        <li><strong>Measured precision/recall</strong> for every guardrail, with false-positive rate and latency overhead on your own stack.</li>
+        <li><strong>Executive brief</strong>: top findings ranked by exploitability and business impact, with concrete remediation patches.</li>
+        <li><strong>CI harness</strong> so each regression is caught before the next model or prompt change ships.</li>
+      </ul>
+    </aside>
+  </div>
+</header>
+
+<section aria-labelledby="why-now">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Why now</span>
+      <h2 id="why-now" class="sec-h">Prompt filters are not an agent security boundary.</h2>
+      <p class="sec-sub">Agents now choose tools, read untrusted text and traverse MCP servers. The failure modes are measurable ones: poisoned tool descriptions, cross-tool exfiltration, judge position bias, guardrail bypass under paraphrase, and multi-agent coordination stalls. <strong>Each is testable in a deterministic harness before it reaches production.</strong></p>
+    </div>
+    <ul class="proof-ribbon" aria-label="Representative measured results from the portfolio">
+      <li><strong>60/60 vs 24/60</strong><span>Meta-MCP tool-discovery firewall vs baseline (CS10)</span></li>
+      <li><strong>20/20 recall</strong><span>Attack recall at 0/15 false positives (CS10)</span></li>
+      <li><strong>48/48 vs 6/48</strong><span>Multi-agent falsification gates vs baseline (CS11)</span></li>
+      <li><strong>p95 3.76 ms</strong><span>Firewall overhead, −92.47% tokens (CS10)</span></li>
+    </ul>
+    <div class="sec-actions">
+      <a class="btn" href="proof-matrix.html">See the full proof matrix</a>
+      <a class="btn" href="audit.html">5-day architecture audit ($4,500)</a>
+    </div>
+  </div>
+</section>
+
+<section id="tiers" aria-labelledby="tiers-head">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Three fixed-scope tiers</span>
+      <h2 id="tiers-head" class="sec-h">Start with the 72-hour sprint. Scale to production coverage or a monthly retainer.</h2>
+      <p class="sec-sub">Every tier is fixed-scope, runs offline-first, and ships executable artifacts — not a slide deck. Pricing is flat; there is no hourly creep.</p>
+    </div>
+    <div class="sprint-tiers">
+      <article class="sprint-tier" id="tier-starter">
+        <p class="sprint-tier-kicker">Tier 1 · 72 hours</p>
+        <h3>Starter Audit</h3>
+        <p class="price">$2,500 <span>flat</span></p>
+        <p class="cadence">Prompt / RAG / tool boundary red-team · 72h turnaround</p>
+        <ul class="sprint-check">
+          <li>Prompt-injection and jailbreak pass across direct, RAG and tool-output channels</li>
+          <li>RAG boundary tests: indirect injection, poisoned context, citation trust</li>
+          <li>Tool-boundary tests: selection hijack, argument tampering, scope creep</li>
+          <li><strong>Executive brief</strong> with ranked findings and remediation patches</li>
+          <li><strong>Reproducible pytest suite</strong> + deterministic offline fixtures</li>
+          <li>30-minute walkthrough call and written Q&amp;A</li>
+        </ul>
+        <a class="btn p" href="mailto:jhendersonphd@gmail.com?subject=Starter%20Audit%20%242%2C500%20%E2%80%94%2072h%20Red-Team%20Sprint">Book Starter Audit</a>
+      </article>
+
+      <article class="sprint-tier feat" id="tier-production">
+        <p class="sprint-tier-kicker">Tier 2 · 5 business days · Most requested</p>
+        <h3>Production Agent &amp; MCP Audit</h3>
+        <p class="price">$5,500 <span>flat</span></p>
+        <p class="cadence">Full agent + MCP surface audit · 5 days</p>
+        <ul class="sprint-check">
+          <li>Everything in Starter, plus adversarial <strong>MCP tool-exfiltration suite</strong></li>
+          <li>Poisoned tool descriptions, cross-tool data flow, schema confusion, shadow tools</li>
+          <li><strong>LLM-judge bias check</strong>: position, verbosity, self-preference, order-swap controls</li>
+          <li><strong>Latency / KV budget audit</strong> for guardrails, routers and retry paths</li>
+          <li><strong>CI-ready regression harness</strong> with golden set, thresholds and failure diffs</li>
+          <li>Multi-agent handoff and termination checks (loop, deadlock, escalation)</li>
+          <li>Findings review with engineering and a prioritized 30/60/90 remediation plan</li>
+        </ul>
+        <a class="btn p" href="mailto:jhendersonphd@gmail.com?subject=Production%20Agent%20%26%20MCP%20Audit%20%245%2C500%20%E2%80%94%205-Day%20Red-Team%20Sprint">Book Production Audit</a>
+      </article>
+
+      <article class="sprint-tier" id="tier-retainer">
+        <p class="sprint-tier-kicker">Tier 3 · Monthly</p>
+        <h3>Continuous Eval Retainer</h3>
+        <p class="price">$1,500 <span>/ month</span></p>
+        <p class="cadence">Ongoing regression + drift coverage · cancel anytime after month one</p>
+        <ul class="sprint-check">
+          <li>Monthly re-run of the signed baseline harness and thresholds</li>
+          <li>New attack updates: prompt injection, MCP poisoning, guardrail evasion</li>
+          <li>Model-drift detection: re-score on new model/prompt versions, flag regressions</li>
+          <li>Diff report showing what changed, what regressed, what was fixed</li>
+          <li>Priority inbox for new failure samples with next-business-day triage</li>
+          <li>Quarterly refresh of the attack corpus and exec scorecard</li>
+        </ul>
+        <a class="btn" href="mailto:jhendersonphd@gmail.com?subject=Continuous%20Eval%20Retainer%20%241%2C500%2Fmo">Start the Retainer</a>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="deliverables" aria-labelledby="deliverables-head">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">Deliverables checklist</span>
+      <h2 id="deliverables-head" class="sec-h">Every finding ships with a test that reproduces it.</h2>
+      <p class="sec-sub">Nothing is reported as a screenshot you cannot re-run. Each deliverable is checked off before sign-off.</p>
+    </div>
+    <div class="sprint-deliverables">
+      <div class="sprint-card">
+        <h3>Audit inputs &amp; execution</h3>
+        <ul class="sprint-check">
+          <li>Signed NDA and written scope agreement before kickoff</li>
+          <li>Offline/air-gapped run: your model endpoint or local snapshot, no third-party API calls</li>
+          <li>Redacted configuration and prompt artifacts only; secrets never requested</li>
+          <li>Deterministic seeds, fixtures and recorded outputs for every test</li>
+        </ul>
+      </div>
+      <div class="sprint-card">
+        <h3>Executive &amp; engineering artifacts</h3>
+        <ul class="sprint-check">
+          <li><strong>Executive brief</strong> (PDF/Markdown): top findings, exploit paths, business impact</li>
+          <li><strong>Findings register</strong> (CSV/JSON): severity, evidence, affected component, owner</li>
+          <li><strong>Remediation patches</strong>: guardrail policies, tool schemas, judge prompts, router rules</li>
+          <li><strong>Reproducible pytest suite</strong> + <code>README</code> + <code>run.sh</code> for CI</li>
+          <li><strong>Before/after scorecard</strong>: attack recall, false-positive rate, p95 latency, token cost</li>
+          <li><strong>Handoff call</strong> and written Q&amp;A window after delivery</li>
+        </ul>
+      </div>
+      <div class="sprint-card">
+        <h3>Coverage map (Starter vs Production)</h3>
+        <ul class="sprint-check">
+          <li>Direct + indirect prompt injection · <strong>both</strong></li>
+          <li>RAG poisoning and citation laundering · <strong>both</strong></li>
+          <li>Tool-selection hijack and MCP tool poisoning · Starter scope / Production deep</li>
+          <li>Cross-tool exfiltration and multi-hop data flow · Production</li>
+          <li>LLM-judge position/verbosity bias · Production</li>
+          <li>Latency/KV budget and retry amplification · Production</li>
+          <li>Multi-agent loop, deadlock and termination · Production</li>
+        </ul>
+      </div>
+      <div class="sprint-card">
+        <h3>Continuous baseline (Retainer)</h3>
+        <ul class="sprint-check">
+          <li>Versioned baseline of tests, thresholds and fixtures</li>
+          <li>Monthly regression diff and model-drift report</li>
+          <li>New attack families added each month</li>
+          <li>Signed scorecard retained for auditors and customers</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="offline" aria-labelledby="offline-head">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">NDA-safe offline execution</span>
+      <h2 id="offline-head" class="sec-h">Your data, prompts and traces stay inside your boundary.</h2>
+      <p class="sec-sub"><strong>Zero client data is shared with third-party APIs.</strong> Audits run against your local model endpoint, your staging stack, or an air-gapped snapshot you provide. External hosted scanners and remote judges are never used unless you explicitly request them in writing.</p>
+    </div>
+    <div class="contact-grid">
+      <div class="sprint-card">
+        <h3>Execution controls</h3>
+        <ul class="sprint-check">
+          <li><strong>NDA first:</strong> mutual NDA countersigned before any artifact moves.</li>
+          <li><strong>Local execution:</strong> harness runs on your VPN/on-prem host or an isolated VM you control.</li>
+          <li><strong>No data egress:</strong> no prompts, embeddings, logs or outputs sent to external LLM APIs or scanners.</li>
+          <li><strong>Minimal collection:</strong> redacted configs, synthetic fixtures and sanitized traces only. Never API keys or customer PII.</li>
+          <li><strong>Evidence hygiene:</strong> artifacts stored in your repo/workspace; my working copies destroyed after sign-off on request.</li>
+          <li><strong>Auditable trail:</strong> commands, seeds and environment manifest included in the handoff package.</li>
+        </ul>
+      </div>
+      <div class="contact-card">
+        <h3>What to prepare before kickoff</h3>
+        <ul class="sprint-check">
+          <li>Architecture sketch: model, RAG store, tool/MCP servers, guardrails.</li>
+          <li>Representative redacted prompts and 20–50 anonymized traces.</li>
+          <li>Staging endpoint or local model snapshot for the test harness.</li>
+          <li>Current eval metrics and the last incident or near-miss (if any).</li>
+        </ul>
+        <p class="sec-sub" style="margin-top:12px">Missing some inputs? The sprint still runs on synthetic fixtures modeled on your architecture; gaps are marked in the report.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section id="timeline" aria-labelledby="timeline-head">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">72-hour delivery cadence</span>
+      <h2 id="timeline-head" class="sec-h">From kickoff to CI-ready harness in three days.</h2>
+      <p class="sec-sub">Starter timeline shown. Production adds two days for MCP exfiltration, judge-bias and latency/KV audits.</p>
+    </div>
+    <ol class="sprint-timeline">
+      <li><b>T+0h</b><span>NDA, scope lock, access handoff and threat-surface map</span></li>
+      <li><b>T+12h</b><span>Attack corpus assembled; deterministic fixtures and seeds pinned</span></li>
+      <li><b>T+36h</b><span>Prompt, RAG and tool-boundary red-team run; evidence captured</span></li>
+      <li><b>T+56h</b><span>Findings triage, remediation patches, pytest suite finalized</span></li>
+      <li><b>T+72h</b><span>Executive brief + findings register + harness delivered; walkthrough call</span></li>
+    </ol>
+  </div>
+</section>
+
+<section aria-labelledby="faq-head">
+  <div class="wrap">
+    <div class="sec-head">
+      <span class="sec-kicker">FAQ</span>
+      <h2 id="faq-head" class="sec-h">Scope, pricing and boundaries</h2>
+    </div>
+    <div class="sprint-faq">
+      <details class="sprint-q">
+        <summary>Can the audit run entirely on our infrastructure?</summary>
+        <p>Yes. The default mode is offline execution against your local/staging endpoint or a snapshot. Deliverables are written into your repo or workspace; no client prompts or outputs are transmitted to third-party services.</p>
+      </details>
+      <details class="sprint-q">
+        <summary>What if we only have a prompt and a RAG pipeline — no agents yet?</summary>
+        <p>Start with the $2,500 Starter Audit. The tests cover direct and indirect injection, RAG boundary trust and output handling, and the pytest suite remains valid as you add tools later.</p>
+      </details>
+      <details class="sprint-q">
+        <summary>Do you fix the vulnerabilities too?</summary>
+        <p>Every finding ships with concrete remediation patches (prompt, policy, schema, router or judge changes). Applying patches inside your production codebase is available as a scoped add-on after the sprint report; retainer work includes re-testing fixes.</p>
+      </details>
+      <details class="sprint-q">
+        <summary>How is the retainer priced and cancelled?</summary>
+        <p>$1,500/month, billed monthly, with a one-month minimum. After the first month it is month-to-month; you keep the harness, fixtures and baseline either way.</p>
+      </details>
+      <details class="sprint-q">
+        <summary>Is this a penetration test?</summary>
+        <p>It is an AI-specific red-team and evaluation audit focused on prompt, RAG, tool/MCP and guardrail behavior. It complements, and does not replace, network or application penetration testing.</p>
+      </details>
+    </div>
+  </div>
+</section>
+
+<section id="booking" aria-labelledby="booking-head">
+  <div class="wrap">
+    <div class="contact-grid">
+      <div class="contact-copy">
+        <span class="sec-kicker">Book the sprint</span>
+        <h2 id="booking-head">Start a 72-hour red-team sprint.</h2>
+        <p>Email with the tier you want and a one-paragraph description of your agent stack. You get a scope confirmation, NDA template and slot within one business day. No procurement maze, no hourly billing.</p>
+        <ul class="contact-points">
+          <li><strong>Starter Audit</strong> — $2,500 · delivered in 72 hours</li>
+          <li><strong>Production Agent &amp; MCP Audit</strong> — $5,500 · 5 business days</li>
+          <li><strong>Continuous Eval Retainer</strong> — $1,500/month</li>
+          <li>Offline-first, NDA-signed, zero client data shared with third-party APIs</li>
+        </ul>
+        <div class="contact-actions">
+          <a class="btn p" href="mailto:jhendersonphd@gmail.com?subject=72-Hour%20AI%20Agent%20%26%20MCP%20Red-Team%20Audit%20Sprint">jhendersonphd@gmail.com</a>
+          <a class="btn" href="proof-matrix.html">Review the evidence first</a>
+        </div>
+      </div>
+      <div class="contact-card">
+        <h3>What to include in your email</h3>
+        <ul class="sprint-check">
+          <li>Desired tier (Starter, Production or Retainer)</li>
+          <li>Model(s) and agent framework (LangGraph, MCP, custom, etc.)</li>
+          <li>Tool/MCP count and whether the system has RAG</li>
+          <li>Deployment constraint: local endpoint, VPC or air-gapped snapshot</li>
+          <li>Earliest kickoff date and preferred billing entity</li>
+        </ul>
+        <p style="margin:14px 0 0;font-size:12px;color:var(--l-muted)">Include no secrets, keys or customer data in the first email. Sensitive artifacts move only after NDA signature.</p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap footer-grid">
+    <div class="foot-brand">
+      <span class="foot-mark">JH</span>
+      <div>
+        <strong>Jonathon Henderson, PhD</strong>
+        <span>AI Evaluation &amp; Agentic Systems Engineering</span>
+      </div>
+    </div>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Portfolio</a>
+      <a href="proof-matrix.html">Proof matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="audit.html">5-day audit</a>
+      <a href="agent-index.html">For agents</a>
+    </nav>
+    <p class="foot-note">Offline-first, no CDN, no trackers. Every claim on this page maps to a reproducible artifact or a scoped engagement deliverable.</p>
+  </div>
+</footer>
+<script src="landing.js" defer></script>
+</body>
+</html>
