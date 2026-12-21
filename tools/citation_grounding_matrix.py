@@ -128,9 +128,21 @@ LAWS = [
     "a claim with NO gold passage can never be supported: every citation on it is unsupported",
     "a claim with NO emitted citation has precision None (undefined) and recall 0 when it has gold",
     "F1 = 2*P*R/(P+R); None when either term is None or P + R == 0",
-    "claim status precedence: mixed (both gaps) > unsupported > missing > supported",
+    "claim status precedence: mixed (both gaps) > unsupported > missing > supported; a claim with NO gold passage AND NO citation has zero cells and is 'ungrounded', never 'supported' (it would inflate fully_supported_rate)",
     "pooled rate = sum(supported)/sum(denominator) over the corpus; macro rate = mean of per-answer rates; reported separately, NOT equal on this census",
 ]
+
+# The precision denominator here is ARITHMETIC (emitted citations). The ALCE
+# benchmark (Gao et al., arXiv:2305.14627, Findings of EMNLP 2023) defines
+# citation precision as NECESSITY: a citation counts only when removing it
+# leaves the claim unsupported. Different quantities; never compare the two.
+PRECISION_DEFINITION = "arithmetic-supported-over-emitted"
+ALCE_PRECISION_DEFINITION = "necessity-leave-one-citation-out"
+NLI_JUDGE_NOTE = (
+    "Gold labels here are asserted by construction. ALCE replaces that "
+    "literal gold set with a TRUE NLI entailment model (premise = cited "
+    "passage(s), hypothesis = statement), reported with human-agreement "
+    "Cohen's kappa 0.698 (citation recall) and 0.525 (citation precision).")
 
 CELL_KINDS = ("supported", "unsupported", "missing")
 
@@ -230,6 +242,11 @@ def claim_cells(gold: list[str], cited: list[str]) -> list[dict]:
 
 
 def claim_status(cells: list[dict]) -> str:
+    if not cells:
+        # No gold passage AND no citation: nothing to check. Counting this
+        # as "supported" would inflate fully_supported_rate, so it gets its
+        # own bucket.
+        return "ungrounded"
     kinds = {c["kind"] for c in cells}
     has_unsupported = "unsupported" in kinds
     has_missing = "missing" in kinds
@@ -309,7 +326,8 @@ def build_summary(corpus: list[dict] | None = None) -> dict:
     }
     macro["f1"] = f1(macro["precision"], macro["recall"])
     status_counts = {s: sum(1 for r in claims if r["status"] == s)
-                     for s in ("supported", "mixed", "unsupported", "missing")}
+                     for s in ("supported", "mixed", "unsupported",
+                               "missing", "ungrounded")}
     n = len(claims)
     return {
         "schema": SCHEMA,
@@ -333,6 +351,9 @@ def build_summary(corpus: list[dict] | None = None) -> dict:
         "answers": answers,
         "claims": claims,
         "laws": LAWS,
+        "precision_definition": PRECISION_DEFINITION,
+        "alce_precision_definition": ALCE_PRECISION_DEFINITION,
+        "nli_judge_note": NLI_JUDGE_NOTE,
     }
 
 
@@ -614,7 +635,15 @@ complete text alternative.</p>
 byte-reproducible (two generations are identical).</li>
 <li>Gold labels are asserted by construction, not by a human annotator, so
 these rates measure the ARITHMETIC of grounding metrics, not a model's
-grounding quality.</li>
+grounding quality. The ALCE benchmark (Gao et al., arXiv:2305.14627, Findings
+of EMNLP 2023) replaces that literal gold set with a TRUE NLI entailment
+model and reports human-agreement Cohen's kappa 0.698 (citation recall) and
+0.525 (citation precision).</li>
+<li>Precision here is <code>arithmetic-supported-over-emitted</code>
+(<code>{esc(summary['precision_definition'])}</code>). ALCE's citation
+precision is <code>{esc(summary['alce_precision_definition'])}</code> - a
+citation counts only when REMOVING it leaves the claim unsupported. Different
+quantities; never compare a rate from one against the other.</li>
 <li>Passage relevance is binary here; graded relevance and partial support
 are out of scope.</li>
 </ul>

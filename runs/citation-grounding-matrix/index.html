@@ -51,7 +51,7 @@ CSS, inline SVG, no script, no CDN.</p>
 </div>
 <p class="tag">claims 16 · answers
 4 · passages 6 ·
-cells 24 · status: supported 9, mixed 1, unsupported 3, missing 3 ·
+cells 24 · status: supported 9, mixed 1, unsupported 3, missing 3, ungrounded 0 ·
 fabricated claims 1</p>
 </div>
 
@@ -59,7 +59,7 @@ fabricated claims 1</p>
 <div class="panel">
 <svg xmlns="http://www.w3.org/2000/svg" width="900" height="577" viewBox="0 0 900 577" role="img" aria-labelledby="cgm-title cgm-desc">
 <title id="cgm-title">RAG citation grounding: supported, unsupported and missing citations per claim</title>
-<desc id="cgm-desc">Claim by passage matrix over 16 claims in 4 answers and 6 passages. 16 supported cells, 4 unsupported cells, 4 missing cells. Pooled citation precision 80.0%, recall 80.0%. Claim status counts: supported 9, mixed 1, unsupported 3, missing 3. The full per-claim table follows in the page.</desc>
+<desc id="cgm-desc">Claim by passage matrix over 16 claims in 4 answers and 6 passages. 16 supported cells, 4 unsupported cells, 4 missing cells. Pooled citation precision 80.0%, recall 80.0%. Claim status counts: supported 9, mixed 1, unsupported 3, missing 3, ungrounded 0. The full per-claim table follows in the page.</desc>
 <rect width="900" height="577" fill="#0f1319"/>
 <rect x="12" y="46" width="876" height="499" rx="10" fill="#141922" stroke="#242c38"/>
 <line x1="279.0" y1="82" x2="279.0" y2="507.0" stroke="#242c38" stroke-width="1"/>
@@ -226,7 +226,7 @@ complete text alternative.</p>
 <li>a claim with NO gold passage can never be supported: every citation on it is unsupported</li>
 <li>a claim with NO emitted citation has precision None (undefined) and recall 0 when it has gold</li>
 <li>F1 = 2*P*R/(P+R); None when either term is None or P + R == 0</li>
-<li>claim status precedence: mixed (both gaps) &gt; unsupported &gt; missing &gt; supported</li>
+<li>claim status precedence: mixed (both gaps) &gt; unsupported &gt; missing &gt; supported; a claim with NO gold passage AND NO citation has zero cells and is &#x27;ungrounded&#x27;, never &#x27;supported&#x27; (it would inflate fully_supported_rate)</li>
 <li>pooled rate = sum(supported)/sum(denominator) over the corpus; macro rate = mean of per-answer rates; reported separately, NOT equal on this census</li>
 </ol>
 </div>
@@ -238,7 +238,15 @@ complete text alternative.</p>
 byte-reproducible (two generations are identical).</li>
 <li>Gold labels are asserted by construction, not by a human annotator, so
 these rates measure the ARITHMETIC of grounding metrics, not a model's
-grounding quality.</li>
+grounding quality. The ALCE benchmark (Gao et al., arXiv:2305.14627, Findings
+of EMNLP 2023) replaces that literal gold set with a TRUE NLI entailment
+model and reports human-agreement Cohen's kappa 0.698 (citation recall) and
+0.525 (citation precision).</li>
+<li>Precision here is <code>arithmetic-supported-over-emitted</code>
+(<code>arithmetic-supported-over-emitted</code>). ALCE's citation
+precision is <code>necessity-leave-one-citation-out</code> - a
+citation counts only when REMOVING it leaves the claim unsupported. Different
+quantities; never compare a rate from one against the other.</li>
 <li>Passage relevance is binary here; graded relevance and partial support
 are out of scope.</li>
 </ul>

@@ -37,7 +37,8 @@
     "supported": 9,
     "mixed": 1,
     "unsupported": 3,
-    "missing": 3
+    "missing": 3,
+    "ungrounded": 0
   },
   "unsupported_claim_rate": 0.25,
   "uncited_claim_rate": 0.125,
@@ -623,7 +624,10 @@
     "a claim with NO gold passage can never be supported: every citation on it is unsupported",
     "a claim with NO emitted citation has precision None (undefined) and recall 0 when it has gold",
     "F1 = 2*P*R/(P+R); None when either term is None or P + R == 0",
-    "claim status precedence: mixed (both gaps) > unsupported > missing > supported",
+    "claim status precedence: mixed (both gaps) > unsupported > missing > supported; a claim with NO gold passage AND NO citation has zero cells and is 'ungrounded', never 'supported' (it would inflate fully_supported_rate)",
     "pooled rate = sum(supported)/sum(denominator) over the corpus; macro rate = mean of per-answer rates; reported separately, NOT equal on this census"
-  ]
+  ],
+  "precision_definition": "arithmetic-supported-over-emitted",
+  "alce_precision_definition": "necessity-leave-one-citation-out",
+  "nli_judge_note": "Gold labels here are asserted by construction. ALCE replaces that literal gold set with a TRUE NLI entailment model (premise = cited passage(s), hypothesis = statement), reported with human-agreement Cohen's kappa 0.698 (citation recall) and 0.525 (citation precision)."
 }

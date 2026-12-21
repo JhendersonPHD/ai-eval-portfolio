@@ -113,6 +113,25 @@ def test_claim_status_precedence():
     assert CGM.claim_status(CGM.claim_cells(["P1"], ["P2"])) == "mixed"
     assert CGM.claim_status(CGM.claim_cells(["P1", "P2"], ["P1", "P3"])) \
         == "mixed"
+    # no gold AND no citation -> zero cells -> ungrounded, NEVER supported
+    assert CGM.claim_cells([], []) == []
+    assert CGM.claim_status([]) == "ungrounded"
+
+
+def test_ungrounded_claim_does_not_inflate_supported_rate():
+    corpus = [{"id": "A", "title": "t", "claims": [
+        {"id": "c1", "text": "x", "gold": ["P1"], "cited": ["P1"]},
+        {"id": "c2", "text": "y", "gold": [], "cited": []}]}]
+    s = CGM.build_summary(corpus)
+    by_id = {r["id"]: r for r in s["claims"]}
+    assert by_id["c2"]["status"] == "ungrounded"
+    assert by_id["c2"]["cells"] == []
+    assert by_id["c2"]["precision"] is None and by_id["c2"]["recall"] is None
+    assert by_id["c2"]["f1"] is None
+    assert by_id["c2"]["fabricated"] is True and by_id["c2"]["uncited"] is True
+    assert s["status_counts"]["ungrounded"] == 1
+    assert s["status_counts"]["supported"] == 1
+    assert s["fully_supported_rate"] == pytest.approx(0.5)
 
 
 def test_hand_checkable_claims():
@@ -228,7 +247,8 @@ def test_per_answer_rows_hand_checkable():
 
 def test_status_and_rate_summary_laws():
     assert SUMMARY["status_counts"] == {"supported": 9, "mixed": 1,
-                                        "unsupported": 3, "missing": 3}
+                                        "unsupported": 3, "missing": 3,
+                                        "ungrounded": 0}
     assert sum(SUMMARY["status_counts"].values()) == SUMMARY["census"]["claims"]
     assert SUMMARY["fully_supported_rate"] == pytest.approx(9 / 16)
     assert SUMMARY["unsupported_claim_rate"] == pytest.approx(4 / 16)
@@ -349,8 +369,11 @@ def test_html_readouts_and_disclosures():
     assert "Unsupported-claim rate" in PAGE and "25.0%" in PAGE
     assert "Uncited-claim rate" in PAGE and "12.5%" in PAGE
     assert "Fully supported" in PAGE and "56.2%" in PAGE
-    assert PAGE.count("<li>") == 8 + 3         # 8 laws + 3 non-claims
+    assert PAGE.count("<li>") == 8 + 4         # 8 laws + 4 non-claims
     assert "What this does NOT claim" in PAGE
+    assert "arithmetic-supported-over-emitted" in PAGE
+    assert "necessity-leave-one-citation-out" in PAGE
+    assert "2305.14627" in PAGE and "kappa 0.698" in PAGE
     assert "citation_grounding_matrix.py" in PAGE
 
 
