@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calibration vs abstention explorer - AI-eval portfolio</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #12141c; color: #e8eaf0;
+  font: 15px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 28px 20px 60px; }
+h1 { font-size: 28px; line-height: 1.2; margin: 0 0 8px; }
+h2 { font-size: 18px; margin: 34px 0 10px; }
+p.lede { color: #aab2c5; max-width: 78ch; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 12px; margin: 18px 0; }
+.card { background: #191c26; border: 1px solid #2a2f3d; border-radius: 10px;
+  padding: 14px 16px; }
+.card h3 { margin: 0 0 6px; font-size: 14px; font-weight: 600; }
+.card .num { font-size: 22px; font-weight: 700; }
+.card dl { display: grid; grid-template-columns: auto 1fr; gap: 2px 10px;
+  margin: 8px 0 0; font-size: 13px; }
+.card dt { color: #aab2c5; }
+.card dd { margin: 0; font-variant-numeric: tabular-nums; }
+figure { margin: 18px 0; }
+figure svg { width: 100%; height: auto; border: 1px solid #2a2f3d;
+  border-radius: 10px; }
+figcaption { color: #aab2c5; font-size: 13px; margin-top: 8px; }
+table { width: 100%; border-collapse: collapse; margin: 10px 0 4px;
+  font-variant-numeric: tabular-nums; font-size: 13px; }
+th, td { padding: 6px 8px; border-bottom: 1px solid #2a2f3d; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+thead th { color: #aab2c5; font-weight: 600; }
+.note { color: #aab2c5; font-size: 13px; }
+ul.cites { padding-left: 20px; }
+ul.cites a, a { color: #7cc4ff; }
+code { background: #191c26; padding: 1px 5px; border-radius: 4px;
+  font-size: 13px; }
+footer { margin-top: 36px; color: #aab2c5; font-size: 12px; }
+</style>
+</head>
+<body>
+<main>
+<header>
+<h1>Calibration vs abstention explorer</h1>
+<p class="lede">ECE, Brier and the abstention trade-off on a disclosed
+<strong>synthetic</strong> 240-item labelled corpus. Downstream models are
+graded by calibration (can the confidence numbers be trusted?) and by the
+risk-coverage curve (does abstaining on low confidence cut hallucination?).</p>
+</header>
+
+<div class="cards"><div class="card"><h3>Calibrated (confidence = true probability)</h3><div class="num">ECE 0.0100</div><dl><dt>formula</dt><dd><code>conf = p</code></dd><dt>Brier</dt><dd>0.167500</dd><dt>MCE</dt><dd>0.0167</dd><dt>AURC</dt><dd>0.2305</dd></dl></div><div class="card"><h3>Overconfident (0.5 + 0.5 x true probability)</h3><div class="num">ECE 0.2500</div><dl><dt>formula</dt><dd><code>conf = 0.5 + 0.5 * p</code></dd><dt>Brier</dt><dd>0.250625</dd><dt>MCE</dt><dd>0.4458</dd><dt>AURC</dt><dd>0.2305</dd></dl></div><div class="card"><h3>Confidence-blind (constant 0.90)</h3><div class="num">ECE 0.4000</div><dl><dt>formula</dt><dd><code>conf = 0.90 (constant)</code></dd><dt>Brier</dt><dd>0.410000</dd><dt>MCE</dt><dd>0.4000</dd><dt>AURC</dt><dd>-</dd></dl></div></div>
+
+<h2>The chart</h2>
+<figure><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 840" width="880" height="840" role="img" aria-labelledby="cae-title cae-desc">
+<title id="cae-title">Calibration and abstention trade-off on a synthetic 240-item labelled corpus</title>
+<desc id="cae-desc">Two panels. Panel A, reliability diagram: predicted confidence (x) against empirical accuracy (y), with the dashed diagonal as perfect calibration. Overconfident points sit below the diagonal (claims high, delivers low); the blind system is one point at 90% confidence and 50% accuracy. Panel B, risk-coverage: coverage (items answered, x) against selective error (y) for the rank-preserving systems; the confidence-blind point sits at 100% coverage and 50% error. Markers are shape-coded, not colour-only: circle markers = calibrated, square markers = overconfident, diamond markers = confidence-blind.</desc>
+<rect x="0" y="0" width="880" height="840" fill="#12141c"/>
+<text x="30" y="32" fill="#e8eaf0" font-size="18" font-weight="700">Calibration vs abstention - synthetic 240-item corpus</text>
+<text x="30" y="54" fill="#aab2c5" font-size="12">ECE: calibrated 0.0100 | overconfident 0.2500 | blind 0.4000   -   Brier: 0.1675 | 0.2506 | 0.4100</text>
+<text x="86" y="104" fill="#e8eaf0" font-size="14" font-weight="700">A - Reliability diagram: predicted confidence vs empirical accuracy</text>
+<line x1="86.0" y1="120" x2="86.0" y2="388" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="388.0" x2="822" y2="388.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="86.0" y="406" fill="#aab2c5" font-size="11" text-anchor="middle">0%</text>
+<text x="78" y="392.0" fill="#aab2c5" font-size="11" text-anchor="end">0%</text>
+<line x1="270.0" y1="120" x2="270.0" y2="388" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="321.0" x2="822" y2="321.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="270.0" y="406" fill="#aab2c5" font-size="11" text-anchor="middle">25%</text>
+<text x="78" y="325.0" fill="#aab2c5" font-size="11" text-anchor="end">25%</text>
+<line x1="454.0" y1="120" x2="454.0" y2="388" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="254.0" x2="822" y2="254.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="454.0" y="406" fill="#aab2c5" font-size="11" text-anchor="middle">50%</text>
+<text x="78" y="258.0" fill="#aab2c5" font-size="11" text-anchor="end">50%</text>
+<line x1="638.0" y1="120" x2="638.0" y2="388" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="187.0" x2="822" y2="187.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="638.0" y="406" fill="#aab2c5" font-size="11" text-anchor="middle">75%</text>
+<text x="78" y="191.0" fill="#aab2c5" font-size="11" text-anchor="end">75%</text>
+<line x1="822.0" y1="120" x2="822.0" y2="388" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="120.0" x2="822" y2="120.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="822.0" y="406" fill="#aab2c5" font-size="11" text-anchor="middle">100%</text>
+<text x="78" y="124.0" fill="#aab2c5" font-size="11" text-anchor="end">100%</text>
+<line x1="86" y1="388" x2="822" y2="388" stroke="#aab2c5" stroke-width="1"/>
+<line x1="86" y1="120" x2="86" y2="388" stroke="#aab2c5" stroke-width="1"/>
+<text x="454.0" y="426" fill="#aab2c5" font-size="12" text-anchor="middle">predicted confidence (%)</text>
+<text x="22" y="254.0" fill="#aab2c5" font-size="12" text-anchor="middle" transform="rotate(-90 22 254.0)">empirical accuracy (%)</text>
+<line x1="86.0" y1="388.0" x2="822.0" y2="120.0" stroke="#aab2c5" stroke-width="1.5" stroke-dasharray="6 5"/>
+<text x="542.3" y="200.4" fill="#aab2c5" font-size="11">dashed: perfect calibration</text>
+<circle data-series="rel-cal" cx="122.8" cy="376.8" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="196.4" cy="343.3" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="270.0" cy="321.0" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="343.6" cy="298.7" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="417.2" cy="265.2" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="490.8" cy="242.8" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="564.4" cy="209.3" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="638.0" cy="187.0" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="711.6" cy="164.7" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rel-cal" cx="785.2" cy="131.2" r="4.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect data-series="rel-over" x="486.3" y="355.6" width="9" height="9" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<rect data-series="rel-over" x="559.9" y="305.3" width="9" height="9" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<rect data-series="rel-over" x="633.5" y="249.5" width="9" height="9" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<rect data-series="rel-over" x="707.1" y="193.7" width="9" height="9" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<rect data-series="rel-over" x="780.7" y="143.4" width="9" height="9" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<polygon data-series="rel-blind" points="748.4,247.0 755.4,254.0 748.4,261.0 741.4,254.0" fill="#c8a2ff" stroke="#12141c" stroke-width="1"/>
+<text x="86" y="454" fill="#aab2c5" font-size="12">shape-coded markers:</text>
+<circle data-legend="cal" cx="236" cy="450" r="4.5" fill="#7cc4ff"/>
+<text x="248" y="454" fill="#e8eaf0" font-size="12">circle = calibrated</text>
+<rect data-legend="over" x="422" y="446" width="9" height="9" fill="#ffb454"/>
+<text x="438" y="454" fill="#e8eaf0" font-size="12">square = overconfident</text>
+<polygon data-legend="blind" points="631,443 638,450 631,457 624,450" fill="#c8a2ff"/>
+<text x="643" y="454" fill="#e8eaf0" font-size="12">diamond = confidence-blind</text>
+<text x="86" y="504" fill="#e8eaf0" font-size="14" font-weight="700">B - Risk-coverage: selective error vs coverage (abstention trade-off)</text>
+<line x1="86.0" y1="520" x2="86.0" y2="788" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="788.0" x2="822" y2="788.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="86.0" y="806" fill="#aab2c5" font-size="11" text-anchor="middle">0%</text>
+<text x="78" y="792.0" fill="#aab2c5" font-size="11" text-anchor="end">0%</text>
+<line x1="270.0" y1="520" x2="270.0" y2="788" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="721.0" x2="822" y2="721.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="270.0" y="806" fill="#aab2c5" font-size="11" text-anchor="middle">25%</text>
+<text x="78" y="725.0" fill="#aab2c5" font-size="11" text-anchor="end">25%</text>
+<line x1="454.0" y1="520" x2="454.0" y2="788" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="654.0" x2="822" y2="654.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="454.0" y="806" fill="#aab2c5" font-size="11" text-anchor="middle">50%</text>
+<text x="78" y="658.0" fill="#aab2c5" font-size="11" text-anchor="end">50%</text>
+<line x1="638.0" y1="520" x2="638.0" y2="788" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="587.0" x2="822" y2="587.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="638.0" y="806" fill="#aab2c5" font-size="11" text-anchor="middle">75%</text>
+<text x="78" y="591.0" fill="#aab2c5" font-size="11" text-anchor="end">75%</text>
+<line x1="822.0" y1="520" x2="822.0" y2="788" stroke="#2a2f3d" stroke-width="1"/>
+<line x1="86" y1="520.0" x2="822" y2="520.0" stroke="#2a2f3d" stroke-width="1"/>
+<text x="822.0" y="806" fill="#aab2c5" font-size="11" text-anchor="middle">100%</text>
+<text x="78" y="524.0" fill="#aab2c5" font-size="11" text-anchor="end">100%</text>
+<line x1="86" y1="788" x2="822" y2="788" stroke="#aab2c5" stroke-width="1"/>
+<line x1="86" y1="520" x2="86" y2="788" stroke="#aab2c5" stroke-width="1"/>
+<text x="454.0" y="826" fill="#aab2c5" font-size="12" text-anchor="middle">coverage (% of items answered)</text>
+<text x="22" y="654.0" fill="#aab2c5" font-size="12" text-anchor="middle" transform="rotate(-90 22 654.0)">selective error (%)</text>
+<polyline data-series="rc-line" points="159.6,776.8 233.2,760.1 306.8,747.1 380.4,735.0 454.0,721.0 527.6,708.0 601.2,693.9 674.8,680.5 748.4,667.6 822.0,654.0" fill="none" stroke="#7cc4ff" stroke-width="2.5"/>
+<circle data-series="rc-pt" cx="159.6" cy="776.8" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="233.2" cy="760.1" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="306.8" cy="747.1" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="380.4" cy="735.0" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="454.0" cy="721.0" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="527.6" cy="708.0" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="601.2" cy="693.9" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="674.8" cy="680.5" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="748.4" cy="667.6" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<circle data-series="rc-pt" cx="822.0" cy="654.0" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<polygon data-series="rc-blind" points="822.0,647.0 829.0,654.0 822.0,661.0 815.0,654.0" fill="#c8a2ff" stroke="#12141c" stroke-width="1"/>
+<text x="810.0" y="642.0" fill="#e8eaf0" font-size="11" text-anchor="end">blind: constant confidence (no ranking)</text>
+<text x="169.6" y="768.8" fill="#e8eaf0" font-size="11">10% coverage -&gt; 4.17% error</text>
+<text x="814.0" y="644.0" fill="#e8eaf0" font-size="11" text-anchor="end">100% coverage -&gt; 50.00% error</text>
+<text x="86" y="818" fill="#aab2c5" font-size="11">calibrated and overconfident share this curve (rank-preserving); AURC 0.2305 - synthetic corpus, disclosed model</text>
+</svg>
+<figcaption>Panel A plots predicted confidence against
+empirical accuracy per equal-width bin (the dashed diagonal is perfect
+calibration). Panel B plots selective error against coverage: abstaining
+on the lowest-confidence items buys lower error at the cost of coverage.
+Markers are shape-coded: circles = calibrated, squares = overconfident,
+diamonds = confidence-blind.</figcaption></figure>
+
+<h2>Metrics</h2>
+<table><caption class="note">Summary metrics (synthetic corpus, N = 240)</caption><thead><tr><th>system</th><th>ECE</th><th>MCE</th><th>Brier</th><th>AURC</th><th>non-empty bins</th></tr></thead><tbody><tr><td>calibrated</td><td>0.0100</td><td>0.0167</td><td>0.167500</td><td>0.2305</td><td>10</td></tr><tr><td>overconfident</td><td>0.2500</td><td>0.4458</td><td>0.250625</td><td>0.2305</td><td>5</td></tr><tr><td>blind</td><td>0.4000</td><td>0.4000</td><td>0.410000</td><td>-</td><td>1</td></tr></tbody></table>
+
+<h2>Reliability data (Panel A text alternative)</h2>
+<table><caption class="note">Reliability bins: confidence range, items, mean confidence, empirical accuracy</caption><thead><tr><th>system</th><th>bin</th><th>n</th><th>mean confidence</th><th>accuracy</th></tr></thead><tbody><tr><td>calibrated</td><td>0.0-0.1</td><td>24</td><td>0.0500</td><td>0.0417</td></tr><tr><td>calibrated</td><td>0.1-0.2</td><td>24</td><td>0.1500</td><td>0.1667</td></tr><tr><td>calibrated</td><td>0.2-0.3</td><td>24</td><td>0.2500</td><td>0.2500</td></tr><tr><td>calibrated</td><td>0.3-0.4</td><td>24</td><td>0.3500</td><td>0.3333</td></tr><tr><td>calibrated</td><td>0.4-0.5</td><td>24</td><td>0.4500</td><td>0.4583</td></tr><tr><td>calibrated</td><td>0.5-0.6</td><td>24</td><td>0.5500</td><td>0.5417</td></tr><tr><td>calibrated</td><td>0.6-0.7</td><td>24</td><td>0.6500</td><td>0.6667</td></tr><tr><td>calibrated</td><td>0.7-0.8</td><td>24</td><td>0.7500</td><td>0.7500</td></tr><tr><td>calibrated</td><td>0.8-0.9</td><td>24</td><td>0.8500</td><td>0.8333</td></tr><tr><td>calibrated</td><td>0.9-1.0</td><td>24</td><td>0.9500</td><td>0.9583</td></tr><tr><td>overconfident</td><td>0.5-0.6</td><td>48</td><td>0.5500</td><td>0.1042</td></tr><tr><td>overconfident</td><td>0.6-0.7</td><td>48</td><td>0.6500</td><td>0.2917</td></tr><tr><td>overconfident</td><td>0.7-0.8</td><td>48</td><td>0.7500</td><td>0.5000</td></tr><tr><td>overconfident</td><td>0.8-0.9</td><td>48</td><td>0.8500</td><td>0.7083</td></tr><tr><td>overconfident</td><td>0.9-1.0</td><td>48</td><td>0.9500</td><td>0.8958</td></tr><tr><td>blind</td><td>0.9-1.0</td><td>240</td><td>0.9000</td><td>0.5000</td></tr></tbody></table>
+
+<h2>Risk-coverage data (Panel B text alternative)</h2>
+<table><caption class="note">Risk-coverage deciles (calibrated and overconfident share the curve; the blind system has no ranking)</caption><thead><tr><th>coverage</th><th>answered</th><th>selective accuracy</th><th>selective error</th><th>hallucination rate</th></tr></thead><tbody><tr><td>10%</td><td>24</td><td>0.9583</td><td>0.0417</td><td>0.0417</td></tr><tr><td>20%</td><td>48</td><td>0.8958</td><td>0.1042</td><td>0.1042</td></tr><tr><td>30%</td><td>72</td><td>0.8472</td><td>0.1528</td><td>0.1528</td></tr><tr><td>40%</td><td>96</td><td>0.8021</td><td>0.1979</td><td>0.1979</td></tr><tr><td>50%</td><td>120</td><td>0.7500</td><td>0.2500</td><td>0.2500</td></tr><tr><td>60%</td><td>144</td><td>0.7014</td><td>0.2986</td><td>0.2986</td></tr><tr><td>70%</td><td>168</td><td>0.6488</td><td>0.3512</td><td>0.3512</td></tr><tr><td>80%</td><td>192</td><td>0.5990</td><td>0.4010</td><td>0.4010</td></tr><tr><td>90%</td><td>216</td><td>0.5509</td><td>0.4491</td><td>0.4491</td></tr><tr><td>100%</td><td>240</td><td>0.5000</td><td>0.5000</td><td>0.5000</td></tr></tbody></table>
+<p class="note">AURC (area under the risk-coverage ordering) = 0.230465.
+Ordering: confidence descending, corpus index ascending tie-break. constant confidence (0.90) carries no discriminating ranking: a threshold answers all items (coverage 100%, error 50%) or none (coverage 0%), so there is no risk-coverage curve to integrate.</p>
+
+<h2>Abstention thresholds</h2>
+<table><caption class="note">Abstention threshold tau: abstain when confidence &lt; tau (coverage and selective error per system)</caption><thead><tr><th>tau</th><th>cal coverage</th><th>cal error</th><th>over coverage</th><th>over error</th><th>blind coverage</th><th>blind error</th></tr></thead><tbody><tr><td>0.50</td><td>50.0%</td><td>25.00%</td><td>100.0%</td><td>50.00%</td><td>100.0%</td><td>50.00%</td></tr><tr><td>0.75</td><td>30.0%</td><td>15.28%</td><td>50.0%</td><td>25.00%</td><td>100.0%</td><td>50.00%</td></tr><tr><td>0.90</td><td>10.0%</td><td>4.17%</td><td>20.0%</td><td>10.42%</td><td>100.0%</td><td>50.00%</td></tr><tr><td>0.95</td><td>10.0%</td><td>4.17%</td><td>10.0%</td><td>4.17%</td><td>0.0%</td><td>-</td></tr></tbody></table>
+
+<h2>Model and disclosures</h2>
+<p>SYNTHETIC - a disclosed deterministic model over a synthetic 240-item labelled corpus (10 probability levels x 24 items, whole-number correct counts); NOT a measurement of any real model.</p>
+<p>Corpus: 10 skill levels x
+24 items = 240 items.
+Level k has true probability <code>p_k = (k + 0.5) / 10</code> and exactly
+<code>CORRECT_COUNTS[k]</code> correct outcomes, whole-number counts
+<code>[1, 4, 6, 8, 11, 13, 16, 18, 20, 23]</code>
+(base rate 0.50). Confidence systems read the SAME
+labels: <code>calibrated: conf = p</code>;
+<code>overconfident: conf = 0.5 + 0.5 * p</code>;
+<code>blind: conf = 0.90</code> constant.</p>
+<p>Bins: 10 equal-width confidence bins over [0, 1].
+<code>ECE = sum_b (n_b / N) * |accuracy_b - mean_confidence_b|</code>;
+<code>MCE = max_b |accuracy_b - mean_confidence_b|</code>;
+<code>Brier = mean((conf - y)^2)</code>. Abstention rule: abstain when
+confidence &lt; tau.</p>
+<p>Re-derive the anchors: calibrated ECE 0.0100 /
+Brier 0.1675; overconfident ECE
+0.2500 / Brier
+0.2506; blind ECE 0.4000 /
+Brier 0.4100. At 10% coverage the selective error is
+4.17%; at full coverage
+it returns to the base rate 50.00%.
+The overconfident threshold tau=0.90 answers
+20% of items while the
+calibrated threshold tau=0.90 answers
+10%: recalibration changes
+the meaning of a threshold, not the ordering.</p>
+
+<h2>Citations</h2>
+<ul class="cites"><li><a href="https://arxiv.org/html/2604.03904v2">I-CALM: Incentivizing Confidence-Aware Abstention for LLM Selective Prediction</a> <span class="note">(https://arxiv.org/html/2604.03904v2)</span></li><li><a href="https://arxiv.org/html/2505.20047v1">Grammars of Formal Uncertainty: When to Trust LLMs in Automated Reasoning Tasks</a> <span class="note">(https://arxiv.org/html/2505.20047v1)</span></li><li><a href="https://arxiv.org/html/2605.27752v1">Asking Is Not Enough: Protocol Sensitivity in LLM Confidence Calibration</a> <span class="note">(https://arxiv.org/html/2605.27752v1)</span></li><li><a href="https://aclanthology.org/2026.emnlp-main.759.pdf">Are LLM Decisions Faithful to Verbal Confidence?</a> <span class="note">(https://aclanthology.org/2026.emnlp-main.759.pdf)</span></li><li><a href="https://insightful-data-lab.com/2025/08/22/adaptive-ece-expected-calibration-error-with-adaptive-binning/">Adaptive ECE - Expected Calibration Error with adaptive binning</a> <span class="note">(https://insightful-data-lab.com/2025/08/22/adaptive-ece-expected-calibration-error-with-adaptive-binning/)</span></li><li><a href="https://nipunbatra.github.io/interactive-articles/calibration/">Calibration &amp; Reliability Diagrams (interactive)</a> <span class="note">(https://nipunbatra.github.io/interactive-articles/calibration/)</span></li></ul>
+
+<p class="note">See also: <a href="../context-cache-explorer/index.html">the
+cache-economics explorer</a> (wave 53) and <a href="../../site/tradeoff-calculator.html">the tradeoff
+calculator</a>.</p>
+
+<footer>Generated offline by <code>tools/calibration_abstention_explorer.py</code>
+- zero dependencies, deterministic (no clock fields). Schema
+<code>l3-portfolio/calibration-abstention-explorer/v1</code>.</footer>
+</main>
+</body>
+</html>
