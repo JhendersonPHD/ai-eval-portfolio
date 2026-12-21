@@ -57,6 +57,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/confusion-matrix/`](runs/confusion-matrix/) | confusion-matrix SVG tool output (counts, matrix) |
 | [`runs/context-cache-explorer/`](runs/context-cache-explorer/) | context-cache explorer harness output (curve, anchors, citations) |
 | [`runs/defense-matrix-showcase/`](runs/defense-matrix-showcase/) | tool-wave run directory (see results.json) |
+| [`runs/error-taxonomy-treemap/`](runs/error-taxonomy-treemap/) | error-taxonomy treemap tool output (treemap.svg, index.html, results.json) |
 | [`runs/flakiness-variance/`](runs/flakiness-variance/) | flakiness/variance report (SVG + summary) |
 | [`runs/json-repair-scorecard/`](runs/json-repair-scorecard/) | JSON-repair scorecard (json, md, SVG) |
 | [`runs/latency-cost-scatter/`](runs/latency-cost-scatter/) | latency-vs-cost scatter generator output (SVG + summary) |
