@@ -79,6 +79,7 @@ DISCLOSED_NO_SITE_PAGE = {
     "lora-domain-eval",          # slug == dirname; no site page by design
     "eval-pipeline-production",  # study is a prose title, not a page slug
     "rag-abstention",            # runs/ benchmark, no dedicated site page yet
+    "tool-schema-repair",       # owner wave-281 runs/ dir, no site page yet
 }
 
 TAG_RE = re.compile(r"<(?:img|script|video|source|link|audio|iframe)\b[^>]*?>", re.S)
