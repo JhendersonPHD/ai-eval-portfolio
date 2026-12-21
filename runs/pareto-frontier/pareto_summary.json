@@ -1,0 +1,131 @@
+{
+  "axes": {
+    "x": {
+      "label": "latency ms (lower is better)",
+      "max": 5000
+    },
+    "y": {
+      "label": "quality (higher is better)",
+      "max": 1.0
+    }
+  },
+  "counts": {
+    "dominated": 4,
+    "frontier": 8,
+    "models": 12
+  },
+  "data_kind": "synthetic — fixed literal table, no RNG, no clock",
+  "frontier": [
+    "edge-nano",
+    "swift-3b",
+    "swift-8b",
+    "atlas-bench-clone",
+    "mid-13b",
+    "mid-31b",
+    "prime-moe",
+    "cloud-ultra"
+  ],
+  "laws": [
+    "dominance: A dominates B iff latency_A <= latency_B and quality_A >= quality_B with at least one strict",
+    "identical points are BOTH on the frontier (neither dominates the other)",
+    "frontier is reported sorted by latency ascending",
+    "dominated_by picks the best dominator: max quality, then min latency, then table order"
+  ],
+  "models": [
+    {
+      "dominated_by": null,
+      "latency_ms": 120,
+      "name": "edge-nano",
+      "on_frontier": true,
+      "quality": 0.61
+    },
+    {
+      "dominated_by": "edge-nano",
+      "latency_ms": 180,
+      "name": "edge-turbo",
+      "on_frontier": false,
+      "quality": 0.61
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 240,
+      "name": "swift-3b",
+      "on_frontier": true,
+      "quality": 0.72
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 480,
+      "name": "swift-8b",
+      "on_frontier": true,
+      "quality": 0.81
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 900,
+      "name": "mid-13b",
+      "on_frontier": true,
+      "quality": 0.86
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 900,
+      "name": "atlas-bench-clone",
+      "on_frontier": true,
+      "quality": 0.86
+    },
+    {
+      "dominated_by": "mid-13b",
+      "latency_ms": 1100,
+      "name": "mid-13b-slow",
+      "on_frontier": false,
+      "quality": 0.84
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 1600,
+      "name": "mid-31b",
+      "on_frontier": true,
+      "quality": 0.9
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 2600,
+      "name": "prime-moe",
+      "on_frontier": true,
+      "quality": 0.92
+    },
+    {
+      "dominated_by": null,
+      "latency_ms": 2800,
+      "name": "cloud-ultra",
+      "on_frontier": true,
+      "quality": 0.935
+    },
+    {
+      "dominated_by": "cloud-ultra",
+      "latency_ms": 3200,
+      "name": "prime-70b",
+      "on_frontier": false,
+      "quality": 0.93
+    },
+    {
+      "dominated_by": "cloud-ultra",
+      "latency_ms": 4000,
+      "name": "cloud-max",
+      "on_frontier": false,
+      "quality": 0.88
+    }
+  ],
+  "palette": {
+    "accent": "#5b9dff",
+    "bg": "#0f1319",
+    "good": "#34d399",
+    "grid": "#242c38",
+    "muted": "#98a6bc",
+    "panel": "#141922",
+    "text": "#e9edf4"
+  },
+  "schema": "l3-portfolio/pareto-frontier-svg/v1",
+  "tool": "tools/pareto_frontier_svg.py"
+}
