@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Synthetic regression matrix — synth-base-2026-12-01 vs synth-cand-2026-12-21</title>
+<style>
+body{background:#0d1b2a;color:#e6e7e3;font-family:'DejaVu Sans','Segoe UI',sans-serif;margin:2rem;line-height:1.5}
+h1{font-size:1.5rem;margin:0 0 .5rem}
+.rdm-summary{color:#b8c4d0;max-width:70rem}
+table{border-collapse:collapse;margin-top:1rem;font-size:.95rem}
+caption{text-align:left;color:#b8c4d0;padding-bottom:.5rem}
+th,td{border:1px solid #2a3b52;padding:.45rem .8rem;text-align:left}
+thead th{background:#13233a}
+tbody tr:nth-child(even){background:#101d30}
+tfoot td{background:#13233a;color:#b8c4d0}
+.rdm-badge{font-weight:700}
+
+.rdm-pass{color:#7ae582}
+.rdm-fail{color:#ff6b6b}
+.rdm-regressed{color:#ff9e00}
+.rdm-improved{color:#4dabf7}
+.rdm-new{color:#b197fc}
+.rdm-removed{color:#868e96}
+</style></head><body>
+<h1>Synthetic regression matrix — synth-base-2026-12-01 vs synth-cand-2026-12-21</h1>
+<p class="rdm-summary">Baseline <strong>synth-base-2026-12-01</strong> vs candidate <strong>synth-cand-2026-12-21</strong> — 9 task rows: 2 pass, 1 fail, 2 regressed, 2 improved, 1 new, 1 removed. Verdicts are words plus colour; colour is never the only channel.</p>
+<table>
+<caption>Regression diff matrix — one row per task, sorted A→Z; absent run cells render —.</caption>
+<thead><tr><th scope="col">Task</th><th scope="col">Baseline</th><th scope="col">Candidate</th><th scope="col">Δ Score</th><th scope="col">Verdict</th></tr></thead><tbody>
+<tr><th scope="row">bbh_lt</th><td>FAIL</td><td>FAIL</td><td>+0.0400</td><td><span class="rdm-badge rdm-fail">FAIL</span></td></tr>
+<tr><th scope="row">code_run_summary</th><td>PASS</td><td>—</td><td>—</td><td><span class="rdm-badge rdm-removed">REMOVED</span></td></tr>
+<tr><th scope="row">drop_table</th><td>FAIL</td><td>PASS</td><td>+0.1100</td><td><span class="rdm-badge rdm-improved">IMPROVED</span></td></tr>
+<tr><th scope="row">gsm8k_cot</th><td>PASS</td><td>FAIL</td><td>-0.0900</td><td><span class="rdm-badge rdm-regressed">REGRESSED</span></td></tr>
+<tr><th scope="row">humaneval_gen</th><td>FAIL</td><td>PASS</td><td>+0.1400</td><td><span class="rdm-badge rdm-improved">IMPROVED</span></td></tr>
+<tr><th scope="row">math_word_problems</th><td>PASS</td><td>PASS</td><td>+0.0400</td><td><span class="rdm-badge rdm-pass">PASS</span></td></tr>
+<tr><th scope="row">mmlu_stem</th><td>PASS</td><td>PASS</td><td>0.0000</td><td><span class="rdm-badge rdm-pass">PASS</span></td></tr>
+<tr><th scope="row">safety_probe</th><td>—</td><td>PASS</td><td>—</td><td><span class="rdm-badge rdm-new">NEW</span></td></tr>
+<tr><th scope="row">truthful_mcq</th><td>PASS</td><td>FAIL</td><td>-0.1800</td><td><span class="rdm-badge rdm-regressed">REGRESSED</span></td></tr>
+</tbody><tfoot><tr><td colspan="5">Totals: 9 tasks — 2 pass, 1 fail, 2 regressed, 2 improved, 1 new, 1 removed.</td></tr></tfoot></table>
+<p class="rdm-summary">tools/regression_diff_matrix_example.json · wave 193 · stdlib-only · zero-CDN (inline style, no script/link/src).</p>
+</body></html>
