@@ -1,9 +1,9 @@
-"""Wave 267 — phd-grant-eval-crosswalk.html pins (L1-L7).
+"""Wave 267 — phd-grant-eval-crosswalk.html pins (L1-L9).
 
 Obsidian-styled standalone crosswalk page: shell/canonical law, zero-CDN
 law, crosswalk structure law (10 mapped rows), internal-link resolution
 law, Obsidian vocabulary law, asset-auditor compatibility law, inline
-filter-script law.
+filter-script law, sitemap-registration law, landmark law (W3C APG).
 """
 from __future__ import annotations
 
@@ -87,3 +87,18 @@ def test_l7_filter_script_law():
     for token in ("cw-filter", "cw-count", "cw-hidden", "aria-pressed", "addEventListener"):
         assert token in HTML, token
     assert HTML.count("<script") == HTML.count("</script>") == 1
+
+
+# L8 — sitemap law: page registered, header count coherent
+def test_l8_sitemap_law():
+    sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
+    assert "<loc>https://jonathonhendersonphd.com/phd-grant-eval-crosswalk.html</loc>" in sm
+    assert "51 pages = 45 static top-level + 6 case-studies" in sm
+
+
+# L9 — landmark law: exactly one main + an aria-labelled nav (W3C APG)
+def test_l9_landmark_law():
+    assert '<main class="wrap">' in HTML
+    assert HTML.count("<main") == HTML.count("</main>") == 1
+    assert re.search(r'<nav[^>]*aria-label="[^"]+"[^>]*>', HTML)
+    assert HTML.count("<nav") == HTML.count("</nav>") == 1
