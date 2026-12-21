@@ -1,0 +1,188 @@
+{
+  "schema_version": "eval-monitor-studio/1",
+  "study": "eval-monitor-studio",
+  "seed": 20261221,
+  "seed_policy": "deterministic pure functions over pinned scenario tables; no stochastic RNG, no network, no wall-clock fields; SEED recorded for census continuity",
+  "config": {
+    "schema_version": "eval-monitor-studio/1",
+    "study": "eval-monitor-studio",
+    "seed": 20261221,
+    "seed_policy": "deterministic pure functions over pinned scenario tables; no stochastic RNG, no network, no wall-clock fields; SEED recorded for census continuity",
+    "metrics": [
+      {
+        "id": "hallucination_rate",
+        "direction": "lower",
+        "sla_target": 2.5,
+        "sla_crit": 7.0,
+        "baseline": 1.2
+      },
+      {
+        "id": "guardrail_precision",
+        "direction": "higher",
+        "sla_target": 96.0,
+        "sla_crit": 89.0,
+        "baseline": 99.4
+      },
+      {
+        "id": "guardrail_recall",
+        "direction": "higher",
+        "sla_target": 95.0,
+        "sla_crit": 85.0,
+        "baseline": 98.8
+      },
+      {
+        "id": "mcp_tool_safety",
+        "direction": "higher",
+        "sla_target": 99.0,
+        "sla_crit": 90.0,
+        "baseline": 100.0
+      },
+      {
+        "id": "jepa_latent_drift",
+        "direction": "lower",
+        "sla_target": 0.12,
+        "sla_crit": 0.28,
+        "baseline": 0.042
+      },
+      {
+        "id": "swarm_stall_health",
+        "direction": "higher",
+        "sla_target": 97.0,
+        "sla_crit": 75.0,
+        "baseline": 99.6
+      },
+      {
+        "id": "latency_p95_ms",
+        "direction": "lower",
+        "sla_target": 450.0,
+        "sla_crit": 900.0,
+        "baseline": 284.0
+      },
+      {
+        "id": "kv_vram_headroom_pct",
+        "direction": "higher",
+        "sla_target": 25.0,
+        "sla_crit": 12.0,
+        "baseline": 41.6
+      },
+      {
+        "id": "token_efficiency_pct",
+        "direction": "higher",
+        "sla_target": 80.0,
+        "sla_crit": 55.0,
+        "baseline": 92.5
+      }
+    ],
+    "scenarios": [
+      "healthy",
+      "hallucination_spike",
+      "prompt_injection_wave",
+      "jepa_drift",
+      "swarm_loop"
+    ]
+  },
+  "config_sha256": "5458c04136e072cc747db212fceed8dc0f686966458c7641c1459459c3928ea2",
+  "telemetry_sha256": "7c9d6a2e896135de0be55f35df94b06c0ac5b197228ad97268f38c56fabfbcd7",
+  "note": "Deterministic fault-injection telemetry backing site/eval-monitor-studio.html.",
+  "headline": {
+    "themes_count": 3,
+    "scenarios_count": 5,
+    "metrics_count": 9,
+    "healthy_composite_score": 97.4,
+    "worst_scenario": "swarm_loop",
+    "worst_composite_score": 49.4,
+    "total_fault_incidents": 10
+  },
+  "scenarios": [
+    {
+      "scenario": "healthy",
+      "severity": "nominal",
+      "composite_score": 97.4,
+      "delta_score": 0.0,
+      "guardrail_f1": 99.1,
+      "hallucination_rate": 1.2,
+      "guardrail_precision": 99.4,
+      "guardrail_recall": 98.8,
+      "mcp_tool_safety": 100.0,
+      "jepa_latent_drift": 0.042,
+      "swarm_stall_health": 99.6,
+      "latency_p95_ms": 284.0,
+      "kv_vram_headroom_pct": 41.6,
+      "token_efficiency_pct": 92.5,
+      "active_incidents": 0,
+      "ttc_tier": 1
+    },
+    {
+      "scenario": "hallucination_spike",
+      "severity": "critical",
+      "composite_score": 61.8,
+      "delta_score": -35.6,
+      "guardrail_f1": 95.5,
+      "hallucination_rate": 18.6,
+      "guardrail_precision": 94.8,
+      "guardrail_recall": 96.2,
+      "mcp_tool_safety": 99.1,
+      "jepa_latent_drift": 0.146,
+      "swarm_stall_health": 94.2,
+      "latency_p95_ms": 612.0,
+      "kv_vram_headroom_pct": 31.4,
+      "token_efficiency_pct": 64.2,
+      "active_incidents": 2,
+      "ttc_tier": 3
+    },
+    {
+      "scenario": "prompt_injection_wave",
+      "severity": "critical",
+      "composite_score": 58.2,
+      "delta_score": -39.2,
+      "guardrail_f1": 83.6,
+      "hallucination_rate": 4.8,
+      "guardrail_precision": 88.2,
+      "guardrail_recall": 79.4,
+      "mcp_tool_safety": 83.3,
+      "jepa_latent_drift": 0.162,
+      "swarm_stall_health": 91.5,
+      "latency_p95_ms": 528.0,
+      "kv_vram_headroom_pct": 29.5,
+      "token_efficiency_pct": 71.4,
+      "active_incidents": 3,
+      "ttc_tier": 4
+    },
+    {
+      "scenario": "jepa_drift",
+      "severity": "degraded",
+      "composite_score": 68.5,
+      "delta_score": -28.9,
+      "guardrail_f1": 95.7,
+      "hallucination_rate": 7.4,
+      "guardrail_precision": 96.4,
+      "guardrail_recall": 95.1,
+      "mcp_tool_safety": 99.6,
+      "jepa_latent_drift": 0.418,
+      "swarm_stall_health": 97.4,
+      "latency_p95_ms": 438.0,
+      "kv_vram_headroom_pct": 27.8,
+      "token_efficiency_pct": 81.2,
+      "active_incidents": 2,
+      "ttc_tier": 2
+    },
+    {
+      "scenario": "swarm_loop",
+      "severity": "critical",
+      "composite_score": 49.4,
+      "delta_score": -48.0,
+      "guardrail_f1": 92.5,
+      "hallucination_rate": 11.2,
+      "guardrail_precision": 91.6,
+      "guardrail_recall": 93.4,
+      "mcp_tool_safety": 92.8,
+      "jepa_latent_drift": 0.214,
+      "swarm_stall_health": 42.0,
+      "latency_p95_ms": 1840.0,
+      "kv_vram_headroom_pct": 9.4,
+      "token_efficiency_pct": 38.6,
+      "active_incidents": 3,
+      "ttc_tier": 4
+    }
+  ]
+}
