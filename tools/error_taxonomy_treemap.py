@@ -114,6 +114,22 @@ INPUT_SCHEMA = "l3-portfolio/error-taxonomy/v1"
 DEFAULT_INPUT = Path(__file__).resolve().parent / "error_taxonomy_example.json"
 DEFAULT_OUT = Path("runs/error-taxonomy-treemap")
 
+REPO_ROOT = Path(__file__).resolve().parent.parent
+
+
+def relocatable(path: Path) -> str:
+    """Repo-root-relative spelling when the path is inside the repo.
+
+    Committed artefacts must not leak the private absolute root (wave-100
+    leak pin), and --check sha256 comparison stays exact because both
+    sides spell the same input identically. Inputs outside the repo fall
+    back to str(path).
+    """
+    try:
+        return str(path.resolve().relative_to(REPO_ROOT))
+    except ValueError:
+        return str(path)
+
 SVG_NAME = "treemap.svg"
 HTML_NAME = "index.html"
 JSON_NAME = "results.json"
@@ -322,7 +338,7 @@ def load_doc(path: Path) -> Dict[str, Any]:
         "unit_label": doc.get("unit_label") or "errors",
         "n_examples": n_examples,
         "categories": rows,
-        "input": str(path),
+        "input": relocatable(path),
     }
 
 
@@ -1097,8 +1113,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         res = build_results(load_doc(args.input))
         print(json.dumps({
             "schema": SCHEMA,
-            "input": str(args.input),
-            "out": str(args.out),
+            "input": relocatable(args.input),
+            "out": relocatable(args.out),
             "files": {n: len(t.encode("utf-8")) for n, t in rendered.items()},
             "n_total": res["n_total"],
             "n_categories": res["n_categories"],

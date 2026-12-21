@@ -176,7 +176,7 @@ def test_load_doc_totals(doc):
     assert sum(c["count"] for c in doc["categories"]) == 1200
     assert doc["n_examples"] == 1200
     assert doc["unit_label"] == "errors"
-    assert doc["input"] == str(EXAMPLE)
+    assert doc["input"] == str(EXAMPLE.relative_to(HERE.parent))
 
 
 def test_child_sums_are_rederived_from_the_raw_file(doc):
@@ -702,7 +702,7 @@ def test_cli_json_payload(tmp_path):
     assert set(body["files"]) == {SVG_NAME, HTML_NAME, JSON_NAME}
 
 
-def test_the_recorded_input_is_absolute_from_any_cwd(tmp_path):
+def test_the_recorded_input_is_relocatable_from_any_cwd(tmp_path):
     a, b = tmp_path / "a", tmp_path / "b"
     a.mkdir()
     b.mkdir()
@@ -710,13 +710,13 @@ def test_the_recorded_input_is_absolute_from_any_cwd(tmp_path):
     assert run_cli("--input", EXAMPLE, "--out", b, cwd=b).returncode == 0
     pa = json.loads((a / JSON_NAME).read_text())
     pb = json.loads((b / JSON_NAME).read_text())
-    assert pa["input"] == pb["input"] == str(EXAMPLE.resolve())
-    assert pa["input"].startswith("/")
+    assert pa["input"] == pb["input"] == str(EXAMPLE.relative_to(HERE.parent))
+    assert not pa["input"].startswith("/")
     # a RELATIVE spelling from the tool's own directory records the same path
     c = tmp_path / "c"
     r = run_cli("--input", EXAMPLE.name, "--out", c, cwd=HERE)
     assert r.returncode == 0, r.stderr
-    assert json.loads((c / JSON_NAME).read_text())["input"] == str(EXAMPLE.resolve())
+    assert json.loads((c / JSON_NAME).read_text())["input"] == str(EXAMPLE.relative_to(HERE.parent))
 
 
 def test_check_survives_a_different_cwd_and_input_spelling(tmp_path):
