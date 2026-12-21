@@ -1,282 +1,350 @@
 #!/usr/bin/env python3
-"""pass-at-k decay-curve chart CLI — synthetic eval JSON -> dark-theme SVG.
+"""pass-at-k binomial curve report CLI (JSON -> dark-theme SVG + HTML).
 
-Wave 310 (et6_l7_repo_hygiene_and_tests). Pure stdlib. Accessible dark-theme
-line chart: pass@1 / pass@3 / pass@5 curves per series, zero external assets,
-role="img" + <title>/<desc> + aria-labelledby + per-marker <title> tooltips.
+Stdlib-only, offline, deterministic. Input JSON:
+  {"problems": [{"name": str, "outcomes": [0|1, ...]}, ...]}
+or a bare list of problems. Each problem is one synthetic eval task with
+n trial outcomes; c = number of passing trials. The unbiased pass@k
+estimator (Chen et al. 2021, HumanEval) is
 
-Search citation (search_hub --mode web, 2026-12-21, wall 5.19s):
-- https://www.joshuahumphrey.co.uk/sparkline-chart/ (tiny-chart legibility
-  rules: high-contrast strokes, no clutter, label the endpoints)
+  pass@k = 1 - C(n-c, k) / C(n, k)      (0 when k > n-c -> term C=0)
 
-Contract (SCHEMA = "l3-portfolio/pass-at-k-curve-svg/v1"):
+computed with exact integer math.comb. The aggregate curve averages
+pass@k over every problem with n >= k (problems with fewer trials drop
+out at that k; documented in the envelope).
 
-  compute(payload) -> dict
-    payload: {"title"?: str,
-              "series": [{"name": str,
-                          "points": [{"k": int>=1, "score": float in [0,1]}]}]}
-    result: {"series": [{"name", "color", "points" (sorted by k)}],
-             "n_series", "n_points", "k_values" (sorted unique),
-             "violations": [{"series", "kind", "detail"}]
-             sorted by (kind, str(series), str(detail))}
+Laws:
+  * estimator law: exact integer combinatorics, per-problem pass@k
+    monotone non-decreasing in k (C(n-c,k)/C(n,k) decreases in k).
+  * aggregate law: mean over contributors {p : n_p >= k}, k = 1..max_n.
+  * order law: problems keep input order in detail/legend; curve is
+    indexed by k ascending.
+  * violations: bad_json (name "root") / bad_problem (name = problem
+    name, or str(index) when the name itself is bad) / empty_input,
+    deterministic (kind, name) sort. rc 0 clean / 1 IO / 2 violations.
+  * SVG: role=img + aria-labelledby, title/desc first children,
+    dark theme, zero external refs, per-point tooltips, height scales
+    with problem count. HTML wrapper: offline single file, embedded
+    SVG, zero external refs. Byte-identical determinism (no clock).
 
-  Violation kinds: series_not_object, name_invalid, points_missing_or_list,
-    point_not_object, k_not_positive_int (bools rejected),
-    non_numeric_score, out_of_range, duplicate_k (first kept),
-    non_monotonic (flagged; curve still rendered).
-  Violations NEVER block scoring; skipped entries drop out of the result.
-
-  render_svg(result, title=None) -> str
-    title law: --title beats payload title beats "Pass@k decay curves".
-    Dark theme: bg #101418, grid #2a3038, axis text #94a3b8,
-    labels #e5e7eb. Series palette (cycles by index):
-    #4ade80, #60a5fa, #fbbf24, #f472b6.
-    Geometry: 640x400, margins L56 R16 T64 B56; plot_w=568, plot_h=280.
-    x(k) = evenly spaced over sorted unique k (single k -> centered);
-    y(score) = 64 + (1-score)*280. Gridlines at 0/25/50/75/100%.
-    Marker titles: "<name> — k=<k> score=<score:g>".
-    Zero-external-asset law: no <script>/<image>/<link>/url(/xlink; only
-    xmlns is a URL. Bytes deterministic (f"{v:.2f}" coordinates).
-
-  main(argv) -> int: 0 ok, 1 bad shape/unreadable, 2 zero scorable points.
-    Flags: --json PATH (payload; default DEFAULT_SERIES), --title STR,
-    --out PATH (svg to file; stdout empty), --report (stderr JSON
-    {schema, n_series, n_points, k_values, violations, svg_sha256}).
+Schema: l3-portfolio/pass-at-k-curve/v1
 """
+from __future__ import annotations
+
 import argparse
-import hashlib
 import json
+import math
 import sys
+from pathlib import Path
 
-SCHEMA = "l3-portfolio/pass-at-k-curve-svg/v1"
-DEFAULT_TITLE = "Pass@k decay curves"
+REPO = Path(__file__).resolve().parent.parent
+RUN_DIR = REPO / "runs" / "pass-at-k-curve"
+SCHEMA = "l3-portfolio/pass-at-k-curve/v1"
 
-SERIES_PALETTE = ("#4ade80", "#60a5fa", "#fbbf24", "#f472b6")
+# geometry
+W, ML, MR, MT, PH = 900, 56, 24, 56, 280
+PW = W - ML - MR
 
-W, H = 640, 400
-ML, MR, MT, MB = 56, 16, 64, 56
-PLOT_W = W - ML - MR   # 568
-PLOT_H = H - MT - MB   # 280
-
-BG = "#101418"
-GRID = "#2a3038"
-MUTED = "#94a3b8"
-LABEL = "#e5e7eb"
-
-DEFAULT_SERIES = [
-    {"name": "baseline",
-     "points": [{"k": 1, "score": 0.42}, {"k": 3, "score": 0.61},
-                {"k": 5, "score": 0.68}]},
-    {"name": "prompt-tuned",
-     "points": [{"k": 1, "score": 0.55}, {"k": 3, "score": 0.74},
-                {"k": 5, "score": 0.83}]},
-    {"name": "fine-tuned",
-     "points": [{"k": 1, "score": 0.63}, {"k": 3, "score": 0.86},
-                {"k": 5, "score": 0.94}]},
-]
+BG, PANEL, GRID, TEXT, MUTED, ACCENT = (
+    "#0d1117", "#161b22", "#30363d", "#e6edf3", "#8b949e", "#58a6ff")
+PALETTE = ["#f78166", "#d29922", "#3fb950", "#bc8cff", "#39c5cf",
+           "#db61a2", "#79c0ff", "#ffa198"]
+Y_TICKS = [0, 25, 50, 75, 100]
 
 
-def _is_num(v):
-    return isinstance(v, (int, float)) and not isinstance(v, bool)
+# ------------------------------------------------------------------ math
 
 
-def _x_of(i, n_k):
-    if n_k <= 1:
-        return ML + PLOT_W / 2.0
-    return ML + i * (PLOT_W / (n_k - 1))
+def pass_at_k(n: int, c: int, k: int) -> float:
+    """Unbiased pass@k estimator, exact integer math. Returns 0..1."""
+    if k > n:
+        raise ValueError("k > n")
+    if k > n - c:
+        return 1.0
+    return 1.0 - math.comb(n - c, k) / math.comb(n, k)
 
 
-def _y_of(score):
-    return MT + (1.0 - score) * PLOT_H
+# ---------------------------------------------------------------- parse
 
 
-def compute(payload):
-    """Score the payload. Violations collected, never blocking."""
-    series_out = []
-    violations = []
-    raw_series = payload.get("series")
-    if not isinstance(raw_series, list):
-        raw_series = []
-    for idx, entry in enumerate(raw_series):
+def _violation(kind: str, name: str, detail: str) -> dict:
+    return {"kind": kind, "name": name, "detail": detail}
+
+
+def parse_problems(doc: object) -> tuple[list[dict], list[dict]]:
+    """(problems, violations). problems: {name, outcomes} kept in order."""
+    if isinstance(doc, dict):
+        if not isinstance(doc.get("problems"), list):
+            return [], [_violation("bad_json", "root",
+                                   "problems missing or not a list")]
+        raw = doc["problems"]
+    elif isinstance(doc, list):
+        raw = doc
+    else:
+        return [], [_violation("bad_json", "root",
+                               "top level is not an object or list")]
+    problems: list[dict] = []
+    viol: list[dict] = []
+    if not raw:
+        viol.append(_violation("empty_input", "", "no problems in input"))
+    for i, entry in enumerate(raw):
         if not isinstance(entry, dict):
-            violations.append({"series": str(idx),
-                               "kind": "series_not_object",
-                               "detail": str(entry)})
+            viol.append(_violation("bad_problem", str(i),
+                                   "entry is not an object"))
             continue
         name = entry.get("name")
-        if not isinstance(name, str):
-            violations.append({"series": str(idx), "kind": "name_invalid",
-                               "detail": str(name)})
+        name_ok = isinstance(name, str) and name != ""
+        vname = name if name_ok else str(i)
+        outcomes = entry.get("outcomes")
+        if not isinstance(outcomes, list):
+            viol.append(_violation("bad_problem", vname,
+                                   "outcomes missing or not a list"))
             continue
-        raw_points = entry.get("points")
-        if not isinstance(raw_points, list):
-            violations.append({"series": name,
-                               "kind": "points_missing_or_list",
-                               "detail": str(raw_points)})
+        if len(outcomes) == 0:
+            viol.append(_violation("bad_problem", vname,
+                                   "empty outcomes"))
             continue
-        kept = []
-        seen_k = set()
-        for p in raw_points:
-            if not isinstance(p, dict):
-                violations.append({"series": name, "kind": "point_not_object",
-                                   "detail": str(p)})
-                continue
-            k = p.get("k")
-            if not (isinstance(k, int) and not isinstance(k, bool)) or k < 1:
-                violations.append({"series": name,
-                                   "kind": "k_not_positive_int",
-                                   "detail": f"k={k!r}"})
-                continue
-            score = p.get("score")
-            if not _is_num(score):
-                violations.append({"series": name,
-                                   "kind": "non_numeric_score",
-                                   "detail": f"score {score!r}"})
-                continue
-            score = float(score)
-            if score < 0.0 or score > 1.0:
-                violations.append({"series": name, "kind": "out_of_range",
-                                   "detail": f"score {score:g} outside [0,1]"})
-                continue
-            if k in seen_k:
-                violations.append({"series": name, "kind": "duplicate_k",
-                                   "detail": f"duplicate k={k} (first kept)"})
-                continue
-            seen_k.add(k)
-            kept.append({"k": k, "score": score})
-        kept.sort(key=lambda p: p["k"])
-        prev = None
-        for p in kept:
-            if prev is not None and p["score"] < prev["score"]:
-                violations.append({
-                    "series": name, "kind": "non_monotonic",
-                    "detail": (f"k={p['k']} drops from {prev['score']:g} "
-                               f"to {p['score']:g}")})
-            prev = p
-        series_out.append({"name": name,
-                           "color": SERIES_PALETTE[len(series_out)
-                                                   % len(SERIES_PALETTE)],
-                           "points": kept})
-    violations.sort(key=lambda v: (v["kind"], str(v["series"]),
-                                   str(v["detail"])))
-    k_values = sorted({p["k"] for s in series_out for p in s["points"]})
-    n_points = sum(len(s["points"]) for s in series_out)
-    return {"series": series_out, "n_series": len(series_out),
-            "n_points": n_points, "k_values": k_values,
-            "violations": violations}
+        bad = None
+        for j, o in enumerate(outcomes):
+            if not isinstance(o, (int, bool)) or o not in (0, 1):
+                bad = j
+                break
+        if bad is not None:
+            viol.append(_violation("bad_problem", vname,
+                                   f"outcome at index {bad} not 0/1"))
+            continue
+        if not name_ok:
+            viol.append(_violation("bad_problem", vname,
+                                   "missing or empty name"))
+            continue
+        problems.append({"name": name,
+                         "outcomes": [int(o) for o in outcomes]})
+    viol.sort(key=lambda v: (v["kind"], v["name"]))
+    return problems, viol
 
 
-def render_svg(result, title=None):
-    """Deterministic dark-theme SVG string."""
-    title = title or DEFAULT_TITLE
-    n_series = result["n_series"]
-    n_points = result["n_points"]
-    k_values = result["k_values"]
-    lines = []
-    lines.append(
-        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" height="{H}" '
-        f'viewBox="0 0 {W} {H}" role="img" '
-        f'aria-labelledby="pak-title pak-desc">')
-    lines.append(f'<title id="pak-title">{title}</title>')
-    ks = ", ".join(str(k) for k in k_values) if k_values else "-"
-    lines.append(f'<desc id="pak-desc">{n_series} series, {n_points} points, '
-                 f'k = {ks}</desc>')
-    lines.append(f'<rect x="0" y="0" width="{W}" height="{H}" fill="{BG}"/>')
-    lines.append(f'<text x="{ML}" y="18" fill="{LABEL}" font-size="16">'
-                 f'{title}</text>')
-    # legend (top margin row, y=30..38)
-    for i, s in enumerate(result["series"]):
-        lx = ML + i * 160
-        lines.append(f'<rect x="{lx}" y="30" width="10" height="10" '
-                     f'fill="{s["color"]}"/>')
-        lines.append(f'<text x="{lx + 14}" y="38" fill="{LABEL}" '
-                     f'font-size="12">{s["name"]}</text>')
-    # gridlines + y labels at 0/25/50/75/100%
-    for frac in (0.0, 0.25, 0.5, 0.75, 1.0):
-        y = MT + int((1.0 - frac) * PLOT_H)
-        lines.append(f'<line x1="{ML}" y1="{y}" x2="{W - MR}" y2="{y}" '
-                     f'stroke="{GRID}" stroke-width="1"/>')
-        lines.append(f'<text x="{ML - 8}" y="{y + 4}" fill="{MUTED}" '
-                     f'font-size="11" text-anchor="end">'
-                     f'{int(frac * 100)}%</text>')
-    # x tick labels
-    for i, k in enumerate(k_values):
-        x = _x_of(i, len(k_values))
-        lines.append(f'<text x="{x:g}" y="{H - MB + 18}" fill="{MUTED}" '
-                     f'font-size="11" text-anchor="middle">k={k}</text>')
-    if n_points == 0:
-        lines.append(f'<text x="{ML + PLOT_W / 2.0:g}" y="{MT + PLOT_H / 2.0:g}"'
-                     f' fill="{MUTED}" font-size="13" text-anchor="middle">'
-                     f'No scorable points</text>')
-        lines.append('</svg>')
-        return "\n".join(lines) + "\n"
-    n_k = len(k_values)
-    for s in result["series"]:
-        pts = " ".join(f'{_x_of(k_values.index(p["k"]), n_k):.2f},'
-                       f'{_y_of(p["score"]):.2f}' for p in s["points"])
-        lines.append(f'<polyline fill="none" stroke="{s["color"]}" '
-                     f'stroke-width="2" points="{pts}">'
-                     f'<title>{s["name"]} curve</title></polyline>')
-        for p in s["points"]:
-            x = _x_of(k_values.index(p["k"]), n_k)
-            y = _y_of(p["score"])
-            lines.append(
-                f'<circle cx="{x:.2f}" cy="{y:.2f}" r="4" '
-                f'fill="{s["color"]}">'
-                f'<title>{s["name"]} — k={p["k"]} '
-                f'score={p["score"]:g}</title></circle>')
-    lines.append('</svg>')
-    return "\n".join(lines) + "\n"
+# ---------------------------------------------------------------- report
 
-def main(argv=None):
+
+def build_report(doc: object, title: str) -> tuple[str, str, list[dict],
+                                                          dict, int]:
+    """(svg, html, violations, envelope, rc). rc 0 clean, 2 violations."""
+    problems, viol = parse_problems(doc)
+    details: list[dict] = []
+    for p in problems:
+        n = len(p["outcomes"])
+        c = sum(p["outcomes"])
+        curve = {str(k): round(pass_at_k(n, c, k) * 100.0, 4)
+                 for k in range(1, n + 1)}
+        details.append({"name": p["name"], "n_trials": n,
+                        "n_correct": c,
+                        "pass_at_1": round(c / n * 100.0, 4),
+                        "curve": curve})
+    max_k = max((d["n_trials"] for d in details), default=0)
+    curve_rows: list[dict] = []
+    for k in range(1, max_k + 1):
+        contributors = [d for d in details if d["n_trials"] >= k]
+        mean = (sum(d["curve"][str(k)] for d in contributors)
+                / len(contributors)) if contributors else 0.0
+        curve_rows.append({"k": k, "mean": round(mean, 4),
+                           "contributors": len(contributors)})
+    total_trials = sum(d["n_trials"] for d in details)
+    mean_p1 = (sum(d["pass_at_1"] for d in details) / len(details)
+               ) if details else 0.0
+    summary = {"n_problems": len(details), "total_trials": total_trials,
+               "mean_pass_at_1": round(mean_p1, 4), "max_k": max_k}
+    env = {"schema": SCHEMA, "title": title, "summary": summary,
+           "curve": curve_rows, "problems_detail": details,
+           "violations": viol}
+    rc = 2 if viol else 0
+    svg = render_svg(env, details, curve_rows)
+    return svg, render_html(title, svg), viol, env, rc
+
+
+# ------------------------------------------------------------------ SVG
+
+
+def _esc(text: str) -> str:
+    return (str(text).replace("&", "&amp;").replace("<", "&lt;")
+            .replace(">", "&gt;").replace('"', "&quot;"))
+
+
+def _pct(v: float) -> str:
+    return f"{v:.1f}"
+
+
+def render_svg(env: dict, details: list[dict],
+               curve_rows: list[dict]) -> str:
+    title = _esc(env["title"])
+    s = env["summary"]
+    n = len(details)
+    legend_y0 = MT + PH + 40
+    h = legend_y0 + 18 * (n + 1) + 22
+    max_k = s["max_k"]
+
+    def x_of(k: int) -> int:
+        return ML if max_k == 1 else round(
+            ML + (k - 1) / (max_k - 1) * PW)
+
+    def y_of(pct: float) -> int:
+        return round(MT + (1.0 - pct / 100.0) * PH)
+
+    out: list[str] = [
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{W}" '
+        f'height="{h}" viewBox="0 0 {W} {h}" '
+        f'role="img" aria-labelledby="pk-title pk-desc">',
+        f'<title id="pk-title">{title}</title>',
+        '<desc id="pk-desc">Pass-at-k binomial curve report. '
+        f'{s["n_problems"]} problems, {s["total_trials"]} trials total. '
+        f'Aggregate pass@1 is {_pct(s["mean_pass_at_1"])} percent; '
+        + (f'the curve runs k=1..{max_k} and averages each problem '
+           'with at least k trials.' if max_k else 'no trials.')
+        + '</desc>',
+        f'<rect width="{W}" height="{h}" fill="{BG}"/>',
+    ]
+    out.append(f'<text x="{ML}" y="30" fill="{TEXT}" font-size="16" '
+               f'font-weight="bold">{title}</text>')
+    out.append(f'<text x="{ML}" y="50" fill="{MUTED}" font-size="12">'
+               f'{s["n_problems"]} problems · {s["total_trials"]} '
+               f'trials · aggregate pass@1 '
+               f'{_pct(s["mean_pass_at_1"])}%</text>')
+    # panel
+    out.append(f'<rect x="{ML}" y="{MT}" width="{PW}" height="{PH}" '
+               f'fill="{PANEL}" stroke="{GRID}"/>')
+    # gridlines + y labels
+    for t in Y_TICKS:
+        y = y_of(t)
+        out.append(f'<line x1="{ML}" y1="{y}" x2="{ML + PW}" y2="{y}" '
+                   f'stroke="{GRID}" stroke-dasharray="2,3"/>')
+        out.append(f'<text x="{ML - 8}" y="{y + 4}" fill="{MUTED}" '
+                   f'font-size="11" text-anchor="end">{t}</text>')
+    if max_k:
+        # per-problem thin curves
+        for idx, d in enumerate(details):
+            color = PALETTE[idx % len(PALETTE)]
+            pts = " ".join(
+                f"{x_of(int(k))},{y_of(p)}"
+                for k, p in d["curve"].items())
+            out.append(f'<polyline points="{pts}" fill="none" '
+                       f'stroke="{color}" stroke-width="1.5" '
+                       f'stroke-opacity="0.75"/>')
+            for k, p in d["curve"].items():
+                out.append(
+                    f'<circle cx="{x_of(int(k))}" cy="{y_of(p)}" r="3" '
+                    f'fill="{color}"><title>{_esc(d["name"])}: '
+                    f'pass@{k} = {_pct(p)}%</title></circle>')
+        # aggregate thick curve
+        pts = " ".join(f"{x_of(r['k'])},{y_of(r['mean'])}"
+                       for r in curve_rows)
+        out.append(f'<polyline points="{pts}" fill="none" '
+                   f'stroke="{ACCENT}" stroke-width="2.5"/>')
+        for r in curve_rows:
+            out.append(
+                f'<circle cx="{x_of(r["k"])}" cy="{y_of(r["mean"])}" '
+                f'r="4" fill="{ACCENT}"><title>k={r["k"]}: mean '
+                f'{_pct(r["mean"])}% over {r["contributors"]} '
+                f'problems</title></circle>')
+        # x tick labels
+        for r in curve_rows:
+            out.append(f'<text x="{x_of(r["k"])}" y="{MT + PH + 16}" '
+                       f'fill="{MUTED}" font-size="11" '
+                       f'text-anchor="middle">{r["k"]}</text>')
+        out.append(f'<text x="{ML + PW // 2}" y="{MT + PH + 32}" '
+                   f'fill="{MUTED}" font-size="12" '
+                   f'text-anchor="middle">k (trials allowed)</text>')
+    # legend: aggregate row first, then one row per problem
+    ly = legend_y0
+    out.append(f'<line x1="{ML}" y1="{ly - 4}" x2="{ML + 22}" y2="{ly - 4}" '
+               f'stroke="{ACCENT}" stroke-width="2.5"/>')
+    out.append(f'<text x="{ML + 30}" y="{ly}" fill="{TEXT}" '
+               f'font-size="12">aggregate pass@k (mean over problems '
+               f'with n &gt;= k)</text>')
+    ly += 18
+    for idx, d in enumerate(details):
+        color = PALETTE[idx % len(PALETTE)]
+        out.append(f'<line x1="{ML}" y1="{ly - 4}" x2="{ML + 22}" '
+                   f'y2="{ly - 4}" stroke="{color}" stroke-width="1.5" '
+                   f'stroke-opacity="0.75"/>')
+        out.append(f'<text x="{ML + 30}" y="{ly}" fill="{MUTED}" '
+                   f'font-size="12">{_esc(d["name"])} — pass@1 '
+                   f'{_pct(d["pass_at_1"])}% ({d["n_trials"]} trials, '
+                   f'{d["n_correct"]} correct)</text>')
+        ly += 18
+    out.append(f'<text x="{ML}" y="{ly + 6}" fill="{MUTED}" '
+               f'font-size="11">pass@k = 1 − C(n−c,k)/C(n,k) '
+               f'(unbiased estimator, Chen et al. 2021); aggregate '
+               f'averages problems with n ≥ k only.</text>')
+    out.append('</svg>')
+    return "\n".join(out) + "\n"
+
+
+def render_html(title: str, svg: str) -> str:
+    return (
+        '<!DOCTYPE html>\n'
+        '<html lang="en">\n'
+        '<head>\n'
+        '<meta charset="utf-8">\n'
+        f'<title>{_esc(title)}</title>\n'
+        '<style>\n'
+        'body { background: #0d1117; color: #e6edf3;\n'
+        '       font-family: system-ui, sans-serif;\n'
+        '       margin: 2rem auto; max-width: 60rem; }\n'
+        'svg { width: 100%; height: auto; }\n'
+        '</style>\n'
+        '</head>\n'
+        '<body>\n'
+        f'{svg}'
+        '</body>\n'
+        '</html>\n')
+
+
+# ------------------------------------------------------------------ CLI
+
+
+def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument("--json", metavar="PATH",
-                    help="eval JSON payload (default: synthetic DEFAULT_SERIES)")
-    ap.add_argument("--title", metavar="STR", help="chart title override")
-    ap.add_argument("--out", metavar="PATH", help="write SVG to file")
-    ap.add_argument("--report", action="store_true",
-                    help="stderr JSON {schema, n_series, n_points, k_values, "
-                         "violations, svg_sha256}")
+    ap.add_argument("input", nargs="?", type=Path, default=None,
+                    help='JSON {"problems": [{name, outcomes}]} or list')
+    ap.add_argument("--out", type=Path,
+                    default=RUN_DIR / "pass_at_k_curve.svg")
+    ap.add_argument("--html-out", type=Path, default=None,
+                    help="HTML wrapper path (default: next to --out)")
+    ap.add_argument("--summary-out", type=Path, default=None,
+                    help="envelope JSON path (default: next to --out)")
+    ap.add_argument("--title", default="Eval pass@k binomial curve")
+    ap.add_argument("--json", action="store_true",
+                    help="print envelope JSON to stdout")
     args = ap.parse_args(argv)
-
+    if args.input is None:
+        print("error: input JSON required", file=sys.stderr)
+        return 1
+    try:
+        doc = json.loads(args.input.read_text(encoding="utf-8"))
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
+    except json.JSONDecodeError:
+        print("error: input is not valid JSON", file=sys.stderr)
+        return 1
+    svg, html, viol, env, rc = build_report(doc, args.title)
+    html_out = args.html_out or args.out.with_suffix(".html")
+    summary_out = args.summary_out or args.out.with_suffix(".json")
+    try:
+        args.out.parent.mkdir(parents=True, exist_ok=True)
+        args.out.write_text(svg, encoding="utf-8")
+        html_out.write_text(html, encoding="utf-8")
+        summary_out.write_text(json.dumps(env, indent=2) + "\n",
+                               encoding="utf-8")
+    except OSError as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 1
     if args.json:
-        try:
-            with open(args.json, encoding="utf-8") as fh:
-                payload = json.load(fh)
-        except (OSError, ValueError):
-            print("bad input: unreadable or invalid JSON", file=sys.stderr)
-            return 1
-    else:
-        payload = {"series": DEFAULT_SERIES}
-    if not isinstance(payload, dict):
-        print("bad input: top level is not an object", file=sys.stderr)
-        return 1
-    raw_series = payload.get("series")
-    if not isinstance(raw_series, list):
-        print("bad input: 'series' missing or not a list", file=sys.stderr)
-        return 1
-
-    result = compute(payload)
-    if result["n_points"] == 0:
-        print("bad input: zero scorable points", file=sys.stderr)
-    payload_title = (payload.get("title")
-                     if isinstance(payload.get("title"), str) else None)
-    svg = render_svg(result, args.title or payload_title)
-
-    if args.report:
-        report = {"schema": SCHEMA,
-                  "n_series": result["n_series"],
-                  "n_points": result["n_points"],
-                  "k_values": result["k_values"],
-                  "violations": len(result["violations"]),
-                  "svg_sha256": hashlib.sha256(svg.encode("utf-8")).hexdigest()}
-        print(json.dumps(report, sort_keys=True), file=sys.stderr)
-    if args.out:
-        with open(args.out, "w", encoding="utf-8") as fh:
-            fh.write(svg)
-    else:
-        sys.stdout.write(svg)
-    return 2 if result["n_points"] == 0 else 0
+        print(json.dumps(env, indent=2))
+    if rc == 2:
+        kinds = sorted({v["kind"] for v in viol})
+        print(f"violations: {len(viol)} ({', '.join(kinds)})",
+              file=sys.stderr)
+    return rc
 
 
 if __name__ == "__main__":
