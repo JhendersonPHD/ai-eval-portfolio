@@ -28,7 +28,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install offline eval dependencies
-        run: python3 -m pip install --upgrade pip && pip install pytest deepeval pillow numpy pyyaml
+        run: python3 -m pip install --upgrade pip && pip install pytest deepeval pillow numpy pyyaml matplotlib
 
       - name: Recompute offline benchmarks against committed artifacts
         run: python3 run_all_benchmarks.py --summary

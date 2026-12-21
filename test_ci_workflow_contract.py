@@ -194,7 +194,7 @@ def test_all_run_directories_accounted_for_in_readme_raw_table() -> None:
     run_dirs = [
         d.name for d in sorted(RUNS_DIR.iterdir()) if d.is_dir() and not d.name.startswith(".")
     ]
-    assert len(run_dirs) == 28, f"Expected 28 run directories, found {len(run_dirs)}: {run_dirs}"
+    assert len(run_dirs) == 30, f"Expected 30 run directories, found {len(run_dirs)}: {run_dirs}"
     readme_text = README.read_text(encoding="utf-8")
     missing = [name for name in run_dirs if f"runs/{name}/" not in readme_text]
     assert missing == [], f"README missing runs/ coverage for: {missing}"

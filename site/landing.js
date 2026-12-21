@@ -410,10 +410,10 @@
       src: 'index.html#work'
     },
     {
-      k: ['phd', 'doctorate', 'research', 'background', 'jonathon', 'bio', 'education'],
-      q: 'What is Jonathon’s PhD background?',
-      a: 'Jonathon Henderson, PhD applies empirical scientific rigor — held-out splits, negative controls, cluster-bootstrap confidence bands, and falsifiable hypotheses — directly to production AI evaluation and agentic systems. Every number on this site traces to a committed artifact and runnable offline check.',
-      src: 'recruiter-pack.html'
+      k: ['phd', 'doctorate', 'research', 'background', 'jonathon', 'bio', 'education', 'grant', 'compliance', 'federal', 'state'],
+      q: 'What is Jonathon’s Ph.D. and compliance background?',
+      a: 'Jonathon Henderson, Ph.D. (University of Oregon, Research & Quantitative Evaluation; 2 NSF-funded faculty years) spent 8 years (2017–2025) as Associate Director of Research at Central Washington University leading quantitative program evaluation and federal/state grant compliance reporting under external audit scrutiny. He brings that same rubric-first, artifact-traceable discipline — inter-rater reliability (κ), negative controls, SHA-256 golden sets, and reproducible offline harnesses — straight to production AI evaluation and regulated-AI audits.',
+      src: 'index.html#research-compliance'
     },
     {
       k: ['router', 'routing', 'quota', 'pool', 'burn', 'rung', 'timeout', 'canary', 'money', 'save'],

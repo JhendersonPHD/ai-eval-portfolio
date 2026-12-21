@@ -611,7 +611,6 @@ PROSE_LOCALHOST_WHITELIST: Dict[str, int] = {
     "runs/text-judge-consistency/results_hosted_loose.json": 1,
     "runs/text-judge-consistency/results_hosted_strict.json": 1,
     "runs/text-judge-consistency/results_loose.json": 1,
-    "server.py": 2,
     "site/eval-benchmark-reproducibility.html": 1,
     "site/eval-pipeline-production.html": 1,
 }

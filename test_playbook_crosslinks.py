@@ -616,7 +616,7 @@ def test_built_site_study_pages_crosslink_engagement_templates() -> None:
 
 def test_all_github_blob_urls_and_html_relative_links_resolve_offline() -> None:
     html_files = sorted(SITE_DIR.rglob("*.html"))
-    assert len(html_files) == 46, f"Expected 46 HTML pages in site/, got {len(html_files)}"
+    assert len(html_files) == 48, f"Expected 48 HTML pages in site/, got {len(html_files)}"
 
     # 1. Verify every relative HTML asset/link and #fragment across all 41 pages
     page_ids: dict[str, set[str]] = {}
