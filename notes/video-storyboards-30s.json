@@ -1,0 +1,590 @@
+{
+ "air_gap": "strict L2/L3: zero adult content, zero GlassThorn personas, zero people or faces; abstract futuristic tech visuals only (prompt + negative_prompt enforce)",
+ "flagship_selection": "CS 21-26 = site-designated flagships (index.html data-flagship attrs); CS 27, 28, 30, 32 added for eval-frontier breadth (world models, test-time compute, coding RL, observability)",
+ "generated_utc": "2026-12-21T08:31:08Z",
+ "h3_backend": {
+  "convention_source": "site/media/videos/manifest.json (hero-project-overview-30s, cs16-cua-grounding-30s)",
+  "fallback_backend": "playwright-motion-graphics",
+  "fps": 24,
+  "height": 736,
+  "length_frames": 124,
+  "max_runtime_min": 15,
+  "model": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+  "spend_usd": 0.0,
+  "width": 1280
+ },
+ "h3_generation_recipe": "one H3 run per slug; append manifest entry to site/media/videos/manifest.json following the hero-project-overview-30s pattern (mp4 + webp poster + duration_s 30.0 + backend_used); prompt_text from h3_prompt, negative_prompt as listed; 124 frames @ 24fps = 5.17s base clip -> loop/extend to 30.0s with motion-graphics overlay, or generate 6 segments; keep <=15m per run | H3 native resolution per docs.comfy.org/tutorials/video/minimax/minimax-h3-native: 16:9 native is 1344x768 (short edge 768, multiples of 32); 1280x736 kept here for parity with the two existing manifest entries (both are valid; confirm final render size at generation time). ComfyUI 0.30.0+ required for base T2V/I2V templates.",
+ "mission": "30-second H3 project-overview video scripts + shot lists for 10 flagship portfolio projects (plain-English explainers)",
+ "narration_convention": {
+  "duration_s": 30.0,
+  "pattern": "hook/problem -> mechanism -> measured impact -> proof close",
+  "source_note": "search_hub.py --mode web 2026-12-21 (Tier-1 cache); B2B 30s convention ~75 words",
+  "sources_live": [
+   "https://www.voicejungle.com/blog/how-to-write-a-voiceover-script/",
+   "https://www.parlixa.com/blog/words-per-minute-voice-over",
+   "https://www.contentbeta.com/blog/30-second-video/"
+  ],
+  "word_budget": "60-95 words (~2.5 words/s)",
+  "wpm_target": 150
+ },
+ "schema": "l3-portfolio/video-storyboards-30s/v1",
+ "storyboards": [
+  {
+   "case_study_page": "site/case-studies/unified-kv-vulkan-inference-recovery.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "Dark obsidian datacenter corridor, glowing emerald memory blocks stacking into a tower that expands eightfold while the card silhouette stays perfectly flat, a cyan watchdog pulse circling a wedge-shaped stall point, volumetric depth of field, ultra-clean cinematic lighting, zero people, zero text"
+   },
+   "id": "cs21",
+   "metric_callouts": [
+    "24,576 \u2192 196,608 tok context (8\u00d7)",
+    "40.78 tok/s at +0.00 GiB extra VRAM (18.69 GiB flat)",
+    "swap-wedge watchdog: auto-recovery"
+   ],
+   "narration": {
+    "script": "Your GPU inference engine hits the context wall. This study breaks it for zero extra memory. Unified-KV on Vulkan's 32-gigabyte MoE expands context eight times: twenty-four thousand tokens to one hundred ninety-six thousand. Throughput holds at forty tokens per second, and a swap-wedge watchdog auto-recovers from stalls. Every number reproduces offline, every byte pinned by checksum. Verified inference, no silent failures.",
+    "word_count": 61,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "slow push-in, barrier flickers red",
+     "on_screen": "the context wall",
+     "role": "hook",
+     "shot": 1,
+     "visual": "a memory tower stopping dead at a glowing barrier line",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "vertical growth reveal, camera cranes up",
+     "on_screen": "--kv-unified",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "the tower re-stacks into unified emerald blocks, growing 8\u00d7 taller at identical width",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "gauge needle sweep, watchdog pulse rings",
+     "on_screen": "8\u00d7 context \u00b7 40.78 tok/s \u00b7 +0.00 GiB",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "throughput gauge pins steady while the wedge watchdog auto-heals a stall node",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "seal stamps, fade to logo-safe dark",
+     "on_screen": "14/14 reproducible \u00b7 sha256-pinned",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "checksum seals stamp onto a ledger grid over the corridor",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs21-unified-kv-30s",
+   "title": "Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery"
+  },
+  {
+   "case_study_page": "site/case-studies/rdna4-moe-speculative-inference-failover.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "Three obsidian GPU monoliths linked by luminous cyan data bridges, one monolith dims and hands its stream to the other two with zero flicker, amber throughput gauges climbing past three-seventy units, an NVMe slab sliding a massive embedding block off the hot card, zero people, zero text"
+   },
+   "id": "cs22",
+   "metric_callouts": [
+    "370.6 tok/s peak / 332.0 mean (DFlash2)",
+    "1,234.9 tok/s 4-stream E2E",
+    "19.8 GiB PLE disk\u2192NVMe, \u226511.76 GiB free",
+    "3-node failover: Node-A/B/C"
+   ],
+   "narration": {
+    "script": "Three GPU nodes. One model. Zero downtime when a node dies. RDNA4 speculative inference runs a thirty-billion parameter mixture-of-experts at three hundred seventy tokens per second peak, three hundred thirty-two mean, and a four-stream end-to-end pipeline reaches one thousand two hundred thirty-five. A twenty-gigabyte embedding table moves to NVMe so the card keeps eleven gigabytes free. Node failover, measured across three.",
+    "word_count": 61,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "orbit shot around the trio",
+     "on_screen": "3 nodes \u00b7 1 model \u00b7 0 downtime",
+     "role": "hook",
+     "shot": 1,
+     "visual": "three monoliths humming in a dark row, one pulsing amber",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "eject-and-slide, card glow cools",
+     "on_screen": "ngram placement: 19.8 GiB \u2192 NVMe",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "the embedding block ejects from the hot card onto an NVMe slab; pinned memory shrinks to a sliver",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "gauge climbs, stream-split bloom",
+     "on_screen": "370.6 tok/s peak \u00b7 1,234.9 E2E",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "amber gauges climb past 370; a fourth stream branch multiplies the output fourfold",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "failover re-route, hold on steady trio",
+     "on_screen": "Node-A dies \u2192 B/C absorb, 0 dropped",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "one monolith dims; cyan bridges re-route instantly, no flicker",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs22-rdna4-moe-failover-30s",
+   "title": "RDNA4 gfx1201 Local MoE Speculative Inference & 3-Node Failover"
+  },
+  {
+   "case_study_page": "site/case-studies/zero-flicker-viseme-motion-graph-avatar.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "Close view of an abstract wireframe avatar head driven by emerald audio-waveform ribbons, every viseme transition landing with a clean cyan frame-lock and zero black gaps, a subtle motion-graph lattice glowing behind it, dual-buffer slots pulsing in alternation, zero people, zero text"
+   },
+   "id": "cs23",
+   "metric_callouts": [
+    "0 DOM remounts / 0 black frames",
+    "<50 ms idle return \u00b7 45.2 ms skew",
+    "Wang-SSIM \u2265 85.0, DP beam \u00b10.25 s"
+   ],
+   "narration": {
+    "script": "A dual-buffer avatar sequencer that never flickers. This pipeline drives a motion-graph avatar from streaming audio: zero DOM remounts, zero black frames, sub-fifty-millisecond idle returns, and forty-five-millisecond lip-sync skew. Dual-slot frame callbacks keep the render smooth while a Wang similarity gate scores every single frame above eighty-five. The full audit trail is committed to disk. Measured frame by frame, not by vibes.",
+    "word_count": 62,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "close-up, ribbon impact ripple",
+     "on_screen": "0 black frames \u00b7 0 remounts",
+     "role": "hook",
+     "shot": 1,
+     "visual": "wireframe avatar head idles, then an audio ribbon strikes and the head speaks",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "alternating panel pulse, lattice snap",
+     "on_screen": "dual-slot requestVideoFrameCallback",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "two buffer slots alternate as glowing panels; a frame-lock lattice snaps each viseme into place",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "meter pin, timer flash",
+     "on_screen": "SSIM \u2265 85 \u00b7 45.2 ms skew \u00b7 <50 ms idle",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "score meter pins green above the 85 line; idle-return timer flashes under 50 ms",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "freeze-frame, grid seal",
+     "on_screen": "frame-by-frame audit trail",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the audit lattice freezes into a signed ledger grid behind the avatar",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs23-zero-flicker-avatar-30s",
+   "title": "Zero-Flicker Viseme Motion-Graph & Dual-Buffer Avatar Sequencer"
+  },
+  {
+   "case_study_page": "site/case-studies/streaming-voice-vision-taint-a11y-verification.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "Split darkness: a voice waveform compressing from a long sagging ribbon into a tight fast burst, a shield lattice deflecting tainted packets into a void, a red violation counter draining to zero across a grid of tiny route tiles, green self-check seals stamping each fix, zero people, zero text"
+   },
+   "id": "cs24",
+   "metric_callouts": [
+    "TTFA 2.1\u201317 s \u2192 275\u2013872 ms (22 chunks)",
+    "taint guard: 9/9 blocks, 0.0% FP, 39 calls",
+    "axe 184 \u2192 0 across 353 routes; 286 \u2192 0 dead pins"
+   ],
+   "narration": {
+    "script": "Three failures, fixed with measurements. Voice: streaming cuts time-to-first-audio from seventeen seconds down to under one. Safety: a session-taint guard blocks every injected context at zero false positives across thirty-nine calls. Accessibility: one hundred eighty-four violations across three hundred fifty-three routes, driven to zero, plus two hundred eighty-six dead pins removed. Each fix falsifies itself, so the proof ships with it.",
+    "word_count": 61,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "ribbon snap, speed lines",
+     "on_screen": "TTFA 17 s \u2192 <1 s",
+     "role": "hook",
+     "shot": 1,
+     "visual": "a sagging waveform ribbon snapping into a tight streaming burst",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "deflection shards, shield glow",
+     "on_screen": "SessionTaintGuard: 0.0% FP / 39 calls",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "tainted packets ricochet off a shield lattice into a void; every block lands clean",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "counter drain, grid wash green",
+     "on_screen": "184 \u2192 0 violations \u00b7 286 \u2192 0 dead pins",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "red counter drains to zero across the 353-tile route grid",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "triple stamp, hold",
+     "on_screen": "self-falsified: proof ships with each fix",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "green seals stamp each panel in sequence; hold on the clean grid",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs24-streaming-taint-a11y-30s",
+   "title": "Streaming Voice, Vision Taint Defense & Self-Falsified A11y Verification"
+  },
+  {
+   "case_study_page": "site/case-studies/qwen4-3toad-mtp-cache-agent914.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "Three-node inference constellation: glowing orange draft tokens weaving into a solid cyan accepted stream, a prefix-cache vault flashing ninety-three-percent emerald, a giant oracle eye auditing a terminal window, node A B C relay pulses, zero people, zero text"
+   },
+   "id": "cs25",
+   "metric_callouts": [
+    "43.61% live MTP acceptance",
+    "93.04% prefix-cache hits \u00b7 10.7\u00d7 turn-2 prefill",
+    "370.6 tok/s peak \u00b7 1,234.9 tok/s E2E",
+    "oracle-audited CUA regression gate"
+   ],
+   "narration": {
+    "script": "Three local nodes serving one thirty-five-billion model. MTP speculative decoding accepts at forty-three point six percent live. The prefix cache hits at ninety-three percent, making turn-two prefill ten point seven times faster. Peak throughput: three hundred seventy tokens per second per node, one thousand two hundred thirty-five end to end. And an oracle-audited computer-use gate catches silent regressions before they ship.",
+    "word_count": 61,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "weave-in, token sparkle",
+     "on_screen": "3 nodes \u00b7 1 model \u00b7 43.6% accepted",
+     "role": "hook",
+     "shot": 1,
+     "visual": "orange draft tokens scatter across the constellation, cyan stream weaving through",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "vault flash, bar collapse",
+     "on_screen": "prefix cache 93.04% \u00b7 prefill 10.7\u00d7",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "the cache vault door flashes emerald; turn-two prefill collapses to a tenth of its bar",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "pillar rise, overshoot bloom",
+     "on_screen": "370.6 tok/s \u00b7 1,234.9 E2E",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "throughput pillars rise on all three nodes; the E2E aggregate pillar overshoots them",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "scan sweep, seal stamp",
+     "on_screen": "oracle-audited CUA gate: 0 silent passes",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the oracle eye scans a terminal window and stamps a pass seal on the gate",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs25-qwen4-mtp-pool-30s",
+   "title": "Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding + Oracle-Audited CUA Gate"
+  },
+  {
+   "case_study_page": "site/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "A GPU crystal synthesizing video frames as luminous film strips at thirty-seven fps, an FP32-normalized whisper engine shrinking a long waveform ribbon into a one-forty-four-millisecond spark, twenty-six quota-isolated slots glowing as a protective hex lattice, zero people, zero text"
+   },
+   "id": "cs26",
+   "metric_callouts": [
+    "37.05 FPS video synthesis (5.023 GiB, edge GPU 0%)",
+    "STT 2,667.1 \u2192 144.0 ms (11\u00d7\u201316.7\u00d7)",
+    "26 quota-isolated slots, 0 bg burn"
+   ],
+   "narration": {
+    "script": "Real-time conversation on a GPU that sees and speaks. Video synthesis holds thirty-seven frames per second on a thirty-two-gigabyte card while the edge GPU stays at zero. Speech-to-text runs CUDA Whisper with FP32 normalization: one hundred forty-four milliseconds, eleven to seventeen times faster than baseline. And twenty-six quota-isolated slots orchestrate the fleet with zero background burn. Every number traces to a committed artifact. Real-time chat, measured on real hardware.",
+    "word_count": 69,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "strip feed, steady rhythm",
+     "on_screen": "37.05 FPS on 32 GB \u00b7 edge 0%",
+     "role": "hook",
+     "shot": 1,
+     "visual": "film strips streaming out of a GPU crystal at steady cadence",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "ribbon compress, spark flash",
+     "on_screen": "FP32-normalized CUDA Whisper",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "the whisper engine compresses a long ribbon into a compact spark",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "bar collapse, glyph ignite",
+     "on_screen": "STT 2,667 \u2192 144 ms (11\u201317\u00d7)",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "latency bar collapses from 2,667 to 144; speed multiplier glyphs ignite",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "lattice seal, meter zero",
+     "on_screen": "26 quota-isolated slots \u00b7 0 bg burn",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the hex lattice seals around the slots; burn meter reads zero",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs26-realtime-multimodal-30s",
+   "title": "Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis & 144 ms CUDA STT"
+  },
+  {
+   "case_study_page": "site/case-studies/case-study-27-jepa-world-model-latent-prediction-eval.md",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "A dim latent manifold of emerald points predicting masked future fragments, occlusion tiles covering half the frame while an EMA anchor holds the prediction steady, a collapsed variant shrinking into a single dead point, a cheap prediction head glowing smaller beside a heavy pixel decoder, zero people, zero text"
+   },
+   "id": "cs27",
+   "metric_callouts": [
+    "+28.33 pp EMA stability at 55% occlusion (55.83% vs 27.50%)",
+    "collapse gate 6/6; z-probe hides 39\u00d7 scale collapse",
+    "clutter: pixel recon 23.33% vs JEPA 33.06%",
+    "predictor head 0.40\u00d7 FLOPs (60% cheaper)"
+   ],
+   "narration": {
+    "script": "World models predict in latent space, and they fail silently. This JEPA eval exposes the failure: under fifty-five percent occlusion, EMA stabilization gains twenty-eight points of accuracy. A naive variant collapses completely, yet still scores fifty-two percent under standardized probes. Under correlated clutter, pixel reconstruction drops to twenty-three percent while JEPA holds thirty-three. The prediction head is sixty percent cheaper. The collapse gate catches it all.",
+    "word_count": 66,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "fragment prediction shimmer",
+     "on_screen": "latent-space prediction",
+     "role": "hook",
+     "shot": 1,
+     "visual": "emerald points on a dark manifold predicting masked fragments ahead",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "tile drop, anchor lock, collapse shrink",
+     "on_screen": "EMA anchor vs silent collapse",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "occlusion tiles drop 55%; one manifold steadies on its anchor, a naive one shrinks to a dead point",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "dual bar race, margin flare",
+     "on_screen": "+28.33 pp \u00b7 55.83% vs 27.50%",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "two accuracy bars rise side by side; the EMA bar overtakes by a wide margin",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "gate slam, size contrast",
+     "on_screen": "collapse gate 6/6 \u00b7 head 0.40\u00d7 FLOPs",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the collapse gate slams shut over six conditions; the cheap head glows 0.4\u00d7 beside the decoder",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs27-jepa-world-models-30s",
+   "title": "JEPA World Models & Latent-Space Prediction Eval"
+  },
+  {
+   "case_study_page": "site/case-studies/case-study-28-test-time-compute-verifier-eval.md",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "A verifier-economics arena: sixty-four candidate gems rising on a budget ladder, a cyan verifier beam ranking and reordering them while a plurality-vote cluster collapses on hard-tier problems, iso-compute frontier curves glowing amber against a dark grid, zero people, zero text"
+   },
+   "id": "cs28",
+   "metric_callouts": [
+    "verifier BoN 84.17% vs pass@1 43.83% at N=64 (+40.34 pp)",
+    "72.0% of oracle headroom for +14.4% compute",
+    "hard regime: voting 4.00% < pass@1 14.33% (inversion)",
+    "iso-compute B=16: 76.67% vs 54.67% (+22 pp)"
+   ],
+   "narration": {
+    "script": "Sampling more is not the lever you think. A sixty-four-candidate budget sweep: verifier-ranked best-of-N reaches eighty-four percent accuracy against forty-four for pass-at-one, capturing seventy-two percent of the oracle headroom for fourteen percent extra compute. But majority voting collapses on hard problems. Four percent, below baseline. Aggregate-only reporting hides the inversion. The verifier economics are measured, not assumed, pinned by checksum and replayable offline.",
+    "word_count": 63,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "ladder rise, gem shimmer",
+     "on_screen": "N = 1 \u2026 64",
+     "role": "hook",
+     "shot": 1,
+     "visual": "gem candidates rise along a glowing budget ladder",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "beam reorder, cluster split",
+     "on_screen": "verifier rerank vs plurality vote",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "the cyan beam reorders gems top-down; the vote cluster wobbles, then splits",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "bar soar, hard-tier sink",
+     "on_screen": "84.17% vs 43.83% \u00b7 hard-regime inversion",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "rerank bar soars to 84; on hard tier the vote bar sinks to 4, below baseline",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "curve trace, badge stamp",
+     "on_screen": "+40.34 pp for +14.4% compute",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the iso-compute frontier curve glows amber with a cost badge; hold",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs28-ttc-verifier-economics-30s",
+   "title": "Test-Time Compute Scaling: Best-of-N & Verifier Economics"
+  },
+  {
+   "case_study_page": "site/case-studies/case-study-30-coding-rl-verifiable-rewards-eval.md",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "A coding-RL verifier gauntlet: a reward stream flowing through four tier gates, plausible-wrong solutions slipping through gate zero then caught by hidden-property sensors, a mutation-guided AST scanner killing boundary-constant hacks with precise cyan pulses, zero people, zero text"
+   },
+   "id": "cs30",
+   "metric_callouts": [
+    "V0: 85.9% reward-hack pass, ROC-AUC 0.570 (near chance)",
+    "V2 hidden properties: 1.6% (63/64 rejected)",
+    "V3: 0.0% \u00b7 mutant kill 81.1% \u2192 99.0%",
+    "13 sandboxed environments \u00b7 seed=42 \u00b7 n_boot=2000"
+   ],
+   "narration": {
+    "script": "Reward hacking survives public tests. In thirteen sandboxed coding environments: eighty-six percent of plausible-wrong solutions earn reward at tier zero, near chance level. Hidden properties cut that to one point six percent. The mutation-guided tier reaches zero. And the kill map localizes exactly where hacks hide: boundary constants and flipped comparisons. Four verifier tiers, measured with bootstrap confidence, not assumed.",
+    "word_count": 60,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "slip-through, gate flickers",
+     "on_screen": "reward hacking survives tests",
+     "role": "hook",
+     "shot": 1,
+     "visual": "plausible-wrong solutions slip through the first gate undetected",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "gate cascade, sensor ignite",
+     "on_screen": "V0 \u2192 V3 tier gates",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "the reward stream queues at four gates; sensors light up tier by tier",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "bar collapse, kill-map bloom",
+     "on_screen": "85.9% \u2192 1.6% \u2192 0.0% hack pass",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "hack-pass bars collapse across tiers; the kill map shows 81% to 99% mutant kills",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "whisker render, seal",
+     "on_screen": "bootstrap 95% CIs \u00b7 seed=42",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "confidence whiskers render around each tier bar; seal stamps the gauntlet",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs30-coding-rl-verifier-tiers-30s",
+   "title": "Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0\u2013V3"
+  },
+  {
+   "case_study_page": "site/case-studies/case-study-32-otel-genai-trace-silent-zombie.md",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones",
+    "prompt_text": "An observability span tree: a glowing branch structure where nearly all of the amber path is queue-wait versus a thin cyan generation tip, a five-rule zombie-stall detector sweeping dark spans and flagging silent ones, a byte-identical replay ghost confirming the trace, zero people, zero text"
+   },
+   "id": "cs32",
+   "metric_callouts": [
+    "99.5% of e2e TTFT p95 = queue wait (18,266.2 s of 18,359.5 s)",
+    "generation-only TTFT p95: 282.251 s (SLO pass)",
+    "TPOT p95: 6.897 s \u00b7 five-rule stall detector",
+    "$0.00 spend \u00b7 byte-identical replay"
+   ],
+   "narration": {
+    "script": "Ninety-nine point five percent of your latency is waiting in line. An OpenTelemetry span tree over real fleet telemetry shows queue wait dominating end-to-end time-to-first-token: eighteen thousand three hundred fifty-nine seconds at p ninety-five, of which eighteen thousand two hundred sixty-six are queue. Generation is only two hundred eighty-two seconds. A five-rule silent-zombie detector watches every span. Zero spend, byte-identical replay.",
+    "word_count": 61,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "tree render, branch scale-in",
+     "on_screen": "99.5% = queue wait",
+     "role": "hook",
+     "shot": 1,
+     "visual": "a span tree renders; the amber queue branch dwarfs the cyan generation tip",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "segment split, meter labels glow",
+     "on_screen": "component split keeps numbers honest",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "queue and generation segments separate into their own honest meters",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "bar collapse, SLO line pins",
+     "on_screen": "e2e p95 18,359.5 s \u2192 gen 282.251 s",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "the giant p95 bar collapses to the honest generation-only bar inside SLO",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "sweep, flag pulse, ghost match",
+     "on_screen": "5-rule stall detector \u00b7 $0.00 replay",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the detector sweeps dark spans, flags a silent zombie; replay ghost matches byte-for-byte",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "cs32-otel-silent-zombie-30s",
+   "title": "OpenTelemetry GenAI Trace, Span-Correlation & Silent-Zombie Stall Detection"
+  }
+ ],
+ "wave": 251
+}
