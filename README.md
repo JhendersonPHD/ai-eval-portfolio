@@ -20,14 +20,14 @@ no GPU, no model download. See [What reproduces, and what does not](#what-reprod
 
 | | |
 |---|---|
-| **Live site** | <https://jhendersonphd.github.io/ai-eval-portfolio/> · start at [`site/index.html`](site/index.html) |
-| **60-second proof matrix** | [`site/proof-matrix.html`](site/proof-matrix.html) — five Staff+ interview pillars mapped across all 26 studies, with measured deltas, runnable scripts, and playground panels |
+| **Live site** | <https://jonathonhendersonphd.com/> · start at [`site/index.html`](site/index.html) |
+| **60-second proof matrix** | [`site/proof-matrix.html`](site/proof-matrix.html) — five Staff+ interview pillars mapped across all 36 studies, with measured deltas, runnable scripts, and playground panels |
 | **Live interview mode** | [`site/interview-mode.html`](site/interview-mode.html) — structured 3-minute system-design walkthrough cards + principal-panel trade-off Q&A, for screen-sharing |
 | **Interactive playground** | [`site/playground.html`](site/playground.html) — 14 interactive zero-backend simulator panels (judge rubric, firewall, multimodal, grounding, routing, CS 16–23, OTel GenAI sandbox) |
 | **Architecture tour** | [`site/architecture.html`](site/architecture.html) — production evaluation systems and gates; click any component for its measured numbers |
 | **2-page brief** | [`Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf`](Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf) — the recruiter handout |
 | **Published Playbook Linked Index & Templates** | [`docs/INDEX.md`](docs/INDEX.md) — unified `CS 01`–`CS 26` × Practice Playbook index linking [`docs/onsite-enterprise-ai-eval-practice.md`](docs/onsite-enterprise-ai-eval-practice.md) + 6 clone-ready templates ([`01 Intake`](docs/templates/01-day1-vpc-intake-and-otel-schema.md) · [`02 Golden Sets`](docs/templates/02-golden-set-curation-and-wilson-gate.md) · [`03 Judge Calibration`](docs/templates/03-judge-calibration-and-degeneracy-gate.md) · [`04 Pareto & CUA`](docs/templates/04-pareto-agentic-cua-harness-spec.md) · [`05 Red-Team Gates`](docs/templates/05-owasp-agentic-redteam-and-release-gates.md) · [`06 2-Week SOW`](docs/templates/06-onsite-2week-sow-and-day10-handover.md)) + [`site/audit.html`](site/audit.html) · [`site/audit-sow.html`](site/audit-sow.html) |
-| **One-command repro** | [`run_all_benchmarks.py`](run_all_benchmarks.py) · **411 offline tests** in this repo (`pytest -q`) |
+| **One-command repro** | [`run_all_benchmarks.py`](run_all_benchmarks.py) · **498 offline tests** in this repo (`pytest -q`) |
 | **Regression CI** | [`.github/workflows/eval-regression-ci.yml`](.github/workflows/eval-regression-ci.yml) — runs `run_all_benchmarks.py --summary`, `pytest -q`, and clean-tree determinism check on every push/PR |
 
 ### 30-second AI evaluation rigor snapshot
@@ -35,7 +35,7 @@ no GPU, no model download. See [What reproduces, and what does not](#what-reprod
 | Evaluation Pillar | Measured Proof & Statistical Method | Reproducible Evidence |
 |---|---|---|
 | **Judge calibration & statistics** (`CS 03`, `CS 07`–`CS 09`) | Caught degenerate Cohen's κ (`po=1.000`, `κ=0.000`, `0/48` cross-character rejections); `2×2` prompt × model matrix (`+15–37 pp` strict tag gain) + 10-entity cluster bootstrap; disqualified `JoyCaption-Beta` (`+0.1145` worst-sample residual) | [`runs/judge-consistency/`](runs/judge-consistency/) · [`runs/text-judge-consistency/`](runs/text-judge-consistency/) |
-| **Determinism & regression CI** (`run_all_benchmarks.py`) | **14/14** offline harnesses regenerate committed artifacts byte-for-byte (`3` aggregate-only stubs disclosed); **411** zero-credential pytest checks + clean-tree non-mutation gate in `.github/workflows/eval-regression-ci.yml`; published site snapshot baseline: **1,637** StoryForge pytest checks (`0` failed; Wave 8 deferred sequel-setup continuity + E2E 3-chapter serialized novella + EPUB 3 + offline Piper audiobook proof), **1,275** Production SaaS Web Vitest tests across `145` files (`0` failed, `tsc --noEmit` exit `0`; morning preflight + focus resilience) + **425** tracked Python parity checks (`1` skipped, `0` failed), **229** MCP gateway audit pytest, **268** offline voice/bridge dry-run preflight pytest, &amp; **119** local video-editor (`ved` + HyperFrames) pytest checks (`0` failed; `6×15s` chapters sync, `--public-safe` default + frame-0/final-frame legibility pixel tests). **Dated film snapshot vs live post-snapshot counts:** locked intro MP4 carries dated `1,598` StoryForge; live 2026-12-10 post-snapshot sibling suites verified on disk = **1,668** StoryForge (`wt3` W11; `1,679` W14 check), **534** SaaS Python (`1` skip; `537` W12) + **1,275** Vitest, **432** voice/bridge W13 (**461** W14), **359** MCP audit W14 (**408** W15), **134** local `ved` W12, **50** family-sync W2d, **69** merged / **76** W7 branch ATS prefill, **61** cross-lane integration W13, avatar QA D4/D5 cleared (`206` entries / `7` idle / `61/61` scoped), &amp; `S4 r3` `90/100 SHARP` canon promoted | [`run_all_benchmarks.py`](run_all_benchmarks.py) · [`.github/workflows/eval-regression-ci.yml`](.github/workflows/eval-regression-ci.yml) |
+| **Determinism & regression CI** (`run_all_benchmarks.py`) | **14/14** offline harnesses regenerate committed artifacts byte-for-byte (`3` aggregate-only stubs disclosed); **498** zero-credential pytest checks + clean-tree non-mutation gate in `.github/workflows/eval-regression-ci.yml`; published site snapshot baseline: **1,637** StoryForge pytest checks (`0` failed; Wave 8 deferred sequel-setup continuity + E2E 3-chapter serialized novella + EPUB 3 + offline Piper audiobook proof), **1,275** Production SaaS Web Vitest tests across `145` files (`0` failed, `tsc --noEmit` exit `0`; morning preflight + focus resilience) + **425** tracked Python parity checks (`1` skipped, `0` failed), **229** MCP gateway audit pytest, **268** offline voice/bridge dry-run preflight pytest, &amp; **119** local video-editor (`ved` + HyperFrames) pytest checks (`0` failed; `6×15s` chapters sync, `--public-safe` default + frame-0/final-frame legibility pixel tests). **Dated film snapshot vs live post-snapshot counts:** locked intro MP4 carries dated `1,598` StoryForge; live 2026-12-10 post-snapshot sibling suites verified on disk = **1,668** StoryForge (`wt3` W11; `1,679` W14 check), **534** SaaS Python (`1` skip; `537` W12) + **1,275** Vitest, **432** voice/bridge W13 (**461** W14), **359** MCP audit W14 (**408** W15), **134** local `ved` W12, **50** family-sync W2d, **69** merged / **76** W7 branch ATS prefill, **61** cross-lane integration W13, avatar QA D4/D5 cleared (`206` entries / `7` idle / `61/61` scoped), &amp; `S4 r3` `90/100 SHARP` canon promoted | [`run_all_benchmarks.py`](run_all_benchmarks.py) · [`.github/workflows/eval-regression-ci.yml`](.github/workflows/eval-regression-ci.yml) |
 | **9-pool quota routing &amp; MCP gateway** (`CS 10`, `CS 14`) | Production probe classifier scores **63/63** (`100%`) across `9` pools &amp; `7` server behaviours, cutting burned rollover rungs **18 → 0** under a SHA-256 9-rung fingerprint pin (`raw_sha256: 4e875e668ffc`, `drifted: false`); live 2026-12-10 gateway serves **28 healthy MCP backend servers behind 17 facade tools** (expanded from `CS 10`'s `23`-server / `292`-tool benchmark snapshot) + **28/28** priority ATS portals HTTP 200 | [`runs/provider-routing-eval/`](runs/provider-routing-eval/) · [`runs/meta-mcp-firewall/`](runs/meta-mcp-firewall/) |
 | **CUA grounding & perceptual gates** (`CS 13`, `CS 16`) | `0..1000` coordinate ruler + Set-of-Marks lifts click hit rate **44.2% → 98.3%** (`+54.16 pp`; compact `<=28 px` `16.7% → 96.7%`), ROI diff cuts ambient FPR **100% → 0%** (`raw_sha256: 7df7f5b3f382`); live 3-node `Qwen4-35B-A3B` A/B lifts grounding **57.3% → 72.9%** (`+15.6 pp`), Wave 3 **71.9%** (`11.5 ms` p50 Rung-0 CDP), Wave 24 clean 3-metric separation + adaptive hydration gate (`144` rows = `24` cases × `3` nodes × `2` resolutions, `0` `target_dom` oracle leakage, `27/27` gates PASS, `8.2s` vs `18.0s` hydration wall `10/10` ready w/ retry-once stale-nav guard, `335` scoped pytest across `17` files incl. `16` red-first hydration gate + `9` red-first falsification tests, `1,542–2,481 ms` mean latency, CAPTCHA fail-closed + `--stop-before-submit`): `raw_vlm` **62.5%–66.7% click** (`70.8%–72.9%` center, `0.395–0.410` IoU, `0/144` exact match) → `vlm_spatial_snap` **91.7%–93.8% click** (`95.8%–97.9%` center, `0.908–0.929` IoU, `128/144` emergent match, `10` honest misses: `9` compact thin-strip + `1` transport) → **Waves 28–30** oracle-free `vlm_spatial_snap` **93.8%–95.8%** (`0.938–0.958` IoU; `raw_vlm` `62.5%–68.8%` / `0.399–0.417` IoU; Wave 30 `locate()` rung telemetry via `classify_rung` / `RungSessionLog` / `rung_distribution`) → **Wave 32** oracle-free **93.8%–97.9%** (`Node-A 97.9% / Node-B 95.8% / Node-C 93.8%`, `138/144` ok, `6` off-target, `raw_vlm 66.7%` ×3 / `0.412–0.427` IoU, `144/144 label_spatial`, `10/10` hydration, `27/27` gates PASS, **`457`** CUA pytests + **`19`** anti-oracle lock PASS; caveat: `0.1111` `16/144` band-drift vs `0.05` budget with Wave 28 seed preserved) \| `dom_rung0_ceiling` **1.0/1.0** explicitly labeled Rung-0 DOM ceiling (never conflated with VLM grounding — pre-publish forensic audit caught and retracted Wave 19–21 `target_dom` oracle leakage matching CS 07's falsification discipline); catches `24/24` truncated-JSON drifts (`max 1,903 px`) | [`runs/coordinate-ruler-perceptual-gate/`](runs/coordinate-ruler-perceptual-gate/) · [`runs/vlm-grounding-eval/`](runs/vlm-grounding-eval/) |
 | **Failure taxonomies & negative-enriched golden sets** (`CS 05`, `CS 06`, `CS 10`, `CS 11`, `CS 15`, `CS 17`–`CS 20`, `CS 24`) | 4-axis failure taxonomy (`silent-pass`, `vlm-cua`, `multi-pool`, `memory-state`), variance-derived Wilson pass threshold (`0.1611` FAR cap), `20/20` MCP attacks blocked (`0/15` benign FPR), `36 → 0` live queue pollutions, plus `SessionTaintGuard` (`9/9` vision blocks, `0/4` clean FP) | [`runs/eval-pipeline-production/`](runs/eval-pipeline-production/) · [`case-studies/case-study-24-fishstream-ttfa-wcag.md`](case-studies/case-study-24-fishstream-ttfa-wcag.md) |
@@ -385,7 +385,7 @@ A built, self-contained portfolio site lives in [`site/`](site/) — one page pe
 case study plus an index, with the demo reel embedded. No framework, no CDN,
 no build step: it renders offline from `file://` and from GitHub Pages.
 
-- **Published:** <https://jhendersonphd.github.io/ai-eval-portfolio>
+- **Published:** <https://jonathonhendersonphd.com>
 - **Locally:** open [`site/index.html`](site/index.html) in a browser, or serve
   the repo root (`python3 -m http.server`) and browse `/site/`.
 
@@ -422,7 +422,7 @@ the playground, so the two pages cannot disagree about a measurement.
 AI-evaluation interview pillars — judge calibration & decoy gates,
 deterministic multi-agent governance, Meta-MCP context firewalls,
 temporal/spatial multimodal QA, reproducible benchmark harnesses — to all
-twenty-five studies. For each study it reports the **measured delta** (two
+thirty-six studies. For each study it reports the **measured delta** (two
 measured numbers and the difference between them, never a bare level), a
 1-click link to the script that produces it, and a 1-click link to the
 playground panel that re-derives it in a browser. The table in this README is
@@ -525,7 +525,7 @@ test_playbook_crosslinks.py
                      case-studies/*.md, docs/onsite-enterprise-ai-eval-practice.md,
                      and built engagement HTML templates (5 tests)
 docs/                onsite-enterprise-ai-eval-practice.md — On-Site Enterprise
-                     AI Evaluation Practice Playbook & 2-Week SOW Kit (CS 01–CS 26)
+                     AI Evaluation Practice Playbook & 2-Week SOW Kit (CS 01–CS 36)
 site/                the built portfolio site (index + one page per case
                      study, the interactive playground, the architecture
                      tour, the 60-second hiring-manager proof matrix,
@@ -571,10 +571,12 @@ across runs.
 | `runs/multimodal-reference-node-parity/` | **YES** — `raw/reference_sheet_purity.jsonl` (96) + `raw/node_parity_dispatch.jsonl` (120) | CS 18: offline deterministic harness (`eval_reference_node_parity.py` + `test_reference_node_parity.py`) reproduces `25.0% → 100.0%` purity recall and `50 → 0` corruptions (`6456080e09ec`). |
 | `runs/silent-gateway-quota-rot/` | **YES** — `raw/gateway_canary_windows.jsonl` (120) + `raw/research_job_failover.jsonl` (96) | CS 19: offline deterministic harness (`eval_gateway_canary.py` + `test_gateway_canary.py`) reproduces `25.0% → 100.0%` HTTP-200 fault recall and `60 → 0` zero-finding jobs (`4a7d49a477c9`). |
 | `runs/production-ledger-pollution-gate/` | **YES** — `raw/approval_queue_isolation.jsonl` (96) + `raw/ledger_retraction_replay.jsonl` (120) | CS 20: offline deterministic harness (`eval_ledger_pollution_gate.py` + `test_ledger_pollution_gate.py`) reproduces `36 → 0` live pollutions and `100%` two-pass replay fidelity (`62fa0cd96dbc`). |
+| `runs/rag-abstention/` | **NO** (standalone tool, not a case-study harness) | Deterministic offline RAG citation-grounding & abstention benchmark (`tools/rag_abstention_bench.py` + `test_rag_abstention_bench.py`): synthetic 7-document corpus, 15 questions, abstention-threshold sweep; `results.json` regenerates byte-identically (md5 `14a8b5c67398a1ea2c58678864f1189c`). |
+| `runs/tool-schema-repair/` | **NO** (standalone tool, not a case-study harness) | Deterministic offline tool-call schema-repair & retry-cost benchmark (`tools/tool_schema_eval.py` + `test_tool_schema_eval.py`): 17 malformed calls over 4 fictional schemas, 16 corruption classes; `results.json` regenerates byte-identically (md5 `77b8e647636b03d174ca7b7b297e1f90`). |
 
-So: **15 of the 18 run directories ship per-example records** (13 with JSONL
+So: **15 of the 18 case-study run directories ship per-example records** (13 with JSONL
 files under `raw/` plus 2 with per-case outputs embedded in `results.json`).
-For the remaining 3 disclosed stub runs (`CS 01`, `CS 02`, `CS 04`), the
+The other 2 `runs/` directories (`rag-abstention`, `tool-schema-repair`) are standalone offline tools, not case-study harnesses, and ship only their `results.json` + chart. For the remaining 3 disclosed stub runs (`CS 01`, `CS 02`, `CS 04`), the
 aggregates in `results.json` are shipped and internally consistent (Wilson 95%
 CIs recompute from `(score, N)`), while each run's README explains why `raw/`
 was not vendored and no case study cites a missing `raw/` path as evidence.
@@ -604,7 +606,7 @@ published artifact); editing a case study and rebuilding is what updates
 # 1. every offline benchmark, checked against the committed artifacts
 python3 run_all_benchmarks.py --summary
 
-# 2. the full regression suite (411 tests, no credentials, no network)
+# 2. the full regression suite (498 tests, no credentials, no network)
 pytest -q
 
 # 3. the standalone judge-matching bench
@@ -621,10 +623,10 @@ reproduced the pinned file byte-for-byte, sha256 `231cfd8c…cbcb7`.
 **The full test suite:**
 
 ```bash
-pytest -q        # 411 passed
+pytest -q        # 498 passed
 ```
 
-**411 tests in this repo**, covering the offline harnesses (`CS 10`–`CS 20`),
+**498 tests in this repo**, covering the offline harnesses (`CS 10`–`CS 20`),
 the two golden-set suites (`CS 05`/`CS 06`), the judge-consistency
 discrimination check (`CS 07`), the matcher bench, the CI & 30-second landing
 contract (`test_ci_workflow_contract.py`), the case-study JSON-LD + canonical-URL

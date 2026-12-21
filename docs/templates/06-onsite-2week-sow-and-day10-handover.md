@@ -1,7 +1,7 @@
 # Template 06 — Customizable 2-Week On-Site SOW & Day-10 Handover Checklist
 
 > **Parent Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 6](../onsite-enterprise-ai-eval-practice.md#part-6-sow-kit)  
-> **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 26)](../INDEX.md)  
+> **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 36)](../INDEX.md)  
 > **Commercial Sibling Templates:** [5-Day Remote Audit ($4,500)](../../site/audit.html) · [Interactive 1-Page Remote SOW](../../site/audit-sow.html) · [Sample Day-5 Executive Readout](../../site/audit-sample-deliverable.html) · [60-Second Proof Matrix](../../site/proof-matrix.html)
 
 ---
@@ -84,5 +84,5 @@ Delivery is complete upon Day-10 executive readout and verified execution of Del
 ## Navigation & Cross-Links
 - **Previous:** [Template 05 — OWASP Agentic Red-Team Matrix & Release Exit Gates](05-owasp-agentic-redteam-and-release-gates.md)
 - **Playbook Part 6 Reference:** [`docs/onsite-enterprise-ai-eval-practice.md#part-6-sow-kit`](../onsite-enterprise-ai-eval-practice.md#part-6-sow-kit)
-- **Full 26-Study Traceability Map:** [`docs/onsite-enterprise-ai-eval-practice.md#traceability-map`](../onsite-enterprise-ai-eval-practice.md#traceability-map)
+- **Full 36-Study Traceability Map:** [`docs/onsite-enterprise-ai-eval-practice.md#traceability-map`](../onsite-enterprise-ai-eval-practice.md#traceability-map)
 - **Published Linked Index:** [`docs/INDEX.md`](../INDEX.md)

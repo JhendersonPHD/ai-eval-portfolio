@@ -35,7 +35,7 @@ ROOT = Path(__file__).resolve().parent
 SITE = ROOT / "site"
 CASE_STUDIES_DIR = SITE / "case-studies"
 
-PAGES_BASE = "https://jhendersonphd.github.io/ai-eval-portfolio/"
+PAGES_BASE = "https://jonathonhendersonphd.com/"
 AUTHOR_SUFFIX = " — Jonathon Henderson"
 
 _LD_RE = re.compile(r'<script type="application/ld\+json">(.*?)</script>', re.S)

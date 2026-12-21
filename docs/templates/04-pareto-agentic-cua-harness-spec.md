@@ -1,7 +1,7 @@
 # Template 04 — 3-D Pareto, Agentic Pyramid & CUA Grounding Harness Spec
 
 > **Parent Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 4](../onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua)  
-> **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 26)](../INDEX.md)  
+> **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 36)](../INDEX.md)  
 > **Interactive Sandboxes:** [Routing](../../site/playground.html#routing) · [Grounding](../../site/playground.html#grounding) · [CS 16 Ruler](../../site/playground.html#cs16-ruler) · [CS 17 Memory](../../site/playground.html#cs17-memory) · [CS 21 KV](../../site/playground.html#cs21-unified-kv) · [CS 22 Speculative](../../site/playground.html#cs22-rdna4-speculative) · [CS 23 Viseme](../../site/playground.html#cs23-viseme-sequencer)  
 > **Engagement Templates:** [5-Day Remote Audit](../../site/audit.html) · [1-Page Mutual SOW](../../site/audit-sow.html) · [Sample Day-5 Readout](../../site/audit-sample-deliverable.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
 

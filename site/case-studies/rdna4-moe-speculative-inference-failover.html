@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM — Jonathon Henderson</title>
 <meta name="description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
-<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html">
+<link rel="canonical" href="https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html">
 <meta property="og:title" content="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM">
 <meta property="og:description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM">
 <meta name="twitter:description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference & 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM", "description": "Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving \u003e= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}, "about": ["RDNA4 gfx1201 Local MoE Inference", "DFlash2 Block-Diffusion Speculative Decoding", "NVMe Per-Layer Embedding Offload", "Memory-Bounded 3-Node Fleet Failover"]}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference & 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM", "description": "Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving \u003e= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.", "url": "https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}, "about": ["RDNA4 gfx1201 Local MoE Inference", "DFlash2 Block-Diffusion Speculative Decoding", "NVMe Per-Layer Embedding Offload", "Memory-Bounded 3-Node Fleet Failover"]}
 </script>
 <style>
 .proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
@@ -73,14 +73,14 @@
   <p class="lede">Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.</p>
   <div class="cite-bar">
     <button type="button" class="btn cite-btn" data-cite="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM (Speculative Decoding &amp; GPU Fleet Resilience)
-Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html">&#128203; Copy Executive Summary</button>
+Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput. | https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html">&#128203; Copy Executive Summary</button>
     <a class="btn p" href="../playground.html#cs22-rdna4-speculative">Open CS 22 VRAM/Host-RAM Calculator &rarr;</a>
     <span class="cite-status" role="status" aria-live="polite"></span>
   </div>
   <details class="cite-fallback">
     <summary>2-Line Citation (No-JS Fallback)</summary>
     <pre class="cite-pre">CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM (Speculative Decoding &amp; GPU Fleet Resilience)
-Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/rdna4-moe-speculative-inference-failover.html</pre>
+Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput. | https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html</pre>
   </details>
 </div></header>
 
@@ -569,7 +569,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       copyLensBtn.addEventListener('click',function(){
         var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
           ?(window.location.origin+window.location.pathname)
-          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+          :'https://jonathonhendersonphd.com/';
         var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
         if(navigator.clipboard&&navigator.clipboard.writeText){
           navigator.clipboard.writeText(share).then(function(){
@@ -828,7 +828,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       var smCnt=scope.querySelector('.sm-count');
       if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
       var sk=(window.__SK_DATA__||{})[key]||{};
-      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 36');}
       if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
       if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
     }

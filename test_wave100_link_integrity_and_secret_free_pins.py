@@ -509,7 +509,7 @@ def test_referenced_media_files_exist() -> None:
 # committed under site/.
 DISCOVERY_SURFACES = ("site/llms.txt", "site/llms-full.txt",
                       "site/sitemap.xml", "site/robots.txt")
-PUBLIC_BASE = "https://jhendersonphd.github.io/ai-eval-portfolio"
+PUBLIC_BASE = "https://jonathonhendersonphd.com"
 
 
 def test_discovery_surface_urls_resolve_to_committed_files() -> None:

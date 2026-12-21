@@ -1,6 +1,6 @@
 # Flagship Search-Driven Build Plan — December 2026
 
-Wave: et6-w278 (2026-12-20). Sources: 2 live `search_hub.py` calls (web + news, both Tier-1 kimi_search+SearXNG, 0 paid credits). Strict L2/L3 air-gap: every demo runs offline on local fixtures, no L2/GlassThorn content.
+Wave: et6-w278 (2026-12-20). Sources: 2 live `search_hub.py` calls (web + news, both Tier-1 kimi_search+SearXNG, 0 paid credits). Strict offline air-gap: every demo runs offline on local fixtures; zero unrelated private or adult media/personas.
 
 ## Keyword / signal table (live, Dec-2026)
 
@@ -52,5 +52,5 @@ Wave: et6-w278 (2026-12-20). Sources: 2 live `search_hub.py` calls (web + news, 
 
 ## Hard rules for all five
 - Offline CI: recorded fixtures only; live fetches are opt-in flags.
-- L2/L3 air-gap: no GlassThorn/L2 content, media, or personas anywhere in tasks, fixtures, or prose.
+- Strict offline air-gap: zero unrelated private or adult media/personas anywhere in tasks, fixtures, or prose.
 - Secret gate must pass on every commit touching these paths.

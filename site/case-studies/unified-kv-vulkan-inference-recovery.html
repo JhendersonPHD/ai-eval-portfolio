@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM — Jonathon Henderson</title>
 <meta name="description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
-<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html">
+<link rel="canonical" href="https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html">
 <meta property="og:title" content="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM">
 <meta property="og:description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM">
 <meta name="twitter:description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -\u003e 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM", "description": "Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -\u003e 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html", "image": "https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp", "dateModified": "2026-12-03", "keywords": "GPU Inference, Vulkan, Unified-KV, Swap-Wedge Auto-Recovery", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}, "publisher": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -\u003e 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM", "description": "Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -\u003e 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.", "url": "https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html", "image": "https://jonathonhendersonphd.com/media/reel-poster.webp", "dateModified": "2026-12-03", "keywords": "GPU Inference, Vulkan, Unified-KV, Swap-Wedge Auto-Recovery", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}, "publisher": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}}
 </script>
 <style>
 .kv-sim{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
@@ -94,14 +94,14 @@
   <p class="lede">Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.</p>
   <div class="cite-bar">
     <button type="button" class="btn cite-btn" data-cite="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM (GPU Inference &amp; Local Rollover)
-Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html">&#128203; Copy Executive Summary</button>
+Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills. | https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html">&#128203; Copy Executive Summary</button>
     <a class="btn p" href="../playground.html#cs21-unified-kv">Open CS 21 Interactive Router Simulator &rarr;</a>
     <span class="cite-status" role="status" aria-live="polite"></span>
   </div>
   <details class="cite-fallback">
     <summary>2-Line Citation (No-JS Fallback)</summary>
     <pre class="cite-pre">CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM (GPU Inference &amp; Local Rollover)
-Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/unified-kv-vulkan-inference-recovery.html</pre>
+Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills. | https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html</pre>
   </details>
 </div></header>
 
@@ -518,7 +518,7 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
       copyLensBtn.addEventListener('click',function(){
         var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
           ?(window.location.origin+window.location.pathname)
-          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+          :'https://jonathonhendersonphd.com/';
         var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
         if(navigator.clipboard&&navigator.clipboard.writeText){
           navigator.clipboard.writeText(share).then(function(){
@@ -777,7 +777,7 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
       var smCnt=scope.querySelector('.sm-count');
       if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
       var sk=(window.__SK_DATA__||{})[key]||{};
-      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 36');}
       if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
       if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
     }

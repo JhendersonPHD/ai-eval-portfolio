@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration — Jonathon Henderson</title>
 <meta name="description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
-<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
+<link rel="canonical" href="https://jonathonhendersonphd.com/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
 <meta property="og:title" content="CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration">
 <meta property="og:description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration">
 <meta name="twitter:description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -33,7 +33,7 @@
 .cs26-sim label{display:inline-block;min-height:24px;font-size:13.5px;color:var(--fg2);margin-right:8px}
 </style>
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT & 26-Slot Quota-Isolated Fleet Orchestration", "description": "Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Jonathon Henderson, PhD"}, "publisher": {"@type": "Organization", "name": "AI Evaluation Portfolio"}, "keywords": "multimodal avatar, Diffusion Transformer, CUDA Whisper, FP32 LayerNorm, continuous fleet orchestration, AI reliability", "proficiencyLevel": "Expert"}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT & 26-Slot Quota-Isolated Fleet Orchestration", "description": "Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.", "url": "https://jonathonhendersonphd.com/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html", "datePublished": "2026-12-17", "dateModified": "2026-12-17", "author": {"@type": "Person", "name": "Jonathon Henderson, PhD"}, "publisher": {"@type": "Organization", "name": "AI Evaluation Portfolio"}, "keywords": "multimodal avatar, Diffusion Transformer, CUDA Whisper, FP32 LayerNorm, continuous fleet orchestration, AI reliability", "proficiencyLevel": "Expert"}
 </script>
 <script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
 </head>
@@ -352,7 +352,7 @@
       copyLensBtn.addEventListener('click',function(){
         var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
           ?(window.location.origin+window.location.pathname)
-          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+          :'https://jonathonhendersonphd.com/';
         var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
         if(navigator.clipboard&&navigator.clipboard.writeText){
           navigator.clipboard.writeText(share).then(function(){
@@ -611,7 +611,7 @@
       var smCnt=scope.querySelector('.sm-count');
       if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
       var sk=(window.__SK_DATA__||{})[key]||{};
-      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 36');}
       if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
       if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
     }

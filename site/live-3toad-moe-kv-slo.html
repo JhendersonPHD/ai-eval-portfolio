@@ -5,16 +5,16 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof — Jonathon Henderson</title>
 <meta name="description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
-<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/live-3toad-moe-kv-slo.html">
+<link rel="canonical" href="https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html">
 <meta property="og:title" content="CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof">
 <meta property="og:description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/live-3toad-moe-kv-slo.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta property="og:url" content="https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof">
 <meta name="twitter:description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -24,7 +24,7 @@
   "@type": "TechArticle",
   "headline": "CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT & TPOT SLOs (17/18), 5.2x Concurrency Scaling & a 154k-Token Ceiling Proof",
   "description": "Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.",
-  "url": "https://jhendersonphd.github.io/ai-eval-portfolio/live-3toad-moe-kv-slo.html",
+  "url": "https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html",
   "datePublished": "2026-12-18",
   "author": {
     "@type": "Person",

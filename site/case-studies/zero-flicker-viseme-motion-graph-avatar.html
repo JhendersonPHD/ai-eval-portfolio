@@ -5,21 +5,21 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return — Jonathon Henderson</title>
 <meta name="description" content="Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.">
-<link rel="canonical" href="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html">
+<link rel="canonical" href="https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html">
 <meta property="og:title" content="CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return">
 <meta property="og:description" content="Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.">
 <meta property="og:type" content="article">
-<meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return">
 <meta name="twitter:description" content="Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
 <script type="application/ld+json">
-{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 23 — Zero-Flicker Viseme Motion-Graph & Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames & \u003c50ms Neutral-Pose Return", "description": "Replacing naive React \u003cvideo key={clip}\u003e remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and \u003c50ms neutral-pose return on TTS audio stop.", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jhendersonphd.github.io/ai-eval-portfolio/"}, "about": ["Zero-Flicker Viseme Motion-Graph", "Wang-SSIM Lower-Face ROI Seam Scoring", "Dynamic Programming Duration Beam Search", "requestVideoFrameCallback Dual-Buffer Compositor"]}
+{"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 23 — Zero-Flicker Viseme Motion-Graph & Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames & \u003c50ms Neutral-Pose Return", "description": "Replacing naive React \u003cvideo key={clip}\u003e remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and \u003c50ms neutral-pose return on TTS audio stop.", "url": "https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}, "about": ["Zero-Flicker Viseme Motion-Graph", "Wang-SSIM Lower-Face ROI Seam Scoring", "Dynamic Programming Duration Beam Search", "requestVideoFrameCallback Dual-Buffer Compositor"]}
 </script>
 <style>
 .proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
@@ -95,14 +95,14 @@
   <p class="lede">Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.</p>
   <div class="cite-bar">
     <button type="button" class="btn cite-btn" data-cite="CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return (Multimodal Real-Time Avatar &amp; Vision QA)
-Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html">&#128203; Copy Executive Summary</button>
+Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop. | https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html">&#128203; Copy Executive Summary</button>
     <a class="btn p" href="../playground.html#cs23-viseme-sequencer">Open CS 23 Viseme Beam-Search Sandbox &rarr;</a>
     <span class="cite-status" role="status" aria-live="polite"></span>
   </div>
   <details class="cite-fallback">
     <summary>2-Line Citation (No-JS Fallback)</summary>
     <pre class="cite-pre">CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return (Multimodal Real-Time Avatar &amp; Vision QA)
-Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop. | https://jhendersonphd.github.io/ai-eval-portfolio/case-studies/zero-flicker-viseme-motion-graph-avatar.html</pre>
+Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop. | https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html</pre>
   </details>
 </div></header>
 
@@ -580,7 +580,7 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
       copyLensBtn.addEventListener('click',function(){
         var base=(window.location.protocol==='http:'||window.location.protocol==='https:')
           ?(window.location.origin+window.location.pathname)
-          :'https://jhendersonphd.github.io/ai-eval-portfolio/';
+          :'https://jonathonhendersonphd.com/';
         var share=base+(activeLens!=='all'?('?lens='+encodeURIComponent(activeLens)):'')+'#studies';
         if(navigator.clipboard&&navigator.clipboard.writeText){
           navigator.clipboard.writeText(share).then(function(){
@@ -839,7 +839,7 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
       var smCnt=scope.querySelector('.sm-count');
       if(smCnt){smCnt.textContent=matched+' of '+total+' studies matched';}
       var sk=(window.__SK_DATA__||{})[key]||{};
-      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 26');}
+      if(studiesEl){studiesEl.textContent='Matched Studies: '+(pill.getAttribute('data-studies')||sk.studies||'CS 01–CS 36');}
       if(metricsEl){metricsEl.textContent=pill.getAttribute('data-metrics')||sk.metrics||'';}
       if(cmdEl){cmdEl.textContent=pill.getAttribute('data-cmd')||sk.cmd||'';}
     }

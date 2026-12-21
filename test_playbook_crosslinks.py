@@ -23,9 +23,9 @@ GITHUB_BLOB_PREFIX = "https://github.com/JhendersonPHD/ai-eval-portfolio/blob/ma
 GITHUB_BLOB_RE = re.compile(
     r"https://github\.com/JhendersonPHD/ai-eval-portfolio/(?:blob|tree)/main/[^\s\"'<>`)\]]+"
 )
-GITHUB_PAGES_PREFIX = "https://jhendersonphd.github.io/ai-eval-portfolio/"
+GITHUB_PAGES_PREFIX = "https://jonathonhendersonphd.com/"
 GITHUB_PAGES_RE = re.compile(
-    r"https://jhendersonphd\.github\.io/ai-eval-portfolio/[^\s\"'<>`)\]]*"
+    r"https://jonathonhendersonphd\.com/[^\s\"'<>`)\]]*"
 )
 
 TEMPLATE_PRIMARY_STUDIES: dict[str, tuple[str, ...]] = {
@@ -697,8 +697,8 @@ def test_crosslink_checker_non_vacuous_mutants(tmp_path: Path) -> None:
     bad_html.write_text(
         '<a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/nope.md">x</a>'
         '<a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/playbook.md#missing-anchor">y</a>'
-        '<a href="https://jhendersonphd.github.io/ai-eval-portfolio/missing-page.html">z</a>'
-        '<a href="https://jhendersonphd.github.io/ai-eval-portfolio/index.html#nope">w</a>',
+        '<a href="https://jonathonhendersonphd.com/missing-page.html">z</a>'
+        '<a href="https://jonathonhendersonphd.com/index.html#nope">w</a>',
         encoding="utf-8",
     )
     checked, blob_errs = audit_github_blob_urls([bad_html], repo_root=tmp_path)
