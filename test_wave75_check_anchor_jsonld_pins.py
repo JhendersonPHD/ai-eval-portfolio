@@ -271,24 +271,25 @@ def test_live_run_mutates_nothing_under_site(capsys):
 
 
 # --------------------------------------------------------------------------
-# 13-15. live-site census (measured 2026-12-21) + floors + graph types
+# 13-15. live-site census (re-pinned 2026-12-21 to wave-267 site: 51 pages,
+#        census 1357; stale 49/831 pin failed against HEAD — sibling drift)
 # --------------------------------------------------------------------------
 
 def test_live_site_exact_census():
     res = CAJ.check_site(CAJ.DEFAULT_SITE)
-    assert res["pages"] == 49
-    assert res["ids_total"] == 831
+    assert res["pages"] == 51
+    assert res["ids_total"] == 867
     assert res["dup_ids"] == [["proof-matrix.html", "cs-%d" % n, 2]
                               for n in range(27, 37)]
     a = res["anchors"]
-    assert a["refs"] == 1618
-    assert a["checked"] == 210
+    assert a["refs"] == 1659
+    assert a["checked"] == 211
     assert a["broken"] == []
-    assert a["skips"] == {"skip:https": 317, "skip:mailto": 11,
-                          "skip:no-fragment": 1080}
+    assert a["skips"] == {"skip:https": 326, "skip:mailto": 11,
+                          "skip:no-fragment": 1111}
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (49, 2, 8, 55)
+        (50, 3, 9, 56)
     assert j["findings"] == []
 
 
