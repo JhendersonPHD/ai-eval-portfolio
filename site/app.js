@@ -121,6 +121,9 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
     }
     function applyStudyFilter(){
       var q=(fsearch&&fsearch.value||'').trim().toLowerCase();
+      // W255: eval-category (skill) dimension — UI owned by landing.js,
+      // state pushed through data-cat-active on the cards grid.
+      var activeCat=(cardsGrid&&cardsGrid.getAttribute('data-cat-active'))||'all';
       var shown=0;
       fcards.forEach(function(card){
         var lenses=(card.getAttribute('data-lens')||'all').split(' ');
@@ -129,7 +132,8 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
         var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
         var matchQ=(!q||blob.indexOf(q)!==-1);
-        var show=(matchLens&&matchFm&&matchQ);
+        var matchCat=(activeCat==='all'||(card.getAttribute('data-cat')||'all')===activeCat);
+        var show=(matchLens&&matchFm&&matchQ&&matchCat);
         card.classList.toggle('hidden',!show);
         if(show){card.classList.add('in');shown++;}
       });
@@ -140,10 +144,11 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
         var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
         var matchQ=(!q||blob.indexOf(q)!==-1);
-        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ));
+        var matchCat=(activeCat==='all'||(row.getAttribute('data-cat')||'all')===activeCat);
+        row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ&&matchCat));
       });
       if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
-      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q);
+      var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q||activeCat!=='all');
       var shownFlags=0;
       fflags.forEach(function(fl){
         var key=fl.getAttribute('data-flagship')||'';
@@ -153,7 +158,8 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var matchLens=(activeLens==='all'||lenses.indexOf(activeLens)!==-1);
         var matchFm=(activeFm==='all'||fms.indexOf(activeFm)!==-1);
         var matchQ=(!q||blob.indexOf(q)!==-1);
-        var show=(matchLens&&matchFm&&matchQ);
+        var matchCat=(activeCat==='all'||(fl.getAttribute('data-cat')||'all')===activeCat);
+        var show=(matchLens&&matchFm&&matchQ&&matchCat);
         fl.classList.toggle('hidden',!show);
         fl.classList.toggle('flagship-hit',show&&isFiltered);
         if(show){shownFlags++;}
@@ -164,6 +170,7 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
       }
     }
+    window.__applyStudyFilter=applyStudyFilter;
     try{
       var urlLens=(new URLSearchParams(window.location.search)).get('lens');
       if(urlLens&&['eval','reliability','gpu','audit'].indexOf(urlLens)!==-1){
