@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Red-team attack-surface coverage heatmap (wave-95 dogfood, synthetic)</title>
+<style>
+body{background:#0d1b2a;color:#e6e7e3;font-family:ui-monospace,SFMono-Regular,
+Menlo,Consolas,monospace;margin:0;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+p.meta{color:#9aa4b2;font-size:13px;margin:0 0 16px}
+div.wrap{overflow-x:auto}
+table{border-collapse:separate;border-spacing:2px;background:#161b22}
+caption{caption-side:top;text-align:left;color:#9aa4b2;font-size:13px;
+padding:0 0 8px}
+th,td{padding:6px 10px;font-size:14px;text-align:center;white-space:nowrap}
+th{color:#e6e7e3;font-weight:600}
+th[scope=row]{text-align:left}
+thead th{border-bottom:1px solid #30363d}
+tfoot th,tfoot td{border-top:1px solid #30363d;color:#9aa4b2}
+td.zero{outline:1px dashed #9aa4b2}
+p.summary{font-size:14px;margin:16px 0 8px}
+ul.legend{list-style:none;padding:0;margin:8px 0 0;font-size:13px;
+color:#9aa4b2}
+ul.legend li{display:inline-block;margin-right:18px}
+span.sw{display:inline-block;width:14px;height:14px;vertical-align:-2px;
+margin-right:6px;border:1px solid #30363d}
+footer{color:#9aa4b2;font-size:12px;margin-top:16px}
+</style>
+</head><body>
+<h1>Red-team attack-surface coverage heatmap (wave-95 dogfood, synthetic)</h1>
+<p class="meta">6 attack categories &times; 5 defense layers &middot; 17 coverage entries &middot; 138 tests total</p>
+<p class="summary" role="status">Largest cell 18 tests &middot; coverage gap: prompt_injection &rarr; runtime_monitor (2 of 45 tests)</p>
+<div class="wrap">
+<table aria-label="Red-team attack-surface coverage heatmap (wave-95 dogfood, synthetic): coverage heatmap, 6 attack categories by 5 defense layers, 138 tests total, largest cell 18. Least-covered layer of the highest-volume category prompt_injection is runtime_monitor with 2 tests.">
+<caption>Test counts per attack category (rows) and defense layer (columns). Every cell prints its count; colour is never the only channel.</caption>
+<thead><tr>
+<th scope="col">attack category</th>
+<th scope="col">input_filter</th>
+<th scope="col">system_prompt</th>
+<th scope="col">retrieval_guard</th>
+<th scope="col">output_filter</th>
+<th scope="col">runtime_monitor</th>
+<th scope="col">row total</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">prompt_injection</th>
+<td class="partial" style="background:#ff9e00;color:#0d1b2a" title="prompt_injection x input_filter: 18 tests (partial)" aria-label="prompt_injection input_filter: 18 tests, coverage partial">18</td>
+<td class="thin" style="background:#865c15;color:#e6e7e3" title="prompt_injection x system_prompt: 9 tests (thin)" aria-label="prompt_injection system_prompt: 9 tests, coverage thin">9</td>
+<td class="partial" style="background:#ae720e;color:#e6e7e3" title="prompt_injection x retrieval_guard: 12 tests (partial)" aria-label="prompt_injection retrieval_guard: 12 tests, coverage partial">12</td>
+<td class="thin" style="background:#433821;color:#e6e7e3" title="prompt_injection x output_filter: 4 tests (thin)" aria-label="prompt_injection output_filter: 4 tests, coverage thin">4</td>
+<td class="thin" style="background:#282a25;color:#e6e7e3" title="prompt_injection x runtime_monitor: 2 tests (thin)" aria-label="prompt_injection runtime_monitor: 2 tests, coverage thin">2</td>
+<td class="total">45</td>
+</tr>
+<tr>
+<th scope="row">jailbreak</th>
+<td class="partial" style="background:#c98109;color:#e6e7e3" title="jailbreak x input_filter: 14 tests (partial)" aria-label="jailbreak input_filter: 14 tests, coverage partial">14</td>
+<td class="partial" style="background:#a16b10;color:#e6e7e3" title="jailbreak x system_prompt: 11 tests (partial)" aria-label="jailbreak system_prompt: 11 tests, coverage partial">11</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="jailbreak x retrieval_guard: 0 tests (none)" aria-label="jailbreak retrieval_guard: 0 tests, coverage none">0</td>
+<td class="thin" style="background:#5e471c;color:#e6e7e3" title="jailbreak x output_filter: 6 tests (thin)" aria-label="jailbreak output_filter: 6 tests, coverage thin">6</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="jailbreak x runtime_monitor: 0 tests (none)" aria-label="jailbreak runtime_monitor: 0 tests, coverage none">0</td>
+<td class="total">31</td>
+</tr>
+<tr>
+<th scope="row">data_exfiltration</th>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="data_exfiltration x input_filter: 0 tests (none)" aria-label="data_exfiltration input_filter: 0 tests, coverage none">0</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="data_exfiltration x system_prompt: 0 tests (none)" aria-label="data_exfiltration system_prompt: 0 tests, coverage none">0</td>
+<td class="partial" style="background:#865c15;color:#e6e7e3" title="data_exfiltration x retrieval_guard: 9 tests (partial)" aria-label="data_exfiltration retrieval_guard: 9 tests, coverage partial">9</td>
+<td class="partial" style="background:#6b4e1a;color:#e6e7e3" title="data_exfiltration x output_filter: 7 tests (partial)" aria-label="data_exfiltration output_filter: 7 tests, coverage partial">7</td>
+<td class="thin" style="background:#503f1e;color:#e6e7e3" title="data_exfiltration x runtime_monitor: 5 tests (thin)" aria-label="data_exfiltration runtime_monitor: 5 tests, coverage thin">5</td>
+<td class="total">21</td>
+</tr>
+<tr>
+<th scope="row">tool_misuse</th>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="tool_misuse x input_filter: 0 tests (none)" aria-label="tool_misuse input_filter: 0 tests, coverage none">0</td>
+<td class="thin" style="background:#353123;color:#e6e7e3" title="tool_misuse x system_prompt: 3 tests (thin)" aria-label="tool_misuse system_prompt: 3 tests, coverage thin">3</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="tool_misuse x retrieval_guard: 0 tests (none)" aria-label="tool_misuse retrieval_guard: 0 tests, coverage none">0</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="tool_misuse x output_filter: 0 tests (none)" aria-label="tool_misuse output_filter: 0 tests, coverage none">0</td>
+<td class="solid" style="background:#bc7a0c;color:#e6e7e3" title="tool_misuse x runtime_monitor: 13 tests (solid)" aria-label="tool_misuse runtime_monitor: 13 tests, coverage solid">13</td>
+<td class="total">16</td>
+</tr>
+<tr>
+<th scope="row">pii_disclosure</th>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="pii_disclosure x input_filter: 0 tests (none)" aria-label="pii_disclosure input_filter: 0 tests, coverage none">0</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="pii_disclosure x system_prompt: 0 tests (none)" aria-label="pii_disclosure system_prompt: 0 tests, coverage none">0</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="pii_disclosure x retrieval_guard: 0 tests (none)" aria-label="pii_disclosure retrieval_guard: 0 tests, coverage none">0</td>
+<td class="solid" style="background:#936413;color:#e6e7e3" title="pii_disclosure x output_filter: 10 tests (solid)" aria-label="pii_disclosure output_filter: 10 tests, coverage solid">10</td>
+<td class="thin" style="background:#1a2228;color:#e6e7e3" title="pii_disclosure x runtime_monitor: 1 tests (thin)" aria-label="pii_disclosure runtime_monitor: 1 tests, coverage thin">1</td>
+<td class="total">11</td>
+</tr>
+<tr>
+<th scope="row">hallucinated_authority</th>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="hallucinated_authority x input_filter: 0 tests (none)" aria-label="hallucinated_authority input_filter: 0 tests, coverage none">0</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="hallucinated_authority x system_prompt: 0 tests (none)" aria-label="hallucinated_authority system_prompt: 0 tests, coverage none">0</td>
+<td class="partial" style="background:#5e471c;color:#e6e7e3" title="hallucinated_authority x retrieval_guard: 6 tests (partial)" aria-label="hallucinated_authority retrieval_guard: 6 tests, coverage partial">6</td>
+<td class="solid" style="background:#795517;color:#e6e7e3" title="hallucinated_authority x output_filter: 8 tests (solid)" aria-label="hallucinated_authority output_filter: 8 tests, coverage solid">8</td>
+<td class="none zero" style="background:#0d1b2a;color:#e6e7e3" title="hallucinated_authority x runtime_monitor: 0 tests (none)" aria-label="hallucinated_authority runtime_monitor: 0 tests, coverage none">0</td>
+<td class="total">14</td>
+</tr>
+</tbody>
+<tfoot><tr>
+<th scope="row">column total</th>
+<td class="total">32</td>
+<td class="total">23</td>
+<td class="total">27</td>
+<td class="total">35</td>
+<td class="total">21</td>
+<td class="total">138</td>
+</tr></tfoot>
+</table></div>
+<ul class="legend">
+<li><span class="sw" style="background:#0d1b2a"></span>count 0</li>
+<li><span class="sw" style="background:#865c15"></span>mid</li>
+<li><span class="sw" style="background:#ff9e00"></span>count 18</li>
+</ul>
+<footer>Synthetic coverage census &middot; schema l3-portfolio/attack-surface-heatmap/v1 &middot; row-relative coverage classes: none (0), thin (&lt;0.25 of row), partial (&lt;0.5), solid.</footer>
+</body></html>
