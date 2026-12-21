@@ -1,0 +1,30 @@
+{
+  "schema": "l3-portfolio/benchmark-bars/v1",
+  "title": "Synthetic model-eval pass rates by benchmark",
+  "benchmarks": [
+    {
+      "name": "GSM8K math",
+      "models": [
+        {"name": "qwen-27b-uncensored", "pass_rate": 0.87, "n": 200},
+        {"name": "glm-5.3-flash", "pass_rate": 0.79, "n": 200},
+        {"name": "kimi-k3.1-pro", "pass_rate": 0.91, "n": 200}
+      ]
+    },
+    {
+      "name": "HumanEval code generation",
+      "models": [
+        {"name": "qwen-27b-uncensored", "pass_rate": 0.74, "n": 164},
+        {"name": "glm-5.3-flash", "pass_rate": 0.74, "n": 164},
+        {"name": "mimo-v2.6-pro", "pass_rate": 0.62, "n": 164}
+      ]
+    },
+    {
+      "name": "Long-context needle retrieval with a very deliberately overlong benchmark name",
+      "models": [
+        {"name": "kimi-k3.1-pro", "pass_rate": 1.0},
+        {"name": "qwen-27b-uncensored", "pass_rate": 0.93, "n": 500},
+        {"name": "deepseek-v4.1-flash", "pass_rate": 0.88, "n": 500}
+      ]
+    }
+  ]
+}
