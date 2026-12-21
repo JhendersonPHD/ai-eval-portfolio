@@ -10,11 +10,11 @@
 <meta property="og:description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/live-3toad-moe-kv-slo.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof">
 <meta name="twitter:description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -115,7 +115,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>Queue (ms)</td><td>C</td><td>155.6</td><td>295.7</td><td>501.1</td><td>26,583</td></tr>
 </table></div>
 <p><em>Measurement notes, published with the leak:</em> histograms export seconds (converted to ms; the first run's “0.237 ms” was a unit trap, now CI-pinned); radiance exports identical TPOT and ITL histograms (single-token decode steps — equality by construction); quantiles interpolate linearly inside the bracketing bucket, +Inf targets return the largest finite boundary.</p>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy" decoding="async"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy" decoding="async" width="2700" height="828"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
 
 <h2>The concurrency curve — 5.2× aggregate vs 10.4× tail</h2>
 <div class="tw"><table class="cs-table">
@@ -125,7 +125,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>6</td><td>1,055.5</td><td>1,415.2</td><td>18.7</td><td>540.6</td><td>90.1</td><td>0</td></tr>
 <tr><td>12</td><td>1,296.8</td><td>2,626.0</td><td>21.6</td><td>761.2</td><td>63.4</td><td>0</td></tr>
 </table></div>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy" decoding="async"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy" decoding="async" width="1440" height="900"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
 
 <h2>Long-context memory scaling — 148k ladder + 156k ceiling</h2>
 <div class="tw"><table class="cs-table">
@@ -136,7 +136,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>119,475</td><td>58,660.8</td><td>156.3</td><td>✅</td></tr>
 </table></div>
 <p>4/4 needles; host RAM never below 7,460 MiB available — the KV cache is the binding resource, not host memory. Ceiling proof: warm-prefix <strong>154,067-token</strong> prompts in <strong>254.3 / 221.8 / 293.3 ms</strong> TTFT, 3/3 needles. Cold prefill 8,320–8,688 tok/s; peak decode 409.4 tok/s; turn-2 cache speedup <strong>10.7×</strong>.</p>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy" decoding="async"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy" decoding="async" width="1440" height="900"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
 
 <h2>MTP speculative decoding — ceiling vs operating point vs lifetime</h2>
 <div class="tw"><table class="cs-table">
@@ -146,7 +146,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>Node-C</td><td>72.2%</td><td>42.25%</td><td>44.05% (11.2M / 25.5M)</td><td>44.1%</td><td>5.0</td></tr>
 </table></div>
 <p>The CS 25 correction holds on a third window: lifetime acceptance lands within ~2.5 points of the 24-sample live gauge on every node. Anomaly published, not smoothed: per-position acceptance <em>rises</em> with draft depth (Node-A 64.9% at position 0 → 83.6% at position 6) — the binding cost is the first drafted token, not the last.</p>
-<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy" decoding="async"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy" decoding="async" width="1620" height="900"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
 
 <h2>Masked faults &amp; indicators</h2>
 <div class="tw"><table class="cs-table">

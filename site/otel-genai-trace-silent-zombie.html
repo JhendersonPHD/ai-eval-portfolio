@@ -10,11 +10,11 @@
 <meta property="og:description" content="An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jhendersonphd.github.io/ai-eval-portfolio/otel-genai-trace-silent-zombie.html">
-<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta property="og:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector">
 <meta name="twitter:description" content="An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.">
-<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.jpg">
+<meta name="twitter:image" content="https://jhendersonphd.github.io/ai-eval-portfolio/media/reel-poster.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -102,7 +102,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>—</td><td>Correlation rate</td><td><code>1.0</code></td></tr>
 </table></div>
 <p>The six A4 overlaps are the capture lag made visible: consumption straddles wave boundaries, so a late consume row for wave <em>n</em> lands inside wave <em>n+1</em>'s window (queues: ft1 214/215; ft6 141/142 and 233/234; sub4 91/92 and 108/109; wt1 101/106). CI pins assert cross-consistency of the overlap count, not zero.</p>
-<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_span_correlation.png" alt="CS 32 span correlation audit" loading="lazy" decoding="async"><figcaption>CS 32 — span-correlation audit: root/child corpus, git cross-confirmation, and the A1…A5 results.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_span_correlation.png" alt="CS 32 span correlation audit" loading="lazy" decoding="async" width="1296" height="756"><figcaption>CS 32 — span-correlation audit: root/child corpus, git cross-confirmation, and the A1…A5 results.</figcaption></figure>
 
 <h2>The component-split SLOs — 3/3 attained</h2>
 <div class="tw"><table class="cs-table">
@@ -122,7 +122,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>TPOT</td><td>5.799</td><td>5.799</td><td>6.897</td><td>7.348</td></tr>
 </table></div>
 <p><strong>99.5% of the e2e TTFT p95 is queue wait.</strong> The generator answers in 282.3 s at p95; the dispatch cadence (median slot-consume gap 5,297 s, n=5) adds orders of magnitude on top. Improving generation throughput moves the e2e tail by &lt;2%; improving cadence moves it by nearly everything. The study names that binding constraint instead of averaging it away — the same move as CS 31 naming Node-B's TPOT miss.</p>
-<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_query_latency.png" alt="CS 32 query latency percentiles" loading="lazy" decoding="async"><figcaption>CS 32 — component-split latency percentiles: generation vs queue wait vs e2e TTFT, log scale, from the anchored envelope (50,000 queries/metric).</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_query_latency.png" alt="CS 32 query latency percentiles" loading="lazy" decoding="async" width="1296" height="756"><figcaption>CS 32 — component-split latency percentiles: generation vs queue wait vs e2e TTFT, log scale, from the anchored envelope (50,000 queries/metric).</figcaption></figure>
 
 <h2>Anchors — real cadence, not vibes</h2>
 <div class="tw"><table class="cs-table">
@@ -146,7 +146,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>R-TIME</td><td>adjacent-wave window overlaps within a queue</td><td>count &gt; 0</td></tr>
 </table></div>
 <p><strong>Real telemetry → 5 findings, verdict <code>healthy</code>:</strong> R-ZOMBIE on <code>wave.162.run</code> (age 0.0 s — young, healthy while young); R-LOOP (0 queue stalls at K=3); R-RETRY (queue head <code>w1162-1</code> <em>is</em> a promote-after-skip retry item — signal true, published); R-ORPHAN (47 legacy rows); R-TIME (6 overlaps). <strong>Injected suite → 8/8 caught, recall 1.0</strong> (stale zombies, loop stalls, retry heads, time-boundary faults); precision on the real corpus 0.6 — reported, not tuned away.</p>
-<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_stall_detector.png" alt="CS 32 stall detector" loading="lazy" decoding="async"><figcaption>CS 32 — stall detector: injected-fault recall, per-rule findings on real telemetry, and the healthy verdict.</figcaption></figure>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_stall_detector.png" alt="CS 32 stall detector" loading="lazy" decoding="async" width="1296" height="756"><figcaption>CS 32 — stall detector: injected-fault recall, per-rule findings on real telemetry, and the healthy verdict.</figcaption></figure>
 
 <h2>Reproducibility</h2>
 <pre><code>cd runs/otel-genai-trace-eval
