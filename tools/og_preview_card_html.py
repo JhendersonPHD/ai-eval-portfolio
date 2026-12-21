@@ -38,9 +38,11 @@ Laws pinned (18):
    when that still keeps >= 70% of the budget, else it hard-cuts. The
    ellipsis is appended AFTER the boundary, so the shown CONTENT is <= limit.
 8. Aspect-ratio law — ``image_width``/``image_height`` reduce to an exact
-   ``fractions.Fraction``; 40:21 (1200x630, the og:image recommendation) and
-   16:9 (1200x675, the X/Twitter card size) are both ACCEPTED. Anything
-   narrower -> ``image_ratio_narrow``, wider -> ``image_ratio_wide``.
+   ``fractions.Fraction``; 40:21 (1200x630, the og:image recommendation),
+   16:9 (1200x675, the X/Twitter card size) and 2:1 (X's own documented
+   ``summary_large_image`` ratio, min 300x157, max 4096x4096) are all
+   ACCEPTED. Anything narrower -> ``image_ratio_narrow``, wider ->
+   ``image_ratio_wide``.
 9. Image-dimension law — missing or non-positive dimensions -> warning
    ``image_dimensions_missing`` (crawlers cannot reserve space, so the page
    layout shifts); the media panel then falls back to the platform default
@@ -103,6 +105,11 @@ Sources cited live (wave 320, ``search_hub.py --mode web``):
   ``og:image:width`` / ``og:image:height`` so crawlers can reserve space.
 - https://moda.app/resources/sizes/twitter-card — X/Twitter card image
   1200x675 (16:9) versus the og:image 1200x630 (1.91:1) recommendation.
+- https://aidtoolstack.com/blog/open-graph-and-twitter-card-tags — X
+  ``summary_large_image``: 2:1 ratio, minimum 300x157, maximum 4096x4096,
+  under 5 MB, SVG not supported; X ``summary``: 1:1, minimum 144x144.
+- https://twittercard.com/guides/image-sizes — "One 1200x630 image works
+  almost everywhere"; large image cards 2:1, min 300x157, max 4096x4096.
 
 CLI: ``og_preview_card_html.py [descriptor.json] [--out FILE] [--platform
 twitter,linkedin] [--title-chars N] [--desc-chars N] [--min-contrast F]
@@ -206,6 +213,8 @@ WARNING_KINDS = frozenset({
 RATIO_OK: tuple[fractions.Fraction, ...] = (
     fractions.Fraction(1200, 630),   # 40:21 ~= 1.9048, the og:image recommendation
     fractions.Fraction(16, 9),       # 1200x675, the X/Twitter card size
+    fractions.Fraction(2, 1),       # X's own summary_large_image ratio:
+                                    #   2:1, min 300x157, max 4096x4096 (<5 MB)
 )
 RATIO_TOL = 0.02
 

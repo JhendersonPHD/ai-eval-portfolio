@@ -408,14 +408,15 @@ def test_format_ratio_none_is_the_em_dash():
     assert og.format_ratio(None) == og.EM_DASH
 
 
-def test_both_recommended_ratios_are_accepted():
+def test_every_accepted_ratio_is_accepted():
     assert og.ratio_finding(fractions.Fraction(40, 21)) is None
     assert og.ratio_finding(fractions.Fraction(16, 9)) is None
+    assert og.ratio_finding(fractions.Fraction(2, 1)) is None    # X's own docs
     assert og.ratio_finding(None) is None
 
 
 def test_ratio_direction_is_classified():
-    assert og.ratio_finding(fractions.Fraction(2, 1)) == "image_ratio_wide"
+    assert og.ratio_finding(fractions.Fraction(3, 1)) == "image_ratio_wide"
     assert og.ratio_finding(fractions.Fraction(1, 1)) == "image_ratio_narrow"
     assert og.ratio_finding(fractions.Fraction(5, 4)) == "image_ratio_narrow"
 
