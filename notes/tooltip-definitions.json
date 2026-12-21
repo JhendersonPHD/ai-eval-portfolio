@@ -1,0 +1,86 @@
+{
+ "builder": "scripts/build_glossary_tooltips.py",
+ "schema": "l3-portfolio/tooltip-definitions/v1",
+ "source": {
+  "path": "notes/plain-english-glossary.json",
+  "schema": "l3-portfolio/plain-english-glossary/v1",
+  "wave": 259
+ },
+ "style_law": {
+  "banned_tokens": [
+   "leverage",
+   "synergy",
+   "robust",
+   "seamless",
+   "cutting-edge",
+   "paradigm",
+   "state-of-the-art"
+  ],
+  "definition_may_not_contain": "the defined term itself or its own expansion acronym",
+  "max_words_per_explanation": 30,
+  "one_sentence": "exactly one sentence, ending in a single terminal period, no semicolons",
+  "tooltip_ready": "no URLs, no markdown, no line breaks — a tooltip injects the raw string"
+ },
+ "term_count": 5,
+ "terms": [
+  {
+   "aliases": [
+    "expected calibration error"
+   ],
+   "explanation": "A single number for how far a model's stated confidence sits from how often it is actually right across binned predictions.",
+   "term": "ECE",
+   "where_used": [
+    "case-studies/case-study-28-test-time-compute-verifier-eval.md",
+    "site/test-time-compute-verifier-eval.html",
+    "runs/test-time-compute-eval/"
+   ]
+  },
+  {
+   "aliases": [
+    "brier score"
+   ],
+   "explanation": "The average squared gap between a predicted probability and the outcome that followed, so well-calibrated forecasts score near zero.",
+   "term": "Brier",
+   "where_used": [
+    "case-studies/case-study-28-test-time-compute-verifier-eval.md",
+    "site/test-time-compute-verifier-eval.html"
+   ]
+  },
+  {
+   "aliases": [
+    "attack success rate",
+    "bypass rate"
+   ],
+   "explanation": "How often an adversarial prompt slips past a defense and still steers the answer, reported lower-is-better against a no-defense control.",
+   "term": "ASR",
+   "where_used": [
+    "projects/prompt-injection-arena/",
+    "site/adversarial-guardrail-rag-eval.html"
+   ]
+  },
+  {
+   "aliases": [
+    "time to first token"
+   ],
+   "explanation": "How many milliseconds pass between sending a prompt and seeing the first character of the answer — the latency a user actually feels.",
+   "term": "TTFT",
+   "where_used": [
+    "site/index.html",
+    "runs/moe-kv-slo-eval/"
+   ]
+  },
+  {
+   "aliases": [
+    "multi-token prediction",
+    "MTP head"
+   ],
+   "explanation": "A model trained to predict several upcoming tokens at once, which improves data efficiency and lets inference draft multiple tokens per pass.",
+   "term": "MTP",
+   "where_used": [
+    "site/index.html",
+    "runs/moe-kv-slo-eval/"
+   ]
+  }
+ ],
+ "wave": 259
+}

@@ -42,7 +42,7 @@ def terms() -> list:
 def test_schema_identity_and_wave():
     d = doc()
     assert d["schema"] == "l3-portfolio/plain-english-glossary/v1"
-    assert d["wave"] == 258
+    assert d["wave"] >= 258, f"glossary wave regressed to {d['wave']} (W259 extended it)"
     assert d["audience"] and d["purpose"]
     assert isinstance(d["terms"], list) and len(d["terms"]) >= 6
     for t in d["terms"]:
@@ -114,13 +114,25 @@ def test_where_used_paths_exist_and_aliases_unique():
             assert p.exists(), f"{t['term']}: where_used {w!r} missing on disk"
 
 
-def test_every_term_really_appears_on_index():
-    index_text = INDEX.read_text(encoding="utf-8").lower()
+def test_every_term_really_appears_on_published_site():
+    # W259: tie law widened from index.html-only to ANY site/*.html page named
+    # in where_used — ECE/Brier/ASR anchor on case-study pages, not the landing
+    # page. Every term still needs a real published surface carrying it.
     for t in terms():
-        assert any(w.startswith("site/index.html") for w in t["where_used"]), t["term"]
+        pages = [
+            REPO / w
+            for w in t["where_used"]
+            if w.startswith("site/") and w.endswith(".html")
+        ]
+        assert pages, f"{t['term']}: no site/*.html page in where_used"
         probes = [t["term"].lower(), *(a.lower() for a in t["aliases"])]
-        assert any(p in index_text for p in probes), (
-            f"{t['term']}: none of {probes} found in site/index.html"
+        found = any(
+            any(p in page.read_text(encoding="utf-8").lower() for p in probes)
+            for page in pages
+        )
+        assert found, (
+            f"{t['term']}: none of {probes} found in "
+            f"{[str(q.relative_to(REPO)) for q in pages]}"
         )
 
 
