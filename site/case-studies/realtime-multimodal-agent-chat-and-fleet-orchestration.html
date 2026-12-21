@@ -114,6 +114,34 @@
   <figcaption>Isolated compute planes prevent CUDA fragmentation, DiT rendering lockups, and interactive quota starvation across live speech, streaming avatar synthesis, and 26-slot continuous orchestration.</figcaption>
 </figure>
 
+    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+      <div class="pb-card pb-problem">
+        <span class="pb-k">Problem</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 12V5M24 12V5M30 12V5M18 43v-7M24 43v-7M30 43v-7M12 18H5M12 24H5M12 30H5M36 18h7M36 24h7M36 30h7"/><path d="M17 24h4l2-5 3 10 2-5h3"/></svg>
+        <p>Speech-to-text ran on CPU at <strong>2,667 ms</strong> per utterance, and avatar video synthesis was fighting the display GPU for resources.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-built">
+        <span class="pb-k">What I Built</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="16" width="14" height="16" rx="3"/><rect x="30" y="16" width="14" height="16" rx="3"/><path d="M18 24h12m-3.5-3.5L30 24l-3.5 3.5"/></svg>
+        <p>Whisper <code>large-v3-turbo</code> moved to a <strong>CUDA node</strong> with FP32 LayerNorm (killing silent NaNs), and the 4-step DiT avatar pipeline given a <strong>dedicated 32 GB GPU</strong> with preloaded persona latents.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-impact">
+        <span class="pb-k">Measured Impact</span>
+        <p>STT <strong>2,667.1 &rarr; 144.0 ms</strong> (11&times;&ndash;16.7&times;), sustained <strong>37.05 FPS</strong> avatar streaming (647.7 ms chunks), display GPU at <strong>0%</strong> load, zero background token burn.</p>
+        <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Speech-to-text latency before versus after: 2,667 milliseconds on CPU versus 144 milliseconds on CUDA">
+          <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--warn)"/>
+          <text x="52" y="29" fill="var(--muted)" font-size="9.5">2,667 ms CPU speech-to-text</text>
+          <text x="0" y="49" fill="var(--ok)" font-size="10">After</text>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="40" width="10" height="11" rx="5" fill="var(--ok)"/>
+          <text x="52" y="65" fill="var(--ok)" font-size="9.5">144 ms CUDA STT (11&times;&ndash;16.7&times;)</text>
+        </svg>
+      </div>
+    </section>
     <h2>Pillar 1 &mdash; Mixed-Precision Whisper Stabilization (FP16 + FP32 LayerNorm)</h2>
     <p>Moving Whisper <code>large-v3-turbo</code> off CPU (<code>2,667.1 ms</code> mean on a 5.01 s English utterance) onto a CUDA GPU node cut latency by <strong>11&times;&ndash;16.7&times;</strong> (<code>144.0 ms</code> direct, <code>156.9 ms</code> edge-proxied, <code>159.4 ms</code> WAV, <code>172.8 ms</code> WebM/Opus in <code>1.629 GiB</code> VRAM). Crucially, naive FP16 autocast caused variance overflow inside normalization layers on dynamic-range audio; casting <code>LayerNorm</code> weights and accumulators to <strong>FP32</strong> while keeping linear/attention projections in FP16 eliminated silent NaN degradation. Separate <code>STT_WORKER</code> and <code>TTS_WORKER</code> thread pools paired with decoupled CPU acoustic speaker ID prevent lock contention across back-to-back voice turns.</p>
 

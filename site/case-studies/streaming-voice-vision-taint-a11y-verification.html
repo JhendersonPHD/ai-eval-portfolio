@@ -118,6 +118,34 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
       <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--fg);"><strong>What it built:</strong> Three automated guardrails for real-world AI apps &mdash; instant-start voice replies, a shield that blocks hidden prompt attacks inside screenshots, and a deep accessibility scanner across 353 web pages.</p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> People stop staring at silent loading spinners (answers begin in ~0.3 s instead of up to 17 s), AI agents cannot be tricked by malicious banners, and every screen works reliably for keyboard and screen-reader users.</p>
     </div>
+    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+      <div class="pb-card pb-problem">
+        <span class="pb-k">Problem</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h6l4-10 5 20 5-14"/><path d="M31 10v28"/><path d="M35 24h8m-4-4 4 4-4 4"/></svg>
+        <p>Voice replies arrived as one <strong>2.1&ndash;17 s</strong> audio blob (the lipsync matcher was starving), the injection guard missed <strong>1 of 6</strong> adversarial images, and a &ldquo;clean&rdquo; accessibility audit had hidden <strong>63</strong> contrast failures and <strong>286</strong> dead CSS rules.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-built">
+        <span class="pb-k">What I Built</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-linecap="round" aria-hidden="true"><path d="M4 24h7M15 24h7M26 24h7M37 24h7" stroke-width="4.5"/></svg>
+        <p><strong>Chunked HTTP streaming</strong> (22 chunks, no new runtime deps), a provenance-tracking <strong>SessionTaintGuard</strong> verified across 3 vision nodes (39 live calls), and a <strong>self-falsifying accessibility sweep</strong> of 353 routes / 706 passes.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-impact">
+        <span class="pb-k">Measured Impact</span>
+        <p>First audio in <strong>275&ndash;872 ms</strong> (7.6&times;&ndash;61.8&times; faster), <strong>6/6</strong> + <strong>9/9</strong> injections blocked at <strong>0%</strong> false positives, axe violations <strong>184 &rarr; 0</strong>, dead CSS pins <strong>286 &rarr; 0</strong>.</p>
+        <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Time to first audio before versus after: 2.1 to 17 seconds versus 275 to 872 milliseconds">
+          <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--warn)"/>
+          <text x="52" y="29" fill="var(--muted)" font-size="9.5">2.1&ndash;17 s blob wait (16.4 s worst case)</text>
+          <text x="0" y="49" fill="var(--ok)" font-size="10">After</text>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="40" width="10" height="11" rx="5" fill="var(--ok)"/>
+          <text x="52" y="65" fill="var(--ok)" font-size="9.5">275&ndash;872 ms first audio chunk</text>
+        </svg>
+      </div>
+    </section>
     <h2>Context &mdash; Three Silent Production Bottlenecks Across Voice, Vision &amp; UI Gates</h2>
     <p>Shipping production AI agents fails when three separate boundaries silently degrade: (1) <strong>buffered voice synthesis</strong> that blocks browser playback for <code>2.1&ndash;17 s</code> on monolithic base64 blobs while starving <code>200&ndash;500 ms</code> incremental lipsync matchers; (2) <strong>multimodal vision tool-argument injection</strong> where an adversarial banner, watermark, or footer survives naive token matchers (<code>5/6</code> W14 block rate, missing <code>footer_hijack</code>); and (3) <strong>shallow UI accessibility checks</strong> where a narrow <code>23</code>-route axe pass hides <code>63</code> contrast failures on parameterized funnel views, <code>80</code> dark-scheme print-ink failures, and <code>286</code> dead CSS specificity pins.</p>
     <p>Case Study 24 consolidates three production hardening cycles verified on <code>2026-12-06</code> against live voice APIs, a 3-node local <code>Qwen4-35B-A3B</code> vision pool, and a multi-viewport Chromium + axe-core verification pipeline that explicitly falsified its own earlier "zero violation" claims.</p>

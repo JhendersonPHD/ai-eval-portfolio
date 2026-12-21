@@ -114,6 +114,34 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
       <div class="ps-card"><span class="ps-k">Text-Affinity DP Beam (W=48)</span><span class="ps-v">7/7 Distinct (0 Repeats)</span><span class="ps-s">203-clip bank &middot; up to 0.50 content Dice vs 04,65 cycle</span></div>
       <div class="ps-card"><span class="ps-k">Dual-Slot rVFC Compositor</span><span class="ps-v">0 Black Frames &middot; &lt;50 ms Return</span><span class="ps-s">0 DOM remounts &middot; 100.3 ms TTFT &rarr; 166.4 ms clip</span></div>
     </div>
+    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+      <div class="pb-card pb-problem">
+        <span class="pb-k">Problem</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="13" width="40" height="22" rx="3"/><path d="M16 13v22M32 13v22"/><rect x="17" y="14" width="14" height="20" fill="currentColor" stroke="none" opacity=".4"/></svg>
+        <p>The browser avatar flashed <strong>30&ndash;180 ms of black</strong> on every clip cut (React remounted the <code>&lt;video&gt;</code> element each time) and kept flapping its mouth <strong>300&ndash;600 ms</strong> after the audio stopped.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-built">
+        <span class="pb-k">What I Built</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="15" width="19" height="19" rx="3"/><rect x="26" y="15" width="19" height="19" rx="3"/><path d="M10 21l6 3.5-6 3.5z" fill="currentColor" stroke="none"/><path d="M33 21l6 3.5-6 3.5z" fill="currentColor" stroke="none"/></svg>
+        <p>A <strong>motion-graph seam scorer</strong> that only cuts on verified neutral frames, a duration beam search that locks clips to audio within <strong>&plusmn;0.25 s</strong>, and a <strong>dual-buffer player</strong> that never unmounts the video element.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-impact">
+        <span class="pb-k">Measured Impact</span>
+        <p><strong>0</strong> DOM remounts, <strong>0</strong> black frames, <strong>&lt;50 ms</strong> return to a neutral pose, and sync skew down from 2,443.3 ms to <strong>45.2 ms</strong> (&minus;98.1%).</p>
+        <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Black-frame flash per cut before versus after: 30 to 180 milliseconds versus zero">
+          <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--warn)"/>
+          <text x="52" y="29" fill="var(--muted)" font-size="9.5">30&ndash;180 ms black flash per cut</text>
+          <text x="0" y="49" fill="var(--ok)" font-size="10">After</text>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="40" width="3" height="11" rx="1.5" fill="var(--ok)"/>
+          <text x="52" y="65" fill="var(--ok)" font-size="9.5">0 ms &mdash; 0 black frames, 0 remounts</text>
+        </svg>
+      </div>
+    </section>
     <h2>Context &mdash; Why Naive Browser Avatar Players Flash Black &amp; Drift Past TTS Audio</h2>
     <p>Real-time enterprise voice assistants often animate conversational avatars by chaining pre-rendered <code>1–3s</code> speaking clips in a browser while streaming TTS audio. A standard React implementation passes <code>&lt;video key={clipId} src={url} /&gt;</code> and schedules transitions with heuristic <code>setTimeout((words / 2.5) * 1000)</code> timers.</p>
     <p>That naive design fails in three measurable ways: (1) mutating React&rsquo;s <code>key</code> unmounts the <code>&lt;video&gt;</code> DOM node and tears down the GPU hardware decoder surface, producing a visible <strong><code>30–180ms</code> black-frame flash</strong> on every cut; (2) unaligned clip start/end poses cause jarring mid-syllable jaw jump-cuts; and (3) decoupled <code>setTimeout</code> chains keep flapping the avatar&rsquo;s mouth <code>300–600ms</code> after TTS audio ends.</p>

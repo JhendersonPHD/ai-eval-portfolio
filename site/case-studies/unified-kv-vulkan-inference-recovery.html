@@ -107,6 +107,34 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
 
 <section><div class="wrap">
   <article class="study">
+    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+      <div class="pb-card pb-problem">
+        <span class="pb-k">Problem</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="15" height="15" rx="2"/><rect x="28" y="5" width="15" height="15" rx="2"/><rect x="5" y="28" width="15" height="15" rx="2"/><path d="M28 35h14M35 28v14"/></svg>
+        <p>The local GPU router sliced its memory into eight fixed pieces, so every long prompt hit a 3,072-token wall and spilled to a paid cloud API &mdash; and when memory ran out the server quietly froze while still reporting &ldquo;healthy.&rdquo;</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-built">
+        <span class="pb-k">What I Built</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="12" width="38" height="24" rx="4"/><path d="M14.5 12v24M24 12v24M33.5 12v24" stroke-dasharray="2.5 3.5"/></svg>
+        <p>One shared <strong>196,608-token memory pool</strong> (<code>--kv-unified</code>) for all 8 slots, plus an automatic watchdog that detects the freeze, drains, restarts, and re-tests the server before traffic resumes.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-impact">
+        <span class="pb-k">Measured Impact</span>
+        <p><strong>8&times; the context</strong> at 40.78 tok/s with <strong>+0.00 GiB extra VRAM</strong>, zero manual rescues, and every long prompt served locally at $0.00/1M tokens.</p>
+        <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Usable context before versus after: 3,072 tokens per slot versus a 196,608-token shared pool">
+          <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="4" width="3" height="11" rx="1.5" fill="var(--warn)"/>
+          <text x="52" y="29" fill="var(--muted)" font-size="9.5">3,072 tok per slot (split-KV)</text>
+          <text x="0" y="49" fill="var(--ok)" font-size="10">After</text>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--ok)"/>
+          <text x="52" y="65" fill="var(--ok)" font-size="9.5">196,608 tok shared pool (8&times;)</text>
+        </svg>
+      </div>
+    </section>
     <h2>Context &mdash; Why Local Multi-Slot Routers Silently Spill to Cloud APIs</h2>
     <p>Multi-provider agent routers (CS 14) rely on a local Tier-0 GPU pool to absorb overnight research sweeps, long-context code diffs, and high-volume evaluation runs at <code>$0.00 / 1M</code> tokens. Under default <code>llama.cpp</code> split-KV serving with <code>--parallel 8</code> and <code>--ctx-size 24576</code>, each concurrent slot is hard-capped at <code>3,072</code> tokens even when the other 7 slots are completely idle. Any realistic repository diff, evaluation rubric, or multi-turn agent trace above <code>3k</code>–<code>24k</code> tokens immediately overflows to paid frontier cloud APIs (<code>$3.00 / 1M</code> input, <code>$15.00 / 1M</code> output) despite 13+ GiB of unused headroom on the local 32 GiB GPU.</p>
     <p>Worse, naive attempts to brute-force larger static per-slot KV allocations push host unified memory / Vulkan allocations into OS swap, producing a <strong>swap-wedge hang</strong>: <code>/health</code> continues returning <code>HTTP 200</code> (just like CS 19&rsquo;s silent liveness failure), while decode speed collapses below <code>2 tok/s</code> and queues stall for hours until an operator intervenes.</p>

@@ -116,6 +116,34 @@
   <figcaption>Local pool architecture measured 2026-12-05 (benchmark) and 2026-12-12/13 (24 live telemetry samples): a local router fronts three Qwen4-35B-A3B IQ4R nodes (163,840-token context, 6 sequences, 983,040 KV tokens per card, 18 concurrent fleet streams) with adaptive-draft MTP speculative decoding at 43.61% mean live acceptance and a 2,560 MiB prefix cache at 93.04% mean hit rate, and the Agent914 agent runtime consumes that pool for check-ins, nudges and work-start openers.</figcaption>
 </figure>
 
+    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+      <div class="pb-card pb-problem">
+        <span class="pb-k">Problem</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 16v8l6 4"/></svg>
+        <p>One slow node, and a grading script that quietly handed the model its own answer key &mdash; scoring <strong>1.000</strong> on 144/144 rows even when the model itself was wrong.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-built">
+        <span class="pb-k">What I Built</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="24" r="6"/><circle cx="24" cy="24" r="6"/><circle cx="39" cy="24" r="6"/><path d="M15 24h3M30 24h3"/></svg>
+        <p>A <strong>3-node MTP/DFlash2 speculative-decoding pool</strong> with a 2,560 MiB prefix cache, plus an <strong>oracle-audited grader</strong> that retracted two leaks and publishes raw and snapped scores side by side.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-impact">
+        <span class="pb-k">Measured Impact</span>
+        <p>Fleet <strong>1,234.9 tok/s</strong>, <strong>93.0%</strong> cache-hit rate, turn-2 prefill <strong>10.7&times;</strong> faster (1,327 &rarr; 123.8 ms), honest model accuracy <strong>0.667</strong> vs 0.958 snapped &mdash; both published.</p>
+        <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Second-turn prefill latency before versus after prefix caching: 1,327 milliseconds versus 123.8 milliseconds">
+          <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--warn)"/>
+          <text x="52" y="29" fill="var(--muted)" font-size="9.5">1,327 ms turn-2 prefill (cold)</text>
+          <text x="0" y="49" fill="var(--ok)" font-size="10">After</text>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="40" width="17" height="11" rx="5.5" fill="var(--ok)"/>
+          <text x="52" y="65" fill="var(--ok)" font-size="9.5">123.8 ms from prefix cache (10.7&times;)</text>
+        </svg>
+      </div>
+    </section>
     <h2>Pillar 1 &mdash; MTP Speculative Decoding on a Local 3-Node Pool</h2>
     <p>The pool serves one <code>Qwen4-35B-A3B</code> MoE per node (<code>davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2</code>, <code>radiance</code> engine <code>2.5.0</code>, <code>42,790,420,480</code> weight bytes, canonical id <code>qwen4-35b-a3b-uncensored</code>) with a <code>163,840</code>-token context, <code>i8</code> KV dtype, <code>6</code> sequences per card, <code>983,040</code> simultaneous KV tokens per card and <code>18</code> concurrent fleet streams (<code>2,949,120</code> fleet KV tokens). Drafting is adaptive (<code>draft_window: adaptive</code>, <code>checkpoint_draft_window: true</code>, <code>28</code> auto slots) and thinking is off (<code>enable_thinking: false</code>), so the measured <code>reasoning_tokens: 0</code> on every sampled completion is expected rather than lucky.</p>
     <p>Two acceptance regimes must not be conflated, and publishing both is the point. The <strong>benchmark harness</strong> measured DFlash2 draft acceptance at <code>80.8%</code> on the fastest node (<code>draft_n</code> <code>198</code>, <code>160</code> accepted); the <strong>live server gauge</strong> reported MTP acceptance in the <code>42&ndash;45%</code> band across 24 samples under real mixed traffic. A benchmark's acceptance rate is a property of the workload it was handed; the only number that survives contact with production traffic is the live gauge.</p>
@@ -551,7 +579,6 @@
     </ul>
   </article>
 </div>
-</section>
 </main>
 
 <footer><div class="wrap">

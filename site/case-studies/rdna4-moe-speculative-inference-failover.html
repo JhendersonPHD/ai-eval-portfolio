@@ -97,6 +97,34 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--fg);"><strong>What it built:</strong> A memory-placement and speculative-decoding configuration that moves 19.8 GiB of lookup tables from scarce system RAM onto fast NVMe SSD storage across three GPUs.</p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> Instead of crashing and locking up the server, three affordable machines stay responsive and push <strong>1,234.9 tokens/second</strong> &mdash; eliminating expensive cloud bills for heavy AI evaluation runs.</p>
     </div>
+    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+      <div class="pb-card pb-problem">
+        <span class="pb-k">Problem</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 12V5M24 12V5M30 12V5M18 43v-7M24 43v-7M30 43v-7M12 18H5M12 24H5M12 30H5M36 18h7M36 24h7M36 30h7"/></svg>
+        <p>A naive ROCm config pinned <strong>19.8 GiB</strong> of lookup tables into host nodes that only have <strong>15.49 GiB</strong>: the kernel thrashed swap, the GPU driver evicted work queues, and nodes stalled to <strong>0 tok/s</strong> until a manual reboot.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-built">
+        <span class="pb-k">What I Built</span>
+        <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="7" width="34" height="34" rx="4"/><circle cx="24" cy="24" r="9"/><circle cx="24" cy="24" r="2.4" fill="currentColor" stroke="none"/><path d="M24 15v-4"/></svg>
+        <p>Cold tables moved to <strong>NVMe</strong> (<code>ngram-placement: disk</code>), a <strong>12 GiB memory fence</strong>, <strong>DFlash2 speculative decoding</strong>, and automatic 3-node failover with drain-on-fault.</p>
+      </div>
+      <div class="pb-arrow" aria-hidden="true">&rarr;</div>
+      <div class="pb-card pb-impact">
+        <span class="pb-k">Measured Impact</span>
+        <p>Pinned RAM down <strong>95.2%</strong> (19.8 GiB &rarr; 970 MiB), <strong>0</strong> evictions or livelocks, <strong>370.6 tok/s</strong> peak single-stream and <strong>1,234.9 tok/s</strong> across the 3-node fleet.</p>
+        <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Pinned host RAM before versus after: 19.8 GiB versus 970 MiB">
+          <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--warn)"/>
+          <text x="52" y="29" fill="var(--muted)" font-size="9.5">19.8 GiB pinned RAM (naive ROCm)</text>
+          <text x="0" y="49" fill="var(--ok)" font-size="10">After</text>
+          <rect x="52" y="40" width="188" height="11" rx="5.5" fill="var(--line)"/>
+          <rect x="52" y="40" width="9" height="11" rx="4.5" fill="var(--ok)"/>
+          <text x="52" y="65" fill="var(--ok)" font-size="9.5">970 MiB pinned (&minus;95.2%)</text>
+        </svg>
+      </div>
+    </section>
     <h2>Context &mdash; Why Naive ROCm MoE Serving Livelocks 15 GiB Host Nodes</h2>
     <p>Deploying a sparse Mixture-of-Experts checkpoint (<code>Qwen4-35B-A3B</code> IQ4R-V4 with <code>DFlash2</code>, 35B total / 3B active parameters, <code>200,000</code> max context, <code>i8</code> KV cache) onto a 3-node enterprise edge pool (<code>Node-A</code>, <code>Node-B</code>, <code>Node-C</code>, each equipped with a <code>32 GB</code> RDNA4 <code>gfx1201</code> GPU and a <code>15.49 GiB</code> host RAM ceiling) looks straightforward from VRAM math alone. In practice, naive ROCm runtimes pin <code>19.8 GiB</code> of Per-Layer Embedding (PLE) and n-gram lookup tables in host RAM.</p>
     <p>Pinning <code>19.8 GiB</code> on a <code>15.49 GiB</code> host triggers immediate kernel memory pressure: the Linux OOM/reclaim loop starves page tables, the <code>amdkfd</code> kernel driver evicts active GPU compute queues, and severe swap thrashing locks out administrative SSH sessions (<strong>SSH swap-livelock</strong>) with effective throughput collapsing to <code>0 tok/s</code>.</p>
