@@ -28,7 +28,7 @@ no GPU, no model download. See [What reproduces, and what does not](#what-reprod
 | **Reproduction guide** | [`site/eval-reproduction-guide.html`](site/eval-reproduction-guide.html) — plain-English how-to for re-running every flagship AI-eval harness offline: one-command regeneration, per-project pytest steps, the determinism law, and an architecture diagram |
 | **2-page brief** | [`Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf`](Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf) — the recruiter handout |
 | **Published Playbook Linked Index & Templates** | [`docs/INDEX.md`](docs/INDEX.md) — unified `CS 01`–`CS 26` × Practice Playbook index linking [`docs/onsite-enterprise-ai-eval-practice.md`](docs/onsite-enterprise-ai-eval-practice.md) + 6 clone-ready templates ([`01 Intake`](docs/templates/01-day1-vpc-intake-and-otel-schema.md) · [`02 Golden Sets`](docs/templates/02-golden-set-curation-and-wilson-gate.md) · [`03 Judge Calibration`](docs/templates/03-judge-calibration-and-degeneracy-gate.md) · [`04 Pareto & CUA`](docs/templates/04-pareto-agentic-cua-harness-spec.md) · [`05 Red-Team Gates`](docs/templates/05-owasp-agentic-redteam-and-release-gates.md) · [`06 2-Week SOW`](docs/templates/06-onsite-2week-sow-and-day10-handover.md)) + [`site/audit.html`](site/audit.html) · [`site/audit-sow.html`](site/audit-sow.html) |
-| **One-command repro** | [`run_all_benchmarks.py`](run_all_benchmarks.py) · **4815 offline tests** in this repo (`pytest -q`) |
+| **One-command repro** | [`run_all_benchmarks.py`](run_all_benchmarks.py) · **5242 offline tests** in this repo (`pytest -q`) |
 | **Regression CI** | [`.github/workflows/eval-regression-ci.yml`](.github/workflows/eval-regression-ci.yml) — runs `run_all_benchmarks.py --summary`, `pytest -q`, and clean-tree determinism check on every push/PR |
 
 ### 30-second AI evaluation rigor snapshot
@@ -63,6 +63,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/error-taxonomy-treemap/`](runs/error-taxonomy-treemap/) | error-taxonomy treemap tool output (treemap.svg, index.html, results.json) |
 | [`runs/flakiness-variance/`](runs/flakiness-variance/) | flakiness/variance report (SVG + summary) |
 | [`runs/json-repair-scorecard/`](runs/json-repair-scorecard/) | JSON-repair scorecard (json, md, SVG) |
+| [`runs/leaderboard-badge-strip/`](runs/leaderboard-badge-strip/) | benchmark leaderboard badge strip (wave 108: strip.html + results.json; `tools/leaderboard_badge_strip.py`, `92` pins) |
 | [`runs/latency-cost-scatter/`](runs/latency-cost-scatter/) | latency-vs-cost scatter generator output (SVG + summary) |
 | [`runs/mobile-390-audit/`](runs/mobile-390-audit/) | mobile 390px audit results |
 | [`runs/mobile-390-playwright/`](runs/mobile-390-playwright/) | mobile 390 Playwright harness results |
@@ -648,7 +649,7 @@ published artifact); editing a case study and rebuilding is what updates
 # 1. every offline benchmark, checked against the committed artifacts
 python3 run_all_benchmarks.py --summary
 
-# 2. the full regression suite (4815 tests, no credentials, no network)
+# 2. the full regression suite (5242 tests, no credentials, no network)
 pytest -q
 
 # 3. the standalone judge-matching bench
@@ -674,10 +675,10 @@ reproduced the pinned file byte-for-byte, sha256 `231cfd8c…cbcb7`.
 **The full test suite:**
 
 ```bash
-pytest -q        # 4815 collected
+pytest -q        # 5242 collected
 ```
 
-**4815 tests in this repo** (measured `pytest -q --collect-only`, 2026-12-21;
+**5242 tests in this repo** (measured `pytest -q --collect-only`, 2026-12-21;
 wave 105 added `73` of them and wave 106 added `32` to the CSV Pareto
 scatter suite — `test_csv_pareto_scatter_html.py` now pins `73` across the
 latency AND cost axes), covering the offline harnesses (`CS 10`–`CS 20`),
