@@ -1,0 +1,284 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inference ROI Lab — caching / batching / quantization tradeoffs</title>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; padding: 24px; background: #0d1117; color: #c9d1d9;
+  font: 14px/1.5 -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 15px; margin: 28px 0 8px; color: #c9d1d9; }
+.sub { color: #8b949e; margin: 0 0 20px; }
+.panel { background: #161b22; border: 1px solid #30363d; border-radius: 8px;
+  padding: 16px; margin-bottom: 16px; }
+.toolbar { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+.toolbar button { background: #161b22; color: #c9d1d9; border: 1px solid #30363d;
+  border-radius: 6px; padding: 6px 12px; cursor: pointer; font: inherit; }
+.toolbar button.active { border-color: #58a6ff; color: #58a6ff; }
+.toolbar button:hover { border-color: #8b949e; }
+svg { display: block; width: 100%; height: auto; }
+.bar:hover { stroke: #c9d1d9; stroke-width: 1.5; }
+#tooltip { position: fixed; pointer-events: none; background: #161b22;
+  border: 1px solid #30363d; border-radius: 6px; padding: 8px 10px;
+  font-size: 12px; display: none; z-index: 10; max-width: 320px; }
+#tooltip b { color: #58a6ff; }
+table { border-collapse: collapse; width: 100%; font-size: 13px; }
+th, td { text-align: right; padding: 6px 10px; border-bottom: 1px solid #30363d; }
+th:first-child, td:first-child { text-align: left; }
+th { color: #8b949e; font-weight: 600; }
+td.desc { text-align: left; color: #8b949e; }
+.kv { display: flex; gap: 24px; flex-wrap: wrap; color: #8b949e; font-size: 13px; }
+.kv b { color: #c9d1d9; font-weight: 600; }
+</style>
+</head>
+<body>
+<h1>Inference ROI Lab</h1>
+<p class="sub">Token-cost and KV-cache ROI for llm-judge-7b-gqa — prompt caching,
+batching and weight-quantization tradeoffs. Hover any bar for details.</p>
+<div class="panel">
+  <div class="kv">
+    <span>model: <b>llm-judge-7b-gqa</b></span>
+    <span>workload: <b>1,000,000 req/mo, 2000+500 tok</b></span>
+    <span>prices: <b>$3/$15 per Mtok, cache hit x0.1</b></span>
+    <span>seq len: <b>4,096</b></span>
+  </div>
+</div>
+<div class="toolbar">
+  <button id="btn-cost" class="active">cost per request</button>
+  <button id="btn-conc">KV concurrency</button>
+</div>
+<div class="panel"><h2>Cost per request (USD)</h2><div id="chart-cost"></div></div>
+<div class="panel"><h2>Max concurrent sequences (KV-bound)</h2><div id="chart-conc"></div></div>
+<div class="panel"><h2>Scenario table</h2>
+<table>
+<thead><tr><th>scenario</th><th>description</th><th>$/req</th>
+<th>$/effective req</th><th>$/month</th><th>savings</th>
+<th>max concurrent</th><th>p50 latency</th></tr></thead>
+<tbody id="tbody"></tbody>
+</table></div>
+<div id="tooltip"></div>
+<script id="roi-data" type="application/json">{
+ "model": {
+  "activation_margin_bytes": 2147483648,
+  "head_dim": 128,
+  "kv_bytes": 2.0,
+  "n_kv_heads": 8,
+  "n_layers": 32,
+  "n_params": 7000000000,
+  "name": "llm-judge-7b-gqa",
+  "vram_total_bytes": 25769803776,
+  "weight_bytes": 2.0
+ },
+ "palette": {
+  "amber": "#d29922",
+  "bg": "#0d1117",
+  "blue": "#58a6ff",
+  "green": "#3fb950",
+  "grid": "#30363d",
+  "muted": "#8b949e",
+  "panel": "#161b22",
+  "purple": "#bc8cff",
+  "red": "#f85149",
+  "text": "#c9d1d9"
+ },
+ "prices": {
+  "batch_multiplier": 1.0,
+  "batch_queue_factor": 0.1,
+  "cache_hit_multiplier": 0.1,
+  "decode_tps": 1500.0,
+  "input_usd_per_mtok": 3.0,
+  "output_usd_per_mtok": 15.0,
+  "prefill_tps": 20000.0
+ },
+ "scenarios": [
+  {
+   "cost_per_effective_request_usd": 0.0135,
+   "cost_per_request_usd": 0.0135,
+   "description": "no caching, batch 1, fp16 weights",
+   "max_concurrent": 17,
+   "monthly_cost_usd": 13500.0,
+   "name": "baseline",
+   "p50_latency_s": 0.43333333333333335,
+   "quality_penalty": 0.0,
+   "savings_pct": 0.0
+  },
+  {
+   "cost_per_effective_request_usd": 0.0108,
+   "cost_per_request_usd": 0.0108,
+   "description": "50% of prompt tokens served from cache",
+   "max_concurrent": 17,
+   "monthly_cost_usd": 10800.0,
+   "name": "prompt-cache-50",
+   "p50_latency_s": 0.43333333333333335,
+   "quality_penalty": 0.0,
+   "savings_pct": 19.999999999999996
+  },
+  {
+   "cost_per_effective_request_usd": 0.00864,
+   "cost_per_request_usd": 0.00864,
+   "description": "90% cache hit rate on prompts",
+   "max_concurrent": 17,
+   "monthly_cost_usd": 8640.0,
+   "name": "prompt-cache-90",
+   "p50_latency_s": 0.43333333333333335,
+   "quality_penalty": 0.0,
+   "savings_pct": 36.0
+  },
+  {
+   "cost_per_effective_request_usd": 0.00675,
+   "cost_per_request_usd": 0.00675,
+   "description": "offline batching at 4 sequences, 0.5x cost, queueing latency",
+   "max_concurrent": 17,
+   "monthly_cost_usd": 6750.0,
+   "name": "batch-4",
+   "p50_latency_s": 0.5633333333333334,
+   "quality_penalty": 0.0,
+   "savings_pct": 50.0
+  },
+  {
+   "cost_per_effective_request_usd": 0.0135,
+   "cost_per_request_usd": 0.0135,
+   "description": "int8 weights free VRAM for the KV cache",
+   "max_concurrent": 30,
+   "monthly_cost_usd": 13500.0,
+   "name": "weights-int8",
+   "p50_latency_s": 0.43333333333333335,
+   "quality_penalty": 0.0,
+   "savings_pct": 0.0
+  },
+  {
+   "cost_per_effective_request_usd": 0.013775510204081633,
+   "cost_per_request_usd": 0.0135,
+   "description": "int4 weights + 2% effective-quality penalty",
+   "max_concurrent": 37,
+   "monthly_cost_usd": 13500.0,
+   "name": "weights-int4",
+   "p50_latency_s": 0.43333333333333335,
+   "quality_penalty": 0.02,
+   "savings_pct": 0.0
+  },
+  {
+   "cost_per_effective_request_usd": 0.00432,
+   "cost_per_request_usd": 0.00432,
+   "description": "90% cache hits + batch 4 + int8 weights",
+   "max_concurrent": 30,
+   "monthly_cost_usd": 4320.0,
+   "name": "combined",
+   "p50_latency_s": 0.5633333333333334,
+   "quality_penalty": 0.0,
+   "savings_pct": 68.0
+  }
+ ],
+ "seq_len": 4096,
+ "workload": {
+  "batch_size": 1,
+  "cache_hit_rate": 0.0,
+  "output_tokens": 500,
+  "prompt_tokens": 2000,
+  "requests_per_month": 1000000
+ }
+}</script>
+<script>
+const data = JSON.parse(document.getElementById('roi-data').textContent);
+const P = data.palette;
+const fmtUsd = (x, d) => '$' + Number(x).toFixed(d === undefined ? 5 : d);
+const fmtPct = (x) => Number(x).toFixed(1) + '%';
+const fmtInt = (x) => Number(x).toLocaleString('en-US');
+const fmtSec = (x) => Number(x).toFixed(4) + ' s';
+
+const tooltip = document.getElementById('tooltip');
+function showTip(evt, html) {
+  tooltip.innerHTML = html;
+  tooltip.style.display = 'block';
+  const x = Math.min(evt.clientX + 14, window.innerWidth - 340);
+  tooltip.style.left = x + 'px';
+  tooltip.style.top = (evt.clientY + 14) + 'px';
+}
+function hideTip() { tooltip.style.display = 'none'; }
+
+const NS = 'http://www.w3.org/2000/svg';
+function svgEl(tag, attrs) {
+  const el = document.createElementNS(NS, tag);
+  for (const k in attrs) el.setAttribute(k, attrs[k]);
+  return el;
+}
+
+function tipHtml(s, metric) {
+  return '<b>' + s.name + '</b><br>' + s.description + '<br>' +
+    'cost/req: ' + fmtUsd(s.cost_per_request_usd) +
+    (metric === 'cost' ? '<br>monthly: ' + fmtUsd(s.monthly_cost_usd, 2) : '') +
+    (metric === 'cost' ? '<br>savings vs baseline: ' + fmtPct(s.savings_pct) : '') +
+    (metric === 'conc' ? '<br>concurrent seqs: ' + fmtInt(s.max_concurrent) : '') +
+    '<br>p50 latency: ' + fmtSec(s.p50_latency_s) +
+    (s.quality_penalty > 0 ? '<br>quality penalty: ' + fmtPct(100 * s.quality_penalty) : '');
+}
+
+function drawBars(hostId, metric, valueOf, colorKey, fmt, width) {
+  const host = document.getElementById(hostId);
+  host.innerHTML = '';
+  const rows = data.scenarios.slice();
+  if (metric === 'cost') rows.sort((a, b) => a.cost_per_request_usd - b.cost_per_request_usd);
+  else rows.sort((a, b) => b.max_concurrent - a.max_concurrent);
+  const max = Math.max.apply(null, rows.map(valueOf));
+  const H = 40 + rows.length * 44;
+  const svg = svgEl('svg', { viewBox: '0 0 ' + width + ' ' + H, role: 'img' });
+  rows.forEach((s, i) => {
+    const v = valueOf(s);
+    const y = 30 + i * 44;
+    const w = max > 0 ? Math.max(2, (width - 320) * v / max) : 2;
+    const label = svgEl('text', { x: 0, y: y + 16, fill: P.text, 'font-size': 13 });
+    label.textContent = s.name;
+    const bar = svgEl('rect', { x: 170, y: y, width: w, height: 26, rx: 3,
+      fill: P[colorKey], class: 'bar' });
+    bar.addEventListener('mousemove', (e) => showTip(e, tipHtml(s, metric)));
+    bar.addEventListener('mouseleave', hideTip);
+    const val = svgEl('text', { x: 170 + w + 8, y: y + 17, fill: P.muted, 'font-size': 12 });
+    val.textContent = fmt(v);
+    svg.appendChild(label); svg.appendChild(bar); svg.appendChild(val);
+  });
+  host.appendChild(svg);
+}
+
+function renderTable() {
+  const tbody = document.getElementById('tbody');
+  tbody.innerHTML = '';
+  data.scenarios.forEach((s) => {
+    const tr = document.createElement('tr');
+    const cells = [s.name, s.description, fmtUsd(s.cost_per_request_usd),
+      fmtUsd(s.cost_per_effective_request_usd, 5), fmtUsd(s.monthly_cost_usd, 2),
+      fmtPct(s.savings_pct), fmtInt(s.max_concurrent), fmtSec(s.p50_latency_s)];
+    cells.forEach((c, i) => {
+      const td = document.createElement('td');
+      td.textContent = c;
+      if (i === 1) td.className = 'desc';
+      tr.appendChild(td);
+    });
+    tbody.appendChild(tr);
+  });
+}
+
+function render() {
+  drawBars('chart-cost', 'cost', (s) => s.cost_per_request_usd, 'green',
+    (v) => fmtUsd(v), 900);
+  drawBars('chart-conc', 'conc', (s) => s.max_concurrent, 'blue',
+    (v) => fmtInt(v), 900);
+  renderTable();
+}
+
+document.getElementById('btn-cost').addEventListener('click', () => {
+  document.getElementById('btn-cost').classList.add('active');
+  document.getElementById('btn-conc').classList.remove('active');
+  document.getElementById('chart-cost').scrollIntoView({ behavior: 'smooth' });
+});
+document.getElementById('btn-conc').addEventListener('click', () => {
+  document.getElementById('btn-conc').classList.add('active');
+  document.getElementById('btn-cost').classList.remove('active');
+  document.getElementById('chart-conc').scrollIntoView({ behavior: 'smooth' });
+});
+render();
+</script>
+</body>
+</html>
