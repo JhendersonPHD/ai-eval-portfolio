@@ -1,0 +1,232 @@
+{
+ "schema": "l3-portfolio/latency-cost-scatter/v1",
+ "synthetic": true,
+ "axes": {
+  "x": "throughput_tok_per_s (linear)",
+  "y": "cost_usd_per_mtok (log10)",
+  "size": "accuracy_pct (radius, monotone)",
+  "colour": "efficiency frontier membership (3-objective dominance)"
+ },
+ "tiers": [
+  "frontier",
+  "mid",
+  "open",
+  "edge"
+ ],
+ "models": [
+  {
+   "name": "reasoning-slow",
+   "tier": "frontier",
+   "throughput_tok_per_s": 24.0,
+   "cost_usd_per_mtok": 22.0,
+   "accuracy_pct": 93.0,
+   "acc_per_usd": 4.2273,
+   "frontier": true
+  },
+  {
+   "name": "frontier-xl",
+   "tier": "frontier",
+   "throughput_tok_per_s": 42.0,
+   "cost_usd_per_mtok": 18.0,
+   "accuracy_pct": 91.5,
+   "acc_per_usd": 5.0833,
+   "frontier": true
+  },
+  {
+   "name": "frontier-pro",
+   "tier": "frontier",
+   "throughput_tok_per_s": 58.0,
+   "cost_usd_per_mtok": 12.5,
+   "accuracy_pct": 89.0,
+   "acc_per_usd": 7.12,
+   "frontier": false
+  },
+  {
+   "name": "frontier-fast",
+   "tier": "frontier",
+   "throughput_tok_per_s": 96.0,
+   "cost_usd_per_mtok": 5.0,
+   "accuracy_pct": 86.5,
+   "acc_per_usd": 17.3,
+   "frontier": true
+  },
+  {
+   "name": "speculative-xl",
+   "tier": "frontier",
+   "throughput_tok_per_s": 140.0,
+   "cost_usd_per_mtok": 9.0,
+   "accuracy_pct": 90.5,
+   "acc_per_usd": 10.0556,
+   "frontier": true
+  },
+  {
+   "name": "legacy-xl",
+   "tier": "frontier",
+   "throughput_tok_per_s": 30.0,
+   "cost_usd_per_mtok": 25.0,
+   "accuracy_pct": 88.0,
+   "acc_per_usd": 3.52,
+   "frontier": false
+  },
+  {
+   "name": "mid-balanced",
+   "tier": "mid",
+   "throughput_tok_per_s": 120.0,
+   "cost_usd_per_mtok": 2.2,
+   "accuracy_pct": 82.0,
+   "acc_per_usd": 37.2727,
+   "frontier": true
+  },
+  {
+   "name": "mid-cheap",
+   "tier": "mid",
+   "throughput_tok_per_s": 165.0,
+   "cost_usd_per_mtok": 0.9,
+   "accuracy_pct": 78.5,
+   "acc_per_usd": 87.2222,
+   "frontier": false
+  },
+  {
+   "name": "mid-premium",
+   "tier": "mid",
+   "throughput_tok_per_s": 80.0,
+   "cost_usd_per_mtok": 3.4,
+   "accuracy_pct": 79.0,
+   "acc_per_usd": 23.2353,
+   "frontier": false
+  },
+  {
+   "name": "open-dense-32b",
+   "tier": "open",
+   "throughput_tok_per_s": 88.0,
+   "cost_usd_per_mtok": 0.55,
+   "accuracy_pct": 80.5,
+   "acc_per_usd": 146.3636,
+   "frontier": true
+  },
+  {
+   "name": "open-moe-35b-a3b",
+   "tier": "open",
+   "throughput_tok_per_s": 240.0,
+   "cost_usd_per_mtok": 0.35,
+   "accuracy_pct": 79.5,
+   "acc_per_usd": 227.1429,
+   "frontier": true
+  },
+  {
+   "name": "long-ctx-70b",
+   "tier": "open",
+   "throughput_tok_per_s": 60.0,
+   "cost_usd_per_mtok": 1.2,
+   "accuracy_pct": 84.0,
+   "acc_per_usd": 70.0,
+   "frontier": true
+  },
+  {
+   "name": "batch-econ",
+   "tier": "open",
+   "throughput_tok_per_s": 45.0,
+   "cost_usd_per_mtok": 0.12,
+   "accuracy_pct": 72.0,
+   "acc_per_usd": 600.0,
+   "frontier": true
+  },
+  {
+   "name": "distilled-14b",
+   "tier": "open",
+   "throughput_tok_per_s": 190.0,
+   "cost_usd_per_mtok": 0.25,
+   "accuracy_pct": 74.0,
+   "acc_per_usd": 296.0,
+   "frontier": true
+  },
+  {
+   "name": "open-dense-13b",
+   "tier": "open",
+   "throughput_tok_per_s": 150.0,
+   "cost_usd_per_mtok": 0.3,
+   "accuracy_pct": 70.0,
+   "acc_per_usd": 233.3333,
+   "frontier": false
+  },
+  {
+   "name": "small-instruct-8b",
+   "tier": "open",
+   "throughput_tok_per_s": 310.0,
+   "cost_usd_per_mtok": 0.18,
+   "accuracy_pct": 71.0,
+   "acc_per_usd": 394.4444,
+   "frontier": true
+  },
+  {
+   "name": "chat-tuned-7b",
+   "tier": "open",
+   "throughput_tok_per_s": 210.0,
+   "cost_usd_per_mtok": 0.2,
+   "accuracy_pct": 68.0,
+   "acc_per_usd": 340.0,
+   "frontier": false
+  },
+  {
+   "name": "small-instruct-3b",
+   "tier": "open",
+   "throughput_tok_per_s": 520.0,
+   "cost_usd_per_mtok": 0.08,
+   "accuracy_pct": 63.5,
+   "acc_per_usd": 793.75,
+   "frontier": true
+  },
+  {
+   "name": "edge-3b-q4",
+   "tier": "edge",
+   "throughput_tok_per_s": 400.0,
+   "cost_usd_per_mtok": 0.1,
+   "accuracy_pct": 55.0,
+   "acc_per_usd": 550.0,
+   "frontier": false
+  },
+  {
+   "name": "edge-1b",
+   "tier": "edge",
+   "throughput_tok_per_s": 780.0,
+   "cost_usd_per_mtok": 0.04,
+   "accuracy_pct": 52.0,
+   "acc_per_usd": 1300.0,
+   "frontier": true
+  }
+ ],
+ "frontier": [
+  "edge-1b",
+  "small-instruct-3b",
+  "batch-econ",
+  "small-instruct-8b",
+  "distilled-14b",
+  "open-moe-35b-a3b",
+  "open-dense-32b",
+  "long-ctx-70b",
+  "mid-balanced",
+  "frontier-fast",
+  "speculative-xl",
+  "frontier-xl",
+  "reasoning-slow"
+ ],
+ "dominated": [
+  "chat-tuned-7b",
+  "edge-3b-q4",
+  "frontier-pro",
+  "legacy-xl",
+  "mid-cheap",
+  "mid-premium",
+  "open-dense-13b"
+ ],
+ "anchors": {
+  "n_models": 20,
+  "n_frontier": 13,
+  "cheapest": "edge-1b",
+  "fastest": "edge-1b",
+  "most_accurate": "reasoning-slow",
+  "best_acc_per_usd": "edge-1b",
+  "cost_spread_x": 625.0,
+  "throughput_spread_x": 32.5
+ }
+}
