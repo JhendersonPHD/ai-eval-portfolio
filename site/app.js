@@ -700,7 +700,7 @@ window.__SM_DATA__={"all":{"desc":"Full 26-study portfolio (CS 01–CS 26): judg
       vidEl.controls=true;
       vidEl.playsInline=true;
       vidEl.preload='none';
-      vidEl.poster='media/PORTFOLIO-INTRO-VIDEO-2026-12-10-poster.jpg';
+      vidEl.poster='media/PORTFOLIO-INTRO-VIDEO-2026-12-10-poster.webp';
       var srcNode=document.createElement('source');
       srcNode.src=introSrc;
       srcNode.type='video/mp4';
@@ -1547,4 +1547,27 @@ window.__SM_DATA__={"all":{"desc":"Full 26-study portfolio (CS 01–CS 26): judg
       });
     }
   }
+  window.__avatarAssistant={
+    getProxyUrl:function(){
+      if(typeof window.AVATAR_PROXY_URL==='string'&&window.AVATAR_PROXY_URL.trim()){
+        return window.AVATAR_PROXY_URL.trim().replace(/\/+$/,'');
+      }
+      var m=document.querySelector('meta[name="avatar-proxy-url"]');
+      return (m&&m.getAttribute('content')||'').trim().replace(/\/+$/,'');
+    },
+    startLiveSession:function(){
+      var base=this.getProxyUrl();
+      if(!base){return Promise.resolve({ok:false,mode:'static',detail:'Proxy URL not configured — grounded interactive Q&A is active with zero browser API keys.'});}
+      return fetch(base+'/api/avatar/session',{method:'POST',headers:{'Content-Type':'application/json'},body:'{}',credentials:'omit'})
+        .then(function(r){return r.json().then(function(d){return {ok:r.ok,status:r.status,data:d};});})
+        .catch(function(){return {ok:false,mode:'offline',detail:'Avatar proxy unreachable — falling back to grounded interactive Q&A.'};});
+    },
+    askProxy:function(question){
+      var base=this.getProxyUrl();
+      if(!base){return Promise.resolve(null);}
+      return fetch(base+'/api/avatar/ask',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({question:String(question||'')}),credentials:'omit'})
+        .then(function(r){return r.ok?r.json():null;})
+        .catch(function(){return null;});
+    }
+  };
 })();

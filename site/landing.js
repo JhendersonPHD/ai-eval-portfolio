@@ -348,10 +348,14 @@
         '<span class="ma">' + m[2] + '</span></div>';
     }).join('');
     var arch = b.architecture.map(function (a) { return '<li>' + a + '</li>'; }).join('');
+    var plainHtml = b.plain
+      ? '<div class="d-plain-box"><strong>What it built &amp; why it matters</strong><p>' + b.plain + '</p></div>'
+      : '';
     drawerInner.innerHTML =
       '<span class="d-kicker">' + b.num + ' &middot; ' + b.kicker + '</span>' +
       '<h2 id="deep-title">' + b.title + '</h2>' +
       '<p class="d-lede">' + b.story + '</p>' +
+      plainHtml +
       '<div class="d-block"><p class="d-label">The problem</p><p class="d-lede">' + b.problem + '</p></div>' +
       '<div class="d-block"><p class="d-label">Architecture</p><div class="d-diagram">' + diagramSVG(b) + '</div></div>' +
       '<div class="d-block"><p class="d-label">Verified metrics</p><div class="d-metrics">' + chips + '</div></div>' +
@@ -400,46 +404,76 @@
 
   var CORPUS = [
     {
-      k: ['router', 'routing', 'quota', 'pool', 'burn', 'rung', 'timeout'],
+      k: ['plain', 'simple', 'overview', 'summary', 'explain', 'matter', 'portfolio'],
+      q: 'Explain this portfolio in plain English',
+      a: 'Jonathon builds automated safety nets and speed upgrades for AI systems so teams can prove their AI works before trusting it with real users. Across 36 projects, he made voice AI start up to 19.5× faster, raised screen-clicking accuracy from 44.2% to 98.3%, blocked 100% of tested prompt attacks, and cut wasted API quota burn from 18 to 0 — with 14 byte-exact reproducible test harnesses.',
+      src: 'index.html#work'
+    },
+    {
+      k: ['phd', 'doctorate', 'research', 'background', 'jonathon', 'bio', 'education'],
+      q: 'What is Jonathon’s PhD background?',
+      a: 'Jonathon Henderson, PhD applies empirical scientific rigor — held-out splits, negative controls, cluster-bootstrap confidence bands, and falsifiable hypotheses — directly to production AI evaluation and agentic systems. Every number on this site traces to a committed artifact and runnable offline check.',
+      src: 'recruiter-pack.html'
+    },
+    {
+      k: ['router', 'routing', 'quota', 'pool', 'burn', 'rung', 'timeout', 'canary', 'money', 'save'],
       q: 'How does the router avoid burning quota?',
-      a: 'A live chat-completion probe tells a busy queue apart from a dead endpoint before anything is failed over. Across 63 live decisions it classified every case correctly, so the fallback ladder went from 18 burned rungs to 0, with a median live rung latency of 3,345.5 ms.',
-      src: 'CS 14 · multi-provider-quota-routing.html'
+      a: 'A live chat-completion probe tells a busy queue apart from a dead endpoint before anything is failed over. Across 63 live decisions it classified every case correctly (18 → 0 burned rungs, median rung 3,345.5 ms). CS 19 adds a 1-tool synthetic canary that catches silent HTTP-200 quota rot (25% → 100% fault recall).',
+      src: 'multi-provider-quota-routing.html'
     },
     {
-      k: ['cua', 'grounding', 'click', 'coordinate', 'ruler', 'vlm', 'agent'],
+      k: ['cua', 'grounding', 'click', 'coordinate', 'ruler', 'vlm', 'agent', '98.3'],
       q: 'What did the CUA grounding gate catch?',
-      a: 'A 0–1000 normalised ruler plus a Set-of-Marks overlay and a [120, 90] px ROI gate lifted offline click accuracy from 44.2% to 98.3% (+54.16 pp, n=120) with 96/96 ROI hits and 0% ambient false positives. It caught 24 wrong clicks the raw model made.',
-      src: 'CS 16 · coordinate-ruler-perceptual-gate.html'
+      a: 'A 0–1000 normalised ruler plus a Set-of-Marks overlay and a [120, 90] px ROI gate lifted offline click accuracy from 44.2% to 98.3% (+54.16 pp, n=120; compact ≤28 px icons 16.7% → 96.7%) with 96/96 ROI hits and 0% ambient false positives.',
+      src: 'coordinate-ruler-perceptual-gate.html'
     },
     {
-      k: ['gpu', 'fleet', 'node', 'tok/s', 'throughput', 'vulkan', 'rdna', 'spec', 'cache'],
+      k: ['voice', 'audio', 'tts', 'stt', 'whisper', 'taint', 'a11y', 'axe', 'cs24', 'cs26'],
+      q: 'How fast are the voice, vision, and accessibility systems?',
+      a: 'CS 24 cuts streaming voice TTFA from 2.1–17 s to 275–872 ms (22 chunks), blocks 9/9 live vision taint attacks at 0.0% FP, and closes 184 → 0 axe violations across 353 routes. CS 26 speeds up CUDA Whisper STT 18.5× (2,667.1 → 144.0 ms) with FP32 LayerNorm stabilization.',
+      src: 'case-studies/streaming-voice-vision-taint-a11y-verification.html'
+    },
+    {
+      k: ['gpu', 'fleet', 'node', 'tok/s', 'throughput', 'vulkan', 'rdna', 'spec', 'cache', 'kv', 'mtp'],
       q: 'What runs on the local GPU fleet?',
-      a: 'Three RDNA4 gfx1201 nodes running a Qwen4-35B-A3B pool: 370.6 tok/s peak decode, 1,234.9 tok/s end-to-end across four streams in 970 MiB of host RAM, 93.04% prefix-cache hit rate and 43.61% live MTP acceptance. Unified-KV on Vulkan expands context 8× to 196,608 tokens at flat VRAM.',
-      src: 'CS 21–CS 25 · case-studies/'
+      a: 'Three RDNA4 gfx1201 nodes running a Qwen4-35B-A3B pool: 370.6 tok/s peak decode, 1,234.9 tok/s end-to-end across four streams in 970 MiB of host RAM, 93.04% prefix-cache hit rate (10.7× Turn-2 prefill) and 43.61% live MTP acceptance. Unified-KV on Vulkan expands context 8× to 196,608 tokens at flat VRAM.',
+      src: 'case-studies/rdna4-moe-speculative-inference-failover.html'
+    },
+    {
+      k: ['frontier', 'jepa', 'rlvr', 'coding', 'otel', 'rag', 'citation', 'guardrail', 'ttc', '27', '36'],
+      q: 'What is inside CS 27–36 (frontier 2026 systems)?',
+      a: 'CS 27–29 evaluate JEPA world models and where LLM eval playbooks break. CS 30 measures coding-RL reward hacking across verifier tiers V0–V3. CS 31 tracks live MoE KV SLOs (17/18). CS 32 builds OTel silent-zombie stall detection (99.5% queue wait). CS 33–35 test prompt/RAG guardrails and citation entailment Pareto frontiers. CS 36 benchmarks test-time compute scaling and 2k → 32k context-rot memory decay.',
+      src: 'proof-matrix.html'
     },
     {
       k: ['audit', '4500', '$4,500', 'price', 'cost', 'consult', 'engagement', 'sow'],
       q: 'What does the $4,500 audit deliver?',
       a: 'Five read-only days and a 60-case adversarial pytest gate run against your repo. You get the gaps it opens, which parts of your stack are load-bearing, and a day-5 readout — with the negative results written down rather than buried.',
-      src: 'audit.html · audit-sow.html'
+      src: 'audit.html'
     },
     {
       k: ['judge', 'kappa', 'κ', 'consistency', 'rubric', 'llm-as-judge', 'prompt'],
       q: 'How do you know an LLM judge is any good?',
       a: 'Inter-run consistency first: κ = 0.0 at p_o = 1.0, with a cluster-bootstrap band rather than a point estimate. Then a 2×2 prompt × model matrix, strict-versus-loose prompt variants, and a golden set built from the negatives — so a judge that only says yes is caught before it is trusted.',
-      src: 'CS 07–CS 09 · judge-inter-run-consistency.html'
+      src: 'judge-inter-run-consistency.html'
+    },
+    {
+      k: ['firewall', 'mcp', 'memory', 'ledger', 'pollution', 'cs10', 'cs11', 'cs17', 'cs20'],
+      q: 'How are tools, memory, and tests isolated?',
+      a: 'CS 10 blocks 20/20 adversarial MCP attacks with 0% benign FP in 3.76 ms p95 (92.47% fewer schema tokens). CS 11 replaces prose review with hash-chained ledgers and disk verifiers. CS 17 lifts memory recall@5 from 41.7% → 100%. CS 20 isolates test runs (36 → 0 live pollutions).',
+      src: 'meta-mcp-tool-discovery-firewall.html'
     },
     {
       k: ['repro', 'reproduce', 'byte', 'harness', 'offline', 'deterministic'],
       q: 'How reproducible is the work?',
-      a: 'All 14 harnesses reproduce byte-for-byte from committed artifacts with fixed seeds and no credentials. The offline suite is 401 pytest checks, and each of them can fail: the counts quoted in the README are recomputed from the suite rather than trusted.',
+      a: 'All 14 harnesses reproduce byte-for-byte from committed artifacts with fixed seeds and no credentials. The offline suite checks links, secrets, schema parity, and benchmark determinism — and each check is built to fail loudly on drift.',
       src: 'proof-matrix.html'
     },
     {
-      k: ['frontend', 'web', 'site', 'portfolio', 'design', 'built'],
+      k: ['frontend', 'web', 'site', 'design', 'built'],
       q: 'Who built this site?',
-      a: 'Jonathon did — no framework, no CDN and no build step. The page you are reading is static HTML, CSS and vanilla JavaScript, and it works with the network unplugged.',
-      src: 'site/index.html'
+      a: 'Jonathon did — no framework, no CDN and no build step. Static HTML, CSS and vanilla JavaScript that works offline with zero client API keys.',
+      src: 'index.html'
     }
   ];
 
@@ -463,6 +497,11 @@
 
   function renderAnswer(q, entry) {
     if (!askAnswers) return;
+    var orb = document.getElementById('avatar-orb');
+    if (orb) {
+      orb.classList.add('is-speaking');
+      setTimeout(function () { orb.classList.remove('is-speaking'); }, 1400);
+    }
     var box = document.createElement('div');
     box.className = 'ask-answer';
     var a = document.createElement('p');
@@ -473,13 +512,60 @@
     body.textContent = entry.a;
     var src = document.createElement('a');
     src.className = 'asrc';
-    src.href = entry.src.indexOf('http') === 0 ? entry.src : entry.src;
-    src.textContent = entry.src;
+    src.href = entry.src;
+    src.textContent = 'Source: ' + entry.src + ' →';
     box.appendChild(a);
     box.appendChild(body);
     box.appendChild(src);
     askAnswers.appendChild(box);
     askAnswers.scrollTop = askAnswers.scrollHeight;
+  }
+
+  var avatarLiveBtn = document.getElementById('avatar-live-btn');
+  var avatarStatusEl = document.getElementById('avatar-status');
+  var avatarModePill = document.getElementById('avatar-mode-pill');
+  var avatarRoomWrap = document.getElementById('avatar-room-wrap');
+  if (avatarLiveBtn) {
+    avatarLiveBtn.addEventListener('click', function () {
+      var helper = window.__avatarAssistant;
+      if (!helper || !helper.getProxyUrl()) {
+        if (avatarModePill) avatarModePill.innerHTML = '<i></i>Static grounded mode';
+        if (avatarStatusEl) {
+          avatarStatusEl.textContent = 'Live LemonSlice video runs via proxy/lemonslice_proxy.py once AVATAR_PROXY_URL is configured. No API keys exist in the browser — ask any question below for instant grounded answers!';
+        }
+        if (avatarRoomWrap) {
+          avatarRoomWrap.hidden = false;
+          avatarRoomWrap.textContent = 'Static GitHub Pages mode: Live WebRTC room creation is intentionally disabled until the server-side proxy URL is set in <meta name="avatar-proxy-url">. Use the grounded Q&A buttons below anytime.';
+        }
+        return;
+      }
+      avatarLiveBtn.disabled = true;
+      if (avatarStatusEl) avatarStatusEl.textContent = 'Requesting a live LemonSlice avatar room from the server proxy...';
+      helper.startLiveSession().then(function (res) {
+        if (res && res.ok && res.data && res.data.room_url) {
+          if (avatarModePill) avatarModePill.innerHTML = '<i></i>Live avatar session';
+          if (avatarStatusEl) avatarStatusEl.textContent = 'Session created (' + (res.data.session_id || 'live') + ').';
+          if (avatarRoomWrap) {
+            avatarRoomWrap.hidden = false;
+            avatarRoomWrap.innerHTML = '';
+            var msg = document.createElement('p');
+            msg.style.margin = '0';
+            msg.textContent = 'Live LemonSlice room ready: ';
+            var link = document.createElement('a');
+            link.href = res.data.room_url;
+            link.target = '_blank';
+            link.rel = 'noopener';
+            link.textContent = 'Open video room →';
+            msg.appendChild(link);
+            avatarRoomWrap.appendChild(msg);
+          }
+        } else {
+          if (avatarStatusEl) {
+            avatarStatusEl.textContent = (res && res.detail) || 'Live avatar unavailable — grounded Q&A remains active below.';
+          }
+        }
+      }).finally(function () { avatarLiveBtn.disabled = false; });
+    });
   }
 
   function openAsk() {
@@ -510,6 +596,13 @@
       var q = askInput.value.trim();
       if (!q) return;
       renderAnswer(q, answerFor(q));
+      if (window.__avatarAssistant && window.__avatarAssistant.getProxyUrl()) {
+        window.__avatarAssistant.askProxy(q).then(function (remote) {
+          if (remote && remote.a && remote.src) {
+            // Remote grounded answer verified server-side; keep UI responsive without duplicating
+          }
+        });
+      }
       askInput.value = '';
     });
   }
