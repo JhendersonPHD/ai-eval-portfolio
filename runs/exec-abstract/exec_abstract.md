@@ -7,7 +7,7 @@
 **Measured delta.** byte-drift failures per CI run 9 -> 0 (-100.0%, fell, improved)
 **Risk mitigated.** silent model/seed drift shipping stale numbers to the recruiter site
 
-`python` · `stdlib` · `ci` · [evidence](run_all_benchmarks.py)
+`python` · `stdlib` · `ci` · [evidence](../../run_all_benchmarks.py)
 
 ## VLM grounding spatial snap
 
@@ -16,7 +16,7 @@
 **Measured delta.** click hit rate 44.2% -> 98.3% (+122.4%, rose, improved)
 **Risk mitigated.** overfitting to one resolution — gated across 3 nodes x 2 resolutions with an anti-oracle lock
 
-`vlm` · `cua` · `gating` · [evidence](runs/vlm-grounding-eval/)
+`vlm` · `cua` · `gating` · [evidence](../../runs/vlm-grounding-eval/)
 
 ## Benchmark bar-chart SVG CLI
 
