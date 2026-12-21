@@ -25,9 +25,10 @@ no GPU, no model download. See [What reproduces, and what does not](#what-reprod
 | **Live interview mode** | [`site/interview-mode.html`](site/interview-mode.html) — structured 3-minute system-design walkthrough cards + principal-panel trade-off Q&A, for screen-sharing |
 | **Interactive playground** | [`site/playground.html`](site/playground.html) — 14 interactive zero-backend simulator panels (judge rubric, firewall, multimodal, grounding, routing, CS 16–23, OTel GenAI sandbox) |
 | **Architecture tour** | [`site/architecture.html`](site/architecture.html) — production evaluation systems and gates; click any component for its measured numbers |
+| **Reproduction guide** | [`site/eval-reproduction-guide.html`](site/eval-reproduction-guide.html) — plain-English how-to for re-running every flagship AI-eval harness offline: one-command regeneration, per-project pytest steps, the determinism law, and an architecture diagram |
 | **2-page brief** | [`Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf`](Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf) — the recruiter handout |
 | **Published Playbook Linked Index & Templates** | [`docs/INDEX.md`](docs/INDEX.md) — unified `CS 01`–`CS 26` × Practice Playbook index linking [`docs/onsite-enterprise-ai-eval-practice.md`](docs/onsite-enterprise-ai-eval-practice.md) + 6 clone-ready templates ([`01 Intake`](docs/templates/01-day1-vpc-intake-and-otel-schema.md) · [`02 Golden Sets`](docs/templates/02-golden-set-curation-and-wilson-gate.md) · [`03 Judge Calibration`](docs/templates/03-judge-calibration-and-degeneracy-gate.md) · [`04 Pareto & CUA`](docs/templates/04-pareto-agentic-cua-harness-spec.md) · [`05 Red-Team Gates`](docs/templates/05-owasp-agentic-redteam-and-release-gates.md) · [`06 2-Week SOW`](docs/templates/06-onsite-2week-sow-and-day10-handover.md)) + [`site/audit.html`](site/audit.html) · [`site/audit-sow.html`](site/audit-sow.html) |
-| **One-command repro** | [`run_all_benchmarks.py`](run_all_benchmarks.py) · **857 offline tests** in this repo (`pytest -q`) |
+| **One-command repro** | [`run_all_benchmarks.py`](run_all_benchmarks.py) · **867 offline tests** in this repo (`pytest -q`) |
 | **Regression CI** | [`.github/workflows/eval-regression-ci.yml`](.github/workflows/eval-regression-ci.yml) — runs `run_all_benchmarks.py --summary`, `pytest -q`, and clean-tree determinism check on every push/PR |
 
 ### 30-second AI evaluation rigor snapshot
@@ -621,7 +622,7 @@ published artifact); editing a case study and rebuilding is what updates
 # 1. every offline benchmark, checked against the committed artifacts
 python3 run_all_benchmarks.py --summary
 
-# 2. the full regression suite (857 tests, no credentials, no network)
+# 2. the full regression suite (867 tests, no credentials, no network)
 pytest -q
 
 # 3. the standalone judge-matching bench
@@ -647,10 +648,10 @@ reproduced the pinned file byte-for-byte, sha256 `231cfd8c…cbcb7`.
 **The full test suite:**
 
 ```bash
-pytest -q        # 857 collected
+pytest -q        # 867 collected
 ```
 
-**857 tests in this repo**, covering the offline harnesses (`CS 10`–`CS 20`),
+**867 tests in this repo**, covering the offline harnesses (`CS 10`–`CS 20`),
 the two golden-set suites (`CS 05`/`CS 06`), the judge-consistency
 discrimination check (`CS 07`), the matcher bench, the CI & 30-second landing
 contract (`test_ci_workflow_contract.py`), the case-study JSON-LD + canonical-URL
