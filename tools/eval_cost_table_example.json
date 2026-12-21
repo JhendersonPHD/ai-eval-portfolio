@@ -1,0 +1,54 @@
+{
+ "schema": "l3-portfolio/eval-cost-table/v1",
+ "title": "Eval cost comparison \u2014 synthetic model pricing tiers",
+ "workload": {
+  "input_tokens_per_task": 1000,
+  "output_tokens_per_task": 250,
+  "tasks": 1000
+ },
+ "tiers": [
+  {
+   "name": "free-tier",
+   "input_usd_per_1m": 0.0,
+   "output_usd_per_1m": 0.0,
+   "accuracy_pct": 0.0,
+   "context_window_k": 128,
+   "notes": "Unrated free tier: no published benchmark score, so cost per accuracy point is undefined."
+  },
+  {
+   "name": "batch-tier",
+   "input_usd_per_1m": 0.8,
+   "output_usd_per_1m": 0.8,
+   "accuracy_pct": 5.0,
+   "context_window_k": 32,
+   "notes": "Cheapest rated tier per task but barely rated \u2014 the marker divergence this table exists to show."
+  },
+  {
+   "name": "mid-tier",
+   "input_usd_per_1m": 1.6,
+   "output_usd_per_1m": 3.2,
+   "accuracy_pct": 88.2,
+   "context_window_k": 200,
+   "notes": [
+    "Balanced default for the eval suite",
+    "Cited in 2 published case studies"
+   ]
+  },
+  {
+   "name": "frontier-rich",
+   "input_usd_per_1m": 6.0,
+   "output_usd_per_1m": 18.0,
+   "accuracy_pct": 94.6,
+   "context_window_k": 1000,
+   "notes": "Highest accuracy; worst cost per accuracy point."
+  },
+  {
+   "name": "unrated-preview",
+   "input_usd_per_1m": 2.4,
+   "output_usd_per_1m": 9.6,
+   "accuracy_pct": 0.0,
+   "context_window_k": 128,
+   "notes": "Preview pricing, benchmark pending."
+  }
+ ]
+}

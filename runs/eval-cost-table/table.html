@@ -1,0 +1,107 @@
+<style>
+.ect-wrap{background:#0d1117;color:#e6e7e3;font:14px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;padding:16px;border:1px solid #30363d;border-radius:8px}
+.ect-wrap h2{margin:0 0 4px;font-size:18px;color:#e6e7e3}
+.ect-sub{margin:0 0 12px;color:#9aa4b2;font-size:12px}
+.ect-summary{margin:0 0 12px;padding:8px 10px;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#e6e7e3;font-size:13px}
+table.ect{border-collapse:collapse;width:100%;background:#161b22}
+table.ect caption{caption-side:top;text-align:left;padding:6px 4px;color:#9aa4b2;font-size:12px}
+table.ect th,table.ect td{border:1px solid #30363d;padding:6px 8px;text-align:left;vertical-align:top}
+table.ect thead th{background:#0d1117;color:#e6e7e3;font-size:12px;text-transform:uppercase;letter-spacing:.04em}
+table.ect tbody th{background:#0d1117;color:#e6e7e3;font-weight:600;white-space:nowrap}
+table.ect td.ect-num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+table.ect td.ect-muted{color:#9aa4b2}
+.ect-badge{display:inline-block;padding:1px 6px;margin:0 4px 2px 0;border-radius:10px;font-size:11px;font-weight:600;border:1px solid}
+.ect-badge-cheap{color:#3fb950;border-color:#3fb950}
+.ect-badge-value{color:#58a6ff;border-color:#58a6ff}
+.ect-badge-both{color:#d29922;border-color:#d29922}
+.ect-notes{margin:4px 0 0;padding-left:16px;color:#9aa4b2;font-size:12px;font-weight:400;white-space:normal}
+.ect-notes li{margin:0 0 2px}
+.ect-legend{margin:12px 0 0;padding:8px 10px;background:#161b22;border:1px solid #30363d;border-radius:6px;color:#9aa4b2;font-size:12px}
+.ect-legend ul{margin:4px 0 0;padding-left:18px}
+.ect-undef{color:#9aa4b2}
+.ect-scroll{overflow-x:auto;border:1px solid #30363d;border-radius:6px;padding:2px}
+.ect-scroll:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}
+</style>
+<section class="ect-wrap">
+<h2>Eval cost comparison — synthetic model pricing tiers</h2>
+<p class="ect-sub">Workload: 1,000 input + 250 output tokens per task, 1,000 tasks. Prices are USD per 1M tokens. Derived columns are computed from the disclosed workload; input order is row order (never sorted).</p>
+<p class="ect-summary" role="status">5 tiers; cheapest free-tier at $0.00 per 1k tasks; best value mid-tier at $0.03 per accuracy point; 1 free tier(s); workload run cost total $18.70</p>
+<div class="ect-scroll" tabindex="0" role="group" aria-label="Pricing tier comparison table, scrollable horizontally">
+<table class="ect">
+<caption>Eval cost comparison — synthetic model pricing tiers — 5 pricing tiers, 10 columns</caption>
+<thead><tr>
+<th scope="col">Tier</th>
+<th scope="col">Input $ / 1M tokens</th>
+<th scope="col">Output $ / 1M tokens</th>
+<th scope="col">Context window</th>
+<th scope="col">Benchmark accuracy</th>
+<th scope="col">Cost / task</th>
+<th scope="col">Cost / 1k tasks</th>
+<th scope="col">Run cost (this workload)</th>
+<th scope="col">Cost / accuracy point</th>
+<th scope="col">Markers</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row">free-tier<ul class="ect-notes"><li>Unrated free tier: no published benchmark score, so cost per accuracy point is undefined.</li></ul></th>
+<td class="ect-num">$0.00</td>
+<td class="ect-num">$0.00</td>
+<td class="ect-num">128k</td>
+<td class="ect-num">0.0%</td>
+<td class="ect-num">$0.0000</td>
+<td class="ect-num">$0.00</td>
+<td class="ect-num">$0.00</td>
+<td class="ect-num ect-undef" title="undefined: this tier is unrated (accuracy 0%)">—</td>
+<td><span class="ect-badge ect-badge-cheap">cheapest</span></td>
+</tr>
+<tr>
+<th scope="row">batch-tier<ul class="ect-notes"><li>Cheapest rated tier per task but barely rated — the marker divergence this table exists to show.</li></ul></th>
+<td class="ect-num">$0.80</td>
+<td class="ect-num">$0.80</td>
+<td class="ect-num">32k</td>
+<td class="ect-num">5.0%</td>
+<td class="ect-num">$0.0010</td>
+<td class="ect-num">$1.00</td>
+<td class="ect-num">$1.00</td>
+<td class="ect-num">$0.20</td>
+<td class="ect-muted">—</td>
+</tr>
+<tr>
+<th scope="row">mid-tier<ul class="ect-notes"><li>Balanced default for the eval suite</li><li>Cited in 2 published case studies</li></ul></th>
+<td class="ect-num">$1.60</td>
+<td class="ect-num">$3.20</td>
+<td class="ect-num">200k</td>
+<td class="ect-num">88.2%</td>
+<td class="ect-num">$0.0024</td>
+<td class="ect-num">$2.40</td>
+<td class="ect-num">$2.40</td>
+<td class="ect-num">$0.03</td>
+<td><span class="ect-badge ect-badge-value">best value</span></td>
+</tr>
+<tr>
+<th scope="row">frontier-rich<ul class="ect-notes"><li>Highest accuracy; worst cost per accuracy point.</li></ul></th>
+<td class="ect-num">$6.00</td>
+<td class="ect-num">$18.00</td>
+<td class="ect-num">1000k</td>
+<td class="ect-num">94.6%</td>
+<td class="ect-num">$0.0105</td>
+<td class="ect-num">$10.50</td>
+<td class="ect-num">$10.50</td>
+<td class="ect-num">$0.11</td>
+<td class="ect-muted">—</td>
+</tr>
+<tr>
+<th scope="row">unrated-preview<ul class="ect-notes"><li>Preview pricing, benchmark pending.</li></ul></th>
+<td class="ect-num">$2.40</td>
+<td class="ect-num">$9.60</td>
+<td class="ect-num">128k</td>
+<td class="ect-num">0.0%</td>
+<td class="ect-num">$0.0048</td>
+<td class="ect-num">$4.80</td>
+<td class="ect-num">$4.80</td>
+<td class="ect-num ect-undef" title="undefined: this tier is unrated (accuracy 0%)">—</td>
+<td class="ect-muted">—</td>
+</tr>
+</tbody></table>
+</div>
+<div class="ect-legend"><strong>How to read this table</strong><ul><li>Cost / task = (input tokens x input price + output tokens x output price) / 1M, using the disclosed workload.</li><li>Cost / 1k tasks = cost per task x 1,000. Run cost = cost per task x the disclosed task count.</li><li>Cost / accuracy point = cost per 1k tasks / benchmark accuracy. An UNRATED tier (accuracy 0%) shows — and is excluded from the best-value marker.</li><li>cheapest = lowest cost per 1k tasks; best value = lowest cost per accuracy point among rated tiers. A tier can be both, printed as "both". Ties go to the FIRST row.</li><li>Every money cell carries a $ and every column keeps one precision, so the numbers stay comparable.</li></ul></div>
+</section>
