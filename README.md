@@ -56,6 +56,8 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/citation-grounding-matrix/`](runs/citation-grounding-matrix/) | RAG citation-grounding precision/recall matrix |
 | [`runs/confusion-matrix/`](runs/confusion-matrix/) | confusion-matrix SVG tool output (counts, matrix) |
 | [`runs/context-cache-explorer/`](runs/context-cache-explorer/) | context-cache explorer harness output (curve, anchors, citations) |
+| [`runs/csv-pareto-scatter/`](runs/csv-pareto-scatter/) | latency-vs-accuracy Pareto scatter snippet (wave 94: snippet.html + summary.json) |
+| [`runs/csv-pareto-scatter-cost/`](runs/csv-pareto-scatter-cost/) | cost-vs-accuracy Pareto scatter snippet with money ticks and frontier marginal-price segments (wave 106: snippet.html + summary.json; `tools/csv_pareto_scatter_html.py --x-axis cost`, `73` pins) |
 | [`runs/defense-matrix-showcase/`](runs/defense-matrix-showcase/) | tool-wave run directory (see results.json) |
 | [`runs/error-taxonomy-treemap/`](runs/error-taxonomy-treemap/) | error-taxonomy treemap tool output (treemap.svg, index.html, results.json) |
 | [`runs/flakiness-variance/`](runs/flakiness-variance/) | flakiness/variance report (SVG + summary) |
@@ -675,7 +677,9 @@ pytest -q        # 4647 collected
 ```
 
 **4647 tests in this repo** (measured `pytest -q --collect-only`, 2026-12-21;
-wave 105 added `73` of them), covering the offline harnesses (`CS 10`–`CS 20`),
+wave 105 added `73` of them and wave 106 added `32` to the CSV Pareto
+scatter suite — `test_csv_pareto_scatter_html.py` now pins `73` across the
+latency AND cost axes), covering the offline harnesses (`CS 10`–`CS 20`),
 the two golden-set suites (`CS 05`/`CS 06`), the judge-consistency
 discrimination check (`CS 07`), the matcher bench, the CI & 30-second landing
 contract (`test_ci_workflow_contract.py`), the case-study JSON-LD + canonical-URL

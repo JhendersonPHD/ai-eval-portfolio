@@ -21,10 +21,15 @@ import pytest
 
 from csv_pareto_scatter_html import (
     DEFAULT_TITLE,
+    DEFAULT_X_AXIS,
+    X_AXES,
+    _fmt_x,
     _padded,
+    frontier_segments,
     pareto,
     read_csv,
     render,
+    required_cols,
 )
 
 TOOL = Path(__file__).with_name("csv_pareto_scatter_html.py")
@@ -430,3 +435,275 @@ def test_determinism_render_pure():
     fr, dom = pareto(rows)
     assert (render(rows, fr, dom, DEFAULT_TITLE, 800, 500)
             == render(rows, fr, dom, DEFAULT_TITLE, 800, 500))
+
+
+# =================================================== wave 106: cost axis
+COST_EXAMPLE = Path(__file__).with_name("csv_pareto_scatter_cost_example.csv")
+COST_COL = "cost_usd_per_1k"
+
+
+def tick_labels(svg: str) -> list[str]:
+    """Tick label text in DOM order: the first five are the x ticks."""
+    body = svg.split("</style>")[1]
+    return [c.split(">", 1)[1].split("<", 1)[0]
+            for c in body.split('<text class="cps-tick"')[1:]]
+
+
+def cost_render(tmp_path: Path, body: str, title: str | None = None) -> str:
+    p = write_csv(tmp_path, body)
+    rows, errs = read_csv(p, "cost")
+    assert errs == [], errs
+    fr, dom = pareto(rows, COST_COL)
+    return render(rows, fr, dom,
+                  title or X_AXES["cost"]["title"], 800, 500, "cost")
+
+
+def test_axis_mode_table_law():
+    assert set(X_AXES) == {"latency", "cost"}
+    assert DEFAULT_X_AXIS == "latency"
+    assert X_AXES["latency"]["column"] == "latency_ms"
+    assert X_AXES["cost"]["column"] == COST_COL
+    assert X_AXES["latency"]["money"] is False
+    assert X_AXES["cost"]["money"] is True
+    assert DEFAULT_TITLE == X_AXES["latency"]["title"]
+    assert X_AXES["cost"]["title"] == "Model cost vs accuracy — Pareto frontier"
+    assert required_cols("cost") == {"model", COST_COL, "accuracy_pct"}
+    assert required_cols("latency") == {"model", "latency_ms", "accuracy_pct"}
+    assert required_cols() == required_cols(DEFAULT_X_AXIS)
+
+
+def test_fmt_x_money_law():
+    assert _fmt_x(0.05, X_AXES["cost"]) == "$0.05"
+    assert _fmt_x(0, X_AXES["cost"]) == "$0"
+    assert _fmt_x(100.0, X_AXES["latency"]) == "100"
+
+
+def test_cost_mode_header_law(tmp_path):
+    p = write_csv(tmp_path, f"model,{COST_COL},accuracy_pct\na,1,9\n")
+    rows, errs = read_csv(p, "cost")
+    assert errs == []
+    assert rows == [{"model": "a", COST_COL: 1.0, "accuracy_pct": 9.0}]
+
+
+def test_latency_header_rejected_in_cost_mode(tmp_path):
+    p = write_csv(tmp_path, "model,latency_ms,accuracy_pct\na,100,9\n")
+    _, errs = read_csv(p, "cost")
+    assert len(errs) == 1
+    assert COST_COL in errs[0] and "latency_ms" in errs[0]
+
+
+def test_cost_header_order_and_case_insensitive(tmp_path):
+    p = write_csv(tmp_path,
+                  f" Accuracy_Pct , MODEL ,{COST_COL.upper()}\n9,a,1\n")
+    rows, errs = read_csv(p, "cost")
+    assert errs == []
+    assert rows == [{"model": "a", COST_COL: 1.0, "accuracy_pct": 9.0}]
+
+
+def test_cost_row_laws_with_row_numbers(tmp_path):
+    p = write_csv(tmp_path,
+                  f"model,{COST_COL},accuracy_pct\na,1,9\nb,-0.5,9\nc,x,9\n")
+    _, errs = read_csv(p, "cost")
+    assert errs == [f"row 2: {COST_COL} -0.5 < 0",
+                    f"row 3: {COST_COL} 'x' not a plain float"]
+
+
+@pytest.mark.parametrize("bad,expect", [("inf", "not finite"),
+                                        ("nan", "not finite"),
+                                        ("Infinity", "not finite"),
+                                        ("-inf", "< 0")])
+def test_cost_non_finite_and_negative_laws(tmp_path, bad, expect):
+    p = write_csv(tmp_path, f"model,{COST_COL},accuracy_pct\na,{bad},9\n")
+    _, errs = read_csv(p, "cost")
+    assert len(errs) == 1 and expect in errs[0]
+
+
+def test_finiteness_law_applies_to_latency_mode_too(tmp_path):
+    p = write_csv(tmp_path, "model,latency_ms,accuracy_pct\na,inf,9\n")
+    _, errs = read_csv(p)
+    assert errs == ["row 1: latency_ms 'inf' not finite"]
+
+
+def test_cost_zero_is_legal_and_can_dominate(tmp_path):
+    p = write_csv(tmp_path,
+                  f"model,{COST_COL},accuracy_pct\na,0,90\nb,5,10\n")
+    rows, errs = read_csv(p, "cost")
+    assert errs == [] and rows[0][COST_COL] == 0.0
+    fr, dom = pareto(rows, COST_COL)
+    assert fr == {"a"} and dom == {"b"}
+
+
+def test_cost_pareto_dominance_chain():
+    rows = [{"model": m, COST_COL: c, "accuracy_pct": a} for m, c, a in
+            [("cheap", 1, 60), ("mid", 2, 80), ("rich", 5, 85),
+             ("slow", 9, 70), ("dear", 4, 60)]]
+    fr, dom = pareto(rows, COST_COL)
+    assert fr == {"cheap", "mid", "rich"}
+    assert dom == {"slow", "dear"}
+
+
+def test_cost_identical_duplicates_both_on_frontier():
+    rows = [{"model": m, COST_COL: c, "accuracy_pct": a} for m, c, a in
+            [("a", 1, 80), ("b", 1, 80), ("c", 3, 90)]]
+    fr, dom = pareto(rows, COST_COL)
+    assert fr == {"a", "b", "c"} and dom == set()
+
+
+def test_frontier_segments_marginal_price():
+    rows = [{"model": m, COST_COL: c, "accuracy_pct": a} for m, c, a in
+            [("a", 1, 60), ("b", 2, 80), ("c", 5, 85), ("d", 9, 70)]]
+    fr, _ = pareto(rows, COST_COL)
+    segs = frontier_segments(rows, fr, COST_COL)
+    assert len(segs) == len(fr) - 1 == 2
+    assert [(s["from"], s["to"]) for s in segs] == [("a", "b"), ("b", "c")]
+    assert segs[0]["d_x"] == 1.0 and segs[0]["d_accuracy_pct"] == 20.0
+    assert segs[0]["x_per_accuracy_point"] == 0.05
+    assert segs[1]["x_per_accuracy_point"] == 0.6
+
+
+def test_frontier_segments_none_without_accuracy_gain():
+    rows = [{"model": m, COST_COL: c, "accuracy_pct": a}
+            for m, c, a in [("a", 1, 80), ("b", 1, 80)]]
+    fr, _ = pareto(rows, COST_COL)
+    segs = frontier_segments(rows, fr, COST_COL)
+    assert len(segs) == 1
+    assert segs[0]["d_x"] == 0.0 and segs[0]["d_accuracy_pct"] == 0.0
+    assert segs[0]["x_per_accuracy_point"] is None
+
+
+def test_frontier_segments_degenerate_inputs():
+    one = [{"model": "a", COST_COL: 1.0, "accuracy_pct": 5.0}]
+    assert frontier_segments(one, {"a"}, COST_COL) == []
+    assert frontier_segments([], set(), COST_COL) == []
+
+
+def test_cost_example_fixture_laws():
+    rows, errs = read_csv(COST_EXAMPLE, "cost")
+    assert errs == [] and len(rows) == 6
+    fr, dom = pareto(rows, COST_COL)
+    assert fr == {"free-tier", "frontier-cheap", "frontier-mid",
+                  "frontier-rich"}
+    assert dom == {"dominated-slow", "dominated-dear"}
+    segs = frontier_segments(rows, fr, COST_COL)
+    assert [s["from"] for s in segs] == ["free-tier", "frontier-cheap",
+                                         "frontier-mid"]
+    assert all(s["d_x"] > 0 and s["d_accuracy_pct"] > 0 for s in segs)
+
+
+def test_cost_render_axis_labels_and_money_ticks():
+    svg = cost_render(Path("/tmp"), "model,cost_usd_per_1k,accuracy_pct\n"
+                        "a,1,60\nb,9,80\n")
+    assert "cost (USD per 1k tasks)" in svg
+    assert "latency (ms)" not in svg
+    assert "accuracy (%)" in svg
+    labels = tick_labels(svg)
+    assert len(labels) == 10                       # 5 x + 5 y (law)
+    assert all(t.startswith("$") for t in labels[:5])
+    assert all(not t.startswith("$") for t in labels[5:])
+
+
+def test_cost_render_aria_and_caption():
+    svg = cost_render(Path("/tmp"), "model,cost_usd_per_1k,accuracy_pct\n"
+                      "a,1,60\nb,9,80\n")
+    cap = parse(svg)
+    assert cap.figcaptions[0].startswith(
+        "Model cost vs accuracy — Pareto frontier — 2 models")
+    assert "cost in US dollars per 1,000 tasks on the x axis" in cap.elements[
+        [i for i, (t, _) in enumerate(cap.elements) if t == "svg"][0]][1][
+            "aria-label"]
+
+
+def test_cost_render_point_titles_carry_money_and_unit():
+    svg = cost_render(Path("/tmp"), "model,cost_usd_per_1k,accuracy_pct\n"
+                      "cheap,1,60\nslow,9,70\n")
+    titles = parse(svg).all_titles
+    assert any("cheap: $1/1k, 60% acc" == t for t in titles)
+    assert any("slow: $9/1k, 70% acc" == t for t in titles)
+
+
+def test_latency_render_point_titles_unchanged():
+    rows, _ = read_csv(EXAMPLE)
+    fr, dom = pareto(rows)
+    svg = render(rows, fr, dom, DEFAULT_TITLE, 800, 500)
+    assert any("alpha: 100 ms, 90% acc" == t
+               for t in parse(svg).all_titles)
+
+
+def test_cost_render_muted_before_accent_and_x_ascending_line():
+    svg = cost_render(Path("/tmp"), "model,cost_usd_per_1k,accuracy_pct\n"
+                      "cheap,1,60\nmid,2,80\nrich,5,85\nslow,9,70\n")
+    classes = [a.get("class") for t, a in parse(svg).elements
+               if t == "circle"]
+    assert classes == ["cps-pt-dom"] * 1 + ["cps-pt-front"] * 3
+    line = [a for t, a in parse(svg).elements if t == "polyline"][0]
+    xs = [float(p.split(",")[0]) for p in line["points"].split()]
+    assert xs == sorted(xs) and len(xs) == 3
+
+
+def test_cost_render_no_polyline_below_two_frontier():
+    # b(2,50) is DOMINATED by a(1,60) -> one frontier point -> no line
+    svg = cost_render(Path("/tmp"), "model,cost_usd_per_1k,accuracy_pct\n"
+                      "a,1,60\nb,2,50\n")
+    assert "polyline" not in svg
+    assert len([1 for t, _ in parse(svg).elements if t == "circle"]) == 2
+
+
+def test_cost_render_zero_cdn():
+    svg = cost_render(Path("/tmp"), "model,cost_usd_per_1k,accuracy_pct\n"
+                      "a,1,60\nb,2,50\n")
+    assert "<script" not in svg and "<link" not in svg
+    assert "src=" not in svg
+    assert svg.count("http") == 1                  # the xmlns only
+    assert 'xmlns="http://www.w3.org/2000/svg"' in svg
+
+
+def test_cost_render_determinism():
+    body = ("model,cost_usd_per_1k,accuracy_pct\n"
+            "cheap,0.05,62\nmid,0.40,84\nrich,1.20,88\nslow,3.00,80\n")
+    assert cost_render(Path("/tmp"), body) == cost_render(Path("/tmp"), body)
+
+
+def test_cli_cost_mode_rc0_and_default_title():
+    r = run_cli(str(COST_EXAMPLE), "--x-axis", "cost")
+    assert r.returncode == 0, r.stderr
+    assert "Model cost vs accuracy — Pareto frontier" in r.stdout
+    assert "<figure" in r.stdout and "</figure>" in r.stdout
+
+
+def test_cli_cost_example_needs_the_flag():
+    r = run_cli(str(COST_EXAMPLE))          # latency mode -> header law
+    assert r.returncode == 1 and COST_COL in r.stderr
+
+
+def test_cli_cost_json_payload():
+    r = run_cli(str(COST_EXAMPLE), "--x-axis", "cost", "--json")
+    assert r.returncode == 0, r.stderr
+    d = json.loads(r.stdout)
+    assert d["x_axis"] == "cost" and d["x_column"] == COST_COL
+    assert d["x_label"] == "cost (USD per 1k tasks)"
+    assert d["n_models"] == 6 and d["n_frontier"] == 4 and d["n_dominated"] == 2
+    assert len(d["frontier_segments"]) == 3
+    assert all(m[COST_COL] is not None for m in d["models"])
+    assert all("latency_ms" not in m for m in d["models"])
+
+
+def test_cli_latency_json_payload_keeps_latency_key():
+    r = run_cli(str(EXAMPLE), "--json")
+    d = json.loads(r.stdout)
+    assert d["x_axis"] == "latency" and d["x_column"] == "latency_ms"
+    assert all("latency_ms" in m for m in d["models"])
+    assert len(d["frontier_segments"]) == d["n_frontier"] - 1
+
+
+def test_cli_bad_axis_is_rc2():
+    r = run_cli(str(COST_EXAMPLE), "--x-axis", "price")
+    assert r.returncode == 2
+
+
+def test_cli_cost_title_override_and_out(tmp_path):
+    out = tmp_path / "sub" / "cost.html"
+    r = run_cli(str(COST_EXAMPLE), "--x-axis", "cost", "--title", "Pareto",
+                "--out", str(out))
+    assert r.returncode == 0, r.stderr
+    text = out.read_text(encoding="utf-8")
+    assert "<figcaption>Pareto — 6 models" in text
