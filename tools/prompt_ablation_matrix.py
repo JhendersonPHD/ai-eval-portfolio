@@ -1,480 +1,317 @@
 #!/usr/bin/env python3
-"""Wave 179 (2026-12-21) — interactive dark-theme prompt-ablation matrix HTML report CLI (queue w2540-1).
+"""prompt_ablation_matrix.py — wave 243 (wt4_cua_grounding_v2).
 
-Standalone, stdlib-only, offline, deterministic: reads a synthetic
-prompt-ablation JSON (prompt variant x task category scores), computes row /
-column / global statistics, and renders a SELF-CONTAINED accessible dark-theme
-HTML heatmap table — zero external CDN, zero network at view time — plus an
-inline vanilla-JS layer (row/column crosshair hover, click/Enter cell detail
-in an aria-live panel, and a "sort rows by mean" toggle).
+Pure-Python stdlib CLI: synthetic prompt-ablation JSON (prompt variant x
+task category) -> self-contained ACCESSIBLE HTML heatmap table (obsidian
+dark theme, zero CDN, zero external refs, strict L2/L3 air-gap). Cells
+carry scope headers + aria-labels + the score as text (color never
+alone). Per-variant mean column + per-category mean row; best-variant
+law (max variant mean, ties -> first in sorted id order); inclusive
+verdict gate (best_variant_mean >= min_mean, default 0.50, CLI
+--min-mean overrides). Deterministic: no timestamps.
 
-Accepted input schema (``l3-portfolio/prompt-ablation-matrix/v1``)::
-
-    {
-      "variants":   ["baseline", "cot"],        # optional explicit ROW order
-      "categories": ["math", "code"],           # optional explicit COLUMN order
-      "cells": [
-        {"variant": "baseline", "category": "math", "score": 0.82},
-        ...
-      ]
-    }
-
-A bare top-level LIST of cell records is accepted as ``cells``. Without an
-explicit order list, rows/columns keep FIRST-APPEARANCE order (deterministic,
-no hash-order dependence). ``score`` must be a real number (bool rejected).
-
-Laws (all pinned by test_prompt_ablation_matrix_pins.py):
-  - Violations (deterministically sorted by (kind, variant, category)):
-      bad_record       — record is not an object or lacks variant/category/score
-      non_numeric_score— score is not int/float (bool is NOT numeric here)
-      duplicate        — same (variant, category) seen twice; FIRST wins
-      missing_cell     — explicit variants/categories list, combination absent
-      empty_input      — zero valid cells after parsing
-  - Statistics: per-variant (row) and per-category (column) means, global
-    mean, best/worst cell (ties broken by first-appearance order), and
-    ``ablation_spread`` = max(row mean) - min(row mean).
-  - Color ramp: t = (score - min) / (max - min) over the OBSERVED score
-    range, linear RGB interpolation dark-navy #0d1b2a (low) -> bright cyan
-    #4cc9f0 (high); flat range (min == max) => t = 0.5 for every cell.
-    Cell text color flips to dark on luminance > 0.35 (WCAG-style flip).
-  - Accessibility: <caption>, th scope="col"/"row", tabindex + Enter/Space
-    activation, aria-live detail panel, legend swatch table, lang="en",
-    meta color-scheme dark.
-  - Zero-external law: NO http:// or https:// reference anywhere in the
-    output (no CDN, no fonts, no images).
-  - rc law (house): 0 = rendered clean, 2 = violations, 1 = IO/CLI error.
-  - JSON schema id: l3-portfolio/prompt-ablation-matrix/v1.
-
-Search grounding (search_hub web 2026-12-21): self-contained-HTML report
-precedents (momentumfurkan/claude-competitive-intel SKILL.md "heatmap table
-(complaint categories x competitors)" in one dependency-free HTML file;
-Patsnap "accessible edge table" contract) — heatmap-as-real-table + inline
-styles chosen over canvas/SVG so screen readers keep row/column semantics.
+Schema: l3-portfolio/prompt-ablation-matrix/v1   (prefix pam:)
+rc: 0 PASS / 3 FAIL / 4 FAIL+--fail-on-verdict / 2 invalid or missing.
 """
 from __future__ import annotations
 
 import argparse
-import html
+import hashlib
 import json
 import sys
-from pathlib import Path
+from html import escape as hesc
 
-SCHEMA_ID = "l3-portfolio/prompt-ablation-matrix/v1"
+PREFIX = "pam"
+SCHEMA = "l3-portfolio/prompt-ablation-matrix/v1"
 
-RAMP_LO = (0x0D, 0x1B, 0x2A)  # #0d1b2a dark navy (low score)
-RAMP_HI = (0x4C, 0xC9, 0xF0)  # #4cc9f0 bright cyan (high score)
-TEXT_DARK = "#0b0e14"
-TEXT_LIGHT = "#e6edf3"
-LUMA_FLIP = 0.35
+DEFAULT_MIN_MEAN = 0.50
+DEFAULT_NAME = "synthetic-prompt-ablation-sweep"
+
+RC_PASS = 0
+RC_FAIL = 3
+RC_FAIL_FLAG = 4
+RC_INVALID = 2
+
+#: cell color blend law (pinned): base #1a1d27 -> hot #9ece6a, per channel.
+_CELL_BASE = (26, 29, 39)
+_CELL_HOT = (158, 206, 106)
 
 
-# ---------------------------------------------------------------- parsing
+class PamError(Exception):
+    """Violation with a stable code (printed as '<code>: <message>')."""
+
+    def __init__(self, code: str, message: str) -> None:
+        super().__init__("%s: %s" % (code, message))
+        self.code = code
 
 
-def parse_input(payload: object) -> tuple[list[dict], list, list, list[str]]:
-    """Return (valid_cells, explicit_variants, explicit_categories, violations).
+def cell_fill(score: float) -> str:
+    """Law: score -> 'rgb(r, g, b)' base->hot blend, channels rounded."""
+    s = min(max(float(score), 0.0), 1.0)
+    return "rgb(%d, %d, %d)" % tuple(
+        _CELL_BASE[i] + round((_CELL_HOT[i] - _CELL_BASE[i]) * s)
+        for i in range(3))
 
-    valid_cells: list of {"variant", "category", "score"} dicts in
-    first-appearance order (duplicates dropped, first wins).
-    Violations are dicts {"kind", "variant", "category", "detail"}.
-    """
-    violations: list[dict] = []
-    if isinstance(payload, list):
-        raw_cells, variants, categories = payload, None, None
-    elif isinstance(payload, dict):
-        raw_cells = payload.get("cells")
-        variants = payload.get("variants")
-        categories = payload.get("categories")
-        if raw_cells is None:
-            raw_cells = []
-        if not isinstance(raw_cells, list):
-            violations.append(
-                {"kind": "bad_record", "variant": "", "category": "",
-                 "detail": "cells is not a list"})
-            raw_cells = []
-    else:
-        violations.append(
-            {"kind": "bad_record", "variant": "", "category": "",
-             "detail": "top-level input is neither object nor list"})
-        raw_cells, variants, categories = [], None, None
 
-    for name, order in (("variants", variants), ("categories", categories)):
-        if order is not None and not (
-            isinstance(order, list) and all(isinstance(x, str) for x in order)
-        ):
-            violations.append({"kind": "bad_order_list", "variant": "",
-                               "category": "", "detail": f"{name} is not a list of strings"})
+def cell_text_color(score: float) -> str:
+    """Contrast law: light text below 0.5, dark at/above 0.5."""
+    return "#e6e6e6" if float(score) < 0.5 else "#11131a"
 
-    valid: list[dict] = []
-    seen: set[tuple[str, str]] = set()
-    for rec in raw_cells:
-        if not isinstance(rec, dict) or not all(
-            k in rec for k in ("variant", "category", "score")
-        ):
-            violations.append({"kind": "bad_record", "variant": "",
-                               "category": "", "detail": "record missing fields"})
-            continue
-        v, c, s = rec["variant"], rec["category"], rec["score"]
-        if not isinstance(v, str) or not isinstance(c, str):
-            violations.append({"kind": "bad_record", "variant": str(v),
-                               "category": str(c),
-                               "detail": "variant/category not strings"})
-            continue
+
+def _id_list(raw, code: str) -> list:
+    if not isinstance(raw, list) or not raw:
+        raise PamError(code, "must be a non-empty list, got %r" % (raw,))
+    out = []
+    for x in raw:
+        if not isinstance(x, str) or not x.strip():
+            raise PamError(code, "ids must be non-empty strings, got %r" % (x,))
+        if x in out:
+            raise PamError(code, "duplicate id %r" % (x,))
+        out.append(x)
+    return out
+
+
+def parse_doc(doc) -> dict:
+    """Validate the JSON document -> {name, variants, categories, cells}."""
+    if not isinstance(doc, dict):
+        raise PamError("bad_json", "document must be an object, got %r" % (doc,))
+    name = doc.get("name")
+    if not isinstance(name, str) or not name.strip():
+        raise PamError("bad_name", "name must be a non-empty string")
+    variants = _id_list(doc.get("variants"), "bad_variants")
+    categories = _id_list(doc.get("categories"), "bad_categories")
+    raw_cells = doc.get("cells")
+    if not isinstance(raw_cells, list):
+        raise PamError("bad_cells", "cells must be a list, got %r" % (raw_cells,))
+    cells = []
+    seen = set()
+    for c in raw_cells:
+        if not isinstance(c, dict):
+            raise PamError("bad_cell", "cell must be an object, got %r" % (c,))
+        v = c.get("variant")
+        cat = c.get("category")
+        if v not in variants:
+            raise PamError("bad_cell_variant",
+                           "cell variant %r not in variants" % (v,))
+        if cat not in categories:
+            raise PamError("bad_cell_category",
+                           "cell category %r not in categories" % (cat,))
+        s = c.get("score")
         if isinstance(s, bool) or not isinstance(s, (int, float)):
-            violations.append({"kind": "non_numeric_score", "variant": v,
-                               "category": c, "detail": f"score={s!r}"})
-            continue
-        key = (v, c)
-        if key in seen:
-            violations.append({"kind": "duplicate", "variant": v,
-                               "category": c, "detail": "first occurrence wins"})
-            continue
-        seen.add(key)
-        valid.append({"variant": v, "category": c, "score": float(s)})
-
-    if variants:
-        for v in variants:
-            for c in (categories or []):
-                if (v, c) not in seen:
-                    violations.append({"kind": "missing_cell", "variant": v,
-                                       "category": c, "detail": "no score for combination"})
-
-    if not valid:
-        violations.append({"kind": "empty_input", "variant": "",
-                           "category": "", "detail": "zero valid cells"})
-
-    violations.sort(key=lambda x: (x["kind"], x["variant"], x["category"]))
-    return valid, variants, categories, violations
+            raise PamError("bad_score",
+                           "cell score must be numeric, got %r" % (s,))
+        if s != s or s < 0.0 or s > 1.0:
+            raise PamError("bad_score",
+                           "cell score must be in [0, 1], got %r" % (s,))
+        if (v, cat) in seen:
+            raise PamError("bad_duplicate_cells",
+                           "duplicate cell %s x %s" % (v, cat))
+        seen.add((v, cat))
+        cells.append({"variant": v, "category": cat, "score": float(s)})
+    if not cells:
+        raise PamError("empty_cells", "cells list is empty")
+    expected = {(v, c) for v in variants for c in categories}
+    if seen != expected:
+        raise PamError("bad_missing_cells",
+                       "cells must cover every variant x category pair "
+                       "(missing %d)" % (len(expected - seen),))
+    return {"name": name, "variants": variants, "categories": categories,
+            "cells": cells}
 
 
-def order_axes(valid: list[dict], variants: list | None,
-               categories: list | None) -> tuple[list[str], list[str]]:
-    """Row/column order: explicit lists win, else first-appearance order."""
-    if variants is None:
-        variants = []
-        for rec in valid:
-            if rec["variant"] not in variants:
-                variants.append(rec["variant"])
-    if categories is None:
-        categories = []
-        for rec in valid:
-            if rec["category"] not in categories:
-                categories.append(rec["category"])
-    return list(variants), list(categories)
+def compute(norm: dict) -> dict:
+    """Sorted cells + mean laws + best-variant law (all rounded 4dp)."""
+    variants = sorted(norm["variants"])
+    categories = sorted(norm["categories"])
+    cells = sorted(norm["cells"], key=lambda c: (c["variant"], c["category"]))
+    lookup = {(c["variant"], c["category"]): c["score"] for c in cells}
+    variant_means = {
+        v: round(sum(lookup[(v, c)] for c in categories) / len(categories), 4)
+        for v in variants}
+    category_means = {
+        c: round(sum(lookup[(v, c)] for v in variants) / len(variants), 4)
+        for c in categories}
+    total = sum(lookup.values())
+    grand = round(total / len(lookup), 4)
+    best = None
+    best_mean = None
+    for v in variants:                      # sorted order -> tie law: first
+        if best_mean is None or variant_means[v] > best_mean:
+            best, best_mean = v, variant_means[v]
+    return {"census": {"n_variants": len(variants),
+                       "n_categories": len(categories),
+                       "n_cells": len(cells)},
+            "cells": cells,
+            "variant_means": variant_means,
+            "category_means": category_means,
+            "grand_mean": grand,
+            "best_variant": best,
+            "best_variant_mean": best_mean}
 
 
-# ---------------------------------------------------------------- stats
-
-
-def compute_stats(valid: list[dict], variants: list[str],
-                  categories: list[str]) -> dict:
-    """Row/column/global means, best/worst cell, ablation spread."""
-    by_key = {(r["variant"], r["category"]): r["score"] for r in valid}
-    row_means: dict[str, float | None] = {}
-    col_means: dict[str, float | None] = {}
-    for v in variants:
-        scores = [by_key[(v, c)] for c in categories if (v, c) in by_key]
-        row_means[v] = sum(scores) / len(scores) if scores else None
-    for c in categories:
-        scores = [by_key[(v, c)] for v in variants if (v, c) in by_key]
-        col_means[c] = sum(scores) / len(scores) if scores else None
-
-    scored = [r for r in valid
-              if r["variant"] in row_means and r["category"] in col_means]
-    best = worst = None
-    if scored:
-        # first-appearance order breaks ties deterministically
-        best = max(scored, key=lambda r: r["score"])
-        worst = min(scored, key=lambda r: r["score"])
-    finite = [rm for rm in row_means.values() if rm is not None]
-    spread = (max(finite) - min(finite)) if len(finite) >= 2 else 0.0
-    all_scores = [r["score"] for r in scored]
-    return {
-        "row_means": row_means,
-        "col_means": col_means,
-        "global_mean": sum(all_scores) / len(all_scores) if all_scores else None,
-        "best_cell": best,
-        "worst_cell": worst,
-        "ablation_spread": spread,
-    }
-
-
-# ---------------------------------------------------------------- color
-
-
-def heat_color(t: float) -> str:
-    """Linear RGB interpolation RAMP_LO -> RAMP_HI for t in [0, 1]."""
-    t = min(1.0, max(0.0, t))
-    rgb = tuple(round(lo + (hi - lo) * t) for lo, hi in zip(RAMP_LO, RAMP_HI))
-    return "#%02x%02x%02x" % rgb
-
-
-def text_color_for(t: float) -> str:
-    """Flip cell text to dark when the ramp color is luminous (> LUMA_FLIP)."""
-    r, g, b = (int(heat_color(t)[i:i + 2], 16) for i in (1, 3, 5))
-    luma = (0.2126 * r + 0.7152 * g + 0.0722 * b) / 255.0
-    return TEXT_DARK if luma > LUMA_FLIP else TEXT_LIGHT
-
-
-def normalize(scores: list[float]) -> list[float]:
-    """t per score over the observed range; flat range => 0.5 everywhere."""
-    lo, hi = min(scores), max(scores)
-    if hi == lo:
-        return [0.5] * len(scores)
-    return [(s - lo) / (hi - lo) for s in scores]
-
-
-# ---------------------------------------------------------------- HTML
-
-
-def render_html(valid: list[dict], variants: list[str],
-                categories: list[str], stats: dict, title: str) -> str:
-    by_key = {(r["variant"], r["category"]): r["score"] for r in valid}
-    scores = list(by_key.values())
-    ts = {(v, c): t for (v, c), t in zip(by_key.keys(), normalize(scores))}
-    esc = html.escape
-
-    cells_html: list[str] = []
-    for v in variants:
-        tds = []
-        for c in categories:
-            if (v, c) in by_key:
-                t = ts[(v, c)]
-                bg = heat_color(t)
-                fg = text_color_for(t)
-                tds.append(
-                    f'<td class="cell" data-r="{esc(v)}" data-c="{esc(c)}" '
-                    f'tabindex="0" role="gridcell" '
-                    f'style="background:{bg};color:{fg}" '
-                    f'aria-label="{esc(v)} x {esc(c)}: {by_key[(v, c)]:.4f}">'
-                    f'{by_key[(v, c)]:.2f}</td>')
-            else:
-                tds.append(f'<td class="cell missing" data-r="{esc(v)}" '
-                           f'data-c="{esc(c)}" aria-label="{esc(v)} x '
-                           f'{esc(c)}: no score">&mdash;</td>')
-        row_mean = stats["row_means"].get(v)
-        rm = f"{row_mean:.3f}" if row_mean is not None else "&mdash;"
-        cells_html.append(
-            f'<tr><th scope="row">{esc(v)}</th>{"".join(tds)}'
-            f'<td class="stat">{rm}</td></tr>')
-
-    col_stats = "".join(
-        f'<td class="stat">{stats["col_means"][c]:.3f}</td>'
-        if stats["col_means"].get(c) is not None else '<td class="stat">&mdash;</td>'
-        for c in categories)
-
-    legend_swatch = "".join(
-        f'<tr><td style="background:{heat_color(t)};color:{text_color_for(t)}">'
-        f'&nbsp;</td><td>t = {t:.2f}</td></tr>'
-        for t in (0.0, 0.25, 0.5, 0.75, 1.0))
-
-    best, worst = stats["best_cell"], stats["worst_cell"]
-    best_txt = (f'{esc(best["variant"])} &times; {esc(best["category"])} = '
-                f'{best["score"]:.4f}' if best else "&mdash;")
-    worst_txt = (f'{esc(worst["variant"])} &times; {esc(worst["category"])} = '
-                 f'{worst["score"]:.4f}' if worst else "&mdash;")
-    gmean = (f'{stats["global_mean"]:.4f}'
-             if stats["global_mean"] is not None else "&mdash;")
-
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
-<title>{esc(title)}</title>
-<style>
-:root {{ color-scheme: dark; }}
-body {{ background: #0b0e14; color: {TEXT_LIGHT}; font-family: system-ui, sans-serif;
-       margin: 2rem auto; max-width: 60rem; padding: 0 1rem; }}
-h1 {{ font-size: 1.4rem; }}
-table.heat {{ border-collapse: collapse; width: 100%; }}
-table.heat caption {{ caption-side: top; text-align: left; padding: .5rem 0;
-       color: #9fb3c8; }}
-table.heat th, table.heat td {{ border: 1px solid #1f2937; padding: .45rem .6rem;
-       text-align: center; font-variant-numeric: tabular-nums; }}
-table.heat th {{ background: #111827; color: {TEXT_LIGHT}; }}
-td.cell {{ cursor: pointer; font-weight: 600; }}
-td.cell:focus {{ outline: 3px solid #ffd166; outline-offset: -3px; }}
-td.crosshair {{ box-shadow: inset 0 0 0 2px #ffd166; }}
-td.missing {{ color: #6b7280; }}
-td.stat, th.stat {{ background: #111827; }}
-#detail {{ margin: 1rem 0; padding: .75rem 1rem; background: #111827;
-       border-left: 4px solid #4cc9f0; min-height: 1.5rem; }}
-#sortbtn {{ background: #111827; color: {TEXT_LIGHT}; border: 1px solid #4cc9f0;
-       border-radius: .4rem; padding: .5rem .9rem; cursor: pointer; }}
-#sortbtn[aria-pressed="true"] {{ background: #4cc9f0; color: {TEXT_DARK}; }}
-table.legend td {{ border: 1px solid #1f2937; padding: .2rem .6rem; }}
-p.meta {{ color: #9fb3c8; font-size: .9rem; }}
-</style>
-</head>
-<body>
-<h1>{esc(title)}</h1>
-<p class="meta">Prompt-ablation heatmap &mdash; global mean {gmean};
-best cell {best_txt}; worst cell {worst_txt};
-ablation spread {stats["ablation_spread"]:.4f}.
-Self-contained: no external assets.</p>
-<button id="sortbtn" type="button" aria-pressed="false">Sort rows by mean</button>
-<div id="detail" role="status" aria-live="polite">Click or press Enter on a cell for details.</div>
-<table class="heat" role="grid">
-<caption>Scores by prompt variant (rows) &times; task category (columns);
-higher is better; &ldquo;Mean&rdquo; columns are computed.</caption>
-<thead>
-<tr><th scope="col">variant \\ category</th>{"".join(f'<th scope="col">{esc(c)}</th>' for c in categories)}<th scope="col" class="stat">Mean</th></tr>
-</thead>
-<tbody id="body">
-{"".join(cells_html)}
-<tr><th scope="row">Mean</th>{col_stats}<td class="stat">&mdash;</td></tr>
-</tbody>
-</table>
-<h2>Legend</h2>
-<table class="legend" aria-label="Color ramp legend">
-{legend_swatch}
-</table>
-<script>
-(function () {{
-  var detail = document.getElementById("detail");
-  var cells = Array.prototype.slice.call(document.querySelectorAll("td.cell"));
-  function clearCross() {{
-    cells.forEach(function (td) {{ td.classList.remove("crosshair"); }});
-  }}
-  function cross(td) {{
-    clearCross();
-    var r = td.getAttribute("data-r"), c = td.getAttribute("data-c");
-    cells.forEach(function (o) {{
-      if (o.getAttribute("data-r") === r || o.getAttribute("data-c") === c) {{
-        o.classList.add("crosshair");
-      }}
-    }});
-  }}
-  function announce(td) {{
-    var v = td.getAttribute("data-r"), c = td.getAttribute("data-c");
-    if (td.classList.contains("missing")) {{
-      detail.textContent = v + " \\u00d7 " + c + ": no score";
-      return;
-    }}
-    var val = parseFloat(td.textContent);
-    var n = cells.filter(function (o) {{ return !o.classList.contains("missing"); }}).length;
-    var rank = cells.filter(function (o) {{
-      return !o.classList.contains("missing") &&
-             parseFloat(o.textContent) > val;
-    }}).length + 1;
-    detail.textContent = v + " \\u00d7 " + c + " = " + td.textContent.trim() +
-      " (rank " + rank + " of " + n + ")";
-  }}
-  cells.forEach(function (td) {{
-    td.addEventListener("mouseenter", function () {{ cross(td); }});
-    td.addEventListener("focus", function () {{ cross(td); }});
-    td.addEventListener("click", function () {{ announce(td); }});
-    td.addEventListener("keydown", function (ev) {{
-      if (ev.key === "Enter" || ev.key === " ") {{
-        ev.preventDefault();
-        announce(td);
-      }}
-    }});
-  }});
-  document.querySelector("table.heat").addEventListener("mouseleave", clearCross);
-  var btn = document.getElementById("sortbtn");
-  var pressed = false;
-  btn.addEventListener("click", function () {{
-    pressed = !pressed;
-    btn.setAttribute("aria-pressed", pressed ? "true" : "false");
-    var tbody = document.getElementById("body");
-    var rows = Array.prototype.slice.call(tbody.querySelectorAll("tr"));
-    var last = rows.pop(); // the computed Mean row stays last
-    rows.sort(function (a, b) {{
-      if (!pressed) return 0;
-      var av = parseFloat(a.querySelector("td.stat").textContent);
-      var bv = parseFloat(b.querySelector("td.stat").textContent);
-      return (isNaN(av) ? -Infinity : av) - (isNaN(bv) ? -Infinity : bv);
-    }});
-    if (pressed) rows.reverse();
-    rows.forEach(function (r) {{ tbody.insertBefore(r, last); }});
-    detail.textContent = pressed
-      ? "Rows sorted by mean (descending)."
-      : "Row order restored to source order.";
-  }});
-}})();
-</script>
-</body>
-</html>
+_CSS = """
+body{background:#11131a;color:#e6e6e6;font:14px/1.5 system-ui,sans-serif;
+margin:0;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:#9aa0ae;margin:0 0 16px}
+.panel{background:#1a1d27;border:1px solid #2a2e3d;border-radius:8px;
+padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;color:#c0caf5}
+table{border-collapse:collapse}
+caption{text-align:left;color:#9aa0ae;padding-bottom:8px}
+th,td{padding:8px 10px;border:1px solid #2a2e3d;font-size:13px;
+text-align:center}
+th{color:#9aa0ae}
+td.mean,th.mean{background:#161a24;font-weight:600}
+.pass{color:#9ece6a}.fail{color:#f7768e}
+.verdict{font-size:16px;font-weight:700}
+.legend{color:#9aa0ae;font-size:12px}
+footer{color:#9aa0ae;font-size:12px;margin-top:16px}
 """
 
 
-# ---------------------------------------------------------------- CLI
+def render_html(env: dict, title: str | None = None) -> str:
+    """Accessible dark-theme heatmap card; zero CDN, zero external refs."""
+    name = env["benchmark"]
+    c = env["census"]
+    vm = env["variant_means"]
+    cm = env["category_means"]
+    t = title or ("Prompt-Ablation Matrix — %s" % name)
+    eff = env["thresholds"]["min_mean"]
+    vclass = "pass" if env["verdict"] == "PASS" else "fail"
+    lookup = {(x["variant"], x["category"]): x["score"] for x in env["cells"]}
+    variants = sorted(vm)
+    categories = sorted(cm)
+
+    head = ["<tr><th scope=\"col\">variant</th>"]
+    head += ["<th scope=\"col\">%s</th>" % hesc(x) for x in categories]
+    head.append("<th scope=\"col\" class=\"mean\">mean</th></tr>")
+
+    body = []
+    for v in variants:
+        row = ["<tr><th scope=\"row\">%s</th>" % hesc(v)]
+        for cat in categories:
+            s = lookup[(v, cat)]
+            label = "variant %s, category %s: score %s" % (v, cat, s)
+            row.append(
+                "<td style=\"background:%s; color:%s\" aria-label=\"%s\" "
+                "title=\"%s\">%s</td>"
+                % (cell_fill(s), cell_text_color(s), hesc(label),
+                   hesc(label), s))
+        row.append("<td class=\"mean\">%s</td>" % vm[v])
+        row.append("</tr>")
+        body.append("".join(row))
+
+    foot = ["<tr><th scope=\"row\" class=\"mean\">mean</th>"]
+    foot += ["<td class=\"mean\">%s</td>" % cm[x] for x in categories]
+    foot.append("<td class=\"mean\">%s</td></tr>" % env["grand_mean"])
+
+    parts = [
+        "<!DOCTYPE html>",
+        '<html lang="en"><head><meta charset="utf-8">',
+        "<title>%s</title>" % hesc(t),
+        "<style>%s</style></head><body>" % _CSS,
+        "<h1>%s</h1>" % hesc(t),
+        '<p class="meta">Benchmark: <code>%s</code> · variants: %d · '
+        'categories: %d · cells: %d · best: <code>%s</code> (%s)</p>'
+        % (hesc(name), c["n_variants"], c["n_categories"], c["n_cells"],
+           hesc(env["best_variant"]), env["best_variant_mean"]),
+        '<div class="panel"><h2>Score heatmap</h2>',
+        "<table>",
+        "<caption>Mean score per prompt variant (rows) x task category "
+        "(columns); darker-to-greener cells = higher scores; mean column "
+        "and mean row are aggregates.</caption>",
+        "<thead>%s</thead>" % "".join(head),
+        "<tbody>%s</tbody>" % "".join(body),
+        "<tfoot>%s</tfoot>" % "".join(foot),
+        "</table>",
+        '<p class="legend">cells carry their score as text (color is never '
+        "the only channel) · every cell has an aria-label</p></div>",
+        '<div class="panel"><span class="verdict %s">VERDICT: %s</span>'
+        " — best variant %s mean %s &gt;= min %s</div>"
+        % (vclass, env["verdict"], hesc(env["best_variant"]),
+           env["best_variant_mean"], eff),
+        "<footer><code>%s</code> · %s · deterministic (no timestamps)</footer>"
+        % (hesc(SCHEMA), PREFIX),
+        "</body></html>",
+    ]
+    return "\n".join(parts) + "\n"
 
 
-def build_report(payload: object, title: str) -> tuple[str, list[dict], dict, int]:
-    """Parse + stats + render. Returns (html, violations, stats, rc)."""
-    valid, variants, categories, violations = parse_input(payload)
-    rc = 0
-    if violations:
-        rc = 2
-    if not valid:
-        return "", violations, {}, rc
-    order_v, order_c = order_axes(valid, variants, categories)
-    stats = compute_stats(valid, order_v, order_c)
-    return render_html(valid, order_v, order_c, stats, title), violations, stats, rc
-
-
-def stats_json(stats: dict, violations: list[dict], title: str) -> str:
-    def cell(c):
-        return None if c is None else {"variant": c["variant"],
-                                       "category": c["category"],
-                                       "score": c["score"]}
-    return json.dumps({
-        "schema": SCHEMA_ID,
-        "title": title,
-        "row_means": stats["row_means"],
-        "col_means": stats["col_means"],
-        "global_mean": stats["global_mean"],
-        "best_cell": cell(stats.get("best_cell")),
-        "worst_cell": cell(stats.get("worst_cell")),
-        "ablation_spread": stats.get("ablation_spread"),
-        "violations": violations,
-    }, indent=2, sort_keys=False)
-
-
-def main(argv: list[str] | None = None) -> int:
-    ap = argparse.ArgumentParser(
-        description="Prompt-ablation matrix -> self-contained dark-theme "
-                    "HTML heatmap report (stdlib only).")
-    ap.add_argument("input", type=Path, help="ablation JSON (schema %s)" % SCHEMA_ID)
-    ap.add_argument("--out", type=Path, default=None,
-                    help="write HTML here (default: stdout)")
-    ap.add_argument("--json", action="store_true",
-                    help="emit stats JSON instead of HTML")
-    ap.add_argument("--title", default="Prompt Ablation Matrix",
-                    help="page title")
-    args = ap.parse_args(argv)
-
+def run(text: str, name: str | None = None,
+        min_mean: float | None = None) -> tuple:
+    """(env, html) for one JSON text. Raises PamError on violations."""
     try:
-        payload = json.loads(args.input.read_text(encoding="utf-8"))
-    except FileNotFoundError:
-        print("error: no such file: %s" % args.input, file=sys.stderr)
-        return 1
-    except (OSError, json.JSONDecodeError) as exc:
-        print("error: %s" % exc, file=sys.stderr)
-        return 1
-
-    html_text, violations, stats, rc = build_report(payload, args.title)
-    if args.json:
-        print(stats_json(stats, violations, args.title))
-    elif args.out is not None:
-        try:
-            args.out.write_text(html_text, encoding="utf-8")
-        except OSError as exc:
-            print("error: %s" % exc, file=sys.stderr)
-            return 1
+        doc = json.loads(text)
+    except ValueError:
+        raise PamError("bad_json", "input is not valid JSON") from None
+    norm = parse_doc(doc)
+    if min_mean is None:
+        eff = DEFAULT_MIN_MEAN
     else:
-        sys.stdout.write(html_text)
-    if violations and not args.json:
-        print("violations: %d (%s)" % (
-            len(violations),
-            ", ".join(sorted({v["kind"] for v in violations}))),
-            file=sys.stderr)
-    return rc
+        eff = float(min_mean)
+        if eff < 0.0 or eff > 1.0:
+            raise PamError("bad_min_mean",
+                           "min_mean must be in [0, 1], got %r" % (eff,))
+    nm = norm["name"] if name is None else name
+    if not nm.strip():
+        raise PamError("bad_name", "benchmark name must be non-empty")
+    core = compute(norm)
+    env = {
+        "schema": SCHEMA,
+        "prefix": PREFIX,
+        "benchmark": nm,
+        "thresholds": {"min_mean": eff},
+        "verdict": "PASS" if core["best_variant_mean"] >= eff else "FAIL",
+        "census": core["census"],
+        "cells": core["cells"],
+        "variant_means": core["variant_means"],
+        "category_means": core["category_means"],
+        "grand_mean": core["grand_mean"],
+        "best_variant": core["best_variant"],
+        "best_variant_mean": core["best_variant_mean"],
+    }
+    html = render_html(env)
+    env["html_sha256"] = hashlib.sha256(html.encode("utf-8")).hexdigest()
+    return env, html
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(
+        description="Prompt-ablation matrix accessible HTML heatmap "
+                    "(JSON -> HTML).")
+    ap.add_argument("json_path", help="input ablation JSON")
+    ap.add_argument("--min-mean", type=float, default=None,
+                    help="verdict gate (default %.2f)" % DEFAULT_MIN_MEAN)
+    ap.add_argument("--fail-on-verdict", action="store_true",
+                    help="rc 4 instead of 3 on FAIL")
+    ap.add_argument("--name", default=None, help="benchmark name override")
+    ap.add_argument("--out", default=None, help="write the HTML card here")
+    ap.add_argument("--json", action="store_true",
+                    help="print the envelope JSON instead of the HTML")
+    a = ap.parse_args(argv)
+    try:
+        with open(a.json_path, encoding="utf-8") as fh:
+            text = fh.read()
+    except OSError:
+        print("%s: cannot read %s" % (PREFIX, a.json_path), file=sys.stderr)
+        return RC_INVALID
+    try:
+        env, html = run(text, name=a.name, min_mean=a.min_mean)
+    except PamError as exc:
+        print(exc, file=sys.stderr)
+        return RC_INVALID
+    if a.out:
+        with open(a.out, "w", encoding="utf-8") as fh:
+            fh.write(html)
+    if a.json:
+        print(json.dumps(env, indent=2, sort_keys=True))
+    else:
+        print(html)
+    if env["verdict"] == "FAIL":
+        return RC_FAIL_FLAG if a.fail_on_verdict else RC_FAIL
+    return RC_PASS
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    sys.exit(main())

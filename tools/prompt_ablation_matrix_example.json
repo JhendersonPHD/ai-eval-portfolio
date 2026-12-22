@@ -1,23 +1,16 @@
 {
-  "schema": "l3-portfolio/prompt-ablation-matrix/v1",
-  "variants": ["baseline", "chain-of-thought", "few-shot", "role-play"],
-  "categories": ["math", "code", "reasoning", "qa"],
+  "name": "synthetic-prompt-ablation-sweep",
+  "variants": ["v_base", "v_cot", "v_fewshot"],
+  "categories": ["c_math", "c_code", "c_sql"],
   "cells": [
-    {"variant": "baseline",         "category": "math",      "score": 0.61},
-    {"variant": "baseline",         "category": "code",      "score": 0.55},
-    {"variant": "baseline",         "category": "reasoning", "score": 0.58},
-    {"variant": "baseline",         "category": "qa",        "score": 0.72},
-    {"variant": "chain-of-thought", "category": "math",      "score": 0.83},
-    {"variant": "chain-of-thought", "category": "code",      "score": 0.67},
-    {"variant": "chain-of-thought", "category": "reasoning", "score": 0.79},
-    {"variant": "chain-of-thought", "category": "qa",        "score": 0.74},
-    {"variant": "few-shot",         "category": "math",      "score": 0.66},
-    {"variant": "few-shot",         "category": "code",      "score": 0.71},
-    {"variant": "few-shot",         "category": "reasoning", "score": 0.62},
-    {"variant": "few-shot",         "category": "qa",        "score": 0.88},
-    {"variant": "role-play",        "category": "math",      "score": 0.52},
-    {"variant": "role-play",        "category": "code",      "score": 0.49},
-    {"variant": "role-play",        "category": "reasoning", "score": 0.64},
-    {"variant": "role-play",        "category": "qa",        "score": 0.57}
+    {"variant": "v_fewshot", "category": "c_sql", "score": 0.55},
+    {"variant": "v_base", "category": "c_math", "score": 0.70},
+    {"variant": "v_cot", "category": "c_code", "score": 0.80},
+    {"variant": "v_base", "category": "c_code", "score": 0.60},
+    {"variant": "v_cot", "category": "c_math", "score": 0.90},
+    {"variant": "v_fewshot", "category": "c_code", "score": 0.75},
+    {"variant": "v_base", "category": "c_sql", "score": 0.50},
+    {"variant": "v_cot", "category": "c_sql", "score": 0.70},
+    {"variant": "v_fewshot", "category": "c_math", "score": 0.85}
   ]
 }
