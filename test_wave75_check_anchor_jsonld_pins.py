@@ -278,17 +278,17 @@ def test_live_run_mutates_nothing_under_site(capsys):
 def test_live_site_exact_census():
     res = CAJ.check_site(CAJ.DEFAULT_SITE)
     assert res["pages"] == 55
-    assert res["ids_total"] == 928
+    assert res["ids_total"] == 934   # W136: +6 #deep-dive anchors on study pages
     assert res["dup_ids"] == [["proof-matrix.html", "cs-%d" % n, 2]
                               for n in range(27, 37)]
     a = res["anchors"]
-    assert a["refs"] == 1711
-    assert a["checked"] == 217
+    assert a["refs"] == 1723   # W136: +6 index ex-cta + 6 study ve-cta
+    assert a["checked"] == 223
     assert a["broken"] == []
-    assert a["skips"] == {"skip:https": 334, "skip:mailto": 11, "skip:no-fragment": 1149}
+    assert a["skips"] == {"skip:https": 334, "skip:mailto": 11, "skip:no-fragment": 1155}
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (57, 5, 17, 69)   # 2026-12-22 W315: +1 VideoObject JSON-LD block (hero + CS16 cs16-cua-grounding nodes), full 8/8 manifest parity
+        (57, 5, 23, 75)   # W136: +6 VideoObject nodes (Directive B Batch 1), 14/14 manifest parity
     assert j["findings"] == []
 
 
@@ -317,7 +317,9 @@ def test_live_site_graph_type_inventory():
         "SoftwareSourceCode", "VideoObject",       # index.html @graph (90s showcase)
         "VideoObject", "VideoObject", "VideoObject",
         "VideoObject", "VideoObject", "VideoObject",  # Batch-3 30s explainers (2026-12-22)
-        "VideoObject", "VideoObject",                 # W315: hero overview + CS16 grounding nodes (8/8 manifest parity)
+        "VideoObject", "VideoObject",                 # W315: hero overview + CS16 grounding nodes
+        "VideoObject", "VideoObject", "VideoObject",
+        "VideoObject", "VideoObject", "VideoObject",  # W136: CS21-26 explainers (14/14 manifest parity)
         "Service", "OfferCatalog",                 # audit-sprint.html @graph
     ])
 

@@ -13,10 +13,11 @@ Pinned laws:
      carries poster=*.webp (file exists), preload="none", width="1280",
      height="720", playsinline, and inline aspect-ratio:1280/720; every
      <source> MP4 exists on disk.
-  2. DOM WIRING law: all 8 manifest MP4s appear as <source> in
-     index.html (8/8), and the case-study pages carry 0 <video> tags
-     today (explainer band lives on index; study pages are deep-dive
-     targets) — a future study embed must satisfy law 1, not skip it.
+  2. DOM WIRING law: all manifest MP4s appear as <source> in index.html
+     (14/14 after W136 Directive B Batch 1), and each dedicated
+     case-study page embeds exactly ONE explainer — its own
+     `<slug>-30s.mp4` — with an "Open Deep Dive ->" CTA resolving to a
+     single `#deep-dive` anchor on the same page.
   3. CSS law: landing.css .explainer-card video rule keeps width:100%,
      height:auto and an aspect-ratio declaration.
   4. AIR-GAP law: the explainer-band section (kickers, titles, copy)
@@ -77,19 +78,30 @@ def test_every_video_card_carries_full_cls_attribute_set():
                 f"{tag}: no inline aspect-ratio guard"
             for src in SOURCE_TAG.findall(inner):
                 assert (page.parent / src).is_file(), f"{tag}: source missing: {src}"
-    assert checked == 9, f"expected 9 index videos (reel + 8 manifest), got {checked}"
+    # W136 (Directive B Batch 1): index carries reel + 14 manifest explainers,
+    # and each of the 6 dedicated case-study pages carries exactly 1 explainer.
+    assert checked == 21, f"expected 21 videos (index reel + 14 index + 6 study), got {checked}"
 
 
 # --------------------------------------------------------- law 2: DOM wiring
 
-def test_manifest_videos_wired_in_index_and_studies_have_no_videos():
+def test_manifest_videos_wired_in_index_and_each_study_embeds_its_own():
     html = (SITE / "index.html").read_text()
     sources = {Path(s).name for s in SOURCE_TAG.findall(html)}
     missing = _manifest_mp4s() - sources
     assert not missing, f"manifest MP4s not embedded in index.html: {sorted(missing)}"
     for page in sorted((SITE / "case-studies").glob("*.html")):
-        assert "<video" not in page.read_text(), \
-            f"{page.name}: study page grew a <video> — law 1 must cover it"
+        blocks = VIDEO_BLOCK.findall(page.read_text())
+        assert len(blocks) == 1, f"{page.name}: expected exactly 1 explainer video, got {len(blocks)}"
+        srcs = SOURCE_TAG.findall(blocks[0][1])
+        assert len(srcs) == 1, f"{page.name}: expected exactly 1 <source>, got {srcs}"
+        src = srcs[0]
+        assert src == f"../media/videos/{page.stem}-30s.mp4", \
+            f"{page.name}: explainer must be its own slug, got {src}"
+        assert 'href="#deep-dive"' in page.read_text(), \
+            f"{page.name}: explainer has no Open Deep Dive CTA target"
+        assert page.read_text().count('id="deep-dive"') == 1, \
+            f"{page.name}: #deep-dive anchor must exist exactly once"
 
 
 # ---------------------------------------------------------------- law 3: CSS
