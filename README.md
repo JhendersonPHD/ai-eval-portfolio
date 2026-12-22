@@ -55,6 +55,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/calibration-reliability/`](runs/calibration-reliability/) | reliability-diagram output (predictions, diagram SVG, summary) |
 | [`runs/citation-grounding-matrix/`](runs/citation-grounding-matrix/) | RAG citation-grounding precision/recall matrix |
 | [`runs/confusion-matrix/`](runs/confusion-matrix/) | confusion-matrix SVG tool output (counts, matrix) |
+| [`runs/confusion-matrix-heatmap/`](runs/confusion-matrix-heatmap/) | normalized confusion-matrix heatmap page (wave 117: heatmap.html + results.json; `tools/csv_confusion_matrix_heatmap_html.py`, `68` pins; wide CSV → row/column/total/raw normalization with the **same counts under all four** shown side by side, raw counts always printed inside each cell, an always-on `@media print` block, and a per-cell label colour chosen as the higher-contrast of light/dark so the worst pair is `5.703:1` against the `4.5:1` floor) |
 | [`runs/context-cache-explorer/`](runs/context-cache-explorer/) | context-cache explorer harness output (curve, anchors, citations) |
 | [`runs/csv-pareto-scatter/`](runs/csv-pareto-scatter/) | latency-vs-accuracy Pareto scatter snippet (wave 94: snippet.html + summary.json) |
 | [`runs/csv-pareto-scatter-cost/`](runs/csv-pareto-scatter-cost/) | cost-vs-accuracy Pareto scatter snippet with money ticks and frontier marginal-price segments (wave 106: snippet.html + summary.json; `tools/csv_pareto_scatter_html.py --x-axis cost`, `73` pins) |
