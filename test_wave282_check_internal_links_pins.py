@@ -131,15 +131,16 @@ def test_fixture_broken_and_clean(tmp_path):
     (sub / "a.html").write_text('<a href="../index.html">back</a>',
                                 encoding="utf-8")
     res = CIL.check_site(site)
-    assert res["pages"] == 55
-    assert res["refs_checked"] == 1312
+    assert res["pages"] == 2
+    assert res["refs_total"] == 8
+    assert res["refs_checked"] == 5
     assert [b[:3] for b in res["broken"]] == [
         ("index.html", "href", "gone.html"),
         ("index.html", "poster", "media/missing.webp"),
     ]
     # broken sorted by (relpath, attr, value)
     assert res["broken"] == sorted(res["broken"])
-    assert res["skips"] == {"fragment": 95, "skip:data": 5, "skip:https": 330, "skip:mailto": 11}
+    assert res["skips"] == {"fragment": 1, "skip:https": 1, "skip:mailto": 1}
 
 
 # --------------------------------------------------------------------------
@@ -174,16 +175,16 @@ def test_cli_json_flag_parseable(tmp_path, capsys):
 
 
 # --------------------------------------------------------------------------
-# 7. live-site census anchors (measured 2026-12-22, post W330 crumb/pager nav)
+# 7. live-site census anchors (measured 2026-12-22, post W271 viewport-hitbox-margin-card showcase page)
 # --------------------------------------------------------------------------
 
 def test_live_site_exact_census():
     res = CIL.check_site(CIL.DEFAULT_SITE)
-    assert res["pages"] == 56
-    assert res["refs_total"] == 1889
-    assert res["refs_checked"] == 1429
+    assert res["pages"] == 57
+    assert res["refs_total"] == 1918
+    assert res["refs_checked"] == 1457
     assert res["broken"] == []
-    assert res["skips"] == {"fragment": 108, "skip:data": 5, "skip:https": 336, "skip:mailto": 11}
+    assert res["skips"] == {"fragment": 108, "skip:data": 5, "skip:https": 337, "skip:mailto": 11}
 
 
 def test_live_site_census_floor():
