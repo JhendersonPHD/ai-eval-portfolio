@@ -341,9 +341,11 @@ def test_new_surface_air_gapped():
 
 
 def test_w262_auditor_still_reports_the_same_scope():
-    """The W262 checker reads INLINE <style> only, so the shared sheet is out of
-    its scope. That is a known limitation, NOT something to paper over by
-    duplicating CSS into six pages — assert the limitation instead."""
+    """The W262 checker was INLINE-<style>-only until W336 (Wave 156), which
+    extended it to PARSE linked print-relevant stylesheets, so the shared
+    sheet is now IN scope. The scope law is unchanged (case-studies, six
+    pages); the merge law is new: every page links ../style.css, whose
+    @media print blocks must now count for every page."""
     import json
     import subprocess
     import sys
@@ -357,3 +359,7 @@ def test_w262_auditor_still_reports_the_same_scope():
     assert rep["external_sheet_pages"] == PAGES, (
         "all six pages load ../style.css; if this drops, the shared print "
         "block stopped applying")
+    assert rep["pages_with_print_block"] == PAGES, (
+        "W336 merge law: style.css carries @media print blocks and every "
+        "page links it, so every page must report a print block now")
+    assert rep["pages_with_sheets_parsed"] == PAGES

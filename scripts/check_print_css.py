@@ -4,9 +4,21 @@ the recruiter-facing case-study printouts (site/case-studies/*.html).
 
 Each case-study page doubles as a one-page PDF handout for recruiters.
 This read-only checker audits the print stylesheet of every page in scope
-(default: ``site/case-studies/*.html``) and reports four rules:
+(default: ``site/case-studies/*.html``) and reports four rules.
 
-1. ``print_media_missing`` — no ``@media print`` block at all.
+W336 (Wave 156, 2026-12-22): the print scope is no longer inline-only. It
+is every inline ``<style>`` body PLUS the text of every linked
+``<link rel="stylesheet">`` that applies in print (no ``media`` attribute,
+or a media list containing ``all``/``print``), resolved relative to the
+page. Remote/data URLs are skipped (air-gap: no fetch), ``@import`` chains
+are NOT followed, and a sheet missing on disk is disclosed
+(``external_sheets_missing``), never fatal. Sources:
+tools.jlvextension.com/css-print-stylesheet-generator and
+expressjs.org/how-to-add-a-print-stylesheet (the two standard print-CSS
+placements: a block inside the main sheet, or a linked sheet).
+
+1. ``print_media_missing`` — no ``@media print`` block in inline ``<style>``
+   or any linked print-relevant sheet.
 2. ``page_break_avoid_missing`` — a print block exists, but a break-critical
    class present on the page (substring match against ``card``, ``box``,
    ``strip``, ``table``, ``figure``, ``kpi``, ``tier``, ``panel``) has no
@@ -54,53 +66,50 @@ CLASS_ATTR_RE = re.compile(r"\bclass\s*=\s*[\"']([^\"']+)[\"']", re.I)
 HTML_COMMENT_RE = re.compile(r"<!--.*?-->", re.S)
 STYLE_BLOCK_RE = re.compile(r"<style\b[^>]*>(.*?)</style>", re.I | re.S)
 LINK_SHEET_RE = re.compile(r"<link\b[^>]*>", re.I)
+HREF_ATTR_RE = re.compile(r"\bhref\s*=\s*[\"']([^\"']+)[\"']", re.I)
+MEDIA_ATTR_RE = re.compile(r"\bmedia\s*=\s*[\"']([^\"']+)[\"']", re.I)
+REMOTE_SCHEMES = ("http://", "https://", "//", "data:")
 
 BREAK_CRITICAL_SUBSTRINGS = ("card", "box", "strip", "table", "figure", "kpi", "tier", "panel")
 
 
-def _extract_media_print_block(html: str) -> str:
-    """Concatenate every ``@media print { ... }`` block (brace-matched),
-    searching inline <style> bodies only (external sheets are out of scope
-    and disclosed as such in the JSON report)."""
-    bodies: List[str] = []
-    for style in STYLE_BLOCK_RE.findall(html):
-        bodies.append(style)
+def _brace_matched_blocks(text: str, header_re: "re.Pattern[str]") -> List[str]:
+    """Every brace-matched ``header_re ... { ... }`` block in ``text``.
+    Nesting-aware: an ``@page`` inside an ``@media print`` is found by BOTH
+    extractors, which is correct — each rule is evaluated in the merged
+    print scope."""
     found: List[str] = []
-    for body in bodies:
-        for m in PRINT_BLOCK_RE.finditer(body):
-            start = m.end() - 1  # at '{'
-            depth = 0
-            i = start
-            while i < len(body):
-                if body[i] == "{":
-                    depth += 1
-                elif body[i] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        found.append(body[start : i + 1])
-                        break
-                i += 1
-    return "\n".join(found)
+    for m in header_re.finditer(text):
+        start = m.end() - 1  # at '{'
+        depth = 0
+        i = start
+        while i < len(text):
+            if text[i] == "{":
+                depth += 1
+            elif text[i] == "}":
+                depth -= 1
+                if depth == 0:
+                    found.append(text[start : i + 1])
+                    break
+            i += 1
+    return found
 
 
-def _extract_at_page(html: str) -> str:
-    bodies = STYLE_BLOCK_RE.findall(html)
-    found: List[str] = []
+def _extract_media_print_block(bodies: List[str]) -> str:
+    """Concatenate every ``@media print { ... }`` block (brace-matched)
+    across the FULL print scope: inline <style> bodies AND the text of
+    every linked print-relevant sheet (W336)."""
+    blocks: List[str] = []
     for body in bodies:
-        for m in AT_PAGE_RE.finditer(body):
-            start = m.end() - 1
-            depth = 0
-            i = start
-            while i < len(body):
-                if body[i] == "{":
-                    depth += 1
-                elif body[i] == "}":
-                    depth -= 1
-                    if depth == 0:
-                        found.append(body[start : i + 1])
-                        break
-                i += 1
-    return "\n".join(found)
+        blocks.extend(_brace_matched_blocks(body, PRINT_BLOCK_RE))
+    return "\n".join(blocks)
+
+
+def _extract_at_page(bodies: List[str]) -> str:
+    blocks: List[str] = []
+    for body in bodies:
+        blocks.extend(_brace_matched_blocks(body, AT_PAGE_RE))
+    return "\n".join(blocks)
 
 
 def _has_external_sheets(html: str) -> bool:
@@ -110,6 +119,51 @@ def _has_external_sheets(html: str) -> bool:
         if re.search(r"\brel\s*=\s*[\"']stylesheet[\"']", tag, re.I) and "media" not in tag.lower():
             return True
     return False
+
+
+def _sheet_applies_in_print(tag: str) -> bool:
+    """True when the <link> carries no media attribute (CSS default
+    ``all``) or a media list containing ``all`` or ``print``. A
+    screen-only sheet cannot contribute print rules, so it is skipped."""
+    m = MEDIA_ATTR_RE.search(tag)
+    if not m:
+        return True
+    return any(tok.strip().lower() in ("all", "print") for tok in m.group(1).split(","))
+
+
+def _external_sheet_bodies(page_dir: Path, html: str) -> tuple:
+    """Resolve every print-relevant local ``<link rel="stylesheet">``
+    against the page's directory. Returns ``(bodies, parsed_hrefs,
+    missing_hrefs)``. Remote/data URLs are skipped; query/fragment
+    suffixes are stripped before resolution; duplicates resolve once;
+    a sheet missing on disk is disclosed, never fatal."""
+    bodies: List[str] = []
+    parsed: List[str] = []
+    missing: List[str] = []
+    stripped = HTML_COMMENT_RE.sub("", html)
+    seen: set = set()
+    for m in LINK_SHEET_RE.finditer(stripped):
+        tag = m.group(0)
+        if not re.search(r"\brel\s*=\s*[\"']stylesheet[\"']", tag, re.I):
+            continue
+        href_m = HREF_ATTR_RE.search(tag)
+        if not href_m:
+            continue
+        href = href_m.group(1).strip()
+        if not href or href.startswith(REMOTE_SCHEMES) or href in seen:
+            continue
+        seen.add(href)
+        if not _sheet_applies_in_print(tag):
+            continue
+        rel_path = re.split(r"[?#]", href, 1)[0]
+        target = (page_dir / rel_path).resolve()
+        try:
+            bodies.append(target.read_text(encoding="utf-8"))
+        except OSError:
+            missing.append(href)
+            continue
+        parsed.append(href)
+    return bodies, parsed, missing
 
 
 def _page_classes(html: str) -> List[str]:
@@ -124,15 +178,18 @@ def _page_classes(html: str) -> List[str]:
 def audit_page(path: Path, root: Path) -> Dict[str, Any]:
     html = path.read_text(encoding="utf-8")
     stripped = HTML_COMMENT_RE.sub("", html)
-    print_block = _extract_media_print_block(stripped)
-    at_page = _extract_at_page(stripped)
+    sheet_bodies, sheets_parsed, sheets_missing = _external_sheet_bodies(path.parent, stripped)
+    bodies = STYLE_BLOCK_RE.findall(stripped) + sheet_bodies
+    print_block = _extract_media_print_block(bodies)
+    at_page = _extract_at_page(bodies)
     violations: List[Dict[str, str]] = []
 
     if not print_block:
         violations.append({
             "file": str(path.relative_to(root)),
             "rule": "print_media_missing",
-            "detail": "no @media print block found in any inline <style>",
+            "detail": "no @media print block found in inline <style> or linked "
+                      "print-relevant sheets",
         })
     else:
         critical = sorted({
@@ -163,6 +220,8 @@ def audit_page(path: Path, root: Path) -> Dict[str, Any]:
         "file": str(path.relative_to(root)),
         "print_block_present": bool(print_block),
         "external_sheets": _has_external_sheets(stripped),
+        "external_sheets_parsed": sheets_parsed,
+        "external_sheets_missing": sheets_missing,
         "violations": violations,
     }
 
@@ -209,6 +268,11 @@ def main(argv: List[str] | None = None) -> int:
         "pages_audited": len(reports),
         "pages_with_print_block": sum(1 for r in reports if r["print_block_present"]),
         "external_sheet_pages": sum(1 for r in reports if r["external_sheets"]),
+        "pages_with_sheets_parsed": sum(1 for r in reports if r["external_sheets_parsed"]),
+        "sheets_missing": sorted(
+            f"{r['file']}::{href}"
+            for r in reports for href in r["external_sheets_missing"]
+        ),
         "violations": violations,
         "violation_count": len(violations),
     }
