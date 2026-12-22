@@ -1,0 +1,294 @@
+# check-img-alt.md
+
+schema: l3-portfolio/check-img-alt/v1
+
+files_scanned: 170
+images_total: 714
+missing_alt: 152
+empty_alt: 36
+filename_only_alt: 5
+decorative_ok: 3
+
+## Findings
+
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/en/README.en.md:9` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/en/README.en.md:29` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/092e5c12-0d49-4168-a590-0b0ef6a4f630`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/en/README.en.md:30` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/730b4114-8805-44a1-ab1a-04668f3c30a6`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/en/README.en.md:231` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/fr/README.fr.md:9` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/fr/README.fr.md:215` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/jp/README.ja.md:8` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/jp/README.ja.md:34` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/092e5c12-0d49-4168-a590-0b0ef6a4f630`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/jp/README.ja.md:35` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/730b4114-8805-44a1-ab1a-04668f3c30a6`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/jp/README.ja.md:237` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.han.md:9` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.han.md:203` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.md:8` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.md:34` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/092e5c12-0d49-4168-a590-0b0ef6a4f630`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.md:35` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/730b4114-8805-44a1-ab1a-04668f3c30a6`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.md:237` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/pt/README.pt.md:9` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/pt/README.pt.md:29` **filename-only-alt**: alt="image" src=`https://github.com/RafaelGodoyEbert/Retrieval-based-Voice-Conversion-WebUI/assets/78083427/d172e3e5-35f4-4876-9530-c28246919e9e`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/pt/README.pt.md:222` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/tr/README.tr.md:10` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/tr/README.tr.md:217` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/README.md:9` **missing-alt**: (no alt attribute) src=`https://counter.seku.su/cmoe?name=rvc&theme=r34`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/README.md:31` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/092e5c12-0d49-4168-a590-0b0ef6a4f630`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/README.md:32` **missing-alt**: (no alt attribute) src=`https://github.com/RVC-Project/Retrieval-based-Voice-Conversion-WebUI/assets/129054828/730b4114-8805-44a1-ab1a-04668f3c30a6`
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/README.md:231` **missing-alt**: (no alt attribute) src=`https://contrib.rocks/image?repo=RVC-Project/Retrieval-based-Voice-Conversion-WebUI`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md:5` **missing-alt**: (no alt attribute) src=`photos/team.png`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md:9` **empty-alt**: alt="" src=`charts/q4.png`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md:13` **filename-only-alt**: alt="logo.svg" src=`logo.svg`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md:17` **filename-only-alt**: alt="screenshot" src=`shots/shot-01.png`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md:21` **empty-alt**: alt="   " src=`hero.webp`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md:25` **empty-alt**: alt="" src=`assets/empty.png`
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/runs/audit-html-fixes/fix_table.md:10` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/ansi-styles/readme.md:7` **missing-alt**: (no alt attribute) src=`screenshot.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/cac/README.md:509` **missing-alt**: (no alt attribute) src=`http://i.giphy.com/v3FeH4swox9mg.gif`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:5` **missing-alt**: (no alt attribute) src=`https://user-images.githubusercontent.com/71256/29091486-fa38524c-7c37-11e7-895f-e7ec8e1039b6.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:122` **missing-alt**: (no alt attribute) src=`https://user-images.githubusercontent.com/71256/29092181-47f6a9e6-7c3a-11e7-9a14-1928d8a711cd.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:131` **missing-alt**: (no alt attribute) src=`https://user-images.githubusercontent.com/71256/29092033-b65f9f2e-7c39-11e7-8e32-f6f0d8e865c1.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:138` **missing-alt**: (no alt attribute) src=`https://user-images.githubusercontent.com/71256/29091486-fa38524c-7c37-11e7-895f-e7ec8e1039b6.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:142` **missing-alt**: (no alt attribute) src=`https://user-images.githubusercontent.com/71256/29091956-6bd78372-7c39-11e7-8c55-c948396d6edd.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:246` **missing-alt**: (no alt attribute) src=`https://user-images.githubusercontent.com/7143133/152083257-29034707-c42c-4959-8add-3cee850e6fcf.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:390` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/0/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:391` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/1/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:392` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/2/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:393` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/3/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:394` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/4/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:395` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/5/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:396` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/6/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:397` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/7/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:398` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/8/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:399` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/9/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:400` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/10/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:401` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/11/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:402` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/12/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:403` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/13/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:404` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/14/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:405` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/15/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:406` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/16/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:407` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/17/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:408` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/18/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:409` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/19/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:410` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/20/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:411` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/21/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:412` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/22/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:413` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/23/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:414` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/24/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:415` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/25/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:416` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/26/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:417` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/27/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:418` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/28/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:419` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/backer/29/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:426` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/0/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:427` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/1/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:428` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/2/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:429` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/3/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:430` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/4/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:431` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/5/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:432` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/6/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:433` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/7/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:434` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/8/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:435` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/9/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:436` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/10/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:437` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/11/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:438` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/12/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:439` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/13/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:440` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/14/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:441` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/15/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:442` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/16/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:443` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/17/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:444` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/18/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:445` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/19/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:446` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/20/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:447` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/21/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:448` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/22/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:449` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/23/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:450` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/24/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:451` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/25/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:452` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/26/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:453` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/27/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:454` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/28/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md:455` **missing-alt**: (no alt attribute) src=`https://opencollective.com/debug/sponsor/29/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/decimal.js/README.md:8` **empty-alt**: alt="" src=`https://data.jsdelivr.com/v1/package/npm/decimal.js/badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/decimal.js/README.md:25` **filename-only-alt**: alt="API" src=`https://raw.githubusercontent.com/MikeMcl/decimal.js/gh-pages/API.png`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:3` **empty-alt**: alt="" src=`https://img.shields.io/npm/v/@exodus/bytes?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:4` **empty-alt**: alt="" src=`https://img.shields.io/github/release/ExodusOSS/bytes?style=flat-square&logo=github`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:5` **empty-alt**: alt="" src=`https://img.shields.io/npm/dm/@exodus/bytes?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:6` **empty-alt**: alt="" src=`https://img.shields.io/npm/l/@exodus/bytes?style=flat-square&color=blue`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:7` **empty-alt**: alt="" src=`https://img.shields.io/github/check-runs/ExodusOSS/bytes/main?style=flat-square&logo=github`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:8` **empty-alt**: alt="" src=`https://img.shields.io/badge/Documentation-3178c6?style=flat-square&logo=TypeScript&logoColor=fff`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:108` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/encoding-browser.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:109` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/encoding-lite.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:110` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/encoding.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:111` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/text-encoding?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:112` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/iconv-lite/lib/index.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:113` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/whatwg-encoding?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:144` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/utf8.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:210` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/utf16.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:260` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/bigint.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:282` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/hex.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:301` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/base64.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:338` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/base32.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:380` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/bech32.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:414` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/base58.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:449` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/base58check.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:489` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/crc.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:504` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/wif.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:543` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/array.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:577` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/encoding.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:709` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/encoding-lite.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:769` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/encoding-browser.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md:792` **empty-alt**: alt="" src=`https://img.shields.io/bundlejs/size/@exodus/bytes/whatwg.js?style=flat-square`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:2` **missing-alt**: (no alt attribute) src=`https://github.com/thecodrr/fdir/raw/master/assets/fdir.gif`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:6` **missing-alt**: (no alt attribute) src=`https://img.shields.io/npm/v/fdir?style=for-the-badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:7` **missing-alt**: (no alt attribute) src=`https://img.shields.io/npm/dw/fdir?style=for-the-badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:8` **missing-alt**: (no alt attribute) src=`https://img.shields.io/codeclimate/maintainability-percentage/thecodrr/fdir?style=for-the-badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:9` **missing-alt**: (no alt attribute) src=`https://img.shields.io/coveralls/github/thecodrr/fdir?style=for-the-badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:10` **missing-alt**: (no alt attribute) src=`https://img.shields.io/bundlephobia/minzip/fdir?style=for-the-badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:11` **missing-alt**: (no alt attribute) src=`https://img.shields.io/badge/ProductHunt-Upvote-red?style=for-the-badge&logo=product-hunt`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:12` **missing-alt**: (no alt attribute) src=`https://img.shields.io/badge/dev.to-Read%20Blog-black?style=for-the-badge&logo=dev.to`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md:13` **missing-alt**: (no alt attribute) src=`https://img.shields.io/github/license/thecodrr/fdir?style=for-the-badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/jsdom/README.md:2` **empty-alt**: alt="" src=`logo.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/postcss/README.md:16` **empty-alt**: alt="" src=`https://cdn.evilmartians.com/badges/logo-no-label.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/punycode/README.md:1` **empty-alt**: alt="" src=`https://data.jsdelivr.com/v1/package/npm/punycode/badge`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:2` **missing-alt**: (no alt attribute) src=`https://rollupjs.org/rollup-logo.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:112` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/contributors.svg?width=890`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:118` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/backers.svg?width=890`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/0/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/1/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/10/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/11/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/12/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/13/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/14/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/2/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/3/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/4/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/5/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/6/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/7/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/8/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md:124` **missing-alt**: (no alt attribute) src=`https://opencollective.com/rollup/sponsor/9/avatar.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/strip-literal/README.md:23` **missing-alt**: (no alt attribute) src=`https://cdn.jsdelivr.net/gh/antfu/static/sponsors.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tinybench/README.md:402` **missing-alt**: (no alt attribute) src=`https://avatars.githubusercontent.com/u/37929992?v=4`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tinybench/README.md:407` **missing-alt**: (no alt attribute) src=`https://avatars.githubusercontent.com/u/36070057?v=4`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tinybench/README.md:407` **missing-alt**: (no alt attribute) src=`https://avatars.githubusercontent.com/u/5059100?v=4`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tinybench/README.md:420` **missing-alt**: (no alt attribute) src=`https://cdn.jsdelivr.net/gh/aslemammad/static/sponsors.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tldts/README.md:375` **missing-alt**: (no alt attribute) src=`https://opencollective.com/tldjs/contributors.svg?width=890`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vite/node_modules/postcss/README.md:16` **empty-alt**: alt="" src=`https://cdn.evilmartians.com/badges/logo-no-label.svg`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vite-node/README.md:2` **missing-alt**: (no alt attribute) src=`https://github.com/vitest-dev/vitest/blob/main/packages/vite-node/assets/vite-node.svg?raw=true`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vite-node/README.md:12` **missing-alt**: (no alt attribute) src=`https://img.shields.io/npm/v/vite-node?color=FCC72B&label=`
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vite-node/README.md:185` **missing-alt**: (no alt attribute) src=`https://cdn.jsdelivr.net/gh/antfu/static/sponsors.svg`
+- `/home/jonathon/Work2027/ops/research/fixtures/vexpivot_readability_sample_w391.md:31` **filename-only-alt**: alt="chart" src=`https://example.invalid/chart.png`
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-ET4-L2-LORA-CATALOG.md:9284` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-ET4-L2-LORA-CATALOG.md:9294` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-FLEET-RESILIENCE.md:6675` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-SUB3-GROK-AGENT914-STRATEGY.md:28010` **missing-alt**: (no alt attribute) src=`...`
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md:79` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md:89` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md:112` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md:124` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md:126` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md:131` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:90` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:91` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:92` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:93` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:130` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:131` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:132` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md:133` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-WAVE3-REFUEL-2026-12-08.md:90` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-WAVE3-REFUEL-2026-12-08.md:91` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-WAVE3-REFUEL-2026-12-08.md:131` **missing-alt**: (no alt attribute) src=``
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-WAVE3-REFUEL-2026-12-08.md:132` **missing-alt**: (no alt attribute) src=``
+
+## Per-file totals
+
+- `/home/jonathon/Work2027/glass_thorn/skills/character-refs/README.en.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/glass_thorn/skills/character-refs/README.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/glass_thorn/skills/novel-storyboard/README.en.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/glass_thorn/skills/novel-storyboard/README.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/en/README.en.md`: images=6 missing=4 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/fr/README.fr.md`: images=4 missing=2 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/jp/README.ja.md`: images=7 missing=4 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.han.md`: images=4 missing=2 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/kr/README.ko.md`: images=7 missing=4 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/pt/README.pt.md`: images=6 missing=2 empty=0 filename_only=1 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/docs/tr/README.tr.md`: images=4 missing=2 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l2-glassthorn/rvc/Retrieval-based-Voice-Conversion-WebUI/README.md`: images=6 missing=4 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-27-jepa-world-model-latent-prediction-eval.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-28-test-time-compute-verifier-eval.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-30-coding-rl-verifiable-rewards-eval.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-31-live-3toad-moe-kv-slo.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-32-otel-genai-trace-silent-zombie.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-33-guardrail-injection-precision-recall.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-34-citation-entailment-pareto.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-35-adversarial-guardrail-rag-eval.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies/case-study-36-test-time-compute-memory-eval.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/bad.md`: images=7 missing=1 empty=3 filename_only=2 decorative_ok=1
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops/qa/img_alt_fixture/good.md`: images=6 missing=0 empty=0 filename_only=0 decorative_ok=2
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/runs/audit-html-fixes/fix_table.md`: images=1 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/tools/case_study_md_example.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/rd-labs/coding-rl-verifiable-rewards-eval/CODING-RL-VERIFIABLE-REWARDS-FINDINGS-2026-12-18.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l3-portfolio/rd-labs/test-time-compute-and-agentic-memory-eval/TEST-TIME-COMPUTE-AND-MEMORY-EVAL-2026-12-18.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/ansi-styles/readme.md`: images=1 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/aria-query/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@babel/code-frame/node_modules/js-tokens/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/cac/README.md`: images=15 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/canvas-confetti/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/chai/README.md`: images=8 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/check-error/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/csstype/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/debug/README.md`: images=71 missing=66 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/decimal.js/README.md`: images=6 missing=0 empty=1 filename_only=1 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/deep-eql/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/dequal/readme.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/dom-accessibility-api/README.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/entities/readme.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@exodus/bytes/README.md`: images=44 missing=0 empty=28 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/expect-type/README.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/fdir/README.md`: images=9 missing=9 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/is-potential-custom-element-name/README.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/jsdom/README.md`: images=1 missing=0 empty=1 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/loupe/README.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/ms/readme.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/next/README.md`: images=5 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/parse5-parser-stream/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/parse5/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/pathval/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/picomatch/README.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/playwright/README.md`: images=6 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@playwright/test/README.md`: images=6 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/postcss/README.md`: images=1 missing=0 empty=1 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/punycode/README.md`: images=3 missing=0 empty=1 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/qs/README.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/rollup/README.md`: images=27 missing=18 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/sharp/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/siginfo/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/source-map-js/README.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/std-env/README.md`: images=3 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/stripe/README.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/strip-literal/README.md`: images=2 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/styled-jsx/readme.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@testing-library/dom/README.md`: images=169 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/@testing-library/react/README.md`: images=144 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tinybench/README.md`: images=7 missing=4 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tinyglobby/README.md`: images=2 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/tldts/README.md`: images=1 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/typescript/README.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/undici/docs/docs/index.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/undici/README.md`: images=4 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vite/node_modules/postcss/README.md`: images=1 missing=0 empty=1 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vite-node/README.md`: images=3 missing=3 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/l4-saas/vexpivot/apps/web/node_modules/vitest/README.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/ops/research/fixtures/vexpivot_readability_sample_w391.md`: images=1 missing=0 empty=0 filename_only=1 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-ET4-L2-LORA-CATALOG.md`: images=2 missing=2 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-ET6-REPO-HYGIENE.md`: images=1 missing=0 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-FLEET-RESILIENCE.md`: images=1 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/CONTINUOUS-SUB3-GROK-AGENT914-STRATEGY.md`: images=1 missing=1 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/mirofish-kids-rescore-20261208/run1-critique.md`: images=6 missing=6 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-2026-12-08.md`: images=8 missing=8 empty=0 filename_only=0 decorative_ok=0
+- `/home/jonathon/Work2027/state/reports/MIROFISH-OPENWEBUI-KIDS-CRITIQUE-WAVE3-REFUEL-2026-12-08.md`: images=4 missing=4 empty=0 filename_only=0 decorative_ok=0
