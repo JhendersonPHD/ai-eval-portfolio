@@ -1527,3 +1527,30 @@ body.landing-page :where(div,figure,main,section,article,aside,nav,pre,table):fo
   body.landing-page .intro-actions .btn{min-height:46px!important;min-width:44px;box-sizing:border-box}
   body.landing-page .explainer-meta .ex-cta{min-height:46px;min-width:44px;box-sizing:border-box}
 }
+
+/* W333 (Wave 153): metric-highlight chips + unified kicker on the flagship
+   explainer cards. Chips are NOT decorative: every chip string is an exact
+   substring of its own card's <p>, so a chip can never claim a number the
+   card does not already state. (Asserted by test_wave333.)
+
+   `.ex-top` was flex row + nowrap, so the one long kicker ("Flagship Deep
+   Dive · CS 16") wrapped to two lines at 375px while the other 13 stayed on
+   one, misaligning the cards. `flex-wrap` + a non-shrinking kicker keeps the
+   spec on the right when it fits and drops it below when it does not.
+
+   Chips are non-interactive, so SC 2.5.5 does not apply; they are 22px tall
+   and must stay outside the 44px tap floor W331 scans for. */
+body.landing-page .explainer-meta .ex-top{flex-wrap:wrap}
+body.landing-page .explainer-meta .ex-kicker{flex:0 0 auto}
+body.landing-page .explainer-meta .ex-chips{
+  display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0;
+}
+body.landing-page .explainer-meta .ex-chip{
+  display:inline-flex;align-items:center;padding:3px 8px;border-radius:var(--l-r-sm);
+  border:1px solid var(--l-line-2);background:var(--l-cy-soft);
+  font-family:var(--l-mono);font-size:10px;line-height:1.4;color:var(--l-fg);
+}
+/* Light theme: --l-cy-soft is a translucent cyan that would drop the chip text
+   under 4.5:1 on the light surfaces, so the chip ink is stepped down to
+   --l-fg-2, which is the darkest ink the sheet declares for small text. */
+[data-theme=light] body.landing-page .explainer-meta .ex-chip{color:var(--l-fg-2)}
