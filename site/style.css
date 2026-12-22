@@ -1167,3 +1167,26 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
 }
 @media (prefers-reduced-motion:reduce){.po-disc{transition:none}}
+
+/* ------------------------- W326 poster skeleton + reduced-motion handoff ---- */
+.video-shell::before{
+  content:"";position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    linear-gradient(180deg,rgba(230,237,247,.055),rgba(230,237,247,0) 58%),
+    linear-gradient(100deg,#0d1526 38%,#18233a 50%,#0d1526 62%);
+  background-size:100% 100%,240% 100%;
+  background-repeat:no-repeat;
+  animation:vs-skeleton-sweep 1.5s ease-in-out infinite;
+  transition:opacity .4s ease;
+}
+.video-shell[data-poster-ready]::before{opacity:0}
+.video-shell[data-poster-failed]::before{animation:none;background:#0d1526}
+.video-shell:has(> video:playing)::before{opacity:0}
+@keyframes vs-skeleton-sweep{
+  0%{background-position:0 0,130% 0}
+  100%{background-position:0 0,-130% 0}
+}
+@media (prefers-reduced-motion:reduce){
+  .video-shell::before{animation:none}
+  .video-shell[data-poster-ready]::before{transition:none}
+}
