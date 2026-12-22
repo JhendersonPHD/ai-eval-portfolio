@@ -70,6 +70,49 @@ MIN_ITEM_CHARS = 20
 # --------------------------------------------------------------------------
 
 STUDIES: dict[str, dict] = {
+    "pass-at-k-confidence-bands": {
+        "title": "CS 37 — Pass@k Confidence Bands & Elbow Detection",
+        "method": [
+            "Ran the unbiased pass@k estimator 1 - C(n-c,k)/C(n,k) over a seeded six-problem fixture (70 total trials) with per-problem n and c fixed by the fixture, so every curve point is reproducible bit-for-bit from the input JSON.",
+            "Attached a normal-approximation confidence band (z = 1.96) to each k from the standard error of the per-problem estimates, and published lo/hi alongside the mean instead of a bare point estimate.",
+            "Declared the elbow k* as the largest k >= 2 whose marginal gain over the previous k is at least the 1.0-point threshold (the last qualifying k wins, so non-monotonic gains are honoured), which is a rule a reader can re-apply rather than an eyeballed kink.",
+        ],
+        "metric": "Mean pass@k on the seeded fixture",
+        "axis": ("k = 1", "k = 4 (elbow)"),
+        "before": {"label": "58.3%", "value": 58.3,
+                   "note": "single sample per problem"},
+        "after": {"label": "99.0%", "value": 99.0,
+                  "note": "elbow k*, CI [97.8, 100.0]"},
+        "caption": ("Pass@k on the same six-problem fixture, k = 1 versus the "
+                    "elbow k* = 4. Both values are quoted in the study text above."),
+        "limitations": [
+            "This is a seeded fixture, not a model benchmark: the six problems carry fixed success counts chosen by the input file, so the curve validates the estimator and the band, and says nothing about any model's pass@k.",
+            "The band is a normal approximation at z = 1.96 over six problems, which understates tail risk at small n; the per-problem spread (50% to 75% at k = 1) is wider than the band suggests.",
+            "The elbow rule is threshold-dependent: k* = 4 is the largest k whose marginal gain clears the 1.0-point default, so a different --elbow value (or a fixture whose gains flatten earlier) moves k*.",
+        ],
+        "repro_scope": "full",
+        "repro_command": (
+            "python3 tools/pass_at_k_confidence_svg.py "
+            "tools/pass_at_k_confidence_example.json "
+            "--out runs/pass-at-k-confidence/pass_at_k_confidence.svg "
+            "--check runs/pass-at-k-confidence"
+        ),
+        "repro_note": (
+            "Full reproduction: the estimator, the fixture, and the artifacts are "
+            "all in this repository, so the command below re-derives the numbers "
+            "above from the input file and fails if the committed SVG or results "
+            "drift from them."
+        ),
+        "video_slug": "pass-at-k-confidence-bands-30s",
+        "source": {
+            "path": "runs/pass-at-k-confidence/results.json",
+            "pointers": {
+                "before": "/curve/0/mean@%",
+                "after": "/curve/3/mean@%",
+            },
+            "round": {"before": 1, "after": 1},
+        },
+    },
     "qwen4-3toad-mtp-cache-agent914": {
         "title": "CS 25 — Qwen4 3-Toad MTP Cache + Agent914",
         "method": [
@@ -230,7 +273,8 @@ def _esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def render_chart(metric: str, before: dict, after: dict, source: dict | None = None) -> str:
+def render_chart(metric: str, before: dict, after: dict, source: dict | None = None,
+                 axis: tuple[str, str] = ("Before", "After")) -> str:
     """A two-bar before/after chart under the inline-SVG byte budget.
 
     Each bar carries `data-cs-value` with the display string the page's own
@@ -255,13 +299,23 @@ def render_chart(metric: str, before: dict, after: dict, source: dict | None = N
     span = 300.0
     wb = max(4.0, round(span * before["value"] / top, 1))
     wa = max(4.0, round(span * after["value"] / top, 1))
-    label = _esc(f"{metric}: {before['label']} before versus {after['label']} after")
+    axis_before, axis_after = axis
+    if axis == ("Before", "After"):
+        # The default pair keeps the published wording, so re-rendering the
+        # six existing pages stays byte-identical.
+        label = _esc(f"{metric}: {before['label']} before versus {after['label']} after")
+    else:
+        label = _esc(f"{metric}: {before['label']} versus {after['label']}")
     prov = ""
     if source and source.get("path"):
         pointers = ";".join(
             f"{name}={ptr}" for name, ptr in source["pointers"].items())
         prov = (f' data-cs-source="{_esc(source["path"])}"'
                 f' data-cs-source-pointers="{_esc(pointers)}"')
+        round_spec = source.get("round")
+        if round_spec:
+            rounds = ";".join(f"{name}={int(n)}" for name, n in round_spec.items())
+            prov += f' data-cs-source-round="{_esc(rounds)}"'
     elif source and source.get("unverified_reason"):
         prov = (f' data-cs-source-state="unverified"'
                 f' data-cs-unverified-reason="{_esc(source["unverified_reason"])}"')
@@ -270,13 +324,13 @@ def render_chart(metric: str, before: dict, after: dict, source: dict | None = N
         f'width="480" height="132" style="max-width:100%;height:auto" '
         f'data-cs-chart="before-after"{prov}>'
         f'<text x="0" y="14" fill="currentColor" font-size="12">{_esc(metric)}</text>'
-        f'<text x="0" y="40" fill="currentColor" font-size="11">Before</text>'
+        f'<text x="0" y="40" fill="currentColor" font-size="11">{_esc(axis_before)}</text>'
         f'<rect x="64" y="30" width="{span}" height="14" rx="7" fill="currentColor" opacity="0.18"/>'
         f'<rect x="64" y="30" width="{wb}" height="14" rx="7" fill="currentColor" opacity="0.55" '
         f'data-cs-bar="before" data-cs-value="{_esc(before["label"])}"/>'
         f'<text x="64" y="58" fill="currentColor" font-size="11">'
         f'{_esc(before["label"])} &mdash; {_esc(before["note"])}</text>'
-        f'<text x="0" y="84" fill="currentColor" font-size="11">After</text>'
+        f'<text x="0" y="84" fill="currentColor" font-size="11">{_esc(axis_after)}</text>'
         f'<rect x="64" y="74" width="{span}" height="14" rx="7" fill="currentColor" opacity="0.18"/>'
         f'<rect x="64" y="74" width="{wa}" height="14" rx="7" fill="currentColor" opacity="0.85" '
         f'data-cs-bar="after" data-cs-value="{_esc(after["label"])}"/>'
@@ -291,22 +345,28 @@ def render_chart(metric: str, before: dict, after: dict, source: dict | None = N
 def render_block(slug: str, spec: dict | None = None) -> str:
     """The full evidence block for one study."""
     spec = spec or STUDIES[slug]
-    page = f"site/case-studies/{slug}.html"
     steps = "".join(f"<li>{_esc(s)}</li>" for s in spec["method"])
     limits = "".join(f"<li>{_esc(s)}</li>" for s in spec["limitations"])
     chart = render_chart(spec["metric"], spec["before"], spec["after"],
-                         spec.get("source"))
-    command = (
+                         spec.get("source"), spec.get("axis", ("Before", "After")))
+    caption = spec.get("caption", "Before and after on the same configuration. "
+                                   "Both values are quoted in the study text above.")
+    page = f"site/case-studies/{slug}.html"
+    repro_scope = spec.get("repro_scope", "artifact-only")
+    command = spec.get("repro_command") or (
         f"python3 scripts/check_case_study_sections.py --files {page}\n"
         f"python3 scripts/generate_project_overview_videos.py --only {spec['video_slug']}"
     )
-    scope = (
-        f"Artifact-only reproduction. This repository does not contain "
-        f"{spec['missing_harness']}, so the measured numbers above cannot be "
-        f"re-derived here and this command does not claim to re-run them. What it "
-        f"does re-run is the page's own structural gate and the 30-second explainer "
-        f"render; the measurement harness is named in the study's Artifacts section."
-    )
+    if repro_scope == "full":
+        scope = spec["repro_note"]
+    else:
+        scope = (
+            f"Artifact-only reproduction. This repository does not contain "
+            f"{spec['missing_harness']}, so the measured numbers above cannot be "
+            f"re-derived here and this command does not claim to re-run them. What it "
+            f"does re-run is the page's own structural gate and the 30-second explainer "
+            f"render; the measurement harness is named in the study's Artifacts section."
+        )
     return f"""{START}
 <section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
   <section data-cs-section="method" style="margin:0 0 24px">
@@ -316,14 +376,14 @@ def render_block(slug: str, spec: dict | None = None) -> str:
   <section data-cs-section="results" style="margin:0 0 24px">
     <h2>Results Chart &mdash; {_esc(spec['metric'])}</h2>
     <figure style="margin:0">{chart}
-      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+      <figcaption style="font-size:13px;opacity:0.8">{_esc(caption)}</figcaption>
     </figure>
   </section>
   <section data-cs-section="limitations" style="margin:0 0 24px">
     <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
     <ul>{limits}</ul>
   </section>
-  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+  <section data-cs-section="reproduce" data-cs-repro-scope="{_esc(repro_scope)}" style="margin:0">
     <h2>Reproduce &mdash; Copy-Paste Command</h2>
     <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">{_esc(scope)}</p>
     <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>{_esc(command)}</code></pre>

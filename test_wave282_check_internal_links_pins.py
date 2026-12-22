@@ -179,11 +179,11 @@ def test_cli_json_flag_parseable(tmp_path, capsys):
 
 def test_live_site_exact_census():
     res = CIL.check_site(CIL.DEFAULT_SITE)
-    assert res["pages"] == 55
-    assert res["refs_total"] == 1796
-    assert res["refs_checked"] == 1345
+    assert res["pages"] == 56
+    assert res["refs_total"] == 1851
+    assert res["refs_checked"] == 1391
     assert res["broken"] == []
-    assert res["skips"] == {"fragment": 101, "skip:data": 5, "skip:https": 334, "skip:mailto": 11}
+    assert res["skips"] == {"fragment": 108, "skip:data": 5, "skip:https": 336, "skip:mailto": 11}
 
 
 def test_live_site_census_floor():

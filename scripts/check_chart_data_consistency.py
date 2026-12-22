@@ -205,6 +205,29 @@ def _pointers(svg: str) -> dict[str, tuple[str, str]]:
     return out
 
 
+def _rounding(svg: str) -> dict[str, int]:
+    """`data-cs-source-round="before=1;after=1"` -> `{"before": 1, ...}`.
+
+    A chart label is a *display* string, so it rounds its source: a page
+    printing "58.3%" over a source leaf of 58.3333 is honest, not wrong.
+    Declaring the decimal places the label prints lets the value law allow
+    exactly half a unit in the last printed digit and nothing more — an
+    undeclared round stays an exact comparison.
+    """
+    raw = _attrs(svg).get("data-cs-source-round", "")
+    out: dict[str, int] = {}
+    for part in raw.split(";"):
+        part = part.strip()
+        if not part or "=" not in part:
+            continue
+        name, places = part.split("=", 1)
+        try:
+            out[name.strip()] = int(places.strip())
+        except ValueError:
+            continue
+    return out
+
+
 def check_svg(svg: str, rel: str, repo: Path = REPO) -> list[dict]:
     """Every violation in one inline chart."""
     out: list[dict] = []
@@ -233,6 +256,7 @@ def check_svg(svg: str, rel: str, repo: Path = REPO) -> list[dict]:
 
     # ---- labels
     parsed: dict[str, tuple[float, str]] = {}
+    label_factor: dict[str, float] = {}
     for name, a in bars:
         raw = a.get("data-cs-value", "")
         try:
@@ -246,6 +270,8 @@ def check_svg(svg: str, rel: str, repo: Path = REPO) -> list[dict]:
         except KeyError:
             add("chart_unit_unknown",
                 f"{name}: unit {unit!r} is not in the convertible table")
+            continue
+        label_factor[name] = UNITS[unit.strip().lower()][1]
     if len(parsed) != len(bars):
         return out
 
@@ -322,6 +348,7 @@ def check_svg(svg: str, rel: str, repo: Path = REPO) -> list[dict]:
         return out
 
     pointers = _pointers(svg)
+    rounding = _rounding(svg)
     missing = [name for name, _ in bars if name not in pointers]
     if missing:
         add("chart_source_pointers_missing",
@@ -348,7 +375,17 @@ def check_svg(svg: str, rel: str, repo: Path = REPO) -> list[dict]:
                 add("chart_unit_unknown",
                     f"{name}: source unit {src_unit!r} is not in the convertible table")
                 continue
-        if abs(plotted - wanted) > 0:
+        places = rounding.get(name)
+        if places is not None and places >= 0:
+            # Half a unit in the last printed digit, expressed in the chart's
+            # base unit: a label printing `58.3%` over a leaf of 58.3333 is
+            # honest, and one printing `58.4%` is not. The allowance is
+            # exactly the label's own resolution — declaring more decimals
+            # than the label prints cannot widen it.
+            tolerance = 0.5 * (10 ** -places) * label_factor[name]
+        else:
+            tolerance = 0.0
+        if abs(plotted - wanted) > tolerance:
             delta = abs(plotted - wanted) / abs(wanted) if wanted else abs(plotted - wanted)
             out.append({"file": rel, "rule": "chart_value_mismatch",
                         "detail": f"{name}: chart plots {plotted} {base or 'units'} but "

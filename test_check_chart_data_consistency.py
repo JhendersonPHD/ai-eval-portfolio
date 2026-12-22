@@ -205,6 +205,65 @@ def test_relative_tolerance_suppresses_only_small_deltas(tmp_path, capsys):
     assert CD.main(root + ["--rel-tol", "0.5", "--json"]) == 1
 
 
+# ------------------------------------------- declared display rounding law
+
+def _rounded_svg(before: float, after: float, rounds: str | None = None) -> str:
+    """A percentage chart whose labels round a 4-decimal source.
+
+    Widths are the geometry the labels imply, so these cases exercise the value
+    law alone instead of also tripping the geometry law.
+    """
+    top = max(before, after)
+    wb = max(4.0, round(300.0 * before / top, 1))
+    wa = max(4.0, round(300.0 * after / top, 1))
+    extra = f' data-cs-source-round="{rounds}"' if rounds else ""
+    return (
+        f'<svg role="img" aria-label="t" viewBox="0 0 480 132" '
+        f'data-cs-chart="before-after" data-cs-source="runs/demo/results.json" '
+        f'data-cs-source-pointers="before=/c/0/mean@%;after=/c/1/mean@%"{extra}>'
+        f'<rect x="64" y="30" width="{wb}" height="14" data-cs-bar="before" '
+        f'data-cs-value="{before}%"/>'
+        f'<rect x="64" y="74" width="{wa}" height="14" data-cs-bar="after" '
+        f'data-cs-value="{after}%"/>'
+        f'</svg>'
+    )
+
+
+_ROUNDED_REPO = {"c": [{"mean": 58.3333}, {"mean": 98.9941}]}
+
+
+def test_a_label_may_round_its_source_only_when_it_declares_the_places(tmp_path):
+    repo = _source_json(tmp_path, _ROUNDED_REPO)
+    svg = _rounded_svg(58.3, 99.0, "before=1;after=1")
+    assert CD.check_svg(svg, "p.html", repo) == []
+
+
+def test_an_undeclared_round_still_demands_an_exact_match(tmp_path):
+    repo = _source_json(tmp_path, _ROUNDED_REPO)
+    svg = _rounded_svg(58.3, 99.0)
+    assert _rules(CD.check_svg(svg, "p.html", repo)) == {"chart_value_mismatch"}
+
+
+def test_declared_rounding_does_not_license_a_wrong_digit(tmp_path):
+    repo = _source_json(tmp_path, _ROUNDED_REPO)
+    svg = _rounded_svg(58.4, 99.0, "before=1;after=1")
+    assert "chart_value_mismatch" in _rules(CD.check_svg(svg, "p.html", repo))
+
+
+def test_declaring_more_places_than_the_label_prints_does_not_widen_it(tmp_path):
+    repo = _source_json(tmp_path, _ROUNDED_REPO)
+    svg = _rounded_svg(58.3, 99.0, "before=3;after=3")
+    assert "chart_value_mismatch" in _rules(CD.check_svg(svg, "p.html", repo))
+
+
+def test_a_zero_place_round_allows_only_whole_units(tmp_path):
+    repo = _source_json(tmp_path, _ROUNDED_REPO)
+    assert CD.check_svg(_rounded_svg(58, 99, "before=0;after=0"),
+                        "p.html", repo) == []
+    assert "chart_value_mismatch" in _rules(
+        CD.check_svg(_rounded_svg(59, 99, "before=0;after=0"), "p.html", repo))
+
+
 # ------------------------------------------------------- unbacked honesty
 
 def test_chart_with_no_source_and_no_state_fails(tmp_path):
@@ -346,7 +405,7 @@ def test_template_declares_provenance_for_every_study():
 
 def test_coverage_gap_is_reported():
     cov = CD.census()
-    assert cov["declared_charts"] == 6
+    assert cov["declared_charts"] == 7
     assert cov["inline_svgs"] > cov["declared_charts"]
     assert cov["undeclared_svgs"] == cov["inline_svgs"] - cov["declared_charts"]
 
@@ -375,4 +434,4 @@ def test_cli_exit_codes_and_json(tmp_path, capsys):
     payload = json.loads(capsys.readouterr().out)
     assert payload["violations"] == []
     assert len(payload["advisories"]) == 1
-    assert payload["coverage"]["declared_charts"] == 6
+    assert payload["coverage"]["declared_charts"] == 7

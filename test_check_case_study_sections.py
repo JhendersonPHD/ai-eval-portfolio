@@ -278,7 +278,18 @@ def test_every_published_case_study_passes():
 
 
 def test_registry_covers_every_published_case_study():
-    published = {p.stem for p in CASE_STUDY_DIR.glob("*.html")}
+    """Every page that ships an evidence block is in the registry.
+
+    The law is about the block, not the directory: a study published at
+    ``site/<slug>.html`` (CS 29/36/37 style) carries the same block and must be
+    registered too, or its chart/method/limitations would be un-owned.
+    """
+    published = {
+        p.stem
+        for p in sorted((REPO / "site").rglob("*.html"))
+        if TPL.START in p.read_text(encoding="utf-8")
+    }
+    assert published, "no published pages carry an evidence block"
     assert published == set(TPL.STUDIES), \
         f"registry/published mismatch: {published ^ set(TPL.STUDIES)}"
 
