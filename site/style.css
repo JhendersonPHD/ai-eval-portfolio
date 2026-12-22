@@ -586,6 +586,13 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
     --line:#cbd5e1;--line2:#94a3b8;
     --fg:#111111;--fg2:#1e293b;--muted:#334155;--dim:#334155;
     --accent:#1d4ed8;--accent2:#4338ca;--ok:#047857;--warn:#92400e;
+    /* W337 (Wave 157): dedicated light-surface print tokens. The W334 block
+       used to re-type these exact values as literals at every use site;
+       naming them makes the paper-ink contract greppable and immune to
+       theme-token drift. Values are byte-identical to the literals they
+       replace, so every W334 contrast measurement is unchanged. */
+    --print-ink:#111111;--print-ink-soft:#334155;
+    --print-accent:#0f5132;--print-line:#94a3b8;
   }
   .nav,.cta,.tbtn,.theme,.copy-btn,.skip-link{position:static;display:none!important}
   body{background:#fff!important;color:#111!important}
@@ -1249,10 +1256,13 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
       and the per-study *-kpi / *-kpis grids all computed break-inside:auto
       in print scope, so a card could split across a page boundary.
 
-   All colours are literal on purpose: print is the one medium where the
-   theme tokens are already overridden to a white sheet above, and a token
-   that resolves to a dark-theme value on paper is exactly the bug class this
-   block exists to remove. */
+   Colours are NOT literals since W337 (Wave 157): they are dedicated
+   light-surface --print-* tokens defined in the print theme-override block
+   above, byte-identical to the literals this block used to carry. The
+   rationale is unchanged — print is the one medium where a dark-theme token
+   resolving on white paper is exactly the bug class this block exists to
+   remove — but the values now live in one greppable place instead of being
+   re-typed at each use site. */
 @media print{
   /* -- video shell: keep the poster, drop the black backdrop and scrims -- */
   .video-shell > video{background:#fff!important}
@@ -1260,8 +1270,8 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .play-overlay,.po-disc,.vs-kbd-hint,.duration-badge{display:none!important}
 
   /* -- real content re-inked for white paper (was 1.74:1 / 1.69:1) -- */
-  .video-explainer .ve-kicker{color:#334155!important}
-  .video-explainer .ve-cta{color:#0f5132!important;border-color:#0f5132!important}
+  .video-explainer .ve-kicker{color:var(--print-ink-soft)!important}
+  .video-explainer .ve-cta{color:var(--print-accent)!important;border-color:var(--print-accent)!important}
 
   /* -- verdict chips + simulator controls. The page-level inline <style>
         declares these AFTER this sheet, so every declaration here is
@@ -1269,11 +1279,11 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
         on its own tinted fill was 3.81:1, under the 4.5:1 SC 1.4.3 floor. -- */
   .cs24-verdict,.kv-verdict,.av-verdict,
   .cs24-toggle,.cs24-tab,.cs24-chip,.av-tab,.kv-meter-bar{
-    background:#fff!important;border-color:#94a3b8!important;color:#111!important;
+    background:#fff!important;border-color:var(--print-line)!important;color:var(--print-ink)!important;
   }
   .cs24-verdict *,.kv-verdict *,.av-verdict *,
   .cs24-toggle *,.cs24-tab *,.cs24-chip *,.av-tab *,.kv-meter-bar *{
-    color:#111!important;
+    color:var(--print-ink)!important;
   }
 
   /* -- sections break freely; the page-sized units carry the guard -- */
