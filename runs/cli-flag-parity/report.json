@@ -1,0 +1,47 @@
+{
+  "wave": 335,
+  "tool": "ops/qa/check_cli_flag_parity.py",
+  "fix_run": {
+    "spec": "ops/qa/flag_parity_fixture/mixed.json",
+    "rc": 2,
+    "sha256": "622ed60ca56d670c6181c3e8eb5f36f1ac42d1290e05574c5a85f9f6418832c5",
+    "counts_by_kind": {
+      "help_duplicate_flag": 1,
+      "readme_duplicate_flag": 1,
+      "readme_flag_no_description": 2,
+      "stale_flag": 2,
+      "undocumented_flag": 5
+    },
+    "counts_by_priority": {
+      "P1": 7,
+      "P2": 2,
+      "P3": 2
+    }
+  },
+  "live_run": {
+    "spec": "runs/cli-flag-parity/spec_live.json",
+    "spec_sha256": "55c0c5bba86dd43f612fba42c8466153c94d3a6254aa867f73a4cd0037833d08",
+    "rc": 2,
+    "table_sha256": "aa8ae2f5d2073e22e6c8b9228a66d08261f5fe11650c2d3fcd6ecd131640008d",
+    "help_flags": 5,
+    "readme_flags": 11,
+    "counts_by_kind": {
+      "readme_duplicate_flag": 1,
+      "stale_flag": 10,
+      "undocumented_flag": 4
+    },
+    "counts_by_priority": {
+      "P1": 14,
+      "P2": 1
+    }
+  },
+  "determinism": {
+    "fix_table": "byte-identical re-render, cmp clean",
+    "live_table": "byte-identical re-render, cmp clean"
+  },
+  "live_notes": [
+    "spec_live.json pins check_jsonld_fields.py --help (captured 2026-12-21) + repo README.md; the table is a pure function of the spec.",
+    "LIVE truth: README usage tables document flags of MANY CLIs (11 flag cells) while check_jsonld_fields.py exposes 5 -> 4 undocumented (its own --help/--root/--json/--out minus the -h documented elsewhere) + 10 stale (other CLIs' flags) + 1 readme duplicate. Honest cross-CLI debt, not a tool defect.",
+    "fix_table.md = committed mixed.json fixture: 11 findings (P1 7 / P2 2 / P3 2) exercising all five kinds."
+  ]
+}
