@@ -1,0 +1,49 @@
+{
+  "title": "Agent Trajectory <demo> & notes",
+  "steps": [
+    {
+      "id": "t1",
+      "kind": "thought",
+      "label": "Plan: search then verify",
+      "detail": "Pick sources",
+      "duration_ms": 400,
+      "tokens": 30
+    },
+    {
+      "id": "t2",
+      "kind": "tool_call",
+      "label": "search_web <query>",
+      "detail": "SearXNG",
+      "duration_ms": 1200
+    },
+    {
+      "id": "t3",
+      "kind": "observation",
+      "label": "8 results",
+      "detail": "Top hit: docs",
+      "duration_ms": 80
+    },
+    {
+      "id": "t4",
+      "kind": "error",
+      "label": "fetch_url 404",
+      "detail": "Retry once",
+      "duration_ms": 300
+    },
+    {
+      "id": "t5",
+      "kind": "tool_call",
+      "label": "fetch_url retry",
+      "detail": "OK",
+      "duration_ms": 900
+    },
+    {
+      "id": "t6",
+      "kind": "final",
+      "label": "Answer written",
+      "detail": "Done",
+      "duration_ms": 0,
+      "tokens": 12
+    }
+  ]
+}
