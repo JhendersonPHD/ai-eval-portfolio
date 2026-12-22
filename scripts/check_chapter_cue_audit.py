@@ -30,6 +30,11 @@ Laws (all findings carry measured seconds — no boolean-only findings):
                 chain, covered + total_gap == span (float tolerance).
                 Findings are deterministically SORTED (kind, cue, index)
                 so two runs on one file are byte-identical.
+  P6 budget    every cue duration (end - start) must not exceed the
+               chapter budget (default 90.0s, --chapter-budget); the
+               budget is INCLUSIVE — exactly the budget is clean; an
+               overlong cue reports the EXACT overrun seconds past the
+               budget (W331; spec 90-second intro showcase law).
 
 Fail-closed extras (findings, not silent skips): a missing WEBVTT header,
 zero cues, and cue blocks whose timing line does not parse.
@@ -46,7 +51,7 @@ Exit codes: 0 = clean, 2 = findings (including an unreadable source).
 
 W330 sweep wiring: with NO positional source the CLI becomes a portfolio
 SWEEP — every **/*.vtt under --root (default ".") is audited with the same
-P1-P5 laws, consolidated into reports/chapter-cue-audit.{md,json} (schema
+P1-P6 laws, consolidated into reports/chapter-cue-audit.{md,json} (schema
 l3-portfolio/chapter-cue-audit-sweep/v1: per-file sections + totals; rc 0
 only when every file is clean; zero sources = fail-closed rc 2).
 """
@@ -64,6 +69,7 @@ FLOAT_TOL = 1e-6
 SWEEP_SCHEMA = "l3-portfolio/chapter-cue-audit-sweep/v1"
 SWEEP_MD_DEFAULT = "reports/chapter-cue-audit.md"
 SWEEP_JSON_DEFAULT = "reports/chapter-cue-audit.json"
+CHAPTER_BUDGET_S = 90.0  # W331 chapter budget law: inclusive per-cue ceiling (seconds)
 
 _HEADER = "WEBVTT"
 _TS_RE = re.compile(
@@ -160,8 +166,10 @@ def _union_seconds(intervals: List[Tuple[float, float]]) -> float:
     return sum(e - s for s, e in merged)
 
 
-def audit_cues(cues: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-    """P1-P4 interval-algebra findings over the cues (file order kept)."""
+def audit_cues(cues: List[Dict[str, Any]],
+              budget: float = CHAPTER_BUDGET_S) -> List[Dict[str, Any]]:
+    """P1-P4 interval-algebra + P6 chapter-budget findings over the cues
+    (file order kept)."""
     findings: List[Dict[str, Any]] = []
     if not cues:
         return findings
@@ -190,6 +198,18 @@ def audit_cues(cues: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
             findings.append({"kind": "non_monotonic_end", "cue": cue["index"],
                              "seconds": round(prev["end_s"] - cue["end_s"], 6),
                              "detail": "end precedes the previous cue end"})
+
+    # P6 (W331): per-cue duration vs the chapter budget law — the
+    # budget is INCLUSIVE (exactly 90.0s is clean); overruns report
+    # the exact seconds past the budget.
+    for cue in cues:
+        dur = cue["end_s"] - cue["start_s"]
+        if dur > budget + FLOAT_TOL:
+            findings.append({"kind": "chapter_budget_overrun",
+                             "cue": cue["index"],
+                             "seconds": round(dur - budget, 6),
+                             "detail": "duration %.3fs exceeds the %.3fs chapter budget"
+                                       % (dur, budget)})
 
     # P1/P2: gap + overlap over the chained sorted order.
     running_max_end = ordered[0]["end_s"]
@@ -244,9 +264,10 @@ def summarize(source: str,
     }
 
 
-def build_payload(source: str, text: str) -> Dict[str, Any]:
+def build_payload(source: str, text: str,
+                  budget: float = CHAPTER_BUDGET_S) -> Dict[str, Any]:
     cues, parse_findings = parse_vtt(text)
-    law_findings = audit_cues(cues)
+    law_findings = audit_cues(cues, budget)
     findings = parse_findings + law_findings
     findings.sort(key=lambda f: (f["kind"], f["cue"], f.get("seconds", 0.0)))
     return {
@@ -268,7 +289,8 @@ def discover_vtt_sources(root: Path) -> List[Path]:
                   if ".git" not in p.relative_to(root).parts)
 
 
-def audit_source(src: Path) -> Dict[str, Any]:
+def audit_source(src: Path,
+                 budget: float = CHAPTER_BUDGET_S) -> Dict[str, Any]:
     """One source -> one payload; unreadable files fail closed."""
     try:
         text = src.read_text(encoding="utf-8")
@@ -277,7 +299,7 @@ def audit_source(src: Path) -> Dict[str, Any]:
                 "findings": [{"kind": "source_unreadable", "cue": -1,
                               "detail": str(exc)[:120]}],
                 "summary": summarize(str(src), [], []), "cues": []}
-    return build_payload(str(src), text)
+    return build_payload(str(src), text, budget)
 
 
 def _demote_headings(md: str) -> str:
@@ -294,8 +316,9 @@ def _demote_headings(md: str) -> str:
 
 
 def build_sweep_payload(root: Path,
-                        sources: List[Path]) -> Dict[str, Any]:
-    files = [audit_source(s) for s in sources]
+                        sources: List[Path],
+                        budget: float = CHAPTER_BUDGET_S) -> Dict[str, Any]:
+    files = [audit_source(s, budget) for s in sources]
     top: List[Dict[str, Any]] = []
     if not sources:
         top.append({"kind": "no_vtt_sources", "cue": -1,
@@ -387,13 +410,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--json", dest="json_out", default=None,
                     help="write the JSON payload here (sweep: "
                          "reports/chapter-cue-audit.json)")
+    ap.add_argument("--chapter-budget", type=float,
+                    default=CHAPTER_BUDGET_S,
+                    help="per-cue duration budget in seconds (default "
+                         "90.0; inclusive — exactly the budget is clean)")
     args = ap.parse_args(argv)
 
     if args.vtt is None:
         # W330 sweep: every **/*.vtt under --root, consolidated reports.
         root = Path(args.root)
         sources = discover_vtt_sources(root)
-        payload = build_sweep_payload(root, sources)
+        payload = build_sweep_payload(root, sources, args.chapter_budget)
         md = render_sweep_md(payload)
         md_path = Path(args.md) if args.md else root / SWEEP_MD_DEFAULT
         json_path = (Path(args.json_out) if args.json_out
@@ -405,7 +432,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             encoding="utf-8")
         return 0 if (sources and payload["n_findings"] == 0) else 2
 
-    payload = audit_source(Path(args.vtt))
+    payload = audit_source(Path(args.vtt), args.chapter_budget)
     md = render_md(payload)
     if args.md:
         Path(args.md).write_text(md, encoding="utf-8")
