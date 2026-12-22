@@ -1203,3 +1203,28 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .video-shell[data-playing] .vs-kbd-hint{opacity:0}
 @media (hover:none),(pointer:coarse){.vs-kbd-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.vs-kbd-hint{transition:none}}
+
+/* ---------------- W330 case-study breadcrumb + prev/next pager (Wave 150) --- */
+.cs-crumb{margin:0;padding:14px 0 0}
+.cs-crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;
+  gap:6px;font-size:12.5px;line-height:1.4;color:var(--muted)}
+.cs-crumb li{display:flex;align-items:center;gap:6px;min-width:0}
+.cs-crumb .cs-crumb-sep{color:var(--dim)}
+.cs-crumb a{color:var(--muted);text-decoration:underline;text-underline-offset:3px}
+.cs-crumb a:hover{color:var(--fg)}
+.cs-crumb [aria-current="page"]{color:var(--fg);font-weight:600}
+.cs-pager{margin:28px 0 0;padding:18px 0 4px;border-top:1px solid var(--line)}
+.cs-pager .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:stretch}
+.cs-pager a{flex:1 1 260px;display:flex;flex-direction:column;gap:3px;min-width:0;
+  padding:12px 14px;border:1px solid var(--line);border-radius:10px;
+  background:var(--panel);text-decoration:none}
+.cs-pager a:hover{border-color:var(--accent)}
+.cs-pager-next{text-align:right;align-items:flex-end}
+.cs-pager-dir{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;color:var(--muted)}
+.cs-pager-title{font-size:14px;font-weight:600;color:var(--fg);overflow-wrap:anywhere}
+.cs-crumb a:focus-visible,.cs-pager a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+@media (max-width:640px){
+  .cs-pager .wrap{flex-direction:column}
+  .cs-pager-next{text-align:left;align-items:flex-start}
+}
+@media print{.cs-pager{display:none}}
