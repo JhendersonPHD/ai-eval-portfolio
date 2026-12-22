@@ -1,0 +1,315 @@
+{
+ "band_thresholds": {
+  "band_a_below": 0.5,
+  "band_b_below": 0.8
+ },
+ "census": {
+  "band_a": 4,
+  "band_b": 2,
+  "band_c": 6,
+  "band_na": 2,
+  "buckets": 7,
+  "hits": 9,
+  "matched": 4,
+  "mismatched": 11,
+  "misses": 6,
+  "pairs": 15,
+  "worst_cell_rate": 0.0
+ },
+ "findings": [
+  {
+   "bucket": "ocr_truncation",
+   "clicked_via": "ocr_box",
+   "dom_text": "Download quarterly report",
+   "element_id": "btn-download",
+   "fix_hint": "widen OCR boxes / raise the OCR confidence floor before clicking",
+   "ocr_text": "Download report",
+   "outcome": "miss",
+   "pair_id": "odm05"
+  },
+  {
+   "bucket": "ocr_truncation",
+   "clicked_via": "ocr_box",
+   "dom_text": "Export CSV",
+   "element_id": "btn-export",
+   "fix_hint": "widen OCR boxes / raise the OCR confidence floor before clicking",
+   "ocr_text": "Export",
+   "outcome": "hit",
+   "pair_id": "odm06"
+  },
+  {
+   "bucket": "ocr_truncation",
+   "clicked_via": "dom_selector",
+   "dom_text": "Save draft and continue",
+   "element_id": "btn-save-draft",
+   "fix_hint": "widen OCR boxes / raise the OCR confidence floor before clicking",
+   "ocr_text": "Save draft",
+   "outcome": "hit",
+   "pair_id": "odm07"
+  },
+  {
+   "bucket": "ocr_garbled",
+   "clicked_via": "ocr_box",
+   "dom_text": "Confirm",
+   "element_id": "btn-confirm",
+   "fix_hint": "re-run OCR at higher DPI or swap the OCR engine for the region",
+   "ocr_text": "Cntirm",
+   "outcome": "miss",
+   "pair_id": "odm08"
+  },
+  {
+   "bucket": "ocr_garbled",
+   "clicked_via": "dom_selector",
+   "dom_text": "Settings",
+   "element_id": "lnk-settings",
+   "fix_hint": "re-run OCR at higher DPI or swap the OCR engine for the region",
+   "ocr_text": "Settings",
+   "outcome": "hit",
+   "pair_id": "odm09"
+  },
+  {
+   "bucket": "dom_hidden",
+   "clicked_via": "ocr_box",
+   "dom_text": "Next step",
+   "element_id": "btn-next",
+   "fix_hint": "prefer DOM accessible text over OCR when CSS hides generated content",
+   "ocr_text": "",
+   "outcome": "miss",
+   "pair_id": "odm10"
+  },
+  {
+   "bucket": "dom_hidden",
+   "clicked_via": "dom_selector",
+   "dom_text": "Reviews (12)",
+   "element_id": "tab-reviews",
+   "fix_hint": "prefer DOM accessible text over OCR when CSS hides generated content",
+   "ocr_text": "",
+   "outcome": "hit",
+   "pair_id": "odm11"
+  },
+  {
+   "bucket": "duplicate_text",
+   "clicked_via": "dom_selector",
+   "dom_text": "More",
+   "element_id": "btn-more-a",
+   "fix_hint": "disambiguate with a second anchor (position or aria role) before clicking",
+   "ocr_text": "More",
+   "outcome": "hit",
+   "pair_id": "odm12"
+  },
+  {
+   "bucket": "duplicate_text",
+   "clicked_via": "ocr_box",
+   "dom_text": "More",
+   "element_id": "btn-more-b",
+   "fix_hint": "disambiguate with a second anchor (position or aria role) before clicking",
+   "ocr_text": "More",
+   "outcome": "miss",
+   "pair_id": "odm13"
+  },
+  {
+   "bucket": "icon_only",
+   "clicked_via": "dom_selector",
+   "dom_text": "Cart",
+   "element_id": "icon-cart",
+   "fix_hint": "fall back to aria-label/icon-name grounding when OCR yields no text",
+   "ocr_text": "",
+   "outcome": "hit",
+   "pair_id": "odm14"
+  },
+  {
+   "bucket": "stale_selector",
+   "clicked_via": "dom_selector",
+   "dom_text": "Buy now",
+   "element_id": "btn-cta",
+   "fix_hint": "re-resolve selectors after layout shifts; refresh the DOM snapshot",
+   "ocr_text": "Buy now",
+   "outcome": "miss",
+   "pair_id": "odm15"
+  }
+ ],
+ "markdown_sha256": "38627d642e01e2d2245f85cde3c76ac60ca59ffe73ab2a2f60cf18bc87676877",
+ "matrix": [
+  {
+   "bucket": "text_match",
+   "cells": [
+    {
+     "band": "band_b",
+     "fix_hint": "text grounded; audit click targeting when the outcome is miss",
+     "hit_rate": 0.5,
+     "hits": 1,
+     "misses": 1,
+     "pairs": 2,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_c",
+     "fix_hint": "text grounded; audit click targeting when the outcome is miss",
+     "hit_rate": 1.0,
+     "hits": 2,
+     "misses": 0,
+     "pairs": 2,
+     "source": "dom_selector"
+    }
+   ]
+  },
+  {
+   "bucket": "ocr_truncation",
+   "cells": [
+    {
+     "band": "band_b",
+     "fix_hint": "widen OCR boxes / raise the OCR confidence floor before clicking",
+     "hit_rate": 0.5,
+     "hits": 1,
+     "misses": 1,
+     "pairs": 2,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_c",
+     "fix_hint": "widen OCR boxes / raise the OCR confidence floor before clicking",
+     "hit_rate": 1.0,
+     "hits": 1,
+     "misses": 0,
+     "pairs": 1,
+     "source": "dom_selector"
+    }
+   ]
+  },
+  {
+   "bucket": "ocr_garbled",
+   "cells": [
+    {
+     "band": "band_a",
+     "fix_hint": "re-run OCR at higher DPI or swap the OCR engine for the region",
+     "hit_rate": 0.0,
+     "hits": 0,
+     "misses": 1,
+     "pairs": 1,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_c",
+     "fix_hint": "re-run OCR at higher DPI or swap the OCR engine for the region",
+     "hit_rate": 1.0,
+     "hits": 1,
+     "misses": 0,
+     "pairs": 1,
+     "source": "dom_selector"
+    }
+   ]
+  },
+  {
+   "bucket": "dom_hidden",
+   "cells": [
+    {
+     "band": "band_a",
+     "fix_hint": "prefer DOM accessible text over OCR when CSS hides generated content",
+     "hit_rate": 0.0,
+     "hits": 0,
+     "misses": 1,
+     "pairs": 1,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_c",
+     "fix_hint": "prefer DOM accessible text over OCR when CSS hides generated content",
+     "hit_rate": 1.0,
+     "hits": 1,
+     "misses": 0,
+     "pairs": 1,
+     "source": "dom_selector"
+    }
+   ]
+  },
+  {
+   "bucket": "duplicate_text",
+   "cells": [
+    {
+     "band": "band_a",
+     "fix_hint": "disambiguate with a second anchor (position or aria role) before clicking",
+     "hit_rate": 0.0,
+     "hits": 0,
+     "misses": 1,
+     "pairs": 1,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_c",
+     "fix_hint": "disambiguate with a second anchor (position or aria role) before clicking",
+     "hit_rate": 1.0,
+     "hits": 1,
+     "misses": 0,
+     "pairs": 1,
+     "source": "dom_selector"
+    }
+   ]
+  },
+  {
+   "bucket": "icon_only",
+   "cells": [
+    {
+     "band": "na",
+     "fix_hint": "fall back to aria-label/icon-name grounding when OCR yields no text",
+     "hit_rate": null,
+     "hits": 0,
+     "misses": 0,
+     "pairs": 0,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_c",
+     "fix_hint": "fall back to aria-label/icon-name grounding when OCR yields no text",
+     "hit_rate": 1.0,
+     "hits": 1,
+     "misses": 0,
+     "pairs": 1,
+     "source": "dom_selector"
+    }
+   ]
+  },
+  {
+   "bucket": "stale_selector",
+   "cells": [
+    {
+     "band": "na",
+     "fix_hint": "re-resolve selectors after layout shifts; refresh the DOM snapshot",
+     "hit_rate": null,
+     "hits": 0,
+     "misses": 0,
+     "pairs": 0,
+     "source": "ocr_box"
+    },
+    {
+     "band": "band_a",
+     "fix_hint": "re-resolve selectors after layout shifts; refresh the DOM snapshot",
+     "hit_rate": 0.0,
+     "hits": 0,
+     "misses": 1,
+     "pairs": 1,
+     "source": "dom_selector"
+    }
+   ]
+  }
+ ],
+ "schema": "l3-portfolio/ocr-dom-mismatch-matrix/v1",
+ "source_csv": "ops/evals/ocr_dom_mismatch_example.csv",
+ "sources": [
+  {
+   "hit_rate": 0.286,
+   "hits": 2,
+   "misses": 5,
+   "pairs": 7,
+   "source": "ocr_box"
+  },
+  {
+   "hit_rate": 0.875,
+   "hits": 7,
+   "misses": 1,
+   "pairs": 8,
+   "source": "dom_selector"
+  }
+ ],
+ "title": "Synthetic OCR-box vs DOM-selector grounding pairs",
+ "verdict": "FAIL"
+}
