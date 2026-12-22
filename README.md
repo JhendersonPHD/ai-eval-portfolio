@@ -72,6 +72,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/pareto-frontier/`](runs/pareto-frontier/) | Pareto-frontier chart output (SVG + summary) |
 | [`runs/prompt-injection-defense-scorecard/`](runs/prompt-injection-defense-scorecard/) | synthetic red-team pass/block executive scorecard (wave 109: scorecard.html + results.json; `tools/prompt_injection_defense_scorecard_html.py`, `140` pins) |
 | [`runs/prompt-regression-diff/`](runs/prompt-regression-diff/) | prompt regression diff (baseline, candidate, index) |
+| [`runs/release-readiness-gate/`](runs/release-readiness-gate/) | release go/no-go gate sheet (wave 112: sheet.html + results.json; `tools/release_readiness_gate_html.py`, `128` pins; three-way verdict from a waiver rule over blocking vs advisory — only tool in the repo deriving a verdict; separate print ink set, worst print pair 5.934:1 on white) |
 | [`runs/visual-qa-playwright/`](runs/visual-qa-playwright/) | visual & contrast QA Playwright harness |
 
 ---

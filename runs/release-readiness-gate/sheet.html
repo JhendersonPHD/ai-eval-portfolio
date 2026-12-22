@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Release readiness gate</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;padding:24px;background:#070b13;color:#e6edf7;
+font:14px/1.5 system-ui,-apple-system,'Segoe UI',sans-serif}
+.rrg{max-width:940px;margin:0 auto}
+h1{font-size:20px;margin:0 0 4px}
+.rrg-sub{color:#93a4bc;font-size:12px;margin:0 0 16px}
+.rrg-verdict{background:#101828;border:1px solid #242c38;
+border-left:4px solid #fbbf24;border-radius:8px;padding:14px 16px;
+margin:0 0 16px}
+.rrg-vword{font-size:24px;font-weight:700;color:#fbbf24;
+letter-spacing:.02em}
+.rrg-vwhy{color:#93a4bc;font-size:13px;margin:6px 0 0}
+.rrg-rollup{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px;
+padding:0;list-style:none}
+.rrg-rollup li{background:#101828;border:1px solid #242c38;
+border-radius:6px;padding:6px 10px;font-size:12px;color:#93a4bc}
+.rrg-rollup b{color:#e6edf7;font-weight:600}
+table{width:100%;border-collapse:collapse;background:#101828;
+border:1px solid #242c38;border-radius:8px;overflow:hidden;
+margin:0 0 18px}
+caption{text-align:left;padding:10px 12px;font-weight:600;
+color:#e6edf7;border-bottom:1px solid #242c38}
+caption span{color:#93a4bc;font-weight:400;font-size:12px}
+th,td{padding:8px 10px;text-align:left;vertical-align:top;
+border-bottom:1px solid #242c38;font-size:13px}
+thead th{color:#93a4bc;font-weight:600;font-size:12px;
+text-transform:uppercase;letter-spacing:.04em}
+tbody tr:last-child td,tbody tr:last-child th{border-bottom:none}
+.rrg-class{font-size:11px;font-weight:700;letter-spacing:.05em}
+.rrg-blocking{color:#fb7185}
+.rrg-advisory{color:#93a4bc}
+.rrg-word{font-weight:700;font-size:12px;letter-spacing:.04em}
+.rrg-s-pass{color:#38bdf8}
+.rrg-s-fail{color:#fb7185}
+.rrg-s-na{color:#93a4bc}
+.rrg-s-pending{color:#fbbf24}
+.rrg-ev{color:#93a4bc;font-size:12px}
+.rrg-waiver{color:#fbbf24;font-size:12px;margin-top:4px}
+.rrg-missing{color:#93a4bc;font-size:12px;font-style:italic}
+.rrg-viol{background:#101828;border:1px solid #fb7185;border-radius:8px;
+padding:12px 14px;margin:0 0 16px}
+.rrg-viol h2{font-size:13px;margin:0 0 6px;color:#fb7185}
+.rrg-viol ul{margin:0;padding-left:18px;font-size:12px;color:#93a4bc}
+footer{color:#93a4bc;font-size:11px;border-top:1px solid #242c38;
+padding-top:10px}
+@media print{body{background:#fff;color:#111111;padding:0}
+.rrg{max-width:100%}
+table,.rrg-verdict,.rrg-rollup li,.rrg-viol{background:#fff;
+border-color:#bbb}
+caption,th,td,.rrg-sub,.rrg-ev,footer,.rrg-vwhy,.rrg-rollup li,
+.rrg-missing,.rrg-viol ul,thead th,caption span{color:#111111}
+.rrg-rollup b,caption{color:#000}
+h1{color:#000}
+.rrg-vword{color:#92400e}
+.rrg-blocking{color:#be123c}
+.rrg-advisory{color:#475569}
+.rrg-waiver{color:#92400e}
+.rrg-viol h2{color:#be123c}
+.rrg-s-pass{color:#0369a1}
+.rrg-s-fail{color:#be123c}
+.rrg-s-na{color:#475569}
+.rrg-s-pending{color:#92400e}}
+</style>
+</head>
+<body>
+<div class="rrg">
+<h1>Release readiness gate</h1>
+<p class="rrg-sub">release 2026.12.2 · as of 2026-12-21 · 4 gates · 13 items</p>
+<section class="rrg-verdict">
+<div class="rrg-vword">CONDITIONAL GO</div>
+<p class="rrg-vwhy">1 blocking item(s) not passing but covered by a signed waiver: no-crit-defects. Extend hypercare.</p>
+</section>
+<ul class="rrg-rollup">
+<li>Blocking <b>8</b> (8 counted, N/A excluded)</li>
+<li>Blocking passing <b>7</b></li>
+<li>Blocking waived <b>1</b></li>
+<li>Blocking bare <b>0</b></li>
+<li>Rollback items <b>1</b> (0 not passing)</li>
+<li>Advisory readiness <b>60.0%</b> (trend only, never gates)</li>
+</ul>
+<table>
+<caption>Gate 1. Scope and change control <span>— 4 item(s)</span></caption>
+<thead><tr>
+<th scope="col">Criterion</th>
+<th scope="col">Class</th>
+<th scope="col">Status</th>
+<th scope="col">Evidence</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">Release scope frozen and matches the approved change record</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">change ticket CHG-4412</td>
+</tr>
+<tr>
+<th scope="row">Known risks listed, each with an owner and a mitigation</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">risk log RL-118</td>
+</tr>
+<tr>
+<th scope="row">Release notes drafted for internal and external audiences</th>
+<td class="rrg-class rrg-advisory">advisory</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">draft notes v3</td>
+</tr>
+<tr>
+<th scope="row">Feature flags defined for risky changes, default states agreed</th>
+<td class="rrg-class rrg-advisory">advisory</td>
+<td class="rrg-word rrg-s-fail">FAIL</td>
+<td class="rrg-ev">flag config reviewed</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Gate 2. Functional quality <span>— 4 item(s)</span></caption>
+<thead><tr>
+<th scope="col">Criterion</th>
+<th scope="col">Class</th>
+<th scope="col">Status</th>
+<th scope="col">Evidence</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">Full regression passed on the release candidate build</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">pipeline run 4412</td>
+</tr>
+<tr>
+<th scope="row">Zero open critical or high defects, or each one waived</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-fail">FAIL</td>
+<td class="rrg-ev">defect query DQ-77</td>
+</tr>
+<tr><td colspan="4" class="rrg-waiver">Waiver signed by R. Okafor; mitigation: Hotfix branch staged; defect is confined to the legacy export path; expires 2027-01-09 (19 days).</td></tr>
+<tr>
+<th scope="row">API and contract tests pass for every changed service</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">pipeline run 4413</td>
+</tr>
+<tr>
+<th scope="row">Cross-browser and device matrix run on the release candidate</th>
+<td class="rrg-class rrg-advisory">advisory</td>
+<td class="rrg-word rrg-s-pending">PENDING</td>
+<td class="rrg-ev">grid report pending</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Gate 3. Security <span>— 3 item(s)</span></caption>
+<thead><tr>
+<th scope="col">Criterion</th>
+<th scope="col">Class</th>
+<th scope="col">Status</th>
+<th scope="col">Evidence</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">SAST, DAST and dependency scans with no unresolved critical or high findings</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">scan reports SR-902</td>
+</tr>
+<tr>
+<th scope="row">Secrets rotated where changed; no secrets in code or configuration</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">scan and vault log</td>
+</tr>
+<tr>
+<th scope="row">Third-party components have acceptable licences and are supported</th>
+<td class="rrg-class rrg-advisory">advisory</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">SBOM 2026-12</td>
+</tr>
+</tbody>
+</table>
+<table>
+<caption>Gate 4. Recovery <span>— 2 item(s)</span></caption>
+<thead><tr>
+<th scope="col">Criterion</th>
+<th scope="col">Class</th>
+<th scope="col">Status</th>
+<th scope="col">Evidence</th>
+</tr></thead>
+<tbody>
+<tr>
+<th scope="row">Rollback path tested end to end on a production-like environment</th>
+<td class="rrg-class rrg-blocking">BLOCKING</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">rollback drill RD-31</td>
+</tr>
+<tr>
+<th scope="row">Hypercare roster and comms plan agreed</th>
+<td class="rrg-class rrg-advisory">advisory</td>
+<td class="rrg-word rrg-s-pass">PASS</td>
+<td class="rrg-ev">roster v2</td>
+</tr>
+</tbody>
+</table>
+<footer>Decision rule: go = every blocking item passes with evidence; conditional go = a blocking item carries a signed waiver (owner, mitigation, expiry within 30 days); no-go = a blocking item fails bare or the rollback path is untested. Advisory items never stop a release.</footer>
+</div>
+</body>
+</html>

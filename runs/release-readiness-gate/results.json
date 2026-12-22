@@ -1,0 +1,201 @@
+{
+  "schema": "l3-portfolio/release-readiness-gate/v1",
+  "title": "Release readiness gate",
+  "release": "2026.12.2",
+  "as_of": "2026-12-21",
+  "input": "release_readiness_gate_example.json",
+  "gates": [
+    {
+      "id": "scope",
+      "name": "Scope and change control",
+      "items": [
+        {
+          "id": "scope-frozen",
+          "label": "Release scope frozen and matches the approved change record",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "change ticket CHG-4412",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "scope"
+        },
+        {
+          "id": "risks-owned",
+          "label": "Known risks listed, each with an owner and a mitigation",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "risk log RL-118",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "scope"
+        },
+        {
+          "id": "release-notes",
+          "label": "Release notes drafted for internal and external audiences",
+          "blocking": false,
+          "status": "pass",
+          "evidence": "draft notes v3",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "scope"
+        },
+        {
+          "id": "flags-defined",
+          "label": "Feature flags defined for risky changes, default states agreed",
+          "blocking": false,
+          "status": "fail",
+          "evidence": "flag config reviewed",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "scope"
+        }
+      ]
+    },
+    {
+      "id": "functional",
+      "name": "Functional quality",
+      "items": [
+        {
+          "id": "regression",
+          "label": "Full regression passed on the release candidate build",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "pipeline run 4412",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "functional"
+        },
+        {
+          "id": "no-crit-defects",
+          "label": "Zero open critical or high defects, or each one waived",
+          "blocking": true,
+          "status": "fail",
+          "evidence": "defect query DQ-77",
+          "rollback": false,
+          "waiver": {
+            "owner": "R. Okafor",
+            "mitigation": "Hotfix branch staged; defect is confined to the legacy export path",
+            "expires": "2027-01-09",
+            "valid": true,
+            "horizon_days": 19
+          },
+          "waiver_valid": true,
+          "gate": "functional"
+        },
+        {
+          "id": "contract-tests",
+          "label": "API and contract tests pass for every changed service",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "pipeline run 4413",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "functional"
+        },
+        {
+          "id": "device-matrix",
+          "label": "Cross-browser and device matrix run on the release candidate",
+          "blocking": false,
+          "status": "pending",
+          "evidence": "grid report pending",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "functional"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "items": [
+        {
+          "id": "scans-clean",
+          "label": "SAST, DAST and dependency scans with no unresolved critical or high findings",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "scan reports SR-902",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "security"
+        },
+        {
+          "id": "secrets-rotated",
+          "label": "Secrets rotated where changed; no secrets in code or configuration",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "scan and vault log",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "security"
+        },
+        {
+          "id": "sbom",
+          "label": "Third-party components have acceptable licences and are supported",
+          "blocking": false,
+          "status": "pass",
+          "evidence": "SBOM 2026-12",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "security"
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "name": "Recovery",
+      "items": [
+        {
+          "id": "rollback-tested",
+          "label": "Rollback path tested end to end on a production-like environment",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "rollback drill RD-31",
+          "rollback": true,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "recovery"
+        },
+        {
+          "id": "hypercare-plan",
+          "label": "Hypercare roster and comms plan agreed",
+          "blocking": false,
+          "status": "pass",
+          "evidence": "roster v2",
+          "rollback": false,
+          "waiver": null,
+          "waiver_valid": false,
+          "gate": "recovery"
+        }
+      ]
+    }
+  ],
+  "verdict": "conditional-go",
+  "verdict_word": "CONDITIONAL GO",
+  "verdict_reason": "1 blocking item(s) not passing but covered by a signed waiver: no-crit-defects. Extend hypercare.",
+  "counts": {
+    "gates": 4,
+    "items": 13,
+    "blocking": 8,
+    "advisory": 5,
+    "blocking_counted": 8,
+    "blocking_pass": 7,
+    "blocking_waived": 1,
+    "blocking_bare": 0,
+    "advisory_counted": 5,
+    "advisory_pass": 3,
+    "rollback_items": 1,
+    "rollback_failing": 0
+  },
+  "advisory_readiness_pct": 60.0,
+  "violations": []
+}
