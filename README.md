@@ -58,6 +58,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/context-cache-explorer/`](runs/context-cache-explorer/) | context-cache explorer harness output (curve, anchors, citations) |
 | [`runs/csv-pareto-scatter/`](runs/csv-pareto-scatter/) | latency-vs-accuracy Pareto scatter snippet (wave 94: snippet.html + summary.json) |
 | [`runs/csv-pareto-scatter-cost/`](runs/csv-pareto-scatter-cost/) | cost-vs-accuracy Pareto scatter snippet with money ticks and frontier marginal-price segments (wave 106: snippet.html + summary.json; `tools/csv_pareto_scatter_html.py --x-axis cost`, `73` pins) |
+| [`runs/csv-reliability-curve/`](runs/csv-reliability-curve/) | model-calibration reliability curve from pre-aggregated CSV bins (wave 110: reliability.html + results.json; `tools/csv_reliability_curve_html.py`, `74` pins) |
 | [`runs/defense-matrix-showcase/`](runs/defense-matrix-showcase/) | tool-wave run directory (see results.json) |
 | [`runs/eval-cost-table/`](runs/eval-cost-table/) | model-pricing tier cost comparison table (wave 107: table.html + results.json; `tools/eval_cost_table_html.py`, `71` pins) |
 | [`runs/error-taxonomy-treemap/`](runs/error-taxonomy-treemap/) | error-taxonomy treemap tool output (treemap.svg, index.html, results.json) |
