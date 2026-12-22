@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>pcsc — prompt-cache savings card</title>
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0d12;color:#e6e9f0;font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.pcsc-wrap{max-width:880px;margin:0 auto;padding:24px 16px 48px}
+.pcsc-card{background:#12151d;border:1px solid #232838;border-radius:12px;padding:20px}
+h1{font-size:1.3rem;margin:0 0 12px}
+.pcsc-verdict{padding:10px 14px;border-radius:8px;font-weight:600;margin:0 0 16px}
+.pcsc-pass{background:#0f2417;color:#7ee2a8;border:1px solid #1d4a30}
+.pcsc-fail{background:#2a1416;color:#f2a0a6;border:1px solid #5a2429}
+figure{margin:0 0 16px}
+figcaption{font-size:.85rem;color:#9aa3b8;margin-bottom:8px}
+svg{width:100%;height:auto;background:#0e1119;border:1px solid #232838;border-radius:8px}
+.pcsc-grid{stroke:#232838;stroke-width:1}
+.pcsc-axis{stroke:#4a5268;stroke-width:1.5}
+.pcsc-tick{fill:#9aa3b8;font-size:11px}
+.pcsc-axis-label{fill:#c3cad9;font-size:12px}
+.pcsc-pt{fill:#5ad1e6;stroke:#0e1119;stroke-width:1.5}
+.pcsc-pt-label{fill:#e6e9f0;font-size:11px}
+.pcsc-fit{stroke:#f2b25c;stroke-width:2;stroke-dasharray:6 4}
+table{border-collapse:collapse;width:100%;font-size:.85rem}
+caption{text-align:left;color:#9aa3b8;padding:6px 0;font-size:.85rem}
+th,td{border:1px solid #232838;padding:6px 8px;text-align:right}
+th[scope="row"],td:first-child{text-align:left}
+thead th{background:#161b27;color:#c3cad9}
+.pcsc-foot{color:#6b7488;font-size:.75rem;margin-top:14px}
+</style>
+</head>
+<body>
+<main class="pcsc-wrap">
+<section class="pcsc-card">
+<h1>Prompt-cache savings card</h1>
+<p class="pcsc-verdict pcsc-pass">PASS — pooled mean TTFT reduction 30% vs gate 30% (n=4 models; best m-a 75%, worst m-d 5%)</p>
+<figure>
+<figcaption>TTFT reduction vs prompt-cache hit ratio — 4 models, least-squares fit (slope 63.27 pp per full hit ratio, R² 0.3381); y-axis 0–80%.</figcaption>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 720 420" role="img" aria-label="Scatter plot of TTFT reduction percent versus prompt-cache hit ratio percent for 4 models; least-squares fit slope 63.27 percentage points per full hit ratio, R squared 0.338.">
+<line class="pcsc-grid" x1="64.00" y1="28" x2="64.00" y2="368"/>
+<text class="pcsc-tick" x="64.00" y="386" text-anchor="middle">0</text>
+<line class="pcsc-grid" x1="222.00" y1="28" x2="222.00" y2="368"/>
+<text class="pcsc-tick" x="222.00" y="386" text-anchor="middle">25</text>
+<line class="pcsc-grid" x1="380.00" y1="28" x2="380.00" y2="368"/>
+<text class="pcsc-tick" x="380.00" y="386" text-anchor="middle">50</text>
+<line class="pcsc-grid" x1="538.00" y1="28" x2="538.00" y2="368"/>
+<text class="pcsc-tick" x="538.00" y="386" text-anchor="middle">75</text>
+<line class="pcsc-grid" x1="696.00" y1="28" x2="696.00" y2="368"/>
+<text class="pcsc-tick" x="696.00" y="386" text-anchor="middle">100</text>
+<line class="pcsc-grid" x1="64" y1="368.00" x2="696" y2="368.00"/>
+<text class="pcsc-tick" x="56" y="372.00" text-anchor="end">0</text>
+<line class="pcsc-grid" x1="64" y1="283.00" x2="696" y2="283.00"/>
+<text class="pcsc-tick" x="56" y="287.00" text-anchor="end">20</text>
+<line class="pcsc-grid" x1="64" y1="198.00" x2="696" y2="198.00"/>
+<text class="pcsc-tick" x="56" y="202.00" text-anchor="end">40</text>
+<line class="pcsc-grid" x1="64" y1="113.00" x2="696" y2="113.00"/>
+<text class="pcsc-tick" x="56" y="117.00" text-anchor="end">60</text>
+<line class="pcsc-grid" x1="64" y1="28.00" x2="696" y2="28.00"/>
+<text class="pcsc-tick" x="56" y="32.00" text-anchor="end">80</text>
+<line class="pcsc-axis" x1="64" y1="28" x2="64" y2="368"/>
+<line class="pcsc-axis" x1="64" y1="368" x2="696" y2="368"/>
+<text class="pcsc-axis-label" x="380.0" y="408" text-anchor="middle">prompt-cache hit ratio (%)</text>
+<text class="pcsc-axis-label" transform="translate(16 198.0) rotate(-90)" text-anchor="middle">TTFT reduction (%)</text>
+<line class="pcsc-fit" x1="64.80" y1="0.00" x2="70.32" y2="55.31"/>
+<circle class="pcsc-pt" cx="632.80" cy="49.25" r="5"><title>m-a: hit 0.9, reduction 75.0%</title></circle>
+<text class="pcsc-pt-label" x="632.80" y="67.25" text-anchor="middle">m-a</text>
+<circle class="pcsc-pt" cx="380.00" cy="261.75" r="5"><title>m-b: hit 0.5, reduction 25.0%</title></circle>
+<text class="pcsc-pt-label" x="380.00" y="279.75" text-anchor="middle">m-b</text>
+<circle class="pcsc-pt" cx="222.00" cy="304.25" r="5"><title>m-c: hit 0.25, reduction 15.0%</title></circle>
+<text class="pcsc-pt-label" x="222.00" y="322.25" text-anchor="middle">m-c</text>
+<circle class="pcsc-pt" cx="538.00" cy="346.75" r="5"><title>m-d: hit 0.75, reduction 5.0%</title></circle>
+<text class="pcsc-pt-label" x="538.00" y="336.75" text-anchor="middle">m-d</text>
+</svg>
+</figure>
+<table>
+<caption>Per-model prompt-cache TTFT savings (n=4); total saved 10050 s/day</caption>
+<thead><tr><th scope="col">model</th><th scope="col">hit ratio</th><th scope="col">TTFT uncached (ms)</th><th scope="col">TTFT cached (ms)</th><th scope="col">reduction (%)</th><th scope="col">blended (ms)</th><th scope="col">req/day</th><th scope="col">saved (s/day)</th></tr></thead>
+<tbody>
+<tr><th scope="row">m-a</th><td>0.9</td><td>800</td><td>200</td><td>75.00</td><td>260</td><td>10000</td><td>6000</td></tr>
+<tr><th scope="row">m-b</th><td>0.5</td><td>600</td><td>450</td><td>25.00</td><td>525</td><td>20000</td><td>3000</td></tr>
+<tr><th scope="row">m-c</th><td>0.25</td><td>900</td><td>765</td><td>15.00</td><td>866.25</td><td>5000</td><td>675</td></tr>
+<tr><th scope="row">m-d</th><td>0.75</td><td>500</td><td>475</td><td>5.00</td><td>481.25</td><td>15000</td><td>375</td></tr>
+</tbody>
+</table>
+<p class="pcsc-foot">schema l3-portfolio/prompt-cache-savings-card/v1 · svg_sha256 4dcc50fd3952ebfc… · pcsc · zero CDN</p>
+</section>
+</main>
+</body>
+</html>
