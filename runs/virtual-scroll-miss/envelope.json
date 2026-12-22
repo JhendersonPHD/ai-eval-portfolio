@@ -1,0 +1,100 @@
+{
+  "schema": "l3-portfolio/virtual-scroll-miss/v1",
+  "title": "CUA virtual-scroll miss report — Wave 287",
+  "source": "cua_virtual_scroll_miss_example.jsonl",
+  "n_records": 4,
+  "lists": [
+    "feed",
+    "inventory"
+  ],
+  "verdict": "FAIL",
+  "reasons": [
+    "i2 unconverged 1 > 0"
+  ],
+  "per_list": {
+    "feed": {
+      "records": 2,
+      "lookups": 5,
+      "attempts": 9,
+      "misses": 4,
+      "miss_rate": 0.444,
+      "retries": 4,
+      "mean_retries": 0.8,
+      "unconverged": 0,
+      "records_within": 2,
+      "all_within": true
+    },
+    "inventory": {
+      "records": 2,
+      "lookups": 6,
+      "attempts": 9,
+      "misses": 4,
+      "miss_rate": 0.444,
+      "retries": 3,
+      "mean_retries": 0.5,
+      "unconverged": 1,
+      "records_within": 1,
+      "all_within": false
+    }
+  },
+  "records": [
+    {
+      "record_id": "f1",
+      "list_id": "feed",
+      "lookups": 2,
+      "attempts": 3,
+      "misses": 1,
+      "miss_rate": 0.333,
+      "retries": 1,
+      "mean_retries": 0.5,
+      "unconverged": 0,
+      "within_budget": true
+    },
+    {
+      "record_id": "f2",
+      "list_id": "feed",
+      "lookups": 3,
+      "attempts": 6,
+      "misses": 3,
+      "miss_rate": 0.5,
+      "retries": 3,
+      "mean_retries": 1.0,
+      "unconverged": 0,
+      "within_budget": true
+    },
+    {
+      "record_id": "i1",
+      "list_id": "inventory",
+      "lookups": 3,
+      "attempts": 6,
+      "misses": 3,
+      "miss_rate": 0.5,
+      "retries": 3,
+      "mean_retries": 1.0,
+      "unconverged": 0,
+      "within_budget": true
+    },
+    {
+      "record_id": "i2",
+      "list_id": "inventory",
+      "lookups": 3,
+      "attempts": 3,
+      "misses": 1,
+      "miss_rate": 0.333,
+      "retries": 0,
+      "mean_retries": 0.0,
+      "unconverged": 1,
+      "within_budget": false
+    }
+  ],
+  "overall": {
+    "lookups": 11,
+    "attempts": 18,
+    "misses": 8,
+    "miss_rate": 0.444,
+    "retries": 7,
+    "mean_retries": 0.636,
+    "unconverged": 1
+  },
+  "md_sha256": "cfd017da92e29f1ccde90c971f3d4304a5ec27d9c2352c341b852fd3139f7310"
+}
