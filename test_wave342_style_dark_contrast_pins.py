@@ -373,20 +373,30 @@ def test_live_style_css_invariants():
     assert rep["counts"]["advisories"] == len(rep["advisories"])
 
 
-def test_live_text_failures_are_recomputed_independently():
-    """Recompute every live TEXT failure without the CLI's own arithmetic."""
+def test_live_text_pairs_are_recomputed_independently():
+    """Recompute EVERY live text pair without trusting the CLI's arithmetic.
+
+    Wave 164 drove the sheet's text failures to zero, so pinning "the live
+    sheet has text failures" would be frozen state. Recomputing all text pairs
+    instead is strictly stronger: it proves the CLI's ratios are right on the
+    passing pairs too, so a future regression cannot hide behind a ratio the
+    tool computed for itself.
+    """
     r = subprocess.run([sys.executable, str(CLI), "--css", str(SITE_CSS),
                         "--json"], capture_output=True, text=True, timeout=60)
     rep = json.loads(r.stdout)
-    text_failures = _fails(rep, criterion="text")
-    assert text_failures, "expected the live sheet to have text failures"
     rules = M.iter_rules(SITE_CSS.read_text(encoding="utf-8"))
     declared = M.theme_tokens(rules)
-    for f in text_failures:
-        bg = M.colour_of(f["bg"], declared[f["theme"]])
-        fg = M.colour_of(f["fg"], declared[f["theme"]])
+    text_pairs = [p for p in rep["pairs"] if p["criterion"] == "text"]
+    assert text_pairs, "the live sheet must expose measurable text pairs"
+    for p in text_pairs:
+        bg = M.colour_of(p["bg"], declared[p["theme"]])
+        fg = M.colour_of(p["fg"], declared[p["theme"]])
         assert bg is not None and bg[3] == 1.0
         assert fg is not None
         want = M.contrast_ratio(M.composite(fg, bg[:3]), bg[:3])
-        assert abs(want - f["ratio"]) < 1e-4
-        assert want < 4.5
+        assert abs(want - p["ratio"]) < 1e-4, p["selector"]
+        # The CLI's own verdict must be the arithmetic's verdict.
+        assert p["passes"] is (want >= 4.5), p["selector"]
+    # The shipped sheet is SC 1.4.3 clean: no text pair may fail any theme.
+    assert _fails(rep, criterion="text") == []
