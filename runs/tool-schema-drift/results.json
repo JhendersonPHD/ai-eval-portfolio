@@ -1,0 +1,52 @@
+{
+  "schema": "l3-portfolio/tool-schema-drift/v1",
+  "title": "navigate tool drift — v2 | breaking",
+  "name_a": "browser_navigate",
+  "name_b": "browser_navigate",
+  "name_changed": false,
+  "n_params": 5,
+  "counts": {
+    "removed": 1,
+    "type_changed": 1,
+    "required_added": 0,
+    "added_required": 1,
+    "added_optional": 1,
+    "required_removed": 0,
+    "unchanged": 1,
+    "name_changed": 0
+  },
+  "rows": [
+    {
+      "name": "url",
+      "verdict": "UNCHANGED",
+      "breaking": false,
+      "detail": "(no drift)"
+    },
+    {
+      "name": "frame",
+      "verdict": "REMOVED",
+      "breaking": true,
+      "detail": "gone from candidate"
+    },
+    {
+      "name": "timeout",
+      "verdict": "TYPE_CHANGED",
+      "breaking": true,
+      "detail": "number -> integer"
+    },
+    {
+      "name": "viewport",
+      "verdict": "ADDED",
+      "breaking": true,
+      "detail": "new param (required)"
+    },
+    {
+      "name": "wait",
+      "verdict": "ADDED",
+      "breaking": false,
+      "detail": "new param (optional)"
+    }
+  ],
+  "md_bytes": 923,
+  "md_sha256": "74026abf6a602756d8d000c3610454087f137f1d90450fbb2637bbba0b0494a1"
+}
