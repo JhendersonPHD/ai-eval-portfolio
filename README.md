@@ -68,6 +68,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/mobile-390-audit/`](runs/mobile-390-audit/) | mobile 390px audit results |
 | [`runs/mobile-390-playwright/`](runs/mobile-390-playwright/) | mobile 390 Playwright harness results |
 | [`runs/pareto-frontier/`](runs/pareto-frontier/) | Pareto-frontier chart output (SVG + summary) |
+| [`runs/prompt-injection-defense-scorecard/`](runs/prompt-injection-defense-scorecard/) | synthetic red-team pass/block executive scorecard (wave 109: scorecard.html + results.json; `tools/prompt_injection_defense_scorecard_html.py`, `140` pins) |
 | [`runs/prompt-regression-diff/`](runs/prompt-regression-diff/) | prompt regression diff (baseline, candidate, index) |
 | [`runs/visual-qa-playwright/`](runs/visual-qa-playwright/) | visual & contrast QA Playwright harness |
 
