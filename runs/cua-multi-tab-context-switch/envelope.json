@@ -1,0 +1,80 @@
+{
+  "schema": "l3-portfolio/cua-multi-tab-context-switch/v1",
+  "title": "CUA multi-tab context-switch confusion report — Wave 286",
+  "source": "cua_multi_tab_context_switch_example.jsonl",
+  "n_sessions": 3,
+  "verdict": "FAIL",
+  "reasons": [
+    "s2 wrong rate 0.5 > 0.25",
+    "s3 wrong rate 0.5 > 0.25",
+    "s3 unrecovered 1 > 0"
+  ],
+  "sessions": [
+    {
+      "session_id": "s1",
+      "task_id": "checkout-form",
+      "tabs": [
+        "t0",
+        "t1"
+      ],
+      "actions": 2,
+      "wrong": 0,
+      "wrong_rate": 0.0,
+      "recovered": 0,
+      "unrecovered": 0,
+      "mean_latency": 0.0,
+      "success": true,
+      "within_budget": true
+    },
+    {
+      "session_id": "s2",
+      "task_id": "research-compare",
+      "tabs": [
+        "t0",
+        "t1",
+        "t2"
+      ],
+      "actions": 2,
+      "wrong": 1,
+      "wrong_rate": 0.5,
+      "recovered": 1,
+      "unrecovered": 0,
+      "mean_latency": 0.5,
+      "success": true,
+      "within_budget": false
+    },
+    {
+      "session_id": "s3",
+      "task_id": "support-ticket",
+      "tabs": [
+        "t0",
+        "t1"
+      ],
+      "actions": 2,
+      "wrong": 1,
+      "wrong_rate": 0.5,
+      "recovered": 0,
+      "unrecovered": 1,
+      "mean_latency": 0.0,
+      "success": false,
+      "within_budget": false
+    }
+  ],
+  "confusion": [
+    {
+      "intent": "t0",
+      "actual": "t1",
+      "count": 2
+    }
+  ],
+  "overall": {
+    "actions": 6,
+    "wrong": 2,
+    "wrong_rate": 0.333,
+    "recovered": 1,
+    "unrecovered": 1,
+    "mean_recovery_latency": 0.5,
+    "success_rate": 0.667
+  },
+  "md_sha256": "bc06af459c5cf545b7e586e9927cfdc8ba4304a6e611c04d2b24bbfe5b5d1aa9"
+}
