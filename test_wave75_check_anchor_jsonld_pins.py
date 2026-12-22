@@ -288,7 +288,7 @@ def test_live_site_exact_census():
     assert a["skips"] == {"skip:https": 334, "skip:mailto": 11, "skip:no-fragment": 1149}
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (56, 4, 15, 67)   # 2026-12-22: +1 VideoObject JSON-LD block, 6 Batch-3 30s explainer nodes
+        (57, 5, 17, 69)   # 2026-12-22 W315: +1 VideoObject JSON-LD block (hero + CS16 cs16-cua-grounding nodes), full 8/8 manifest parity
     assert j["findings"] == []
 
 
@@ -317,6 +317,7 @@ def test_live_site_graph_type_inventory():
         "SoftwareSourceCode", "VideoObject",       # index.html @graph (90s showcase)
         "VideoObject", "VideoObject", "VideoObject",
         "VideoObject", "VideoObject", "VideoObject",  # Batch-3 30s explainers (2026-12-22)
+        "VideoObject", "VideoObject",                 # W315: hero overview + CS16 grounding nodes (8/8 manifest parity)
         "Service", "OfferCatalog",                 # audit-sprint.html @graph
     ])
 
