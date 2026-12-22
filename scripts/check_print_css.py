@@ -11,11 +11,24 @@ is every inline ``<style>`` body PLUS the text of every linked
 ``<link rel="stylesheet">`` that applies in print (no ``media`` attribute,
 or a media list containing ``all``/``print``), resolved relative to the
 page. Remote/data URLs are skipped (air-gap: no fetch), ``@import`` chains
-are NOT followed, and a sheet missing on disk is disclosed
+were NOT followed until W340 (below), and a sheet missing on disk is
+disclosed
 (``external_sheets_missing``), never fatal. Sources:
 tools.jlvextension.com/css-print-stylesheet-generator and
 expressjs.org/how-to-add-a-print-stylesheet (the two standard print-CSS
 placements: a block inside the main sheet, or a linked sheet).
+
+W340 (Wave 160, 2026-12-22): two resolution fixes. (1) Local ``@import``
+chains ARE followed — cycle-safe (a resolved sheet is parsed at most once,
+so cycles and diamonds terminate; breadth-first in document order), every
+import resolves against the IMPORTING sheet's directory (CSS spec), and
+remote/data imports stay skipped (air-gap). (2) Root-relative hrefs
+(``/style.css``) resolve against the SITE ROOT — the served tree
+(``--site``, or the repo's ``site/``; the same convention as
+check_anchor_jsonld.py) — instead of falling through to the filesystem
+root. A missing ``@import`` target is disclosed through the same
+``external_sheets_missing`` channel, never fatal; every parsed sheet is
+disclosed in the new ``sheets_parsed`` key (``file::href``, sorted).
 
 1. ``print_media_missing`` — no ``@media print`` block in inline ``<style>``
    or any linked print-relevant sheet.
@@ -69,6 +82,13 @@ LINK_SHEET_RE = re.compile(r"<link\b[^>]*>", re.I)
 HREF_ATTR_RE = re.compile(r"\bhref\s*=\s*[\"']([^\"']+)[\"']", re.I)
 MEDIA_ATTR_RE = re.compile(r"\bmedia\s*=\s*[\"']([^\"']+)[\"']", re.I)
 REMOTE_SCHEMES = ("http://", "https://", "//", "data:")
+
+CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+IMPORT_STMT_RE = re.compile(
+    r"@import\s+(?:url\(\s*(?P<urlq>['\"][^'\"]+['\"]|[^'\")]+?)\s*\)"
+    r"|(?P<bareq>[\"'][^\"']+[\"']))[^;]*;",
+    re.I,
+)
 
 BREAK_CRITICAL_SUBSTRINGS = ("card", "box", "strip", "table", "figure", "kpi", "tier", "panel")
 
@@ -131,17 +151,37 @@ def _sheet_applies_in_print(tag: str) -> bool:
     return any(tok.strip().lower() in ("all", "print") for tok in m.group(1).split(","))
 
 
-def _external_sheet_bodies(page_dir: Path, html: str) -> tuple:
+def _resolve_sheet_href(href: str, base_dir: Path, site_root: Path) -> Path:
+    """Resolve one stylesheet href to a filesystem path. Root-relative
+    hrefs (``/style.css``) resolve against the SITE ROOT — the served tree
+    (W340; the same convention as check_anchor_jsonld.py) — and everything
+    else against ``base_dir`` (the page for <link>, the importing sheet
+    for @import). Query/fragment suffixes are stripped first."""
+    rel = re.split(r"[?#]", href, 1)[0]
+    if rel.startswith("/"):
+        return (site_root / rel.lstrip("/")).resolve()
+    return (base_dir / rel).resolve()
+
+
+def _external_sheet_bodies(page_dir: Path, html: str, site_root: Path) -> tuple:
     """Resolve every print-relevant local ``<link rel="stylesheet">``
-    against the page's directory. Returns ``(bodies, parsed_hrefs,
-    missing_hrefs)``. Remote/data URLs are skipped; query/fragment
-    suffixes are stripped before resolution; duplicates resolve once;
-    a sheet missing on disk is disclosed, never fatal."""
+    against the page's directory AND follow local ``@import`` chains
+    (W340). Returns ``(bodies, parsed_hrefs, missing_hrefs)``.
+
+    W340 laws: a resolved sheet is parsed at most ONCE (cycle- and
+    diamond-safe breadth-first walk in document order); every ``@import``
+    resolves against the IMPORTING sheet's directory (CSS spec) and
+    root-relative hrefs (links AND imports) against the site root;
+    remote/data hrefs are skipped at every level (air-gap: no fetch); CSS
+    comments are blanked before the import scan so a commented-out
+    ``@import`` is ignored; a sheet or import missing on disk is disclosed,
+    never fatal."""
     bodies: List[str] = []
     parsed: List[str] = []
     missing: List[str] = []
     stripped = HTML_COMMENT_RE.sub("", html)
-    seen: set = set()
+    seen: set = set()          # resolved targets — cycle & duplicate safe
+    work: List[tuple] = []     # (href_as_written, base_dir), document order
     for m in LINK_SHEET_RE.finditer(stripped):
         tag = m.group(0)
         if not re.search(r"\brel\s*=\s*[\"']stylesheet[\"']", tag, re.I):
@@ -150,19 +190,31 @@ def _external_sheet_bodies(page_dir: Path, html: str) -> tuple:
         if not href_m:
             continue
         href = href_m.group(1).strip()
-        if not href or href.startswith(REMOTE_SCHEMES) or href in seen:
+        if not href or href.startswith(REMOTE_SCHEMES):
             continue
-        seen.add(href)
         if not _sheet_applies_in_print(tag):
             continue
-        rel_path = re.split(r"[?#]", href, 1)[0]
-        target = (page_dir / rel_path).resolve()
+        work.append((href, page_dir))
+    i = 0
+    while i < len(work):
+        href, base = work[i]
+        i += 1
+        target = _resolve_sheet_href(href, base, site_root)
+        if target in seen:
+            continue
+        seen.add(target)
         try:
-            bodies.append(target.read_text(encoding="utf-8"))
+            text = target.read_text(encoding="utf-8")
         except OSError:
             missing.append(href)
             continue
         parsed.append(href)
+        bodies.append(text)
+        for im in IMPORT_STMT_RE.finditer(CSS_COMMENT_RE.sub("", text)):
+            imp = (im.group("urlq") or im.group("bareq")).strip().strip("\"'")
+            if not imp or imp.startswith(REMOTE_SCHEMES):
+                continue
+            work.append((imp, target.parent))
     return bodies, parsed, missing
 
 
@@ -175,10 +227,11 @@ def _page_classes(html: str) -> List[str]:
     return classes
 
 
-def audit_page(path: Path, root: Path) -> Dict[str, Any]:
+def audit_page(path: Path, root: Path, site_root: Path) -> Dict[str, Any]:
     html = path.read_text(encoding="utf-8")
     stripped = HTML_COMMENT_RE.sub("", html)
-    sheet_bodies, sheets_parsed, sheets_missing = _external_sheet_bodies(path.parent, stripped)
+    sheet_bodies, sheets_parsed, sheets_missing = _external_sheet_bodies(
+        path.parent, stripped, site_root)
     bodies = STYLE_BLOCK_RE.findall(stripped) + sheet_bodies
     print_block = _extract_media_print_block(bodies)
     at_page = _extract_at_page(bodies)
@@ -253,7 +306,7 @@ def main(argv: List[str] | None = None) -> int:
                 print(f"missing file: {p}", file=sys.stderr)
                 return 2
         root = site.parent if site.name == "site" else site
-        reports = [audit_page(p, root) for p in pages]
+        reports = [audit_page(p, root, site) for p in pages]
     except OSError as exc:
         print(f"IO error: {exc}", file=sys.stderr)
         return 2
@@ -268,6 +321,10 @@ def main(argv: List[str] | None = None) -> int:
         "pages_audited": len(reports),
         "pages_with_print_block": sum(1 for r in reports if r["print_block_present"]),
         "external_sheet_pages": sum(1 for r in reports if r["external_sheets"]),
+        "sheets_parsed": sorted(
+            f"{r['file']}::{href}"
+            for r in reports for href in r["external_sheets_parsed"]
+        ),
         "pages_with_sheets_parsed": sum(1 for r in reports if r["external_sheets_parsed"]),
         "sheets_missing": sorted(
             f"{r['file']}::{href}"
