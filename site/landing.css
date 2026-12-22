@@ -1378,6 +1378,16 @@ body.landing-page .explainer-meta .ex-cta{
   text-decoration:none;border:1px solid rgba(62,224,168,.42);border-radius:8px;padding:5px 11px;
 }
 body.landing-page .explainer-meta .ex-cta:hover{background:rgba(62,224,168,.12)}
+/* W331 (Wave 151): the .ex-kicker / .ex-cta inks above resolve to --l-cy /
+   --l-em, and this sheet's [data-theme=light] block already darkens those two
+   tokens — but to values that still fail WCAG 2.2 SC 1.4.3 for this text size.
+   Measured at 390px under data-theme=light: kicker 4.10:1 and CTA 3.61:1 on
+   --l-bg (4.5:1 required for 10px/12.5px text). These two overrides are the
+   same hues stepped down to clear 4.5:1 on every light surface in the sheet
+   (worst case --l-panel-3 #e9eef6: kicker 5.48:1, CTA 5.10:1) and leave the
+   dark theme untouched (dark worst case 10.05:1 / 10.34:1). */
+[data-theme=light] body.landing-page .explainer-meta .ex-kicker{color:#06687e}
+[data-theme=light] body.landing-page .explainer-meta .ex-cta{color:#077252}
 
 /* ------------------------------------------- AI Avatar stage inside drawer - */
 body.landing-page .avatar-stage{
@@ -1498,3 +1508,22 @@ body.landing-page .rc-crosswalk .tw{margin:0}
    :where(...):focus-visible ring from style.css would paint it --accent
    blue here. Recolor only — width, style and offset stay inherited. */
 body.landing-page :where(div,figure,main,section,article,aside,nav,pre,table):focus-visible{outline-color:var(--l-em)}
+
+/* ---------------- W331 mobile video-card tap floor (Wave 151) ------------- */
+/* The intro transport (Play Preview / Prev / Next / Sound / Play Live Reel),
+   the chapter chips and the intro action links are the controls that drive the
+   90s showcase and the 30s reel. Measured at 844x390 and 1280x800 with
+   pointer:coarse matching they were 32.0-35.9px tall — over the WCAG 2.2
+   Level AA floor (SC 2.5.8 Target Size Minimum, 24px) but under the Level AAA
+   bar this site holds itself to (SC 2.5.5 Target Size Enhanced, 44px).
+   style.css's blanket floor is width-gated
+   (`max-width:768px`) and these rules set explicit min-heights (30-36px) at a
+   higher specificity, so both miss. This floor is gated on the POINTER, so it
+   follows the input device, and is `!important` on min-height only — matching
+   the house blanket — so the author min-heights above cannot win. */
+@media (hover:none),(pointer:coarse){
+  body.landing-page .intro-tbtn,
+  body.landing-page .intro-ch,
+  body.landing-page .intro-actions .btn{min-height:46px!important;min-width:44px;box-sizing:border-box}
+  body.landing-page .explainer-meta .ex-cta{min-height:46px;min-width:44px;box-sizing:border-box}
+}

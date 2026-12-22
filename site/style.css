@@ -422,6 +422,17 @@ pre.tree{font-size:12.5px;line-height:1.55;margin:0;border:0;background:transpar
   letter-spacing:.08em;text-transform:uppercase;color:#3ad6f2}
 .video-explainer .ve-cta{font-size:13px;font-weight:600;color:#3ee0a8;text-decoration:none}
 .video-explainer .ve-cta:hover{text-decoration:underline}
+/* W331 (Wave 151): the two hex values above are the DARK-theme caption inks.
+   style.css declares a light palette (`[data-theme=light]` sets --bg #ffffff,
+   --panel2 #f2f5fa) but the case-study pages have no theme toggle wiring for
+   these two captions, so under data-theme=light the kicker measured 1.74:1 and
+   the CTA 1.69:1 — WCAG 2.2 SC 1.4.3 failures (4.5:1 for 11px/13px text).
+   Measured at 390px on all six study pages. The overrides below are the
+   same hues stepped down to clear 4.5:1 on every light surface in this
+   sheet (worst case --panel2 #f2f5fa: kicker 5.84:1, CTA 5.43:1) while the
+   dark inks are untouched (dark worst case 9.42:1). */
+[data-theme=light] .video-explainer .ve-kicker{color:#06687e}
+[data-theme=light] .video-explainer .ve-cta{color:#077252}
 /* Scroll-reveal: hidden by default ONLY when JS is present. Without JS the
    IntersectionObserver never fires, so the elements must stay visible or the
    page (and any printed PDF of it) is blank. */
@@ -1167,6 +1178,16 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
 }
 @media (prefers-reduced-motion:reduce){.po-disc{transition:none}}
+/* W331 (Wave 151): the play glyph is the only affordance telling a viewer the
+   poster is playable, so it is a state indicator under WCAG 2.2 SC 1.4.11
+   (3:1 non-text contrast) against whatever frame sits behind it. At the
+   shipped .48 alpha the #e6edf7 glyph measured 2.72:1 over a white frame
+   (passes 16.62:1 over black, fails over anything bright). Raising the scrim
+   to .62 holds 3:1 on the worst case (4.22:1 over pure white) and keeps
+   16.27:1 over black. The hover/focus scrim is raised in step so the
+   interactive state stays the MORE contrasted of the two. */
+.po-disc{background:rgba(16,24,40,.62)}
+.video-shell:hover .po-disc,.video-shell:focus-within .po-disc{background:rgba(16,24,40,.74)}
 
 /* ------------------------- W326 poster skeleton + reduced-motion handoff ---- */
 .video-shell::before{
@@ -1228,3 +1249,22 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .cs-pager-next{text-align:left;align-items:flex-start}
 }
 @media print{.cs-pager{display:none}}
+
+/* ---------------- W331 mobile video-card tap floor + caption ink (Wave 151) --- */
+/* The blanket touch floors above are WIDTH-gated (`max-width:768px` /
+   `720px`), so they vanish on a phone held in landscape (844px), on a tablet
+   (768-1024px) and on any touch laptop. Measured on the shipped study pages
+   at 844x390 and 768x1024 with pointer:coarse matching, the Deep-Dive CTA was
+   21.4px tall — under BOTH the WCAG 2.2 Level AA floor (SC 2.5.8 Target Size
+   Minimum, 24px) and the Level AAA bar this site holds itself to (SC 2.5.5
+   Target Size Enhanced, 44px). This floor is gated on the POINTER instead, so
+   it follows the input device rather than the window width. 46px, not 44px:
+   matches the house floor and survives sub-pixel border rounding. The index
+   page's own explainer CTA and intro transport are covered by the same law in
+   landing.css. */
+@media (hover:none),(pointer:coarse){
+  .video-explainer .ve-cta{
+    display:inline-flex;align-items:center;
+    min-height:46px;min-width:44px;box-sizing:border-box;
+  }
+}
