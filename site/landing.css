@@ -1490,3 +1490,9 @@ body.landing-page .rc-crosswalk .tw{margin:0}
 @media (max-width:640px){
   body.landing-page .rc-crosswalk{padding:14px}
 }
+
+/* ------------------------------------------------- wave 143: focus ring -- */
+/* The landing page owns an emerald palette; the shared
+   :where(...):focus-visible ring from style.css would paint it --accent
+   blue here. Recolor only — width, style and offset stay inherited. */
+body.landing-page :where(div,figure,main,section,article,aside,nav,pre,table):focus-visible{outline-color:var(--l-em)}
