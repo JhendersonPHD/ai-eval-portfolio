@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 9 — Does the Prompt Rule Generalize? A 2×2 Prompt × Model Matrix</title>
+<meta name="generator" content="build_case_study_md_html">
+<meta name="source" content="judge-prompt-variant-matrix.md">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:860px;margin:0 auto;padding:32px 24px 64px;}h1,h2,h3,h4,h5,h6{color:var(--obsidian);letter-spacing:0.02em;line-height:1.25;}h1{font-size:1.9rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}h2{font-size:1.45rem;margin-top:2em;}h3{font-size:1.2rem;margin-top:1.6em;}p{margin:0.8em 0;}a{color:var(--pass);}code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0.1em 0.35em;font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:0.9em;}pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;}pre code{background:none;border:none;padding:0;}blockquote{margin:1em 0;padding:0.4em 1em;border-left:3px solid var(--obsidian);background:var(--card);border-radius:0 8px 8px 0;color:var(--muted);}blockquote p{margin:0.3em 0;}table{border-collapse:collapse;width:100%;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;}th{color:var(--obsidian);border-bottom:2px solid var(--line);}tbody tr:nth-child(even){background:rgba(148,163,184,0.05);}ul,ol{margin:0.6em 0;padding-left:1.6em;}li{margin:0.25em 0;}hr{border:none;border-top:1px solid var(--line);margin:2em 0;}img{max-width:100%;border-radius:8px;border:1px solid var(--line);}.cs-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:2.5em;}.cs-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.cs-findings ul{margin:0;}@media print{body{background:#fff;color:#111;}h1,h2,h3,h4,h5,h6{color:#111;}a{color:#0b57d0;}pre,blockquote,table,.cs-findings{background:#f6f8fa;}@page{margin:18mm 16mm;}}
+</style>
+</head>
+<body>
+<main>
+<h1>Case Study 9 — Does the Prompt Rule Generalize? A 2×2 Prompt × Model Matrix</h1>
+<p><strong>Audience:</strong> AI Evaluation Engineer / LLM-as-Judge / ML Platform hiring managers <strong>Author:</strong> jonathon (sanitized for portfolio publication) <strong>Date:</strong> 2026-12-01 <strong>Repo path:</strong> <code>case-studies/judge-prompt-variant-matrix.md</code> <strong>Artifact path:</strong> <code>runs/text-judge-consistency/</code> — <code>judge_run.py</code>, <code>judge_run_loose.py</code>, <code>compute_matrix.py</code>, <code>sensitivity.py</code>, <code>results.json</code>, <code>results_loose.json</code>, <code>results_hosted_strict.json</code>, <code>results_hosted_loose.json</code></p>
+<blockquote><p><strong>Sanitization note:</strong> both judges are named by their <strong>public model families</strong>, not by the fleet&#x27;s</p><p>hostnames: one is a local open-weights 27B model (<code>Qwen3.8</code>) served over an OpenAI-compatible</p><p>endpoint, the other is a frontier hosted API (<code>glm-5</code>) reached through the same router. The 50</p><p>inputs are <strong>synthetic text identity descriptions</strong> — short paragraphs about fictional characters,</p><p>mixed so that some are identity-conflict pairs and some are paraphrases of each other. No real</p><p>media, no hostnames, no absolute paths, and no identifying content of any kind is published.</p></blockquote>
+<hr>
+<h2>Context — what skill does this demonstrate?</h2>
+<p>Case Study 8 ran the same model on the same 50 inputs, three times each, under two prompt variants, and found a <strong>reversal</strong>:</p>
+<blockquote><p>the <strong>strict JSON rubric</strong> wins tag extraction by 12–18 points,</p><p>the <strong>loose natural-language prompt</strong> wins the binary decision (κ 0.969 vs 0.674).</p></blockquote>
+<p>That reads like a rule. <strong>It is not yet a rule — it is a measurement on one model.</strong> The failure mode this case study exists to catch is the one every eval team falls into: <em>we measured a prompt effect on our judge, we liked the number, and we wrote it into a rubric.</em></p>
+<p>So the question is the one a senior evaluator has to answer before shipping a production rubric:</p>
+<blockquote><p><strong>&quot;Is this a property of the prompt, or a property of the judge we happened to use?&quot;</strong></p></blockquote>
+<p>The design that answers it is a <strong>2×2 matrix</strong>: two prompt shapes × two judge models, one cell per combination, every cell the same 50 inputs × 3 runs. If the effect tracks the <strong>column</strong> (the prompt), it generalizes. If it tracks the <strong>row</strong> (the model), it is a property of the judge.</p>
+<p>The skills on display:</p>
+<ul><li><strong>Designing a 2×2 ablation</strong> so a finding can be attributed to the right factor.</li><li><strong>Bootstrap confidence intervals</strong> on a difference, so a 0.056 gap can be called what it is.</li><li><strong>Checking the obvious confound before believing the dramatic number.</strong> (The loose hosted cell</li></ul>
+<p>looked catastrophic. It was not an artifact — and proving that took an arithmetic identity.)</p>
+<ul><li><strong>Distinguishing &quot;the effect is real&quot; from &quot;the effect is universal.&quot;</strong></li></ul>
+<hr>
+<h2>Methodology — what was done, why this approach?</h2>
+<p><strong>The four cells.</strong> Same 50 synthetic inputs, same 5-question rubric (q1–q4 free-text identity tags, q5 a binary same/not-same with a justification), 3 runs per input, temperature 0.2.</p>
+<table><thead><tr><th>cell</th><th>judge</th><th>prompt</th><th>cost</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>local 27B open-weights (<code>Qwen3.8</code>)</td><td>strict JSON rubric</td><td>free (own hardware)</td></tr><tr><td>LOOSE × LOCAL</td><td>local 27B open-weights (<code>Qwen3.8</code>)</td><td>loose natural language</td><td>free (own hardware)</td></tr><tr><td>STRICT × HOSTED</td><td>frontier hosted API (<code>glm-5</code>)</td><td>strict JSON rubric</td><td>subscription quota</td></tr><tr><td>LOOSE × HOSTED</td><td>frontier hosted API (<code>glm-5</code>)</td><td>loose natural language</td><td>subscription quota</td></tr></tbody></table>
+<p>The two prompt shapes are <strong>held constant across rows</strong> and the two judges <strong>held constant across columns</strong>, which is what makes the table readable as an attribution.</p>
+<p><strong>Why 3 runs and not 1.</strong> A single run per input measures the model, not the judge&#x27;s stability. Case Study 7 showed that a judge can look perfect on one field while being degenerate on the one that matters. <strong>Inter-run agreement is the quantity of interest</strong>, so every input is judged 3 times and the metric is computed across the 3 runs.</p>
+<p><strong>Why the hosted model needed a rate-limit fix first.</strong> The first two hosted runs produced <strong>108 of 120 calls failing</strong> with HTTP 429, and the harness was discarding the error body — so the failure looked like &quot;the frontier model is bad at this task&quot;. It was not. The body says:</p>
+<pre><code>HTTP 429  {&quot;error&quot;:{&quot;code&quot;:&quot;1302&quot;,&quot;message&quot;:&quot;Rate limit reached for requests&quot;}} (reset after 2s)</code></pre>
+<p><strong>Code <code>1302</code> is a concurrency limit, not a requests-per-minute quota</strong> (per the vendor&#x27;s published error reference: rate limits are set per model as <em>how many requests can be in flight at once</em>). The documented fix — honor <code>retry-after</code>, then exponential backoff with jitter, and cap concurrency — made the reruns clean: <strong>0 unhandled HTTP errors in both hosted cells</strong>, with 14 and 17 rate-limit responses absorbed and retried.</p>
+<p><strong>Why there is a <code>sensitivity.py</code> at all.</strong> The loose hosted cell came back looking broken (tag accuracy 0.380 vs the strict cell&#x27;s 0.747). The obvious explanation was that the loose prompt makes the model reason longer and hit the output cap, cutting answers off mid-JSON. <strong>If that were true, the entire hosted column would be an artifact.</strong> So it was measured rather than assumed — see <em>Results</em>.</p>
+<hr>
+<h2>Artifact — paths to data, code, weights, output</h2>
+<pre><code>runs/text-judge-consistency/
+  judge_run.py            the strict harness (text-only, no vision)
+  judge_run_loose.py      the loose harness
+  judge_hosted_strict.py  the hosted strict harness
+  judge_hosted_loose.py   the hosted loose harness
+  compute_matrix.py       builds the 2x2 and the deltas from the four result files
+  sensitivity.py          the truncation check and the bootstrap confidence intervals
+  robustness.py           the cluster bootstrap, the discrimination check, the ground-truth score
+  ROBUSTNESS.txt          the saved output of the above
+  results.json            STRICT x LOCAL
+  results_loose.json      LOOSE  x LOCAL
+  results_hosted_strict.json  STRICT x HOSTED
+  results_hosted_loose.json   LOOSE  x HOSTED</code></pre>
+<p><strong>The harnesses are environment-configurable</strong> — endpoint, model id, API key, output cap and reasoning effort all come from the environment — so they carry no hostname and no absolute path into any tree, and the same code runs against a local GPU or a hosted API.</p>
+<pre><code class="language-bash"># the judge endpoint, model and key are environment-configurable
+export JUDGE_URL=... JUDGE_MODEL=... JUDGE_API_KEY=...
+python3 judge_hosted_strict.py --n 50 --runs 3 --workers 4
+
+# the matrix and its uncertainty
+python3 compute_matrix.py   # the 2x2 and the deltas, recomputed from the raw answers
+python3 sensitivity.py      # the confound check and the bootstrap CIs
+python3 robustness.py       # the cluster bootstrap, the discrimination check, the ground truth</code></pre>
+<p><strong>Every number in this document is recomputed from the raw answers by those three scripts.</strong> The published page cannot drift from the source of truth, because it is generated from it.</p>
+<hr>
+<h2>The answer: the tag half is real on one model, and the binary half does not generalize</h2>
+<p><strong>The strict JSON rubric wins tag extraction. The loose prompt&#x27;s binary advantage does not replicate.</strong></p>
+<p>Read the table below by <strong>column</strong> (prompt) and by <strong>row</strong> (judge):</p>
+<ul><li><strong>By column — the tag effect tracks the PROMPT.</strong> Strict beats loose by <strong>+0.153</strong> on the local</li></ul>
+<p>judge and <strong>+0.367</strong> on the hosted one. <strong>The hosted effect survives the correct resampling with its CI well clear of zero; the local effect does not</strong> (its cluster CI straddles zero). One model establishes it; the other is consistent with it.</p>
+<ul><li><strong>By row — the binary effect tracks the MODEL.</strong> Loose beats strict by <strong>+0.295 κ</strong> on the local</li></ul>
+<p>judge, but that CI <strong>straddles zero</strong> under the cluster bootstrap ([−0.702, +0.059]). On the hosted judge the binary κ <strong>collapses for both prompts</strong> (0.674 → 0.373 strict, 0.969 → 0.317 loose), with the hosted gap indistinguishable from zero.</p>
+<p><strong>So the headline reversal from Case Study 8 — &quot;use strict for tags, loose for yes/no&quot; — does NOT replicate as a universal rule.</strong> The tag half is real and effect-tracking. The binary half was a <strong>property of the local judge</strong>: given a natural-language prompt, that 27B model is far more self-consistent on a yes/no call than a frontier model is, with either prompt. <strong>The rule becomes: strict for tags, always. The binary needs the model&#x27;s own calibration, not a prompt shape.</strong></p>
+<hr>
+<h2>Results — table of metrics, raw numbers</h2>
+<h3>Table 1 — The 2×2 matrix</h3>
+<table><thead><tr><th></th><th><strong>STRICT</strong> (JSON rubric)</th><th><strong>LOOSE</strong> (natural language)</th><th><strong>the delta</strong></th></tr></thead><tbody><tr><td><strong>LOCAL</strong> — 27B open-weights</td><td>tags (q1–q3) <strong>0.907</strong>&lt;br&gt;κ <strong>0.674</strong></td><td>tags <strong>0.753</strong>&lt;br&gt;κ <strong>0.969</strong></td><td>tags <strong>+0.153</strong> (cluster CI straddles 0)&lt;br&gt;κ <strong>−0.295</strong> (cluster CI straddles 0)</td></tr><tr><td><strong>HOSTED</strong> — frontier API</td><td>tags (q1–q3) <strong>0.747</strong>&lt;br&gt;κ <strong>0.373</strong></td><td>tags <strong>0.380</strong>&lt;br&gt;κ <strong>0.317</strong></td><td>tags <strong>+0.367</strong> ✅ <strong>cluster CI excludes 0</strong>&lt;br&gt;κ <strong>+0.056</strong> ❌</td></tr></tbody></table>
+<h3>Table 2 — The tag fields (exact-match agreement across 3 runs)</h3>
+<table><thead><tr><th>cell</th><th>q1</th><th>q2</th><th>q3</th><th>q4</th><th>mean q1–q3</th><th>mean q1–q4</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>0.940</td><td>0.820</td><td>0.960</td><td>0.560</td><td><strong>0.907</strong></td><td>0.820</td></tr><tr><td>LOOSE × LOCAL</td><td>0.760</td><td>0.660</td><td>0.840</td><td>0.600</td><td>0.753</td><td>0.715</td></tr><tr><td>STRICT × HOSTED</td><td>0.860</td><td>0.560</td><td>0.820</td><td>0.340</td><td><strong>0.747</strong></td><td>0.645</td></tr><tr><td>LOOSE × HOSTED</td><td>0.580</td><td>0.120</td><td>0.440</td><td>0.140</td><td>0.380</td><td>0.320</td></tr></tbody></table>
+<h3>Table 3 — The binary field in full</h3>
+<table><thead><tr><th>cell</th><th>exact</th><th>po</th><th><strong>κ</strong></th><th>drift</th><th>the yes:no marginals (run 0 / 1 / 2)</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>0.860</td><td>0.907</td><td><strong>0.674</strong></td><td>7</td><td>—</td></tr><tr><td>LOOSE × LOCAL</td><td>0.980</td><td>0.987</td><td><strong>0.969</strong></td><td>1</td><td>—</td></tr><tr><td>STRICT × HOSTED</td><td>0.800</td><td>0.867</td><td><strong>0.373</strong></td><td>10</td><td>42:8 / 44:6 / 46:4</td></tr><tr><td>LOOSE × HOSTED</td><td>0.520</td><td>0.680</td><td><strong>0.317</strong></td><td>24</td><td>15:35 / 23:27 / 18:32</td></tr></tbody></table>
+<p><strong>The hosted marginals are the story in miniature.</strong> The loose hosted judge says &quot;yes&quot; 15, 23 and 18 times out of 50 across its three runs — it is not just unstable, <strong>its base rate swings</strong>. κ is unstable <em>by construction</em> when the marginals move, which is exactly why κ and not po is the metric that matters here (Case Study 7&#x27;s lesson).</p>
+<h3>Table 4 — Is the difference signal or noise? (2,000 bootstrap resamples)</h3>
+<table><thead><tr><th>the comparison</th><th>the gap</th><th>the 95% CI</th><th>P(gap &gt; 0)</th><th>the verdict</th></tr></thead><tbody><tr><td>LOCAL: strict − loose, q5 κ</td><td>−0.294</td><td><strong>[−0.558, −0.082]</strong></td><td>0.001</td><td><strong>real</strong> (excludes 0)</td></tr><tr><td>HOSTED: strict − loose, q5 κ</td><td>+0.056</td><td><strong>[−0.374, +0.426]</strong></td><td>0.597</td><td><strong>not distinguishable from 0</strong></td></tr><tr><td>LOCAL: strict − loose, mean q1–q3</td><td>+0.153</td><td><strong>[+0.047, +0.267]</strong></td><td>0.999</td><td><strong>real</strong></td></tr><tr><td>HOSTED: strict − loose, mean q1–q3</td><td>+0.367</td><td><strong>[+0.253, +0.473]</strong></td><td>1.000</td><td><strong>real, and larger</strong></td></tr></tbody></table>
+<p><strong>A 0.056 κ difference on 50 items is indistinguishable from zero.</strong> That single fact is what turns the matrix from a curiosity into a decision.</p>
+<h3>Table 4b — The SAME comparison, with the CORRECT resampling unit</h3>
+<p><strong>This table corrects Table 4, and it changes two of its verdicts.</strong></p>
+<p>The 50 items are <strong>not 50 independent observations</strong>. They are <strong>10 characters × 5 descriptions each</strong> — 3 verbatim/near-verbatim variants plus 2 paraphrase variants of the same character. An item-level bootstrap resamples correlated items as if they were independent, which <strong>understates the variance</strong> and narrows every interval. <strong>The honest resampling unit is the character (10 clusters).</strong> Recomputing the tag gap with a paired cluster bootstrap:</p>
+<table><thead><tr><th>the comparison</th><th>the gap</th><th>the 95% CI (cluster)</th><th>P(gap &gt; 0)</th><th>vs Table 4 (item-level)</th></tr></thead><tbody><tr><td><strong>LOCAL</strong> q1</td><td>+0.180</td><td><strong>[−0.060, +0.420]</strong></td><td>0.912</td><td>was P = 0.999 → <strong>now straddles 0</strong></td></tr><tr><td><strong>LOCAL</strong> q2</td><td>+0.160</td><td><strong>[−0.100, +0.420]</strong></td><td>0.872</td><td>was P = 0.999 → <strong>now straddles 0</strong></td></tr><tr><td><strong>LOCAL</strong> q3</td><td>+0.120</td><td><strong>[−0.040, +0.280]</strong></td><td>0.912</td><td>was P = 0.999 → <strong>now straddles 0</strong></td></tr><tr><td><strong>HOSTED</strong> q1</td><td>+0.280</td><td><strong>[+0.160, +0.380]</strong></td><td>1.000</td><td>unchanged — still decisive</td></tr><tr><td><strong>HOSTED</strong> q2</td><td>+0.440</td><td><strong>[+0.240, +0.640]</strong></td><td>1.000</td><td>unchanged — still decisive</td></tr><tr><td><strong>HOSTED</strong> q3</td><td>+0.380</td><td><strong>[+0.160, +0.620]</strong></td><td>1.000</td><td>unchanged — still decisive</td></tr></tbody></table>
+<p><strong>What changed and what did not:</strong></p>
+<ul><li><strong>The local tag gap is NOT established.</strong> The item-level bootstrap called it decisive (P = 0.999);</li></ul>
+<p>the correct cluster bootstrap calls it <strong>suggestive but not conclusive</strong> (P ≈ 0.87–0.91, CI straddling zero). <strong>The direction is consistent across all three fields, and that consistency is itself the evidence</strong> — but a single model at n = 10 clusters cannot carry a claim on its own.</p>
+<ul><li><strong>The hosted tag gap IS established</strong> and survives the correct resampling unchanged. **This is the</li></ul>
+<p>strongest effect anywhere in the study**: +0.28 / +0.44 / +0.38, all with intervals well clear of zero.</p>
+<ul><li><strong>The binary gap is still unestablished in BOTH models.</strong> The local binary CI from Table 4</li></ul>
+<p>excluded zero (−0.558, −0.082), but under a cluster bootstrap it becomes <strong>[−0.702, +0.059]</strong> — <strong>it straddles zero too.</strong> The hosted binary CI straddles zero in both resamplings.</p>
+<p><strong>So the correct summary is narrower than Table 4 alone suggests:</strong> <em>one effect survives the correct statistics — the strict prompt&#x27;s advantage on tag extraction, measured on the hosted model.</em> Everything else is either suggestive or unresolved, and the case study says so.</p>
+<h3>Table 5 — Is the judge degenerate? (Case Study 7&#x27;s failure mode, re-applied)</h3>
+<p>A judge that answers the same thing every time has perfect agreement and zero value. Checked on the tag fields, over the 50 items:</p>
+<table><thead><tr><th>cell</th><th>q1 distinct answers</th><th>the modal answer&#x27;s share</th><th>q4 distinct answers</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>12</td><td>20% (<code>black</code>)</td><td>23</td></tr><tr><td>LOOSE × LOCAL</td><td>17</td><td>16% (<code>black</code>)</td><td>25</td></tr><tr><td>STRICT × HOSTED</td><td>16</td><td>20% (<code>black</code>)</td><td>27</td></tr><tr><td>LOOSE × HOSTED</td><td>20</td><td>20% (<code>Black</code>)</td><td>40</td></tr></tbody></table>
+<p><strong>No cell is degenerate.</strong> The modal answer covers at most 20% of the items — and that is the <strong>ground truth</strong>: 2 of the 10 characters genuinely have black hair, so 20% is <em>correct</em>, not degenerate. The loose hosted cell produces <strong>45 distinct answers for q2</strong> across 50 items, which is the <em>opposite</em> of degenerate — it is verbose and unstable, which is exactly what its low agreement measures.</p>
+<h3>Table 6 — Ground truth: does the tag match the description&#x27;s own text?</h3>
+<p><strong>Agreement is not accuracy.</strong> A judge can be perfectly self-consistent and consistently wrong. So the tag answers were scored against the <strong>source descriptions themselves</strong> — each description states the character&#x27;s hair colour and build literally. The ground truth is <strong>parsed from the descriptions</strong>, not hand-typed (a hand-typed table was written first and was wrong; it is derived in code so it cannot drift).</p>
+<table><thead><tr><th>cell</th><th>q1 (hair colour)</th><th>q3 (build)</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>0.900</td><td><strong>1.000</strong></td></tr><tr><td>LOOSE × LOCAL</td><td>0.900</td><td>0.960</td></tr><tr><td>STRICT × HOSTED</td><td><strong>0.940</strong></td><td><strong>1.000</strong></td></tr><tr><td>LOOSE × HOSTED</td><td>0.900</td><td>0.800</td></tr></tbody></table>
+<p><strong>All four cells are accurate.</strong> The judges are extracting real, correct tags — so the low agreement numbers are a <strong>stability</strong> problem, not a <strong>competence</strong> problem. That distinction is the point: <strong>a prompt shape that produces correct-but-unstable output is worse than one that produces stable-but-wrong output, and the matrix says which is which.</strong> The strict prompt is the more accurate <em>and</em> (on the hosted model) the more stable one.</p>
+<h3>Table 7 — The truncation confound, checked and retired</h3>
+<table><thead><tr><th>cell</th><th>truncations</th><th>HTTP calls made</th><th>stored rows</th><th>the identity</th></tr></thead><tbody><tr><td>STRICT × HOSTED</td><td>1</td><td>151</td><td>150</td><td>extra calls (1) = truncations (1) = parse errors (1)</td></tr><tr><td>LOOSE × HOSTED</td><td>15</td><td>165</td><td>150</td><td>extra calls (15) = truncations (15) = parse errors (15)</td></tr></tbody></table>
+<p><strong>Every truncation was a mid-JSON cut that failed to parse, and every one was retried to a clean answer.</strong> The stored rows contain <strong>zero</strong> truncated or malformed answers (independently verified: 0 rows missing a field in either cell). <strong>Re-computing the loose cell with the suspect rows removed changes nothing</strong> — n = 50 → n = 50, every number identical — because there were no suspect rows to remove. <strong>The loose hosted cell&#x27;s poor showing is real.</strong></p>
+<hr>
+<h2>Lessons — what worked, what didn&#x27;t</h2>
+<h3>✅ What worked</h3>
+<ul><li><strong>The 2×2 made the finding attributable.</strong> A one-model study could only say &quot;loose wins the</li></ul>
+<p>binary&quot;. The matrix says <em>why</em>, and the why is not the prompt.</p>
+<ul><li><strong>Bootstrap CIs on the difference.</strong> The headline gap (0.056) is indistinguishable from zero, and</li></ul>
+<p><strong>the CI is what says so.</strong> Reporting the point estimate alone would have produced a confident, wrong claim.</p>
+<ul><li><strong>A CLUSTER bootstrap, because the items are not independent.</strong> The 50 items are 10 characters ×</li></ul>
+<p>5 descriptions. Resampling items as if they were independent understated the variance, and the correct cluster bootstrap <strong>overturned two of the item-level verdicts</strong> (Table 4b): the local tag gap and the local binary gap both moved from &quot;CI excludes zero&quot; to &quot;CI straddles zero&quot;. <strong>A bootstrap on the wrong unit is a bootstrap that flatters you.</strong></p>
+<ul><li><strong>Ground truth, not just agreement.</strong> Every cell was scored against the source descriptions</li></ul>
+<p>themselves (Table 6), which showed the judges are <strong>accurate</strong> (0.80–1.00) — so the low agreement numbers are a <strong>stability</strong> problem, not a <strong>competence</strong> problem. Those are different problems with different fixes.</p>
+<ul><li><strong>An arithmetic identity beat an argument.</strong> &quot;Is the loose hosted cell broken by truncation?&quot; was</li></ul>
+<p>settled by <code>calls − rows == truncations == parse_errors</code> — a check any reader can redo in three seconds — rather than by an assertion.</p>
+<ul><li><strong>Keeping the error body.</strong> The harness discarded HTTP error bodies, which turned a rate limit</li></ul>
+<p>into an apparent model failure. <strong>A discarded error body is a lost diagnosis.</strong></p>
+<ul><li><strong>An adversarial check on my own conclusion.</strong> The first reading of the hosted cell — &quot;the reversal</li></ul>
+<p>doesn&#x27;t replicate, so drop the loose prompt&quot; — was wrong in the other direction: the <em>CI</em> shows the hosted binary gap is not measurable, so the hosted cell <strong>cannot</strong> overturn the local finding either. The honest conclusion is narrower than the dramatic one.</p>
+<h3>❌ What didn&#x27;t work</h3>
+<ul><li><strong>Discarding error bodies.</strong> Cost two full runs and nearly produced a fake finding.</li><li><strong>Measuring a rate limit while your own job was generating it.</strong> The ceiling looked like a</li></ul>
+<p>concurrency problem but behaved like a quota problem: the same 4-worker configuration gave <strong>12/12 OK, then 3/12 OK, then 12/12 OK</strong> across three runs minutes apart. The confound was that the run&#x27;s own retrying services were live during the measurements. <strong>Do not measure a rate limit while your own job is producing it.</strong></p>
+<ul><li><strong>A 50-item cell is enough for a big effect and not enough for a small one.</strong> With 50 items the</li></ul>
+<p>hosted κ gap has a CI half-width of ±0.4. <strong>A negative result at this sample size is not a negative result.</strong></p>
+<ul><li><strong>A hand-typed ground truth.</strong> The first ground-truth table was written by hand from memory and</li></ul>
+<p>was <strong>wrong</strong> (it put &quot;curly red&quot; hair and &quot;shoulder-length&quot; on characters whose descriptions say otherwise) — every cell scored a flat 0.300, which is what a broken table looks like. The ground truth is now <strong>parsed from the descriptions in code</strong>, so it cannot drift from the data. <strong>A constant score across every cell is a broken metric, not a finding.</strong></p>
+<ul><li><strong>Resampling the wrong unit (see above).</strong> The item-level bootstrap was the <em>first</em> analysis and</li></ul>
+<p>it was the <em>wrong</em> one; it was not caught until the clustering was noticed.</p>
+<h3>🧭 The corrected rule</h3>
+<p>Case Study 8 said: <em>split the calls — strict JSON for tag extraction, natural language for the yes/no decision.</em> The matrix narrows it, and the narrowing is the point:</p>
+<blockquote><p>**Use the strict JSON rubric for tag extraction. It wins on both judges tested, by 15–37 points,</p><p>and the effect is established (CI excluding zero) on one of them. The direction is consistent</p><p>across all three tag fields in both models — and consistency across fields is part of the</p><p>evidence, not a substitute for it.**</p><p></p><p>**For the binary decision, do not generalise from one judge. Measure the κ of BOTH prompt shapes</p><p>on YOUR judge model and pick the winner. A prompt shape that yields κ 0.969 on one model yields</p><p>κ 0.317 on another — and a difference you can only see at n = 10 clusters is not yet a</p><p>difference.**</p></blockquote>
+<p>The generalisable lesson is the one an eval team actually needs: <strong>a rubric&#x27;s stability is a property of the rubric AND the judge.</strong> A prompt-shape recommendation validated on one model is a hypothesis, not a rule — and the cheapest way to find out which one you have is a 2×2 with confidence intervals.</p>
+<hr>
+<h2>Reproduce</h2>
+<pre><code class="language-bash">export JUDGE_URL=... JUDGE_MODEL=... JUDGE_API_KEY=...
+
+# the two hosted cells
+python3 judge_hosted_strict.py --n 50 --runs 3 --workers 4
+python3 judge_hosted_loose.py  --n 50 --runs 3 --workers 4
+
+# the matrix, recomputed from the four result files
+python3 compute_matrix.py
+
+# the confound check and the bootstrap confidence intervals
+python3 sensitivity.py
+
+# the cluster bootstrap, the discrimination check and the ground-truth score
+python3 robustness.py</code></pre>
+<p><strong>Cost of the hosted cells:</strong> 316 calls, 58,949 prompt tokens, 173,350 completion tokens (of which 143,480 were reasoning tokens) across the two variants. The local cells cost nothing — they ran on hardware the team already owns.</p>
+<p><strong>A note on the harness&#x27;s rate-limit handling, since it is the part most likely to bite someone reproducing this:</strong> the hosted API rate-limits by <strong>concurrency per model</strong>, returns HTTP 429 with a business code and a <code>retry-after</code>, and will let a fixed-size worker pool collide with itself. The harness honors <code>retry-after</code>, then applies exponential backoff with jitter (no jitter means every worker retries at the same instant and re-collides), then retries only the codes that can succeed.</p>
+<hr>
+<h2>On-Site Enterprise Practice &amp; Engagement Cross-Links</h2>
+<ul><li><strong>Standalone Playbook Template:</strong> <a href="../docs/templates/03-judge-calibration-and-degeneracy-gate.md">Template 03 — Judge Calibration &amp; Degeneracy Guard Runbook</a></li><li><strong>On-Site Enterprise Playbook:</strong> <a href="../docs/onsite-enterprise-ai-eval-practice.md#part-3-judge-calibration">On-Site Enterprise AI Evaluation Practice Playbook — Part 3 — Human + LLM-as-a-Judge Calibration</a></li><li><strong>Published Linked Index &amp; Map:</strong> <a href="../docs/INDEX.md#case-study-matrix">Published Portfolio &amp; Playbook Linked Index (<code>CS 01</code>–<code>CS 26</code>)</a> · <a href="../docs/onsite-enterprise-ai-eval-practice.md#traceability-map">Traceability Map</a></li><li><strong>Engagement Templates:</strong> <a href="../site/audit.html">5-Day Remote AI Eval Audit Overview</a> · <a href="../site/audit-sow.html">1-Page Mutual SOW Configurator</a> · <a href="../site/audit-sample-deliverable.html">Sample Day-5 Audit Readout</a> · <a href="../docs/templates/06-onsite-2week-sow-and-day10-handover.md">2-Week On-Site SOW Template</a></li></ul>
+</main>
+</body>
+</html>

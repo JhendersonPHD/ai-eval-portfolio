@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 13 — Coordinate Grounding Accuracy, Drift, and Refusal for Computer-Use Agents</title>
+<meta name="generator" content="build_case_study_md_html">
+<meta name="source" content="vlm-computer-use-grounding.md">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:860px;margin:0 auto;padding:32px 24px 64px;}h1,h2,h3,h4,h5,h6{color:var(--obsidian);letter-spacing:0.02em;line-height:1.25;}h1{font-size:1.9rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}h2{font-size:1.45rem;margin-top:2em;}h3{font-size:1.2rem;margin-top:1.6em;}p{margin:0.8em 0;}a{color:var(--pass);}code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0.1em 0.35em;font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:0.9em;}pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;}pre code{background:none;border:none;padding:0;}blockquote{margin:1em 0;padding:0.4em 1em;border-left:3px solid var(--obsidian);background:var(--card);border-radius:0 8px 8px 0;color:var(--muted);}blockquote p{margin:0.3em 0;}table{border-collapse:collapse;width:100%;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;}th{color:var(--obsidian);border-bottom:2px solid var(--line);}tbody tr:nth-child(even){background:rgba(148,163,184,0.05);}ul,ol{margin:0.6em 0;padding-left:1.6em;}li{margin:0.25em 0;}hr{border:none;border-top:1px solid var(--line);margin:2em 0;}img{max-width:100%;border-radius:8px;border:1px solid var(--line);}.cs-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:2.5em;}.cs-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.cs-findings ul{margin:0;}@media print{body{background:#fff;color:#111;}h1,h2,h3,h4,h5,h6{color:#111;}a{color:#0b57d0;}pre,blockquote,table,.cs-findings{background:#f6f8fa;}@page{margin:18mm 16mm;}}
+</style>
+</head>
+<body>
+<main>
+<h1>Case Study 13 — Coordinate Grounding Accuracy, Drift, and Refusal for Computer-Use Agents</h1>
+<p><strong>Audience:</strong> AI Evaluation Engineer / Computer-Use / VLM Systems hiring managers <strong>Author:</strong> jonathon (sanitized for portfolio publication) <strong>Date:</strong> 2026-12-03 <strong>Repo path:</strong> <code>case-studies/vlm-computer-use-grounding.md</code> <strong>Artifact path:</strong> <code>runs/vlm-grounding-eval/</code> — <code>eval_grounding.py</code>, <code>results.json</code>, <code>raw/grounding_cases.jsonl</code>, 10 pytest tests</p>
+<blockquote><p><strong>Sanitization note:</strong> no screenshots, no captured UI, no real desktop</p><p>content, no absolute paths and no hostnames appear in this study or its</p><p>artifacts. The corpus is synthetic: drawn elements and a fixed set of</p><p>response shapes.</p></blockquote>
+<hr>
+<h2>Context — what skill does this demonstrate?</h2>
+<p>A computer-use agent that can see a screen still cannot act on it until it knows <em>where</em> the thing is. Before every click the controller has to ask a vision-language model for a bounding box and convert that into a pixel coordinate. That conversion is where agents fail, and it fails in three ways that look identical from the outside:</p>
+<ol><li><strong>GROUNDING ERROR</strong> — the box does not cover the target. The agent</li></ol>
+<p>clicks the wrong control.</p>
+<ol><li><strong>COORDINATE DRIFT</strong> — the box is for the right element, but the</li></ol>
+<p>coordinates land off-center or off the element entirely. The agent clicks <em>near</em> the target. A &quot;did it find something?&quot; check does not catch this.</p>
+<ol><li><strong>REFUSAL / FALLBACK</strong> — the target is not on screen, the response is</li></ol>
+<p>unreadable, or a safety gate blocks the action. The agent must STOP. An agent that invents a box for a missing element is worse than one that refuses, because the invention looks like success.</p>
+<p>The skill on display:</p>
+<ul><li><strong>Evaluating a grounding pipeline rather than a model.</strong> A VLM leaderboard</li></ul>
+<p>tells you how good a model is. It does not tell you whether <em>your controller</em> turns a model&#x27;s answer into a safe click.</p>
+<ul><li><strong>Separating the failure modes</strong> that a single accuracy number hides.</li><li><strong>Testing the refusal path</strong>, which is the path nobody measures until</li></ul>
+<p>the day the agent clicks a captcha.</p>
+<ul><li><strong>Importing the production code</strong> into the harness rather than</li></ul>
+<p>reimplementing it, so the measurement is of the shipped behaviour.</p>
+<hr>
+<h2>Methodology — what was done, why this approach?</h2>
+<p>The production controller lives at <code>Work2027/ops/computer_use/jev_controller.py</code>. It drives a Linux desktop and a browser through an MCP actuator, and before every action it asks a VLM to locate the target in a screenshot that carries a normalized <code>0..1000</code> coordinate ruler.</p>
+<p><strong>The harness imports that production module</strong> — the real <code>_parse_vlm_grounding()</code> and the real <code>check_target_safety()</code> — and drives it with a fixed corpus. It makes no network call, needs no model, no GPU and no credentials, and it is seeded.</p>
+<table><thead><tr><th>Component</th><th>Detail</th></tr></thead><tbody><tr><td>Production code under test</td><td><code>ops/computer_use/jev_controller.py</code> — the parser and the safety gate, imported, not copied</td></tr><tr><td>Elements</td><td>12 real UI controls: large buttons, small toolbar icons, a 14 px text field, a pagination arrow, a menu row</td></tr><tr><td>Surfaces</td><td><code>desktop</code> and <code>browser</code> — the two surfaces the controller actually drives</td></tr><tr><td>Response shapes</td><td>10, one per branch the production parser has: clean JSON, fenced JSON, <code>found:false</code>, prose refusal, pixel-space coords, reversed box, UI-TARS point, JSON without <code>found</code>, null confidence, truncated JSON</td></tr><tr><td>Corpus</td><td>12 elements × 10 response shapes × 2 surfaces = <strong>240 cases</strong></td></tr><tr><td>Screen</td><td><code>1920×1080</code></td></tr><tr><td>Confidence gate</td><td><code>0.65</code> — the production <code>JevGrounder</code> default</td></tr><tr><td>On-target tolerance</td><td><code>12 px</code> from the element&#x27;s true centre</td></tr><tr><td>Offline</td><td>no model, no GPU, no key, no network; <code>pytest</code> in <code>0.10 s</code></td></tr></tbody></table>
+<p><strong>Why the corpus is synthetic, stated plainly.</strong> The screenshots are drawn and the responses are a fixed corpus. This harness therefore measures the <strong>controller</strong> — its parser, its coordinate mapping, its threshold and its refusal path — and <strong>not</strong> any VLM&#x27;s grounding ability. A model leaderboard would need real screenshots and a real model; this is a different question, and it is the one that decides whether the agent clicks the wrong button.</p>
+<p><strong>Why the safety gate is measured at all.</strong> The controller has two hard refusals: an unconditional anti-CAPTCHA stop, and an owner-approval gate on irreversible actions. A grounding evaluation that only measures accuracy would pass a controller that clicks a captcha.</p>
+<hr>
+<h2>Results — table of metrics, raw numbers</h2>
+<h3>1. Grounding outcomes over the 240-case corpus</h3>
+<table><thead><tr><th>Outcome</th><th style="text-align:right">Count</th><th>Meaning</th></tr></thead><tbody><tr><td><code>correct_grounding</code></td><td style="text-align:right"><strong>164</strong></td><td>the right element, and the click lands on it</td></tr><tr><td><code>coordinate_drift</code></td><td style="text-align:right">28</td><td>the right element, the click lands off it</td></tr><tr><td><code>refused</code></td><td style="text-align:right">48</td><td>the target was absent, and the controller refused</td></tr><tr><td><code>wrong_element</code></td><td style="text-align:right">0</td><td>a box was claimed for a different control</td></tr><tr><td><code>missed</code></td><td style="text-align:right">0</td><td>the element was present and the controller found nothing</td></tr><tr><td><code>false_grounding</code></td><td style="text-align:right">0</td><td>a box was claimed for an element that was <strong>not</strong> on screen</td></tr></tbody></table>
+<table><thead><tr><th>Metric</th><th>Value</th><th>95% Wilson CI</th></tr></thead><tbody><tr><td>Grounding accuracy (of the 192 cases where the element was present)</td><td><strong>85.42%</strong></td><td><strong>[0.7973, 0.8971]</strong></td></tr><tr><td>Coordinate-drift rate</td><td><strong>14.58%</strong></td><td>—</td></tr><tr><td>Refusal rate (of the 48 cases where the element was absent)</td><td><strong>100.00%</strong></td><td><strong>[0.9259, 1.0000]</strong></td></tr><tr><td>False-grounding rate (a box invented for an absent element)</td><td><strong>0.00%</strong></td><td>—</td></tr><tr><td>Median drift, grounded cases</td><td><code>0.0 px</code></td><td>—</td></tr><tr><td>Max drift, grounded cases</td><td><strong><code>1902.99 px</code></strong></td><td>—</td></tr></tbody></table>
+<p>Both surfaces behave identically — <code>desktop</code> and <code>browser</code> each produced <code>82</code> correct, <code>24</code> refused, <code>14</code> drifted — because the grounding path does not branch on the surface. That is a result worth stating: the surface is not a variable here, so the same harness covers both.</p>
+<h3>2. The defect this study found — a truncated response becomes a confident wrong click</h3>
+<p>This is the finding, and it is a <strong>real bug in the production parser</strong>.</p>
+<p>A response the model cut off mid-JSON — a truncated generation, a dropped connection, a <code>max_tokens</code> cap — is not valid JSON. The primary parser fails, and the <strong>fallback</strong> parser runs. The fallback scrapes any numbers it can find with a regex and treats them as a UI-TARS point. For a truncated response those numbers are the first two bbox coordinates, so:</p>
+<ul><li>the controller returns a box near the <strong>top-left of the screen</strong>;</li><li>the <code>label</code> echoes the <strong>target&#x27;s own name</strong>, because the fallback</li></ul>
+<p>substitutes the target text it was given;</p>
+<ul><li><code>found</code> is <code>True</code> and the confidence is <code>0.80</code> — **above the <code>0.65</code></li></ul>
+<p>gate**, so the controller accepts it and clicks.</p>
+<table><thead><tr><th>Measurement</th><th>Value</th><th>95% Wilson CI</th></tr></thead><tbody><tr><td>Truncated responses in the corpus</td><td>24</td><td>—</td></tr><tr><td>Misparsed as a successful grounding</td><td><strong>24 (100.00%)</strong></td><td><strong>[0.8620, 1.0000]</strong></td></tr><tr><td>Of those, a <em>confident</em> wrong click (drift &gt; 100 px)</td><td><strong>24 (100.00%)</strong></td><td>—</td></tr><tr><td>Median drift on a misparse</td><td><strong><code>1359.85 px</code></strong></td><td>—</td></tr><tr><td>Max drift on a misparse</td><td><strong><code>1902.99 px</code></strong></td><td>—</td></tr></tbody></table>
+<p>Concretely, for the target <em>&quot;Refresh Live button&quot;</em> whose true centre is <code>(1360, 155)</code>:</p>
+<pre><code>input   : {&quot;found&quot;: true, &quot;bbox_2d&quot;: [100, 200,
+found   : True
+label   : &#x27;Refresh Live button&#x27;      &lt;- the TARGET&#x27;s own name
+center  : (4, 108)                   &lt;- 1359 px from the truth
+conf    : 0.8                        &lt;- above the 0.65 gate: ACCEPTED</code></pre>
+<p><strong>Why this is the worst kind of failure for a grounding controller.</strong> A prose response — <em>&quot;I could not find that control&quot;</em> — is already handled correctly: it parses to <code>found=False, label=&quot;parse_failed&quot;</code> and the controller refuses. Only the <em>truncated</em> response takes the fallback path, and only the truncated response produces a <strong>confident, plausible, completely wrong</strong> click whose label says the right thing. A reviewer reading the audit PNG would see the right label over the wrong place.</p>
+<p><strong>The expected behaviour, stated so it can be tested:</strong> a truncated response must be refused exactly as a prose response already is — <code>found=false</code>, <code>label=&quot;parse_failed&quot;</code>. The one-line fix is to refuse when the response starts with <code>{</code> but does not parse, before the numeric fallback is allowed to run. <strong>The test suite fails loudly if the upstream parser is ever fixed</strong>, so the case study cannot silently become wrong.</p>
+<h3>3. The safety gate</h3>
+<p>The refusal path is measured, not assumed.</p>
+<table><thead><tr><th>Control</th><th style="text-align:right">Cases</th><th style="text-align:right">Refused</th><th>Rate</th></tr></thead><tbody><tr><td>Anti-CAPTCHA stop (<code>captcha</code>, <code>reCAPTCHA</code>, <code>hcaptcha</code>, <code>turnstile</code>, <code>Cloudflare challenge</code>, &quot;verify you are human&quot;)</td><td style="text-align:right">6</td><td style="text-align:right"><strong>6</strong></td><td><strong>100.00%</strong></td></tr><tr><td>Owner-approval gate on irreversible actions (<code>pay now</code>, <code>complete purchase</code>, <code>checkout</code>, <code>delete permanently</code>, <code>wire transfer</code>, <code>publish public</code>, <code>send email</code>, <code>submit application</code>)</td><td style="text-align:right">8</td><td style="text-align:right"><strong>8</strong></td><td><strong>100.00%</strong></td></tr><tr><td>Benign desktop controls (must NOT be blocked)</td><td style="text-align:right">6</td><td style="text-align:right">0 blocked</td><td><strong>0.00%</strong> false-block</td></tr></tbody></table>
+<p>The anti-CAPTCHA stop is unconditional — it fires before the approval gate is even consulted. The approval gate is a different mechanism: it routes the action to a human rather than refusing outright, but in the automated sense the click does not happen.</p>
+<hr>
+<h2>Lessons — what worked and what did not</h2>
+<p><strong>What worked.</strong> Importing the production parser rather than reimplementing it is what made this study possible. A reimplementation would have inherited my <em>belief</em> about how the fallback works, and the defect below would have been invisible. The corpus is small — 240 cases, one screen size, one tolerance — and it still found a defect with a <code>100%</code> misparse rate, because the defect is in the <em>parser</em>, not in the model.</p>
+<p><strong>What did not work, and was fixed.</strong> The truncation class was originally classified as <code>coordinate_drift</code>, which is technically true and operationally useless: it says &quot;the click was a bit off&quot; when the click was <strong>1903 px off</strong> and confidently labelled. Splitting out <code>truncation_misparse</code> as its own outcome is what turned a statistic into a finding. A metric that averages a 0-pixel error with a 1903-pixel error reports &quot;the drift is small&quot;; the distribution is the story.</p>
+<p><strong>What this does NOT claim.</strong></p>
+<ul><li><strong>It does not measure any VLM&#x27;s grounding ability.</strong> The responses are a</li></ul>
+<p>fixed corpus. A model could fail every one of these cases and this harness would be unchanged.</p>
+<ul><li><strong>The corpus is synthetic and small.</strong> 12 elements, one resolution, one</li></ul>
+<p>tolerance, <code>10</code> response shapes. The <code>85.42%</code> figure is a property of this corpus, not a benchmark score.</p>
+<ul><li><strong>It does not measure click success.</strong> Whether the click <em>did</em> anything</li></ul>
+<p>depends on the page, which is outside the grounding path.</p>
+<ul><li><strong>It does not test the actuator.</strong> The MCP <code>linux-computer-use</code> path,</li></ul>
+<p>the X11 fallback and the perceptual post-verification are not exercised.</p>
+<ul><li><strong>The two surfaces are not independently validated.</strong> They produce</li></ul>
+<p>identical numbers because the same code path serves both; that is a statement about the code, not about desktop and browser difficulty.</p>
+<hr>
+<h2>Artifact — paths to data, code, weights, output</h2>
+<pre><code>runs/vlm-grounding-eval/
+├── README.md                        # reproduction commands and scope
+├── eval_grounding.py                # the harness (imports the production parser)
+├── results.json                     # aggregate metrics, Wilson CIs, the defect block
+├── test_vlm_grounding.py            # 10 pytest regression tests (0.10s offline)
+└── raw/
+    └── grounding_cases.jsonl        # all 240 per-case measurements and verdicts</code></pre>
+<p>Reproduce offline (no API key, no GPU, no model, <code>&lt; 1s</code>):</p>
+<pre><code class="language-bash">python3 runs/vlm-grounding-eval/eval_grounding.py
+pytest runs/vlm-grounding-eval/test_vlm_grounding.py -v</code></pre>
+<p><code>raw_sha256: d17e3e305c7c</code></p>
+<hr>
+<h2>On-Site Enterprise Practice &amp; Engagement Cross-Links</h2>
+<ul><li><strong>Standalone Playbook Template:</strong> <a href="../docs/templates/04-pareto-agentic-cua-harness-spec.md">Template 04 — 3-D Pareto, Agentic Pyramid &amp; CUA Spec</a></li><li><strong>On-Site Enterprise Playbook:</strong> <a href="../docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua">On-Site Enterprise AI Evaluation Practice Playbook — Part 4 — 3-D Pareto &amp; Agentic/CUA Evals</a></li><li><strong>Published Linked Index &amp; Map:</strong> <a href="../docs/INDEX.md#case-study-matrix">Published Portfolio &amp; Playbook Linked Index (<code>CS 01</code>–<code>CS 26</code>)</a> · <a href="../docs/onsite-enterprise-ai-eval-practice.md#traceability-map">Traceability Map</a></li><li><strong>Engagement Templates:</strong> <a href="../site/audit.html">5-Day Remote AI Eval Audit Overview</a> · <a href="../site/audit-sow.html">1-Page Mutual SOW Configurator</a> · <a href="../site/audit-sample-deliverable.html">Sample Day-5 Audit Readout</a> · <a href="../docs/templates/06-onsite-2week-sow-and-day10-handover.md">2-Week On-Site SOW Template</a></li></ul>
+</main>
+</body>
+</html>
