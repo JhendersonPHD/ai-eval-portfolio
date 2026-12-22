@@ -74,6 +74,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/prompt-injection-defense-scorecard/`](runs/prompt-injection-defense-scorecard/) | synthetic red-team pass/block executive scorecard (wave 109: scorecard.html + results.json; `tools/prompt_injection_defense_scorecard_html.py`, `140` pins) |
 | [`runs/prompt-regression-diff/`](runs/prompt-regression-diff/) | prompt regression diff (baseline, candidate, index) |
 | [`runs/release-readiness-gate/`](runs/release-readiness-gate/) | release go/no-go gate sheet (wave 112: sheet.html + results.json; `tools/release_readiness_gate_html.py`, `128` pins; three-way verdict from a waiver rule over blocking vs advisory — only tool in the repo deriving a verdict; separate print ink set, worst print pair 5.934:1 on white) |
+| [`runs/safety-rubric-weighted-stacked/`](runs/safety-rubric-weighted-stacked/) | safety-category × severity-tier violation breakdown as **ranked** severity-weighted stacked bars (wave 114: input.json + output.html; `tools/safety_rubric_weighted_stacked_html.py`, `88` pins; `score = Σ(count × weight)` with CVSS-midpoint default weights, strict `> threshold` breach, zero-based axis, conservation across both margins; every rendered text pair ≥ `5.52:1` vs the `4.5:1` floor) |
 | [`runs/visual-qa-playwright/`](runs/visual-qa-playwright/) | visual & contrast QA Playwright harness |
 
 ---
