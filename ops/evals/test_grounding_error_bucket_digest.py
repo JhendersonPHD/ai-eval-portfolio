@@ -1,8 +1,11 @@
-"""Targeted unit tests for grounding_error_bucket_digest.py (wave 224).
+"""Targeted unit tests for grounding_error_bucket_digest.py (waves 224 + 272).
 
 Pins the laws: BUCKET / FIX-PRIORITY / MEAN / HINT / CENSUS / CSV / MIRROR /
-DETERMINISM, MD structure, envelope round-trip, task_ids sorting, and CLI rc
-laws. 14 pins, all offline + deterministic (0 network, 0 CAPTCHA).
+DETERMINISM, MD structure, envelope round-trip, task_ids sorting, CLI rc
+laws, plus the wave-272 TRUNCATION (``--top-n`` kept/dropped census,
+banner-mirrors-census, no-op-banner-absent, bad codes) and GATE
+(``--fail-on-priority`` inclusive rc-4, rc-3 precedence, gate-reads-rank-1-
+under-truncation) laws. 24 pins, all offline + deterministic (0 network, 0 CAPTCHA).
 """
 
 from __future__ import annotations
@@ -251,3 +254,124 @@ def test_cli_rc_laws(tmp_path):
                        capture_output=True, text=True)
     assert p.returncode == 3
     assert "gbd: bad_input" in p.stderr
+
+
+# ------------------------------------------- W272: --top-n truncation laws
+
+
+def test_top_n_head_kept_tail_dropped():
+    env, md = gbd.run(load_example(), top_n=1)
+    assert len(env["rows"]) == 1
+    assert env["rows"][0]["rank"] == 1
+    assert env["top_n"] == 1
+    c = env["census"]
+    assert c["kept"] == 1 and c["dropped"] == 7
+    assert "truncation: kept 1 of 8 buckets" in md
+    assert "(ranks 2-8 fall below the cut)" in md
+    table = md.split("## Prioritized fix table")[1]
+    # the top bucket (off_target,mobile) survives; a dropped kind does not
+    assert "off_target" in table
+    assert "guessed_vlm" not in table
+
+
+def test_top_n_census_sum_law():
+    for n in (1, 3, 8, 99):
+        env, _ = gbd.run(load_example(), top_n=n)
+        c = env["census"]
+        assert c["kept"] + c["dropped"] == c["buckets"]
+        assert len(env["rows"]) == c["kept"]
+
+
+def test_top_n_no_op_banner_absent():
+    # N == len(buckets) and N > len(buckets): census discloses dropped 0,
+    # but a no-op truncation renders NO banner (banner iff dropped >= 1).
+    for n in (8, 99):
+        env, md = gbd.run(load_example(), top_n=n)
+        assert env["census"]["kept"] == 8 and env["census"]["dropped"] == 0
+        assert "truncation" not in md
+
+
+def test_top_n_bad_codes():
+    for bad in ("0", "-3"):
+        p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                            "--top-n", bad], capture_output=True, text=True)
+        assert p.returncode == 3, bad
+        assert "gbd: bad_top_n" in p.stderr, bad
+    p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                        "--top-n", "abc"], capture_output=True, text=True)
+    assert p.returncode == 2  # argparse type=int
+
+
+def test_banner_numbers_mirror_census():
+    env, md = gbd.run(load_example(), top_n=3)
+    c = env["census"]
+    assert f"kept {c['kept']} of {c['buckets']} buckets" in md
+    assert f"dropped {c['dropped']}" in md
+
+
+def test_mirror_law_truncated():
+    env, md = gbd.run(load_example(), top_n=2)
+    for row in env["rows"]:
+        assert f"| {row['rank']} | {row['error_kind']} |" in md
+    table = md.split("## Prioritized fix table")[1]
+    assert "guessed_vlm" not in table  # rank 3 dropped
+
+
+def test_default_envelope_untouched():
+    # No flags -> the wave-224 envelope is byte-identical: no top_n key,
+    # no census kept/dropped, no banner, original markdown sha.
+    env, md = gbd.run(load_example())
+    assert "top_n" not in env
+    assert "fail_on_priority" not in env
+    assert "kept" not in env["census"] and "dropped" not in env["census"]
+    assert "truncation" not in md
+    assert env["markdown_sha256"].startswith("4bc4c0a23568")
+
+
+# ------------------------------------------- W272: --fail-on-priority gate
+
+
+def test_fail_on_priority_gate_laws(tmp_path):
+    # Example fixture: top bucket (off_target,mobile) priority = 8.
+    # Inclusive >= law: N <= 8 fires (rc 4); N = 9 does not (rc 0).
+    for n, rc in ((1, 4), (8, 4), (0, 4), (9, 0), (100, 0)):
+        p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                            "--fail-on-priority", str(n), "--json", "--quiet",
+                            "--out", str(tmp_path / f"g{n}.md")],
+                           capture_output=True, text=True)
+        assert p.returncode == rc, (n, rc)
+    p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                        "--fail-on-priority", "8", "--json", "--quiet"],
+                       capture_output=True, text=True)
+    env = json.loads(p.stdout)
+    assert env["fail_on_priority"] == 8
+    assert env["rows"][0]["priority"] == 8
+    p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                        "--fail-on-priority", "-1"],
+                       capture_output=True, text=True)
+    assert p.returncode == 3 and "gbd: bad_fail_on_priority" in p.stderr
+
+
+def test_gate_reads_rank1_under_truncation(tmp_path):
+    # --top-n 1 keeps rank 1 by construction -> gate still fires on the
+    # true top bucket priority (8 >= 8), and the envelope discloses both.
+    p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                        "--top-n", "1", "--fail-on-priority", "8",
+                        "--json", "--quiet"], capture_output=True, text=True)
+    assert p.returncode == 4
+    env = json.loads(p.stdout)
+    assert env["top_n"] == 1 and env["fail_on_priority"] == 8
+    assert env["census"]["dropped"] == 7
+
+
+def test_truncated_md_still_ends_table(tmp_path):
+    out = tmp_path / "t.md"
+    p = subprocess.run([sys.executable, str(CLI), str(EXAMPLE),
+                        "--top-n", "2", "--out", str(out)],
+                       capture_output=True, text=True)
+    assert p.returncode == 0
+    md = out.read_text(encoding="utf-8")
+    assert md.endswith("|\n")  # MIRROR/structure law survives truncation
+    assert len([ln for ln in md.splitlines()
+                if ln.startswith("| ") and not ln.startswith("| rank")
+                and not ln.startswith("|---")]) == 2
