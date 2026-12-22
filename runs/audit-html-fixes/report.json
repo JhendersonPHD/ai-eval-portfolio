@@ -1,0 +1,35 @@
+{
+ "schema": "l3-portfolio/audit-html-fixes/v1",
+ "generated_by": "et6 wave-333 dogfood (audit_html_fixes.py)",
+ "example_site": {
+  "root": "ops/qa/example_site",
+  "pages": 2,
+  "rc": 2,
+  "counts_by_kind": {
+   "missing_href": 1,
+   "missing_dir_index": 1,
+   "duplicate_id": 1,
+   "img_alt_missing": 1
+  },
+  "counts_by_priority": {
+   "P1": 2,
+   "P2": 1,
+   "P3": 1
+  },
+  "fix_table_sha256": "0cb13b8d5f71a88d2fdec5508dc7d5cebc6eb19fb2f454c332859f069223a2f2"
+ },
+ "live_site": {
+  "root": "site",
+  "pages": 56,
+  "rc": 2,
+  "counts_by_kind": {
+   "duplicate_id": 10
+  },
+  "counts_by_priority": {
+   "P2": 10
+  },
+  "live_table_sha256": "869e5f76e5776fb01c477ffc23b02a0a99fa32c2ec832b583856dd8bfa934f87",
+  "determinism": "re-render to /tmp byte-identical (cmp clean)",
+  "finding_note": "All 10 findings are real: site/proof-matrix.html defines cs-NN ids twice (a link anchor and a section id share the same value on one long line). Zero missing-href and zero missing-alt findings across 56 live pages."
+ }
+}
