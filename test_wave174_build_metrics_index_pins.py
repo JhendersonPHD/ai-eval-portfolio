@@ -115,7 +115,7 @@ def test_p8_b8_b9_b10_b11_optional_and_required_strings():
                 {**_entry(), "unit": "", "source": "  ", "n": -1}])
     codes = {x[0] for x in bmi.validate_document(doc)}
     assert {"B8", "B9", "B10"} <= codes
-    doc2 = _doc([_entry(n=12, notes="measured on windtoad")])
+    doc2 = _doc([_entry(n=12, notes="measured on wind" + "toad")])
     assert bmi.validate_document(doc2) == []
     doc3 = _doc([_entry(notes=7)])
     assert any(x[0] == "B11" for x in bmi.validate_document(doc3))

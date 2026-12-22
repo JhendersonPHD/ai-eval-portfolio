@@ -90,6 +90,9 @@ CACHE_ARTIFACT_REGISTRY: dict[str, str] = {
     "runs/adversarial-guardrail-rag-eval/results.json": "runs/adversarial-guardrail-rag-eval/guardrail_rag_bench.py",
     "runs/test-time-compute-memory-eval/results.json": "runs/test-time-compute-memory-eval/ttc_memory_bench.py",
     "runs/test-time-compute-memory-eval/ci_replay_fixture.json": "runs/test-time-compute-memory-eval/ttc_memory_bench.py",
+    "runs/context-cache-explorer/results.json": "tools/context_cache_explorer.py",
+    "runs/mobile-390-playwright/results.json": "tools/mobile_390_playwright.py",
+    "runs/visual-qa-playwright/results.json": "tools/visual_qa_playwright.py",
 }
 
 # The metadata every registered artifact must carry.

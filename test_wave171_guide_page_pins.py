@@ -11,9 +11,9 @@ Laws pinned here (repo wave-pin convention, one file per wave focus):
   G3 the inline architecture SVG parses as XML and is accessible:
      role="img", non-empty aria-label, non-empty <title> and <desc>.
   G4 zero private/fleet tokens on the page — the wave-100 banned-token
-     list replicated verbatim (cwu … eeoc) as a page-scoped fail-closed
+     list replicated verbatim as a page-scoped fail-closed
      privacy gate.
-  G5 hub integration: sitemap.xml lists the page and holds exactly 49
+  G5 hub integration: sitemap.xml lists the page and holds exactly 54
      <url> entries (header-comment count law); site/index.html links the
      page; README.md links the page; llms.txt lists the page URL.
   G6 every relative href on the page resolves to a committed file under
@@ -122,7 +122,7 @@ def test_g5_hub_integration() -> None:
     """G5: sitemap, index, README, and llms.txt all carry the guide."""
     sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     assert SLUG_URL in sm, "guide missing from sitemap.xml"
-    assert sm.count("<url>") == 49, f"sitemap must hold exactly 49 entries, got {sm.count('<url>')}"
+    assert sm.count("<url>") == 54, f"sitemap must hold exactly 54 entries, got {sm.count('<url>')}"
     idx = (SITE / "index.html").read_text(encoding="utf-8")
     assert 'href="eval-reproduction-guide.html"' in idx, "index.html does not link the guide"
     readme = (REPO / "README.md").read_text(encoding="utf-8")

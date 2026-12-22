@@ -1,4 +1,22 @@
 {
+ "config": {
+  "ARTIFACT_METADATA_FIELDS": [
+   "seed",
+   "seed_policy",
+   "config",
+   "config_sha256"
+  ],
+  "MIN_TAP": 44.0,
+  "PROBE_JS": "\n(minTap) => {\n  const vw = document.documentElement.clientWidth;\n  const docW = document.documentElement.scrollWidth;\n  const docH = document.documentElement.scrollHeight;\n\n  const desc = el => {\n    let s = el.tagName.toLowerCase();\n    if (el.id) s += '#' + el.id;\n    const cls = (el.getAttribute('class') || '').trim().split(/\\s+/)\n      .filter(Boolean).slice(0, 3);\n    if (cls.length) s += '.' + cls.join('.');\n    return s;\n  };\n  const visible = el => {\n    if (!el.isConnected) return false;\n    const cs = getComputedStyle(el);\n    if (cs.display === 'none' || cs.visibility === 'hidden'\n        || cs.visibility === 'collapse') return false;\n    const r = el.getBoundingClientRect();\n    return r.width > 0 || r.height > 0;\n  };\n  // Nearest NON-BODY scroll/clip ancestor. Body/html overflow is not a\n  // containment: it hides the symptom instead of fixing the layout.\n  const ctxOf = el => {\n    let p = el.parentElement;\n    while (p && p !== document.body && p !== document.documentElement) {\n      const ox = getComputedStyle(p).overflowX;\n      if (ox === 'auto' || ox === 'scroll' || ox === 'hidden' || ox === 'clip')\n        return {tag: p.tagName.toLowerCase(), cls: p.getAttribute('class') || '',\n                ox: ox};\n      p = p.parentElement;\n    }\n    return null;\n  };\n\n  const elements = [];\n  const all = document.querySelectorAll('body *');\n  for (const el of all) {\n    if (!visible(el)) continue;\n    const tag = el.tagName.toLowerCase();\n    if (tag === 'script' || tag === 'style' || tag === 'template'\n        || tag === 'noscript') continue;\n    const r = el.getBoundingClientRect();\n    const right = r.left + window.scrollX + r.width;\n    const left = r.left + window.scrollX;\n    if (right > vw + 1 || left < -1) {\n      const cs = getComputedStyle(el);\n      elements.push({\n        tag: tag, cls: el.getAttribute('class') || '', desc: desc(el),\n        left: Math.round(left), right: Math.round(right),\n        width: Math.round(r.width), pos: cs.position,\n        ctx: ctxOf(el),\n        in_svg: !!el.closest('svg') && tag !== 'svg',\n      });\n    }\n  }\n\n  const SEL = [\n    'a[href]', 'button', 'select', 'textarea', 'summary',\n    'input:not([type=\"hidden\"])', '[role=\"button\"]', '[role=\"link\"]',\n    '[role=\"menuitem\"]', '[role=\"tab\"]', '[role=\"switch\"]',\n    '[role=\"checkbox\"]', '[role=\"radio\"]', '[onclick]',\n    '[tabindex]:not([tabindex=\"-1\"])'\n  ].join(',');\n  const seen = new Set();\n  const taps = [];\n  let checked = 0, passed = 0;\n  for (const el of document.querySelectorAll(SEL)) {\n    if (seen.has(el)) continue;\n    seen.add(el);\n    if (el.disabled) continue;\n    if (el.closest('[aria-hidden=\"true\"]')) continue;\n    if (!visible(el)) continue;\n    if (el.closest('template, noscript')) continue;\n    // SVG chart internals (focusable role=\"img\" hit rects on data marks)\n    // are focus targets, not pointer controls; only real controls inside\n    // an <svg> count as tap targets.\n    if (el.closest('svg') && !el.matches(\n        'a[href], button, summary, select, textarea, [onclick], '\n        + '[role=\"button\"], [role=\"link\"], [role=\"menuitem\"], [role=\"tab\"], '\n        + '[role=\"switch\"], [role=\"checkbox\"], [role=\"radio\"]')) continue;\n    const r = el.getBoundingClientRect();\n    const w = Math.round(r.width * 10) / 10;\n    const h = Math.round(r.height * 10) / 10;\n    checked += 1;\n    if (w >= minTap && h >= minTap) { passed += 1; continue; }\n    const cs = getComputedStyle(el);\n    taps.push({\n      desc: desc(el),\n      width: w, height: h,\n      text: (el.innerText || el.value || el.getAttribute('aria-label') || '')\n        .trim().replace(/\\s+/g, ' ').slice(0, 60),\n      display: cs.display,\n      line_display: cs.display,\n      rect_left: Math.round(r.left * 10) / 10,\n      rect_top: Math.round(r.top + window.scrollY),\n    });\n  }\n  return {vw: vw, docW: docW, docH: docH, elements: elements,\n          taps: taps, tap_checked: checked, tap_passed: passed};\n}\n",
+  "SCHEMA": "mm2.mobile_390_playwright/1",
+  "SEED": null,
+  "SEED_POLICY": "unseeded deterministic audit - fixed 390x844 viewport and fixed page list rendered by Chromium; no RNG; timestamp-free results.json",
+  "VIEWPORT": [
+   390,
+   844
+  ]
+ },
+ "config_sha256": "19a1a16b596b07767ae457341405e71c38be9add7e02582cb15588334bfd446e",
  "min_tap_px": 44.0,
  "pages": [
   "index.html",
@@ -1160,6 +1178,8 @@
   }
  },
  "schema": "mm2.mobile_390_playwright/1",
+ "seed": null,
+ "seed_policy": "unseeded deterministic audit - fixed 390x844 viewport and fixed page list rendered by Chromium; no RNG; timestamp-free results.json",
  "site": "site",
  "summary": {
   "clean": true,

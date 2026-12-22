@@ -346,17 +346,17 @@ function p50LatencyMs(tier, cacheHitPct) {
 }
 
 function normalizeInputs(overrides) {
-  var src = overrides || {};
+  var base = overrides || {};
   var out = {};
-  var tierId = (src.tierId === undefined || src.tierId === null) ? DEFAULTS.tierId : src.tierId;
+  var tierId = (base.tierId === undefined || base.tierId === null) ? DEFAULTS.tierId : base.tierId;
   findTier(tierId); /* fail closed on an unknown tier before anything else */
   out.tierId = tierId;
-  out.cacheHitPct = (src.cacheHitPct === undefined || src.cacheHitPct === null)
+  out.cacheHitPct = (base.cacheHitPct === undefined || base.cacheHitPct === null)
     ? DEFAULTS.cacheHitPct
-    : assertRange('cacheHitPct', src.cacheHitPct, 0, 100);
-  out.monthlyTokensM = (src.monthlyTokensM === undefined || src.monthlyTokensM === null)
+    : assertRange('cacheHitPct', base.cacheHitPct, 0, 100);
+  out.monthlyTokensM = (base.monthlyTokensM === undefined || base.monthlyTokensM === null)
     ? DEFAULTS.monthlyTokensM
-    : assertRange('monthlyTokensM', src.monthlyTokensM, 0, MAX_TOKENS_M);
+    : assertRange('monthlyTokensM', base.monthlyTokensM, 0, MAX_TOKENS_M);
   return out;
 }
 

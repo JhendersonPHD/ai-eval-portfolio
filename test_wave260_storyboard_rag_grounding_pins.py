@@ -14,6 +14,8 @@ Laws pinned here (mirroring the wave-256 storyboard pin suite):
   L6  tie_ins every row maps bench -> portfolio law ("->" present)
   L7  determinism law: the storyboard object itself is timestamp-free
       (generated_utc lives at document top level only)
+  L8  narration-convention sources live (>=3 https) + bench-context sources
+      must include the ALCE citation benchmark (arXiv 2305.14627)
 """
 from __future__ import annotations
 

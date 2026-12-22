@@ -17,7 +17,7 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path("/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio")
+ROOT = Path(__file__).resolve().parent
 MOD = ROOT / "tools" / "eval_card_md.py"
 
 

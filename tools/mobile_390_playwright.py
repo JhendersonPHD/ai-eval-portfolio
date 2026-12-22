@@ -308,6 +308,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     out_dir = Path(args.out).resolve() if args.out else DEFAULT_OUT
     out_dir.mkdir(parents=True, exist_ok=True)
     out_file = out_dir / "results.json"
+    report["seed"] = SEED
+    report["seed_policy"] = SEED_POLICY
+    report["config"] = benchmark_config()
+    report["config_sha256"] = config_sha256()
     out_file.write_text(json.dumps(report, indent=1, sort_keys=True) + "\n",
                         encoding="utf-8")
 
@@ -332,3 +336,51 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
 
 if __name__ == "__main__":
     raise SystemExit(main())
+
+
+# --- prompt-cache gate provenance API (verify_prompt_cache_repro.py) -----
+# HARNESS_API: SEED, SEED_POLICY, ARTIFACT_METADATA_FIELDS,
+# benchmark_config(), config_sha256().
+
+SEED = None  # unseeded deterministic tool - no RNG
+
+SEED_POLICY = (
+    "unseeded deterministic audit - fixed 390x844 viewport and fixed page list rendered by Chromium; no RNG; timestamp-free results.json"
+)
+
+ARTIFACT_METADATA_FIELDS = ("seed", "seed_policy", "config", "config_sha256")
+
+
+def _canonical_order(value):
+    if isinstance(value, dict):
+        ordered = sorted(value.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+        return {k: _canonical_order(v) for k, v in ordered}
+    if isinstance(value, list):
+        return [_canonical_order(item) for item in value]
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def _canonical_json(value):
+    return json.dumps(_canonical_order(value), sort_keys=False,
+                      separators=(",", ":"), ensure_ascii=False)
+
+
+def benchmark_config() -> dict:
+    """Public module constants are this tool's benchmark configuration.
+
+    Presentation-only constants (CSS/JS/palette) are excluded: the config
+    is the provenance of the numbers, not of the rendering.
+    """
+    raw = {k: v for k, v in sorted(globals().items())
+           if k.isupper() and not k.startswith("_")
+           and k not in ("HTML_CSS", "HTML_JS", "PAL")
+           and isinstance(v, (str, int, float, bool, type(None), list, tuple, dict))}
+    return json.loads(json.dumps(raw, sort_keys=True))
+
+
+def config_sha256() -> str:
+    import hashlib
+    return hashlib.sha256(
+        _canonical_json(benchmark_config()).encode("utf-8")).hexdigest()

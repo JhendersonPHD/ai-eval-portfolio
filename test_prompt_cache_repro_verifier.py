@@ -57,6 +57,9 @@ CITATION_ARTIFACT = "runs/citation-entailment-pareto/results.json"
 GUARDRAIL_RAG_ARTIFACT = "runs/adversarial-guardrail-rag-eval/results.json"
 TTC_MEMORY_ARTIFACT = "runs/test-time-compute-memory-eval/results.json"
 TTC_FIXTURE_ARTIFACT = "runs/test-time-compute-memory-eval/ci_replay_fixture.json"
+CONTEXT_CACHE_ARTIFACT = "runs/context-cache-explorer/results.json"
+MOBILE_390_ARTIFACT = "runs/mobile-390-playwright/results.json"
+VISUAL_QA_ARTIFACT = "runs/visual-qa-playwright/results.json"
 
 # --- fake harnesses -------------------------------------------------------
 # They expose exactly the API the verifier requires, so the fake repo is
@@ -660,6 +663,37 @@ def _write(path: Path, text: str) -> None:
     path.write_text(text, encoding="utf-8")
 
 
+CONTEXT_CACHE_CONFIG = {"tool": "context_cache_explorer", "deterministic": True}
+MOBILE_390_CONFIG = {"tool": "mobile_390_playwright", "viewport": [390, 844]}
+VISUAL_QA_CONFIG = {"tool": "visual_qa_playwright", "contrast_min": 4.5}
+TOOL_POLICIES = {
+    CONTEXT_CACHE_ARTIFACT: "fake-unseeded-deterministic-sweep",
+    MOBILE_390_ARTIFACT: "fake-unseeded-deterministic-audit",
+    VISUAL_QA_ARTIFACT: "fake-unseeded-deterministic-qa",
+}
+TOOL_HARNESSES = {
+    CONTEXT_CACHE_ARTIFACT: ("runs/context-cache-explorer/context_cache_explorer.py", CONTEXT_CACHE_CONFIG),
+    MOBILE_390_ARTIFACT: ("runs/mobile-390-playwright/mobile_390_playwright.py", MOBILE_390_CONFIG),
+    VISUAL_QA_ARTIFACT: ("runs/visual-qa-playwright/visual_qa_playwright.py", VISUAL_QA_CONFIG),
+}
+
+
+def _tool_harness(config: dict, policy: str) -> str:
+    cfg = json.dumps(config, sort_keys=True)
+    return (
+        "import json\n\n"
+        "SEED = None\n\n"
+        f"SEED_POLICY = {policy!r}\n\n"
+        'ARTIFACT_METADATA_FIELDS = ("seed", "seed_policy", "config", "config_sha256")\n\n'
+        f"CONFIG = {cfg!r}\n\n\n"
+        "def benchmark_config():\n"
+        "    return CONFIG\n\n\n"
+        "def config_sha256():\n"
+        "    import hashlib\n"
+        '    return hashlib.sha256(json.dumps(CONFIG, sort_keys=True, separators=(",", ":"), ensure_ascii=False).encode("utf-8")).hexdigest()\n'
+    )
+
+
 def _fake_repo(root: Path) -> Path:
     """Build a fake repo with the SAME relative layout as the real one."""
     _write(root / "runs" / "meta-mcp-firewall" / "eval_gateway.py", META_HARNESS)
@@ -759,6 +793,16 @@ def _fake_repo(root: Path) -> Path:
         "config_sha256": _canon(_ttc_memory_config()),
         "records": {"k1": {"cached_tokens": 0}},
     }, indent=2) + "\n")
+    for _art, (_hrel, _cfg) in TOOL_HARNESSES.items():
+        _write(root / _hrel, _tool_harness(_cfg, TOOL_POLICIES[_art]))
+        _write(root / _art, json.dumps({
+            "study": "fake-tool",
+            "seed": None,
+            "seed_policy": TOOL_POLICIES[_art],
+            "config": _cfg,
+            "config_sha256": _canon(_cfg),
+            "cache_probe": True,
+        }, indent=2) + "\n")
     return root
 
 
@@ -1025,7 +1069,7 @@ def test_an_unsafe_config_in_an_artifact_is_flagged(tmp_path: Path) -> None:
 # --- the gate -------------------------------------------------------------
 
 def test_fake_repo_with_complete_metadata_passes(tmp_path: Path) -> None:
-    """The happy path: all ten fake artifacts carry complete provenance."""
+    """The happy path: all thirteen fake artifacts carry complete provenance."""
     root = _fake_repo(tmp_path / "fake")
     report = verifier.verify(root)
     assert report["findings"] == [], f"unexpected findings: {report['findings']}"
@@ -1033,8 +1077,10 @@ def test_fake_repo_with_complete_metadata_passes(tmp_path: Path) -> None:
                                           TTC_MEMORY_ARTIFACT, TTC_FIXTURE_ARTIFACT,
                                           META_ARTIFACT, JUDGE_ARTIFACT, MOE_ARTIFACT,
                                           CAPTURE_ARTIFACT, OTEL_ARTIFACT,
-                                          JEPA_ARTIFACT])
-    assert report["checked"] == 10
+                                          JEPA_ARTIFACT,
+                                          CONTEXT_CACHE_ARTIFACT, MOBILE_390_ARTIFACT,
+                                          VISUAL_QA_ARTIFACT])
+    assert report["checked"] == 13
 
 
 def test_stripped_seed_is_flagged(tmp_path: Path) -> None:
@@ -1225,17 +1271,17 @@ def test_cli_json_output_is_machine_readable(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     payload = json.loads(proc.stdout)
-    assert payload["checked"] == 10
+    assert payload["checked"] == 13
     assert payload["findings"] == []
 
 
 # --- integration over the REAL committed artifacts ------------------------
 
 def test_real_committed_artifacts_pass_the_gate() -> None:
-    """The ten REAL prompt-cache artifacts carry complete provenance."""
+    """The thirteen REAL prompt-cache artifacts carry complete provenance."""
     report = verifier.verify(REPO)
     assert report["findings"] == [], f"real artifacts failed the gate: {report['findings']}"
-    assert report["checked"] == 10, report["artifacts"]
+    assert report["checked"] == 13, report["artifacts"]
     assert META_ARTIFACT in report["artifacts"]
     assert JUDGE_ARTIFACT in report["artifacts"]
     assert MOE_ARTIFACT in report["artifacts"]

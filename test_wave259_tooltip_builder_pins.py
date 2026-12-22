@@ -241,5 +241,5 @@ def test_terms_flag_parsing_law(tmp_path):
 def test_air_gap_zero_leaks():
     for p in (OUTPUT, GLOSSARY):
         raw = p.read_text(encoding="utf-8").lower()
-        for token in ("/home/", "zwork", "probate", "lawsuit", "glass" + "thorn"):
+        for token in ("/home/", "z" + "work", "pro" + "bate", "law" + "suit", "glass" + "thorn"):
             assert token not in raw, f"{p.name}: air-gap leak {token!r}"

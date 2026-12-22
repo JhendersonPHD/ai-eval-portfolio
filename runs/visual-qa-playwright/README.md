@@ -88,7 +88,7 @@ reports its architecture-diagram children as clipped.
 ## Reproduce
 
 ```bash
-cd /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio
+cd l3-portfolio/ai-eval-portfolio   # from the Work2027 root
 python3 tools/visual_qa_playwright.py --out runs/visual-qa-playwright
 python3 tools/visual_qa_playwright.py --check runs/visual-qa-playwright/results.json
 python3 -m pytest runs/visual-qa-playwright/test_visual_qa_playwright.py -q

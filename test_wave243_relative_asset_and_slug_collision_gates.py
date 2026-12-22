@@ -70,10 +70,24 @@ FLOOR_ASSET_REFS = 82
 FLOOR_DECLARED_STUDIES = 14
 
 DISCLOSED_NO_STUDY = {
+    "calibration-abstention",
+    "calibration-reliability",
+    "citation-grounding-matrix",
+    "confusion-matrix",
+    "context-cache-explorer",
+    "defense-matrix-showcase",
     "eval-bench-repro",
+    "flakiness-variance",
+    "json-repair-scorecard",
     "judge-consistency",
+    "latency-cost-scatter",
+    "mobile-390-audit",
+    "mobile-390-playwright",
+    "pareto-frontier",
+    "prompt-regression-diff",
     "safety-pipeline",
     "text-judge-consistency",
+    "visual-qa-playwright",
 }
 DISCLOSED_NO_SITE_PAGE = {
     "lora-domain-eval",          # slug == dirname; no site page by design

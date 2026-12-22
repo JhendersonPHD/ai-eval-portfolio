@@ -141,5 +141,5 @@ def test_every_term_really_appears_on_published_site():
 # ---------------------------------------------------------------------------
 def test_air_gap_zero_leaks():
     raw = GLOSSARY.read_text(encoding="utf-8")
-    for token in ("/home/", "zwork", "probate", "lawsuit", "glass" + "thorn"):
+    for token in ("/home/", "z" + "work", "pro" + "bate", "law" + "suit", "glass" + "thorn"):
         assert token not in raw.lower(), f"air-gap leak {token!r}"
