@@ -17,6 +17,13 @@ Prose mentions --brand-inline but lives outside any css fence (ignored).
 }
 ```
 
+Bare ``` fences are css candidates (the token-sheet law, w343-2):
+
+```
+--bare-token: 4px;
+.bare { margin: var(--bare-token); }
+```
+
 ```text
 --notcss: 1px;
 var(--alsotext);

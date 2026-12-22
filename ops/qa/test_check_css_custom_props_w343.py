@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""test_check_css_custom_props_w343.py — 22 pins for check_css_custom_props.py.
+"""test_check_css_custom_props_w343.py — 23 pins for check_css_custom_props.py.
 
 Laws under test (see the tool docstring):
-  * only ```css fenced blocks are scanned (info-string first word, case-insensitive)
+  * ```css fenced blocks AND bare ``` fences are scanned (info-string first
+    word, case-insensitive; bare = token-sheet law, w343-2); other info words
+    (js/text/sh/json...) and ~~~ fences ignored
   * CSS comments /* ... */ stripped before matching; line numbers stay exact
   * definitions = `--name:`; references = every `var(--name` occurrence,
     INCLUDING fallbacks and nested vars; a fallback never rescues undefined
@@ -240,3 +242,21 @@ def test_cli_empty_md_clean(tmp_path):
     proc = _run(str(empty))
     assert proc.returncode == 0
     assert "CLEAN" in proc.stdout
+
+
+def test_bare_fence_is_css_candidate():
+    """w343-2 law: a bare ``` fence counts as css (token-sheet convention)."""
+    res = _check(
+        "# t\n\n```\n--sheet-token: 4px;\n.box { margin: var(--sheet-token); }\n```\n"
+    )
+    assert res["definitions"] == 1
+    assert res["references"] == 1
+    assert res["unused"] == [] and res["undefined"] == []
+    # bare-fence def resolves a css-fence reference (same file, any fence kind)
+    res2 = _check(
+        "```\n--sheet-token: 4px;\n```\n\n"
+        "```css\n.box { margin: var(--sheet-token); }\n```\n"
+    )
+    assert res2["undefined"] == []
+    proc = _run(GOOD)
+    assert proc.returncode == 0, proc.stdout  # good.md stays CLEAN with its bare block

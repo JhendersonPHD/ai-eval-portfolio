@@ -1,20 +1,19 @@
 # CSS Custom-Property Audit — 6 file(s)
 
 - files: 6
-- css fence lines: 50
-- custom-property definitions: 0
-- var() references: 6
+- css fence lines: 204
+- custom-property definitions: 6
+- var() references: 11
 - unused (defined, never referenced): 0
-- undefined (referenced, never defined): 6
+- undefined (referenced, never defined): 5
 
 ## Per file
 
 ### state/reports/VEXPIVOT-UX-FIXES-2026-12-07.md
 
-- definitions: 0, references: 1, unused: 0, undefined: 1
+- definitions: 1, references: 1, unused: 0, undefined: 0
 - unused: none
-- undefined:
-  - line 171 -> --border
+- undefined: none
 
 ### state/reports/qa/qa-report-vexpivot-2026-12-06.md
 
@@ -36,14 +35,14 @@
 
 ### state/reports/VEXPIVOT-CARD-RECIPE-F12-2026-12-07.md
 
-- definitions: 0, references: 5, unused: 0, undefined: 5
+- definitions: 5, references: 10, unused: 0, undefined: 5
 - unused: none
 - undefined:
-  - line 68 -> --card-surface
-  - line 69 -> --card-border
-  - line 70 -> --card-radius
-  - line 71 -> --card-surface-2
-  - line 72 -> --card-radius-sm
+  - line 49 -> --bg-elev
+  - line 50 -> --bg-soft
+  - line 51 -> --border
+  - line 52 -> --radius
+  - line 53 -> --radius-sm
 
 ### .agents/skills/worldclass-web-design/SKILL.md
 
@@ -53,27 +52,22 @@
 
 ## Verdict
 
-FINDINGS — 0 unused + 6 undefined custom-property token(s).
+FINDINGS — 0 unused + 5 undefined custom-property token(s).
 
 schema: l3-portfolio/check-css-custom-props/v1
 
 {
   "files": [
     {
-      "css_lines": 32,
-      "definitions": 0,
+      "css_lines": 40,
+      "definitions": 1,
       "file": "state/reports/VEXPIVOT-UX-FIXES-2026-12-07.md",
       "references": 1,
-      "undefined": [
-        {
-          "line": 171,
-          "token": "--border"
-        }
-      ],
+      "undefined": [],
       "unused": []
     },
     {
-      "css_lines": 1,
+      "css_lines": 65,
       "definitions": 0,
       "file": "state/reports/qa/qa-report-vexpivot-2026-12-06.md",
       "references": 0,
@@ -89,7 +83,7 @@ schema: l3-portfolio/check-css-custom-props/v1
       "unused": []
     },
     {
-      "css_lines": 2,
+      "css_lines": 59,
       "definitions": 0,
       "file": "state/reports/CONTINUOUS-STRATEGY-PLAYBOOKS.md",
       "references": 0,
@@ -97,30 +91,30 @@ schema: l3-portfolio/check-css-custom-props/v1
       "unused": []
     },
     {
-      "css_lines": 5,
-      "definitions": 0,
+      "css_lines": 30,
+      "definitions": 5,
       "file": "state/reports/VEXPIVOT-CARD-RECIPE-F12-2026-12-07.md",
-      "references": 5,
+      "references": 10,
       "undefined": [
         {
-          "line": 68,
-          "token": "--card-surface"
+          "line": 49,
+          "token": "--bg-elev"
         },
         {
-          "line": 69,
-          "token": "--card-border"
+          "line": 50,
+          "token": "--bg-soft"
         },
         {
-          "line": 70,
-          "token": "--card-radius"
+          "line": 51,
+          "token": "--border"
         },
         {
-          "line": 71,
-          "token": "--card-surface-2"
+          "line": 52,
+          "token": "--radius"
         },
         {
-          "line": 72,
-          "token": "--card-radius-sm"
+          "line": 53,
+          "token": "--radius-sm"
         }
       ],
       "unused": []
@@ -136,10 +130,10 @@ schema: l3-portfolio/check-css-custom-props/v1
   ],
   "schema": "l3-portfolio/check-css-custom-props/v1",
   "totals": {
-    "definitions": 0,
+    "definitions": 6,
     "files": 6,
-    "references": 6,
-    "undefined": 6,
+    "references": 11,
+    "undefined": 5,
     "unused": 0
   }
 }

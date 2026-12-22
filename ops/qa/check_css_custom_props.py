@@ -8,9 +8,11 @@ via `var(--name)` but NEVER defined in the same file ("undefined"). Every
 finding carries its exact 1-based MARKDOWN line number.
 
 Laws pinned by ops/qa/test_check_css_custom_props_w343.py:
-  * only ```css fenced blocks are scanned (backtick fences; the info-string
-    first word == "css", case-insensitive); prose, other fences (js/text) and
-    ~~~ fences are ignored; an unclosed fence runs to EOF.
+  * ```css fenced blocks AND bare ``` fences are scanned (backtick fences;
+    a non-empty info-string's first word == "css", case-insensitive; an EMPTY
+    info-string is a css candidate per the token-sheet law, w343-2); prose,
+    other fences (js/text/sh/json...) and ~~~ fences are ignored; an unclosed
+    fence runs to EOF.
   * CSS comments /* ... */ are stripped BEFORE matching, preserving line
     structure so line numbers stay exact; a definition or a reference inside
     a comment never counts (multi-line comments included).
@@ -53,7 +55,7 @@ class _Parser(argparse.ArgumentParser):
 
 
 def css_block_lines(text: str) -> list[tuple[int, str]]:
-    """(1-based markdown lineno, line) pairs inside ```css fenced blocks."""
+    """(1-based markdown lineno, line) pairs inside ```css AND bare ``` fences."""
     out: list[tuple[int, str]] = []
     in_fence = False
     collecting = False
@@ -76,7 +78,7 @@ def css_block_lines(text: str) -> list[tuple[int, str]]:
             ticks = m.group(2)
             info = m.group(3).strip()
             in_fence = True
-            collecting = bool(info) and info.split()[0].lower() == "css"
+            collecting = (not info) or info.split()[0].lower() == "css"
     return out
 
 
