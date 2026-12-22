@@ -1268,3 +1268,30 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
     min-height:46px;min-width:44px;box-sizing:border-box;
   }
 }
+
+/* W332 (Wave 152) chapter preview ticks — hover/focus beat previews under the
+   90s intro and the 30s explainer shells. Markup is built by
+   site/chapter-ticks.js from the ffprobe/VIDEOS_SPEC beats in
+   site/video-chapters.js; this block only styles it.
+
+   WCAG 2.2 SC 1.4.13 Content on Hover or Focus (AA) is the contract:
+     Dismissable  Esc closes the panel (keydown handler in chapter-ticks.js).
+     Hoverable    .vch-panel sits inside the .vch wrapper, so the pointer can
+                  travel onto it without the panel closing.
+     Persistent   no transition-delay/timeout ever hides it; only
+                  mouseleave / focusout / Esc do.
+   SC 2.5.5 Target Size: .vch-btn is 44px tall and >=44px wide, so it clears
+   the W331 coarse-pointer floor that scans .explainer-card/.intro-player.
+   Tokens only — both themes and print inherit automatically because every
+   colour below is a :root/[data-theme=light] variable. */
+.vch{margin:8px 0 2px;display:flex;flex-direction:column;gap:6px;position:relative}
+.vch-rail{position:relative;display:block;height:4px;border-radius:2px;background:var(--line)}
+.vch-tick{position:absolute;top:-3px;width:2px;height:10px;margin-left:-1px;border-radius:1px;background:var(--accent)}
+.vch-list{display:flex;flex-wrap:wrap;gap:4px}
+.vch-btn{min-height:44px;min-width:44px;padding:4px 8px;border-radius:var(--radius);border:1px solid var(--line2);background:var(--panel);color:var(--fg2);font:600 11px/1.1 var(--mono);cursor:pointer;display:inline-flex;align-items:center;justify-content:center}
+.vch-btn:hover,.vch-btn[aria-expanded="true"]{border-color:var(--accent);color:var(--fg)}
+.vch-panel{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;padding:8px 10px;border-radius:var(--radius);border:1px solid var(--line2);background:var(--panel2);color:var(--fg)}
+.vch-panel[hidden]{display:none}
+.vch-panel-t{font:700 11px/1.2 var(--mono);color:var(--accent);white-space:nowrap}
+.vch-panel-l{font:500 12px/1.35 var(--sans);color:var(--fg)}
+@media (prefers-reduced-motion:reduce){.vch-btn{transition:none}}
