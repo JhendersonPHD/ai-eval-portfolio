@@ -364,6 +364,30 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
     </ul>
   </article>
 </div></section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery Was Measured</h2>
+    <ol><li>Replaced eight static per-slot KV slices with one shared 196,608-token pool (`--kv-unified`) and measured usable context and throughput on the same 32 GiB card.</li><li>Added a watchdog that detects the swap-wedge hang with a synthetic completion probe rather than trusting `/health`, then drains, restarts and re-tests before traffic resumes.</li><li>Fenced the server with `MemoryMax` so host swap cannot silently absorb an over-commit, and recorded every recovery instead of counting only the clean runs.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Usable context per slot</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Usable context per slot: 3,072 tok before versus 196,608 tok after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after"><text x="0" y="14" fill="currentColor" font-size="12">Usable context per slot</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="4.7" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="3,072 tok"/><text x="64" y="58" fill="currentColor" font-size="11">3,072 tok &mdash; split-KV</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="196,608 tok"/><text x="64" y="102" fill="currentColor" font-size="11">196,608 tok &mdash; shared pool</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Liveness is not throughput: a swap-wedged server still answers `/health` with 200 OK, so the headline context number says nothing about hang behaviour on its own.</li><li>Static slot partitioning is a hidden tax: the before/after comparison is a configuration change on one card, not a controlled multi-hardware study.</li><li>Hardware-aligned MoE quantization: the 40.78 tok/s figure depends on pairing a 35B-total / 3B-active IQ3_XS checkpoint with the unified pool.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the 32 GiB Vulkan GPU host and the swap-wedge watchdog service, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/unified-kv-vulkan-inference-recovery.html
+python3 scripts/generate_project_overview_videos.py --only unified-kv-vulkan-inference-recovery-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
 </main>
 
 <footer><div class="wrap">

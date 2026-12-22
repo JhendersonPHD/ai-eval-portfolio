@@ -426,6 +426,30 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
     </ul>
   </article>
 </div></section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 23 — Zero-Flicker Viseme Motion-Graph Avatar Was Measured</h2>
+    <ol><li>Replaced DOM remount cuts with a dual-buffer neutral-anchor motion graph and measured black frames and remounts directly, rather than inferring flicker from frame-diff heuristics.</li><li>Selected clips with dynamic-programming beam search over the phrase bank and measured sync skew against the TTS audio clock.</li><li>Re-audited the production sync clock and text-affinity beam search on a later date and published the changed numbers with the original ones.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Audio/visual sync skew</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Audio/visual sync skew: 2,443.3 ms before versus 45.2 ms after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after"><text x="0" y="14" fill="currentColor" font-size="12">Audio/visual sync skew</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="2,443.3 ms"/><text x="64" y="58" fill="currentColor" font-size="11">2,443.3 ms &mdash; naive remount</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="5.5" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="45.2 ms"/><text x="64" y="102" fill="currentColor" font-size="11">45.2 ms &mdash; dual-buffer sequencer</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Not arbitrary phoneme-level 3D rigging: the avatar works from a curated bank of neutral-anchored 1-3 s 2D clips, so rare co-articulated phonemes fall back.</li><li>Browser hardware-decode prerequisite: zero-flicker handoff assumes intra-friendly H.264 yuv420p clips (keyint=24) so frame 0 decodes inside the budget.</li><li>Phrase-bank vocabulary ceiling: across the ~150-phrase speaking bank, casual turns with no matching phrase fall back to the neutral anchor.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the avatar clip bank, the TTS audio clock and the browser playback harness, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/zero-flicker-viseme-motion-graph-avatar.html
+python3 scripts/generate_project_overview_videos.py --only zero-flicker-viseme-motion-graph-avatar-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
 </main>
 
 <footer><div class="wrap">

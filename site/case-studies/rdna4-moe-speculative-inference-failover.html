@@ -415,6 +415,30 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
     </ul>
   </article>
 </div></section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 22 — RDNA4 MoE Speculative Inference Failover Was Measured</h2>
+    <ol><li>Moved expert weights to an NVMe disk tier and measured pinned host RAM before and after, rather than inferring memory pressure from OOM events.</li><li>Fixed the KV geometry at 160K x 6 with a 28-slot linear-state prefix cache so every measurement in the study ran on one configuration.</li><li>Collected live three-node telemetry on a single date and recorded it per node, so a reader can see which node produced which number.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Pinned host RAM</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Pinned host RAM: 19.8 GiB before versus 970 MiB after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after"><text x="0" y="14" fill="currentColor" font-size="12">Pinned host RAM</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="19.8 GiB"/><text x="64" y="58" fill="currentColor" font-size="11">19.8 GiB &mdash; naive ROCm</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="14.4" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="970 MiB"/><text x="64" y="102" fill="currentColor" font-size="11">970 MiB &mdash; NVMe PLE tier</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Not a dense-model substitution: measured on a sparse 35B-total / 3B-active MoE on 32 GB RDNA4 GPUs, with no dense 70B+ control.</li><li>Cold NVMe cache misses exist: first-token latency after a cold restart includes page-fault warm-up before the hot n-gram blocks settle.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the RDNA4 GPU nodes and the PLE disk-tier container, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/rdna4-moe-speculative-inference-failover.html
+python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative-inference-failover-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
 </main>
 
 <footer><div class="wrap">
