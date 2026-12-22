@@ -242,15 +242,17 @@ def test_containment_twins_ordered_and_truncated():
     """Two train fragments both contain the eval text: the containment channel
     reports BOTH, in ascending train-line order, and truncates with a count."""
     eval_text = "the quick brown fox jumps over the lazy dog"
-    train = (txt("the quick brown fox jumps over the lazy dog and then "
-                 "walks home to rest", prefix="t")
-             + txt("the quick brown fox jumps over the lazy dog and then "
-                   "walks home again", prefix="t"))
+    # Distinct ids: the txt() helper numbers from zero per call, so calling it
+    # twice with the same prefix would hand both train records the id "t-0".
+    train = (json.dumps({"id": "t-a", "text": eval_text
+                         + " and then walks home to rest"}) + "\n"
+             + json.dumps({"id": "t-b", "text": eval_text
+                           + " and then walks home again"}) + "\n")
     env = slam.build(train, txt(eval_text, prefix="e"))[1]
     row = env["leaked"][0]
     assert row["tier"] == "contained"
     assert row["train_lines"] == [1, 2]
-    assert row["train_ids"] == ["t-0", "t-1"]
+    assert row["train_ids"] == ["t-a", "t-b"]
     assert row["hidden_matches"] == 0
 
     env2 = slam.build(train, txt(eval_text, prefix="e"), max_matches=1)[1]
