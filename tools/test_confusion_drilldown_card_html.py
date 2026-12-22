@@ -376,6 +376,74 @@ def test_drilldown_share_none_when_no_false_negatives():
     assert blk["confusions"]  # still lists the (zero-count) labels
 
 
+def test_column_share_channel_exact():
+    """Column direction: count / total predictions of that label."""
+    d = doc(labels=("a", "b", "c"),
+            counts=[[10, 4, 1], [2, 20, 3], [5, 5, 6]], top_k=3)
+    env = cmdd.analyse(cmdd.parse(d))
+    blk = env["drilldown"][0]
+    by = {c["predicted"]: c for c in blk["confusions"]}
+    assert by["b"]["share_of_false_negatives"] == Fraction(4, 5)
+    assert by["b"]["share_of_predicted_label"] == Fraction(4, 29)
+    assert by["c"]["share_of_predicted_label"] == Fraction(1, 10)
+
+
+def test_column_share_none_when_label_never_predicted():
+    d = doc(labels=("a", "b"), counts=[[5, 5], [5, 0]], top_k=3)
+    env = cmdd.analyse(cmdd.parse(d))
+    blk = env["drilldown"][0]
+    b = [c for c in blk["confusions"] if c["predicted"] == "b"][0]
+    assert b["count"] == 5 and b["share_of_predicted_label"] == Fraction(5, 5)
+    d2 = doc(labels=("a", "b"), counts=[[5, 0], [5, 0]], top_k=3)
+    env2 = cmdd.analyse(cmdd.parse(d2))
+    blk2 = env2["drilldown"][0]
+    b2 = [c for c in blk2["confusions"] if c["predicted"] == "b"][0]
+    assert b2["share_of_predicted_label"] is None
+
+
+def test_direction_changes_answer_under_transposition():
+    """Row = actual, col = predicted: transposing the matrix swaps which
+    class owns which confusion, and the column share moves with it."""
+    m = [[10, 4], [2, 20]]
+    env = cmdd.analyse(cmdd.parse(doc(labels=("a", "b"), counts=m)))
+    envT = cmdd.analyse(cmdd.parse(doc(labels=("a", "b"),
+                                       counts=[[m[0][0], m[1][0]],
+                                               [m[0][1], m[1][1]]])))
+    a = env["drilldown"][0]["confusions"][0]
+    aT = envT["drilldown"][0]["confusions"][0]
+    # rows=actual: a->b carries 4 of a's errors, and b's 24 predictions
+    # include those 4. Transposed: a->b carries 2, of b's 22 predictions.
+    assert (a["count"], a["share_of_predicted_label"]) == (4, Fraction(1, 6))
+    assert (aT["count"], aT["share_of_predicted_label"]) == (2, Fraction(1, 11))
+
+
+def test_column_share_rendered_in_html():
+    d = doc(labels=("a", "b"), counts=[[10, 4], [2, 20]], top_k=3)
+    page, _ = cmdd.build(json.dumps(d))
+    assert "of all b predictions" in page
+
+
+def test_within_class_ranking_is_denominator_invariant():
+    """share-of-FN and count give the SAME order inside one class, so the
+    column share must not silently reorder the drilldown."""
+    d = doc(labels=("a", "b", "c"),
+            counts=[[10, 7, 1], [3, 20, 2], [4, 6, 9]], top_k=3)
+    env = cmdd.analyse(cmdd.parse(d))
+    blk = env["drilldown"][0]
+    # class a has exactly TWO off-diagonal cells (b and c) for N=3 labels
+    assert [c["predicted"] for c in blk["confusions"]] == ["b", "c"]
+    shares = [c["share_of_false_negatives"] for c in blk["confusions"]]
+    colshares = [c["share_of_predicted_label"] for c in blk["confusions"]]
+    assert shares == [Fraction(7, 8), Fraction(1, 8)]
+    assert shares == sorted(shares, reverse=True)
+    # the column channel reports different numbers but must not reorder
+    assert colshares == [Fraction(7, 33), Fraction(1, 12)]
+    assert colshares != shares
+    assert [c["predicted"] for c in sorted(
+        blk["confusions"], key=lambda c: -c["share_of_predicted_label"])] \
+        == ["b", "c"]
+
+
 def test_cli_top_k_override():
     p = run([str(FIXTURE), "--json", "--top-k", "1"])
     assert p.returncode == 0

@@ -54,8 +54,13 @@ Laws (each pinned by test_confusion_drilldown_card_html.py):
      an all-zero column inflate the macro).
   7. DRILLDOWN LAW — per class, off-diagonal cells only, ranked by count
      DESCENDING then label ASCENDING, truncated to `top_k` (default 3). Each
-     row prints the predicted label, the count, and the share of that class's
-     false negatives. A class whose ENTIRE off-diagonal block is zero prints
+     row prints the predicted label, the count, the share of that class's
+     FALSE NEGATIVES (row direction: "how much of X's errors go to Y") AND
+     the share of that predicted label's TOTAL (column direction: "how much
+     of Y's predicted mass is really X") — two denominators because the two
+     directions answer different questions; within one class they order the
+     rows identically, so the column share is a second channel and never a
+     competing sort. A class whose ENTIRE off-diagonal block is zero prints
      "no confusions — never misclassified" rather than a list of zero cells.
   8. FLAG LAW — a class is flagged WEAK when its F1 is below the macro F1 AND
      its F1 is defined; flagged classes are listed by name in the summary
@@ -239,6 +244,10 @@ def metrics(grid: list[list[int]], labels: list[str]) -> list[dict]:
     return out
 
 
+def j_of(label: str, labels: list[str]) -> int:
+    return labels.index(label)
+
+
 def drilldown(grid: list[list[int]], labels: list[str],
               per_class: list[dict], top_k: int) -> list[dict]:
     """Top off-diagonal confusions per class, count DESC then label ASC."""
@@ -248,10 +257,22 @@ def drilldown(grid: list[list[int]], labels: list[str],
                  for j in range(len(labels)) if j != i]
         cells.sort(key=lambda c: (-c["count"], c["predicted"]))
         fn = per_class[i]["fn"]
+        nn = len(labels)
+        col_tot = [sum(grid[r][j] for r in range(nn)) for j in range(nn)]
         kept = cells[:top_k]
         for c in kept:
+            # Two denominators, because the two directions answer different
+            # questions: "how much of X's errors go to Y" (row share of FN)
+            # vs "how much of Y's predicted mass is really X" (column share).
+            # Ranking by either within one class is the SAME order (the
+            # denominator is constant across that class's cells), so the
+            # column share is reported as a separate channel, not as a
+            # competing sort.
             c["share_of_false_negatives"] = (Fraction(c["count"], fn)
                                              if fn else None)
+            c["share_of_predicted_label"] = (
+                Fraction(c["count"], col_tot[j_of(c["predicted"], labels)])
+                if col_tot[j_of(c["predicted"], labels)] else None)
         hidden = sum(c["count"] for c in cells[top_k:])
         out.append({"label": lab, "confusions": kept,
                     "hidden_count": hidden,
@@ -427,9 +448,15 @@ def render(env: dict, date: str | None) -> str:
             out.append('<li>no confusions — never misclassified</li>')
         for c in (blk["confusions"] if blk["offdiag_total"] else []):
             share = _fmt(c["share_of_false_negatives"])
+            cshare = _fmt(c["share_of_predicted_label"])
             out.append(f"<li>predicted <strong>{esc(c['predicted'])}</strong> "
                        f"×{c['count']} — {share} of this class's false "
-                       f"negatives</li>")
+                       f"negatives"
+                       + (f"; and {cshare} of all "
+                          f"{esc(c['predicted'])} predictions"
+                          if c["share_of_predicted_label"] is not None
+                          else "")
+                       + "</li>")
         if blk["hidden_count"]:
             out.append(f'<li class="sub">+{blk["hidden_count"]} more '
                        f"off-diagonal beyond the top "
