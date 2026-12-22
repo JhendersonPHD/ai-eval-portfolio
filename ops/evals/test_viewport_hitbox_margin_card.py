@@ -1,4 +1,4 @@
-"""Pins for viewport_hitbox_margin_card.py (wave 226, wt4_cua_grounding_v2).
+"""Pins for viewport_hitbox_margin_card.py (waves 226 + 228, wt4_cua_grounding_v2).
 
 Harness law (wave-225 lessons): the CLI takes a FILE PATH, so every JSON
 string is materialized into tmp_path before the subprocess runs; stdout is
@@ -18,7 +18,7 @@ import pytest
 HERE = Path(__file__).resolve().parent
 CLI = str(HERE / "viewport_hitbox_margin_card.py")
 EXAMPLE = HERE / "viewport_hitbox_margin_example.json"
-SCHEMA = "l3-portfolio/viewport-hitbox-margin-card/v1"
+SCHEMA = "l3-portfolio/viewport-hitbox-margin-card/v2"
 
 
 def _run_path(path, *flags):
@@ -57,7 +57,7 @@ def test_pass_verdict_and_schema(tmp_path):
     assert env["verdict"] == "PASS"
     assert env["schema"] == SCHEMA
     assert env["census"] == {"targets": 1, "aaa": 1, "aa": 0,
-                             "fail": 0, "bleed": 0}
+                             "fail": 0, "spacing_exception": 0, "bleed": 0}
 
 
 def test_bad_json_code(tmp_path):
@@ -267,7 +267,7 @@ def test_table_survives_without_graphic(tmp_path):
     ])
     html = _run(tmp_path, text).stdout
     assert html.count('<th scope="row"') == 3  # data rows only, no header drift
-    assert html.count('<th scope="col"') == 12
+    assert html.count('<th scope="col"') == 13
     for klass in ("aaa", "aa", "fail"):
         assert f"<td>{klass}</td>" in html
     assert "<td>yes</td>" in html and "<td>no</td>" in html
@@ -278,7 +278,127 @@ def test_example_file_census():
     assert proc.returncode == 3  # FAIL verdict
     env = json.loads(proc.stdout)
     assert env["viewport_id"] == "synthetic-mobile-320x240"
-    assert env["census"] == {"targets": 7, "aaa": 2, "aa": 3,
-                             "fail": 2, "bleed": 2}
+    assert env["census"] == {"targets": 9, "aaa": 2, "aa": 3,
+                             "fail": 4, "spacing_exception": 2, "bleed": 2}
+    by_id = {f["target_id"]: f for f in env["findings"]}
+    assert by_id["t-tiny"]["spacing_exception"] is True
+    assert by_id["t-zero"]["spacing_exception"] is True
+    assert by_id["t-dense-a"]["spacing_exception"] is False
+    assert by_id["t-dense-b"]["spacing_exception"] is False
     assert env["verdict"] == "FAIL"
     assert env["schema"] == SCHEMA
+
+
+def test_spacing_exception_passes_law(tmp_path):
+    # Isolated undersized targets: circles intersect nothing -> exempt,
+    # advisory, verdict PASS (SC 2.5.8 spacing exception).
+    env, proc = _env(tmp_path, _doc(targets=[
+        {"target_id": "s1", "x": 10, "y": 10, "width": 16, "height": 16},
+        {"target_id": "s2", "x": 200, "y": 150, "width": 12, "height": 12},
+    ]))
+    assert proc.returncode == 0
+    assert env["verdict"] == "PASS"
+    assert all(f["spacing_exception"] is True for f in env["findings"])
+    assert all(f["spacing_margin"] >= 0 for f in env["findings"])
+    assert env["census"]["spacing_exception"] == 2
+
+
+def test_spacing_dense_pair_fails_law(tmp_path):
+    # Centres 16px apart (< 24): circles intersect -> no exception.
+    env, proc = _env(tmp_path, _doc(targets=[
+        {"target_id": "a", "x": 150, "y": 150, "width": 16, "height": 16},
+        {"target_id": "b", "x": 166, "y": 150, "width": 16, "height": 16},
+    ]))
+    assert (env["verdict"], proc.returncode) == ("FAIL", 3)
+    assert all(f["spacing_exception"] is False for f in env["findings"])
+    assert all(f["spacing_margin"] == -8.0 for f in env["findings"])
+    assert env["census"]["fail"] == 2
+    assert env["census"]["spacing_exception"] == 0
+
+
+def test_spacing_boundary_24_law(tmp_path):
+    # Tangent circles (centres exactly 24px apart) pass; 23px apart fail.
+    b1 = {"target_id": "b1", "x": 0, "y": 80, "width": 16, "height": 16}
+    tangent = _doc(targets=[b1, {"target_id": "b2", "x": 24, "y": 80,
+                                 "width": 16, "height": 16}])
+    env, proc = _env(tmp_path, tangent)
+    assert (env["verdict"], proc.returncode) == ("PASS", 0)
+    f = [x for x in env["findings"] if x["target_id"] == "b2"][0]
+    assert f["spacing_exception"] is True and f["spacing_margin"] == 0.0
+    near = _doc(targets=[b1, {"target_id": "b2", "x": 23, "y": 80,
+                              "width": 16, "height": 16}])
+    env, proc = _env(tmp_path, near)
+    assert (env["verdict"], proc.returncode) == ("FAIL", 3)
+    f = [x for x in env["findings"] if x["target_id"] == "b2"][0]
+    assert f["spacing_exception"] is False and f["spacing_margin"] == -1.0
+
+
+def test_spacing_vs_large_rect_law(tmp_path):
+    # Circle vs a SIZED target's rect: 4px gap tangent -> exempt;
+    # abutting (0px gap) -> circle clips the rect -> no exception.
+    s = {"target_id": "s", "x": 0, "y": 100, "width": 16, "height": 16}
+    gap = _doc(targets=[s, {"target_id": "b", "x": 20, "y": 50,
+                            "width": 120, "height": 120}])
+    env, _ = _env(tmp_path, gap)
+    f = env["findings"][0]
+    assert f["spacing_exception"] is True and f["spacing_margin"] == 0.0
+    touch = _doc(targets=[s, {"target_id": "b", "x": 16, "y": 50,
+                              "width": 120, "height": 120}])
+    env, _ = _env(tmp_path, touch)
+    f = env["findings"][0]
+    assert f["spacing_exception"] is False and f["spacing_margin"] == -4.0
+
+
+def test_spacing_nonundersized_never_exempt(tmp_path):
+    # The exception applies to undersized targets only.
+    env, _ = _env(tmp_path, _doc(targets=[
+        {"target_id": "t", "x": 0, "y": 0, "width": 30, "height": 30},
+    ]))
+    f = env["findings"][0]
+    assert f["klass"] == "aa"
+    assert f["spacing_exception"] is False and f["spacing_margin"] is None
+    assert env["census"]["spacing_exception"] == 0
+
+
+def test_spacing_single_target_vacuous_exempt(tmp_path):
+    # One undersized target, nothing to intersect -> vacuously exempt.
+    env, proc = _env(tmp_path, _doc(targets=[
+        {"target_id": "solo", "x": 5, "y": 5, "width": 10, "height": 10},
+    ]))
+    assert proc.returncode == 0
+    f = env["findings"][0]
+    assert f["spacing_exception"] is True and f["spacing_margin"] is None
+    assert env["census"] == {"targets": 1, "aaa": 0, "aa": 0, "fail": 1,
+                             "spacing_exception": 1, "bleed": 0}
+
+
+def test_spacing_table_and_aria(tmp_path):
+    text = _doc(targets=[
+        {"target_id": "iso", "x": 10, "y": 10, "width": 16, "height": 16},
+        {"target_id": "d1", "x": 200, "y": 100, "width": 16, "height": 16},
+        {"target_id": "d2", "x": 208, "y": 100, "width": 16, "height": 16},
+    ])
+    html = _run(tmp_path, text).stdout
+    env, proc = _env(tmp_path, text)
+    assert proc.returncode == 3  # dense pair fails
+    assert html.count('<th scope="col"') == 13
+    assert html.count("<td>yes</td>") == 1  # iso spacing-yes; bleeds all no
+    assert "spacing exc: 1" in html  # totals strip + legend chip
+    assert "; class fail; spacing exception" in html  # iso aria-label
+    assert env["census"]["spacing_exception"] == 1
+
+
+def test_fail_on_verdict_gate(tmp_path):
+    fail_doc = _doc(targets=[
+        {"target_id": "ok", "x": 0, "y": 0, "width": 44, "height": 44},
+        {"target_id": "small", "x": 0, "y": 0, "width": 10, "height": 10},
+    ])
+    proc = _run(tmp_path, fail_doc, "--fail-on-verdict")
+    assert proc.returncode == 4
+    assert "VERDICT: FAIL" in proc.stdout  # card still emitted
+    proc2 = _run(tmp_path, fail_doc, "--fail-on-verdict", "--json", "--quiet")
+    assert proc2.returncode == 4
+    proc3 = _run(tmp_path, _doc(), "--fail-on-verdict")
+    assert proc3.returncode == 0  # PASS stays 0
+    proc4 = _run(tmp_path, "{oops", "--fail-on-verdict")
+    assert proc4.returncode == 3  # validation stays 3

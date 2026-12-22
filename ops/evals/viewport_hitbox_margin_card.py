@@ -31,9 +31,18 @@ BLEED LAW: a target bleeds when ``x < 0`` or ``y < 0`` or
 ``x + width > viewport.width`` or ``y + height > viewport.height``.
 Negative ``x``/``y`` are valid input (bleed left / top).
 
-VERDICT LAW: ``PASS`` iff the fail count AND the bleed count are both 0
-(aa-only targets are advisory, never defects). Exit 0 on PASS, exit 3 on
-FAIL or validation failure.
+SPACING EXCEPTION LAW (WCAG 2.2 SC 2.5.8): a 24px-diameter circle centred
+on each undersized target's bounding-box centre must intersect neither
+another target's rect nor another undersized target's circle (centres
+24px apart or more; tangent counts as clear). ``spacing_exception`` is
+True for exempt undersized targets only (aaa/aa are never exempt);
+``spacing_margin`` is the binding slack in px (``>= 0`` exempt), null when
+no other target constrains it (vacuously exempt).
+
+VERDICT LAW: ``PASS`` iff the UNRESOLVED fail count (fail minus
+``spacing_exception``) AND the bleed count are both 0 (aa-only targets are
+advisory, never defects; spacing-excepted undersized targets are advisory
+too). Exit 0 on PASS, exit 3 on FAIL or validation failure.
 
 SCALE LAW: ``scale = min(560 / vw, 420 / vh)``; every rect coordinate is
 ``round(native * scale, 1)`` rendered with ``%g`` (deterministic). The
@@ -65,10 +74,11 @@ DETERMINISM LAW: same input -> byte-identical HTML; the envelope reports
 CLI:
 
     python3 viewport_hitbox_margin_card.py doc.json \
-        [--title TITLE] [--out FILE] [--json] [--quiet]
+        [--title TITLE] [--out FILE] [--json] [--quiet] \
+        [--fail-on-verdict]
 
-Exit codes: 0 PASS, 3 FAIL verdict or validation failure
-(messages prefixed ``vhmc:``).
+Exit codes: 0 PASS, 3 FAIL verdict (default) or validation failure
+(messages prefixed ``vhmc:``), 4 FAIL verdict with ``--fail-on-verdict``.
 """
 
 from __future__ import annotations
@@ -76,11 +86,14 @@ from __future__ import annotations
 import argparse
 import hashlib
 import json
+import math
 import sys
 
-SCHEMA = "l3-portfolio/viewport-hitbox-margin-card/v1"
+SCHEMA = "l3-portfolio/viewport-hitbox-margin-card/v2"
 AA_MIN = 24
 AAA_MIN = 44
+SPACING_CIRCLE_D = 24  # SC 2.5.8 spacing-exception circle diameter (CSS px)
+SPACING_R = SPACING_CIRCLE_D // 2  # circle radius (12 px)
 CARD_MAX_W = 560.0
 CARD_MAX_H = 420.0
 DEFAULT_TITLE = "Viewport hit-box margin card"
@@ -163,11 +176,12 @@ def parse(text: str) -> dict:
 def analyze(doc: dict, title: str) -> dict:
     vw = doc["viewport"]["width"]
     vh = doc["viewport"]["height"]
+    targets = doc["targets"]
     findings: list[dict] = []
-    census = {"targets": len(doc["targets"]), "aaa": 0, "aa": 0,
-              "fail": 0, "bleed": 0}
+    census = {"targets": len(targets), "aaa": 0, "aa": 0,
+              "fail": 0, "spacing_exception": 0, "bleed": 0}
     # ORDER LAW: document order, first appearance; no sorting.
-    for n, t in enumerate(doc["targets"], start=1):
+    for n, t in enumerate(targets, start=1):
         w, h = t["width"], t["height"]
         min_dim = min(w, h)
         m24 = min_dim - AA_MIN
@@ -190,8 +204,41 @@ def analyze(doc: dict, title: str) -> dict:
             "x": t["x"], "y": t["y"], "width": w, "height": h,
             "min_dim": min_dim, "margin_vs_24": m24, "margin_vs_44": m44,
             "klass": klass, "bleed": bleed,
+            # SPACING EXCEPTION LAW: filled in the pass below (undersized
+            # targets only); aaa/aa keep the False/None defaults.
+            "spacing_exception": False, "spacing_margin": None,
         })
-    verdict = "PASS" if census["fail"] == 0 and census["bleed"] == 0 else "FAIL"
+    # SPACING EXCEPTION LAW (WCAG 2.2 SC 2.5.8): a 24px-diameter circle
+    # centred on an undersized target's bounding-box centre must intersect
+    # neither another target's rect nor another undersized target's circle.
+    # Doubled-integer centres (exact for odd dims); slack in native px.
+    cx2 = [2 * t["x"] + t["width"] for t in targets]
+    cy2 = [2 * t["y"] + t["height"] for t in targets]
+    for i, f in enumerate(findings):
+        if f["klass"] != "fail":
+            continue  # the exception applies to undersized targets only
+        slack = None
+        for j, o in enumerate(targets):
+            if i == j:
+                continue
+            # circle(i) vs rect(j): centre i to the closest point of rect j.
+            dx = max(2 * o["x"] - cx2[i], 0,
+                     cx2[i] - (2 * o["x"] + 2 * o["width"]))
+            dy = max(2 * o["y"] - cy2[i], 0,
+                     cy2[i] - (2 * o["y"] + 2 * o["height"]))
+            s = math.hypot(dx, dy) / 2 - SPACING_R
+            if min(o["width"], o["height"]) < AA_MIN:
+                # circle(i) vs circle(j): both radius SPACING_R.
+                s = min(s, math.hypot(cx2[i] - cx2[j], cy2[i] - cy2[j]) / 2
+                        - SPACING_CIRCLE_D)
+            slack = s if slack is None else min(slack, s)
+        f["spacing_exception"] = slack is None or slack >= 0
+        f["spacing_margin"] = None if slack is None else round(slack, 2)
+        if f["spacing_exception"]:
+            census["spacing_exception"] += 1
+    unresolved = census["fail"] - census["spacing_exception"]
+    verdict = ("PASS" if unresolved == 0 and census["bleed"] == 0
+               else "FAIL")
     return {
         "schema": SCHEMA,
         "title": title,
@@ -250,7 +297,9 @@ def render(env: dict) -> str:
         f"<h1>{_esc(env['title'])}</h1>",
         f'<p class="totals">viewport: {_esc(env["viewport_id"])} '
         f'{vw}&times;{vh} · targets: {c["targets"]} · aaa: {c["aaa"]} · '
-        f'aa: {c["aa"]} · fail: {c["fail"]} · bleed: {c["bleed"]}</p>',
+        f'aa: {c["aa"]} · fail: {c["fail"]} · '
+        f'spacing exc: {c["spacing_exception"]} · '
+        f'bleed: {c["bleed"]}</p>',
         f'<p class="verdict {"pass" if env["verdict"] == "PASS" else "fail"}">'
         f'VERDICT: {env["verdict"]}</p>',
         '<h2>Hit-box card</h2>',
@@ -268,7 +317,13 @@ def render(env: dict) -> str:
     lines.append(
         '<span class="chip" style="background:#f85149;opacity:0.5" '
         f'role="img" aria-label="bleeding targets: {c["bleed"]}"></span>'
-        f'bleed: {c["bleed"]}</p>'
+        f'bleed: {c["bleed"]}'
+    )
+    lines.append(
+        '<span class="chip" style="background:#3fb96a;opacity:0.5" '
+        f'role="img" aria-label="spacing-excepted undersized targets: '
+        f'{c["spacing_exception"]}"></span>'
+        f'spacing exc: {c["spacing_exception"]}</p>'
     )
     lines.append(
         f'<svg width="{_fmt(sw)}" height="{_fmt(sh)}" '
@@ -289,11 +344,13 @@ def render(env: dict) -> str:
         rh = round(f["height"] * scale, 1)
         dash = ' stroke-dasharray="4 3"' if f["bleed"] else ""
         bleed_note = "; bleeds viewport" if f["bleed"] else ""
+        spacing_note = ("; spacing exception"
+                        if f["spacing_exception"] else "")
         aria = (f'{f["label"]} {f["width"]} by {f["height"]} px at '
                 f'{f["x"]},{f["y"]}; margin vs 24px '
                 f'{_fmt_margin(f["margin_vs_24"])}; vs 44px '
                 f'{_fmt_margin(f["margin_vs_44"])}; class {f["klass"]}'
-                f'{bleed_note}')
+                f'{bleed_note}{spacing_note}')
         lines.append(
             f'<rect x="{_fmt(rx)}" y="{_fmt(ry)}" width="{_fmt(rw)}" '
             f'height="{_fmt(rh)}" fill="{color}" fill-opacity="0.35" '
@@ -324,7 +381,8 @@ def render(env: dict) -> str:
             "<th scope=\"col\">margin vs 24px</th>"
             "<th scope=\"col\">margin vs 44px</th>"
             "<th scope=\"col\">class</th>"
-            "<th scope=\"col\">bleed</th></tr></thead>",
+            "<th scope=\"col\">bleed</th>"
+            "<th scope=\"col\">spacing</th></tr></thead>",
             "<tbody>",
         ]
     )
@@ -339,7 +397,8 @@ def render(env: dict) -> str:
             f'<td>{_fmt_margin(f["margin_vs_24"])}</td>'
             f'<td>{_fmt_margin(f["margin_vs_44"])}</td>'
             f'<td>{f["klass"]}</td>'
-            f'<td>{"yes" if f["bleed"] else "no"}</td></tr>'
+            f'<td>{"yes" if f["bleed"] else "no"}</td>'
+            f'<td>{"yes" if f["spacing_exception"] else "no"}</td></tr>'
         )
     lines.extend(["</tbody>", "</table>", "</body>", "</html>", ""])
     return "\n".join(lines)
@@ -361,6 +420,8 @@ def main(argv=None):
     ap.add_argument("--json", action="store_true",
                     help="print JSON envelope to stdout")
     ap.add_argument("--quiet", action="store_true", help="suppress stdout HTML")
+    ap.add_argument("--fail-on-verdict", action="store_true",
+                    help="exit 4 on a FAIL verdict (0 on PASS)")
     args = ap.parse_args(argv)
     try:
         with open(args.input, encoding="utf-8") as fh:
@@ -373,6 +434,8 @@ def main(argv=None):
     except SystemExit as exc:  # _fail already printed the code
         return int(exc.code)
     rc = 0 if env["verdict"] == "PASS" else 3
+    if args.fail_on_verdict and rc == 3:
+        rc = 4
     if args.out:
         with open(args.out, "w", encoding="utf-8") as fh:
             fh.write(html)
