@@ -66,6 +66,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/flakiness-variance/`](runs/flakiness-variance/) | flakiness/variance report (SVG + summary) |
 | [`runs/json-repair-scorecard/`](runs/json-repair-scorecard/) | JSON-repair scorecard (json, md, SVG) |
 | [`runs/leaderboard-badge-strip/`](runs/leaderboard-badge-strip/) | benchmark leaderboard badge strip (wave 108: strip.html + results.json; `tools/leaderboard_badge_strip.py`, `92` pins) |
+| [`runs/latency-accuracy-ci-frontier/`](runs/latency-accuracy-ci-frontier/) | interval-aware latency-vs-accuracy Pareto frontier (wave 113: latency_accuracy_ci_frontier.html + payload.json; `tools/latency_accuracy_ci_frontier_html.py`, `69` pins; a model is only **dominated** when the dominator's CI-low beats the target's CI-high — the wave-94 point-estimate sibling cannot see that distinction; third class `undecided` for gaps inside the noise; with every `accuracy_se = 0` it reduces exactly to wave 94's law) |
 | [`runs/latency-cost-scatter/`](runs/latency-cost-scatter/) | latency-vs-cost scatter generator output (SVG + summary) |
 | [`runs/mobile-390-audit/`](runs/mobile-390-audit/) | mobile 390px audit results |
 | [`runs/mobile-390-playwright/`](runs/mobile-390-playwright/) | mobile 390 Playwright harness results |
