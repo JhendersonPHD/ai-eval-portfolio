@@ -1,0 +1,111 @@
+{
+  "schema": "l3-portfolio/rubric-weight-sensitivity-slope/v1",
+  "csv": "rubric_weight_sensitivity_example.csv",
+  "n_models": 5,
+  "n_criteria": 4,
+  "criteria": [
+    "accuracy",
+    "latency",
+    "cost",
+    "format"
+  ],
+  "scenarios": {
+    "baseline": {
+      "name": "baseline",
+      "weights_normalised": {
+        "accuracy": 0.25,
+        "latency": 0.25,
+        "cost": 0.25,
+        "format": 0.25
+      }
+    },
+    "alternative": {
+      "name": "alternative",
+      "weights_normalised": {
+        "accuracy": 0.25,
+        "latency": 0.0,
+        "cost": 0.75,
+        "format": 0.0
+      }
+    }
+  },
+  "models": [
+    {
+      "model": "alpha",
+      "composite_baseline": 0.625,
+      "composite_alt": 0.3875,
+      "delta_composite": -0.2375,
+      "rank_baseline": 4,
+      "rank_alt": 5,
+      "shift": -1,
+      "band": "regressed"
+    },
+    {
+      "model": "bravo",
+      "composite_baseline": 0.675,
+      "composite_alt": 0.85,
+      "delta_composite": 0.175,
+      "rank_baseline": 3,
+      "rank_alt": 2,
+      "shift": 1,
+      "band": "improved"
+    },
+    {
+      "model": "charlie",
+      "composite_baseline": 0.725,
+      "composite_alt": 0.65,
+      "delta_composite": -0.075,
+      "rank_baseline": 2,
+      "rank_alt": 3,
+      "shift": -1,
+      "band": "regressed"
+    },
+    {
+      "model": "delta",
+      "composite_baseline": 0.6,
+      "composite_alt": 0.875,
+      "delta_composite": 0.275,
+      "rank_baseline": 5,
+      "rank_alt": 1,
+      "shift": 4,
+      "band": "improved"
+    },
+    {
+      "model": "echo",
+      "composite_baseline": 0.8,
+      "composite_alt": 0.6,
+      "delta_composite": -0.2,
+      "rank_baseline": 1,
+      "rank_alt": 4,
+      "shift": -3,
+      "band": "regressed"
+    }
+  ],
+  "max_abs_shift": 4,
+  "findings": [],
+  "laws": [
+    "SCHEMA LAW: the envelope and the artefact both carry the schema id.",
+    "RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the rw: prefix and stdout stays pure (HTML, or JSON with --json).",
+    "ORDER LAW: models and criteria render in CSV first-appearance order; nothing sorts.",
+    "COUNT LAW: at least 2 models (rw:model_count, rc 1); every model must cover every criterion (rw:ragged_model); a repeated (model, criterion) cell is rw:duplicate_cell.",
+    "WEIGHT LAW: a criterion's weight is constant across models within a scenario (rw:weight_inconsistent); weights are never negative (rw:negative_weight); each scenario's weight sum must be greater than 0 (rw:zero_weight_sum).",
+    "SCALE LAW: composites use weights normalised to sum 1, so multiplying one scenario's weights by a constant cannot change any composite or rank.",
+    "ZERO-WEIGHT LAW: a criterion weighted 0 in a scenario is still parsed and still listed, but its score cannot move that scenario's composite.",
+    "COMPOSITE LAW: composite = sum over criteria of normalised_weight * score, computed as exact rationals and reported rounded to 4 decimals.",
+    "RANK LAW: ranks are competition ranks on the exact composite; tied models share the best rank and the next rank skips. Rounded values are never compared.",
+    "SHIFT LAW: shift = rank_baseline - rank_alt, so a positive shift is a move UP the leaderboard and rank 1 in the alternative scenario is that scenario's winner.",
+    "BAND LAW: shift above 0 is improved, below 0 regressed, equal to 0 unchanged; the band is always named in text (class, table cell, legend), never colour-only.",
+    "GATE LAW: identical or proportional weight vectors prove nothing (rw:no_sensitivity, rc 3); the tool exits 3 rather than draw a chart with no sensitivity in it.",
+    "FINDING LAW: when no model changes rank the envelope carries the no_rank_movement finding, because a flat slope chart is a result, not an error.",
+    "TABLE-TWIN LAW: every slope line is mirrored by a table row carrying both composites, both ranks, the delta, the shift and the band.",
+    "OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.",
+    "ENVELOPE LAW: results.json carries schema, counts, criteria, normalised weights, per-model composites, ranks, shifts, bands, findings, laws and sources; the sources never enter the artefact."
+  ],
+  "sources": [
+    "https://www.mdpi.com/2078-2489/16/11/926",
+    "https://arxiv.org/html/2610.21214",
+    "https://arxiv.org/html/2607.29252v1",
+    "https://aman.ai/primers/ai/LLM-as-a-judge/",
+    "https://www.nature.com/articles/s41598-026-71999-w"
+  ]
+}
