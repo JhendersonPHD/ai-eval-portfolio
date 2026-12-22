@@ -1,0 +1,104 @@
+{
+  "dialogs": [
+    "confirm-delete",
+    "cookie-banner",
+    "export-menu"
+  ],
+  "md_sha256": "7a5d6d1de3a6fc3b1cb0ddbbe24fc1f85540896abd34048118aa3b34c9c9e152",
+  "n_sessions": 6,
+  "overall": {
+    "dismissal_rate": 0.5,
+    "orphan_rate": 0.167,
+    "trap_rate": 0.333
+  },
+  "per_dialog": {
+    "confirm-delete": {
+      "dismissal_rate": 0.5,
+      "dismissed": 1,
+      "orphan_rate": 0.0,
+      "orphaned": 0,
+      "sessions": 2,
+      "trap_rate": 0.5,
+      "trapped": 1
+    },
+    "cookie-banner": {
+      "dismissal_rate": 0.5,
+      "dismissed": 1,
+      "orphan_rate": 0.5,
+      "orphaned": 1,
+      "sessions": 2,
+      "trap_rate": 0.0,
+      "trapped": 0
+    },
+    "export-menu": {
+      "dismissal_rate": 0.5,
+      "dismissed": 1,
+      "orphan_rate": 0.0,
+      "orphaned": 0,
+      "sessions": 2,
+      "trap_rate": 0.5,
+      "trapped": 1
+    }
+  },
+  "reasons": [
+    "dismissal 0.5 < 0.75",
+    "worst-dialog trap 0.5 (confirm-delete) > 0.25"
+  ],
+  "schema": "l3-portfolio/modal-dismissal-focus-trap/v1",
+  "sessions": [
+    {
+      "dialog": "confirm-delete",
+      "dismissed": true,
+      "focus_events": 3,
+      "orphaned": false,
+      "session_id": "s1",
+      "trapped": false
+    },
+    {
+      "dialog": "confirm-delete",
+      "dismissed": false,
+      "focus_events": 5,
+      "orphaned": false,
+      "session_id": "s2",
+      "trapped": true
+    },
+    {
+      "dialog": "cookie-banner",
+      "dismissed": false,
+      "focus_events": 1,
+      "orphaned": true,
+      "session_id": "s3",
+      "trapped": false
+    },
+    {
+      "dialog": "cookie-banner",
+      "dismissed": true,
+      "focus_events": 1,
+      "orphaned": false,
+      "session_id": "s4",
+      "trapped": false
+    },
+    {
+      "dialog": "export-menu",
+      "dismissed": false,
+      "focus_events": 5,
+      "orphaned": false,
+      "session_id": "s5",
+      "trapped": true
+    },
+    {
+      "dialog": "export-menu",
+      "dismissed": true,
+      "focus_events": 1,
+      "orphaned": false,
+      "session_id": "s6",
+      "trapped": false
+    }
+  ],
+  "title": "CUA modal-dismissal & focus-trap detection",
+  "verdict": "FAIL",
+  "worst_orphan_dialog": "cookie-banner",
+  "worst_orphan_rate": 0.5,
+  "worst_trap_dialog": "confirm-delete",
+  "worst_trap_rate": 0.5
+}
