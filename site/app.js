@@ -147,7 +147,7 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var matchCat=(activeCat==='all'||(row.getAttribute('data-cat')||'all')===activeCat);
         row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ&&matchCat));
       });
-      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length;}
+      if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length+' studies';}
       var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q||activeCat!=='all');
       var shownFlags=0;
       fflags.forEach(function(fl){
@@ -166,7 +166,7 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
       });
       if(fflagKicker){fflagKicker.classList.toggle('hidden',shownFlags===0);}
       if(fflagCount){
-        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship'):('+ '+fflags.length+' flagship (CS 21–'+(20+fflags.length)+')');
+        fflagCount.textContent=isFiltered?('+ '+shownFlags+' of '+fflags.length+' flagship studies'):('+ '+fflags.length+' flagship studies (CS 21–'+(20+fflags.length)+')');
         fflagCount.classList.toggle('flagship-active',isFiltered&&shownFlags>0);
       }
     }
@@ -221,6 +221,18 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
       });
     });
     if(fsearch){fsearch.addEventListener('input',applyStudyFilter);}
+    // W328: "/" focuses the study search from anywhere (GitHub/Gmail idiom);
+    // a keystroke typed inside another field keeps its own "/" meaning.
+    document.addEventListener('keydown',function(ev){
+      if(ev.key!=='/'||ev.ctrlKey||ev.metaKey||ev.altKey){return;}
+      var t=ev.target;
+      var tag=(t&&t.tagName||'').toLowerCase();
+      if(tag==='input'||tag==='textarea'||tag==='select'||(t&&t.isContentEditable)){return;}
+      if(!fsearch){return;}
+      ev.preventDefault();
+      fsearch.focus();
+      if(fsearch.select){fsearch.select();}
+    });
     document.addEventListener('keydown',function(ev){
       if(ev.key!=='Escape'){return;}
       if(activeLens!=='all'||activeFm!=='all'||(fsearch&&fsearch.value)){

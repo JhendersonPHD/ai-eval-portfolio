@@ -103,13 +103,13 @@ def test_category_filter_composes_and_counts(browser):
     pg = open_page(browser)
     try:
         census = dom_census(pg)
-        assert count_text(pg) == f"Showing {sum(census.values())} of {sum(census.values())}"
+        assert count_text(pg) == f"Showing {sum(census.values())} of {sum(census.values())} studies"
         pg.click('.cat-btn[data-cat="judges"]')
         pg.wait_for_function(
             """() => document.querySelector('.cards').getAttribute('data-cat-active') === 'judges'"""
         )
         j = census["judges"]
-        assert count_text(pg) == f"Showing {j} of {sum(census.values())}"
+        assert count_text(pg) == f"Showing {j} of {sum(census.values())} studies"
         assert set(visible_cats(pg, ".cards .card[data-cat]")) == {"judges"}
         assert set(visible_cats(pg, ".cm-row[data-cat]")) == {"judges"}
         btn = pg.query_selector('.cat-btn[data-cat="judges"]')
@@ -147,11 +147,11 @@ def test_keyword_composes_with_category(browser):
         )
         total = sum(dom_census(pg).values())
         assert expected >= 1, "kappa must hit at least one judge card"
-        assert count_text(pg) == f"Showing {expected} of {total}"
+        assert count_text(pg) == f"Showing {expected} of {total} studies"
         # a keyword no judge card carries narrows the category to zero
         pg.fill("#study-search", "zzz-no-match")
         pg.wait_for_function(
-            """() => document.getElementById('study-count').textContent === 'Showing 0 of %d'""" % total
+            """() => document.getElementById('study-count').textContent === 'Showing 0 of %d studies'""" % total
         )
     finally:
         pg.close()
@@ -169,7 +169,7 @@ def test_escape_resets_all(browser):
         pg.fill("#study-search", "gate")
         pg.keyboard.press("Escape")
         pg.wait_for_function(
-            """() => document.getElementById('study-count').textContent === 'Showing 36 of 36'"""
+            """() => document.getElementById('study-count').textContent === 'Showing 36 of 36 studies'"""
         )
         assert pg.evaluate("() => document.querySelectorAll('.cards .card.hidden').length") == 0
         assert pg.evaluate(
@@ -194,7 +194,7 @@ def test_cat_deeplink_activates_on_load(browser):
         g = dom_census(pg)["infra"]
         total = sum(dom_census(pg).values())
         pg.wait_for_function(
-            """() => document.getElementById('study-count').textContent === 'Showing %d of %d'"""
+            """() => document.getElementById('study-count').textContent === 'Showing %d of %d studies'"""
             % (g, total)
         )
         btn = pg.query_selector('.cat-btn[data-cat="infra"]')
@@ -217,6 +217,6 @@ def test_refilter_is_deterministic(browser):
             pg.evaluate("() => window.__applyStudyFilter()")
         assert count_text(pg) == first
         pg.click('.cat-btn[data-cat="all"]')
-        assert count_text(pg) == f"Showing {sum(dom_census(pg).values())} of {sum(dom_census(pg).values())}"
+        assert count_text(pg) == f"Showing {sum(dom_census(pg).values())} of {sum(dom_census(pg).values())} studies"
     finally:
         pg.close()
