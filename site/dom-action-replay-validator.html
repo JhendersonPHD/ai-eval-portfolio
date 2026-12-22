@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Showcase page for the DOM action replay validator CLI: the synthetic trace replay report rendered as HTML tables with filterable defect status pills, the defect census, the truncation banner, and the offline smoke test. Zero external CDNs.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/dom-action-replay-validator.html">
+<meta property="og:title" content="DOM Action Replay Validator — Showcase">
+<meta property="og:description" content="Showcase page for the DOM action replay validator CLI: the synthetic trace replay report rendered as HTML tables with filterable defect status pills, the defect census, the truncation banner, and the offline smoke test. Zero external CDNs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/dom-action-replay-validator.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="DOM Action Replay Validator — Showcase">
+<meta name="twitter:description" content="Showcase page for the DOM action replay validator CLI: the synthetic trace replay report rendered as HTML tables with filterable defect status pills, the defect census, the truncation banner, and the offline smoke test. Zero external CDNs.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<title>DOM Action Replay Validator — Showcase</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "DOM Action Replay Validator — Showcase",
+  "description": "Showcase page rendering the DOM action replay validator report as filterable HTML tables with defect status pills, the defect census, and the truncation banner.",
+  "url": "https://jonathonhendersonphd.com/dom-action-replay-validator.html"
+}
+</script>
+<style>
+body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:24px;max-width:960px}
+h1{font-size:22px}h2{font-size:17px;margin-top:28px}
+.kicker{color:#8b949e;font-size:13px}
+nav{font-size:14px;margin:0 0 18px}
+nav a,footer a{color:#58a6ff}
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 5px;font-size:12.5px}
+.verdict{font-size:15px;font-weight:600}
+.verdict.pass{color:#3fb96a}.verdict.fail{color:#f85149}
+table{border-collapse:collapse;font-size:13px;margin-top:8px;width:100%}
+th,td{border:1px solid #30363d;padding:4px 10px;text-align:left}
+th{background:#161b22}
+caption{caption-side:top;text-align:left;color:#8b949e;font-size:13px;padding-bottom:6px}
+.bar-track{display:inline-block;width:220px;height:12px;background:#161b22;border:1px solid #30363d;border-radius:4px;vertical-align:middle}
+.bar{display:block;height:100%;border-radius:3px}
+.pill{display:inline-block;border-radius:10px;padding:1px 9px;font-size:12px;border:1px solid}
+.pill.p-missing{color:#f85149;border-color:#f85149}
+.pill.p-dup{color:#d29922;border-color:#d29922}
+.pill.p-unreach{color:#a371f7;border-color:#a371f7}
+.pills{margin:10px 0}
+.pillbtn{background:#161b22;color:#e6edf3;border:1px solid #30363d;border-radius:14px;padding:3px 12px;font-size:13px;cursor:pointer;margin-right:6px}
+.pillbtn.active{border-color:#58a6ff;color:#58a6ff}
+.pillbtn .cnt{color:#8b949e;font-size:12px}
+.banner{background:#161b22;border:1px solid #d29922;border-left-width:4px;border-radius:6px;padding:8px 12px;font-size:13px;color:#e3b341}
+.law{font-size:13.5px;line-height:1.6}
+.cites{font-size:12.5px;color:#8b949e;line-height:1.7}
+pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 14px;font-size:12.5px;overflow-x:auto;line-height:1.55}
+footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #30363d;padding-top:12px}
+@media (max-width: 480px){body{margin:12px}.bar-track{width:110px}pre{font-size:11.5px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<nav aria-label="Showcase navigation"><a href="index.html">&larr; Portfolio index</a></nav>
+<main>
+<h1>DOM Action Replay Validator</h1>
+<p class="kicker">trace <code>synthetic-replay-001</code> &middot; schema <code>l3-portfolio/dom-action-replay-validator/v2</code> &middot; report.md sha256 <code>eb0e6fee7fe6</code>&hellip; &middot; built from <code>runs/dom-action-replay-validator/</code></p>
+
+<h2>Replay census</h2>
+<p class="verdict fail">verdict: FAIL</p>
+<table>
+<caption>Envelope census (result.json), mirrored verbatim.</caption>
+<tbody>
+<tr><th scope="row">steps</th><td>9</td></tr>
+<tr><th scope="row">defects</th><td>9</td></tr>
+<tr><th scope="row">missing_target</th><td>1 <span class="bar-track"><span class="bar" style="width:11.1%;background:#f85149"></span></span></td></tr>
+<tr><th scope="row">duplicate_timestamp</th><td>4 <span class="bar-track"><span class="bar" style="width:44.4%;background:#d29922"></span></span></td></tr>
+<tr><th scope="row">unreachable</th><td>4 <span class="bar-track"><span class="bar" style="width:44.4%;background:#a371f7"></span></span></td></tr>
+</tbody>
+</table>
+
+<h2>Defect status pills — filter the findings</h2>
+<p class="pills" role="group" aria-label="Filter findings by defect">
+<button type="button" class="pillbtn active" data-filter="all" aria-pressed="true">all <span class="cnt">9</span></button>
+<button type="button" class="pillbtn" data-filter="missing_target" aria-pressed="false">missing_target <span class="cnt">1</span></button>
+<button type="button" class="pillbtn" data-filter="duplicate_timestamp" aria-pressed="false">duplicate_timestamp <span class="cnt">4</span></button>
+<button type="button" class="pillbtn" data-filter="unreachable" aria-pressed="false">unreachable <span class="cnt">4</span></button>
+</p>
+<p class="banner">findings truncated: top 3 of 9 shown, 6 dropped — verbatim from the Markdown report. The envelope carries <code>top_n=3</code>, <code>findings_kept=3</code>, <code>findings_dropped=6</code>; this page renders ALL 9 envelope findings below.</p>
+
+<h2>Findings (all 9 envelope rows)</h2>
+<table id="findings">
+<caption>Every row mirrors result.json findings verbatim; the defect cell is a status pill and every row carries its <code>data-defect</code> filter key.</caption>
+<thead>
+<tr><th>order</th><th>step_id</th><th>timestamp</th><th>defect</th><th>detail</th></tr>
+</thead>
+<tbody>
+<tr data-defect="missing_target"><td>1</td><td>s3</td><td>200</td><td><span class="pill p-missing">missing_target</span></td><td>targeted action `type` has no target</td></tr>
+<tr data-defect="duplicate_timestamp"><td>2</td><td>s3</td><td>200</td><td><span class="pill p-dup">duplicate_timestamp</span></td><td>shares timestamp 200 with s4</td></tr>
+<tr data-defect="duplicate_timestamp"><td>3</td><td>s4</td><td>200</td><td><span class="pill p-dup">duplicate_timestamp</span></td><td>shares timestamp 200 with s3</td></tr>
+<tr data-defect="unreachable"><td>4</td><td>s5</td><td>300</td><td><span class="pill p-unreach">unreachable</span></td><td>depends on unknown step sX</td></tr>
+<tr data-defect="unreachable"><td>5</td><td>s6</td><td>400</td><td><span class="pill p-unreach">unreachable</span></td><td>depends on unreachable s5</td></tr>
+<tr data-defect="duplicate_timestamp"><td>6</td><td>s7</td><td>500</td><td><span class="pill p-dup">duplicate_timestamp</span></td><td>shares timestamp 500 with s8</td></tr>
+<tr data-defect="unreachable"><td>7</td><td>s7</td><td>500</td><td><span class="pill p-unreach">unreachable</span></td><td>dependency cycle via s8</td></tr>
+<tr data-defect="duplicate_timestamp"><td>8</td><td>s8</td><td>500</td><td><span class="pill p-dup">duplicate_timestamp</span></td><td>shares timestamp 500 with s7</td></tr>
+<tr data-defect="unreachable"><td>9</td><td>s8</td><td>500</td><td><span class="pill p-unreach">unreachable</span></td><td>dependency cycle via s7</td></tr>
+</tbody>
+</table>
+
+<h2>Defect census (Markdown report parity)</h2>
+<table>
+<caption>The census table from runs/dom-action-replay-validator/report.md, rendered as HTML.</caption>
+<thead>
+<tr><th>defect</th><th>count</th><th>steps</th></tr>
+</thead>
+<tbody>
+<tr><td>missing_target</td><td>1</td><td>s3</td></tr>
+<tr><td>duplicate_timestamp</td><td>4</td><td>s3, s4, s7, s8</td></tr>
+<tr><td>unreachable</td><td>4</td><td>s5, s6, s7, s8</td></tr>
+</tbody>
+</table>
+
+<h2>Laws</h2>
+<ul class="law">
+<li><strong>CENSUS PARITY:</strong> every census number on this page equals <code>result.json.census</code> (steps 9, defects 9, missing_target 1, duplicate_timestamp 4, unreachable 4, verdict FAIL) — nothing is re-derived.</li>
+<li><strong>FINDINGS PARITY:</strong> all 9 envelope findings render as table rows with order, step_id, timestamp, defect and detail verbatim; per-defect row counts equal the census counts.</li>
+<li><strong>TRUNCATION BANNER:</strong> the banner reproduces the Markdown report's truncation note (top 3 of 9 shown, 6 dropped) and discloses the envelope knobs <code>top_n</code> / <code>findings_kept</code> / <code>findings_dropped</code>; the HTML page itself is NOT truncated.</li>
+<li><strong>PILL FILTER:</strong> <code>data-filter</code> buttons toggle <code>#findings</code> rows by their <code>data-defect</code> key, with <code>aria-pressed</code> state on each button — inline vanilla JS, zero external CDNs (status-pill table pattern: <span class="cites"><code>https://artclick.substack.com/p/build-a-modern-stylized-data-table</code></span>).</li>
+<li><strong>VERDICT:</strong> the badge mirrors the envelope verdict (FAIL); the CLI gate <code>--fail-on-verdict</code> exits rc 3 on a non-PASS verdict.</li>
+</ul>
+
+<h2>Provenance &amp; smoke test</h2>
+<pre>python3 ops/evals/dom_action_replay_validator.py ops/evals/dom_action_replay_example.json --top-n 3 --out /tmp/darv-report.md
+sha256sum /tmp/darv-report.md    # eb0e6fee7fe6... == result.json markdown_sha256
+python3 -m pytest ops/evals/test_dom_action_replay_validator.py ops/evals/test_dom_action_replay_validator_showcase.py -q</pre>
+<p class="cites">Determinism law: the CLI re-render is byte-identical to the committed <code>report.md</code>; the 17-pin showcase battery re-verifies it offline (0 network, 0 CAPTCHA).</p>
+</main>
+<footer>Wave 273 &middot; wt4_cua_grounding_v2 &middot; built 2026-12-22 from <code>runs/dom-action-replay-validator/</code> &middot; zero external CDNs &middot; <a href="index.html">portfolio index</a></footer>
+<script>
+(function(){
+  var btns=document.querySelectorAll("[data-filter]");
+  btns.forEach(function(b){b.addEventListener("click",function(){
+    var f=b.getAttribute("data-filter");
+    btns.forEach(function(x){var on=x===b;x.setAttribute("aria-pressed",on?"true":"false");x.classList.toggle("active",on);});
+    document.querySelectorAll("#findings tbody tr").forEach(function(tr){
+      tr.hidden=!(f==="all"||tr.getAttribute("data-defect")===f);
+    });
+  });});
+})();
+</script>
+</body>
+</html>
