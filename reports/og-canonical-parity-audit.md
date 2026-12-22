@@ -3,18 +3,20 @@
 schema: l3-portfolio/og-canonical-parity/v1
 site_root: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site
 sitemap: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/sitemap.xml
-pages_audited: 56
-sitemap_locs: 56
-findings: 67 (clean: false)
+pages_audited: 60
+sitemap_locs: 59
+findings: 63 (clean: false)
 
 ## Findings by kind
 
 | kind | law | count |
 |---|---|---|
-| og_description_parity_mismatch | P2 | 17 |
-| og_image_missing | P5 | 2 |
-| og_title_parity_mismatch | P1 | 46 |
-| og_url_missing | P3 | 2 |
+| canonical_missing | P3 | 1 |
+| og_description_missing | P2 | 1 |
+| og_description_parity_mismatch | P2 | 15 |
+| og_image_missing | P5 | 1 |
+| og_title_missing | P1 | 1 |
+| og_title_parity_mismatch | P1 | 44 |
 
 ## Findings
 
@@ -26,10 +28,6 @@ findings: 67 (clean: false)
 | architecture.html | P1 | og_title_parity_mismatch | 1 | og:title 'Production Architecture Tour — Eight AI Systems &amp; Live Benchmarks' != <title> 'Production Architecture Tour — Eight AI Systems & Live Benchmarks — Jonathon Henderson' |
 | architecture.html | P2 | og_description_parity_mismatch | 1 | og:description 'Click any component for its measured latency, accuracy and safety numbers. Every figure comes from a committed, re-runnable artifact.' != meta description 'Interactive tour of eight production AI evaluation and inference systems: Meta-MCP firewall, event-sourced falsification gates, multimodal judge calibration, CUA grounding, 9-pool routing, 3-node RDNA4 fleet (1,234.9 tok/s), and real-time viseme avatar.' |
 | audit-sample-deliverable.html | P2 | og_description_parity_mismatch | 10 | og:description 'Anonymized interactive sample Day-5 deliverable: Executive Scorecard, Top-5 Falsified Silent Failure Modes with offline pytest repros, Before/After Waterfall, and 3 Copy-Paste CI Gates.' != meta description 'Anonymized interactive sample Day-5 deliverable from the $4,500 5-Day AI Eval & Reliability Audit: Executive Scorecard, Top-5 Falsified Silent Failure Modes with offline pytest repros, Before/After Latency & Token Waterfall, and 3 Copy-Paste CI Gates.' |
-| audit-scope-estimator.html | P1 | og_title_parity_mismatch | 8 | og:title 'Audit Scope Estimator — Starter / Production / Retainer' != <title> 'Audit Scope Estimator — pick Starter / Production / Retainer \| Jonathon Henderson, PhD' |
-| audit-scope-estimator.html | P2 | og_description_parity_mismatch | 9 | og:description 'Three questions in, one recommended audit tier + price + reasoning out. Zero dependencies, offline, deterministic.' != meta description 'Interactive scope estimator: answer three questions (pages, audit depth, cadence) and get a recommended audit tier — Starter, Production, or Retainer — with a fixed price, what is included, and the reasoning. Zero dependencies, offline, Obsidian palette.' |
-| audit-scope-estimator.html | P3 | og_url_missing | 0 | no og:url meta tag |
-| audit-scope-estimator.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | audit-sow.html | P2 | og_description_parity_mismatch | 10 | og:description 'Ready-to-sign 1-page Mutual Statement of Work, ROI estimator, and Day-1 Read-Only Access Checklist for the $4,500 5-Day AI Reliability Audit.' != meta description 'Ready-to-sign 1-page Mutual Statement of Work and Day-1 Read-Only Access Checklist for the $4,500 Fixed-Scope 5-Day AI Reliability & Silent-Failure Audit.' |
 | audit-sprint.html | P1 | og_title_parity_mismatch | 9 | og:title '72-Hour AI Agent, MCP &amp; Guardrail Red-Team Audit Sprint' != <title> '72-Hour AI Agent, MCP &amp; Guardrail Red-Team Audit Sprint — Jonathon Henderson' |
 | audit-sprint.html | P2 | og_description_parity_mismatch | 10 | og:description 'Fixed-scope 72-hour red-team sprint for AI agents, MCP tool surfaces and guardrails. Offline-first, NDA-safe, reproducible pytest suite, executive brief.' != meta description '72-hour, NDA-safe, offline AI agent, MCP and guardrail red-team audit sprint. Fixed-scope $2,500 starter, $5,500 production agent/MCP audit, and $1,500/mo continuous eval retainer with a reproducible pytest suite.' |
@@ -46,10 +44,6 @@ findings: 67 (clean: false)
 | coordinate-ruler-perceptual-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate' != <title> 'CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate — Jonathon Henderson' |
 | decoy-roster-identity-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges' != <title> 'CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges — Jonathon Henderson' |
 | eval-benchmark-reproducibility.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 01 — Reproducing Public Eval Benchmarks on a Held-Out Sample' != <title> 'CS 01 — Reproducing Public Eval Benchmarks on a Held-Out Sample — Jonathon Henderson' |
-| eval-cost-estimator.html | P1 | og_title_parity_mismatch | 8 | og:title 'Eval Cost Estimator — what one LLM-judge eval run costs' != <title> 'Eval Cost Estimator — what one LLM-judge eval run costs \| Jonathon Henderson, PhD' |
-| eval-cost-estimator.html | P2 | og_description_parity_mismatch | 9 | og:description 'Cost = calls × tokens per call × price per token. Estimate a full LLM-judge eval run — generation and judge — plus budget capacity, offline and deterministic.' != meta description 'Interactive estimator: dataset size, average tokens, judge calls per item and model rates in; generation cost, judge cost, total, cost per item, judge share of total and items-within-budget out. Self-contained, offline, zero CDN, deterministic.' |
-| eval-cost-estimator.html | P3 | og_url_missing | 0 | no og:url meta tag |
-| eval-cost-estimator.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | eval-monitor-studio.html | P1 | og_title_parity_mismatch | 9 | og:title 'Eval Monitor Studio — 3-Theme AI Evaluation Deck' != <title> 'Eval Monitor Studio — 3-Theme AI Evaluation Deck — Jonathon Henderson' |
 | eval-pipeline-production.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 05 — Auditing a Production Eval Gate Against Negatives' != <title> 'CS 05 — Auditing a Production Eval Gate Against Negatives — Jonathon Henderson' |
 | eval-reproduction-guide.html | P1 | og_title_parity_mismatch | 9 | og:title 'Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline' != <title> 'Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline — Jonathon Henderson' |
@@ -72,6 +66,10 @@ findings: 67 (clean: false)
 | multimodal-reference-purity-and-node-parity-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 18 — Multimodal Reference-Sheet Purity &amp; Distributed Node-Parity Gate' != <title> 'CS 18 — Multimodal Reference-Sheet Purity &amp; Distributed Node-Parity Gate — Jonathon Henderson' |
 | multimodal-temporal-qa-calibration.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines' != <title> 'CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines — Jonathon Henderson' |
 | otel-genai-trace-silent-zombie.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector' != <title> 'CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector — Jonathon Henderson' |
+| page.html | P1 | og_title_missing | 0 | no og:title meta tag |
+| page.html | P2 | og_description_missing | 0 | no og:description meta tag |
+| page.html | P3 | canonical_missing | 0 | no link rel=canonical tag |
+| page.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | pass-at-k-confidence-bands.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 37 — Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture' != <title> 'CS 37 — Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture — Jonathon Henderson' |
 | phd-grant-eval-crosswalk.html | P2 | og_description_parity_mismatch | 10 | og:description 'Obsidian-styled crosswalk mapping Ph.D. research and federal/state grant reporting rigor onto the AI evaluation controls that enforce them: golden sets, judge calibration, contamination control, offline deterministic harnesses.' != meta description 'Obsidian-styled crosswalk mapping Ph.D. research and federal/state grant reporting rigor — IRB protocols, methodology chapters, audit trails, closeout reports — onto the AI evaluation controls that enforce them: golden sets, judge calibration, contamination control, offline deterministic harnesses.' |
 | playground.html | P1 | og_title_parity_mismatch | 1 | og:title 'Eval Playground — Judge Rubric, Firewall and Threshold Sensitivity' != <title> 'Eval Playground — Live Judge Rubric, Firewall and Threshold Sensitivity — Jonathon Henderson' |
