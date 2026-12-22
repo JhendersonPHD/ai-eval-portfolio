@@ -122,7 +122,7 @@ byte-identical (sha256 `231cfd8c…cbcb7`).
 `media/PORTFOLIO-INTRO-VIDEO-2026-12-10*.mp4` (`media/PORTFOLIO-INTRO-VIDEO-2026-12-10.mp4`
 target slot). The **live `96.7`-second 1080p 6/6 S1–S6 VO-mixed master MP4**
 ([`media/PORTFOLIO-INTRO-VIDEO-2026-12-10.mp4`](media/PORTFOLIO-INTRO-VIDEO-2026-12-10.mp4),
-`1920×1080`, `24 fps`, `8.92 MiB` / `9,348,877 B`, H.264 `yuv420p` `+faststart`, stereo `48 kHz` AAC two-pass `-16.06 LUFS` narration, `8` clean sanitized chapters `Intro`→`Outro`, crisp frame-0/final-frame HyperFrames cards, paired with clean `media/PORTFOLIO-INTRO-VIDEO-2026-12-10-poster.jpg` `100 KB`, also wired as `og:image`/`twitter:image` and structured `VideoObject` JSON-LD `duration: PT1M30S` on `site/index.html`) is wired live into `site/index.html#intro-showcase`
+`1920×1080`, `24 fps`, `5.32 MiB` / `5,573,337 B`, H.264 `yuv420p` `+faststart`, stereo `48 kHz` AAC two-pass `-16.06 LUFS` narration retained byte-identical, `5` visual-proof chapters (`PhD Rigor & Compliance` → `Kinetic Chart Walkthrough` → `Hero Production Metrics` → `Eval Monitor Studio` → `CTA`), Jonathon on-camera in the opening ~6.5s only, paired with refreshed clean `media/PORTFOLIO-INTRO-VIDEO-2026-12-10-poster.jpg` `199 KB`, also wired as `og:image`/`twitter:image` and structured `VideoObject` JSON-LD `duration: PT1M30S` on `site/index.html`) is wired live into `site/index.html#intro-showcase`
 — with `site/media/` staging the compliant `yuv420p` `+faststart` stereo AAC copy via `_detect_intro_video()` —
 alongside 8 timestamp quick-jump buttons (`#intro-jumps`), `#intro-mute-btn`, the 5-chapter synchronized metrics SVG chart, and 6 scene-QA selector
 cards (**6/6 Qwen4-35B-A3B Vision QA-accepted 15-second 362-frame scenes**:
