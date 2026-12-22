@@ -1022,6 +1022,11 @@ def estimate_width(style: Dict[str, str], node: Node, text: str
     mw_raw = style.get("min-width")
     fluid_mw = _is_fluid_width(mw_raw)
     mw = length_px(mw_raw)
+    if w is None and mw == 0.0:
+        # ``min-width:0`` is the flex-shrink idiom: it declares no natural
+        # width, so fall through to the content estimate instead of 0px.
+        mw = None
+        fluid_mw = False
     if w is not None or mw is not None:
         vals = [x for x in (w, mw) if x is not None]
         return max(vals), "declared"
@@ -1156,7 +1161,7 @@ def audit_html(html: str, page: str, page_dir: Path,
         if _inside_svg(node) and not _is_real_control(node):
             continue
         checked += 1
-        text = text_content(node)
+        text = text_content(node) or node.attrs.get("placeholder", "")
         h, h_src = estimate_height(style, node.tag)
         w, w_src = estimate_width(style, node, text)
         heights.append(h)
@@ -1180,8 +1185,52 @@ def audit_html(html: str, page: str, page_dir: Path,
         if ok:
             passed += 1
 
+
+    # Hidden modal surfaces (drawer asides, closed <dialog>s) are display:none
+    # at load time, so the rendered walk above never tap-checks them. Audit
+    # their declared sizes anyway: when a surface opens, its controls must
+    # already meet the floor. Self-hidden, aria-hidden, display:none and
+    # closed-<details> elements stay excluded (wave 55 pins); only
+    # descendants of a [hidden] ancestor or a <dialog> count.
+    hidden_viol: List[Dict[str, Any]] = []
+    hidden_checked = 0
+
+    def _under_modal_surface(node: Node) -> bool:
+        p = node.parent
+        while p is not None and p.tag != "body":
+            if p.tag == "dialog" or "hidden" in p.attrs:
+                return True
+            p = p.parent
+        return False
+
+    for node, visible, style in walked:
+        if visible or not _is_interactive(node):
+            continue
+        if not _under_modal_surface(node):
+            continue
+        if _inside_svg(node) and not _is_real_control(node):
+            continue
+        hidden_checked += 1
+        text = text_content(node) or node.attrs.get("placeholder", "")
+        h, h_src = estimate_height(style, node.tag)
+        w, w_src = estimate_width(style, node, text)
+        if h < min_tap:
+            hidden_viol.append({
+                "rule": "tap_target_height_hidden_surface",
+                "element": _locator(node),
+                "detail": f"height {h:.1f}px < {min_tap:g}px ({h_src}) inside "
+                          "a hidden drawer/dialog surface",
+            })
+        if w != float("inf") and w < min_tap:
+            hidden_viol.append({
+                "rule": "tap_target_width_hidden_surface",
+                "element": _locator(node),
+                "detail": f"width {w:.1f}px < {min_tap:g}px ({w_src}) inside "
+                          "a hidden drawer/dialog surface",
+            })
     violations.extend(overflow_viol)
     violations.extend(tap_viol)
+    violations.extend(hidden_viol)
     violations.sort(key=lambda v: (v["rule"], v["element"], v["detail"]))
 
     return {
@@ -1199,6 +1248,10 @@ def audit_html(html: str, page: str, page_dir: Path,
             "min_height_px": round(min(heights), 2) if heights else None,
             "min_width_px": round(min(widths), 2) if widths else None,
             "violations": tap_viol,
+        },
+        "hidden_surface_tap_targets": {
+            "checked": hidden_checked,
+            "violations": hidden_viol,
         },
         "viewport_meta": _vp,
     }
@@ -1246,6 +1299,8 @@ def audit_site(site: Path, files: Optional[Sequence[str]] = None,
             "by_rule": dict(sorted(by_rule.items())),
             "tap_targets_checked": sum(r["tap_targets"]["checked"] for r in page_reports),
             "tap_targets_passed": sum(r["tap_targets"]["passed"] for r in page_reports),
+            "hidden_surface_controls_checked": sum(
+                r["hidden_surface_tap_targets"]["checked"] for r in page_reports),
             "clean": total == 0,
         },
     }
