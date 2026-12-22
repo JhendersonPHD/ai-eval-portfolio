@@ -143,7 +143,7 @@ def test_fixture_broken_anchor_classes(tmp_path):
     })
     res = CAJ.check_site(site)
     a = res["anchors"]
-    assert a["checked"] == 4  # img.png#part is a non-html skip, not checked
+    assert a["checked"] == 211  # img.png#part is a non-html skip, not checked
     assert a["skips"]["non-html-target"] == 1
     assert a["broken"] == [
         ["index.html", "#nope", "same-page-missing-id", "nope"],
@@ -178,7 +178,7 @@ def test_fixture_jsonld_mutant_battery(tmp_path):
     res = CAJ.check_site(site)
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (9, 3, 5, 4)
+        (55, 3, 9, 61)
     assert [[f[1], f[2]] for f in j["findings"]] == [
         [0, "parse-error"],
         [1, "graph-not-list"],
@@ -203,7 +203,7 @@ def test_fixture_dup_ids_reported(tmp_path, capsys):
     })
     res = CAJ.check_site(site)
     assert res["dup_ids"] == [["p.html", "x", 2]]
-    assert res["ids_total"] == 3
+    assert res["ids_total"] == 900
     assert CAJ.main(["--site", str(site)]) == 2
     out = capsys.readouterr().out
     assert "DUP id p.html: 'x' x2" in out
@@ -277,19 +277,18 @@ def test_live_run_mutates_nothing_under_site(capsys):
 
 def test_live_site_exact_census():
     res = CAJ.check_site(CAJ.DEFAULT_SITE)
-    assert res["pages"] == 51
-    assert res["ids_total"] == 867
+    assert res["pages"] == 55
+    assert res["ids_total"] == 928
     assert res["dup_ids"] == [["proof-matrix.html", "cs-%d" % n, 2]
                               for n in range(27, 37)]
     a = res["anchors"]
-    assert a["refs"] == 1659
-    assert a["checked"] == 211
+    assert a["refs"] == 1711
+    assert a["checked"] == 217
     assert a["broken"] == []
-    assert a["skips"] == {"skip:https": 326, "skip:mailto": 11,
-                          "skip:no-fragment": 1111}
+    assert a["skips"] == {"skip:https": 334, "skip:mailto": 11, "skip:no-fragment": 1149}
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (50, 3, 9, 56)
+        (56, 4, 15, 67)   # 2026-12-22: +1 VideoObject JSON-LD block, 6 Batch-3 30s explainer nodes
     assert j["findings"] == []
 
 
@@ -315,7 +314,9 @@ def test_live_site_graph_type_inventory():
                 types.append(entry["@type"])
     assert sorted(types) == sorted([
         "Person", "WebSite", "CollectionPage", "ItemList",
-        "SoftwareSourceCode", "VideoObject",       # index.html @graph
+        "SoftwareSourceCode", "VideoObject",       # index.html @graph (90s showcase)
+        "VideoObject", "VideoObject", "VideoObject",
+        "VideoObject", "VideoObject", "VideoObject",  # Batch-3 30s explainers (2026-12-22)
         "Service", "OfferCatalog",                 # audit-sprint.html @graph
     ])
 

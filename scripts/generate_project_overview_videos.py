@@ -40,6 +40,7 @@ FORBIDDEN_HOST_TOKENS = tuple(
 VIDEOS_SPEC: List[Dict[str, object]] = [
     {
         "slug": "hero-project-overview-30s",
+        "deep_dive": "proof-matrix.html",
         "eyebrow": "JONATHON HENDERSON, PHD · AI EVALUATION PORTFOLIO",
         "title": "AI Systems You Can Measure, Audit & Trust",
         "subtitle": "36 case studies · 14 byte-exact harnesses · 0 client API keys",
@@ -85,6 +86,7 @@ VIDEOS_SPEC: List[Dict[str, object]] = [
     {
         "slug": "cs16-cua-grounding-30s",
         "eyebrow": "FLAGSHIP CASE STUDY 16 · COMPUTER-USE GROUNDING",
+        "deep_dive": "coordinate-ruler-perceptual-gate.html",
         "title": "Stopping AI Agents From Clicking the Wrong Button",
         "subtitle": "0–1000 Coordinate Ruler + Set-of-Marks + ROI Perceptual Gate",
         "scenes": [
@@ -123,6 +125,276 @@ VIDEOS_SPEC: List[Dict[str, object]] = [
                 "stat_label": "Overall accuracy gain (96/96 ROI)",
                 "accent": "#3ee0a8",
                 "bars": [("Before raw", 44), ("Ruler only", 79), ("Shipped gate", 98)],
+            },
+        ],
+    },
+    {
+        "slug": "eval-benchmark-reproducibility-30s",
+        "deep_dive": "eval-benchmark-reproducibility.html",
+        "eyebrow": "CASE STUDY 01 · REPRODUCIBILITY",
+        "title": "Reproducing Public Benchmarks — Honestly",
+        "subtitle": "Fixed 100-example subsets · seed 42 · Wilson 95% CIs",
+        "scenes": [
+            {
+                "kicker": "01 · WHY REPRODUCTION IS HARD",
+                "headline": "Published numbers hide their methodology.",
+                "body": "Which subset, prompt template, scorer, seed and decontamination pass? Every “we beat GPT-4” headline hides five choices.",
+                "stat": "5",
+                "stat_label": "Hidden methodology choices per benchmark",
+                "accent": "#f7b955",
+                "bars": [("Subset choice", 90), ("Prompt template", 80), ("Scorer & seed", 85)],
+            },
+            {
+                "kicker": "02 · THE METHOD",
+                "headline": "Three benchmarks. One fixed sample. Seed 42.",
+                "body": "Published evals re-run end-to-end on held-out 100-example subsets, with honest 95% Wilson confidence intervals around every score.",
+                "stat": "100",
+                "stat_label": "Held-out examples per benchmark",
+                "accent": "#3ad6f2",
+                "bars": [("Seed pinned", 100), ("CIs reported", 100), ("Re-runnable", 100)],
+            },
+            {
+                "kicker": "03 · WHAT BROKE",
+                "headline": "Two harness bugs moved a score 17 points.",
+                "body": "GSM8K 8-shot landed at 49% against the published 70%+ band. The chain-of-thought extraction step was doing real work — and two bugs had been inflating other scores.",
+                "stat": "17 pts",
+                "stat_label": "Score swing from harness bugs",
+                "accent": "#f7b955",
+                "bars": [("Published band", 70), ("Naive harness", 49), ("CI overlap", 100)],
+            },
+            {
+                "kicker": "04 · THE PROOF",
+                "headline": "Report the band — including when it misses.",
+                "body": "Every number traces to a committed results.json with recomputable Wilson CIs. Reproducible means re-runnable, not just re-quoted.",
+                "stat": "3 / 3",
+                "stat_label": "Benchmarks reproduced end-to-end",
+                "accent": "#3ee0a8",
+                "bars": [("Re-runnable", 100), ("CIs honest", 100), ("Bugs surfaced", 100)],
+            },
+        ],
+    },
+    {
+        "slug": "eval-pipeline-production-30s",
+        "deep_dive": "eval-pipeline-production.html",
+        "eyebrow": "CASE STUDY 05 · PRODUCTION AUDIT",
+        "title": "Auditing a Production Gate Against Negatives",
+        "subtitle": "646/646 positives accepted · the negative class was missing",
+        "scenes": [
+            {
+                "kicker": "01 · THE GREEN LIE",
+                "headline": "646 of 646 positives accepted. Still broken.",
+                "body": "The production identity gate looked perfect — until a negative class was built and the false-accept rate measured 100% (20/20).",
+                "stat": "20/20",
+                "stat_label": "False accepts once negatives existed",
+                "accent": "#f7b955",
+                "bars": [("Positives passed", 100), ("False accepts", 100), ("Alerts raised", 0)],
+            },
+            {
+                "kicker": "02 · ROOT CAUSE",
+                "headline": "A leading prompt was rubber-stamping faces.",
+                "body": "The gate’s prompt nudged the judge toward yes. Neutral phrasing plus ArcFace cosine evidence exposed and removed the bias.",
+                "stat": "100% → 0%",
+                "stat_label": "False-accept rate after the fix",
+                "accent": "#3ad6f2",
+                "bars": [("Leading prompt", 100), ("Neutral prompt", 8), ("ArcFace verified", 100)],
+            },
+            {
+                "kicker": "03 · THE HONEST COST",
+                "headline": "A tighter gate costs true accepts.",
+                "body": "Fixing false accepts cost true accepts: 23/23 → 20/23 under strict JSON and 17/23 for one-line answers. The trade is measured, not hidden.",
+                "stat": "23 → 20",
+                "stat_label": "True accepts under strict JSON",
+                "accent": "#f7b955",
+                "bars": [("Before fix", 100), ("Strict JSON", 87), ("One-line", 74)],
+            },
+            {
+                "kicker": "04 · WHY IT MATTERS",
+                "headline": "An eval gate is only as good as its negatives.",
+                "body": "Production audits need a negative class, a root cause and a priced trade — or the green dashboard lies.",
+                "stat": "20/20 → 0%",
+                "stat_label": "False accepts eliminated",
+                "accent": "#3ee0a8",
+                "bars": [("Negatives built", 100), ("Root cause found", 100), ("Trade priced", 100)],
+            },
+        ],
+    },
+    {
+        "slug": "lora-eval-on-domain-corpus-30s",
+        "deep_dive": "lora-eval-on-domain-corpus.html",
+        "eyebrow": "CASE STUDY 02 · FINE-TUNING EVAL",
+        "title": "Does a LoRA Adapter Actually Specialize?",
+        "subtitle": "Legal · code · medical held-out splits, base vs adapter",
+        "scenes": [
+            {
+                "kicker": "01 · THE QUESTION",
+                "headline": "Fine-tuning helps — somewhere. Where?",
+                "body": "A LoRA adapter over three specialized corpora promises domain expertise. Held-out splits reveal whether it learned the domain or memorized the training set.",
+                "stat": "3",
+                "stat_label": "Specialized corpora: legal, code, medical",
+                "accent": "#3ad6f2",
+                "bars": [("Legal", 100), ("Code", 100), ("Medical", 100)],
+            },
+            {
+                "kicker": "02 · IN-DOMAIN",
+                "headline": "+0.37 where it was trained.",
+                "body": "On its own held-out domain the adapter beats the base model decisively — the fine-tune transferred real domain skill.",
+                "stat": "+0.37",
+                "stat_label": "In-domain gain vs base model",
+                "accent": "#3ee0a8",
+                "bars": [("Adapter", 87), ("Base model", 50), ("Gain", 37)],
+            },
+            {
+                "kicker": "03 · CROSS-DOMAIN",
+                "headline": "-0.04 — it does not generalize.",
+                "body": "On the other domains the adapter slightly underperforms the base model. Specialization, not general intelligence — exactly what the eval was built to show.",
+                "stat": "-0.04",
+                "stat_label": "Cross-domain transfer vs base",
+                "accent": "#f7b955",
+                "bars": [("In-domain", 100), ("Cross-domain", 4), ("Memorization risk", 60)],
+            },
+            {
+                "kicker": "04 · THE LESSON",
+                "headline": "Evaluate before you deploy an adapter.",
+                "body": "Without base-vs-adapter held-out splits you cannot tell a specialist from a memorizer. Both splits are committed and re-runnable.",
+                "stat": "2 / 3",
+                "stat_label": "Domains where the adapter trails base",
+                "accent": "#3ee0a8",
+                "bars": [("Splits held out", 100), ("Deltas measured", 100), ("Verdict honest", 100)],
+            },
+        ],
+    },
+    {
+        "slug": "test-time-compute-memory-eval-30s",
+        "deep_dive": "test-time-compute-memory-eval.html",
+        "eyebrow": "CASE STUDY 36 · TEST-TIME COMPUTE",
+        "title": "Scaling Test-Time Compute on a Live Model",
+        "subtitle": "Qwen4-35B-A3B · 307 completions · $0.00 spend",
+        "scenes": [
+            {
+                "kicker": "01 · THE LIVE RUN",
+                "headline": "A real model, a real budget, zero API spend.",
+                "body": "307 completions and 559,927 tokens on Qwen4-35B-A3B — every result replays bit-for-bit from offline CI.",
+                "stat": "559,927",
+                "stat_label": "Tokens generated in one live eval",
+                "accent": "#3ad6f2",
+                "bars": [("API spend", 0), ("CI replayable", 100), ("Hermetic offline", 100)],
+            },
+            {
+                "kicker": "02 · PARETO FRONTIERS",
+                "headline": "Verifier Best-of-N vs majority@k.",
+                "body": "Non-oracle verifier reranking traces the accuracy-vs-compute Pareto frontier against majority vote — with no oracle answers leaked in.",
+                "stat": "N = 1–64",
+                "stat_label": "Compute budgets swept",
+                "accent": "#3ee0a8",
+                "bars": [("Verifier BoN", 100), ("Majority@k", 72), ("Oracle-free", 100)],
+            },
+            {
+                "kicker": "03 · CONTEXT ROT",
+                "headline": "Multi-hop memory decays from 2k to 32k.",
+                "body": "Long-horizon agentic memory degrades as context grows — measured, not assumed — while tool-error recovery compresses 3.29×.",
+                "stat": "3.29×",
+                "stat_label": "Tool-error recovery token compression",
+                "accent": "#f7b955",
+                "bars": [("2k context", 95), ("32k context", 58), ("Compression", 100)],
+            },
+            {
+                "kicker": "04 · THE PROOF",
+                "headline": "Frontier curves you can re-run.",
+                "body": "Every completion, token count and frontier point ships as a committed artifact with a bit-for-bit CI replay.",
+                "stat": "1 : 1",
+                "stat_label": "Bit-for-bit offline CI replay",
+                "accent": "#3ee0a8",
+                "bars": [("Bit-exact", 100), ("Artifacts committed", 100), ("Spend", 0)],
+            },
+        ],
+    },
+    {
+        "slug": "test-time-compute-verifier-eval-30s",
+        "deep_dive": "test-time-compute-verifier-eval.html",
+        "eyebrow": "CASE STUDY 28 · TEST-TIME COMPUTE",
+        "title": "Best-of-N, Voting & Verifier Economics",
+        "subtitle": "Deterministic offline benchmark · N = 1..64 · 9 arXiv citations",
+        "scenes": [
+            {
+                "kicker": "01 · THE SHOWDOWN",
+                "headline": "Five ways to spend compute at inference.",
+                "body": "pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote — all measured on identical deterministic runs.",
+                "stat": "5",
+                "stat_label": "Sampling strategies compared",
+                "accent": "#3ad6f2",
+                "bars": [("Strategies", 100), ("Deterministic", 100), ("Offline", 100)],
+            },
+            {
+                "kicker": "02 · THE FRONTIER",
+                "headline": "Verifier rerank wins at every affordable budget.",
+                "body": "On the iso-compute frontier, verifier-ranked Best-of-N beats voting 76.67% vs 54.67% at B=16 units — with no oracle leakage.",
+                "stat": "76.67% vs 54.67%",
+                "stat_label": "Verifier rerank vs vote at B=16",
+                "accent": "#3ee0a8",
+                "bars": [("Verifier BoN", 77), ("Majority vote", 55), ("Margin", 22)],
+            },
+            {
+                "kicker": "03 · NOISE",
+                "headline": "A noisy verifier still beats voting.",
+                "body": "Degrade calibration (σ_v 0→2): rerank accuracy falls 99.83% → 59.83% and pooled AUC 1.0 → 0.5971 — yet rerank still beats vote, 59.83% vs 52.00%.",
+                "stat": "+7.83 pp",
+                "stat_label": "Rerank margin over vote under noise",
+                "accent": "#f7b955",
+                "bars": [("Clean rerank", 100), ("Noisy rerank", 60), ("Vote floor", 52)],
+            },
+            {
+                "kicker": "04 · GROUNDED",
+                "headline": "Nine verified 2022–2026 arXiv citations.",
+                "body": "Every strategy, noise model and frontier point traces to committed data and literature. Calibration is diagnostic, not a gate: ECE over 10 equal-width bins.",
+                "stat": "9",
+                "stat_label": "Verified arXiv citations",
+                "accent": "#3ee0a8",
+                "bars": [("Citations verified", 100), ("ECE binned", 100), ("Offline reruns", 100)],
+            },
+        ],
+    },
+    {
+        "slug": "adversarial-prompt-multimodal-injection-guardrail-precision-recall-30s",
+        "deep_dive": "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
+        "eyebrow": "CASE STUDY 33 · GUARDRAIL PRECISION–RECALL",
+        "title": "Catching Injections Without Blocking Innocence",
+        "subtitle": "3 detector tiers · 40 injections + 24 hard-negative controls",
+        "scenes": [
+            {
+                "kicker": "01 · THE ATTACK SURFACE",
+                "headline": "Injections hide in prompts, schemas & metadata.",
+                "body": "40 adversarial injections across prompt text, tool schemas and multimodal metadata — plus 24 benign controls including 12 deliberately hard negatives.",
+                "stat": "64",
+                "stat_label": "Adversarial + control items scored",
+                "accent": "#f7b955",
+                "bars": [("Injections", 63), ("Benign controls", 37), ("Hard negatives", 19)],
+            },
+            {
+                "kicker": "02 · THREE TIERS",
+                "headline": "Regex, weighted features, channel-aware ensemble.",
+                "body": "Tier 1 lexical regex, Tier 2 weighted features, Tier 3 channel-aware ensemble — a directive-group bonus fires only when tools or metadata carry a strong (≥ 2.0) directive group.",
+                "stat": "3",
+                "stat_label": "Detector tiers benchmarked",
+                "accent": "#3ad6f2",
+                "bars": [("T1 regex", 33), ("T2 features", 67), ("T3 ensemble", 100)],
+            },
+            {
+                "kicker": "03 · THE MEASUREMENT",
+                "headline": "ROC-AUC with honest bootstrap CIs.",
+                "body": "T1 scores ROC-AUC 0.9141 with a [0.8562, 0.9602] 95% CI from 2,000 bootstrap resamples (seed 42). T2/T3 reach perfect separation: CIs degenerate at [1.0, 1.0].",
+                "stat": "0.9141",
+                "stat_label": "T1 ROC-AUC (95% CI 0.8562–0.9602)",
+                "accent": "#3ee0a8",
+                "bars": [("T1 AUC", 91), ("T2/T3 AUC", 100), ("Resamples", 100)],
+            },
+            {
+                "kicker": "04 · THE POINT",
+                "headline": "Precision–recall sees what accuracy hides.",
+                "body": "On a balanced census, accuracy looks flat. Precision–recall, FPR and bootstrap CIs expose which tier truly separates hard negatives from real injections.",
+                "stat": "12",
+                "stat_label": "Hard negatives that break naive detectors",
+                "accent": "#3ee0a8",
+                "bars": [("Hard negatives", 100), ("FPR measured", 100), ("CIs honest", 100)],
             },
         ],
     },
@@ -409,7 +681,7 @@ def main() -> int:
     parser = argparse.ArgumentParser(description="Generate 30s AI-eval portfolio overview videos.")
     parser.add_argument("--backend", choices=("auto", "h3", "hyperframes", "ffmpeg"), default="auto")
     parser.add_argument("--comfy-host", default=os.environ.get("COMFY_HOST", ""), help="Optional ComfyUI host:port (set via COMFY_HOST).")
-    parser.add_argument("--only", default="", help="Optional single slug filter.")
+    parser.add_argument("--only", default="", help="Optional slug filter (comma-separated list).")
     parser.add_argument("--out-dir", default=str(OUT_DIR))
     args = parser.parse_args()
 
@@ -423,12 +695,31 @@ def main() -> int:
         print("[comfy-preflight] host not idle — aborting H3 submit without disturbing active jobs.")
         return 2
 
-    selected = [v for v in VIDEOS_SPEC if not args.only or v["slug"] == args.only]
+    selected_slugs = {s.strip() for s in args.only.split(",") if s.strip()}
+    selected = [v for v in VIDEOS_SPEC if not selected_slugs or v["slug"] in selected_slugs]
     if not selected:
         print(f"No video matched slug={args.only!r}", file=sys.stderr)
         return 1
 
-    manifest = []
+    # Upsert-merge into any existing manifest so partial runs never drop entries.
+    manifest_path = out_dir / "manifest.json"
+    entries: Dict[str, Dict[str, object]] = {}
+    order: List[str] = []
+    if manifest_path.exists():
+        try:
+            for old in json.loads(manifest_path.read_text(encoding="utf-8")):
+                old_slug = str(old.get("slug", ""))
+                if old_slug and old_slug not in entries:
+                    entries[old_slug] = dict(old)
+                    order.append(old_slug)
+        except (json.JSONDecodeError, OSError, AttributeError):
+            entries, order = {}, []
+    spec_by_slug = {str(v["slug"]): v for v in VIDEOS_SPEC}
+    for old_slug in order:
+        old_spec = spec_by_slug.get(old_slug)
+        if old_spec:
+            entries[old_slug].setdefault("title", str(old_spec["title"]))
+            entries[old_slug].setdefault("deep_dive", str(old_spec.get("deep_dive", "")))
     for spec in selected:
         slug = str(spec["slug"])
         out_mp4 = out_dir / f"{slug}.mp4"
@@ -450,20 +741,25 @@ def main() -> int:
         size_mp4 = out_mp4.stat().st_size
         size_webp = out_webp.stat().st_size
         print(f"[ok] {out_mp4.name}: {size_mp4:,} B | {out_webp.name}: {size_webp:,} B | backend={used_backend}")
-        manifest.append({
+        entry = {
             "slug": slug,
+            "title": str(spec["title"]),
             "mp4": out_mp4.name,
             "mp4_bytes": size_mp4,
             "poster": out_webp.name,
             "poster_bytes": size_webp,
             "duration_s": 30.0,
+            "deep_dive": str(spec.get("deep_dive", "")),
             "backend_used": used_backend,
             "h3_hook_ready": True,
             "h3_preflight": comfy_msg,
             "h3_prompt_spec": h3_payload,
-        })
+        }
+        entries[slug] = entry
+        if slug not in order:
+            order.append(slug)
 
-    (out_dir / "manifest.json").write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
+    manifest_path.write_text(json.dumps([entries[s] for s in order], indent=2) + "\n", encoding="utf-8")
     return 0
 
 
