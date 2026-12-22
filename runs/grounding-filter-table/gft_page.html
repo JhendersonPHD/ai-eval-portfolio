@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounding benchmark tasks — grounding filter table</title>
+<style>
+\
+.gft-body{background:#0d1117;color:#e6edf3;font:16px/1.5 system-ui,sans-serif;margin:0}
+.gft-main{max-width:960px;margin:0 auto;padding:24px}
+.gft-main h1{font-size:1.4rem;margin:0 0 4px}
+.gft-sub{color:#8b949e;margin:0 0 16px}
+.gft-controls{display:flex;gap:20px;flex-wrap:wrap;align-items:center;border:1px solid #30363d;border-radius:8px;padding:12px;margin:0 0 12px}
+.gft-fieldset{border:1px solid #30363d;border-radius:6px;margin:0}
+.gft-chk{margin-right:12px;white-space:nowrap}
+.gft-slider-wrap{display:flex;gap:8px;align-items:center}
+.gft-status{color:#3fb950;margin:8px 0}
+.gft-table{border-collapse:collapse;width:100%}
+.gft-table caption{text-align:left;color:#8b949e;padding:4px 0}
+.gft-table th,.gft-table td{border:1px solid #30363d;padding:6px 10px;text-align:left}
+.gft-table thead th{background:#161b22}
+.gft-table tbody tr[tabindex]{cursor:pointer}
+.gft-table tbody tr:focus-visible{outline:2px solid #58a6ff;outline-offset:-2px}
+.gft-sel{background:#1f6feb55}
+.gft-table tr[hidden]{display:none}
+.gft-foot{color:#8b949e;margin-top:16px;font-size:0.85rem}
+
+</style>
+</head>
+<body class="gft-body">
+<main class="gft-main">
+<h1>Grounding benchmark tasks — grounding benchmark tasks</h1>
+<p class="gft-sub">24 tasks · 3 models · COCO threshold 0.50 · keys: ArrowUp/ArrowDown/Home/End move, Enter/Space select</p>
+<section class="gft-controls" aria-label="Filters">
+<fieldset class="gft-fieldset"><legend>Model filter</legend>
+<label class="gft-chk"><input type="checkbox" value="model-alpha" checked> model-alpha</label>
+<label class="gft-chk"><input type="checkbox" value="model-beta" checked> model-beta</label>
+<label class="gft-chk"><input type="checkbox" value="model-gamma" checked> model-gamma</label>
+</fieldset>
+<div class="gft-slider-wrap">
+<label for="gft-thresh">IoU threshold</label>
+<input type="range" id="gft-thresh" min="0" max="1" step="0.05" value="0.50">
+<output for="gft-thresh" id="gft-thresh-val">0.50</output>
+</div>
+</section>
+<p class="gft-status" id="gft-status" aria-live="polite">24 of 24 tasks shown (IoU ≥ 0.50)</p>
+<table class="gft-table">
+<caption>Grounding benchmark tasks by model and IoU</caption>
+<thead><tr><th scope="col">task</th><th scope="col">model</th><th scope="col">prompt</th><th scope="col">IoU</th><th scope="col">≥ 0.50</th></tr></thead>
+<tbody>
+<tr tabindex="0" data-model="model-alpha" data-iou="0.0941" aria-selected="false"><th scope="row">gt_0000</th><td>model-alpha</td><td>point at the red mug in the image</td><td>0.0941</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.1165" aria-selected="false"><th scope="row">gt_0001</th><td>model-beta</td><td>locate the laptop mentioned in the utterance</td><td>0.1165</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.4698" aria-selected="false"><th scope="row">gt_0002</th><td>model-gamma</td><td>give the bounding box of the fire hydrant</td><td>0.4698</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.1124" aria-selected="false"><th scope="row">gt_0003</th><td>model-alpha</td><td>draw a box around the golden retriever on the left</td><td>0.1124</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.9358" aria-selected="false"><th scope="row">gt_0004</th><td>model-beta</td><td>select the stop sign closest to the camera</td><td>0.9358</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.1738" aria-selected="false"><th scope="row">gt_0005</th><td>model-gamma</td><td>mark every visible coffee cup instance</td><td>0.1738</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.1011" aria-selected="false"><th scope="row">gt_0006</th><td>model-alpha</td><td>point at the backpack in the image</td><td>0.1011</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.2329" aria-selected="false"><th scope="row">gt_0007</th><td>model-beta</td><td>locate the traffic light mentioned in the utterance</td><td>0.2329</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.6548" aria-selected="false"><th scope="row">gt_0008</th><td>model-gamma</td><td>give the bounding box of the red mug</td><td>0.6548</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.5231" aria-selected="false"><th scope="row">gt_0009</th><td>model-alpha</td><td>draw a box around the laptop on the left</td><td>0.5231</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.7735" aria-selected="false"><th scope="row">gt_0010</th><td>model-beta</td><td>select the fire hydrant closest to the camera</td><td>0.7735</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.6289" aria-selected="false"><th scope="row">gt_0011</th><td>model-gamma</td><td>mark every visible golden retriever instance</td><td>0.6289</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.1901" aria-selected="false"><th scope="row">gt_0012</th><td>model-alpha</td><td>point at the stop sign in the image</td><td>0.1901</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.5304" aria-selected="false"><th scope="row">gt_0013</th><td>model-beta</td><td>locate the coffee cup mentioned in the utterance</td><td>0.5304</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.0676" aria-selected="false"><th scope="row">gt_0014</th><td>model-gamma</td><td>give the bounding box of the backpack</td><td>0.0676</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.6381" aria-selected="false"><th scope="row">gt_0015</th><td>model-alpha</td><td>draw a box around the traffic light on the left</td><td>0.6381</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.4186" aria-selected="false"><th scope="row">gt_0016</th><td>model-beta</td><td>select the red mug closest to the camera</td><td>0.4186</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.3073" aria-selected="false"><th scope="row">gt_0017</th><td>model-gamma</td><td>mark every visible laptop instance</td><td>0.3073</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.6776" aria-selected="false"><th scope="row">gt_0018</th><td>model-alpha</td><td>point at the fire hydrant in the image</td><td>0.6776</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.1183" aria-selected="false"><th scope="row">gt_0019</th><td>model-beta</td><td>locate the golden retriever mentioned in the utterance</td><td>0.1183</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.4541" aria-selected="false"><th scope="row">gt_0020</th><td>model-gamma</td><td>give the bounding box of the stop sign</td><td>0.4541</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-alpha" data-iou="0.6795" aria-selected="false"><th scope="row">gt_0021</th><td>model-alpha</td><td>draw a box around the coffee cup on the left</td><td>0.6795</td><td>yes</td></tr>
+<tr tabindex="-1" data-model="model-beta" data-iou="0.4325" aria-selected="false"><th scope="row">gt_0022</th><td>model-beta</td><td>select the backpack closest to the camera</td><td>0.4325</td><td>no</td></tr>
+<tr tabindex="-1" data-model="model-gamma" data-iou="0.5428" aria-selected="false"><th scope="row">gt_0023</th><td>model-gamma</td><td>mark every visible traffic light instance</td><td>0.5428</td><td>yes</td></tr>
+</tbody>
+</table>
+<script type="application/json" id="gft-data">[{"id":"gt_0000","model":"model-alpha","prompt":"point at the red mug in the image","iou":0.0941},{"id":"gt_0001","model":"model-beta","prompt":"locate the laptop mentioned in the utterance","iou":0.1165},{"id":"gt_0002","model":"model-gamma","prompt":"give the bounding box of the fire hydrant","iou":0.4698},{"id":"gt_0003","model":"model-alpha","prompt":"draw a box around the golden retriever on the left","iou":0.1124},{"id":"gt_0004","model":"model-beta","prompt":"select the stop sign closest to the camera","iou":0.9358},{"id":"gt_0005","model":"model-gamma","prompt":"mark every visible coffee cup instance","iou":0.1738},{"id":"gt_0006","model":"model-alpha","prompt":"point at the backpack in the image","iou":0.1011},{"id":"gt_0007","model":"model-beta","prompt":"locate the traffic light mentioned in the utterance","iou":0.2329},{"id":"gt_0008","model":"model-gamma","prompt":"give the bounding box of the red mug","iou":0.6548},{"id":"gt_0009","model":"model-alpha","prompt":"draw a box around the laptop on the left","iou":0.5231},{"id":"gt_0010","model":"model-beta","prompt":"select the fire hydrant closest to the camera","iou":0.7735},{"id":"gt_0011","model":"model-gamma","prompt":"mark every visible golden retriever instance","iou":0.6289},{"id":"gt_0012","model":"model-alpha","prompt":"point at the stop sign in the image","iou":0.1901},{"id":"gt_0013","model":"model-beta","prompt":"locate the coffee cup mentioned in the utterance","iou":0.5304},{"id":"gt_0014","model":"model-gamma","prompt":"give the bounding box of the backpack","iou":0.0676},{"id":"gt_0015","model":"model-alpha","prompt":"draw a box around the traffic light on the left","iou":0.6381},{"id":"gt_0016","model":"model-beta","prompt":"select the red mug closest to the camera","iou":0.4186},{"id":"gt_0017","model":"model-gamma","prompt":"mark every visible laptop instance","iou":0.3073},{"id":"gt_0018","model":"model-alpha","prompt":"point at the fire hydrant in the image","iou":0.6776},{"id":"gt_0019","model":"model-beta","prompt":"locate the golden retriever mentioned in the utterance","iou":0.1183},{"id":"gt_0020","model":"model-gamma","prompt":"give the bounding box of the stop sign","iou":0.4541},{"id":"gt_0021","model":"model-alpha","prompt":"draw a box around the coffee cup on the left","iou":0.6795},{"id":"gt_0022","model":"model-beta","prompt":"select the backpack closest to the camera","iou":0.4325},{"id":"gt_0023","model":"model-gamma","prompt":"mark every visible traffic light instance","iou":0.5428}]</script>
+<script>
+\
+(function () {
+  var rows = [].slice.call(document.querySelectorAll('.gft-table tbody tr'));
+  var boxes = [].slice.call(document.querySelectorAll('.gft-chk input'));
+  var slider = document.getElementById('gft-thresh');
+  var out = document.getElementById('gft-thresh-val');
+  var status = document.getElementById('gft-status');
+  function visible() { return rows.filter(function (r) { return !r.hidden; }); }
+  function apply() {
+    var th = parseFloat(slider.value);
+    out.textContent = th.toFixed(2);
+    var ms = boxes.filter(function (b) { return b.checked; })
+                  .map(function (b) { return b.value; });
+    var shown = 0;
+    rows.forEach(function (r) {
+      var ok = ms.indexOf(r.getAttribute('data-model')) !== -1 &&
+               parseFloat(r.getAttribute('data-iou')) >= th;
+      r.hidden = !ok;
+      if (ok) { shown++; }
+    });
+    status.textContent = shown + ' of ' + rows.length +
+      ' tasks shown (IoU \u2265 ' + th.toFixed(2) + ')';
+  }
+  function focusRow(next) {
+    var vis = visible();
+    if (!vis.length) { return; }
+    var cur = vis.indexOf(document.activeElement);
+    if (cur === -1) { cur = 0; }
+    next = Math.min(Math.max(next, 0), vis.length - 1);
+    vis.forEach(function (r) { r.tabIndex = -1; });
+    vis[next].tabIndex = 0;
+    vis[next].focus();
+  }
+  boxes.forEach(function (b) { b.addEventListener('change', apply); });
+  slider.addEventListener('input', apply);
+  document.querySelector('.gft-table').addEventListener('keydown', function (e) {
+    var vis = visible();
+    var cur = vis.indexOf(document.activeElement);
+    if (e.key === 'Enter' || e.key === ' ') {
+      if (cur === -1) { return; }
+      var el = document.activeElement;
+      var sel = el.getAttribute('aria-selected') === 'true';
+      el.setAttribute('aria-selected', sel ? 'false' : 'true');
+      el.classList.toggle('gft-sel', !sel);
+      e.preventDefault();
+      return;
+    }
+    if (e.key === 'ArrowDown') { focusRow(cur + 1); e.preventDefault(); }
+    else if (e.key === 'ArrowUp') { focusRow(cur - 1); e.preventDefault(); }
+    else if (e.key === 'Home') { focusRow(0); e.preventDefault(); }
+    else if (e.key === 'End') { focusRow(1e9); e.preventDefault(); }
+  });
+  apply();
+})();
+
+</script>
+<footer class="gft-foot">schema l3-portfolio/grounding-filter-table/v1 · zero-CDN · roving-tabindex keyboard nav (W3C WAI-ARIA APG)</footer>
+</main>
+</body>
+</html>

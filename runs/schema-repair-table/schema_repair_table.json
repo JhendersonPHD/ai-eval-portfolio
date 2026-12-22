@@ -1,0 +1,112 @@
+{
+  "schema": "l3-portfolio/schema-repair-table/v1",
+  "census": {
+    "classes": 6,
+    "samples": 822,
+    "retry_budget": 2
+  },
+  "classes": [
+    {
+      "name": "array-of-objects",
+      "n": 150,
+      "first_pass": 96,
+      "pass_after_retry1": 141,
+      "pass_after_retry2": 148,
+      "total_retries": 121,
+      "first_pass_rate": 0.64,
+      "after_retry1_rate": 0.94,
+      "after_retry2_rate": 0.9866666666666667,
+      "retry_gain": 0.3466666666666667,
+      "mean_retries_to_success": 0.8066666666666666
+    },
+    {
+      "name": "enum-constrained",
+      "n": 132,
+      "first_pass": 84,
+      "pass_after_retry1": 118,
+      "pass_after_retry2": 127,
+      "total_retries": 133,
+      "first_pass_rate": 0.6363636363636364,
+      "after_retry1_rate": 0.8939393939393939,
+      "after_retry2_rate": 0.9621212121212122,
+      "retry_gain": 0.3257575757575758,
+      "mean_retries_to_success": 1.0075757575757576
+    },
+    {
+      "name": "flat-object",
+      "n": 168,
+      "first_pass": 131,
+      "pass_after_retry1": 158,
+      "pass_after_retry2": 165,
+      "total_retries": 96,
+      "first_pass_rate": 0.7797619047619048,
+      "after_retry1_rate": 0.9404761904761905,
+      "after_retry2_rate": 0.9821428571428571,
+      "retry_gain": 0.20238095238095233,
+      "mean_retries_to_success": 0.5714285714285714
+    },
+    {
+      "name": "nested-object",
+      "n": 144,
+      "first_pass": 88,
+      "pass_after_retry1": 126,
+      "pass_after_retry2": 139,
+      "total_retries": 158,
+      "first_pass_rate": 0.6111111111111112,
+      "after_retry1_rate": 0.875,
+      "after_retry2_rate": 0.9652777777777778,
+      "retry_gain": 0.35416666666666663,
+      "mean_retries_to_success": 1.0972222222222223
+    },
+    {
+      "name": "nullable-fields",
+      "n": 120,
+      "first_pass": 92,
+      "pass_after_retry1": 110,
+      "pass_after_retry2": 116,
+      "total_retries": 87,
+      "first_pass_rate": 0.7666666666666667,
+      "after_retry1_rate": 0.9166666666666666,
+      "after_retry2_rate": 0.9666666666666667,
+      "retry_gain": 0.19999999999999996,
+      "mean_retries_to_success": 0.725
+    },
+    {
+      "name": "union-type",
+      "n": 108,
+      "first_pass": 57,
+      "pass_after_retry1": 89,
+      "pass_after_retry2": 101,
+      "total_retries": 149,
+      "first_pass_rate": 0.5277777777777778,
+      "after_retry1_rate": 0.8240740740740741,
+      "after_retry2_rate": 0.9351851851851852,
+      "retry_gain": 0.40740740740740744,
+      "mean_retries_to_success": 1.3796296296296295
+    }
+  ],
+  "means": {
+    "macro_first_pass": 0.6602801827801829,
+    "macro_after_retry2": 0.9663433942600609,
+    "macro_retry_gain": 0.30606321147987814,
+    "macro_mean_retries": 0.9312538079204745,
+    "pooled_first_pass": 0.6666666666666666,
+    "pooled_after_retry2": 0.9683698296836983,
+    "pooled_mean_retries": 0.9051094890510949
+  },
+  "worst_first_pass_class": "union-type",
+  "largest_retry_gain_class": "union-type",
+  "laws": [
+    "first_pass_rate = first_pass / n; after_retry{1,2}_rate = pass_after_retry{1,2} / n (rates DERIVED from integer counts, never literals)",
+    "retry monotonicity: first_pass_rate <= after_retry1_rate <= after_retry2_rate for every schema class",
+    "retry-budget law: total_retries <= 2n and 0 <= mean_retries_to_success <= 2",
+    "mean_retries_to_success = total_retries / n (retries counted per sample, including retries spent on still-failing samples)",
+    "outputs sorted by schema name ascending (deterministic, no tie-break)",
+    "macro mean (fmean of per-class rates) and pooled mean (sum pass / sum n) reported separately; NOT equal on this census",
+    "worst_first_pass_class = argmin first_pass_rate; largest_retry_gain_class = argmax (after_retry2_rate - first_pass_rate)"
+  ],
+  "provenance": [
+    "https://github.com/ndcorder/outputguard — validate / repair / retry-with-feedback loop; 13 repair strategies (fetched 2026-12-21 via search_hub).",
+    "https://www.apargoinnovations.com/blog/llm-structured-output-reliability — JSON Schema / Pydantic constrained decoding + retry logic that never breaks the pipeline (search result, 2026-07-27)."
+  ]
+}

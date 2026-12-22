@@ -1,0 +1,50 @@
+{
+  "schema": "l3-portfolio/exec-abstract/v1",
+  "title": "Executive abstract — AI eval portfolio (synthetic)",
+  "projects": [
+    {
+      "id": "offline-eval-harness",
+      "title": "Offline eval harness (CS 10–CS 20)",
+      "problem": "Model claims about eval scores could not be reproduced without credentials, network, or a GPU — every number was trust-me.",
+      "approach": "14 pure-stdlib harnesses regenerate the committed artifacts byte-for-byte from pinned seeds, and the CI gate fails the tree on any drift.",
+      "delta": {
+        "metric": "byte-drift failures per CI run",
+        "baseline": 9,
+        "value": 0,
+        "direction": "lower"
+      },
+      "risk_mitigated": "silent model/seed drift shipping stale numbers to the recruiter site",
+      "tags": ["python", "stdlib", "ci"],
+      "href": "../../run_all_benchmarks.py"
+    },
+    {
+      "id": "vlm-grounding-snap",
+      "title": "VLM grounding spatial snap",
+      "problem": "Raw VLM clicks on compact UI controls missed often enough to make the agent look broken (44.2% hit rate).",
+      "approach": "A 0..1000 coordinate ruler plus a Set-of-Marks overlay so the model points at labeled regions instead of pixel-hunting.",
+      "delta": {
+        "metric": "click hit rate",
+        "baseline": 44.2,
+        "value": 98.3,
+        "unit": "%",
+        "direction": "higher"
+      },
+      "risk_mitigated": "overfitting to one resolution — gated across 3 nodes x 2 resolutions with an anti-oracle lock",
+      "tags": ["vlm", "cua", "gating"],
+      "href": "../../runs/vlm-grounding-eval/"
+    },
+    {
+      "id": "benchmark-bars-cli",
+      "title": "Benchmark bar-chart SVG CLI",
+      "problem": "Benchmark comparisons lived as scattered PNGs with no accessible text alternative for screen readers.",
+      "approach": "A pure-stdlib CLI renders schema'd JSON into dark-theme horizontal bar-chart SVGs with CSS-only interactivity and an enumerated accessibility description.",
+      "delta": {
+        "metric": "rows rendered per card",
+        "value": 9,
+        "unit": " rows"
+      },
+      "risk_mitigated": "inaccessible charts failing WCAG — role=img plus title/desc plus direct value labels pinned",
+      "tags": ["svg", "a11y", "cli"]
+    }
+  ]
+}

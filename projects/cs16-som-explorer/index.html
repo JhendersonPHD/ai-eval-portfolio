@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS16 — Coordinate-Ruler &amp; Set-of-Marks Grounding Explorer</title>
+<style>
+:root{
+  --bg:#0d1117; --panel:#161b22; --panel2:#1c2129; --border:#30363d;
+  --fg:#e6edf3; --mut:#8b949e; --raw:#f85149; --rul:#d29922; --som:#3fb950;
+  --c0:#58a6ff; --c1:#bc8cff; --c2:#f778ba; --c3:#ffa657;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 60px}
+header h1{font-size:24px;margin:0 0 6px}
+header .sub{color:var(--mut);font-size:13.5px;margin-bottom:4px}
+.badges{margin:10px 0 22px}
+.badge{display:inline-block;background:var(--panel);border:1px solid var(--border);
+  border-radius:999px;padding:3px 11px;font-size:12px;color:var(--mut);margin:0 6px 6px 0}
+.badge b{color:var(--fg)}
+.badge.hl{border-color:var(--som)} .badge.hl b{color:var(--som)}
+section{background:var(--panel);border:1px solid var(--border);border-radius:10px;
+  padding:18px 20px;margin:0 0 22px}
+section h2{font-size:17px;margin:0 0 4px}
+section .desc{color:var(--mut);font-size:13px;margin:0 0 14px}
+.filters{display:flex;flex-wrap:wrap;gap:18px;margin-bottom:14px}
+.fgroup .flabel{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;
+  color:var(--mut);margin-bottom:6px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--border);color:var(--fg);
+  border-radius:999px;padding:4px 12px;font-size:12.5px;cursor:pointer}
+.chip:hover{border-color:var(--mut)}
+.chip.on{background:#1f6feb33;border-color:#58a6ff;color:#79c0ff}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:6px}
+.card{background:var(--panel2);border:1px solid var(--border);border-radius:8px;padding:10px 12px}
+.card .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
+.card .v{font-size:22px;font-weight:650;margin-top:2px}
+.card .v.raw{color:var(--raw)} .card .v.rul{color:var(--rul)} .card .v.som{color:var(--som)}
+.card .n{font-size:11.5px;color:var(--mut);margin-top:2px}
+#shown{font-size:12.5px;color:var(--mut);margin:2px 0 12px}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border:1px solid var(--border);padding:6px 10px;text-align:left}
+th{background:var(--panel2);color:var(--mut);font-weight:600;font-size:12px}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px}
+.leg{display:flex;align-items:center;gap:7px;font-size:12.5px;color:var(--mut)}
+.sw{width:13px;height:13px;border-radius:3px;display:inline-block}
+footer{color:var(--mut);font-size:12.5px;border-top:1px solid var(--border);padding-top:16px}
+footer a{color:#58a6ff;text-decoration:none} footer a:hover{text-decoration:underline}
+footer ul{margin:8px 0;padding-left:20px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px}
+.somwrap{display:flex;flex-wrap:wrap;gap:20px;align-items:flex-start}
+.somwrap svg{flex:0 0 auto;background:#0a0e14;border:1px solid var(--border);border-radius:8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>CS16 — Coordinate-Ruler &amp; Set-of-Marks Grounding Explorer</h1>
+  <div class="sub">Hit-rate progression across three grounding regimes on a deterministic 120-target
+  UI corpus (360 trials, seed 42, stdlib geometry model). Interactive filters recompute every number
+  below from the embedded trial data — no server, no CDN, one file.</div>
+  <div class="badges">
+    <span class="badge hl">headline <b>44.2% &rarr; 98.3%</b> (n=120/regime)</span>
+    <span class="badge">compact &le;28px <b>16.7% &rarr; 96.7%</b> (n=60/regime)</span>
+    <span class="badge">ROI gate <b>50% &rarr; 100%</b> (n=96)</span>
+    <span class="badge">raw_sha256 <b class="mono">7df7f5b3f382</b></span>
+    <span class="badge">lineage <span class="mono">runs/coordinate-ruler-perceptual-gate/</span></span>
+  </div>
+</header>
+
+<section id="explorer">
+  <h2>Grounding accuracy explorer</h2>
+  <p class="desc">Filter the 360-trial corpus by target size, element class, and placement region.
+  Bars show hit rate with 95% Wilson score intervals; error stats recompute per regime.</p>
+  <div class="filters">
+    <div class="fgroup">
+      <div class="flabel">Target size</div>
+      <div class="chips" id="filter-size">
+        <button class="chip on" data-v="all">All</button>
+        <button class="chip" data-v="standard">Standard (&gt;28px)</button>
+        <button class="chip" data-v="compact">Compact (&le;28px)</button>
+      </div>
+    </div>
+    <div class="fgroup">
+      <div class="flabel">Element class</div>
+      <div class="chips" id="filter-class">
+        <button class="chip on" data-v="all">All</button>
+        <button class="chip" data-v="0">Primary button</button>
+        <button class="chip" data-v="1">Nav link</button>
+        <button class="chip" data-v="2">Compact icon 24px</button>
+        <button class="chip" data-v="3">Dense checkbox 18px</button>
+      </div>
+    </div>
+    <div class="fgroup">
+      <div class="flabel">Placement region</div>
+      <div class="chips" id="filter-region">
+        <button class="chip on" data-v="all">All</button>
+        <button class="chip" data-v="0">Center</button>
+        <button class="chip" data-v="1">Edge</button>
+        <button class="chip" data-v="2">Dense toolbar</button>
+      </div>
+    </div>
+  </div>
+  <div id="shown"></div>
+  <div class="cards">
+    <div class="card"><div class="k">Raw pixel VLM</div><div class="v raw" id="stat-raw">–</div><div class="n" id="statn-raw"></div></div>
+    <div class="card"><div class="k">Normalized ruler</div><div class="v rul" id="stat-rul">–</div><div class="n" id="statn-rul"></div></div>
+    <div class="card"><div class="k">Ruler + Set-of-Marks</div><div class="v som" id="stat-som">–</div><div class="n" id="statn-som"></div></div>
+    <div class="card"><div class="k">SoM gain over raw</div><div class="v som" id="stat-gain">–</div><div class="n">percentage points, filtered</div></div>
+  </div>
+  <div id="chart"></div>
+  <h2 style="margin-top:18px">Error distribution (px)</h2>
+  <p class="desc">Center-point error vs ground truth, per regime. Median and p95 (nearest-rank) over filtered trials.</p>
+  <table id="errtable">
+    <thead><tr><th>Regime</th><th class="num">Median err (px)</th><th class="num">p95 err (px)</th><th class="num">Worst err (px)</th></tr></thead>
+    <tbody></tbody>
+  </table>
+</section>
+
+<section id="som-showcase">
+  <h2>Set-of-Marks overlay — corpus showcase</h2>
+  <p class="desc">The ruler+SoM regime overlays numbered spatial marks on the screenshot (after
+  microsoft/SoM, arXiv 2310.11441). Schematic of the 4 element classes in the corpus; each class
+  contributes 30 targets across center / edge / dense-toolbar placements.</p>
+  <div class="somwrap">
+    <svg id="som-svg" width="460" height="270" viewBox="0 0 460 270" role="img"
+         aria-label="Schematic browser frame with ten numbered Set-of-Marks overlays">
+      <rect x="6" y="6" width="448" height="258" rx="8" fill="#11161d" stroke="#30363d"/>
+      <rect x="6" y="6" width="448" height="26" rx="8" fill="#161b22" stroke="#30363d"/>
+      <circle cx="22" cy="19" r="4" fill="#f85149"/><circle cx="36" cy="19" r="4" fill="#d29922"/><circle cx="50" cy="19" r="4" fill="#3fb950"/>
+      <!-- nav links (class 1, purple) marks 1-2 -->
+      <rect x="150" y="13" width="62" height="13" rx="3" fill="#bc8cff" opacity="0.85"/>
+      <text x="154" y="23" font-size="9" fill="#0d1117">nav link</text>
+      <circle cx="146" cy="19.5" r="7" fill="#0d1117" stroke="#bc8cff"/><text x="146" y="22.5" font-size="8.5" fill="#bc8cff" text-anchor="middle">1</text>
+      <rect x="220" y="13" width="62" height="13" rx="3" fill="#bc8cff" opacity="0.85"/>
+      <text x="224" y="23" font-size="9" fill="#0d1117">nav link</text>
+      <circle cx="216" cy="19.5" r="7" fill="#0d1117" stroke="#bc8cff"/><text x="216" y="22.5" font-size="8.5" fill="#bc8cff" text-anchor="middle">2</text>
+      <!-- primary buttons (class 0, blue) marks 3-5 -->
+      <rect x="170" y="96" width="120" height="34" rx="6" fill="#58a6ff" opacity="0.9"/>
+      <text x="188" y="117" font-size="11" fill="#0d1117">Primary CTA</text>
+      <circle cx="163" cy="96" r="8" fill="#0d1117" stroke="#58a6ff"/><text x="163" y="99.5" font-size="9" fill="#58a6ff" text-anchor="middle">3</text>
+      <rect x="60" y="212" width="96" height="28" rx="6" fill="#58a6ff" opacity="0.9"/>
+      <text x="76" y="230" font-size="10" fill="#0d1117">Apply</text>
+      <circle cx="53" cy="212" r="8" fill="#0d1117" stroke="#58a6ff"/><text x="53" y="215.5" font-size="9" fill="#58a6ff" text-anchor="middle">4</text>
+      <rect x="330" y="150" width="100" height="28" rx="6" fill="#58a6ff" opacity="0.9"/>
+      <text x="344" y="168" font-size="10" fill="#0d1117">Confirm</text>
+      <circle cx="323" cy="150" r="8" fill="#0d1117" stroke="#58a6ff"/><text x="323" y="153.5" font-size="9" fill="#58a6ff" text-anchor="middle">5</text>
+      <!-- compact icons (class 2, pink) marks 6-8, dense toolbar strip -->
+      <rect x="330" y="30" width="118" height="26" rx="5" fill="#1c2129" stroke="#30363d"/>
+      <rect x="338" y="37" width="13" height="13" rx="2" fill="#f778ba"/><circle cx="334" cy="37" r="7" fill="#0d1117" stroke="#f778ba"/><text x="334" y="40" font-size="8.5" fill="#f778ba" text-anchor="middle">6</text>
+      <rect x="360" y="37" width="13" height="13" rx="2" fill="#f778ba"/><circle cx="356" cy="37" r="7" fill="#0d1117" stroke="#f778ba"/><text x="356" y="40" font-size="8.5" fill="#f778ba" text-anchor="middle">7</text>
+      <rect x="382" y="37" width="13" height="13" rx="2" fill="#f778ba"/><circle cx="378" cy="37" r="7" fill="#0d1117" stroke="#f778ba"/><text x="378" y="40" font-size="8.5" fill="#f778ba" text-anchor="middle">8</text>
+      <!-- dense checkboxes (class 3, orange) marks 9-10 -->
+      <rect x="40" y="70" width="12" height="12" rx="2" fill="#ffa657"/><circle cx="36" cy="70" r="7" fill="#0d1117" stroke="#ffa657"/><text x="36" y="73" font-size="8.5" fill="#ffa657" text-anchor="middle">9</text>
+      <rect x="40" y="92" width="12" height="12" rx="2" fill="#ffa657"/><circle cx="36" cy="92" r="7" fill="#0d1117" stroke="#ffa657"/><text x="36" y="95" font-size="8.5" fill="#ffa657" text-anchor="middle">10</text>
+      <rect x="58" y="72" width="70" height="8" rx="2" fill="#30363d"/>
+      <rect x="58" y="94" width="70" height="8" rx="2" fill="#30363d"/>
+      <!-- body placeholder -->
+      <rect x="60" y="150" width="180" height="10" rx="3" fill="#21262d"/>
+      <rect x="60" y="168" width="150" height="10" rx="3" fill="#21262d"/>
+      <rect x="60" y="186" width="165" height="10" rx="3" fill="#21262d"/>
+    </svg>
+    <div>
+      <div class="legend">
+        <span class="leg"><span class="sw" style="background:var(--c0)"></span>Primary button — 148&times;44px — 30 targets</span>
+        <span class="leg"><span class="sw" style="background:var(--c1)"></span>Nav link — 96&times;30px — 30 targets</span>
+        <span class="leg"><span class="sw" style="background:var(--c2)"></span>Compact icon — 24&times;24px — 30 targets</span>
+        <span class="leg"><span class="sw" style="background:var(--c3)"></span>Dense checkbox — 18&times;18px — 30 targets</span>
+      </div>
+      <p class="desc" style="margin-top:12px">Marks 1&ndash;10 are a schematic of the first ten corpus
+      targets. In the ruler+SoM regime the model picks marks by number instead of guessing raw
+      pixel coordinates — the single largest driver of the 44.2%&rarr;98.3% progression. Compact
+      targets (&le;28px) improve most: 16.7%&rarr;60.0%&rarr;96.7%.</p>
+    </div>
+  </div>
+</section>
+
+<section id="dpr-section">
+  <h2>Device pixel ratio / viewport split — live-node runs</h2>
+  <p class="desc">The offline geometry corpus above carries no DPR dimension; device-class splits come
+  from the real Qwen4-35B-A3B 3-node runs (n=96 per wave, case-studies/coordinate-ruler-perceptual-gate.md).
+  Shown for honesty — these numbers are NOT recomputed by the filters above.</p>
+  <table>
+    <thead><tr><th>Arm</th><th class="num">Overall</th><th class="num">Desktop</th><th class="num">Mobile</th><th>Note</th></tr></thead>
+    <tbody>
+      <tr><td>Raw baseline</td><td class="num">57.3% (55/96)</td><td class="num">89.6%</td><td class="num">25.0%</td><td>Qwen4-35B-A3B raw</td></tr>
+      <tr><td>norm1000</td><td class="num">58.3% (56/96)</td><td class="num">85.4%</td><td class="num">31.2%</td><td>Wave 9 ruler</td></tr>
+      <tr><td>CDP snap (upgraded)</td><td class="num">72.9% (70/96)</td><td class="num">89.6%</td><td class="num">56.2%</td><td>area-ratio cua_router</td></tr>
+      <tr><td>Wave 1 (pre-scroll-fix)</td><td class="num">63.5% (61/96)</td><td class="num">95.8%</td><td class="num">0.0% (0/24)</td><td>-39..-50 norm-unit gt_box shift</td></tr>
+      <tr><td>Wave 2 (post-scroll-fix)</td><td class="num">72.9% (70/96)</td><td class="num">87.5%</td><td class="num">58.3% (14/24)</td><td>scrollX/scrollY offsets, dy=0</td></tr>
+      <tr><td>Wave 3 (3/3 nodes 9/9 gates)</td><td class="num">71.9% (69/96)</td><td class="num">91.7%</td><td class="num">52.1% (12/24)</td><td>27/27 misses = compact_thin_strip_off_target</td></tr>
+    </tbody>
+  </table>
+</section>
+
+<footer>
+  <b>Lineage.</b> Embedded data: <span class="mono">runs/coordinate-ruler-perceptual-gate/raw/grounding_trials.jsonl</span>
+  (360 trials; raw_sha256 <span class="mono">7df7f5b3f382</span>; seed 42; deterministic stdlib geometry model,
+  <span class="mono">eval_ruler_perceptual.py</span>). Sibling surfaces:
+  <span class="mono">site/coordinate-ruler-perceptual-gate.html</span>,
+  <span class="mono">site/playground.html#cs16-ruler</span>,
+  <span class="mono">case-studies/coordinate-ruler-perceptual-gate.md</span>.
+  <ul>
+    <li>Set-of-Mark Prompting Unleashes Extraordinary Visual Grounding in GPT-4V — <a href="https://arxiv.org/abs/2310.11441">arxiv.org/abs/2310.11441</a></li>
+    <li>microsoft/SoM reference implementation — <a href="https://github.com/microsoft/SoM">github.com/microsoft/SoM</a></li>
+    <li>R-VLM: Region-Aware Vision Language Model for Precise GUI Grounding — <a href="https://aclanthology.org/2025.findings-acl.501/">aclanthology.org/2025.findings-acl.501</a></li>
+    <li>GUI-Actor: Coordinate-Free Visual Grounding for GUI Agents — <a href="https://www.researchgate.net/publication/392372365_GUI-Actor_Coordinate-Free_Visual_Ground">researchgate.net/publication/392372365</a></li>
+    <li>Touch target size guidelines (min pixel sizes) — <a href="https://www.zachswebdesigns.com/touch-target-size-guidelines-minimum-pixel-sizes-for-mobile">zachswebdesigns.com</a></li>
+    <li>ReFlow: improving touch interactions in mobile apps — <a href="https://arxiv.org/html/2207.07712v1">arxiv.org/html/2207.07712v1</a></li>
+  </ul>
+</footer>
+</div>
+
+<script id="cs16-meta" type="application/json">
+{"regimes":["raw_pixel_vlm","ruler_norm1000","ruler_plus_som"],
+ "regime_labels":["Raw pixel VLM","Normalized ruler (0-1000)","Ruler + Set-of-Marks"],
+ "regime_colors":["#f85149","#d29922","#3fb950"],
+ "classes":["primary_button","nav_link","compact_icon_24px","dense_checkbox_18px"],
+ "regions":["center","edge","dense_toolbar"]}
+</script>
+<script id="cs16-data" type="application/json">[[0,0,0,0,1,20.98],[0,0,0,0,1,14.98],[0,0,0,0,1,8.34],[0,0,0,0,1,18.94],[0,0,0,0,1,4.79],[0,0,0,0,1,7.71],[0,0,0,0,1,10.41],[0,0,0,0,1,6.8],[0,0,0,0,1,9.6],[0,0,0,0,1,9.16],[0,0,1,0,1,20.73],[0,0,1,0,1,32.9],[0,0,1,0,1,16.23],[0,0,1,0,1,16.22],[0,0,1,0,1,11.83],[0,0,1,0,1,48.56],[0,0,1,0,1,19.41],[0,0,1,0,1,33.31],[0,0,1,0,1,24.18],[0,0,1,0,1,55.6],[0,0,2,0,0,38.39],[0,0,2,0,1,51.4],[0,0,2,0,0,27.89],[0,0,2,0,1,13.36],[0,0,2,0,1,39.89],[0,0,2,0,1,17.47],[0,0,2,0,1,10.6],[0,0,2,0,0,23.0],[0,0,2,0,0,32.65],[0,0,2,0,1,24.11],[0,1,0,0,1,2.15],[0,1,0,0,1,8.52],[0,1,0,0,0,21.0],[0,1,0,0,0,25.36],[0,1,0,0,1,20.95],[0,1,0,0,1,35.08],[0,1,0,0,1,13.76],[0,1,0,0,0,22.67],[0,1,0,0,1,24.26],[0,1,0,0,1,30.48],[0,1,1,0,0,44.13],[0,1,1,0,1,38.74],[0,1,1,0,0,57.68],[0,1,1,0,1,39.4],[0,1,1,0,1,14.12],[0,1,1,0,1,29.19],[0,1,1,0,1,31.91],[0,1,1,0,1,7.14],[0,1,1,0,1,33.62],[0,1,1,0,0,33.56],[0,1,2,0,0,20.4],[0,1,2,0,1,18.95],[0,1,2,0,1,13.72],[0,1,2,0,0,42.33],[0,1,2,0,0,40.22],[0,1,2,0,1,15.18],[0,1,2,0,0,53.14],[0,1,2,0,0,30.71],[0,1,2,0,0,27.32],[0,1,2,0,0,39.64],[0,2,0,1,0,24.51],[0,2,0,1,0,12.53],[0,2,0,1,1,4.79],[0,2,0,1,0,14.4],[0,2,0,1,1,8.09],[0,2,0,1,0,21.09],[0,2,0,1,0,25.56],[0,2,0,1,0,18.67],[0,2,0,1,0,24.68],[0,2,0,1,0,17.2],[0,2,1,1,0,12.5],[0,2,1,1,0,24.16],[0,2,1,1,0,26.63],[0,2,1,1,0,32.71],[0,2,1,1,0,19.38],[0,2,1,1,1,6.36],[0,2,1,1,0,46.76],[0,2,1,1,1,8.54],[0,2,1,1,0,25.36],[0,2,1,1,1,13.85],[0,2,2,1,1,9.14],[0,2,2,1,0,40.98],[0,2,2,1,1,15.53],[0,2,2,1,0,28.19],[0,2,2,1,0,33.1],[0,2,2,1,0,21.67],[0,2,2,1,0,36.26],[0,2,2,1,0,40.61],[0,2,2,1,0,35.22],[0,2,2,1,0,68.97],[0,3,0,1,0,24.23],[0,3,0,1,0,38.56],[0,3,0,1,0,18.31],[0,3,0,1,0,22.12],[0,3,0,1,0,14.48],[0,3,0,1,0,25.94],[0,3,0,1,1,3.21],[0,3,0,1,0,31.81],[0,3,0,1,0,22.97],[0,3,0,1,0,12.81],[0,3,1,1,0,60.61],[0,3,1,1,0,22.95],[0,3,1,1,0,79.94],[0,3,1,1,0,25.63],[0,3,1,1,0,33.17],[0,3,1,1,0,27.7],[0,3,1,1,0,19.97],[0,3,1,1,0,35.2],[0,3,1,1,0,21.07],[0,3,1,1,0,32.98],[0,3,2,1,1,5.88],[0,3,2,1,0,28.57],[0,3,2,1,0,38.38],[0,3,2,1,0,15.69],[0,3,2,1,0,16.21],[0,3,2,1,0,15.4],[0,3,2,1,0,43.27],[0,3,2,1,1,4.18],[0,3,2,1,0,35.93],[0,3,2,1,0,25.01],[1,0,0,0,1,4.16],[1,0,0,0,1,4.96],[1,0,0,0,1,20.71],[1,0,0,0,1,4.18],[1,0,0,0,1,9.79],[1,0,0,0,1,9.0],[1,0,0,0,1,13.06],[1,0,0,0,1,33.33],[1,0,0,0,1,8.72],[1,0,0,0,1,15.22],[1,0,1,0,1,13.88],[1,0,1,0,1,22.36],[1,0,1,0,1,12.84],[1,0,1,0,1,17.22],[1,0,1,0,1,5.52],[1,0,1,0,1,10.26],[1,0,1,0,1,7.41],[1,0,1,0,1,10.9],[1,0,1,0,1,5.48],[1,0,1,0,1,8.86],[1,0,2,0,1,10.46],[1,0,2,0,1,11.31],[1,0,2,0,1,19.82],[1,0,2,0,1,4.8],[1,0,2,0,1,9.3],[1,0,2,0,1,10.61],[1,0,2,0,1,11.5],[1,0,2,0,1,31.28],[1,0,2,0,1,11.18],[1,0,2,0,1,6.4],[1,1,0,0,1,10.53],[1,1,0,0,1,13.21],[1,1,0,0,1,14.95],[1,1,0,0,1,1.87],[1,1,0,0,1,15.59],[1,1,0,0,1,6.06],[1,1,0,0,1,9.21],[1,1,0,0,1,4.9],[1,1,0,0,1,17.14],[1,1,0,0,1,8.37],[1,1,1,0,1,9.24],[1,1,1,0,1,13.37],[1,1,1,0,1,11.95],[1,1,1,0,1,11.51],[1,1,1,0,1,13.69],[1,1,1,0,1,8.41],[1,1,1,0,1,5.47],[1,1,1,0,1,16.86],[1,1,1,0,1,5.89],[1,1,1,0,1,20.75],[1,1,2,0,1,15.4],[1,1,2,0,0,17.7],[1,1,2,0,1,9.71],[1,1,2,0,1,6.06],[1,1,2,0,1,21.49],[1,1,2,0,1,19.18],[1,1,2,0,1,20.11],[1,1,2,0,1,7.26],[1,1,2,0,1,7.51],[1,1,2,0,1,13.64],[1,2,0,1,1,4.16],[1,2,0,1,1,9.47],[1,2,0,1,1,4.14],[1,2,0,1,0,17.21],[1,2,0,1,1,11.23],[1,2,0,1,1,3.31],[1,2,0,1,0,26.41],[1,2,0,1,1,3.68],[1,2,0,1,1,1.97],[1,2,0,1,1,9.82],[1,2,1,1,1,1.9],[1,2,1,1,0,28.65],[1,2,1,1,0,14.82],[1,2,1,1,1,2.75],[1,2,1,1,0,16.02],[1,2,1,1,1,1.24],[1,2,1,1,1,13.46],[1,2,1,1,1,5.15],[1,2,1,1,1,2.7],[1,2,1,1,0,22.39],[1,2,2,1,0,12.5],[1,2,2,1,1,5.69],[1,2,2,1,1,7.3],[1,2,2,1,1,6.57],[1,2,2,1,0,17.2],[1,2,2,1,1,10.42],[1,2,2,1,1,3.94],[1,2,2,1,1,11.26],[1,2,2,1,0,24.56],[1,2,2,1,1,9.94],[1,3,0,1,1,3.72],[1,3,0,1,1,4.39],[1,3,0,1,1,6.15],[1,3,0,1,0,9.59],[1,3,0,1,0,12.55],[1,3,0,1,0,11.95],[1,3,0,1,1,10.06],[1,3,0,1,0,19.19],[1,3,0,1,0,11.24],[1,3,0,1,1,6.4],[1,3,1,1,1,2.62],[1,3,1,1,0,11.11],[1,3,1,1,0,16.94],[1,3,1,1,0,12.54],[1,3,1,1,1,10.51],[1,3,1,1,0,15.98],[1,3,1,1,1,5.74],[1,3,1,1,1,9.32],[1,3,1,1,1,7.67],[1,3,1,1,0,14.7],[1,3,2,1,0,16.79],[1,3,2,1,0,14.06],[1,3,2,1,0,10.0],[1,3,2,1,0,30.76],[1,3,2,1,0,21.62],[1,3,2,1,1,9.27],[1,3,2,1,1,5.06],[1,3,2,1,1,8.78],[1,3,2,1,1,1.93],[1,3,2,1,1,2.1],[2,0,0,0,1,2.82],[2,0,0,0,1,2.33],[2,0,0,0,1,2.78],[2,0,0,0,1,4.85],[2,0,0,0,1,3.36],[2,0,0,0,1,0.89],[2,0,0,0,1,0.81],[2,0,0,0,1,0.5],[2,0,0,0,1,3.94],[2,0,0,0,1,2.06],[2,0,1,0,1,0.81],[2,0,1,0,1,3.41],[2,0,1,0,1,1.53],[2,0,1,0,1,2.28],[2,0,1,0,1,2.82],[2,0,1,0,1,2.84],[2,0,1,0,1,1.78],[2,0,1,0,1,0.81],[2,0,1,0,1,2.19],[2,0,1,0,1,4.95],[2,0,2,0,1,3.37],[2,0,2,0,1,1.56],[2,0,2,0,1,3.79],[2,0,2,0,1,1.57],[2,0,2,0,1,3.01],[2,0,2,0,1,1.52],[2,0,2,0,1,0.5],[2,0,2,0,1,3.08],[2,0,2,0,1,1.58],[2,0,2,0,1,1.49],[2,1,0,0,1,2.32],[2,1,0,0,1,5.17],[2,1,0,0,1,0.72],[2,1,0,0,1,2.86],[2,1,0,0,1,3.12],[2,1,0,0,1,2.0],[2,1,0,0,1,2.35],[2,1,0,0,1,3.89],[2,1,0,0,1,3.04],[2,1,0,0,1,32.01],[2,1,1,0,1,2.19],[2,1,1,0,1,2.21],[2,1,1,0,1,2.5],[2,1,1,0,1,2.44],[2,1,1,0,1,2.51],[2,1,1,0,1,1.97],[2,1,1,0,1,3.26],[2,1,1,0,1,0.58],[2,1,1,0,1,4.22],[2,1,1,0,1,2.3],[2,1,2,0,1,1.61],[2,1,2,0,1,2.34],[2,1,2,0,1,1.04],[2,1,2,0,1,2.76],[2,1,2,0,1,2.39],[2,1,2,0,1,0.92],[2,1,2,0,1,1.98],[2,1,2,0,1,1.51],[2,1,2,0,1,32.15],[2,1,2,0,1,2.01],[2,2,0,1,1,0.71],[2,2,0,1,1,1.08],[2,2,0,1,1,4.27],[2,2,0,1,1,1.61],[2,2,0,1,1,3.89],[2,2,0,1,1,1.14],[2,2,0,1,1,2.84],[2,2,0,1,1,0.57],[2,2,0,1,1,4.49],[2,2,0,1,1,0.94],[2,2,1,1,1,3.01],[2,2,1,1,1,3.19],[2,2,1,1,1,1.21],[2,2,1,1,1,1.8],[2,2,1,1,1,2.7],[2,2,1,1,1,0.99],[2,2,1,1,1,2.3],[2,2,1,1,1,3.76],[2,2,1,1,1,2.86],[2,2,1,1,0,32.01],[2,2,2,1,1,2.91],[2,2,2,1,1,0.8],[2,2,2,1,1,2.06],[2,2,2,1,1,0.82],[2,2,2,1,1,3.99],[2,2,2,1,1,1.64],[2,2,2,1,1,1.92],[2,2,2,1,1,5.04],[2,2,2,1,1,1.3],[2,2,2,1,0,32.03],[2,3,0,1,1,1.98],[2,3,0,1,1,3.3],[2,3,0,1,1,0.7],[2,3,0,1,1,3.38],[2,3,0,1,1,2.41],[2,3,0,1,1,2.47],[2,3,0,1,1,1.08],[2,3,0,1,1,2.94],[2,3,0,1,1,2.45],[2,3,0,1,1,1.9],[2,3,1,1,1,3.2],[2,3,1,1,1,2.33],[2,3,1,1,1,0.82],[2,3,1,1,1,2.12],[2,3,1,1,1,2.02],[2,3,1,1,1,2.6],[2,3,1,1,1,2.19],[2,3,1,1,1,0.81],[2,3,1,1,1,0.81],[2,3,1,1,1,1.06],[2,3,2,1,1,4.22],[2,3,2,1,1,1.3],[2,3,2,1,1,2.58],[2,3,2,1,1,2.32],[2,3,2,1,1,2.28],[2,3,2,1,1,1.08],[2,3,2,1,1,1.77],[2,3,2,1,1,1.17],[2,3,2,1,1,2.97],[2,3,2,1,1,0.41]]</script>
+<script>
+(function(){
+"use strict";
+var DATA=JSON.parse(document.getElementById("cs16-data").textContent);
+var META=JSON.parse(document.getElementById("cs16-meta").textContent);
+// row = [regimeIdx, classIdx, regionIdx, compact, hit, errPx]
+var state={size:"all",cls:"all",region:"all"};
+function fmt(v,d){return v==null?"—":v.toFixed(d);}
+function wilson(h,n){
+  if(n===0)return[null,null];
+  var z=1.96,p=h/n,d=1+z*z/n;
+  var c=(p+z*z/(2*n))/d;
+  var hw=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
+  return[Math.max(0,c-hw),Math.min(1,c+hw)];
+}
+function pct(a,b){return b===0?null:100*a/b;}
+function filt(){
+  return DATA.filter(function(r){
+    if(state.size==="compact"&&r[3]!==1)return false;
+    if(state.size==="standard"&&r[3]!==0)return false;
+    if(state.cls!=="all"&&r[1]!==Number(state.cls))return false;
+    if(state.region!=="all"&&r[2]!==Number(state.region))return false;
+    return true;
+  });
+}
+function stats(rows){
+  var out=[];
+  for(var i=0;i<3;i++){
+    var sub=rows.filter(function(r){return r[0]===i;});
+    var n=sub.length,h=sub.filter(function(r){return r[4]===1;}).length;
+    var errs=sub.map(function(r){return r[5];}).sort(function(a,b){return a-b;});
+    var med=null,p95=null,worst=null;
+    if(n){med=errs[Math.floor((n-1)/2)]+(errs[Math.floor(n/2)]-errs[Math.floor((n-1)/2)])/2;
+      p95=errs[Math.max(0,Math.ceil(0.95*n)-1)];worst=errs[n-1];}
+    var ci=wilson(h,n);
+    out.push({n:n,h:h,rate:pct(h,n),med:med,p95:p95,worst:worst,ci:ci});
+  }
+  return out;
+}
+function esc(s){return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;");}
+function render(){
+  var rows=filt(),S=stats(rows);
+  document.getElementById("shown").textContent=
+    "Showing "+rows.length+" of "+DATA.length+" trials (filters: size="+state.size+
+    ", class="+(state.cls==="all"?"all":META.classes[Number(state.cls)])+
+    ", region="+(state.region==="all"?"all":META.regions[Number(state.region)])+").";
+  var ids=["raw","rul","som"];
+  for(var i=0;i<3;i++){
+    document.getElementById("stat-"+ids[i]).textContent=S[i].rate==null?"—":fmt(S[i].rate,1)+"%";
+    document.getElementById("statn-"+ids[i]).textContent=S[i].h+" / "+S[i].n+" hits"+
+      (S[i].ci[0]==null?"":" · Wilson ["+fmt(S[i].ci[0],2)+", "+fmt(S[i].ci[1],2)+"]");
+  }
+  var gain=(S[0].rate!=null&&S[2].rate!=null)?(S[2].rate-S[0].rate):null;
+  document.getElementById("stat-gain").textContent=gain==null?"—":"+"+fmt(gain,1)+" pp";
+  // chart: grouped horizontal bars with CI whiskers
+  var W=980,rowH=54,padL=210,padR=90,plotW=W-padL-padR,h='<svg width="100%" viewBox="0 0 '+W+' '+(rowH*3+16)+'" role="img" aria-label="Hit rate by regime with 95% Wilson intervals">';
+  for(var i=0;i<3;i++){
+    var y=8+i*rowH,s=S[i];
+    h+='<text x="'+(padL-10)+'" y="'+(y+22)+'" fill="#e6edf3" font-size="13" text-anchor="end">'+esc(META.regime_labels[i])+'</text>';
+    h+='<rect x="'+padL+'" y="'+(y+6)+'" width="'+plotW+'" height="22" rx="4" fill="#1c2129"/>';
+    if(s.rate!=null){
+      var w=Math.max(2,plotW*s.rate/100);
+      h+='<rect x="'+padL+'" y="'+(y+6)+'" width="'+w+'" height="22" rx="4" fill="'+META.regime_colors[i]+'" opacity="0.85"/>';
+      h+='<text x="'+(padL+w+8)+'" y="'+(y+22)+'" fill="#e6edf3" font-size="13" font-weight="600">'+fmt(s.rate,1)+'%</text>';
+      if(s.ci[0]!=null){
+        var x0=padL+plotW*s.ci[0],x1=padL+plotW*s.ci[1];
+        h+='<line x1="'+x0+'" y1="'+(y+34)+'" x2="'+x1+'" y2="'+(y+34)+'" stroke="#8b949e" stroke-width="1.5"/>';
+        h+='<line x1="'+x0+'" y1="'+(y+30)+'" x2="'+x0+'" y2="'+(y+38)+'" stroke="#8b949e" stroke-width="1.5"/>';
+        h+='<line x1="'+x1+'" y1="'+(y+30)+'" x2="'+x1+'" y2="'+(y+38)+'" stroke="#8b949e" stroke-width="1.5"/>';
+        h+='<text x="'+padL+'" y="'+(y+46)+'" fill="#8b949e" font-size="11">95% Wilson ['+fmt(s.ci[0],2)+', '+fmt(s.ci[1],2)+'] · '+s.h+'/'+s.n+' hits</text>';
+      }
+    }else{
+      h+='<text x="'+(padL+8)+'" y="'+(y+22)+'" fill="#8b949e" font-size="13">no trials in filter</text>';
+    }
+  }
+  h+='</svg>';
+  document.getElementById("chart").innerHTML=h;
+  // error table
+  var tb=document.querySelector("#errtable tbody"),tr="";
+  for(var i=0;i<3;i++){var s=S[i];
+    tr+='<tr><td><span class="sw" style="background:'+META.regime_colors[i]+';margin-right:7px"></span>'+esc(META.regime_labels[i])+'</td>'+
+      '<td class="num">'+fmt(s.med,2)+'</td><td class="num">'+fmt(s.p95,2)+'</td><td class="num">'+fmt(s.worst,2)+'</td></tr>';}
+  tb.innerHTML=tr;
+}
+function wire(id,key){
+  var box=document.getElementById(id);
+  box.addEventListener("click",function(ev){
+    var b=ev.target.closest(".chip");if(!b)return;
+    state[key]=b.dataset.v;
+    box.querySelectorAll(".chip").forEach(function(c){c.classList.toggle("on",c===b);});
+    render();
+  });
+}
+wire("filter-size","size");wire("filter-class","cls");wire("filter-region","region");
+render();
+})();
+</script>
+</body>
+</html>

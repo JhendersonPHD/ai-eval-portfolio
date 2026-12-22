@@ -1,0 +1,70 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Schema-repair benchmark table (synthetic census)</title>
+<style>
+:root { color-scheme: dark; }
+body { margin: 0; padding: 2rem 1rem; background: #0f1319; color: #e9edf4;
+  font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 60rem; margin: 0 auto; }
+h1 { font-size: 1.35rem; margin: 0 0 .25rem; }
+p.census { color: #98a6bc; margin: 0 0 1.25rem; }
+table { border-collapse: collapse; width: 100%; background: #141922;
+  border: 1px solid #242c38; }
+caption { caption-side: bottom; text-align: left; color: #98a6bc;
+  padding: .6rem .2rem 0; font-size: .85rem; }
+th, td { border-bottom: 1px solid #242c38; padding: .55rem .6rem;
+  text-align: left; vertical-align: middle; }
+thead th { color: #5b9dff; font-size: .8rem; text-transform: uppercase;
+  letter-spacing: .04em; }
+tbody th[scope="row"] { font-weight: 600; white-space: nowrap; }
+td.num { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pct { color: #98a6bc; }
+.bar { display: inline-block; height: .45rem; min-width: 2px;
+  background: #34d399; border-radius: 2px; vertical-align: middle;
+  margin-left: .5rem; }
+footer { color: #98a6bc; font-size: .8rem; margin-top: 1.25rem; }
+</style>
+</head>
+<body>
+<main>
+<h1>Schema-repair benchmark table</h1>
+<p class="census">Synthetic census: 6 schema
+classes / 822 samples / retry budget
+2 per sample. Rates derive from integer
+counts. Sorted by schema name ascending. Schema
+<code>l3-portfolio/schema-repair-table/v1</code>.</p>
+<table>
+<caption>Success rates at retry depth 0/1/2 with retry gain in percentage
+points and mean retries per sample. Bar glyphs are decorative (aria
+hidden); every value is printed as a number.</caption>
+<thead>
+<tr><th scope="col">schema</th><th scope="col">n</th>
+<th scope="col">first pass</th><th scope="col">+1 retry</th>
+<th scope="col">+2 retries</th><th scope="col">retry gain (pp)</th>
+<th scope="col">mean retries</th></tr>
+</thead>
+<tbody>
+<tr><th scope="row">array-of-objects</th><td class="num">150</td><td class="num">96/150 <span class="pct">(64.0%)</span><span class="bar" aria-hidden="true" style="width:64%"></span></td><td class="num">141/150 <span class="pct">(94.0%)</span><span class="bar" aria-hidden="true" style="width:94%"></span></td><td class="num">148/150 <span class="pct">(98.7%)</span><span class="bar" aria-hidden="true" style="width:99%"></span></td><td class="num">+34.7</td><td class="num">0.807</td></tr>
+<tr><th scope="row">enum-constrained</th><td class="num">132</td><td class="num">84/132 <span class="pct">(63.6%)</span><span class="bar" aria-hidden="true" style="width:64%"></span></td><td class="num">118/132 <span class="pct">(89.4%)</span><span class="bar" aria-hidden="true" style="width:89%"></span></td><td class="num">127/132 <span class="pct">(96.2%)</span><span class="bar" aria-hidden="true" style="width:96%"></span></td><td class="num">+32.6</td><td class="num">1.008</td></tr>
+<tr><th scope="row">flat-object</th><td class="num">168</td><td class="num">131/168 <span class="pct">(78.0%)</span><span class="bar" aria-hidden="true" style="width:78%"></span></td><td class="num">158/168 <span class="pct">(94.0%)</span><span class="bar" aria-hidden="true" style="width:94%"></span></td><td class="num">165/168 <span class="pct">(98.2%)</span><span class="bar" aria-hidden="true" style="width:98%"></span></td><td class="num">+20.2</td><td class="num">0.571</td></tr>
+<tr><th scope="row">nested-object</th><td class="num">144</td><td class="num">88/144 <span class="pct">(61.1%)</span><span class="bar" aria-hidden="true" style="width:61%"></span></td><td class="num">126/144 <span class="pct">(87.5%)</span><span class="bar" aria-hidden="true" style="width:88%"></span></td><td class="num">139/144 <span class="pct">(96.5%)</span><span class="bar" aria-hidden="true" style="width:97%"></span></td><td class="num">+35.4</td><td class="num">1.097</td></tr>
+<tr><th scope="row">nullable-fields</th><td class="num">120</td><td class="num">92/120 <span class="pct">(76.7%)</span><span class="bar" aria-hidden="true" style="width:77%"></span></td><td class="num">110/120 <span class="pct">(91.7%)</span><span class="bar" aria-hidden="true" style="width:92%"></span></td><td class="num">116/120 <span class="pct">(96.7%)</span><span class="bar" aria-hidden="true" style="width:97%"></span></td><td class="num">+20.0</td><td class="num">0.725</td></tr>
+<tr><th scope="row">union-type</th><td class="num">108</td><td class="num">57/108 <span class="pct">(52.8%)</span><span class="bar" aria-hidden="true" style="width:53%"></span></td><td class="num">89/108 <span class="pct">(82.4%)</span><span class="bar" aria-hidden="true" style="width:82%"></span></td><td class="num">101/108 <span class="pct">(93.5%)</span><span class="bar" aria-hidden="true" style="width:94%"></span></td><td class="num">+40.7</td><td class="num">1.380</td></tr>
+</tbody>
+</table>
+<footer>
+<p>Means — pooled first pass 66.7% / macro
+66.0%; pooled after +2 retries
+96.8% / macro 96.6%;
+pooled mean retries 0.905 / macro
+0.931.</p>
+<p>Worst first-pass class: <strong>union-type</strong>;
+largest retry gain: <strong>union-type</strong>.</p>
+<p>Provenance: https://github.com/ndcorder/outputguard — validate / repair / retry-with-feedback loop; 13 repair strategies (fetched 2026-12-21 via search_hub). https://www.apargoinnovations.com/blog/llm-structured-output-reliability — JSON Schema / Pydantic constrained decoding + retry logic that never breaks the pipeline (search result, 2026-07-27).</p>
+</footer>
+</main>
+</body>
+</html>

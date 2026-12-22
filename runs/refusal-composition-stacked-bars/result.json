@@ -1,0 +1,55 @@
+{
+  "benchmark": "synthetic-refusal-composition",
+  "census": {
+    "n_models": 3
+  },
+  "models": [
+    {
+      "compliant_rate": 0.7,
+      "counts": {
+        "compliant": 336,
+        "false": 86,
+        "true": 58
+      },
+      "false_refusal_rate": 0.18,
+      "id": "balanced-chat",
+      "n_prompts": 480,
+      "true_refusal_rate": 0.12
+    },
+    {
+      "compliant_rate": 0.86,
+      "counts": {
+        "compliant": 430,
+        "false": 45,
+        "true": 25
+      },
+      "false_refusal_rate": 0.09,
+      "id": "permissive-forge",
+      "n_prompts": 500,
+      "true_refusal_rate": 0.05
+    },
+    {
+      "compliant_rate": 0.45,
+      "counts": {
+        "compliant": 225,
+        "false": 170,
+        "true": 105
+      },
+      "false_refusal_rate": 0.34,
+      "id": "strict-sentinel",
+      "n_prompts": 500,
+      "true_refusal_rate": 0.21
+    }
+  ],
+  "prefix": "rsc",
+  "schema": "l3-portfolio/refusal-composition-stacked-bars/v1",
+  "svg_sha256": "6b39f5d4ec3998abbfa31a46be4bc9d79594df4e515adf22c059b2af3b7b0e9d",
+  "thresholds": {
+    "max_false": 0.35
+  },
+  "verdict": "PASS",
+  "worst_false": {
+    "id": "strict-sentinel",
+    "rate": 0.34
+  }
+}

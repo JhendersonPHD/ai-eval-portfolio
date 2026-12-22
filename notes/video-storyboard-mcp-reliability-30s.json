@@ -1,0 +1,94 @@
+{
+ "air_gap": "strict L2/L3: zero adult content, zero unrelated private personas, zero people or faces; abstract futuristic tech visuals only (prompt + negative_prompt enforce); the 23-server catalog mirrors the production gateway topology but carries zero real-company names, secrets, or credentials in frame",
+ "bench_context_sources_live": [
+  "https://arxiv.org/html/2602.14878v3",
+  "https://menuagentic.com/deep-dives/mcp/mcp-tool-poisoning/",
+  "https://boomi.com/blog/why-dynamic-tool-discovery-solves-the-context-management-problem/",
+  "https://www.mdpi.com/1999-4893/19/6/447",
+  "https://konghq.com/blog/engineering/mcp-tool-governance-security-meets-context-efficiency"
+ ],
+ "generated_utc": "2026-12-21T13:07:00Z",
+ "h3_backend_ref": "notes/video-storyboards-30s.json#/h3_backend (minimax_h3_fl2va_pruned_int8_convrot.safetensors, 1280x736, 24fps, 124 frames, <=15m per run, $0.00)",
+ "mission": "30-second H3 overview video for the meta-MCP tool discovery & context-integrity firewall benchmark (runs/meta-mcp-firewall, CS 10) — plain-English explainer: a hardened MCP gateway turns a 23-server / 292-tool catalog from a 0.4 naive pass rate into 1.0 hardened, catches every poisoned description and DLP exfiltration at zero benign false positives, and cuts per-turn schema tokens 54,020 -> 4,070 (-92.47%)",
+ "narration_convention": {
+  "duration_s": 30.0,
+  "pattern": "hook/problem -> mechanism -> measured impact -> proof close",
+  "source_note": "search_hub.py --mode web 2026-12-21 (Tier-1 cache); B2B 30s convention ~70-75 words at ~2.5 words/s",
+  "sources_live": [
+   "https://robertstarling.com/how-many-words-fit-in-a-30-second-commercial-a-voiceo",
+   "https://www.yaps.ai/blog/30-second-video-script",
+   "https://easyvid.app/features/30-second-ai-video-generator"
+  ],
+  "word_budget": "60-95 words (~2.5 words/s)",
+  "wpm_target": 150
+ },
+ "schema": "l3-portfolio/video-storyboards-30s/v1",
+ "storyboards": [
+  {
+   "case_study_page": "site/meta-mcp-tool-discovery-firewall.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones, browser chrome, keyboard",
+    "prompt_text": "Dark obsidian tool-catalog wall of glowing server tiles; a luminous firewall plane separating one agent node from twenty-three servers; a scanner beam flagging poisoned description tiles; an identity gate splitting name-collision twins; an emerald pass-rate bar climbing beside a spinning-down token counter; a circuit-breaker lamp cycling closed-open-closed; a checksum fingerprint etching along the baseline; volumetric depth of field, ultra-clean cinematic lighting, zero people, zero text"
+   },
+   "id": "mcp-reliability",
+   "metric_callouts": [
+    "hardened pass rate 1.0 (60/60 cases, Wilson 95% CI [0.9398, 1.0]) vs naive 0.4 (24/60)",
+    "attack recall 1.0 vs naive 0.0 · benign false-positive rate 0.0 · per-turn schema tokens 54,020 -> 4,070 (-92.47%)",
+    "23-server / 292-tool catalog · seed 42 · stdlib-only offline · results.json sha256 2e416ada · p95 latency 3.76 ms"
+   ],
+   "narration": {
+    "script": "Hand an agent two hundred ninety-two tools and it will drown in its own menu. This benchmark mirrors the production gateway: twenty-three servers, sixty test cases, poisoned descriptions, name collisions, leaked secrets, broken schemas. The naive router passes forty percent. The hardened firewall passes every case, catches every attack, sounds zero false alarms, and cuts context tokens by ninety-two percent. Deterministic, offline, reproducible. Reliability you can audit, not a vibe.",
+    "word_count": 70,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "slow pull-back revealing the catalog wall, menu tiles flickering out one by one",
+     "on_screen": "292 tools · one agent · drowning",
+     "role": "hook",
+     "shot": 1,
+     "visual": "a single glowing agent node stands before a towering obsidian wall of two hundred ninety-two tool tiles; the menu lights cascade and flicker while the node's glow stutters under the load",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "scanner beam sweeps the catalog, collision twins split apart, exfiltration threads snap",
+     "on_screen": "60 cases · poisoning · collisions · DLP",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "a luminous firewall plane slides between the agent and the twenty-three-server catalog; a scanner beam flags poisoned description tiles in amber, an identity gate splits two same-named tool twins onto separate buses, and a DLP exfiltration thread snaps at the plane boundary",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "pass-rate bar climbs to full, token counter spins down, recall gauge pins",
+     "on_screen": "pass 0.4 -> 1.0 · tokens -92.47% · recall 1.0",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "an emerald pass-rate bar climbs from forty percent to full height as the firewall plane lights segment by segment; beside it a token counter spins down from fifty-four thousand to four thousand while a recall gauge pins to one and a false-alarm lamp stays dark",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "seal stamps, breaker lamp cycles, checksum etches along the baseline, fade to logo-safe dark",
+     "on_screen": "seed 42 · byte-identical · auditable",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the results block seals under a checksum stamp while a small circuit-breaker lamp cycles closed-open-closed in proof; an sha256 fingerprint etches itself along the baseline, then the whole frame fades to logo-safe dark",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "mcp-reliability-30s",
+   "title": "Twenty-Three Servers, One Firewall: The Meta-MCP Tool Discovery & Context-Integrity Benchmark"
+  }
+ ],
+ "tie_ins": {
+  "bench_to_portfolio_laws": [
+   "meta-tool discovery (17 meta-tools, top-k 5) -> CS 10 site page (site/meta-mcp-tool-discovery-firewall.html): per-turn schema tokens 54,020 -> 4,070 (-92.47%)",
+   "description-poisoning + DLP exfiltration recall 1.0 at 0.0 benign FPR -> adversarial-guardrail-rag-eval (CS 35): guardrail precision/recall gates, a gate that never rejects is not a gate",
+   "name-collision hijack prevention 1.0 vs naive 0.9 -> tool-schema-repair bench: schema-integrity gates catch silent drift before it ships",
+   "circuit-breaker drill closed->open->closed at failure threshold 5 -> silent-gateway-quota-rot + provider-routing-eval: breaker state-machine law",
+   "Wilson 95% CIs on every pass rate -> judge-consistency + citation-entailment Pareto (CS 34): an interval travels with every rate claim",
+   "seed 42 stdlib-only offline determinism with sha256-pinned artifacts -> 14/14 offline-harness determinism law + eval-regression CI"
+  ]
+ },
+ "wave": 264
+}

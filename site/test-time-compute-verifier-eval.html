@@ -10,11 +10,16 @@
 <meta property="og:description" content="Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/test-time-compute-verifier-eval.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/test-time-compute-verifier-eval-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/test-time-compute-verifier-eval-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/test-time-compute-verifier-eval-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 28 — Test-Time Compute Scaling: Best-of-N &amp; Verifier Economics">
 <meta name="twitter:description" content="Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/test-time-compute-verifier-eval-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -55,8 +60,15 @@
   <p class="eyebrow">Case Study 28 · Test-Time Compute &amp; Inference Scaling · Offline Reproducible</p>
   <h1>Test-Time Compute Scaling: Best-of-N, Self-Consistency &amp; Verifier Economics Under Calibration Noise</h1>
   <p><strong>Date:</strong> 2026-12-18 · <strong>Seed:</strong> <code>20261218</code> · <strong>Digest:</strong> <code>raw_sha256: c794145f341b</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-28-test-time-compute-verifier-eval.md">case-study-28-test-time-compute-verifier-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/test-time-compute-eval">runs/test-time-compute-eval/</a></p>
+  <section class="video-explainer"><div class="wrap">
+    <video poster="media/videos/test-time-compute-verifier-eval-30s.webp" preload="none" controls playsinline width="1280" height="720">
+      <source src="media/videos/test-time-compute-verifier-eval-30s.mp4" type="video/mp4">
+      Your browser cannot play this video. File: media/videos/test-time-compute-verifier-eval-30s.mp4
+    </video>
+    <div class="ve-meta"><span class="ve-kicker">Case Study 28</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+  </div></section>
 
-  <section aria-labelledby="exec">
+  <section aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
     <p>Using a deterministic synthetic reasoning testbed (<code>600</code> easy/hard problems, <code>5</code> strategies, budgets <code>N=1..64</code>, verifier noise <code>σ_v ∈ {0, 0.25, 0.5, 1, 2}</code>, pure NumPy), this study tests three common test-time-compute claims against controlled baselines and 9 verified 2022–2026 arXiv papers (Self-Consistency, process vs outcome feedback, Let's Verify Step by Step, Math-Shepherd, Large Language Monkeys, Inference Scaling Laws, Snell et al., Sleep-time Compute, and Optimistic Verifiers Get Hacked).</p>
     <ul>
@@ -64,6 +76,7 @@
       <li><strong>Hard-regime inversion (negative result):</strong> on hard problems plurality voting collapses to <strong>4.00%</strong> — below the <strong>14.33%</strong> pass@1 baseline — because correlated trap answers become the mode; verifier rerank holds <strong>69.67%</strong> (<strong>+55.34 pp</strong> over hard pass@1).</li>
       <li><strong>Voting is non-monotone in N:</strong> majority vote peaks at <code>N=16</code> (<strong>54.67%</strong>) and declines to <strong>52.00%</strong> at <code>N=64</code>, while oracle and verifier curves rise monotonically.</li>
       <li><strong>Noise-bounded verifier economics:</strong> pooled AUC degrades <code>1.0 → 0.5971</code> as <code>σ_v: 0 → 2</code> and rerank accuracy <code>99.83% → 59.83%</code>, yet rerank still beats voting (<strong>59.83% vs 52.00%</strong>) even near-random ranking — the margin shrinks from <strong>+47.83 pp</strong> to <strong>+7.83 pp</strong>. On the iso-compute frontier verifier rerank wins at every affordable budget (<strong>76.67% vs 54.67%</strong> at <code>B=16</code> units).</li>
+      <li><strong>Calibration is diagnostic, not a gate:</strong> ECE over 10 equal-width score bins exposes verifier score-scale drift, and its squared-error companion — the Brier score — assumes bounded probabilities and stays unmeasured while verifier scores are affine and unbounded; AUC gates ranking quality.</li>
     </ul>
   </section>
 
@@ -102,5 +115,7 @@
   </div>
 </footer>
 <script src="app.js" defer></script>
+<script src="video-chapters.js" defer></script>
+<script src="chapter-ticks.js" defer></script>
 </body>
 </html>

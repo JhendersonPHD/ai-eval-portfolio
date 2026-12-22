@@ -1,0 +1,80 @@
+{
+ "csv": "tools/csv_pareto_scatter_cost_example.csv",
+ "x_axis": "cost",
+ "x_column": "cost_usd_per_1k",
+ "x_label": "cost (USD per 1k tasks)",
+ "n_models": 6,
+ "n_frontier": 4,
+ "n_dominated": 2,
+ "frontier": [
+  "free-tier",
+  "frontier-cheap",
+  "frontier-mid",
+  "frontier-rich"
+ ],
+ "dominated": [
+  "dominated-dear",
+  "dominated-slow"
+ ],
+ "frontier_segments": [
+  {
+   "from": "free-tier",
+   "to": "frontier-cheap",
+   "d_x": 0.05,
+   "d_accuracy_pct": 7.0,
+   "x_per_accuracy_point": 0.0071428571428571435
+  },
+  {
+   "from": "frontier-cheap",
+   "to": "frontier-mid",
+   "d_x": 0.35000000000000003,
+   "d_accuracy_pct": 22.0,
+   "x_per_accuracy_point": 0.01590909090909091
+  },
+  {
+   "from": "frontier-mid",
+   "to": "frontier-rich",
+   "d_x": 0.7999999999999999,
+   "d_accuracy_pct": 4.0,
+   "x_per_accuracy_point": 0.19999999999999998
+  }
+ ],
+ "models": [
+  {
+   "model": "frontier-cheap",
+   "cost_usd_per_1k": 0.05,
+   "accuracy_pct": 62.0,
+   "on_frontier": true
+  },
+  {
+   "model": "frontier-mid",
+   "cost_usd_per_1k": 0.4,
+   "accuracy_pct": 84.0,
+   "on_frontier": true
+  },
+  {
+   "model": "frontier-rich",
+   "cost_usd_per_1k": 1.2,
+   "accuracy_pct": 88.0,
+   "on_frontier": true
+  },
+  {
+   "model": "dominated-slow",
+   "cost_usd_per_1k": 3.0,
+   "accuracy_pct": 80.0,
+   "on_frontier": false
+  },
+  {
+   "model": "dominated-dear",
+   "cost_usd_per_1k": 0.9,
+   "accuracy_pct": 71.0,
+   "on_frontier": false
+  },
+  {
+   "model": "free-tier",
+   "cost_usd_per_1k": 0.0,
+   "accuracy_pct": 55.0,
+   "on_frontier": true
+  }
+ ]
+}

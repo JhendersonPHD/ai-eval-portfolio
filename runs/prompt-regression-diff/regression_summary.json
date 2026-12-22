@@ -1,0 +1,191 @@
+{
+  "schema": "l3-portfolio/prompt-regression/v1",
+  "source": "synthetic",
+  "alpha": 0.05,
+  "baseline_run_id": "baseline-prompt-v7",
+  "candidate_run_id": "candidate-prompt-v8",
+  "paired": 12,
+  "concordance": {
+    "pass_pass": 6,
+    "pass_fail": 3,
+    "fail_pass": 1,
+    "fail_fail": 2
+  },
+  "discordant": 4,
+  "regressions": 3,
+  "fixes": 1,
+  "net_delta": -2,
+  "mcnemar_exact_p": 0.625,
+  "significant": false,
+  "verdict": "unresolved",
+  "baseline_pass_rate": 0.75,
+  "candidate_pass_rate": 0.5833333333333334,
+  "pass_rate_delta": -0.16666666666666666,
+  "added": [
+    {
+      "id": "t13",
+      "candidate_passed": true,
+      "candidate_score": 0.66
+    }
+  ],
+  "removed": [
+    {
+      "id": "t14",
+      "baseline_passed": true,
+      "baseline_score": 0.72
+    }
+  ],
+  "scope_changes": 2,
+  "regression_ids": [
+    "t02",
+    "t07",
+    "t10"
+  ],
+  "fix_ids": [
+    "t05"
+  ],
+  "tasks": [
+    {
+      "id": "t01",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "cell": "pass_pass",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": 0.91,
+      "candidate_score": 0.93,
+      "score_delta": 0.020000000000000018
+    },
+    {
+      "id": "t02",
+      "baseline_passed": true,
+      "candidate_passed": false,
+      "cell": "pass_fail",
+      "flipped": true,
+      "direction": "regression",
+      "baseline_score": 0.88,
+      "candidate_score": 0.41,
+      "score_delta": -0.47000000000000003
+    },
+    {
+      "id": "t03",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "cell": "pass_pass",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": null,
+      "candidate_score": null,
+      "score_delta": null
+    },
+    {
+      "id": "t04",
+      "baseline_passed": false,
+      "candidate_passed": false,
+      "cell": "fail_fail",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": 0.21,
+      "candidate_score": 0.19,
+      "score_delta": -0.01999999999999999
+    },
+    {
+      "id": "t05",
+      "baseline_passed": false,
+      "candidate_passed": true,
+      "cell": "fail_pass",
+      "flipped": true,
+      "direction": "fix",
+      "baseline_score": 0.34,
+      "candidate_score": 0.58,
+      "score_delta": 0.23999999999999994
+    },
+    {
+      "id": "t06",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "cell": "pass_pass",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": 0.77,
+      "candidate_score": 0.77,
+      "score_delta": 0.0
+    },
+    {
+      "id": "t07",
+      "baseline_passed": true,
+      "candidate_passed": false,
+      "cell": "pass_fail",
+      "flipped": true,
+      "direction": "regression",
+      "baseline_score": null,
+      "candidate_score": null,
+      "score_delta": null
+    },
+    {
+      "id": "t08",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "cell": "pass_pass",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": 0.95,
+      "candidate_score": 0.94,
+      "score_delta": -0.010000000000000009
+    },
+    {
+      "id": "t09",
+      "baseline_passed": false,
+      "candidate_passed": false,
+      "cell": "fail_fail",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": null,
+      "candidate_score": null,
+      "score_delta": null
+    },
+    {
+      "id": "t10",
+      "baseline_passed": true,
+      "candidate_passed": false,
+      "cell": "pass_fail",
+      "flipped": true,
+      "direction": "regression",
+      "baseline_score": 0.63,
+      "candidate_score": 0.3,
+      "score_delta": -0.33
+    },
+    {
+      "id": "t11",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "cell": "pass_pass",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": null,
+      "candidate_score": null,
+      "score_delta": null
+    },
+    {
+      "id": "t12",
+      "baseline_passed": true,
+      "candidate_passed": true,
+      "cell": "pass_pass",
+      "flipped": false,
+      "direction": null,
+      "baseline_score": 0.8,
+      "candidate_score": 0.8,
+      "score_delta": 0.0
+    }
+  ],
+  "laws": [
+    "ids are aligned by exact string match; a task present in only one file is added (candidate only) or removed (baseline only) and NEVER enters any rate, the 2x2 table or the flip tables",
+    "only the DISCORDANT pairs (b = pass->fail, c = fail->pass) carry information about change; concordant cells a and d are reported but never decide a verdict",
+    "McNemar EXACT two-sided test: under equal marginals b ~ Binomial(b+c, 0.5); p = min(1, 2 * sum_{k=0..min(b,c)} C(n,k) / 2**n); n == 0 => p == 1.0 (no evidence)",
+    "verdict precedence: stable (n == 0) > unresolved (p >= alpha) > regressed (b > c) / improved (c > b)",
+    "a tie b == c can never be significant: min(b,c) = n/2 puts at least half the binomial mass in the tail, so p == 1.0",
+    "the exit code is a CI GATE, not the verdict: rc 2 iff at least one regression exists, rc 1 on a validation defect, rc 0 otherwise",
+    "alpha is a declared input (default 0.05) and is never tuned to make a diff look resolved",
+    "score_delta is emitted only when BOTH sides carry a finite numeric score; booleans are rejected as scores"
+  ]
+}

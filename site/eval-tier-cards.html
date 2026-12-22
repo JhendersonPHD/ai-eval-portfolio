@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Side-by-side comparison of the three AI-eval audit deliverables — Starter, Production, and Retainer — with fixed price laws, what each tier includes, who it fits, and a keyboard-accessible FAQ. Zero external CDNs; Obsidian-style static page.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/eval-tier-cards.html">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Eval-Tier Comparison Cards — Starter vs Production vs Retainer">
+<meta property="og:description" content="Three AI-eval audit tiers side by side: fixed price laws, deliverables, fit, and a zero-JS keyboard-accessible FAQ.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/eval-tier-cards.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Eval-Tier Comparison Cards — Starter vs Production vs Retainer">
+<meta name="twitter:description" content="Three AI-eval audit tiers side by side: fixed price laws, deliverables, fit, and a zero-JS keyboard-accessible FAQ.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<title>Eval-Tier Comparison Cards — Starter vs Production vs Retainer</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "Which tier do I need?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Up to 8 pages and at most 2 depth tracks: Starter. Anything larger, or a monthly/continuous cadence: Production or Retainer. The audit-scope estimator computes the same recommendation deterministically."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "What are depth tracks?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "Five tracks: Surface (visual polish), UX (flows, friction, IA), Performance (Core Web Vitals), Accessibility (WCAG 2.x), and SEO (crawl, metadata, sitemaps). Each track beyond the first adds 10% to the price."
+      }
+    },
+    {
+      "@type": "Question",
+      "name": "How is the price computed?",
+      "acceptedAnswer": {
+        "@type": "Answer",
+        "text": "raw = base + per-page rate x max(0, pages - included pages); depth multiplier = 1 + 0.10 x (tracks - 1); the result is rounded to the nearest 10. The estimator widget produces byte-identical numbers."
+      }
+    }
+  ]
+}
+</script>
+<style>
+  :root {
+    --tc-bg: #0d1422;
+    --tc-bg2: #101828;
+    --tc-card: #142033;
+    --tc-fg: #e6edf7;
+    --tc-fg2: #c2cbda;
+    --tc-fg3: #93a4bc;
+    --tc-dim: #64748b;
+    --tc-obsidian: #a882ff;
+    --tc-blue: #38bdf8;
+    --tc-green: #34d399;
+    --tc-amber: #fbbf24;
+    --tc-paper: #fafafa;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--tc-bg); color: var(--tc-fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.55; }
+  main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  h1 { font-size: 1.7rem; margin: 6px 0 4px; color: var(--tc-paper); }
+  h2 { font-size: 1.2rem; margin: 30px 0 10px; color: var(--tc-fg); }
+  h3 { font-size: 1.02rem; margin: 0 0 6px; }
+  p.lede { color: var(--tc-fg2); margin: 0 0 18px; }
+  .vaultnav { font-family: var(--mono); font-size: 0.82rem; color: var(--tc-dim); margin-bottom: 14px; }
+  .vaultnav a { color: var(--tc-obsidian); text-decoration: none; }
+  .vaultnav .vw-sep { color: var(--tc-dim); }
+  a { color: var(--tc-blue); }
+  a:focus-visible, summary:focus-visible { outline: 2px solid var(--tc-obsidian); outline-offset: 2px; border-radius: 3px; }
+
+  .tc-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 14px 0 6px; }
+  .tc-card { background: var(--tc-card); border: 1px solid #24334d; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; }
+  .tc-card h3 { color: var(--tc-fg); }
+  .tc-price { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; margin: 2px 0 10px; color: var(--tc-fg); }
+  .tc-price small { display: block; font-size: 0.78rem; font-weight: 600; color: var(--tc-fg3); margin-top: 2px; }
+  .tc-included { list-style: none; padding: 0; margin: 0 0 12px; flex: 1 1 auto; }
+  .tc-included li { padding: 4px 0 4px 22px; position: relative; color: var(--tc-fg2); font-size: 0.92rem; }
+  .tc-included li::before { content: "\2713"; position: absolute; left: 2px; font-weight: 700; }
+  #tc-starter .tc-included li::before { color: var(--tc-blue); }
+  #tc-production .tc-included li::before { color: var(--tc-green); }
+  #tc-retainer .tc-included li::before { color: var(--tc-amber); }
+  .tc-fit { margin: 0; padding-top: 10px; border-top: 1px dashed #24334d; font-size: 0.85rem; color: var(--tc-fg3); }
+  .tc-fit strong { color: var(--tc-fg2); }
+  #tc-starter { border-top: 3px solid var(--tc-blue); }
+  #tc-production { border-top: 3px solid var(--tc-green); }
+  #tc-retainer { border-top: 3px solid var(--tc-amber); }
+
+  .tc-law { background: var(--tc-bg2); border-left: 3px solid var(--tc-obsidian); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-family: var(--mono); font-size: 0.85rem; color: var(--tc-fg2); overflow-x: auto; }
+
+  details.tc-faq { background: var(--tc-bg2); border: 1px solid #24334d; border-radius: 10px; margin: 10px 0; padding: 0; }
+  details.tc-faq summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--tc-fg); list-style: none; }
+  details.tc-faq summary::-webkit-details-marker { display: none; }
+  details.tc-faq summary::before { content: "\25B8"; display: inline-block; margin-right: 10px; color: var(--tc-obsidian); transition: transform 0.15s ease; }
+  details.tc-faq[open] summary::before { transform: rotate(90deg); }
+  details.tc-faq .tc-answer { padding: 0 16px 14px; margin: 0; color: var(--tc-fg2); font-size: 0.93rem; }
+  details.tc-faq .tc-answer a { color: var(--tc-blue); }
+
+  .callout { background: var(--tc-bg2); border: 1px solid #24334d; border-left: 3px solid var(--tc-green); border-radius: 0 10px 10px 0; padding: 12px 16px; margin: 22px 0; }
+  .callout-title { font-family: var(--mono); font-size: 0.8rem; color: var(--tc-green); display: block; margin-bottom: 4px; }
+  .callout p { margin: 0; color: var(--tc-fg2); font-size: 0.92rem; }
+
+  .backlinks { margin: 26px 0 10px; font-size: 0.88rem; color: var(--tc-dim); }
+  .backlinks a { margin-right: 12px; }
+  footer p { font-family: var(--mono); font-size: 0.75rem; color: var(--tc-dim); border-top: 1px solid #24334d; padding-top: 12px; }
+
+  @media (prefers-reduced-motion: reduce) {
+    details.tc-faq summary::before { transition: none; }
+  }
+  @media print {
+    body { background: #fff; color: #111; }
+    .tc-card { border: 1px solid #999; break-inside: avoid; }
+    .vaultnav, .backlinks { display: none; }
+    a { color: #111; }
+  }
+</style>
+</head>
+<body>
+<main>
+  <nav class="vaultnav" aria-label="Vault navigation">
+    <a href="index.html">jonathonhendersonphd.com</a> <span class="vw-sep">/</span>
+    <a href="agent-index.html">agent-index</a> <span class="vw-sep">/</span>
+    <strong>eval-tier-cards</strong>
+  </nav>
+
+  <h1>Eval-Tier Comparison Cards</h1>
+  <p class="lede">Three AI-eval audit deliverables, side by side: the same tier law the
+    <a href="audit-scope-estimator.html">audit-scope estimator</a> computes, written out as
+    fixed prices, plain-English deliverables, and honest fit criteria.</p>
+
+  <section aria-labelledby="tc-cards-h">
+    <h2 id="tc-cards-h">Starter vs Production vs Retainer</h2>
+    <div class="tc-grid">
+
+      <article class="tc-card" id="tc-starter" aria-labelledby="tc-starter-h">
+        <h3 id="tc-starter-h">Starter Audit</h3>
+        <p class="tc-price">$400 base + $25/page<small>one-off</small></p>
+        <ul class="tc-included">
+          <li>Surface + UX walkthrough of up to 8 pages</li>
+          <li>12 findings with severity ratings</li>
+          <li>Prioritized fix list</li>
+          <li>One revision pass</li>
+        </ul>
+        <p class="tc-fit"><strong>Fits:</strong> up to 8 pages and at most 2 depth tracks — a fast first read on a small site or landing page.</p>
+      </article>
+
+      <article class="tc-card" id="tc-production" aria-labelledby="tc-production-h">
+        <h3 id="tc-production-h">Production Audit</h3>
+        <p class="tc-price">$1,200 base + $40/page<small>one-off</small></p>
+        <ul class="tc-included">
+          <li>Full depth audit on every selected track</li>
+          <li>Regression baseline on up to 25 pages</li>
+          <li>Measured before/after metrics</li>
+          <li>30-day fix support</li>
+        </ul>
+        <p class="tc-fit"><strong>Fits:</strong> larger sites or any audit beyond 2 depth tracks — the default when the estimator does not say Starter.</p>
+      </article>
+
+      <article class="tc-card" id="tc-retainer" aria-labelledby="tc-retainer-h">
+        <h3 id="tc-retainer-h">Retainer Audit</h3>
+        <p class="tc-price">$950 base + $15/page over 20 included<small>per-month</small></p>
+        <ul class="tc-included">
+          <li>Continuous monthly audit, all pages</li>
+          <li>Living regression dashboard</li>
+          <li>Quarterly deep-dive</li>
+          <li>Async support channel</li>
+        </ul>
+        <p class="tc-fit"><strong>Fits:</strong> monthly or continuous cadence — the audit becomes a standing service, not an event.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section aria-labelledby="tc-law-h">
+    <h2 id="tc-law-h">The price law (same numbers as the estimator)</h2>
+    <div class="tc-law">
+      raw = base + perPage &times; max(0, pages &minus; capPages)<br>
+      depthMult = 1 + 0.10 &times; (depthTracks &minus; 1)<br>
+      price = round10(raw &times; depthMult)
+    </div>
+    <p>Depth tracks: <strong>Surface</strong> (visual polish), <strong>UX</strong> (flows, friction, IA),
+      <strong>Performance</strong> (Core Web Vitals), <strong>Accessibility</strong> (WCAG 2.x), and
+      <strong>SEO</strong> (crawl, metadata, sitemaps). Every track beyond the first adds 10%.</p>
+  </section>
+
+  <section aria-labelledby="tc-faq-h">
+    <h2 id="tc-faq-h">Frequently asked questions</h2>
+
+    <details class="tc-faq">
+      <summary>Which tier do I need?</summary>
+      <p class="tc-answer">Up to 8 pages and at most 2 depth tracks: <strong>Starter</strong>.
+        Anything larger, or more than 2 tracks: <strong>Production</strong>. A monthly or continuous
+        cadence: <strong>Retainer</strong>. The
+        <a href="audit-scope-estimator.html">estimator</a> runs this exact rule and shows its reasoning.</p>
+    </details>
+
+    <details class="tc-faq">
+      <summary>What counts as a depth track?</summary>
+      <p class="tc-answer">Five: Surface, UX, Performance (Core Web Vitals), Accessibility
+        (WCAG 2.x), and SEO. Each track beyond the first multiplies the price by
+        1&nbsp;+&nbsp;0.10 — three tracks cost 20% more than one.</p>
+    </details>
+
+    <details class="tc-faq">
+      <summary>Is the price fixed, or does it drift?</summary>
+      <p class="tc-answer">Fixed and deterministic: base + per-page rate, a 10%-per-extra-track
+        multiplier, rounded to the nearest 10. No quotes, no ranges — the estimator widget and this
+        page read from the same tier law, and the pins test they cannot drift.</p>
+    </details>
+
+    <details class="tc-faq">
+      <summary>What do I actually receive?</summary>
+      <p class="tc-answer">Every tier ends in a findings report with severity ratings and a
+        prioritized fix list. Production adds measured before/after metrics, a regression baseline
+        on up to 25 pages, and 30-day fix support. Retainer adds a living regression dashboard,
+        quarterly deep-dives, and an async support channel.</p>
+    </details>
+
+    <details class="tc-faq">
+      <summary>What if my site is bigger than the included pages?</summary>
+      <p class="tc-answer">Starter and Production bill $25 and $40 per page beyond scope; Retainer
+        includes 20 pages and bills $15 per additional page, per month. Pages are validated
+        1&ndash;200 by the estimator, so a 500-page site gets a scoped plan instead of a shock.</p>
+    </details>
+
+  </section>
+
+  <div class="callout">
+    <span class="callout-title">[!tip] Try it live</span>
+    <p>Answer three questions (pages, depth, cadence) in the
+      <a href="audit-scope-estimator.html">audit-scope estimator</a> and it recommends the same tier
+      at the same price — with the reasoning written out. For the engagement shape behind these
+      tiers, see the <a href="audit-sow.html">audit SOW</a> and the <a href="audit-sprint.html">audit sprint</a> pages.</p>
+  </div>
+
+  <div class="backlinks" aria-label="Backlinks">
+    <strong>Backlinks:</strong>
+    <a href="audit-scope-estimator.html">audit-scope estimator</a>
+    <a href="agent-index.html">agent-index</a>
+    <a href="index.html">portfolio home</a>
+  </div>
+
+  <footer>
+    <p>jonathonhendersonphd.com vault · Obsidian-style static page · zero external CDNs · inline CSS only · Wave 273 (2026-12-21).</p>
+  </footer>
+</main>
+</body>
+</html>

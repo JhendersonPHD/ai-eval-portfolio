@@ -1,0 +1,102 @@
+{
+ "site_name": "AI Eval Portfolio \u2014 Case-Study TechArticle JSON-LD",
+ "case_studies": [
+  {
+   "slug": "rag-ticket-triage",
+   "headline": "RAG Retrieval Evaluation for a 1.2M-Ticket Support Triage Corpus",
+   "alternative_headline": "Measuring recall@10 before shipping a retrieval-augmented triage bot",
+   "abstract": "Retrieval-augmented generation over 1.2M support tickets, measured with a recall@10 harness that beats the keyword baseline by 31% & must survive a literal </script> tag inside the JSON-LD payload.",
+   "article_section": "Eval Harnesses & </script> Escaping",
+   "article_body": "The corpus is 1.2M resolved tickets with a noisy gold label. A BM25 baseline reaches 0.41 recall@10; a hybrid dense+sparse retriever with a cross-encoder reranker reaches 0.72. The harness is reproducible from a single command and the full confusion matrix ships with the case study.",
+   "url": "https://jonathonhendersonphd.com/case-studies/rag-ticket-triage",
+   "image": "https://jonathonhendersonphd.com/media/rag-ticket-triage-card.png",
+   "date_published": "2026-11-04",
+   "date_modified": "2026-12-18T09:30:00Z",
+   "date_created": "2026-10-27",
+   "in_language": "en-US",
+   "keywords": [
+    "retrieval-augmented generation",
+    "recall@10",
+    "support triage",
+    "cross-encoder reranking"
+   ],
+   "author": {
+    "type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/about"
+   },
+   "publisher": {
+    "type": "Organization",
+    "name": "AI Eval Portfolio",
+    "url": "https://jonathonhendersonphd.com/"
+   },
+   "about": [
+    {
+     "@type": "Thing",
+     "name": "Retrieval-augmented generation"
+    }
+   ],
+   "mentions": [
+    {
+     "@type": "SoftwareApplication",
+     "name": "BM25"
+    }
+   ],
+   "license": "https://jonathonhendersonphd.com/license",
+   "proficiency_level": "Expert",
+   "dependencies": "Python 3.11+, a 1.2M-ticket corpus export, and a GPU lane with at least 24 GiB of VRAM",
+   "word_count": 2410,
+   "time_required": "PT35M",
+   "is_family_friendly": true,
+   "creative_work_status": "Published"
+  },
+  {
+   "slug": "prompt-drift-regression",
+   "headline": "Prompt-Drift Regression Testing Across 40 Model Releases",
+   "abstract": "A 40-release regression ladder that catches prompt drift the day a model rolls, not three weeks later in a support ticket.",
+   "article_body": "Every release is scored against a frozen 900-prompt ladder. The harness records the exact model id, temperature and template kwargs so a regression can be bisected to a single release.",
+   "url": "https://jonathonhendersonphd.com/case-studies/prompt-drift-regression",
+   "image": "https://jonathonhendersonphd.com/media/prompt-drift-card.png",
+   "date_published": "2026-12-02",
+   "date_modified": "2026-12-19",
+   "in_language": "en",
+   "keywords": [
+    "prompt drift",
+    "regression testing",
+    "model evaluation"
+   ],
+   "author": {
+    "type": "Person",
+    "name": "Jonathon Henderson"
+   },
+   "about": [
+    "Prompt engineering"
+   ],
+   "proficiency_level": "Beginner",
+   "dependencies": "Python 3.11+ and read access to the model registry",
+   "word_count": 1180,
+   "time_required": "PT18M",
+   "is_family_friendly": true
+  },
+  {
+   "slug": "contamination-ngram-audit",
+   "headline": "Contamination Audit of a 900-Prompt Eval Ladder",
+   "abstract": "An n-gram overlap audit that proves the eval ladder is not memorised from the training corpus.",
+   "article_body": "Thirteen prompts showed a 0.81 n-gram overlap with a public corpus and were rewritten; the audit now runs on every ladder revision.",
+   "url": "https://jonathonhendersonphd.com/case-studies/prompt-drift-regression",
+   "date_published": "2026-13-45",
+   "in_language": "english",
+   "language": "fr",
+   "proficiency_level": "Advanced",
+   "keywords": "contamination, n-gram overlap",
+   "author": {
+    "type": "Robot",
+    "name": "  "
+   },
+   "image": "media/contamination-card.png",
+   "word_count": "many",
+   "time_required": "25 minutes",
+   "is_family_friendly": "yes"
+  }
+ ]
+}

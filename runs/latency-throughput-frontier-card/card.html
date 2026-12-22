@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="schema" content="l3-portfolio/latency-throughput-frontier-card/v1">
+<title>Latency/throughput frontier cards under a latency SLO</title>
+<style>
+:root { color-scheme: dark; }
+body { background: #0b0f14; color: #e6edf3; font-family: system-ui, sans-serif;
+       margin: 24px; line-height: 1.45; }
+h1 { font-size: 1.25rem; margin: 0 0 4px; }
+h2 { font-size: 1rem; margin: 0 0 2px; }
+p.caption { color: #9fb0c0; margin: 0 0 16px; max-width: 900px; }
+.cards { display: flex; flex-wrap: wrap; gap: 16px; }
+article.card { background: #111820; border: 1px solid #30363d; border-radius: 8px;
+                padding: 14px; width: 388px; }
+p.verdict { margin: 0 0 8px; font-size: 0.9rem; }
+p.verdict .met { color: #3fb950; font-weight: 600; }
+p.verdict .unmet { color: #f85149; font-weight: 600; }
+p.verdict .champ { color: #58a6ff; font-weight: 600; }
+svg.chart { display: block; max-width: 100%; height: auto; }
+svg .bg { fill: #111820; }
+svg .grid { stroke: #30363d; stroke-width: 1; }
+svg .axis { stroke: #9fb0c0; stroke-width: 1; }
+svg .slo { stroke: #d29922; stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .slo-label { fill: #d29922; font-size: 11px; font-weight: 600;
+                  paint-order: stroke; stroke: #111820; stroke-width: 3; }
+svg .axis-title { fill: #e6edf3; font-size: 11px; font-weight: 600; }
+svg .tick { fill: #9fb0c0; font-size: 10px; }
+svg .curve { fill: none; stroke: #9fb0c0; stroke-width: 1.5;
+              stroke-linejoin: round; }
+svg .pt.front { fill: #58a6ff; }
+svg .pt.dom { fill: #8b949e; }
+svg .ring { fill: none; stroke: #3fb950; stroke-width: 2; }
+svg .pt-label { fill: #e6edf3; font-size: 11px; font-weight: 600;
+                 paint-order: stroke; stroke: #111820; stroke-width: 3; }
+table { border-collapse: collapse; margin: 10px 0; font-size: 0.82rem;
+         width: 100%; }
+caption { text-align: left; color: #9fb0c0; padding-bottom: 4px; }
+th, td { border: 1px solid #9fb0c0; padding: 3px 8px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.front { color: #58a6ff; font-weight: 600; }
+td.dom { color: #9fb0c0; }
+ol.laws li { color: #9fb0c0; font-size: 0.85rem; margin-bottom: 4px; }
+footer { color: #9fb0c0; font-size: 0.8rem; margin-top: 16px; }
+@media print {
+  body { background: #ffffff; color: #111111; }
+  article.card { background: #ffffff; border-color: #475569; }
+  p.caption, caption, ol.laws li, footer { color: #475569; }
+  p.verdict .met { color: #15803d; }
+  p.verdict .unmet { color: #be123c; }
+  p.verdict .champ { color: #0369a1; }
+  svg .bg { fill: #ffffff; }
+  svg .grid { stroke: #64748b; }
+  svg .axis { stroke: #475569; }
+  svg .slo { stroke: #92400e; }
+  svg .slo-label { fill: #92400e; stroke: #ffffff; }
+  svg .axis-title, svg .pt-label { fill: #111111; }
+  svg .pt-label { stroke: #ffffff; }
+  svg .tick { fill: #475569; }
+  svg .curve { stroke: #475569; }
+  svg .pt.front { fill: #0369a1; }
+  svg .pt.dom { fill: #64748b; }
+  svg .ring { stroke: #15803d; }
+  td.front { color: #0369a1; }
+  td.dom { color: #475569; }
+  th, td { border-color: #475569; }
+}
+</style>
+</head>
+<body>
+<h1>Latency/throughput frontier cards under a latency SLO</h1>
+<p class="caption">15 runs across 4 models under a 250 ms latency budget. Champion: mid-moe. A config is within the budget when its latency is at or below 250 ms; a model's SLO throughput is its best within-budget config.</p>
+<div class="cards">
+<article class="card">
+<h2>frontier-xl</h2>
+<p class="verdict"><span class="unmet">unmet</span> — no config is within the 250 ms budget</p>
+<svg class="chart" viewBox="0 0 360 230" width="360" height="230" role="img" aria-label="latency against throughput for frontier-xl: 4 configs, 2 on the frontier, 0 within the 250 ms budget">
+<title>frontier-xl — latency vs throughput</title>
+<desc>Each point is one config: throughput on the horizontal axis, latency on the vertical axis, lower latency is better. The horizontal line is the latency budget; points below it are within the budget.</desc>
+<rect class="bg" x="0" y="0" width="360" height="230"/>
+<line class="grid" x1="73.18" y1="18" x2="73.18" y2="190"/>
+<text class="tick" x="73.18" y="206" text-anchor="middle">100</text>
+<line class="grid" x1="175.45" y1="18" x2="175.45" y2="190"/>
+<text class="tick" x="175.45" y="206" text-anchor="middle">200</text>
+<line class="grid" x1="277.73" y1="18" x2="277.73" y2="190"/>
+<text class="tick" x="277.73" y="206" text-anchor="middle">300</text>
+<line class="grid" x1="56" y1="182.18" x2="344" y2="182.18"/>
+<text class="tick" x="48" y="186.18" text-anchor="end">250</text>
+<line class="grid" x1="56" y1="133.92" x2="344" y2="133.92"/>
+<text class="tick" x="48" y="137.92" text-anchor="end">300</text>
+<line class="grid" x1="56" y1="85.66" x2="344" y2="85.66"/>
+<text class="tick" x="48" y="89.66" text-anchor="end">350</text>
+<line class="grid" x1="56" y1="37.40" x2="344" y2="37.40"/>
+<text class="tick" x="48" y="41.40" text-anchor="end">400</text>
+<line class="axis" x1="56" y1="190" x2="344" y2="190"/>
+<line class="axis" x1="56" y1="18" x2="56" y2="190"/>
+<line class="slo" x1="56" y1="182.18" x2="344" y2="182.18"/>
+<text class="slo-label" x="60" y="176.18" text-anchor="start">SLO 250 ms</text>
+<text class="axis-title" x="200.0" y="224" text-anchor="middle">throughput (tok/s)</text>
+<text class="axis-title" x="14" y="104.0" text-anchor="middle" transform="rotate(-90 14 104.0)">latency (ms)</text>
+<polyline class="curve" points="296.14,181.22 330.91,48.02"/>
+<circle class="pt dom" cx="69.09" cy="25.82" r="4"><title>bs1: 412 ms, 96 tok/s, dominated</title></circle>
+<circle class="pt dom" cx="189.77" cy="164.81" r="4"><title>bs8: 268 ms, 214 tok/s, dominated</title></circle>
+<circle class="pt front" cx="296.14" cy="181.22" r="4"><title>bs32: 251 ms, 318 tok/s, on the frontier</title></circle>
+<circle class="pt front" cx="330.91" cy="48.02" r="4"><title>bs64: 389 ms, 352 tok/s, on the frontier</title></circle>
+</svg>
+<table>
+<caption>frontier-xl: 4 configs, 2 on the frontier, 0 within the budget.</caption>
+<thead><tr><th>config</th><th>latency (ms)</th><th>throughput (tok/s)</th><th>frontier</th><th>within SLO</th></tr></thead><tbody>
+<tr><td>bs1</td><td>412</td><td>96</td><td class="dom">no</td><td>no</td></tr>
+<tr><td>bs8</td><td>268</td><td>214</td><td class="dom">no</td><td>no</td></tr>
+<tr><td>bs32</td><td>251</td><td>318</td><td class="front">yes</td><td>no</td></tr>
+<tr><td>bs64</td><td>389</td><td>352</td><td class="front">yes</td><td>no</td></tr>
+</tbody></table>
+</article>
+<article class="card">
+<h2>mid-moe</h2>
+<p class="verdict"><span class="met">rank 1</span> — bs32 at 196 ms reaches 441 tok/s, headroom 54 ms, 2.25 tok/ms <span class="champ">champion</span></p>
+<svg class="chart" viewBox="0 0 360 230" width="360" height="230" role="img" aria-label="latency against throughput for mid-moe: 4 configs, 3 on the frontier, 3 within the 250 ms budget">
+<title>mid-moe — latency vs throughput</title>
+<desc>Each point is one config: throughput on the horizontal axis, latency on the vertical axis, lower latency is better. The horizontal line is the latency budget; points below it are within the budget.</desc>
+<rect class="bg" x="0" y="0" width="360" height="230"/>
+<line class="grid" x1="110.13" y1="18" x2="110.13" y2="190"/>
+<text class="tick" x="110.13" y="206" text-anchor="middle">200</text>
+<line class="grid" x1="251.66" y1="18" x2="251.66" y2="190"/>
+<text class="tick" x="251.66" y="206" text-anchor="middle">400</text>
+<line class="grid" x1="56" y1="171.60" x2="344" y2="171.60"/>
+<text class="tick" x="48" y="175.60" text-anchor="end">150</text>
+<line class="grid" x1="56" y1="112.82" x2="344" y2="112.82"/>
+<text class="tick" x="48" y="116.82" text-anchor="end">200</text>
+<line class="grid" x1="56" y1="54.03" x2="344" y2="54.03"/>
+<text class="tick" x="48" y="58.03" text-anchor="end">250</text>
+<line class="axis" x1="56" y1="190" x2="344" y2="190"/>
+<line class="axis" x1="56" y1="18" x2="56" y2="190"/>
+<line class="slo" x1="56" y1="54.03" x2="344" y2="54.03"/>
+<text class="slo-label" x="60" y="48.03" text-anchor="start">SLO 250 ms</text>
+<text class="axis-title" x="200.0" y="224" text-anchor="middle">throughput (tok/s)</text>
+<text class="axis-title" x="14" y="104.0" text-anchor="middle" transform="rotate(-90 14 104.0)">latency (ms)</text>
+<polyline class="curve" points="193.63,182.18 280.67,117.52 330.91,25.82"/>
+<circle class="pt dom" cx="69.09" cy="126.93" r="4"><title>bs1: 188 ms, 142 tok/s, dominated</title></circle>
+<circle class="pt front" cx="193.63" cy="182.18" r="4"><title>bs8: 141 ms, 318 tok/s, on the frontier</title></circle>
+<circle class="pt front" cx="280.67" cy="117.52" r="4"><title>bs32: 196 ms, 441 tok/s, on the frontier</title></circle>
+<circle class="pt front" cx="330.91" cy="25.82" r="4"><title>bs64: 274 ms, 512 tok/s, on the frontier</title></circle>
+<circle class="ring" cx="280.67" cy="117.52" r="8"/>
+<text class="pt-label" x="269.67" y="109.52" text-anchor="end">bs32</text>
+</svg>
+<table>
+<caption>mid-moe: 4 configs, 3 on the frontier, 3 within the budget.</caption>
+<thead><tr><th>config</th><th>latency (ms)</th><th>throughput (tok/s)</th><th>frontier</th><th>within SLO</th></tr></thead><tbody>
+<tr><td>bs1</td><td>188</td><td>142</td><td class="dom">no</td><td>yes</td></tr>
+<tr><td>bs8</td><td>141</td><td>318</td><td class="front">yes</td><td>yes</td></tr>
+<tr><td>bs32</td><td>196</td><td>441</td><td class="front">yes</td><td>yes</td></tr>
+<tr><td>bs64</td><td>274</td><td>512</td><td class="front">yes</td><td>no</td></tr>
+</tbody></table>
+</article>
+<article class="card">
+<h2>edge-nano</h2>
+<p class="verdict"><span class="met">rank 3</span> — bs32 at 84 ms reaches 163 tok/s, headroom 166 ms, 1.94 tok/ms</p>
+<svg class="chart" viewBox="0 0 360 230" width="360" height="230" role="img" aria-label="latency against throughput for edge-nano: 3 configs, 2 on the frontier, 3 within the 250 ms budget">
+<title>edge-nano — latency vs throughput</title>
+<desc>Each point is one config: throughput on the horizontal axis, latency on the vertical axis, lower latency is better. The horizontal line is the latency budget; points below it are within the budget.</desc>
+<rect class="bg" x="0" y="0" width="360" height="230"/>
+<line class="grid" x1="173.82" y1="18" x2="173.82" y2="190"/>
+<text class="tick" x="173.82" y="206" text-anchor="middle">100</text>
+<line class="grid" x1="298.49" y1="18" x2="298.49" y2="190"/>
+<text class="tick" x="298.49" y="206" text-anchor="middle">150</text>
+<line class="grid" x1="56" y1="156.85" x2="344" y2="156.85"/>
+<text class="tick" x="48" y="160.85" text-anchor="end">100</text>
+<line class="grid" x1="56" y1="113.17" x2="344" y2="113.17"/>
+<text class="tick" x="48" y="117.17" text-anchor="end">150</text>
+<line class="grid" x1="56" y1="69.50" x2="344" y2="69.50"/>
+<text class="tick" x="48" y="73.50" text-anchor="end">200</text>
+<line class="grid" x1="56" y1="25.82" x2="344" y2="25.82"/>
+<text class="tick" x="48" y="29.82" text-anchor="end">250</text>
+<line class="axis" x1="56" y1="190" x2="344" y2="190"/>
+<line class="axis" x1="56" y1="18" x2="56" y2="190"/>
+<line class="slo" x1="56" y1="25.82" x2="344" y2="25.82"/>
+<text class="slo-label" x="60" y="19.82" text-anchor="start">SLO 250 ms</text>
+<text class="axis-title" x="200.0" y="224" text-anchor="middle">throughput (tok/s)</text>
+<text class="axis-title" x="14" y="104.0" text-anchor="middle" transform="rotate(-90 14 104.0)">latency (ms)</text>
+<polyline class="curve" points="226.18,182.18 330.91,170.83"/>
+<circle class="pt dom" cx="69.09" cy="160.34" r="4"><title>bs1: 96 ms, 58 tok/s, dominated</title></circle>
+<circle class="pt front" cx="226.18" cy="182.18" r="4"><title>bs8: 71 ms, 121 tok/s, on the frontier</title></circle>
+<circle class="pt front" cx="330.91" cy="170.83" r="4"><title>bs32: 84 ms, 163 tok/s, on the frontier</title></circle>
+<circle class="ring" cx="330.91" cy="170.83" r="8"/>
+<text class="pt-label" x="319.91" y="162.83" text-anchor="end">bs32</text>
+</svg>
+<table>
+<caption>edge-nano: 3 configs, 2 on the frontier, 3 within the budget.</caption>
+<thead><tr><th>config</th><th>latency (ms)</th><th>throughput (tok/s)</th><th>frontier</th><th>within SLO</th></tr></thead><tbody>
+<tr><td>bs1</td><td>96</td><td>58</td><td class="dom">no</td><td>yes</td></tr>
+<tr><td>bs8</td><td>71</td><td>121</td><td class="front">yes</td><td>yes</td></tr>
+<tr><td>bs32</td><td>84</td><td>163</td><td class="front">yes</td><td>yes</td></tr>
+</tbody></table>
+</article>
+<article class="card">
+<h2>open-32b</h2>
+<p class="verdict"><span class="met">rank 2</span> — bs64 at 250 ms reaches 331 tok/s, headroom 0 ms, 1.324 tok/ms</p>
+<svg class="chart" viewBox="0 0 360 230" width="360" height="230" role="img" aria-label="latency against throughput for open-32b: 4 configs, 2 on the frontier, 3 within the 250 ms budget">
+<title>open-32b — latency vs throughput</title>
+<desc>Each point is one config: throughput on the horizontal axis, latency on the vertical axis, lower latency is better. The horizontal line is the latency budget; points below it are within the budget.</desc>
+<rect class="bg" x="0" y="0" width="360" height="230"/>
+<line class="grid" x1="82.02" y1="18" x2="82.02" y2="190"/>
+<text class="tick" x="82.02" y="206" text-anchor="middle">100</text>
+<line class="grid" x1="189.76" y1="18" x2="189.76" y2="190"/>
+<text class="tick" x="189.76" y="206" text-anchor="middle">200</text>
+<line class="grid" x1="297.51" y1="18" x2="297.51" y2="190"/>
+<text class="tick" x="297.51" y="206" text-anchor="middle">300</text>
+<line class="grid" x1="56" y1="151.33" x2="344" y2="151.33"/>
+<text class="tick" x="48" y="155.33" text-anchor="end">200</text>
+<line class="grid" x1="56" y1="98.15" x2="344" y2="98.15"/>
+<text class="tick" x="48" y="102.15" text-anchor="end">250</text>
+<line class="grid" x1="56" y1="44.96" x2="344" y2="44.96"/>
+<text class="tick" x="48" y="48.96" text-anchor="end">300</text>
+<line class="axis" x1="56" y1="190" x2="344" y2="190"/>
+<line class="axis" x1="56" y1="18" x2="56" y2="190"/>
+<line class="slo" x1="56" y1="98.15" x2="344" y2="98.15"/>
+<text class="slo-label" x="60" y="92.15" text-anchor="start">SLO 250 ms</text>
+<text class="axis-title" x="200.0" y="224" text-anchor="middle">throughput (tok/s)</text>
+<text class="axis-title" x="14" y="104.0" text-anchor="middle" transform="rotate(-90 14 104.0)">latency (ms)</text>
+<polyline class="curve" points="283.50,182.18 330.91,98.15"/>
+<circle class="pt dom" cx="69.09" cy="25.82" r="4"><title>bs1: 318 ms, 88 tok/s, dominated</title></circle>
+<circle class="pt dom" cx="185.45" cy="146.02" r="4"><title>bs8: 205 ms, 196 tok/s, dominated</title></circle>
+<circle class="pt front" cx="283.50" cy="182.18" r="4"><title>bs32: 171 ms, 287 tok/s, on the frontier</title></circle>
+<circle class="pt front" cx="330.91" cy="98.15" r="4"><title>bs64: 250 ms, 331 tok/s, on the frontier</title></circle>
+<circle class="ring" cx="330.91" cy="98.15" r="8"/>
+<text class="pt-label" x="319.91" y="90.15" text-anchor="end">bs64</text>
+</svg>
+<table>
+<caption>open-32b: 4 configs, 2 on the frontier, 3 within the budget.</caption>
+<thead><tr><th>config</th><th>latency (ms)</th><th>throughput (tok/s)</th><th>frontier</th><th>within SLO</th></tr></thead><tbody>
+<tr><td>bs1</td><td>318</td><td>88</td><td class="dom">no</td><td>no</td></tr>
+<tr><td>bs8</td><td>205</td><td>196</td><td class="dom">no</td><td>yes</td></tr>
+<tr><td>bs32</td><td>171</td><td>287</td><td class="front">yes</td><td>yes</td></tr>
+<tr><td>bs64</td><td>250</td><td>331</td><td class="front">yes</td><td>yes</td></tr>
+</tbody></table>
+</article>
+</div>
+<table>
+<caption>Cross-model summary at a 250 ms budget, in CSV model order.</caption>
+<thead><tr><th>model</th><th>rank</th><th>SLO config</th><th>SLO throughput (tok/s)</th><th>headroom (ms)</th><th>tok per ms</th></tr></thead><tbody>
+<tr><td>frontier-xl</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+<tr><td>mid-moe</td><td>1</td><td>bs32</td><td>441</td><td>54</td><td>2.25</td></tr>
+<tr><td>edge-nano</td><td>3</td><td>bs32</td><td>163</td><td>166</td><td>1.94</td></tr>
+<tr><td>open-32b</td><td>2</td><td>bs64</td><td>331</td><td>0</td><td>1.324</td></tr>
+</tbody></table>
+<p class="caption">Findings: dominated_configs_present, unmet_models_present</p>
+<ol class="laws">
+<li>SCHEMA LAW: the envelope and the artefact both carry the schema id.</li>
+<li>RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the lt: prefix and stdout stays pure.</li>
+<li>COLUMN LAW: the header must contain model, config, latency_ms and throughput_tok_s (case-insensitive, whitespace-stripped, extras allowed, duplicates rejected).</li>
+<li>ROW LAW: model and config are non-empty, the (model, config) pair is unique, and latency_ms and throughput_tok_s are finite floats &gt; 0; a row missing a column is a violation, not a zero.</li>
+<li>MODEL LAW: at least 2 distinct models (lt:model_count) -- one model is not a comparison.</li>
+<li>ORDER LAW: models render in CSV first-appearance order and configs in CSV order inside each card; the drawn curve is the frontier sorted by latency ascending, because a curve is not a ranking.</li>
+<li>DOMINANCE LAW: within a model, A dominates B iff latency_A &lt;= latency_B and throughput_A &gt;= throughput_B with at least one strict, compared as EXACT RATIONALS.</li>
+<li>TIE LAW: identical coordinates never dominate each other; both stay on the frontier.</li>
+<li>SLO LAW: a config is within the SLO iff latency_ms &lt;= slo_ms (inclusive); slo_throughput is the max throughput among a model&#x27;s within-SLO configs, ties broken by the lowest latency then CSV order.</li>
+<li>UNMET LAW: a model with no within-SLO config reports slo_throughput, slo_config, headroom_ms and rank as None, and its card still renders.</li>
+<li>HEADROOM LAW: headroom_ms = slo_ms - latency of the slo config, so a config exactly at the budget reports 0 headroom rather than a negative number.</li>
+<li>RATIO LAW: tok_per_ms = slo_throughput / latency of the slo config, in exact rationals, reported only for met models.</li>
+<li>RANK LAW: met models are ranked by slo_throughput descending with COMPETITION ranks: ties share the best rank and the next rank skips.</li>
+<li>CHAMPION LAW: the champion is the rank-1 model; a tie resolves to the lowest slo-config latency, then the model name ascending.</li>
+<li>AXIS LAW: x is throughput and y is latency ascending, both padded 5% per side; a degenerate span gets +-0.5 and then 5% of the new span.</li>
+<li>SLO-VISIBLE LAW: the latency span always CONTAINS slo_ms, so the ceiling line is on the plot even when every config is slower than the budget.</li>
+<li>PAINT LAW: the SLO line paints before the points, dominated points paint before frontier points, and the slo config additionally carries a ring and a direct text label -- never colour alone.</li>
+<li>TWIN LAW: every card mirrors its configs in a table row and the cross-model summary table carries one row per model.</li>
+<li>OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.</li>
+<li>PRINT LAW: the @media print block inverts to white with its own ink set, and every print ink clears WCAG 4.5:1 on white.</li>
+<li>ENVELOPE LAW: results.json carries the runs, per-model frontier and SLO verdicts, the ranking, the findings, the laws and the sources; the sources never enter the artefact.</li>
+</ol>
+<footer>schema l3-portfolio/latency-throughput-frontier-card/v1 · source latency_throughput_frontier_card_example.csv · no external reference</footer>
+</body>
+</html>

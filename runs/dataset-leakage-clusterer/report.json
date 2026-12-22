@@ -1,0 +1,69 @@
+{
+  "schema": "l3-portfolio/dataset-leakage-clusterer/v1",
+  "tool": "dataset_leakage_clusterer",
+  "n_records": 5,
+  "n_pairs": 10,
+  "min_jaccard": 0.5,
+  "edges": [
+    {
+      "id_a": "p-1",
+      "id_b": "p-2",
+      "jaccard": 0.6,
+      "shared": [
+        "quarterly",
+        "summarize",
+        "the"
+      ],
+      "union_size": 5
+    },
+    {
+      "id_a": "p-3",
+      "id_b": "p-4",
+      "jaccard": 0.7142857142857143,
+      "shared": [
+        "quarterly",
+        "report",
+        "the",
+        "to",
+        "translate"
+      ],
+      "union_size": 7
+    }
+  ],
+  "clusters": [
+    {
+      "cluster": "cluster-1",
+      "members": [
+        "p-1",
+        "p-2"
+      ],
+      "size": 2
+    },
+    {
+      "cluster": "cluster-2",
+      "members": [
+        "p-3",
+        "p-4"
+      ],
+      "size": 2
+    }
+  ],
+  "isolated": [
+    "p-5"
+  ],
+  "pooled": {
+    "dup_pair_rate": 0.2,
+    "max_sim": 0.7142857142857143,
+    "mean_edge_sim": 0.6571428571428571,
+    "n_edges": 2,
+    "n_clusters": 2,
+    "worst_cluster_size": 2,
+    "n_isolated": 1
+  },
+  "gate": {
+    "max_dup_rate": 0.2,
+    "passed": true
+  },
+  "verdict": "PASS",
+  "md_sha256": "b453dfb9717c4adf304945a23c4a4450748005870148fb912288d512570d9048"
+}

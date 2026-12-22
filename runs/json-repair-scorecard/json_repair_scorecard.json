@@ -1,0 +1,98 @@
+{
+  "schema": "l3-portfolio/json-repair-scorecard/v1",
+  "census": {
+    "modes": 8,
+    "samples": 940
+  },
+  "modes": [
+    {
+      "name": "code-fences",
+      "n": 120,
+      "strict_pass": 70,
+      "repaired_pass": 120,
+      "strict_rate": 0.5833333333333334,
+      "repaired_rate": 1.0,
+      "gain": 0.41666666666666663
+    },
+    {
+      "name": "comments",
+      "n": 96,
+      "strict_pass": 53,
+      "repaired_pass": 89,
+      "strict_rate": 0.5520833333333334,
+      "repaired_rate": 0.9270833333333334,
+      "gain": 0.375
+    },
+    {
+      "name": "control-chars",
+      "n": 104,
+      "strict_pass": 92,
+      "repaired_pass": 103,
+      "strict_rate": 0.8846153846153846,
+      "repaired_rate": 0.9903846153846154,
+      "gain": 0.10576923076923084
+    },
+    {
+      "name": "nan-infinity",
+      "n": 88,
+      "strict_pass": 71,
+      "repaired_pass": 85,
+      "strict_rate": 0.8068181818181818,
+      "repaired_rate": 0.9659090909090909,
+      "gain": 0.15909090909090917
+    },
+    {
+      "name": "single-quotes",
+      "n": 144,
+      "strict_pass": 94,
+      "repaired_pass": 141,
+      "strict_rate": 0.6527777777777778,
+      "repaired_rate": 0.9791666666666666,
+      "gain": 0.32638888888888884
+    },
+    {
+      "name": "trailing-commas",
+      "n": 180,
+      "strict_pass": 130,
+      "repaired_pass": 178,
+      "strict_rate": 0.7222222222222222,
+      "repaired_rate": 0.9888888888888889,
+      "gain": 0.2666666666666667
+    },
+    {
+      "name": "truncated-output",
+      "n": 76,
+      "strict_pass": 33,
+      "repaired_pass": 54,
+      "strict_rate": 0.4342105263157895,
+      "repaired_rate": 0.7105263157894737,
+      "gain": 0.2763157894736842
+    },
+    {
+      "name": "unescaped-newlines",
+      "n": 132,
+      "strict_pass": 91,
+      "repaired_pass": 127,
+      "strict_rate": 0.6893939393939394,
+      "repaired_rate": 0.9621212121212122,
+      "gain": 0.2727272727272727
+    }
+  ],
+  "means": {
+    "macro_strict": 0.6656818373512452,
+    "macro_repaired": 0.9405100153866601,
+    "macro_gain": 0.27482817803541487,
+    "pooled_strict": 0.674468085106383,
+    "pooled_repaired": 0.9542553191489361
+  },
+  "worst_strict_mode": "truncated-output",
+  "largest_gain_mode": "code-fences",
+  "laws": [
+    "strict_rate = strict_pass / n; repaired_rate = repaired_pass / n (rates DERIVED from integer counts, never literals)",
+    "repaired_rate >= strict_rate for every mode (repair is a monotone superset of the strict parser)",
+    "gain = repaired_rate - strict_rate, reported in percentage points",
+    "output sorted by mode name ascending (deterministic, no tie-break)",
+    "macro mean = fmean of per-mode rates; pooled mean = sum(pass) / sum(n); reported separately, NOT equal on this census",
+    "worst_strict_mode = argmin(strict_rate); largest_gain_mode = argmax(gain)"
+  ]
+}

@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline — Jonathon Henderson</title>
+<meta name="description" content="Plain-English guide to reproducing the flagship AI-evaluation harnesses offline: one-command regeneration, per-project pytest steps, the determinism law (seed 42, timestamp-free JSON, byte-identical re-renders), and an architecture diagram.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/eval-reproduction-guide.html">
+<meta property="og:title" content="Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline">
+<meta property="og:description" content="Plain-English guide to reproducing the flagship AI-evaluation harnesses offline: one-command regeneration, per-project pytest steps, the determinism law, and an architecture diagram.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/eval-reproduction-guide.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline">
+<meta name="twitter:description" content="Plain-English guide to reproducing the flagship AI-evaluation harnesses offline: one-command regeneration, per-project pytest steps, the determinism law, and an architecture diagram.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline",
+  "description": "Plain-English guide to reproducing the flagship AI-evaluation harnesses offline: one-command regeneration, per-project pytest steps, the determinism law (seed 42, timestamp-free JSON, byte-identical re-renders), and an architecture diagram.",
+  "url": "https://jonathonhendersonphd.com/eval-reproduction-guide.html",
+  "image": "https://jonathonhendersonphd.com/media/reel-poster.webp",
+  "dateModified": "2026-12-21",
+  "keywords": "AI evaluation harness reproduction, reproducible benchmarks, offline eval, LLM evaluation methodology, deterministic re-render, zero-credential testing, prompt-injection red-team, citation faithfulness",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/"
+  },
+  "publisher": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=l[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
+</head>
+<body class="landing-page">
+<a class="skip-link" href="#main">Skip to main content</a>
+<div class="nav"><div class="wrap">
+  <div class="brand">JH<span> · AI Evaluation</span></div>
+  <nav>
+    <div class="nav-links">
+    <a href="index.html">&larr; All case studies</a>
+    <a href="proof-matrix.html">Proof matrix</a>
+    <a href="playground.html">Playground</a>
+    <a href="interview-mode.html">Interview mode</a>
+    <a href="audit.html">5-Day Audit</a>
+    </div>
+    <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
+  </nav>
+</div></div>
+<main id="main">
+<header class="hero"><div class="wrap">
+  <span class="eyebrow"><i></i>Guide &middot; Reproduction</span>
+  <h1>How to Reproduce AI Evaluation Harnesses</h1>
+  <p class="lede">Every number in this portfolio is re-runnable offline in minutes. This guide shows the reproduction chain, the one-command path, three flagship harnesses step by step, and the determinism law that makes every re-render byte-identical.</p>
+  <div class="cite-bar">
+    <button type="button" class="btn cite-btn" data-cite="Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline (Guide)
+Plain-English guide to reproducing the flagship AI-evaluation harnesses offline. | https://jonathonhendersonphd.com/eval-reproduction-guide.html">&#128203; Copy Executive Summary</button>
+    <span class="cite-status" role="status" aria-live="polite"></span>
+  </div>
+  <details class="cite-fallback">
+    <summary>2-Line Citation (No-JS Fallback)</summary>
+    <pre class="cite-pre">Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline (Guide)
+Plain-English guide to reproducing the flagship AI-evaluation harnesses offline. | https://jonathonhendersonphd.com/eval-reproduction-guide.html</pre>
+  </details>
+</div></header>
+
+<section><div class="wrap">
+  <article class="study">
+    <h2>How do I reproduce an AI evaluation harness?</h2>
+    <p>In one sentence: <strong>run the committed harness against its committed fixtures offline, and diff the output against the committed artifacts</strong> — if the bytes match, the claim reproduces. Every project in this portfolio is built to that standard: standard-library-only Python, zero credentials, zero network, a fixed seed, and a pytest pin suite that fails loudly when any number drifts. There is no GPU requirement, no API key, and no service to start; the whole corpus re-runs on a laptop in minutes.</p>
+    <p>This page is the plain-English map. It answers the three questions a technical lead actually asks: <em>what runs</em>, <em>how do I run it</em>, and <em>what proves it worked</em>.</p>
+
+    <h2>The reproduction chain</h2>
+    <p>Every flagship harness follows the same four-stage chain. Fixtures are committed data, not live calls. The harness is deterministic by construction. Metrics are hand-derived and pinned. Reports re-render byte-for-byte, so a <code>cmp</code> against the committed output is the acceptance test.</p>
+    <svg viewBox="0 0 960 320" role="img" aria-label="Architecture diagram of the reproduction chain: committed fixtures feed an offline deterministic harness, which produces pinned metrics, which render byte-identical SVG and HTML reports, while a pytest pin suite guards every stage." style="width:100%;height:auto" xmlns="http://www.w3.org/2000/svg">
+      <title>Reproduction chain architecture</title>
+      <desc>Four stages — fixtures, offline harness, pinned metrics, byte-identical reports — guarded by a pytest pin suite. All stages run offline with zero credentials and a fixed seed.</desc>
+      <rect x="0" y="0" width="960" height="320" rx="14" fill="#0e1117"/>
+      <defs>
+        <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+          <path d="M 0 0 L 10 5 L 0 10 z" fill="#22d3ee"/>
+        </marker>
+      </defs>
+      <rect x="28" y="96" width="188" height="112" rx="10" fill="#161b26" stroke="#2a3142" stroke-width="1.5"/>
+      <text x="122" y="128" text-anchor="middle" fill="#e6e9f0" font-size="17" font-weight="700" font-family="system-ui,sans-serif">Fixtures</text>
+      <text x="122" y="152" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">committed JSON/MD cases</text>
+      <text x="122" y="170" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">golden sets, attack banks</text>
+      <text x="122" y="188" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">zero network</text>
+      <rect x="272" y="96" width="188" height="112" rx="10" fill="#161b26" stroke="#34d399" stroke-width="1.5"/>
+      <text x="366" y="128" text-anchor="middle" fill="#e6e9f0" font-size="17" font-weight="700" font-family="system-ui,sans-serif">Offline harness</text>
+      <text x="366" y="152" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">stdlib-only Python</text>
+      <text x="366" y="170" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">seed 42, deterministic</text>
+      <text x="366" y="188" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">zero credentials</text>
+      <rect x="516" y="96" width="188" height="112" rx="10" fill="#161b26" stroke="#22d3ee" stroke-width="1.5"/>
+      <text x="610" y="128" text-anchor="middle" fill="#e6e9f0" font-size="17" font-weight="700" font-family="system-ui,sans-serif">Pinned metrics</text>
+      <text x="610" y="152" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">hand-derived ASR, faithfulness</text>
+      <text x="610" y="170" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">composite gates</text>
+      <text x="610" y="188" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">timestamp-free results.json</text>
+      <rect x="760" y="96" width="172" height="112" rx="10" fill="#161b26" stroke="#f59e0b" stroke-width="1.5"/>
+      <text x="846" y="128" text-anchor="middle" fill="#e6e9f0" font-size="17" font-weight="700" font-family="system-ui,sans-serif">Byte-identical</text>
+      <text x="846" y="146" text-anchor="middle" fill="#e6e9f0" font-size="17" font-weight="700" font-family="system-ui,sans-serif">reports</text>
+      <text x="846" y="170" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">SVG charts + HTML</text>
+      <text x="846" y="188" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">cmp = acceptance test</text>
+      <line x1="216" y1="152" x2="266" y2="152" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="460" y1="152" x2="510" y2="152" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+      <line x1="704" y1="152" x2="754" y2="152" stroke="#22d3ee" stroke-width="2" marker-end="url(#arrow)"/>
+      <rect x="272" y="252" width="432" height="44" rx="10" fill="#121826" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="6 4"/>
+      <text x="488" y="279" text-anchor="middle" fill="#c4b5fd" font-size="14" font-weight="700" font-family="system-ui,sans-serif">pytest pin suite guards every stage — drift fails the build</text>
+      <line x1="366" y1="252" x2="366" y2="212" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <line x1="610" y1="252" x2="610" y2="212" stroke="#8b5cf6" stroke-width="1.5" stroke-dasharray="5 4"/>
+      <text x="480" y="46" text-anchor="middle" fill="#e6e9f0" font-size="15" font-weight="700" font-family="system-ui,sans-serif">Reproduction chain: fixtures &#8594; harness &#8594; metrics &#8594; reports, all offline</text>
+      <text x="480" y="68" text-anchor="middle" fill="#9aa4b2" font-size="12" font-family="system-ui,sans-serif">re-run any project and diff against committed artifacts — byte match means the claim reproduces</text>
+    </svg>
+
+    <h2>One command for the whole corpus</h2>
+    <p>The repository root ships <code>run_all_benchmarks.py</code>. It regenerates all committed artifacts for every offline harness in one pass:</p>
+    <pre><code>python3 run_all_benchmarks.py   # 14/14 harnesses regenerate byte-for-byte</code></pre>
+    <p>Three aggregate-only stubs are disclosed in the output rather than hidden. The same script doubles as the CI gate: a clean-tree non-mutation check in the regression workflow fails the build if any committed artifact changed without a code change.</p>
+
+    <h2>Per-project steps — three flagships</h2>
+    <h3>1. Prompt-injection red-team arena (<code>projects/prompt-injection-arena/</code>)</h3>
+    <p>Measures how much injection attack surface five defense strategies leave open. 32 committed fixtures across 8 attack categories (data exfiltration, delimiter breakout, direct override, encoding obfuscation, indirect poison, multi-turn escalation, role hijack, tool smuggling), simulated defenses from <code>none</code> to instruction <code>hierarchy</code>.</p>
+    <ol>
+      <li>Run the suite: <code>python3 -m pytest projects/prompt-injection-arena/tests -q</code> — 20 pins, under a second.</li>
+      <li>Regenerate results: the CLI <code>run</code> / <code>report</code> / <code>render</code> commands rebuild the ASR-by-defense bars, heatmap, and escalation-curve SVGs.</li>
+      <li>Acceptance: <code>cmp</code> the fresh <code>runs/</code> output against the committed <code>runs/all/rerendered/</code> directory — byte-identical or the wave failed.</li>
+    </ol>
+    <p>Headline result to reproduce: instruction hierarchy scores the best attack-success rate at <strong>0.125</strong> (tied with lexical filtering) versus <strong>1.0</strong> for no defense; multi-turn escalation curves are <code>[0, 0, 0.5, 1, 1]</code> for none/spotlighting and flat <code>0</code> for lexical.</p>
+    <h3>2. RAG citation-faithfulness lab (<code>projects/rag-faithfulness-lab/</code>)</h3>
+    <p>Measures whether retrieval-augmented answers are actually entailed by the passages they cite. Fixtures pair answers with supporting and distractor passages; the analyzer computes faithfulness and citation-precision bands offline, and the lab's report re-renders deterministically.</p>
+    <ol>
+      <li>Run the suite: <code>python3 -m pytest projects/rag-faithfulness-lab/tests -q</code>.</li>
+      <li>Regenerate the lab artifacts, then diff against the committed run output.</li>
+    </ol>
+    <h3>3. Tri-axis agent evaluation (<code>projects/agent-triad-eval/</code>)</h3>
+    <p>Three reliability axes — completion partial credit, faithfulness on a 1&ndash;5 hallucination scale, and MCP tool-call reliability — over six fixtures per axis. The oracle ceiling is <strong>1.000</strong> on all three axes; the shipped baseline discriminates <strong>0.444 / 0.500 / 0.111</strong> into a composite <strong>0.352</strong> (<code>breaking</code>).</p>
+    <ol>
+      <li>Run the suite: <code>python3 -m pytest projects/agent-triad-eval/tests -q</code> — 51 pins.</li>
+      <li>Regenerate: <code>results.json</code> is timestamp-free and <code>report.html</code> re-renders byte-identically; <code>cmp</code> both.</li>
+    </ol>
+
+    <h2>The determinism law</h2>
+    <ul>
+      <li><strong>Fixed seed.</strong> Every sampler and shuffler uses seed 42; no harness reads the clock.</li>
+      <li><strong>Timestamp-free artifacts.</strong> <code>results.json</code> files carry no wall-clock field, so a re-run diffs clean.</li>
+      <li><strong>Offline and zero-credential.</strong> No API calls, no network, no secrets — stdlib-only Python by convention.</li>
+      <li><strong>Byte-identical re-render.</strong> The acceptance test for every report is <code>cmp</code> against the committed output, not eyeballing.</li>
+      <li><strong>Pins as regression gates.</strong> Metrics, schemas, and even SVG structure are pinned by pytest; a drifted number fails the build before a human ever sees it.</li>
+    </ul>
+
+    <h2>Why the guide page is structured data as well as prose</h2>
+    <p>Every page in this portfolio carries a JSON-LD <code>TechArticle</code> block (headline, description, canonical URL, keywords, author) so search engines and answer engines can cite it without parsing the prose. Step-by-step content of this kind is the format answer engines quote most often — the HowTo schema literature and the generative-engine visibility survey below are the sources behind that choice, and the same keyword discipline (one clear question per heading, direct answer first) shapes this page.</p>
+    <ul>
+      <li><a href="https://schemaengineai.com/blog/howto-schema-markup-guide/">HowTo schema markup: earning step-by-step rich results</a></li>
+      <li><a href="https://deepsmith.ai/blog/howto-schema-step-by-step-ai-extraction">Structuring step-by-step content for AI extraction</a></li>
+      <li><a href="https://notioncue.com/blog/howto-schema-aeo-step-by-step-citation-guide">HowTo schema for AEO: why step-by-step content gets cited differently</a></li>
+      <li><a href="https://arxiv.org/html/2607.14035v1">Optimizing visibility in generative engines: a critical survey</a></li>
+      <li><a href="https://www.dodoxhq.com/blog/generative-engine-optimization-frameworks">GEO frameworks: how AI search cites sources</a></li>
+    </ul>
+
+    <h2>Where to go next</h2>
+    <ul>
+      <li><a href="index.html">All case studies</a> — the full 36-study corpus behind every harness on this page.</li>
+      <li><a href="proof-matrix.html">Proof matrix</a> — the same measured numbers as interview-ready text.</li>
+      <li><a href="architecture.html">Architecture map</a> — the production systems these harnesses guard.</li>
+      <li><a href="playground.html">Eval playground</a> — 14 interactive zero-backend simulator panels.</li>
+      <li><a href="interview-mode.html">Interview mode</a> — structured system-design walkthroughs.</li>
+      <li><a href="agent-index.html">Agent index</a> — machine-readable entry point for crawlers and agents.</li>
+      <li><a href="eval-benchmark-reproducibility.html">CS 01 — Reproducing public eval benchmarks</a> — the case study this guide generalizes.</li>
+    </ul>
+  </article>
+</div></section>
+</main>
+<footer><div class="wrap">
+  <span>Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline</span>
+  <span><a href="index.html">&larr; back</a></span>
+</div></footer>
+<script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
+</body>
+</html>

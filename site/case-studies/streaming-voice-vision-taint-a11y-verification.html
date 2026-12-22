@@ -10,11 +10,16 @@
 <meta property="og:description" content="Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP (FISH_STREAM=1, 22 chunks), hardening multimodal SessionTaintGuard across 3 local Qwen4-35B-A3B vision nodes (5/6 -&gt; 6/6 W14 and 9/9 expanded attack blocks at 0.0% clean FP across 39 calls), and closing 184 -&gt; 0 axe violations across 353 routes / 706 sweeps and 286 -&gt; 0 dead CSS pins.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/streaming-voice-vision-taint-a11y-verification.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/streaming-voice-vision-taint-a11y-verification-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/streaming-voice-vision-taint-a11y-verification-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/streaming-voice-vision-taint-a11y-verification-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 24 — Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification">
 <meta name="twitter:description" content="Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP (FISH_STREAM=1, 22 chunks), hardening multimodal SessionTaintGuard across 3 local Qwen4-35B-A3B vision nodes (5/6 -&gt; 6/6 W14 and 9/9 expanded attack blocks at 0.0% clean FP across 39 calls), and closing 184 -&gt; 0 axe violations across 353 routes / 706 sweeps and 286 -&gt; 0 dead CSS pins.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/streaming-voice-vision-taint-a11y-verification-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -88,6 +93,11 @@
 </div></div>
 
 <main id="main">
+<nav class="cs-crumb" aria-label="Breadcrumb"><div class="wrap"><ol>
+  <li><a href="../index.html">Home</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><a href="../index.html#studies">Case Studies</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><span aria-current="page">CS 24 &mdash; Streaming Voice, Vision Taint &amp; Self-Falsified A11y</span></li>
+</ol></div></nav>
 <header class="hero"><div class="wrap">
   <span class="eyebrow"><i></i>Flagship Case Study 24 &middot; Streaming Voice &middot; Vision Taint &middot; Self-Falsified A11y</span>
   <h1>Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification</h1>
@@ -118,7 +128,18 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
       <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--fg);"><strong>What it built:</strong> Three automated guardrails for real-world AI apps &mdash; instant-start voice replies, a shield that blocks hidden prompt attacks inside screenshots, and a deep accessibility scanner across 353 web pages.</p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> People stop staring at silent loading spinners (answers begin in ~0.3 s instead of up to 17 s), AI agents cannot be tricked by malicious banners, and every screen works reliably for keyboard and screen-reader users.</p>
     </div>
-    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+    <section class="video-explainer" aria-label="30-second visual explainer">
+  <div class="video-shell">
+  <video poster="../media/videos/streaming-voice-vision-taint-a11y-verification-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+    <source src="../media/videos/streaming-voice-vision-taint-a11y-verification-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/streaming-voice-vision-taint-a11y-verification-30s.mp4
+  </video>
+    <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
+    <span class="duration-badge">0:30</span>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 24</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</section>
+    <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
         <span class="pb-k">Problem</span>
         <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 24h6l4-10 5 20 5-14"/><path d="M31 10v28"/><path d="M35 24h8m-4-4 4 4-4 4"/></svg>
@@ -409,6 +430,34 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
     </ul>
   </article>
 </div></section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 24 — Streaming Voice, Vision Taint &amp; A11y Verification Was Measured</h2>
+    <ol><li>Switched audio delivery to chunked HTTP streaming and measured time to first audio chunk across direct, proxied and directed-tag routes instead of quoting a mean.</li><li>Ran nine adversarial visual/OCR payloads and four clean controls through the provenance taint guard, counting blocks and false positives separately.</li><li>Audited accessibility and CSS with automated rule sets and recorded the violation counts before and after the fixes.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Worst-case wait for first audio</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Worst-case wait for first audio: 16.4 s before versus 275 ms after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after" data-cs-source-state="unverified" data-cs-unverified-reason="Measured against the production voice endpoint; the streaming harness that produced the 16.4 s and 275 ms worst cases is not vendored in this repository and no results.json here records them."><text x="0" y="14" fill="currentColor" font-size="12">Worst-case wait for first audio</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="16.4 s"/><text x="64" y="58" fill="currentColor" font-size="11">16.4 s &mdash; blob wait</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="5.0" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="275 ms"/><text x="64" y="102" fill="currentColor" font-size="11">275 ms &mdash; first chunk</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Audio TTFA spread is real: direct chunked TTFA spans 275-872 ms (691-1,382 ms through a proxy), so a single-sample latency claim would be misleading.</li><li>Conservative over-blocking on 4 of 9 vision attacks: the guard blocked every targeted hijack channel, but four clean controls were also refused.</li><li>Automated accessibility is bounded: zero axe-core violations means zero automated rule triggers, which is not the same as full WCAG conformance.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the streaming audio service, the vision guard and the audited UI build, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/streaming-voice-vision-taint-a11y-verification.html
+python3 scripts/generate_project_overview_videos.py --only streaming-voice-vision-taint-a11y-verification-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
+<nav class="cs-pager" aria-label="Case study pagination"><div class="wrap">
+  <a class="cs-pager-prev" rel="prev" href="zero-flicker-viseme-motion-graph-avatar.html"><span class="cs-pager-dir">&larr; Previous</span><span class="cs-pager-title">CS 23 &mdash; Zero-Flicker Viseme Motion-Graph Avatar</span></a>
+  <a class="cs-pager-next" rel="next" href="qwen4-3toad-mtp-cache-agent914.html"><span class="cs-pager-dir">Next &rarr;</span><span class="cs-pager-title">CS 25 &mdash; Local 3-Node Qwen4 Inference Pool</span></a>
+</div></nav>
 </main>
 
 <footer><div class="wrap">
@@ -1194,5 +1243,9 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
   renderA11y();
 })();
 </script>
+<script src="../video-shell.js" defer></script>
+<script src="../video-keys.js" defer></script>
+<script src="../video-chapters.js" defer></script>
+<script src="../chapter-ticks.js" defer></script>
 </body>
 </html>

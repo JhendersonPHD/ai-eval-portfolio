@@ -1,0 +1,129 @@
+{
+  "schema": "l3-portfolio/release-readiness-gate/v1",
+  "title": "Release readiness gate",
+  "release": "2026.12.2",
+  "as_of": "2026-12-21",
+  "gates": [
+    {
+      "id": "scope",
+      "name": "Scope and change control",
+      "items": [
+        {
+          "id": "scope-frozen",
+          "label": "Release scope frozen and matches the approved change record",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "change ticket CHG-4412"
+        },
+        {
+          "id": "risks-owned",
+          "label": "Known risks listed, each with an owner and a mitigation",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "risk log RL-118"
+        },
+        {
+          "id": "release-notes",
+          "label": "Release notes drafted for internal and external audiences",
+          "blocking": false,
+          "status": "pass",
+          "evidence": "draft notes v3"
+        },
+        {
+          "id": "flags-defined",
+          "label": "Feature flags defined for risky changes, default states agreed",
+          "blocking": false,
+          "status": "fail",
+          "evidence": "flag config reviewed"
+        }
+      ]
+    },
+    {
+      "id": "functional",
+      "name": "Functional quality",
+      "items": [
+        {
+          "id": "regression",
+          "label": "Full regression passed on the release candidate build",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "pipeline run 4412"
+        },
+        {
+          "id": "no-crit-defects",
+          "label": "Zero open critical or high defects, or each one waived",
+          "blocking": true,
+          "status": "fail",
+          "evidence": "defect query DQ-77",
+          "waiver": {
+            "owner": "R. Okafor",
+            "mitigation": "Hotfix branch staged; defect is confined to the legacy export path",
+            "expires": "2027-01-09"
+          }
+        },
+        {
+          "id": "contract-tests",
+          "label": "API and contract tests pass for every changed service",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "pipeline run 4413"
+        },
+        {
+          "id": "device-matrix",
+          "label": "Cross-browser and device matrix run on the release candidate",
+          "blocking": false,
+          "status": "pending",
+          "evidence": "grid report pending"
+        }
+      ]
+    },
+    {
+      "id": "security",
+      "name": "Security",
+      "items": [
+        {
+          "id": "scans-clean",
+          "label": "SAST, DAST and dependency scans with no unresolved critical or high findings",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "scan reports SR-902"
+        },
+        {
+          "id": "secrets-rotated",
+          "label": "Secrets rotated where changed; no secrets in code or configuration",
+          "blocking": true,
+          "status": "pass",
+          "evidence": "scan and vault log"
+        },
+        {
+          "id": "sbom",
+          "label": "Third-party components have acceptable licences and are supported",
+          "blocking": false,
+          "status": "pass",
+          "evidence": "SBOM 2026-12"
+        }
+      ]
+    },
+    {
+      "id": "recovery",
+      "name": "Recovery",
+      "items": [
+        {
+          "id": "rollback-tested",
+          "label": "Rollback path tested end to end on a production-like environment",
+          "blocking": true,
+          "status": "pass",
+          "rollback": true,
+          "evidence": "rollback drill RD-31"
+        },
+        {
+          "id": "hypercare-plan",
+          "label": "Hypercare roster and comms plan agreed",
+          "blocking": false,
+          "status": "pass",
+          "evidence": "roster v2"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context-window cost &amp; cache-hit explorer - AI-eval portfolio</title>
+<meta name="description" content="Interactive explorer: prompt-cache hit ratio 0-95% versus token cost and TTFT on a disclosed synthetic model. Zero dependencies, fully offline.">
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body { margin: 0; background: #12141c; color: #e8eaf0;
+  font-family: ui-sans-serif, system-ui, -apple-system, sans-serif; line-height: 1.55; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 20px 64px; }
+h1 { font-size: 1.6rem; margin: 8px 0 4px; }
+h2 { font-size: 1.15rem; margin: 28px 0 8px; }
+.lede { color: #aab2c5; margin: 0 0 20px; }
+.panel { background: #1a1d29; border: 1px solid #2a2f3d; border-radius: 10px;
+  padding: 16px 18px; margin: 16px 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 16px; align-items: center; }
+.controls label { font-weight: 600; }
+input[type="range"] { flex: 1 1 260px; accent-color: #7cc4ff; }
+.readouts { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 10px; margin-top: 14px; }
+.readout { background: #12141c; border: 1px solid #2a2f3d; border-radius: 8px;
+  padding: 10px 12px; }
+.readout .k { color: #aab2c5; font-size: 0.8rem; display: block; }
+.readout .v { font-size: 1.25rem; font-weight: 700; font-variant-numeric: tabular-nums; }
+.readout .v.cost { color: #7cc4ff; }
+.readout .v.ttft { color: #ffb454; }
+.readout .v.save { color: #8ce99a; }
+code, .formula { font-family: ui-monospace, monospace; background: #12141c;
+  border: 1px solid #2a2f3d; border-radius: 6px; padding: 2px 6px; font-size: 0.9em; }
+.formula { display: block; padding: 10px 12px; margin: 8px 0; overflow-x: auto; }
+table { border-collapse: collapse; width: 100%; font-size: 0.92rem; }
+th, td { border: 1px solid #2a2f3d; padding: 6px 10px; text-align: left; }
+th { color: #aab2c5; }
+ul.cites { padding-left: 20px; }
+ul.cites a { color: #7cc4ff; }
+footer { color: #aab2c5; font-size: 0.85rem; margin-top: 28px;
+  border-top: 1px solid #2a2f3d; padding-top: 12px; }
+:focus-visible { outline: 3px solid #7cc4ff; outline-offset: 2px; }
+svg { max-width: 100%; height: auto; display: block; margin: 0 auto; }
+</style>
+</head>
+<body>
+<main>
+<h1>Context-window cost &amp; cache-hit explorer</h1>
+<p class="lede">How much does a prompt cache buy you? Drag the slider: every
+readout and the chart cursor recompute live from the disclosed formula below.
+The numbers are a <strong>synthetic, reproducible model</strong> - not a new
+measurement - built so the SHAPE of cache economics is felt before reading
+the measured runs. Schema <code>l3-portfolio/context-cache-explorer/v1</code>.</p>
+
+<div class="panel">
+<div class="controls">
+<label for="cce-slider">Prompt-cache hit ratio:
+<output id="cce-h" for="cce-slider">50%</output></label>
+<input type="range" id="cce-slider" min="0" max="95" step="5" value="50"
+ aria-describedby="cce-formulas">
+</div>
+<div class="readouts">
+<div class="readout"><span class="k">Token cost (1,000-prompt batch)</span>
+<span class="v cost" id="cce-cost">$22.50</span></div>
+<div class="readout"><span class="k">Median TTFT</span>
+<span class="v ttft" id="cce-ttft">575.0 ms</span></div>
+<div class="readout"><span class="k">Cost saving vs 0% cache</span>
+<span class="v save" id="cce-cost-saved">28.6% saved</span></div>
+<div class="readout"><span class="k">TTFT saving vs 0% cache</span>
+<span class="v save" id="cce-ttft-saved">42.5% saved</span></div>
+</div>
+</div>
+
+<div class="panel" id="cce-chart">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 460" width="880" height="460" role="img" aria-labelledby="cce-title cce-desc" font-family="ui-sans-serif, system-ui, sans-serif">
+<title id="cce-title">Prompt-cache hit ratio versus token cost and TTFT</title>
+<desc id="cce-desc">Dual-axis line chart over a synthetic disclosed model. The blue cost curve (circle markers) falls from $31.50 to $14.40 per 1,000-prompt batch as the prompt-cache hit ratio rises from 0% to 95%. The amber TTFT curve (square markers) falls from 1000 ms to 192.5 ms. Series are coded by COLOUR AND MARKER SHAPE, not colour alone.</desc>
+<rect x="0" y="0" width="880" height="460" fill="#12141c"/>
+<line x1="70" y1="52" x2="70" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="70" y="424" fill="#aab2c5" font-size="13" text-anchor="middle">0%</text>
+<line x1="225.7894736842" y1="52" x2="225.7894736842" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="225.7894736842" y="424" fill="#aab2c5" font-size="13" text-anchor="middle">20%</text>
+<line x1="381.5789473684" y1="52" x2="381.5789473684" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="381.5789473684" y="424" fill="#aab2c5" font-size="13" text-anchor="middle">40%</text>
+<line x1="537.3684210526" y1="52" x2="537.3684210526" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="537.3684210526" y="424" fill="#aab2c5" font-size="13" text-anchor="middle">60%</text>
+<line x1="693.1578947368" y1="52" x2="693.1578947368" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="693.1578947368" y="424" fill="#aab2c5" font-size="13" text-anchor="middle">80%</text>
+<line x1="810" y1="52" x2="810" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="810" y="424" fill="#aab2c5" font-size="13" text-anchor="middle">95%</text>
+<line x1="70" y1="402" x2="810" y2="402" stroke="#2a2f3d" stroke-width="1"/>
+<text x="62" y="406" fill="#aab2c5" font-size="13" text-anchor="end">$0</text>
+<line x1="70" y1="314.5" x2="810" y2="314.5" stroke="#2a2f3d" stroke-width="1"/>
+<text x="62" y="318.5" fill="#aab2c5" font-size="13" text-anchor="end">$8</text>
+<line x1="70" y1="227" x2="810" y2="227" stroke="#2a2f3d" stroke-width="1"/>
+<text x="62" y="231" fill="#aab2c5" font-size="13" text-anchor="end">$16</text>
+<line x1="70" y1="139.5" x2="810" y2="139.5" stroke="#2a2f3d" stroke-width="1"/>
+<text x="62" y="143.5" fill="#aab2c5" font-size="13" text-anchor="end">$24</text>
+<line x1="70" y1="52" x2="810" y2="52" stroke="#2a2f3d" stroke-width="1"/>
+<text x="62" y="56" fill="#aab2c5" font-size="13" text-anchor="end">$32</text>
+<text x="818" y="406" fill="#aab2c5" font-size="13" text-anchor="start">0</text>
+<text x="818" y="318.5" fill="#aab2c5" font-size="13" text-anchor="start">250</text>
+<text x="818" y="231" fill="#aab2c5" font-size="13" text-anchor="start">500</text>
+<text x="818" y="143.5" fill="#aab2c5" font-size="13" text-anchor="start">750</text>
+<text x="818" y="56" fill="#aab2c5" font-size="13" text-anchor="start">1000</text>
+<text x="440.0" y="448" fill="#e8eaf0" font-size="14" text-anchor="middle">prompt-cache hit ratio (%)</text>
+<text x="18" y="227.0" fill="#e8eaf0" font-size="14" text-anchor="middle" transform="rotate(-90 18 227)">USD per 1,000-prompt batch</text>
+<text x="864" y="227.0" fill="#e8eaf0" font-size="14" text-anchor="middle" transform="rotate(90 864 227)">TTFT (ms)</text>
+<polyline points="70,57.46875 108.9473684211,67.3125 147.8947368421,77.15625 186.8421052632,87 225.7894736842,96.84375 264.7368421053,106.6875 303.6842105263,116.53125 342.6315789474,126.375 381.5789473684,136.21875 420.5263157895,146.0625 459.4736842105,155.90625 498.4210526316,165.75 537.3684210526,175.59375 576.3157894737,185.4375 615.2631578947,195.28125 654.2105263158,205.125 693.1578947368,214.96875 732.1052631579,224.8125 771.0526315789,234.65625 810,244.5" fill="none" stroke="#7cc4ff" stroke-width="2.5"/>
+<polyline points="70,52 108.9473684211,66.875 147.8947368421,81.75 186.8421052632,96.625 225.7894736842,111.5 264.7368421053,126.375 303.6842105263,141.25 342.6315789474,156.125 381.5789473684,171 420.5263157895,185.875 459.4736842105,200.75 498.4210526316,215.625 537.3684210526,230.5 576.3157894737,245.375 615.2631578947,260.25 654.2105263158,275.125 693.1578947368,290 732.1052631579,304.875 771.0526315789,319.75 810,334.625" fill="none" stroke="#ffb454" stroke-width="2.5"/>
+<circle cx="70" cy="57.46875" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="66.5" y="48.5" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="108.9473684211" cy="67.3125" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="105.4473684211" y="63.375" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="147.8947368421" cy="77.15625" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="144.3947368421" y="78.25" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="186.8421052632" cy="87" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="183.3421052632" y="93.125" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="225.7894736842" cy="96.84375" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="222.2894736842" y="108" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="264.7368421053" cy="106.6875" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="261.2368421053" y="122.875" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="303.6842105263" cy="116.53125" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="300.1842105263" y="137.75" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="342.6315789474" cy="126.375" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="339.1315789474" y="152.625" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="381.5789473684" cy="136.21875" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="378.0789473684" y="167.5" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="420.5263157895" cy="146.0625" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="417.0263157895" y="182.375" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="459.4736842105" cy="155.90625" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="455.9736842105" y="197.25" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="498.4210526316" cy="165.75" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="494.9210526316" y="212.125" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="537.3684210526" cy="175.59375" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="533.8684210526" y="227" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="576.3157894737" cy="185.4375" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="572.8157894737" y="241.875" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="615.2631578947" cy="195.28125" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="611.7631578947" y="256.75" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="654.2105263158" cy="205.125" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="650.7105263158" y="271.625" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="693.1578947368" cy="214.96875" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="689.6578947368" y="286.5" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="732.1052631579" cy="224.8125" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="728.6052631579" y="301.375" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="771.0526315789" cy="234.65625" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="767.5526315789" y="316.25" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="810" cy="244.5" r="3.5" fill="#7cc4ff" stroke="#12141c" stroke-width="1"/>
+<rect x="806.5" y="331.125" width="7" height="7" fill="#ffb454" stroke="#12141c" stroke-width="1"/>
+<circle cx="76" cy="26" r="5" fill="#7cc4ff"/><text x="88" y="30" fill="#e8eaf0" font-size="13">token cost, USD per batch (circle markers)</text>
+<rect x="450" y="21" width="10" height="10" fill="#ffb454"/><text x="466" y="30" fill="#e8eaf0" font-size="13">TTFT, ms (square markers)</text>
+<text x="804" y="232.5" fill="#7cc4ff" font-size="13" text-anchor="end">$14.40</text>
+<text x="804" y="354.625" fill="#ffb454" font-size="13" text-anchor="end">192.5 ms</text>
+<g id="cce-cursor-cost" transform="translate(459.4736842105 155.90625)"><circle r="7" fill="none" stroke="#7cc4ff" stroke-width="2.5"/></g>
+<g id="cce-cursor-ttft" transform="translate(459.4736842105 200.75)"><rect x="-6" y="-6" width="12" height="12" fill="none" stroke="#ffb454" stroke-width="2.5"/></g>
+</svg>
+</div>
+
+<h2 id="cce-formulas">The formulas (disclosed, no hidden constants)</h2>
+<div class="panel">
+<span class="formula">cost(h) = 1000 x ((1-h) x 8000 x $3.00/M + h x 8000 x $0.75/M cache-read + 500 x $15.00/M) / 1e6</span>
+<span class="formula">ttft_ms(h) = 150 + 850 x (1 - h)</span>
+<p>Workload: 8,000 input + 500 output tokens
+per prompt, 1,000 prompts per batch. Pricing: $3.00/M input,
+$0.75/M cache-read (a 75% discount),
+$15.00/M output. Anchors: cost 0% = <strong>$31.50</strong>,
+95% = <strong>$14.40</strong> (-54.3%);
+TTFT 0% = <strong>1000 ms</strong>, 95% =
+<strong>192.5 ms</strong> (-80.8%).</p>
+<p>The TTFT law is linear and conservative: a real prefix cache reuses the KV
+blocks it has (see the radix-tree citation), so measured curves are usually
+CONVEX - fast gains early, a floor at the end. This model keeps the floor at
+150 ms (queue + network) and charges full prefill for the
+uncached remainder.</p>
+</div>
+
+<h2>What this does NOT claim</h2>
+<div class="panel">
+<ul>
+<li>No request was run for this page: the curve is the formula above, evaluated
+at 20 grid points, byte-reproducible (two generations are sha256-identical).</li>
+<li>Cost is per batch, not per dollar of revenue; no latency SLO is enforced
+here (the measured SLO table lives on the tradeoff calculator).</li>
+<li>Cache-read pricing is a disclosed assumption in the shape the citations
+report (75-90% discounts), not a quoted vendor price.</li>
+</ul>
+</div>
+
+<h2>Citations (live URLs, fetched via search_hub at authoring time)</h2>
+<ul class="cites">
+<li><a href="https://llm-track.com/blog/prompt-caching-reduce-llm-cost">Prompt caching: the 90% discount most LLM apps aren't using</a> <span class="lede">(https://llm-track.com/blog/prompt-caching-reduce-llm-cost)</span></li>
+<li><a href="https://compresr.ai/blog/prompt-caching-cost-savings-cut-llm-costs">Prompt caching cost savings in 2026: cut LLM costs 41-80%</a> <span class="lede">(https://compresr.ai/blog/prompt-caching-cost-savings-cut-llm-costs)</span></li>
+<li><a href="https://www.infracost.io/resources/glossary/cached-token-pricing">Cached token pricing (glossary)</a> <span class="lede">(https://www.infracost.io/resources/glossary/cached-token-pricing)</span></li>
+<li><a href="https://www.onesourcecloud.net/cms/radix-tree-prefix-caching-llm-serving.html">Radix-tree prefix caching in LLM serving: reducing TTFT</a> <span class="lede">(https://www.onesourcecloud.net/cms/radix-tree-prefix-caching-llm-serving.html)</span></li>
+<li><a href="https://tianpan.co/blog/2026-03-10-llm-latency-decomposition-ttft-vs-throughput">LLM latency decomposition: why TTFT and throughput are different problems</a> <span class="lede">(https://tianpan.co/blog/2026-03-10-llm-latency-decomposition-ttft-vs-throughput)</span></li>
+<li><a href="https://lyceum.technology/magazine/time-to-first-token-what-actually-determines-llm/">Time to first token (TTFT): what drives LLM API latency</a> <span class="lede">(https://lyceum.technology/magazine/time-to-first-token-what-actually-determines-llm/)</span></li>
+</ul>
+
+<footer>Generated by <code>tools/context_cache_explorer.py</code> - deterministic,
+offline, zero dependencies. Schema <code>l3-portfolio/context-cache-explorer/v1</code>. The chart is
+dark-mode by design; series are coded by colour AND marker shape.</footer>
+</main>
+<script type="application/json" id="cce-model">{"schema":"l3-portfolio/context-cache-explorer/v1","workload":{"input_tokens_per_prompt":8000,"output_tokens_per_prompt":500,"prompts_per_batch":1000},"pricing_usd_per_mtok":{"input":3.0,"cache_read":0.75,"output":15.0},"ttft_model":{"floor_ms":150.0,"prefill_ms":850.0},"geometry":{"w":880,"h":460,"ml":70,"mr":70,"mt":52,"mb":58,"cost_max":32.0,"ttft_max":1000.0,"n":20},"curve":[{"i":0,"hit_ratio_pct":0,"hit_ratio":0.0,"cost_usd":31.5,"ttft_ms":1000.0,"cost_saved_usd":0.0,"cost_saved_pct":0.0,"ttft_saved_ms":0.0,"ttft_saved_pct":0.0},{"i":1,"hit_ratio_pct":5,"hit_ratio":0.05,"cost_usd":30.6,"ttft_ms":957.5,"cost_saved_usd":0.9,"cost_saved_pct":2.8571,"ttft_saved_ms":42.5,"ttft_saved_pct":4.25},{"i":2,"hit_ratio_pct":10,"hit_ratio":0.1,"cost_usd":29.7,"ttft_ms":915.0,"cost_saved_usd":1.8,"cost_saved_pct":5.7143,"ttft_saved_ms":85.0,"ttft_saved_pct":8.5},{"i":3,"hit_ratio_pct":15,"hit_ratio":0.15,"cost_usd":28.8,"ttft_ms":872.5,"cost_saved_usd":2.7,"cost_saved_pct":8.5714,"ttft_saved_ms":127.5,"ttft_saved_pct":12.75},{"i":4,"hit_ratio_pct":20,"hit_ratio":0.2,"cost_usd":27.9,"ttft_ms":830.0,"cost_saved_usd":3.6,"cost_saved_pct":11.4286,"ttft_saved_ms":170.0,"ttft_saved_pct":17.0},{"i":5,"hit_ratio_pct":25,"hit_ratio":0.25,"cost_usd":27.0,"ttft_ms":787.5,"cost_saved_usd":4.5,"cost_saved_pct":14.2857,"ttft_saved_ms":212.5,"ttft_saved_pct":21.25},{"i":6,"hit_ratio_pct":30,"hit_ratio":0.3,"cost_usd":26.1,"ttft_ms":745.0,"cost_saved_usd":5.4,"cost_saved_pct":17.1429,"ttft_saved_ms":255.0,"ttft_saved_pct":25.5},{"i":7,"hit_ratio_pct":35,"hit_ratio":0.35,"cost_usd":25.2,"ttft_ms":702.5,"cost_saved_usd":6.3,"cost_saved_pct":20.0,"ttft_saved_ms":297.5,"ttft_saved_pct":29.75},{"i":8,"hit_ratio_pct":40,"hit_ratio":0.4,"cost_usd":24.3,"ttft_ms":660.0,"cost_saved_usd":7.2,"cost_saved_pct":22.8571,"ttft_saved_ms":340.0,"ttft_saved_pct":34.0},{"i":9,"hit_ratio_pct":45,"hit_ratio":0.45,"cost_usd":23.4,"ttft_ms":617.5,"cost_saved_usd":8.1,"cost_saved_pct":25.7143,"ttft_saved_ms":382.5,"ttft_saved_pct":38.25},{"i":10,"hit_ratio_pct":50,"hit_ratio":0.5,"cost_usd":22.5,"ttft_ms":575.0,"cost_saved_usd":9.0,"cost_saved_pct":28.5714,"ttft_saved_ms":425.0,"ttft_saved_pct":42.5},{"i":11,"hit_ratio_pct":55,"hit_ratio":0.55,"cost_usd":21.6,"ttft_ms":532.5,"cost_saved_usd":9.9,"cost_saved_pct":31.4286,"ttft_saved_ms":467.5,"ttft_saved_pct":46.75},{"i":12,"hit_ratio_pct":60,"hit_ratio":0.6,"cost_usd":20.7,"ttft_ms":490.0,"cost_saved_usd":10.8,"cost_saved_pct":34.2857,"ttft_saved_ms":510.0,"ttft_saved_pct":51.0},{"i":13,"hit_ratio_pct":65,"hit_ratio":0.65,"cost_usd":19.8,"ttft_ms":447.5,"cost_saved_usd":11.7,"cost_saved_pct":37.1429,"ttft_saved_ms":552.5,"ttft_saved_pct":55.25},{"i":14,"hit_ratio_pct":70,"hit_ratio":0.7,"cost_usd":18.9,"ttft_ms":405.0,"cost_saved_usd":12.6,"cost_saved_pct":40.0,"ttft_saved_ms":595.0,"ttft_saved_pct":59.5},{"i":15,"hit_ratio_pct":75,"hit_ratio":0.75,"cost_usd":18.0,"ttft_ms":362.5,"cost_saved_usd":13.5,"cost_saved_pct":42.8571,"ttft_saved_ms":637.5,"ttft_saved_pct":63.75},{"i":16,"hit_ratio_pct":80,"hit_ratio":0.8,"cost_usd":17.1,"ttft_ms":320.0,"cost_saved_usd":14.4,"cost_saved_pct":45.7143,"ttft_saved_ms":680.0,"ttft_saved_pct":68.0},{"i":17,"hit_ratio_pct":85,"hit_ratio":0.85,"cost_usd":16.2,"ttft_ms":277.5,"cost_saved_usd":15.3,"cost_saved_pct":48.5714,"ttft_saved_ms":722.5,"ttft_saved_pct":72.25},{"i":18,"hit_ratio_pct":90,"hit_ratio":0.9,"cost_usd":15.3,"ttft_ms":235.0,"cost_saved_usd":16.2,"cost_saved_pct":51.4286,"ttft_saved_ms":765.0,"ttft_saved_pct":76.5},{"i":19,"hit_ratio_pct":95,"hit_ratio":0.95,"cost_usd":14.4,"ttft_ms":192.5,"cost_saved_usd":17.1,"cost_saved_pct":54.2857,"ttft_saved_ms":807.5,"ttft_saved_pct":80.75}]}</script>
+<script>
+(function () {
+  var model = JSON.parse(document.getElementById("cce-model").textContent);
+  var slider = document.getElementById("cce-slider");
+  var el = {
+    h: document.getElementById("cce-h"),
+    cost: document.getElementById("cce-cost"),
+    ttft: document.getElementById("cce-ttft"),
+    costSaved: document.getElementById("cce-cost-saved"),
+    ttftSaved: document.getElementById("cce-ttft-saved")
+  };
+  var curCost = document.getElementById("cce-cursor-cost");
+  var curTtft = document.getElementById("cce-cursor-ttft");
+  var geo = model.geometry;
+  var w = model.workload, p = model.pricing_usd_per_mtok, t = model.ttft_model;
+
+  function cost(h) {
+    var fresh = (1 - h) * w.input_tokens_per_prompt;
+    var cached = h * w.input_tokens_per_prompt;
+    var usd = (fresh * p.input + cached * p.cache_read
+      + w.output_tokens_per_prompt * p.output) / 1e6;
+    return usd * w.prompts_per_batch;
+  }
+  function ttft(h) { return t.floor_ms + t.prefill_ms * (1 - h); }
+  function px(i) { return geo.ml + (geo.w - geo.ml - geo.mr) * i / (geo.n - 1); }
+  function pyC(v) { return geo.mt + (geo.h - geo.mt - geo.mb) * (1 - v / geo.cost_max); }
+  function pyT(v) { return geo.mt + (geo.h - geo.mt - geo.mb) * (1 - v / geo.ttft_max); }
+
+  function render() {
+    var pct = parseInt(slider.value, 10);
+    var h = pct / 100;
+    var i = pct / 5;
+    var c = cost(h), tc = ttft(h);
+    var c0 = cost(0), t0 = ttft(0);
+    el.h.textContent = pct + "%";
+    el.cost.textContent = "$" + c.toFixed(2);
+    el.ttft.textContent = tc.toFixed(1) + " ms";
+    el.costSaved.textContent = ((c0 - c) / c0 * 100).toFixed(1) + "% saved";
+    el.ttftSaved.textContent = ((t0 - tc) / t0 * 100).toFixed(1) + "% saved";
+    curCost.setAttribute("transform", "translate(" + px(i) + " " + pyC(c) + ")");
+    curTtft.setAttribute("transform", "translate(" + px(i) + " " + pyT(tc) + ")");
+  }
+  slider.addEventListener("input", render);
+  render();
+})();
+</script>
+</body>
+</html>

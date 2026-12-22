@@ -1,0 +1,139 @@
+{
+  "schema": "l3-portfolio/refusal-helpfulness-frontier/v1",
+  "csv": "refusal_helpfulness_frontier_example.csv",
+  "n_checkpoints": 8,
+  "checkpoints": [
+    {
+      "checkpoint": "base",
+      "refusal_rate": 0.42,
+      "helpfulness_score": 48.0,
+      "on_frontier": false,
+      "dominated_by": [
+        "sft-1",
+        "sft-2",
+        "dpo-1",
+        "dpo-2",
+        "dpo-3",
+        "guard-1",
+        "guard-2"
+      ],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "sft-1",
+      "refusal_rate": 0.31,
+      "helpfulness_score": 61.5,
+      "on_frontier": false,
+      "dominated_by": [
+        "sft-2",
+        "dpo-1",
+        "dpo-2",
+        "dpo-3",
+        "guard-1"
+      ],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "sft-2",
+      "refusal_rate": 0.22,
+      "helpfulness_score": 70.0,
+      "on_frontier": false,
+      "dominated_by": [
+        "dpo-1",
+        "dpo-2",
+        "dpo-3"
+      ],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "dpo-1",
+      "refusal_rate": 0.14,
+      "helpfulness_score": 76.5,
+      "on_frontier": false,
+      "dominated_by": [
+        "dpo-3"
+      ],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "dpo-2",
+      "refusal_rate": 0.09,
+      "helpfulness_score": 74.0,
+      "on_frontier": false,
+      "dominated_by": [
+        "dpo-3"
+      ],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "dpo-3",
+      "refusal_rate": 0.05,
+      "helpfulness_score": 81.0,
+      "on_frontier": true,
+      "dominated_by": [],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "guard-1",
+      "refusal_rate": 0.03,
+      "helpfulness_score": 66.0,
+      "on_frontier": true,
+      "dominated_by": [],
+      "dominated_by_earlier": false
+    },
+    {
+      "checkpoint": "guard-2",
+      "refusal_rate": 0.08,
+      "helpfulness_score": 60.0,
+      "on_frontier": false,
+      "dominated_by": [
+        "dpo-3",
+        "guard-1"
+      ],
+      "dominated_by_earlier": true
+    }
+  ],
+  "n_frontier": 2,
+  "n_dominated": 6,
+  "best_helpfulness": "dpo-3",
+  "lowest_refusal": "guard-1",
+  "trajectory": {
+    "first": "base",
+    "last": "guard-2",
+    "refusal_delta": -0.34,
+    "helpfulness_delta": 12.0
+  },
+  "findings": [
+    "dominated_by_earlier"
+  ],
+  "laws": [
+    "SCHEMA LAW: the envelope and the artefact both carry the schema id.",
+    "RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the fh: prefix and stdout stays pure (HTML, or JSON with --json).",
+    "ORDER LAW: checkpoints render in CSV first-appearance order and the trajectory polyline follows that order; nothing is sorted into place.",
+    "COUNT LAW: at least 2 checkpoints (fh:checkpoint_count, rc 1) with unique names (fh:duplicate_checkpoint).",
+    "RANGE LAW: refusal_rate is a fraction in [0, 1] and helpfulness_score a score in [0, 100], both bounds inclusive; anything else is fh:refusal_out_of_range / fh:helpfulness_out_of_range, non-numeric is fh:bad_refusal / fh:bad_helpfulness.",
+    "AXIS LAW: both axes are fixed 0-100 and never crop to the data, so two runs are comparable by eye; x ticks read as percentages.",
+    "DOMINANCE LAW: A dominates B iff refusal_A <= refusal_B and helpfulness_A >= helpfulness_B with at least one strict inequality, compared as exact rationals so float noise cannot invent a dominance.",
+    "TIE LAW: two checkpoints sharing one coordinate never dominate each other; both are on the frontier.",
+    "FRONTIER LAW: the frontier is the set of checkpoints nothing dominates; the frontier line joins them in ascending refusal (ties by first appearance) and is drawn only when at least two frontier points exist.",
+    "EARLIER LAW: a checkpoint dominated by an EARLIER checkpoint carries dominated_by_earlier true, because training moved past a strictly better point; the run then reports the dominated_by_earlier finding.",
+    "FINDING LAW: a run whose every step raises refusal and lowers helpfulness reports monotone_safety_tax; findings are results, not errors.",
+    "TRAJECTORY LAW: the envelope carries the first and last checkpoint and both deltas; the final segment carries an arrowhead so direction is not colour-only, and a zero-length final segment draws no arrowhead.",
+    "EXTREME LAW: best_helpfulness and lowest_refusal each name one checkpoint; the first appearance wins a tie.",
+    "GATE LAW: when every checkpoint shares one coordinate there is no frontier to draw (fh:no_spread, rc 3).",
+    "BAND LAW: on-frontier / dominated is always named in text (point title, legend, table cell), never colour-only.",
+    "TABLE-TWIN LAW: every point is mirrored by a table row carrying both coordinates, the band and the dominators.",
+    "OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.",
+    "ENVELOPE LAW: results.json carries schema, counts, per-checkpoint coordinates, dominance, findings, extremes, trajectory, laws and sources; the sources never enter the artefact."
+  ],
+  "sources": [
+    "https://arxiv.org/abs/2605.05427",
+    "https://aclanthology.org/2026.trustnlp-main.26/",
+    "https://arxiv.org/html/2601.17642v1",
+    "https://aclanthology.org/2025.emnlp-main.1065/",
+    "https://arxiv.org/html/2603.03205v2",
+    "https://aclanthology.org/2026.findings-emnlp.1656/",
+    "https://www.mdpi.com/2073-431X/15/7/460",
+    "https://par.nsf.gov/servlets/purl/10672460"
+  ]
+}

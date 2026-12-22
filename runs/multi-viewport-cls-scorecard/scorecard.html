@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Multi-viewport Layout-Shift Scorecard — Day-14 store audit</title>
+<style>
+body{background:#0b0e14;color:#c9d1d9;font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;margin:2rem auto;max-width:60rem;padding:0 1rem}
+h1{font-size:1.2rem} h2{font-size:1rem;margin-top:2rem}
+.summary{color:#8b949e}
+table{border-collapse:collapse;width:100%;margin-top:.5rem}
+caption{text-align:left;color:#8b949e;padding:.25rem 0}
+th,td{border:1px solid #21262d;padding:.35rem .5rem;text-align:left}
+.chip{display:inline-block;padding:.05rem .45rem;border-radius:.6rem;color:#0b0e14;font-weight:700}
+.chip.good{background:#3fb96a}
+.chip.ni{background:#d29922}
+.chip.poor{background:#f0655f}
+.legend{color:#8b949e;margin-top:1.5rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Multi-viewport Layout-Shift Scorecard — Day-14 store audit</h1>
+<p class="summary">9 rows · 3 routes · 3 viewports · row verdicts: good 4, ni 3, poor 2</p>
+<table>
+<caption>Per route x viewport Core Web Vitals readings and bands</caption>
+<thead><tr><th scope="col">route</th><th scope="col">viewport</th><th scope="col">CLS</th><th scope="col">LCP (ms)</th><th scope="col">INP (ms)</th><th scope="col">row verdict</th></tr></thead>
+<tbody>
+<tr><th scope="row">/</th><td>mobile</td><td><span class="chip poor" aria-label="CLS 0.28 poor">0.28</span></td><td><span class="chip poor" aria-label="LCP 4200 poor">4200</span></td><td><span class="chip poor" aria-label="INP 610 poor">610</span></td><td><span class="chip poor" aria-label="row verdict poor">poor</span></td></tr>
+<tr><th scope="row">/</th><td>desktop</td><td><span class="chip good" aria-label="CLS 0.06 good">0.06</span></td><td><span class="chip good" aria-label="LCP 1800 good">1800</span></td><td><span class="chip good" aria-label="INP 120 good">120</span></td><td><span class="chip good" aria-label="row verdict good">good</span></td></tr>
+<tr><th scope="row">/</th><td>tablet</td><td><span class="chip ni" aria-label="CLS 0.15 needs improvement">0.15</span></td><td><span class="chip ni" aria-label="LCP 2600 needs improvement">2600</span></td><td><span class="chip ni" aria-label="INP 240 needs improvement">240</span></td><td><span class="chip ni" aria-label="row verdict needs improvement">needs improvement</span></td></tr>
+<tr><th scope="row">/pricing</th><td>mobile</td><td><span class="chip good" aria-label="CLS 0.09 good">0.09</span></td><td><span class="chip good" aria-label="LCP 2400 good">2400</span></td><td><span class="chip good" aria-label="INP 180 good">180</span></td><td><span class="chip good" aria-label="row verdict good">good</span></td></tr>
+<tr><th scope="row">/pricing</th><td>desktop</td><td><span class="chip good" aria-label="CLS 0.02 good">0.02</span></td><td><span class="chip good" aria-label="LCP 1500 good">1500</span></td><td><span class="chip good" aria-label="INP 90 good">90</span></td><td><span class="chip good" aria-label="row verdict good">good</span></td></tr>
+<tr><th scope="row">/pricing</th><td>tablet</td><td><span class="chip ni" aria-label="CLS 0.12 needs improvement">0.12</span></td><td><span class="chip ni" aria-label="LCP 2900 needs improvement">2900</span></td><td><span class="chip ni" aria-label="INP 300 needs improvement">300</span></td><td><span class="chip ni" aria-label="row verdict needs improvement">needs improvement</span></td></tr>
+<tr><th scope="row">/checkout</th><td>mobile</td><td><span class="chip poor" aria-label="CLS 0.31 poor">0.31</span></td><td><span class="chip poor" aria-label="LCP 5100 poor">5100</span></td><td><span class="chip poor" aria-label="INP 700 poor">700</span></td><td><span class="chip poor" aria-label="row verdict poor">poor</span></td></tr>
+<tr><th scope="row">/checkout</th><td>desktop</td><td><span class="chip good" aria-label="CLS 0.07 good">0.07</span></td><td><span class="chip good" aria-label="LCP 2100 good">2100</span></td><td><span class="chip good" aria-label="INP 150 good">150</span></td><td><span class="chip good" aria-label="row verdict good">good</span></td></tr>
+<tr><th scope="row">/checkout</th><td>tablet</td><td><span class="chip ni" aria-label="CLS 0.18 needs improvement">0.18</span></td><td><span class="chip ni" aria-label="LCP 3300 needs improvement">3300</span></td><td><span class="chip ni" aria-label="INP 420 needs improvement">420</span></td><td><span class="chip ni" aria-label="row verdict needs improvement">needs improvement</span></td></tr>
+</tbody>
+</table>
+<h2>Route verdicts</h2>
+<table>
+<caption>Worst row band per route (first-appearance order) with mean CLS</caption>
+<thead><tr><th scope="col">route</th><th scope="col">rows</th><th scope="col">mean CLS</th><th scope="col">route verdict</th></tr></thead>
+<tbody>
+<tr><th scope="row">/</th><td>3</td><td>0.163</td><td><span class="chip poor" aria-label="route verdict poor">poor</span></td></tr>
+<tr><th scope="row">/pricing</th><td>3</td><td>0.077</td><td><span class="chip ni" aria-label="route verdict needs improvement">needs improvement</span></td></tr>
+<tr><th scope="row">/checkout</th><td>3</td><td>0.187</td><td><span class="chip poor" aria-label="route verdict poor">poor</span></td></tr>
+</tbody>
+</table>
+<p class="legend">bands: <span class="chip good">good</span> · <span class="chip ni">needs improvement</span> · <span class="chip poor">poor</span></p>
+</main>
+</body>
+</html>

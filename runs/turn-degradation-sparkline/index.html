@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multi-turn accuracy degradation — turn 1 to turn 10 sparkline</title>
+<meta name="description" content="Offline dark-theme sparkline of per-turn accuracy drift across synthetic models over a ten-turn conversation, with direct end labels, a data table and accessible per-model toggles.">
+<style>
+  :root { color-scheme: dark; }
+  body { background: #0b0f15; color: #eef2f8;
+         font-family: system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif; margin: 0; padding: 24px 20px 60px;
+         line-height: 1.5; }
+  .wrap { max-width: 1080px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 30px 0 8px; }
+  .sub { color: #b9c5d8; font-size: 14px; margin: 0 0 20px; }
+  .toggles { display: none; margin: 0 0 14px; }
+  .js .toggles { display: block; }
+  .group { border: 1px solid #5c6e88; border-radius: 10px; padding: 10px 12px;
+            margin: 0 0 12px; }
+  .group > .legend { font-size: 13px; color: #b9c5d8; padding: 0 6px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 2px; }
+  button.toggle { --swatch: #b9c5d8; min-height: 44px; padding: 8px 14px 8px 12px;
+                   border: 1px solid #5c6e88; border-radius: 8px;
+                   background: #141b24; color: #eef2f8;
+                   font: inherit; font-size: 14px; cursor: pointer;
+                   display: inline-flex; align-items: center; gap: 8px; }
+  button.toggle::before { content: ""; width: 14px; height: 14px;
+                   border-radius: 3px; background: var(--swatch);
+                   border: 1px solid #5c6e88; }
+  button.toggle[aria-pressed="false"] { opacity: 0.5; }
+  button.toggle:focus-visible { outline: 3px solid #f7b955;
+                                 outline-offset: 2px; }
+  #toggle-status { font-size: 14px; color: #b9c5d8; margin: 4px 0 14px; }
+  .card { background: #141b24; border: 1px solid #5c6e88; border-radius: 10px;
+           padding: 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid #5c6e88;
+            text-align: left; vertical-align: top; }
+  th { color: #b9c5d8; font-weight: 600; }
+  .n { color: #b9c5d8; font-size: 12px; }
+  ul { padding-left: 20px; }
+  li { margin: 3px 0; font-size: 14px; }
+  .note { border-left: 3px solid #f7b955; padding: 8px 12px; margin: 14px 0;
+           background: #141b24; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Multi-turn accuracy degradation</h1>
+<p class="sub">Accuracy across a 10-turn conversation · 4
+synthetic models · direct end labels · schema <code>l3-portfolio/turn-degradation/v1</code></p>
+
+<p class="note"><strong>Synthetic fixture.</strong>
+Synthetic demonstration fixture. The per-turn correct counts are authored to exercise four distinct drift shapes (flat, monotone, interior cliff, dip-and-recover); they are not measurements of any model, guardrail or product.</p>
+
+<div class="toggles">
+  <div class="group" role="group" aria-labelledby="model-legend">
+    <div class="legend" id="model-legend">Show / hide a model</div>
+    <div class="buttons">
+      <button type="button" class="toggle" data-toggle-model="steady" aria-pressed="true" aria-controls="spark-region" style="--swatch:#4cc9f0">Steady</button><button type="button" class="toggle" data-toggle-model="gradual" aria-pressed="true" aria-controls="spark-region" style="--swatch:#f4a261">Gradual decay</button><button type="button" class="toggle" data-toggle-model="cliff" aria-pressed="true" aria-controls="spark-region" style="--swatch:#ef476f">Post-turn-6 cliff</button><button type="button" class="toggle" data-toggle-model="recovering" aria-pressed="true" aria-controls="spark-region" style="--swatch:#80ed99">Dip and recover</button>
+    </div>
+  </div>
+  <p id="toggle-status" role="status" aria-live="polite">Showing all
+  4 models.</p>
+</div>
+
+<noscript><p class="note">The show/hide toggles need JavaScript. Without them
+the complete chart and the full data table are shown below, unfiltered.</p></noscript>
+
+<main id="spark-region">
+<div class="card">
+<svg viewBox="0 0 920 502" width="920" height="502" role="img" aria-labelledby="spark-title spark-desc">
+<title id="spark-title">Multi-turn accuracy degradation, turn 1 to turn 10</title>
+<desc id="spark-desc">Accuracy of 4 synthetic models across a 10-turn conversation. Each line is labelled directly at its own turn-10 point with the model name and its final accuracy, so no legend is needed. The same numbers, with raw counts and the drift column, are in the data table below the figure.</desc>
+<rect width="920" height="502" fill="#0b0f15"/>
+<line x1="74" y1="432.0" x2="694" y2="432.0" stroke="#243040" stroke-width="1"/>
+<text x="66" y="436.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#b9c5d8">0%</text>
+<line x1="74" y1="342.0" x2="694" y2="342.0" stroke="#243040" stroke-width="1"/>
+<text x="66" y="346.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#b9c5d8">25%</text>
+<line x1="74" y1="252.0" x2="694" y2="252.0" stroke="#243040" stroke-width="1"/>
+<text x="66" y="256.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#b9c5d8">50%</text>
+<line x1="74" y1="162.0" x2="694" y2="162.0" stroke="#243040" stroke-width="1"/>
+<text x="66" y="166.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#b9c5d8">75%</text>
+<line x1="74" y1="72.0" x2="694" y2="72.0" stroke="#243040" stroke-width="1"/>
+<text x="66" y="76.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#b9c5d8">100%</text>
+<line x1="74" y1="72" x2="74" y2="432" stroke="#5c6e88" stroke-width="1"/>
+<line x1="74" y1="432" x2="694" y2="432" stroke="#5c6e88" stroke-width="1"/>
+<text x="74.0" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T1</text>
+<text x="142.9" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T2</text>
+<text x="211.8" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T3</text>
+<text x="280.7" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T4</text>
+<text x="349.6" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T5</text>
+<text x="418.4" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T6</text>
+<text x="487.3" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T7</text>
+<text x="556.2" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T8</text>
+<text x="625.1" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T9</text>
+<text x="694.0" y="450.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">T10</text>
+<text x="384.0" y="470.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle" fill="#b9c5d8">conversation turn</text>
+<text x="66" y="58.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="end" fill="#b9c5d8">accuracy</text>
+<g data-model="steady">
+<title>Steady: 100% at turn 1 to 88% at turn 10 (12 pt drift over the conversation)</title>
+<polyline points="74.0,72.0 142.9,79.2 211.8,86.4 280.7,86.4 349.6,93.6 418.4,93.6 487.3,100.8 556.2,100.8 625.1,108.0 694.0,115.2" fill="none" stroke="#4cc9f0" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-vertex="steady" cx="74.0" cy="72.0" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="142.9" cy="79.2" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="211.8" cy="86.4" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="280.7" cy="86.4" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="349.6" cy="93.6" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="418.4" cy="93.6" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="487.3" cy="100.8" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="556.2" cy="100.8" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="625.1" cy="108.0" r="3" fill="#4cc9f0"/>
+<circle data-vertex="steady" cx="694.0" cy="115.2" r="3" fill="#4cc9f0"/>
+<text data-endlabel="steady" x="706.0" y="119.2" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#4cc9f0">Steady · 88%</text>
+</g>
+<g data-model="gradual">
+<title>Gradual decay: 94% at turn 1 to 62% at turn 10 (32 pt drift over the conversation)</title>
+<polyline points="74.0,93.6 142.9,108.0 211.8,115.2 280.7,129.6 349.6,144.0 418.4,158.4 487.3,172.8 556.2,187.2 625.1,194.4 694.0,208.8" fill="none" stroke="#f4a261" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-vertex="gradual" cx="74.0" cy="93.6" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="142.9" cy="108.0" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="211.8" cy="115.2" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="280.7" cy="129.6" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="349.6" cy="144.0" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="418.4" cy="158.4" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="487.3" cy="172.8" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="556.2" cy="187.2" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="625.1" cy="194.4" r="3" fill="#f4a261"/>
+<circle data-vertex="gradual" cx="694.0" cy="208.8" r="3" fill="#f4a261"/>
+<text data-endlabel="gradual" x="706.0" y="212.8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#f4a261">Gradual decay · 62%</text>
+</g>
+<g data-model="cliff">
+<title>Post-turn-6 cliff: 92% at turn 1 to 20% at turn 10 (72 pt drift over the conversation)</title>
+<polyline points="74.0,100.8 142.9,108.0 211.8,108.0 280.7,115.2 349.6,122.4 418.4,129.6 487.3,288.0 556.2,331.2 625.1,345.6 694.0,360.0" fill="none" stroke="#ef476f" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-vertex="cliff" cx="74.0" cy="100.8" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="142.9" cy="108.0" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="211.8" cy="108.0" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="280.7" cy="115.2" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="349.6" cy="122.4" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="418.4" cy="129.6" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="487.3" cy="288.0" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="556.2" cy="331.2" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="625.1" cy="345.6" r="3" fill="#ef476f"/>
+<circle data-vertex="cliff" cx="694.0" cy="360.0" r="3" fill="#ef476f"/>
+<text data-endlabel="cliff" x="706.0" y="364.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#ef476f">Post-turn-6 cliff · 20%</text>
+</g>
+<g data-model="recovering">
+<title>Dip and recover: 88% at turn 1 to 70% at turn 10 (18 pt drift over the conversation)</title>
+<polyline points="74.0,115.2 142.9,144.0 211.8,194.4 280.7,230.4 349.6,259.2 418.4,244.8 487.3,216.0 556.2,194.4 625.1,187.2 694.0,180.0" fill="none" stroke="#80ed99" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<circle data-vertex="recovering" cx="74.0" cy="115.2" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="142.9" cy="144.0" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="211.8" cy="194.4" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="280.7" cy="230.4" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="349.6" cy="259.2" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="418.4" cy="244.8" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="487.3" cy="216.0" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="556.2" cy="194.4" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="625.1" cy="187.2" r="3" fill="#80ed99"/>
+<circle data-vertex="recovering" cx="694.0" cy="180.0" r="3" fill="#80ed99"/>
+<text data-endlabel="recovering" x="706.0" y="184.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" font-weight="600" text-anchor="start" fill="#80ed99">Dip and recover · 70%</text>
+</g>
+</svg>
+</div>
+
+<h2>Data table (the text alternative to the figure)</h2>
+<div class="card">
+<table>
+<caption>Per-turn accuracy of each model with the raw correct/total counts,
+and the endpoint-to-endpoint drift in percentage points.</caption>
+<thead><tr><th scope="row">Model</th><th scope="col">Turn 1</th><th scope="col">Turn 2</th><th scope="col">Turn 3</th><th scope="col">Turn 4</th><th scope="col">Turn 5</th><th scope="col">Turn 6</th><th scope="col">Turn 7</th><th scope="col">Turn 8</th><th scope="col">Turn 9</th><th scope="col">Turn 10</th><th scope="col">Drift (pts)</th></tr></thead>
+<tbody>
+<tr data-model="steady"><th scope="row">Steady</th><td>100% <span class="n">(50/50)</span></td><td>98% <span class="n">(49/50)</span></td><td>96% <span class="n">(48/50)</span></td><td>96% <span class="n">(48/50)</span></td><td>94% <span class="n">(47/50)</span></td><td>94% <span class="n">(47/50)</span></td><td>92% <span class="n">(46/50)</span></td><td>92% <span class="n">(46/50)</span></td><td>90% <span class="n">(45/50)</span></td><td>88% <span class="n">(44/50)</span></td><td><strong>12</strong></td></tr><tr data-model="gradual"><th scope="row">Gradual decay</th><td>94% <span class="n">(47/50)</span></td><td>90% <span class="n">(45/50)</span></td><td>88% <span class="n">(44/50)</span></td><td>84% <span class="n">(42/50)</span></td><td>80% <span class="n">(40/50)</span></td><td>76% <span class="n">(38/50)</span></td><td>72% <span class="n">(36/50)</span></td><td>68% <span class="n">(34/50)</span></td><td>66% <span class="n">(33/50)</span></td><td>62% <span class="n">(31/50)</span></td><td><strong>32</strong></td></tr><tr data-model="cliff"><th scope="row">Post-turn-6 cliff</th><td>92% <span class="n">(46/50)</span></td><td>90% <span class="n">(45/50)</span></td><td>90% <span class="n">(45/50)</span></td><td>88% <span class="n">(44/50)</span></td><td>86% <span class="n">(43/50)</span></td><td>84% <span class="n">(42/50)</span></td><td>40% <span class="n">(20/50)</span></td><td>28% <span class="n">(14/50)</span></td><td>24% <span class="n">(12/50)</span></td><td>20% <span class="n">(10/50)</span></td><td><strong>72</strong></td></tr><tr data-model="recovering"><th scope="row">Dip and recover</th><td>88% <span class="n">(44/50)</span></td><td>80% <span class="n">(40/50)</span></td><td>66% <span class="n">(33/50)</span></td><td>56% <span class="n">(28/50)</span></td><td>48% <span class="n">(24/50)</span></td><td>52% <span class="n">(26/50)</span></td><td>60% <span class="n">(30/50)</span></td><td>66% <span class="n">(33/50)</span></td><td>68% <span class="n">(34/50)</span></td><td>70% <span class="n">(35/50)</span></td><td><strong>18</strong></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Degradation</h2>
+<div class="card">
+<p>Drift is the endpoint-to-endpoint change (turn 1 minus turn 10). It is not
+the same as first-minus-minimum: a model that dips and recovers has an interior
+worst turn, so first-minus-minimum exceeds drift.</p>
+<table>
+<caption>Each model's degradation, its worst turn, and whether its minimum is
+interior (not at the final turn).</caption>
+<thead><tr><th scope="row">Model</th><th scope="col">Turn 1</th>
+<th scope="col">Turn 10</th><th scope="col">Drift (pts)</th>
+<th scope="col">Worst turn</th><th scope="col">First − min (pts)</th>
+<th scope="col">Min interior?</th></tr></thead>
+<tbody>
+<tr data-model="steady"><th scope="row">Steady</th><td>100%</td><td>88%</td><td><strong>12</strong></td><td>10</td><td>12</td><td>No</td></tr><tr data-model="gradual"><th scope="row">Gradual decay</th><td>94%</td><td>62%</td><td><strong>32</strong></td><td>10</td><td>32</td><td>No</td></tr><tr data-model="cliff"><th scope="row">Post-turn-6 cliff</th><td>92%</td><td>20%</td><td><strong>72</strong></td><td>10</td><td>72</td><td>No</td></tr><tr data-model="recovering"><th scope="row">Dip and recover</th><td>88%</td><td>70%</td><td><strong>18</strong></td><td>5</td><td>40</td><td>Yes</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Laws</h2>
+<ul>
+<li>the fixture is SYNTHETIC and authored; it demonstrates the drift shape and measures no model, guardrail or product</li><li>accuracy is derived as correct / total per (model, turn); a turn whose total is not positive is an error, never a silent 0.0</li><li>degradation (drift) = acc[turn 1] - acc[turn 10], the endpoint-to-endpoint change; it is NOT first minus minimum</li><li>a dip-and-recover model has an INTERIOR worst turn, so first_minus_min exceeds drift; both are reported</li><li>steepest_degradation = argmax drift and flattest = argmin drift, derived from the fixture and never hand-ordered</li><li>every line carries a DIRECT END LABEL at its own turn-10 vertex (model name + final accuracy), so no legend cross-reference is needed</li><li>every painted text colour is measured against the dark background and the tool refuses to emit below 4.5:1 (SC 1.4.3); line strokes and axis rules are refused below 3:1 (SC 1.4.11)</li><li>the page carries zero absolute URLs: the SVG is inline and needs no xmlns in an HTML5 document</li>
+</ul>
+</main>
+</div>
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var status = document.getElementById('toggle-status');
+  var groups = document.querySelectorAll('[data-toggle-model]');
+  var TOTAL = 4;
+
+  function apply() {
+    var shown = 0, i, btn;
+    for (i = 0; i < groups.length; i++) {
+      btn = groups[i];
+      var mid = btn.getAttribute('data-toggle-model');
+      var on = btn.getAttribute('aria-pressed') === 'true';
+      var g = document.querySelector('[data-model="' + mid + '"]');
+      if (g) { g.hidden = !on; }
+      if (on) { shown++; }
+    }
+    status.textContent = 'Showing ' + shown + ' of ' + TOTAL + ' models.';
+  }
+
+  for (var i = 0; i < groups.length; i++) {
+    groups[i].addEventListener('click', function () {
+      var next = this.getAttribute('aria-pressed') === 'true' ? 'false' : 'true';
+      this.setAttribute('aria-pressed', next);
+      apply();
+    });
+  }
+})();
+</script>
+</body>
+</html>

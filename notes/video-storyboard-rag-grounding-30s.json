@@ -1,0 +1,92 @@
+{
+ "air_gap": "strict L2/L3: zero adult content, zero unrelated private personas, zero people or faces; abstract futuristic tech visuals only (prompt + negative_prompt enforce); the Meridian corpus is fictional, so zero real-company content enters the frame",
+ "bench_context_sources_live": [
+  "https://www.emergentmind.com/papers/2305.14627",
+  "https://www.alphaxiv.org/abs/2305.14627",
+  "https://formativedigital.com/llm-citation-behavior/"
+ ],
+ "generated_utc": "2026-12-21T12:10:17Z",
+ "h3_backend_ref": "notes/video-storyboards-30s.json#/h3_backend (minimax_h3_fl2va_pruned_int8_convrot.safetensors, 1280x736, 24fps, 124 frames, <=15m per run, $0.00)",
+ "mission": "30-second H3 overview video for the deterministic offline RAG citation-grounding & abstention benchmark (runs/rag-abstention) — plain-English explainer: abstention is a measured behaviour, not a failure; a tuned abstention threshold lifts overall accuracy 0.60 -> 0.9333 while holding abstention F1 at 1.0",
+ "narration_convention": {
+  "duration_s": 30.0,
+  "pattern": "hook/problem -> mechanism -> measured impact -> proof close",
+  "source_note": "search_hub.py --mode web 2026-12-21 (Tier-1 cache); B2B 30s convention ~75 words at ~2.5 words/s",
+  "sources_live": [
+   "https://robertstarling.com/how-many-words-fit-in-a-30-second-commercial-a-voiceo",
+   "https://www.yaps.ai/blog/30-second-video-script",
+   "https://easyvid.app/features/30-second-ai-video-generator"
+  ],
+  "word_budget": "60-95 words (~2.5 words/s)",
+  "wpm_target": 150
+ },
+ "schema": "l3-portfolio/video-storyboards-30s/v1",
+ "storyboards": [
+  {
+   "case_study_page": "site/citation-entailment-pareto.html",
+   "duration_s": 30.0,
+   "h3_prompt": {
+    "negative_prompt": "people, faces, hands, bodies, text, letters, numbers on screen, logos, mascots, characters, adults, warm organic scenery, skin tones, browser chrome, keyboard, courtroom",
+    "prompt_text": "Dark obsidian archive of glowing document shards; luminous citation threads tying one answer page to its two supporting shards; an abstention gate, a dimmed seal, closing over a query with no supporting shard; emerald audit trail threading every grounded claim; volumetric depth of field, ultra-clean cinematic lighting, zero people, zero text"
+   },
+   "id": "rag-grounding",
+   "metric_callouts": [
+    "overall accuracy 0.60 -> 0.9333 at tuned abstention tau 0.4 (15 questions, 7 docs, seed 42)",
+    "abstention F1/precision/recall 1.0 at best tau vs always-abstain precision 0.3571",
+    "byte-identical rebuilds: results.json md5 14a8b5c6, stdlib-only, zero network, n_boot 0"
+   ],
+   "narration": {
+    "script": "A retrieval system that never says 'I don't know' is just a confident hallucination machine. This benchmark answers that: fifteen questions over a seven-document corpus, scored for citation grounding and honest abstention. Sweep the abstention threshold, and accuracy climbs from sixty to ninety-three percent, with perfect abstention precision at the tuned setting. Every run byte-identical. Grounded answers, or a clean shrug. Both are wins.",
+    "word_count": 64,
+    "wpm_target": 150
+   },
+   "shot_list": [
+    {
+     "motion": "slow push-in, citation threads snap dark",
+     "on_screen": "confident hallucination machine",
+     "role": "hook",
+     "shot": 1,
+     "visual": "an answer panel spewing fluent citations to document shards that stay dark; the prose glows while every source behind it stays unlit",
+     "window_s": "0.0-6.0"
+    },
+    {
+     "motion": "question beams fire in sequence, citation threads lock with soft pulses",
+     "on_screen": "15 questions · 7 docs · grounded or abstain",
+     "role": "mechanism",
+     "shot": 2,
+     "visual": "question beams fire into a seven-shard archive; each answer locks onto its two supporting shards by luminous citation thread while unanswerable queries fade behind a dimmed abstention seal",
+     "window_s": "6.0-14.0"
+    },
+    {
+     "motion": "threshold dial sweeps, accuracy bar climbs, F1 gauge pins",
+     "on_screen": "accuracy 0.60 -> 0.9333 · abstention F1 1.0",
+     "role": "measured impact",
+     "shot": 3,
+     "visual": "an abstention-threshold dial sweeps across its grid while an emerald accuracy bar climbs as the dial crosses 0.4 and a precision gauge pins to one",
+     "window_s": "14.0-23.0"
+    },
+    {
+     "motion": "seal stamps, checksum etches along the baseline, fade to logo-safe dark",
+     "on_screen": "grounded answers, or a clean shrug",
+     "role": "proof close",
+     "shot": 4,
+     "visual": "the archive seals into a checksum-stamped results block, an md5 fingerprint etching itself along the baseline, then fades to logo-safe dark",
+     "window_s": "23.0-30.0"
+    }
+   ],
+   "slug": "rag-grounding-30s",
+   "title": "Grounded Answers or a Clean Shrug: The RAG Citation-Grounding & Abstention Benchmark"
+  }
+ ],
+ "tie_ins": {
+  "bench_to_portfolio_laws": [
+   "citation grounding -> CS 34 multi-hop citation-entailment Pareto (site/citation-entailment-pareto.html): depth 2-4 dead budget, gold-claim recall 0.125 -> 1.0",
+   "abstention threshold sweep -> negative-enriched golden-set gates (CS 05/06): a gate that never rejects is not a gate",
+   "premise-entailment check on contradicted questions -> judge swap + degeneracy gates (CS 03/07/08): c4 stays ungrounded at every tau",
+   "multi-hop grounding (s6 needs d3+d7 in top-2) -> retrieval-depth budget discipline (CS 34)",
+   "byte-identical md5-pinned rebuilds -> 14/14 offline-harness determinism law + eval-regression CI",
+   "stdlib-only zero-network harness -> strict L2/L3 air-gap CI"
+  ]
+ },
+ "wave": 260
+}

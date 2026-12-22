@@ -1,0 +1,68 @@
+{
+  "schema": "l3-portfolio/csp-policy/v1",
+  "site": "ai-eval-portfolio",
+  "title": "ai-eval-portfolio static site CSP policy",
+  "strict": true,
+  "directives": [
+    {
+      "name": "default-src",
+      "sources": ["'self'"],
+      "note": "everything falls back to same-origin; the corpus is zero-build static"
+    },
+    {
+      "name": "script-src",
+      "sources": ["'self'"],
+      "note": "no inline JS on shipped pages; no unsafe-inline, no unsafe-eval"
+    },
+    {
+      "name": "style-src",
+      "sources": ["'self'"],
+      "note": "single committed site/style.css"
+    },
+    {
+      "name": "img-src",
+      "sources": ["'self'", "data:"],
+      "note": "local imagery plus data-URI favicons/badges"
+    },
+    {
+      "name": "font-src",
+      "sources": ["'self'"],
+      "note": "system font stack; no webfont CDN"
+    },
+    {
+      "name": "connect-src",
+      "sources": ["'self'"],
+      "note": "search index and feeds are same-origin"
+    },
+    {
+      "name": "manifest-src",
+      "sources": ["'self'"],
+      "note": "site.webmanifest if served"
+    },
+    {
+      "name": "object-src",
+      "sources": ["'none'"],
+      "note": "zero plugins: no <object>, no <embed>"
+    },
+    {
+      "name": "frame-ancestors",
+      "sources": ["'none'"],
+      "note": "portfolio pages are never framed"
+    },
+    {
+      "name": "base-uri",
+      "sources": ["'self'"],
+      "note": "a <base> tag may only point same-origin"
+    },
+    {
+      "name": "form-action",
+      "sources": ["'self'"],
+      "note": "any form posts same-origin"
+    },
+    {
+      "name": "upgrade-insecure-requests",
+      "sources": [],
+      "note": "boolean directive; http subresources upgrade automatically"
+    }
+  ]
+}

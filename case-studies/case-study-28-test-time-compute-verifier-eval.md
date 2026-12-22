@@ -136,6 +136,7 @@ Verifier reranking wins the equal-cost comparison at **every** feasible budget; 
 - **Single-query regime:** sleep-time amortization across related queries (`arXiv:2504.13171v1`) is not modeled.
 - **Single fixed seed:** all tables report deterministic single-seed (`20261218`) measurements with exact SHA-256 reproduction; multi-seed variance sweeps are left as follow-on work.
 - **ECE on an unbounded scale:** scores are affine combinations (`0.75·correct + 0.25·quality + σ_v·ε`), not trained probabilities; ECE diagnoses scale drift, AUC gates ranking quality.
+- **Brier stays unmeasured:** its squared-error form assumes bounded probabilities in [0, 1], while these verifier scores are affine and unbounded; ECE over equal-width bins is the calibration diagnostic that fits the scale.
 
 ---
 

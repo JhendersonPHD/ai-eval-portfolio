@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case-Study Filter Index (example)</title>
+<meta name="generator" content="build_case_study_filter_index">
+<meta name="source" content="tools/case_study_filter_index_example.json">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:900px;margin:0 auto;padding:32px 24px 64px;}h1{color:var(--obsidian);font-size:1.8rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}.cfi-sub{color:var(--muted);margin:0 0 1.2em;}.cfi-bar{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 1.6em;}.cfi-r{position:absolute;opacity:0;pointer-events:none;}.cfi-bar label{display:inline-block;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 14px;color:var(--muted);cursor:pointer;font-size:0.85rem;}.cfi-bar label:hover{border-color:var(--obsidian);color:var(--text);}.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:12px 0;}.card h2{margin:0 0 0.3em;font-size:1.1rem;color:var(--text);}.card h2 a{color:var(--pass);text-decoration:none;}.card h2 a:hover{text-decoration:underline;}.card .cfi-meta{color:var(--dim);font-size:0.8rem;font-family:ui-monospace,'Cascadia Code',monospace;margin:0 0 0.5em;}.card p{margin:0.4em 0;color:var(--muted);}.card .cfi-tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:0.6em;}.card .cfi-tagchip{background:rgba(168,130,255,0.12);border:1px solid rgba(168,130,255,0.35);border-radius:999px;padding:1px 10px;font-size:0.75rem;color:var(--obsidian);}.cfi-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:2.5em;}.cfi-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.cfi-findings ul{margin:0;}@media print{body{background:#fff;color:#111;}h1{color:#111;}.card{border:1px solid #ccc;background:#fff;}.card h2 a{color:#0b57d0;}.cfi-bar{display:none;}}@page{margin:18mm 16mm;}#cfi-t-0:checked ~ main .card:not(.cfi-t-0){display:none}#cfi-t-0:checked ~ main label[for=cfi-t-0]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-1:checked ~ main .card:not(.cfi-t-1){display:none}#cfi-t-1:checked ~ main label[for=cfi-t-1]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-2:checked ~ main .card:not(.cfi-t-2){display:none}#cfi-t-2:checked ~ main label[for=cfi-t-2]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-3:checked ~ main .card:not(.cfi-t-3){display:none}#cfi-t-3:checked ~ main label[for=cfi-t-3]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-4:checked ~ main .card:not(.cfi-t-4){display:none}#cfi-t-4:checked ~ main label[for=cfi-t-4]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-5:checked ~ main .card:not(.cfi-t-5){display:none}#cfi-t-5:checked ~ main label[for=cfi-t-5]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-6:checked ~ main .card:not(.cfi-t-6){display:none}#cfi-t-6:checked ~ main label[for=cfi-t-6]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-7:checked ~ main .card:not(.cfi-t-7){display:none}#cfi-t-7:checked ~ main label[for=cfi-t-7]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}#cfi-t-8:checked ~ main .card:not(.cfi-t-8){display:none}#cfi-t-8:checked ~ main label[for=cfi-t-8]{background:var(--obsidian);color:#0b0716;border-color:var(--obsidian);}
+</style>
+</head>
+<body>
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-all" checked>
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-0">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-1">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-2">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-3">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-4">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-5">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-6">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-7">
+<input class="cfi-r" type="radio" name="cfi-tag" id="cfi-t-8">
+<main>
+<h1>Case-Study Filter Index (example)</h1>
+<p class="cfi-sub">4 case studies &middot; 9 tags &middot; click a tag to filter (CSS-only, zero JavaScript)</p>
+<nav class="cfi-bar" aria-label="Tag filter">
+<label for="cfi-all">all</label>
+<label for="cfi-t-0">rag</label>
+<label for="cfi-t-1">eval</label>
+<label for="cfi-t-2">retrieval</label>
+<label for="cfi-t-3">agents</label>
+<label for="cfi-t-4">bench</label>
+<label for="cfi-t-5">prompt-ops</label>
+<label for="cfi-t-6">search</label>
+<label for="cfi-t-7">llm</label>
+<label for="cfi-t-8">tooling</label>
+</nav>
+<article class="card cfi-t-0 cfi-t-1 cfi-t-2">
+<h2><a href="https://example.invalid/case-studies/cs-14-citation-entailment.html">Citation Entailment Pareto</a></h2>
+<p class="cfi-meta">cs-14-citation-entailment · 2026</p>
+<p>Deterministic entailment proxy over cached search queries; recall vs depth Pareto frontier.</p>
+<div class="cfi-tags"><span class="cfi-tagchip">rag</span><span class="cfi-tagchip">eval</span><span class="cfi-tagchip">retrieval</span></div>
+</article>
+<article class="card cfi-t-1 cfi-t-3 cfi-t-4">
+<h2><a href="https://example.invalid/case-studies/cs-21-agentic-bench.html">Agentic Bench Harness</a></h2>
+<p class="cfi-meta">cs-21-agentic-bench · 2026</p>
+<p>Reproducible harness for tool-calling agents with sealed fixtures.</p>
+<div class="cfi-tags"><span class="cfi-tagchip">eval</span><span class="cfi-tagchip">agents</span><span class="cfi-tagchip">bench</span></div>
+</article>
+<article class="card cfi-t-5 cfi-t-1">
+<h2><a href="https://example.invalid/case-studies/cs-27-prompt-ops.html">Prompt-Ops Guardrails</a></h2>
+<p class="cfi-meta">cs-27-prompt-ops · 2025</p>
+<p>Pre-commit gates for prompt changes: lint, diff review, canary eval.</p>
+<div class="cfi-tags"><span class="cfi-tagchip">prompt-ops</span><span class="cfi-tagchip">eval</span></div>
+</article>
+<article class="card cfi-t-6 cfi-t-7 cfi-t-8">
+<h2><a href="https://example.invalid/case-studies/cs-33-search-hub.html">Search-Hub Quota Router</a></h2>
+<p class="cfi-meta">cs-33-search-hub · 2026</p>
+<p>Four-tier cached search router with per-provider caps and circuit breakers.</p>
+<div class="cfi-tags"><span class="cfi-tagchip">search</span><span class="cfi-tagchip">llm</span><span class="cfi-tagchip">tooling</span></div>
+</article>
+</main>
+</body>
+</html>

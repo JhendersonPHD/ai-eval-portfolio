@@ -1,0 +1,26 @@
+{
+  "schema": "l3-portfolio/tool-error-recovery-flowchart/v1",
+  "title": "Retry & Fallback <flow> <b>",
+  "version": "fixture-1",
+  "nodes": [
+    {"id": "s", "kind": "start", "label": "Begin"},
+    {"id": "c", "kind": "tool_call", "label": "search_web <b>"},
+    {"id": "e", "kind": "error", "label": "rate_limit"},
+    {"id": "r1", "kind": "retry", "label": "backoff 2s"},
+    {"id": "r2", "kind": "retry", "label": "backoff 4s"},
+    {"id": "f", "kind": "fallback", "label": "vision alt"},
+    {"id": "ok", "kind": "resolve", "label": "done"},
+    {"id": "up", "kind": "escalate", "label": "human"}
+  ],
+  "edges": [
+    {"from": "s", "to": "c", "kind": "success"},
+    {"from": "c", "to": "e", "kind": "fail", "label": "429"},
+    {"from": "e", "to": "r1", "kind": "retry", "label": "wait"},
+    {"from": "r1", "to": "e", "kind": "retry"},
+    {"from": "e", "to": "r2", "kind": "retry"},
+    {"from": "r2", "to": "f", "kind": "fallback", "label": "still 429"},
+    {"from": "r1", "to": "f", "kind": "fallback"},
+    {"from": "f", "to": "ok", "kind": "success"},
+    {"from": "f", "to": "up", "kind": "fail", "label": "<b>"}
+  ]
+}

@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building an eval-harness platform that gates every deploy — VexPivot</title>
+<meta property="og:title" content="Building an eval-harness platform that gates every deploy">
+<meta property="og:description" content="How VexPivot replaced ad-hoc release checks with a rubric-scored eval platform: 214 guarded tables, nightly regressions cut from 47 to 9 minutes.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://vexpivot.com/site/case-studies/eval-harness-platform.html">
+<meta property="og:image" content="https://vexpivot.com/assets/og/eval-harness-platform.png">
+<meta property="og:image:alt" content="Eval harness dashboard with rubric scores and deploy gate status">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:site_name" content="VexPivot">
+<meta property="article:published_time" content="2026-11-04">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Building an eval-harness platform that gates every deploy">
+<meta name="twitter:description" content="How VexPivot replaced ad-hoc release checks with a rubric-scored eval platform: 214 guarded tables, nightly regressions cut from 47 to 9 minutes.">
+<meta name="twitter:image" content="https://vexpivot.com/assets/og/eval-harness-platform.png">
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 8mm;
+  font-family: ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+  background: #f3f4f6;
+  color: #111827;
+}
+.og-card-page { max-width: 560px; margin: 0 auto; }
+.card-mock {
+  background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px;
+  overflow: hidden;
+}
+.card-image {
+  display: flex; align-items: center; justify-content: center;
+  background: #1f2937; color: #f9fafb; font-size: 13px;
+  letter-spacing: 0.4px; text-align: center; padding: 4px; overflow: hidden;
+}
+.card-body { padding: 12px 14px 14px; }
+.card-domain {
+  margin: 0 0 4px; font-size: 11px; color: #6b7280;
+  text-transform: uppercase; letter-spacing: 0.6px;
+}
+.card-title { margin: 0 0 6px; font-size: 17px; line-height: 1.3; }
+.card-summary { margin: 0 0 10px; font-size: 13px; color: #374151; line-height: 1.45; }
+.card-metrics, .card-tags {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 6px;
+  margin: 0 0 8px; padding: 0;
+}
+.card-metrics li {
+  background: #ecfdf5; border: 1px solid #10b981; color: #065f46;
+  border-radius: 999px; padding: 2px 8px; font-size: 11px;
+}
+.card-tags li {
+  background: #eef2ff; border: 1px solid #6366f1; color: #3730a3;
+  border-radius: 999px; padding: 2px 8px; font-size: 11px;
+}
+.card-foot { margin: 8px 0 0; font-size: 11px; color: #6b7280; }
+.meta-table {
+  margin-top: 16px; background: #ffffff; border: 1px solid #d1d5db;
+  border-radius: 8px; padding: 12px 14px;
+}
+.meta-table h2 { font-size: 14px; margin: 0 0 8px; }
+.meta-table table { border-collapse: collapse; width: 100%; font-size: 12px; }
+.meta-table th, .meta-table td {
+  border: 1px solid #e5e7eb; padding: 4px 6px; text-align: left;
+  vertical-align: top;
+}
+.meta-table td:first-child { white-space: nowrap; color: #374151; }
+.findings {
+  margin-top: 16px; background: #fffbeb; border: 1px solid #f59e0b;
+  border-radius: 8px; padding: 12px 14px;
+}
+.findings h2 { font-size: 14px; margin: 0 0 8px; }
+.findings ul { margin: 0; padding-left: 18px; font-size: 12px; }
+.findings li { margin-bottom: 2px; }
+
+</style>
+</head>
+<body>
+<main class="og-card-page">
+<section class="card-mock" aria-label="Social preview card mockup">
+<div class="card-image" style="aspect-ratio: 1200 / 630;"><span>eval-harness-platform</span></div>
+<div class="card-body">
+<p class="card-domain">vexpivot.com</p>
+<h2 class="card-title">Building an eval-harness platform that gates every deploy</h2>
+<p class="card-summary">How VexPivot replaced ad-hoc release checks with a rubric-scored eval platform: 214 guarded tables, nightly regressions cut from 47 to 9 minutes.</p>
+<ul class="card-metrics"><li>47 -&gt; 9 min nightly regression</li><li>214 guarded tables</li><li>0 silent schema drift</li></ul>
+<ul class="card-tags"><li>#evals</li><li>#ci</li><li>#data-contracts</li></ul>
+<p class="card-foot">VexPivot · <time datetime="2026-11-04">2026-11-04</time></p>
+</div>
+</section>
+<section class="meta-table">
+<h2>Emitted meta rows (14)</h2>
+<table>
+<thead><tr><th>attribute</th><th>content</th></tr></thead>
+<tbody>
+<tr><td>property="og:title"</td><td>Building an eval-harness platform that gates every deploy</td></tr>
+<tr><td>property="og:description"</td><td>How VexPivot replaced ad-hoc release checks with a rubric-scored eval platform: 214 guarded tables, nightly regressions cut from 47 to 9 minutes.</td></tr>
+<tr><td>property="og:type"</td><td>article</td></tr>
+<tr><td>property="og:url"</td><td>https://vexpivot.com/site/case-studies/eval-harness-platform.html</td></tr>
+<tr><td>property="og:image"</td><td>https://vexpivot.com/assets/og/eval-harness-platform.png</td></tr>
+<tr><td>property="og:image:alt"</td><td>Eval harness dashboard with rubric scores and deploy gate status</td></tr>
+<tr><td>property="og:image:width"</td><td>1200</td></tr>
+<tr><td>property="og:image:height"</td><td>630</td></tr>
+<tr><td>property="og:site_name"</td><td>VexPivot</td></tr>
+<tr><td>property="article:published_time"</td><td>2026-11-04</td></tr>
+<tr><td>name="twitter:card"</td><td>summary_large_image</td></tr>
+<tr><td>name="twitter:title"</td><td>Building an eval-harness platform that gates every deploy</td></tr>
+<tr><td>name="twitter:description"</td><td>How VexPivot replaced ad-hoc release checks with a rubric-scored eval platform: 214 guarded tables, nightly regressions cut from 47 to 9 minutes.</td></tr>
+<tr><td>name="twitter:image"</td><td>https://vexpivot.com/assets/og/eval-harness-platform.png</td></tr>
+</tbody>
+</table>
+</section>
+
+</main>
+</body>
+</html>

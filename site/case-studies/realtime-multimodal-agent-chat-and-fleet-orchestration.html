@@ -10,11 +10,16 @@
 <meta property="og:description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration">
 <meta name="twitter:description" content="Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -54,6 +59,11 @@
   </nav>
 </header>
 <main id="main">
+<nav class="cs-crumb" aria-label="Breadcrumb"><div class="wrap"><ol>
+  <li><a href="../index.html">Home</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><a href="../index.html#studies">Case Studies</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><span aria-current="page">CS 26 &mdash; Real-Time Multimodal Agent Chat</span></li>
+</ol></div></nav>
 <div class="wrap">
   <article>
     <p class="eyebrow"><i></i>Flagship Case Study 26 &middot; Real-Time Multimodal Avatar, CUDA STT Stabilization &amp; 26-Slot Fleet</p>
@@ -114,7 +124,18 @@
   <figcaption>Isolated compute planes prevent CUDA fragmentation, DiT rendering lockups, and interactive quota starvation across live speech, streaming avatar synthesis, and 26-slot continuous orchestration.</figcaption>
 </figure>
 
-    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+    <section class="video-explainer" aria-label="30-second visual explainer">
+  <div class="video-shell">
+  <video poster="../media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+    <source src="../media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.mp4
+  </video>
+    <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
+    <span class="duration-badge">0:30</span>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 26</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</section>
+    <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
         <span class="pb-k">Problem</span>
         <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 12V5M24 12V5M30 12V5M18 43v-7M24 43v-7M30 43v-7M12 18H5M12 24H5M12 30H5M36 18h7M36 24h7M36 30h7"/><path d="M17 24h4l2-5 3 10 2-5h3"/></svg>
@@ -192,6 +213,34 @@
     </ul>
   </article>
 </div>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 26 — Realtime Multimodal Agent Chat &amp; Fleet Orchestration Was Measured</h2>
+    <ol><li>Stabilised Whisper by keeping layer norm in FP32 while the rest of the model ran FP16, then measured single-utterance latency on the same 5.01 s clips before and after.</li><li>Ran the avatar stream on a dedicated 32 GB GPU with a 4-step DiT pipeline and measured sustained chunk frame rate, not peak burst rate.</li><li>Held the display GPU at zero load and recorded background token burn so the streaming claim is not paid for by idle compute.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Speech-to-text latency</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Speech-to-text latency: 2,667 ms before versus 144 ms after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after" data-cs-source-state="unverified" data-cs-unverified-reason="Measured on the live STT node; the Whisper FP32-LayerNorm harness that produced 2,667 ms and 144 ms is not vendored in this repository and no results.json here records them."><text x="0" y="14" fill="currentColor" font-size="12">Speech-to-text latency</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="2,667 ms"/><text x="64" y="58" fill="currentColor" font-size="11">2,667 ms &mdash; CPU path</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="16.2" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="144 ms"/><text x="64" y="102" fill="currentColor" font-size="11">144 ms &mdash; CUDA path</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Single-utterance STT latency is not multi-speaker diarization WER: the clips are clean 5.01 s English utterances, not overlapping enterprise calls.</li><li>Worker chunk FPS excludes upstream LLM TTFT and network RTT: end-to-end turnaround sums ASR, token streaming, TTS TTFA and transport.</li><li>Queue automation is strictly scoped: external communications, financial actions and legal workflows stay behind explicit human confirmation gates.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the 32 GB GPU video pipeline and the streaming worker fleet, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html
+python3 scripts/generate_project_overview_videos.py --only realtime-multimodal-agent-chat-and-fleet-orchestration-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
+<nav class="cs-pager" aria-label="Case study pagination"><div class="wrap">
+  <a class="cs-pager-prev" rel="prev" href="qwen4-3toad-mtp-cache-agent914.html"><span class="cs-pager-dir">&larr; Previous</span><span class="cs-pager-title">CS 25 &mdash; Local 3-Node Qwen4 Inference Pool</span></a>
+  <a class="cs-pager-next" rel="next" href="unified-kv-vulkan-inference-recovery.html"><span class="cs-pager-dir">Next &rarr;</span><span class="cs-pager-title">CS 21 &mdash; Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery</span></a>
+</div></nav>
 </main>
 <footer><div class="wrap">
   <span>CS 26 &mdash; Real-Time Multimodal Agent Chat, CUDA STT Stabilization &amp; 26-Slot Fleet</span>
@@ -726,5 +775,9 @@
   });
 })();
 </script>
+<script src="../video-shell.js" defer></script>
+<script src="../video-keys.js" defer></script>
+<script src="../video-chapters.js" defer></script>
+<script src="../chapter-ticks.js" defer></script>
 </body>
 </html>

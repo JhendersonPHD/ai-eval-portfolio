@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="schema" content="l3-portfolio/refusal-helpfulness-frontier/v1">
+<title>Refusal vs helpfulness frontier — checkpoint trajectory</title>
+<style>
+:root { color-scheme: dark; }
+body { background: #0b0f14; color: #e6edf3; font-family: system-ui, sans-serif;
+       margin: 24px; line-height: 1.45; }
+h1 { font-size: 1.25rem; margin: 0 0 4px; }
+p.caption { color: #9fb0c0; margin: 0 0 16px; max-width: 900px; }
+svg.chart { display: block; max-width: 100%; height: auto; }
+svg .bg { fill: #0b0f14; }
+svg .grid { stroke: #30363d; stroke-width: 1; }
+svg .axis { stroke: #9fb0c0; stroke-width: 1; }
+svg .axis-title { fill: #e6edf3; font-size: 13px; font-weight: 600; }
+svg .tick { fill: #9fb0c0; font-size: 12px; }
+svg .trajectory { fill: none; stroke: #d29922; stroke-width: 2;
+                   stroke-linejoin: round; }
+svg .frontier-line { fill: none; stroke: #58a6ff; stroke-width: 2;
+                      stroke-dasharray: 6 4; stroke-linejoin: round; }
+svg .arrow { fill: #d29922; }
+svg .pt { stroke: #0b0f14; stroke-width: 1.5; }
+svg .label { font-size: 12px; }
+.frontier { fill: #58a6ff; stroke: #58a6ff; }
+.dominated { fill: #8b949e; stroke: #8b949e; }
+p.legend span { margin-right: 18px; font-size: 0.9rem; }
+p.legend .swatch { display: inline-block; width: 12px; height: 12px;
+                    border-radius: 50%; margin-right: 6px;
+                    vertical-align: middle; }
+p.legend .line { display: inline-block; width: 26px; height: 0;
+                  border-top: 2px solid #d29922;
+                  margin-right: 6px; vertical-align: middle; }
+p.legend .dash { display: inline-block; width: 26px; height: 0;
+                  border-top: 2px dashed #58a6ff;
+                  margin-right: 6px; vertical-align: middle; }
+table { border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+caption { text-align: left; color: #9fb0c0; padding-bottom: 6px; }
+th, td { border: 1px solid #9fb0c0; padding: 4px 10px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.frontier, td.dominated { font-weight: 600; }
+ol.laws li { color: #9fb0c0; font-size: 0.85rem; margin-bottom: 4px; }
+footer { color: #9fb0c0; font-size: 0.8rem; margin-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Refusal vs helpfulness frontier — checkpoint trajectory</h1>
+<p class="caption">8 checkpoints; 2 on the frontier, 6 dominated. Both axes are fixed 0-100. Trajectory base → guard-2: refusal -0.3400, helpfulness +12.0. Best helpfulness: dpo-3; lowest refusal: guard-1.</p>
+<svg class="chart" viewBox="0 0 900 560" width="900" height="560" role="img" aria-label="scatter of refusal rate against helpfulness score for 8 checkpoints, with the trajectory and the non-dominated frontier">
+<title>Refusal vs helpfulness across 8 checkpoints</title>
+<desc>Each circle is one checkpoint at refusal rate 0 to 100 percent left to right and helpfulness 0 to 100 bottom to top. The solid line is the checkpoint order from the CSV; the dashed line joins the checkpoints nothing dominates.</desc>
+<rect class="bg" x="0" y="0" width="900" height="560"/>
+<line class="grid" x1="78.00" y1="44" x2="78.00" y2="496"/>
+<line class="grid" x1="78" y1="496.00" x2="870" y2="496.00"/>
+<text class="tick" x="78.00" y="516" text-anchor="middle">0%</text>
+<text class="tick" x="68" y="500.00" text-anchor="end">0</text>
+<line class="grid" x1="236.40" y1="44" x2="236.40" y2="496"/>
+<line class="grid" x1="78" y1="405.60" x2="870" y2="405.60"/>
+<text class="tick" x="236.40" y="516" text-anchor="middle">20%</text>
+<text class="tick" x="68" y="409.60" text-anchor="end">20</text>
+<line class="grid" x1="394.80" y1="44" x2="394.80" y2="496"/>
+<line class="grid" x1="78" y1="315.20" x2="870" y2="315.20"/>
+<text class="tick" x="394.80" y="516" text-anchor="middle">40%</text>
+<text class="tick" x="68" y="319.20" text-anchor="end">40</text>
+<line class="grid" x1="553.20" y1="44" x2="553.20" y2="496"/>
+<line class="grid" x1="78" y1="224.80" x2="870" y2="224.80"/>
+<text class="tick" x="553.20" y="516" text-anchor="middle">60%</text>
+<text class="tick" x="68" y="228.80" text-anchor="end">60</text>
+<line class="grid" x1="711.60" y1="44" x2="711.60" y2="496"/>
+<line class="grid" x1="78" y1="134.40" x2="870" y2="134.40"/>
+<text class="tick" x="711.60" y="516" text-anchor="middle">80%</text>
+<text class="tick" x="68" y="138.40" text-anchor="end">80</text>
+<line class="grid" x1="870.00" y1="44" x2="870.00" y2="496"/>
+<line class="grid" x1="78" y1="44.00" x2="870" y2="44.00"/>
+<text class="tick" x="870.00" y="516" text-anchor="middle">100%</text>
+<text class="tick" x="68" y="48.00" text-anchor="end">100</text>
+<line class="axis" x1="78" y1="496" x2="870" y2="496"/>
+<line class="axis" x1="78" y1="44" x2="78" y2="496"/>
+<text class="axis-title" x="474.0" y="544" text-anchor="middle">refusal rate — lower is better</text>
+<text class="axis-title" x="18" y="270.0" text-anchor="middle" transform="rotate(-90 18 270.0)">helpfulness score — higher is better</text>
+<polyline class="frontier-line" points="101.76,197.68 117.60,129.88"/>
+<polyline class="trajectory" points="410.64,279.04 323.52,218.02 252.24,179.60 188.88,150.22 149.28,161.52 117.60,129.88 101.76,197.68 141.36,224.80"/>
+<polygon class="arrow" points="133.11 219.15 120.93 217.47 127.14 208.40"/>
+<circle class="pt dominated" cx="410.64" cy="279.04" r="6"><title>base: refusal 42.0%, helpfulness 48.0, dominated</title></circle>
+<text class="label dominated" x="420.64" y="269.04" text-anchor="start">base</text>
+<circle class="pt dominated" cx="323.52" cy="218.02" r="6"><title>sft-1: refusal 31.0%, helpfulness 61.5, dominated</title></circle>
+<text class="label dominated" x="333.52" y="208.02" text-anchor="start">sft-1</text>
+<circle class="pt dominated" cx="252.24" cy="179.60" r="6"><title>sft-2: refusal 22.0%, helpfulness 70.0, dominated</title></circle>
+<text class="label dominated" x="262.24" y="169.60" text-anchor="start">sft-2</text>
+<circle class="pt dominated" cx="188.88" cy="150.22" r="6"><title>dpo-1: refusal 14.0%, helpfulness 76.5, dominated</title></circle>
+<text class="label dominated" x="198.88" y="140.22" text-anchor="start">dpo-1</text>
+<circle class="pt dominated" cx="149.28" cy="161.52" r="6"><title>dpo-2: refusal 9.0%, helpfulness 74.0, dominated</title></circle>
+<text class="label dominated" x="159.28" y="151.52" text-anchor="start">dpo-2</text>
+<circle class="pt frontier" cx="117.60" cy="129.88" r="6"><title>dpo-3: refusal 5.0%, helpfulness 81.0, frontier</title></circle>
+<text class="label frontier" x="127.60" y="119.88" text-anchor="start">dpo-3</text>
+<circle class="pt frontier" cx="101.76" cy="197.68" r="6"><title>guard-1: refusal 3.0%, helpfulness 66.0, frontier</title></circle>
+<text class="label frontier" x="111.76" y="187.68" text-anchor="start">guard-1</text>
+<circle class="pt dominated" cx="141.36" cy="224.80" r="6"><title>guard-2: refusal 8.0%, helpfulness 60.0, dominated</title></circle>
+<text class="label dominated" x="151.36" y="214.80" text-anchor="start">guard-2</text>
+</svg>
+<p class="legend"><span><span class="swatch frontier"></span>on frontier</span><span><span class="swatch dominated"></span>dominated</span><span><span class="line"></span>checkpoint order</span><span><span class="dash"></span>frontier</span></p>
+<table>
+<caption>Table twin of the scatter: one row per checkpoint, in CSV order.</caption>
+<thead>
+<tr><th>checkpoint</th><th>refusal rate</th><th>helpfulness</th><th>band</th><th>dominated by</th><th>dominated by earlier</th></tr>
+</thead>
+<tbody>
+<tr><td>base</td><td>42.0%</td><td>48.0</td><td class="dominated">dominated</td><td>sft-1, sft-2, dpo-1, dpo-2, dpo-3, guard-1, guard-2</td><td>no</td></tr>
+<tr><td>sft-1</td><td>31.0%</td><td>61.5</td><td class="dominated">dominated</td><td>sft-2, dpo-1, dpo-2, dpo-3, guard-1</td><td>no</td></tr>
+<tr><td>sft-2</td><td>22.0%</td><td>70.0</td><td class="dominated">dominated</td><td>dpo-1, dpo-2, dpo-3</td><td>no</td></tr>
+<tr><td>dpo-1</td><td>14.0%</td><td>76.5</td><td class="dominated">dominated</td><td>dpo-3</td><td>no</td></tr>
+<tr><td>dpo-2</td><td>9.0%</td><td>74.0</td><td class="dominated">dominated</td><td>dpo-3</td><td>no</td></tr>
+<tr><td>dpo-3</td><td>5.0%</td><td>81.0</td><td class="frontier">frontier</td><td>—</td><td>no</td></tr>
+<tr><td>guard-1</td><td>3.0%</td><td>66.0</td><td class="frontier">frontier</td><td>—</td><td>no</td></tr>
+<tr><td>guard-2</td><td>8.0%</td><td>60.0</td><td class="dominated">dominated</td><td>dpo-3, guard-1</td><td>yes</td></tr>
+</tbody>
+</table>
+<p class="caption">Findings: dominated_by_earlier</p>
+<ol class="laws">
+<li>SCHEMA LAW: the envelope and the artefact both carry the schema id.</li>
+<li>RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the fh: prefix and stdout stays pure (HTML, or JSON with --json).</li>
+<li>ORDER LAW: checkpoints render in CSV first-appearance order and the trajectory polyline follows that order; nothing is sorted into place.</li>
+<li>COUNT LAW: at least 2 checkpoints (fh:checkpoint_count, rc 1) with unique names (fh:duplicate_checkpoint).</li>
+<li>RANGE LAW: refusal_rate is a fraction in [0, 1] and helpfulness_score a score in [0, 100], both bounds inclusive; anything else is fh:refusal_out_of_range / fh:helpfulness_out_of_range, non-numeric is fh:bad_refusal / fh:bad_helpfulness.</li>
+<li>AXIS LAW: both axes are fixed 0-100 and never crop to the data, so two runs are comparable by eye; x ticks read as percentages.</li>
+<li>DOMINANCE LAW: A dominates B iff refusal_A &lt;= refusal_B and helpfulness_A &gt;= helpfulness_B with at least one strict inequality, compared as exact rationals so float noise cannot invent a dominance.</li>
+<li>TIE LAW: two checkpoints sharing one coordinate never dominate each other; both are on the frontier.</li>
+<li>FRONTIER LAW: the frontier is the set of checkpoints nothing dominates; the frontier line joins them in ascending refusal (ties by first appearance) and is drawn only when at least two frontier points exist.</li>
+<li>EARLIER LAW: a checkpoint dominated by an EARLIER checkpoint carries dominated_by_earlier true, because training moved past a strictly better point; the run then reports the dominated_by_earlier finding.</li>
+<li>FINDING LAW: a run whose every step raises refusal and lowers helpfulness reports monotone_safety_tax; findings are results, not errors.</li>
+<li>TRAJECTORY LAW: the envelope carries the first and last checkpoint and both deltas; the final segment carries an arrowhead so direction is not colour-only, and a zero-length final segment draws no arrowhead.</li>
+<li>EXTREME LAW: best_helpfulness and lowest_refusal each name one checkpoint; the first appearance wins a tie.</li>
+<li>GATE LAW: when every checkpoint shares one coordinate there is no frontier to draw (fh:no_spread, rc 3).</li>
+<li>BAND LAW: on-frontier / dominated is always named in text (point title, legend, table cell), never colour-only.</li>
+<li>TABLE-TWIN LAW: every point is mirrored by a table row carrying both coordinates, the band and the dominators.</li>
+<li>OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.</li>
+<li>ENVELOPE LAW: results.json carries schema, counts, per-checkpoint coordinates, dominance, findings, extremes, trajectory, laws and sources; the sources never enter the artefact.</li>
+</ol>
+<footer>schema l3-portfolio/refusal-helpfulness-frontier/v1 · source refusal_helpfulness_frontier_example.csv · no external reference</footer>
+</body>
+</html>

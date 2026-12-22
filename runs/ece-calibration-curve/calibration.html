@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="schema" content="l3-portfolio/ece-calibration-curve/v1">
+<title>Calibration curve — observed accuracy vs confidence</title>
+<style>
+:root { color-scheme: dark; }
+body { background: #0b0f14; color: #e6edf3; font-family: system-ui, sans-serif;
+       margin: 24px; line-height: 1.45; }
+h1 { font-size: 1.25rem; margin: 0 0 4px; }
+p.caption { color: #9fb0c0; margin: 0 0 16px; max-width: 900px; }
+svg.chart { display: block; max-width: 100%; height: auto; }
+svg .bg { fill: #0b0f14; }
+svg .grid { stroke: #30363d; stroke-width: 1; }
+svg .axis { stroke: #9fb0c0; stroke-width: 1; }
+svg .diag { stroke: #6e7681; stroke-width: 1.5; stroke-dasharray: 5 4; }
+svg .axis-title { fill: #e6edf3; font-size: 13px; font-weight: 600; }
+svg .tick { fill: #9fb0c0; font-size: 12px; }
+svg .gap { stroke-width: 3; }
+svg .ci { stroke: #9fb0c0; stroke-width: 1.5; }
+svg .curve { fill: none; stroke: #9fb0c0; stroke-width: 1.5;
+              stroke-linejoin: round; }
+svg .pt { stroke: #0b0f14; stroke-width: 1.5; }
+svg .bar { fill: #58a6ff; }
+svg .bar-label { fill: #e6edf3; font-size: 12px; }
+.underconfident { stroke: #3fb950; fill: #3fb950; }
+.overconfident { stroke: #f85149; fill: #f85149; }
+.calibrated { stroke: #58a6ff; fill: #58a6ff; }
+p.legend span { margin-right: 18px; font-size: 0.9rem; }
+p.legend .swatch { display: inline-block; width: 12px; height: 12px;
+                    border-radius: 50%; margin-right: 6px;
+                    vertical-align: middle; }
+table { border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+caption { text-align: left; color: #9fb0c0; padding-bottom: 6px; }
+th, td { border: 1px solid #9fb0c0; padding: 4px 10px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.underconfident, td.overconfident, td.calibrated { font-weight: 600; }
+ol.laws li { color: #9fb0c0; font-size: 0.85rem; margin-bottom: 4px; }
+footer { color: #9fb0c0; font-size: 0.8rem; margin-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Calibration curve — observed accuracy vs confidence</h1>
+<p class="caption">26 items (13 correct) in 10 equal-width bins; 10 bins non-empty. ECE 0.1692, MCE 0.4400, Brier 0.1475; worst bin 4; overall direction overconfident. ECE across bin counts 5, 10, 20: spread 0.2015.</p>
+<svg class="chart" viewBox="0 0 900 736" width="900" height="736" role="img" aria-label="calibration curve of 26 items in 10 bins, ECE 0.1692, with ECE at 3 bin counts">
+<title>Calibration curve — 26 items, 10 bins, ECE 0.1692</title>
+<desc>Each marker is one confidence bin at mean confidence on the horizontal axis and observed accuracy on the vertical axis, both fixed 0 to 1. The diagonal is perfect calibration; a vertical connector is the signed gap; a thin bar is the Wilson 95% interval. The lower panel is ECE recomputed at each bin count.</desc>
+<rect class="bg" x="0" y="0" width="900" height="736"/>
+<line class="grid" x1="86.00" y1="52" x2="86.00" y2="492"/>
+<line class="grid" x1="86" y1="492.00" x2="526" y2="492.00"/>
+<text class="tick" x="86.00" y="512" text-anchor="middle">0</text>
+<text class="tick" x="76" y="496.00" text-anchor="end">0</text>
+<line class="grid" x1="196.00" y1="52" x2="196.00" y2="492"/>
+<line class="grid" x1="86" y1="382.00" x2="526" y2="382.00"/>
+<text class="tick" x="196.00" y="512" text-anchor="middle">0.25</text>
+<text class="tick" x="76" y="386.00" text-anchor="end">0.25</text>
+<line class="grid" x1="306.00" y1="52" x2="306.00" y2="492"/>
+<line class="grid" x1="86" y1="272.00" x2="526" y2="272.00"/>
+<text class="tick" x="306.00" y="512" text-anchor="middle">0.5</text>
+<text class="tick" x="76" y="276.00" text-anchor="end">0.5</text>
+<line class="grid" x1="416.00" y1="52" x2="416.00" y2="492"/>
+<line class="grid" x1="86" y1="162.00" x2="526" y2="162.00"/>
+<text class="tick" x="416.00" y="512" text-anchor="middle">0.75</text>
+<text class="tick" x="76" y="166.00" text-anchor="end">0.75</text>
+<line class="grid" x1="526.00" y1="52" x2="526.00" y2="492"/>
+<line class="grid" x1="86" y1="52.00" x2="526" y2="52.00"/>
+<text class="tick" x="526.00" y="512" text-anchor="middle">1</text>
+<text class="tick" x="76" y="56.00" text-anchor="end">1</text>
+<line class="axis" x1="86" y1="492" x2="526" y2="492"/>
+<line class="axis" x1="86" y1="52" x2="86" y2="492"/>
+<line class="diag" x1="86" y1="492" x2="526" y2="52"/>
+<text class="axis-title" x="306.0" y="536" text-anchor="middle">mean confidence</text>
+<text class="axis-title" x="22" y="272.0" text-anchor="middle" transform="rotate(-90 22 272.0)">observed accuracy</text>
+<line class="gap overconfident" x1="108.00" y1="470.00" x2="108.00" y2="492.00"/>
+<line class="ci" x1="108.00" y1="492.00" x2="108.00" y2="202.65"/>
+<line class="gap overconfident" x1="147.60" y1="430.40" x2="147.60" y2="492.00"/>
+<line class="ci" x1="147.60" y1="492.00" x2="147.60" y2="202.65"/>
+<line class="gap overconfident" x1="200.40" y1="377.60" x2="200.40" y2="492.00"/>
+<line class="ci" x1="200.40" y1="492.00" x2="200.40" y2="202.65"/>
+<line class="gap underconfident" x1="238.53" y1="339.47" x2="238.53" y2="198.67"/>
+<line class="ci" x1="238.53" y1="400.63" x2="238.53" y2="79.06"/>
+<line class="gap overconfident" x1="279.60" y1="298.40" x2="279.60" y2="492.00"/>
+<line class="ci" x1="279.60" y1="492.00" x2="279.60" y2="244.94"/>
+<line class="gap underconfident" x1="328.00" y1="250.00" x2="328.00" y2="198.67"/>
+<line class="ci" x1="328.00" y1="400.63" x2="328.00" y2="79.06"/>
+<line class="gap underconfident" x1="376.40" y1="201.60" x2="376.40" y2="198.67"/>
+<line class="ci" x1="376.40" y1="400.63" x2="376.40" y2="79.06"/>
+<line class="gap overconfident" x1="413.07" y1="164.93" x2="413.07" y2="198.67"/>
+<line class="ci" x1="413.07" y1="400.63" x2="413.07" y2="79.06"/>
+<line class="gap underconfident" x1="457.07" y1="120.93" x2="457.07" y2="52.00"/>
+<line class="ci" x1="457.07" y1="299.06" x2="457.07" y2="52.00"/>
+<line class="gap underconfident" x1="493.00" y1="85.00" x2="493.00" y2="52.00"/>
+<line class="ci" x1="493.00" y1="341.35" x2="493.00" y2="52.00"/>
+<polyline class="curve" points="108.00,492.00 147.60,492.00 200.40,492.00 238.53,198.67 279.60,492.00 328.00,198.67 376.40,198.67 413.07,198.67 457.07,52.00 493.00,52.00"/>
+<circle class="pt overconfident" cx="108.00" cy="492.00" r="5"><title>bin 0 [0, 0.1): n 2, confidence 0.0500, accuracy 0.0000, gap -0.0500, overconfident, Wilson [0.0000, 0.6576]</title></circle>
+<circle class="pt overconfident" cx="147.60" cy="492.00" r="5"><title>bin 1 [0.1, 0.2): n 2, confidence 0.1400, accuracy 0.0000, gap -0.1400, overconfident, Wilson [0.0000, 0.6576]</title></circle>
+<circle class="pt overconfident" cx="200.40" cy="492.00" r="5"><title>bin 2 [0.2, 0.3): n 2, confidence 0.2600, accuracy 0.0000, gap -0.2600, overconfident, Wilson [0.0000, 0.6576]</title></circle>
+<circle class="pt underconfident" cx="238.53" cy="198.67" r="5"><title>bin 3 [0.3, 0.4): n 3, confidence 0.3467, accuracy 0.6667, gap +0.3200, underconfident, Wilson [0.2077, 0.9385]</title></circle>
+<circle class="pt overconfident" cx="279.60" cy="492.00" r="5"><title>bin 4 [0.4, 0.5): n 3, confidence 0.4400, accuracy 0.0000, gap -0.4400, overconfident, Wilson [0.0000, 0.5615]</title></circle>
+<circle class="pt underconfident" cx="328.00" cy="198.67" r="5"><title>bin 5 [0.5, 0.6): n 3, confidence 0.5500, accuracy 0.6667, gap +0.1167, underconfident, Wilson [0.2077, 0.9385]</title></circle>
+<circle class="pt underconfident" cx="376.40" cy="198.67" r="5"><title>bin 6 [0.6, 0.7): n 3, confidence 0.6600, accuracy 0.6667, gap +0.0067, underconfident, Wilson [0.2077, 0.9385]</title></circle>
+<circle class="pt overconfident" cx="413.07" cy="198.67" r="5"><title>bin 7 [0.7, 0.8): n 3, confidence 0.7433, accuracy 0.6667, gap -0.0767, overconfident, Wilson [0.2077, 0.9385]</title></circle>
+<circle class="pt underconfident" cx="457.07" cy="52.00" r="5"><title>bin 8 [0.8, 0.9): n 3, confidence 0.8433, accuracy 1.0000, gap +0.1567, underconfident, Wilson [0.4385, 1.0000]</title></circle>
+<circle class="pt underconfident" cx="493.00" cy="52.00" r="5"><title>bin 9 [0.9, 1]: n 2, confidence 0.9250, accuracy 1.0000, gap +0.0750, underconfident, Wilson [0.3424, 1.0000]</title></circle>
+<text class="axis-title" x="86" y="570">ECE by bin count — spread 0.2015</text>
+<text class="tick" x="76" y="602" text-anchor="end">5</text>
+<rect class="bar" x="86" y="588" width="44.34" height="18"/>
+<text class="bar-label" x="138.34" y="602">ECE 0.1008 · MCE 0.1617</text>
+<text class="tick" x="76" y="636" text-anchor="end">10</text>
+<rect class="bar" x="86" y="622" width="74.46" height="18"/>
+<text class="bar-label" x="168.46" y="636">ECE 0.1692 · MCE 0.4400</text>
+<text class="tick" x="76" y="670" text-anchor="end">20</text>
+<rect class="bar" x="86" y="656" width="133.02" height="18"/>
+<text class="bar-label" x="227.02" y="670">ECE 0.3023 · MCE 0.7800</text>
+</svg>
+<p class="legend"><span><span class="swatch underconfident"></span>underconfident (gap &gt; 0)</span><span><span class="swatch overconfident"></span>overconfident (gap &lt; 0)</span><span><span class="swatch calibrated"></span>calibrated (gap = 0)</span></p>
+<table>
+<caption>Table twin of the calibration curve: all 10 bins, empty ones included.</caption>
+<thead>
+<tr><th>bin</th><th>range</th><th>n</th><th>mean confidence</th><th>accuracy</th><th>gap</th><th>band</th><th>Wilson 95%</th><th>interval covers diagonal</th></tr>
+</thead>
+<tbody>
+<tr><td>0</td><td>[0, 0.1)</td><td>2</td><td>0.0500</td><td>0.0000</td><td>-0.0500</td><td class="overconfident">overconfident</td><td>[0.0000, 0.6576]</td><td>yes</td></tr>
+<tr><td>1</td><td>[0.1, 0.2)</td><td>2</td><td>0.1400</td><td>0.0000</td><td>-0.1400</td><td class="overconfident">overconfident</td><td>[0.0000, 0.6576]</td><td>yes</td></tr>
+<tr><td>2</td><td>[0.2, 0.3)</td><td>2</td><td>0.2600</td><td>0.0000</td><td>-0.2600</td><td class="overconfident">overconfident</td><td>[0.0000, 0.6576]</td><td>yes</td></tr>
+<tr><td>3</td><td>[0.3, 0.4)</td><td>3</td><td>0.3467</td><td>0.6667</td><td>+0.3200</td><td class="underconfident">underconfident</td><td>[0.2077, 0.9385]</td><td>yes</td></tr>
+<tr><td>4</td><td>[0.4, 0.5)</td><td>3</td><td>0.4400</td><td>0.0000</td><td>-0.4400</td><td class="overconfident">overconfident</td><td>[0.0000, 0.5615]</td><td>yes</td></tr>
+<tr><td>5</td><td>[0.5, 0.6)</td><td>3</td><td>0.5500</td><td>0.6667</td><td>+0.1167</td><td class="underconfident">underconfident</td><td>[0.2077, 0.9385]</td><td>yes</td></tr>
+<tr><td>6</td><td>[0.6, 0.7)</td><td>3</td><td>0.6600</td><td>0.6667</td><td>+0.0067</td><td class="underconfident">underconfident</td><td>[0.2077, 0.9385]</td><td>yes</td></tr>
+<tr><td>7</td><td>[0.7, 0.8)</td><td>3</td><td>0.7433</td><td>0.6667</td><td>-0.0767</td><td class="overconfident">overconfident</td><td>[0.2077, 0.9385]</td><td>yes</td></tr>
+<tr><td>8</td><td>[0.8, 0.9)</td><td>3</td><td>0.8433</td><td>1.0000</td><td>+0.1567</td><td class="underconfident">underconfident</td><td>[0.4385, 1.0000]</td><td>yes</td></tr>
+<tr><td>9</td><td>[0.9, 1]</td><td>2</td><td>0.9250</td><td>1.0000</td><td>+0.0750</td><td class="underconfident">underconfident</td><td>[0.3424, 1.0000]</td><td>yes</td></tr>
+</tbody>
+</table>
+<p class="caption">Findings: ece_varies_with_bins, all_bins_cover_diagonal</p>
+<ol class="laws">
+<li>SCHEMA LAW: the envelope and the artefact both carry the schema id.</li>
+<li>RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the ec: prefix and stdout stays pure (HTML, or JSON with --json).</li>
+<li>ORDER LAW: bins render in ascending bin index, empty bins included and marked; the curve joins the non-empty bins in that same order, so the leftmost marker is the lowest-confidence bin. No row is ever sorted by a statistic, so the worst bin cannot jump to the top of the table.</li>
+<li>COUNT LAW: at least 2 items (ec:item_count, rc 1) with unique names (ec:duplicate_item).</li>
+<li>RANGE LAW: confidence is a fraction in [0, 1] (ec:confidence_out_of_range) and correct is exactly the string 0 or 1 (ec:bad_correct); non-numeric confidence is ec:bad_confidence.</li>
+<li>BIN LAW: bin index = min(floor(p * M), M - 1): equal-width bins over [0, 1] with the last bin absorbing p == 1.0.</li>
+<li>EMPTY LAW: an empty bin is carried with n == 0 and no statistics, and is excluded from ECE, MCE, the worst bin and the direction.</li>
+<li>GAP LAW: gap = accuracy - mean_confidence per non-empty bin, in exact rationals; positive is underconfident, negative overconfident.</li>
+<li>ECE LAW: ECE = sum over non-empty bins of (n_b / N) * |gap_b| in exact rationals; MCE = max |gap_b|; ECE &lt;= MCE &lt;= 1.</li>
+<li>BRIER LAW: Brier = mean((p - y)^2) over all items, unweighted and binning-independent, in exact rationals.</li>
+<li>WORST LAW: worst_bin is the non-empty bin with the largest |gap|; the lowest bin index wins a tie.</li>
+<li>DIRECTION LAW: direction is the sign of sum(n_b * gap_b) over non-empty bins, named underconfident / overconfident / calibrated.</li>
+<li>WILSON LAW: every non-empty bin carries a Wilson 95% interval on its accuracy (z = 1.959963984540054) clamped to [0, 1]; a bin with n == 0 carries none.</li>
+<li>COVER LAW: interval_covers_diagonal is true when the Wilson interval contains that bin&#x27;s mean confidence, so the bin is not distinguishable from calibrated at 95%.</li>
+<li>SWEEP LAW: ECE and MCE are recomputed at every bin count in --sweep, in command-line order, and ece_spread is max - min over that sweep.</li>
+<li>FINDING LAW: ece_varies_with_bins is reported when ece_spread &gt; 0 and all_bins_cover_diagonal when every non-empty bin&#x27;s interval covers its mean confidence; findings are results, not errors.</li>
+<li>GATE LAW: fewer than 2 non-empty bins at the primary bin count gates at rc 3 (ec:no_curve).</li>
+<li>TABLE-TWIN LAW: every bin is mirrored by a table row carrying n, mean confidence, accuracy, gap, band, the Wilson interval and the cover flag.</li>
+<li>OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.</li>
+<li>ENVELOPE LAW: results.json carries schema, counts, per-bin statistics, ECE, MCE, Brier, worst bin, direction, the bin sweep, findings, laws and sources; the sources never enter the artefact.</li>
+</ol>
+<footer>schema l3-portfolio/ece-calibration-curve/v1 · source ece_calibration_curve_example.csv · no external reference</footer>
+</body>
+</html>

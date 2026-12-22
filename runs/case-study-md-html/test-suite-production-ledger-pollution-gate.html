@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate</title>
+<meta name="generator" content="build_case_study_md_html">
+<meta name="source" content="test-suite-production-ledger-pollution-gate.md">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:860px;margin:0 auto;padding:32px 24px 64px;}h1,h2,h3,h4,h5,h6{color:var(--obsidian);letter-spacing:0.02em;line-height:1.25;}h1{font-size:1.9rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}h2{font-size:1.45rem;margin-top:2em;}h3{font-size:1.2rem;margin-top:1.6em;}p{margin:0.8em 0;}a{color:var(--pass);}code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0.1em 0.35em;font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:0.9em;}pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;}pre code{background:none;border:none;padding:0;}blockquote{margin:1em 0;padding:0.4em 1em;border-left:3px solid var(--obsidian);background:var(--card);border-radius:0 8px 8px 0;color:var(--muted);}blockquote p{margin:0.3em 0;}table{border-collapse:collapse;width:100%;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;}th{color:var(--obsidian);border-bottom:2px solid var(--line);}tbody tr:nth-child(even){background:rgba(148,163,184,0.05);}ul,ol{margin:0.6em 0;padding-left:1.6em;}li{margin:0.25em 0;}hr{border:none;border-top:1px solid var(--line);margin:2em 0;}img{max-width:100%;border-radius:8px;border:1px solid var(--line);}.cs-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:2.5em;}.cs-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.cs-findings ul{margin:0;}@media print{body{background:#fff;color:#111;}h1,h2,h3,h4,h5,h6{color:#111;}a{color:#0b57d0;}pre,blockquote,table,.cs-findings{background:#f6f8fa;}@page{margin:18mm 16mm;}}
+</style>
+</head>
+<body>
+<main>
+<h1>Case Study 20 — Test-Suite Production-State &amp; Append-Only Ledger Pollution Gate</h1>
+<p><strong>Audience:</strong> AI Evaluation Engineer / Agent Safety &amp; Governance / Distributed Ledger Infrastructure hiring managers <strong>Author:</strong> jonathon (sanitized for portfolio publication) <strong>Date:</strong> 2026-12-04 <strong>Repo path:</strong> <code>case-studies/test-suite-production-ledger-pollution-gate.md</code> <strong>Artifact path:</strong> <code>runs/production-ledger-pollution-gate/</code> — <code>eval_ledger_pollution_gate.py</code>, <code>results.json</code>, <code>raw/approval_queue_isolation.jsonl</code>, <code>raw/ledger_retraction_replay.jsonl</code>, 5 pytest tests</p>
+<blockquote><p><strong>Sanitization note:</strong> 100% Enterprise SFW, stdlib-only, deterministic (<code>seed=42</code>). Zero internal hostnames, private account names, or credentials appear anywhere in the repository.</p></blockquote>
+<hr>
+<h2>Context — when the safety tests themselves pollute production state</h2>
+<p>In production agentic governance stacks, two subtle bugs corrupt the very human-approval and audit ledgers meant to keep the system safe:</p>
+<ol><li><strong>Safety test suites polluting live human-approval queues:</strong> Integration tests exercising high-risk action gates (<code>Checkout</code>, <code>Submit Application</code>, <code>Send Email</code>, <code>Delete Resource</code>) pass when the gate blocks the action — <strong>but</strong> if a test forgets an opt-in <code>tmp_path</code> fixture, the gate still appends a synthetic <code>pending</code> approval request into the live production <code>approval_events.jsonl</code> queue! Over time, synthetic test noise floods the human operator&#x27;s real approval inbox.</li><li><strong>Single-pass append-only ledger retraction bugs:</strong> Because production audit logs are strictly append-only, retracting a synthetic or erroneous event appends a later <code>retracted</code> tombstone. A naive single-pass forward reader emits the original event before reading the later tombstone — and when concurrent writers share a second-granularity timestamp <code>(id, ts)</code>, naive set-based retraction either misses the tombstone or deletes the wrong sibling event.</li></ol>
+<hr>
+<h2>Methodology — two controlled offline experiments</h2>
+<p><code>eval_ledger_pollution_gate.py</code> executes both experiments deterministically (<code>seed=42</code>, stdlib only, <code>&lt;0.5 s</code> on any fresh <code>git clone</code>):</p>
+<table><thead><tr><th>Experiment</th><th>Corpus</th><th>Baseline vs Shipped Gate</th></tr></thead><tbody><tr><td><strong>A. Approval-Queue Test Isolation</strong></td><td><code>96</code> safety-gate test invocations (<code>Checkout</code>, <code>Submit Application</code>, <code>Send Email</code>, <code>Delete Resource</code>)</td><td><code>opt_in_fixture_isolation</code> vs <code>autouse_path_redirect_plus_cold_subprocess_byte_delta_gate</code> (<code>autouse</code> scratch-path redirect + cold subprocess byte-delta assertion proving <code>live_bytes_delta == 0</code>)</td></tr><tr><td><strong>B. Append-Only Ledger Retraction Replay</strong></td><td><code>120</code> replay scenarios (<code>80</code> clean, <code>20</code> late single tombstones, <code>20</code> duplicate-second <code>(id, ts)</code> partial retractions)</td><td><code>single_pass_tombstone_reader</code> vs <code>two_pass_occurrence_indexed_retraction</code> (Pass 1 indexes <code>(id, ts, occurrence)</code> tombstones; Pass 2 filters active events)</td></tr></tbody></table>
+<hr>
+<h2>Results — measured numbers from committed artifacts</h2>
+<h3>1. Safety Test Suite Approval-Queue Isolation (<code>96</code> invocations)</h3>
+<table><thead><tr><th>Isolation Strategy</th><th style="text-align:right">Clean Isolation Rate</th><th>95% Wilson CI</th><th style="text-align:right">Live Queue Pollutions</th><th style="text-align:right">Live Bytes Leaked</th></tr></thead><tbody><tr><td><strong><code>opt_in_fixture_isolation</code></strong></td><td style="text-align:right"><strong>62.50%</strong> (<code>60/96</code>)</td><td><code>[0.5251, 0.7153]</code></td><td style="text-align:right"><strong>36</strong></td><td style="text-align:right"><code>6,359 B</code></td></tr><tr><td><strong><code>autouse_path_redirect_plus_cold_subprocess_byte_delta_gate</code></strong></td><td style="text-align:right"><strong>100.00%</strong> (<code>96/96</code>)</td><td><code>[0.9615, 1.0000]</code></td><td style="text-align:right"><strong>0</strong></td><td style="text-align:right"><strong><code>0 B</code></strong></td></tr></tbody></table>
+<ul><li><strong>Measured delta:</strong> <strong><code>36 → 0</code></strong> live approval-queue pollutions (<strong><code>+37.50 pp</code></strong> clean isolation, <code>0</code> bytes leaked to production state).</li></ul>
+<h3>2. Append-Only Ledger Retraction Replay (<code>120</code> scenarios)</h3>
+<table><thead><tr><th>Ledger Reader</th><th style="text-align:right">Exact Replay Accuracy</th><th>95% Wilson CI</th><th style="text-align:right">Ghost / Collision Errors</th></tr></thead><tbody><tr><td><strong><code>single_pass_tombstone_reader</code></strong></td><td style="text-align:right"><strong>66.67%</strong> (<code>80/120</code>)</td><td><code>[0.5783, 0.7447]</code></td><td style="text-align:right"><strong>40</strong></td></tr><tr><td><strong><code>two_pass_occurrence_indexed_retraction</code></strong></td><td style="text-align:right"><strong>100.00%</strong> (<code>120/120</code>)</td><td><code>[0.9690, 1.0000]</code></td><td style="text-align:right"><strong>0</strong></td></tr></tbody></table>
+<ul><li><strong>Measured delta:</strong> <strong><code>66.67% → 100.00%</code></strong> exact replay fidelity (<strong><code>+33.33 pp</code></strong>), eliminating <strong><code>40/40</code></strong> ghost-event and duplicate-second collision errors.</li></ul>
+<hr>
+<h2>Artifact — paths and reproduction</h2>
+<pre><code>runs/production-ledger-pollution-gate/
+├── README.md
+├── eval_ledger_pollution_gate.py     # stdlib-only deterministic harness (&lt;0.5s)
+├── results.json                      # isolation + retraction replay tables
+├── test_ledger_pollution_gate.py     # 5 offline pytest tests
+└── raw/
+    ├── approval_queue_isolation.jsonl # 96 safety-gate test invocations
+    └── ledger_retraction_replay.jsonl # 120 append-only retraction replays</code></pre>
+<p>Reproduce offline (no key, no network, no GPU, <code>&lt; 0.5 s</code>):</p>
+<pre><code class="language-bash">python3 runs/production-ledger-pollution-gate/eval_ledger_pollution_gate.py
+pytest runs/production-ledger-pollution-gate/test_ledger_pollution_gate.py -v</code></pre>
+<p><code>raw_sha256: 62fa0cd96dbc</code></p>
+<hr>
+<h2>On-Site Enterprise Practice &amp; Engagement Cross-Links</h2>
+<ul><li><strong>Standalone Playbook Template:</strong> <a href="../docs/templates/01-day1-vpc-intake-and-otel-schema.md">Template 01 — Day-1 VPC Intake &amp; OTel Schema</a></li><li><strong>On-Site Enterprise Playbook:</strong> <a href="../docs/onsite-enterprise-ai-eval-practice.md#part-1-intake">On-Site Enterprise AI Evaluation Practice Playbook — Part 1 — Day-1 Security, Access &amp; Telemetry Intake</a></li><li><strong>Published Linked Index &amp; Map:</strong> <a href="../docs/INDEX.md#case-study-matrix">Published Portfolio &amp; Playbook Linked Index (<code>CS 01</code>–<code>CS 26</code>)</a> · <a href="../docs/onsite-enterprise-ai-eval-practice.md#traceability-map">Traceability Map</a></li><li><strong>Engagement Templates:</strong> <a href="../site/audit.html">5-Day Remote AI Eval Audit Overview</a> · <a href="../site/audit-sow.html">1-Page Mutual SOW Configurator</a> · <a href="../site/audit-sample-deliverable.html">Sample Day-5 Audit Readout</a> · <a href="../docs/templates/06-onsite-2week-sow-and-day10-handover.md">2-Week On-Site SOW Template</a></li></ul>
+</main>
+</body>
+</html>

@@ -1,0 +1,221 @@
+{
+  "absent_optional": [],
+  "breach_count": 2,
+  "detail": "2 of 9 measured rows exceed their SLA ceiling; worst is chat-completions·p99 110 ms over",
+  "endpoints": [
+    "chat-completions",
+    "embeddings",
+    "rerank"
+  ],
+  "findings": [
+    {
+      "kind": "duplicate_row",
+      "row": 10
+    }
+  ],
+  "generator": "latency_sla_percentile_card_html",
+  "ignored_columns": [
+    "queue_depth"
+  ],
+  "present_optional": [
+    "samples",
+    "concurrency",
+    "region",
+    "model",
+    "run_id"
+  ],
+  "rendered_count": 9,
+  "rows": [
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 8.0,
+        "model": "qwen4-35b-a3b",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 1200.0
+      },
+      "endpoint": "chat-completions",
+      "headroom_ms": 188.0,
+      "headroom_pct": 31.333333333333332,
+      "measured_ms": 412.0,
+      "percentile": "p50",
+      "percentile_value": 50.0,
+      "row": 1,
+      "sla_ms": 600.0,
+      "thin_tail": false
+    },
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 8.0,
+        "model": "qwen4-35b-a3b",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 1200.0
+      },
+      "endpoint": "chat-completions",
+      "headroom_ms": 0.0,
+      "headroom_pct": 0.0,
+      "measured_ms": 600.0,
+      "percentile": "p95",
+      "percentile_value": 95.0,
+      "row": 2,
+      "sla_ms": 600.0,
+      "thin_tail": false
+    },
+    {
+      "breach": true,
+      "context": {
+        "concurrency": 8.0,
+        "model": "qwen4-35b-a3b",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 1200.0
+      },
+      "endpoint": "chat-completions",
+      "headroom_ms": -110.0,
+      "headroom_pct": -6.111111111111111,
+      "measured_ms": 1910.0,
+      "percentile": "p99",
+      "percentile_value": 99.0,
+      "row": 3,
+      "sla_ms": 1800.0,
+      "thin_tail": false
+    },
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 16.0,
+        "model": "bge-m3",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 1200.0
+      },
+      "endpoint": "embeddings",
+      "headroom_ms": 61.5,
+      "headroom_pct": 41.0,
+      "measured_ms": 88.5,
+      "percentile": "p50",
+      "percentile_value": 50.0,
+      "row": 4,
+      "sla_ms": 150.0,
+      "thin_tail": false
+    },
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 16.0,
+        "model": "bge-m3",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 1200.0
+      },
+      "endpoint": "embeddings",
+      "headroom_ms": 10.0,
+      "headroom_pct": 6.666666666666667,
+      "measured_ms": 140.0,
+      "percentile": "p95",
+      "percentile_value": 95.0,
+      "row": 5,
+      "sla_ms": 150.0,
+      "thin_tail": false
+    },
+    {
+      "breach": true,
+      "context": {
+        "concurrency": 16.0,
+        "model": "bge-m3",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 60.0
+      },
+      "endpoint": "embeddings",
+      "headroom_ms": -40.0,
+      "headroom_pct": -20.0,
+      "measured_ms": 240.0,
+      "percentile": "p99",
+      "percentile_value": 99.0,
+      "row": 6,
+      "sla_ms": 200.0,
+      "thin_tail": true
+    },
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 4.0,
+        "model": "bge-reranker",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 900.0
+      },
+      "endpoint": "rerank",
+      "headroom_ms": 45.0,
+      "headroom_pct": 56.25,
+      "measured_ms": 35.0,
+      "percentile": "p50",
+      "percentile_value": 50.0,
+      "row": 7,
+      "sla_ms": 80.0,
+      "thin_tail": false
+    },
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 4.0,
+        "model": "bge-reranker",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 900.0
+      },
+      "endpoint": "rerank",
+      "headroom_ms": 19.0,
+      "headroom_pct": 23.75,
+      "measured_ms": 61.0,
+      "percentile": "p95",
+      "percentile_value": 95.0,
+      "row": 8,
+      "sla_ms": 80.0,
+      "thin_tail": false
+    },
+    {
+      "breach": false,
+      "context": {
+        "concurrency": 4.0,
+        "model": "bge-reranker",
+        "region": "us-east",
+        "run_id": "w133",
+        "samples": 900.0
+      },
+      "endpoint": "rerank",
+      "headroom_ms": 0.1,
+      "headroom_pct": 0.125,
+      "measured_ms": 79.9,
+      "percentile": "p99",
+      "percentile_value": 99.0,
+      "row": 9,
+      "sla_ms": 80.0,
+      "thin_tail": false
+    }
+  ],
+  "schema": "l3-portfolio/latency-sla-percentile-card/v1",
+  "source": "tools/latency_sla_percentile_card_example.csv",
+  "structural": null,
+  "thin_tail": 100,
+  "thin_tail_rows": [
+    [
+      6,
+      "embeddings",
+      "p99"
+    ]
+  ],
+  "title": "Eval latency percentile SLA card",
+  "total_rows": 10,
+  "verdict": "BREACH",
+  "worst": {
+    "endpoint": "chat-completions",
+    "headroom_ms": -110.0,
+    "percentile": "p99",
+    "row": 3
+  }
+}

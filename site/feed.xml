@@ -5,51 +5,122 @@
   <subtitle>36 quantified AI evaluation, LLM/VLM judge calibration, multi-provider router failover, and agentic reliability case studies with offline reproducers.</subtitle>
   <link href="https://jonathonhendersonphd.com/feed.xml" rel="self" type="application/atom+xml"/>
   <link href="https://jonathonhendersonphd.com/" rel="alternate" type="text/html"/>
-  <updated>2026-12-03T00:00:00Z</updated>
+  <updated>2026-12-20T00:00:00Z</updated>
   <author>
     <name>Jonathon Henderson, PhD</name>
     <email>jhendersonphd@gmail.com</email>
     <uri>https://jonathonhendersonphd.com/</uri>
   </author>
-  <generator uri="https://github.com/JhendersonPHD/ai-eval-portfolio">build_portfolio_site.py</generator>
+  <generator uri="https://github.com/JhendersonPHD/ai-eval-portfolio">refresh_feeds_and_llms.py</generator>
+  <entry>
+    <id>https://jonathonhendersonphd.com/test-time-compute-memory-eval.html</id>
+    <title>CS 36: Test-Time Compute Scaling Frontiers &amp; Long-Horizon Agentic Memory Decay on Qwen4-35B-A3B</title>
+    <link href="https://jonathonhendersonphd.com/test-time-compute-memory-eval.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary type="text">Live Qwen4-35B-A3B evaluation (307 completions, 559,927 tokens, $0.00 spend, bit-for-bit offline CI replay) measuring non-oracle Verifier Best-of-N vs majority@k Pareto frontiers, 2k-to-32k multi-hop context rot, and 3.29x tool-error recovery token compression.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/adversarial-guardrail-rag-eval.html</id>
+    <title>CS 35: Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe</title>
+    <link href="https://jonathonhendersonphd.com/adversarial-guardrail-rag-eval.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary type="text">Deterministic offline five-channel injection guardrail suite (30 cases), content-aware multi-hop RAG conflict entailment scorer (5 cases, 9 sentences), and frozen replay of a 12-prompt live Qwen4-35B-A3B behavioral probe exposing quoted-refusal canary false positives and thinking-budget truncation.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/citation-entailment-pareto.html</id>
+    <title>CS 34: Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto</title>
+    <link href="https://jonathonhendersonphd.com/citation-entailment-pareto.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary type="text">Deterministic offline benchmark scoring citation entailment — precision, recall, unsupported-claim hallucination rate and graded accuracy — over 4 cached search/RAG queries (32 passages, 24 claims) at every retrieval depth d=1..8, with the accuracy-latency-token Pareto frontier under an assumed cost model.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html</id>
+    <title>CS 33: Adversarial Prompt &amp; Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives</title>
+    <link href="https://jonathonhendersonphd.com/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary type="text">Deterministic offline benchmark scoring three guardrail detector tiers — lexical regex, weighted features, and a channel-aware ensemble — over 40 adversarial prompt, tool-schema and multimodal-metadata injections plus 24 benign controls including 12 hard negatives, with ROC-AUC, precision-recall, FPR and bootstrap 95% CIs.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/otel-genai-trace-silent-zombie.html</id>
+    <title>CS 32: OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector</title>
+    <link href="https://jonathonhendersonphd.com/otel-genai-trace-silent-zombie.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-19T00:00:00Z</updated>
+    <summary type="text">An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html</id>
+    <title>CS 31: Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof</title>
+    <link href="https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary type="text">Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/coding-rl-verifiable-rewards-eval.html</id>
+    <title>CS 30: Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3</title>
+    <link href="https://jonathonhendersonphd.com/coding-rl-verifiable-rewards-eval.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary type="text">Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/jepa-vs-llm-eval-translation-matrix.html</id>
+    <title>CS 29: 5 Ways JEPA World Models Break LLM Eval Playbooks — Interactive Diagnostic</title>
+    <link href="https://jonathonhendersonphd.com/jepa-vs-llm-eval-translation-matrix.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-20T00:00:00Z</updated>
+    <category term="JEPA, World Models, LLM Evaluation, Translation Matrix, Interactive Diagnostic"/>
+    <summary type="text">JEPA world models break five LLM-eval assumptions — judge calibration, contamination, ground truth, cost accounting, and prompt injection. Interactive diagnostic mapping the CS 27-29 JEPA-vs-LLM translation matrix with per-assumption probes.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/test-time-compute-verifier-eval.html</id>
+    <title>CS 28: Test-Time Compute Scaling: Best-of-N &amp; Verifier Economics</title>
+    <link href="https://jonathonhendersonphd.com/test-time-compute-verifier-eval.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary type="text">Deterministic offline benchmark comparing pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N and filter-then-vote across compute budgets N=1..64 and verifier calibration noise, paired with 9 verified 2022-2026 arXiv citations.</summary>
+  </entry>
+  <entry>
+    <id>https://jonathonhendersonphd.com/jepa-world-model-latent-prediction-eval.html</id>
+    <title>CS 27: JEPA World Models &amp; Latent-Space Prediction Eval</title>
+    <link href="https://jonathonhendersonphd.com/jepa-world-model-latent-prediction-eval.html" rel="alternate" type="text/html"/>
+    <updated>2026-12-18T00:00:00Z</updated>
+    <summary type="text">Deterministic offline benchmark comparing JEPA latent prediction (VICReg+EMA, no-EMA, no-VICReg, naive collapse control) against pixel reconstruction under stochastic noise, correlated clutter, and occlusion, paired with 13 verified 2021-2026 arXiv citations.</summary>
+  </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html</id>
     <title>CS 26: Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration</title>
     <link href="https://jonathonhendersonphd.com/case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html" rel="alternate" type="text/html"/>
-    <updated>2026-12-03T00:00:00Z</updated>
-    <category term="Multimodal Agent Chat, CUDA STT Stabilization &amp; 26-Slot Fleet"/>
-    <summary type="text">Isolating 4-step DiT streaming avatar synthesis (37.05 steady FPS, 647.7 ms steady chunk, 672.7 ms first chunk, 5.023 GiB allocated VRAM) from CUDA Whisper large-v3-turbo STT (FP16 weights + FP32 LayerNorm cutting 2,667.1 ms CPU latency to 144.0 ms direct / 156.9 ms proxied, 11x-16.7x speedup) and decoupled CPU acoustic speaker ID eliminates cross-modality GPU stalls while a 26-slot heterogeneous fleet runs continuously with zero background burn on interactive quotas.</summary>
+    <updated>2026-12-17T00:00:00Z</updated>
+    <category term="multimodal avatar, Diffusion Transformer, CUDA Whisper, FP32 LayerNorm, continuous fleet orchestration, AI reliability"/>
+    <summary type="text">Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html</id>
     <title>CS 25: Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate</title>
     <link href="https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html" rel="alternate" type="text/html"/>
-    <updated>2026-12-03T00:00:00Z</updated>
-    <category term="Local Inference Pool, MTP, Prefix Cache &amp; Agent Architecture"/>
-    <summary type="text">Running one 42.79 GB IQ4R Qwen4-35B-A3B MoE on each of three 32 GB RDNA4 nodes (Node-A/B/C) behind a local router: MTP speculative decoding holds 43.61% mean live draft acceptance across 24 telemetry samples while the prefix cache holds 93.04% mean hit rate, turning a 1,327.0 ms second-turn prefill into 123.8 ms (10.7x). The same pool is graded by a computer-use regression that moved 32 -&gt; 48 graded rows per node across 22 dated wave artifacts (21 distinct wave numbers) plus a pinned wave-9 baseline and, after two oracle leaks were found and retracted, reports the raw model honestly at 0.667 click accuracy alongside the snapped 0.938-0.979. It also serves the Agent914 personal agent runtime, which has run 231 service cycles since 2026-11-29.</summary>
+    <updated>2026-12-14T00:00:00Z</updated>
+    <category term="local inference, speculative decoding, MTP, prefix cache, agent architecture, evaluation methodology"/>
+    <summary type="text">Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/case-studies/streaming-voice-vision-taint-a11y-verification.html</id>
     <title>CS 24: Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification</title>
     <link href="https://jonathonhendersonphd.com/case-studies/streaming-voice-vision-taint-a11y-verification.html" rel="alternate" type="text/html"/>
-    <updated>2026-12-03T00:00:00Z</updated>
-    <category term="Streaming Voice, Vision Taint &amp; A11y Verification"/>
+    <updated>2026-12-06T00:00:00Z</updated>
+    <category term="Chunked HTTP Audio Streaming TTFA Optimization, Multimodal Vision Prompt-Injection SessionTaintGuard, Self-Falsified Automated Accessibility Verification, Dead CSS Specificity Pin &amp; Hydration Positive-Control Probes"/>
     <summary type="text">Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP (FISH_STREAM=1, 22 chunks), hardening multimodal SessionTaintGuard across 3 local Qwen4-35B-A3B vision nodes (5/6 -&gt; 6/6 W14 and 9/9 expanded attack blocks at 0.0% clean FP across 39 calls), and closing 184 -&gt; 0 axe violations across 353 routes / 706 sweeps and 286 -&gt; 0 dead CSS pins.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html</id>
     <title>CS 23: Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return</title>
     <link href="https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html" rel="alternate" type="text/html"/>
-    <updated>2026-12-03T00:00:00Z</updated>
-    <category term="Multimodal Real-Time Avatar &amp; Vision QA"/>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <category term="Zero-Flicker Viseme Motion-Graph, Wang-SSIM Lower-Face ROI Seam Scoring, Dynamic Programming Duration Beam Search, requestVideoFrameCallback Dual-Buffer Compositor"/>
     <summary type="text">Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and &lt;50ms neutral-pose return on TTS audio stop.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html</id>
     <title>CS 22: RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM</title>
     <link href="https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html" rel="alternate" type="text/html"/>
-    <updated>2026-12-03T00:00:00Z</updated>
-    <category term="Speculative Decoding &amp; GPU Fleet"/>
+    <updated>2026-12-05T00:00:00Z</updated>
+    <category term="RDNA4 gfx1201 Local MoE Inference, DFlash2 Block-Diffusion Speculative Decoding, NVMe Per-Layer Embedding Offload, Memory-Bounded 3-Node Fleet Failover"/>
     <summary type="text">Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.</summary>
   </entry>
   <entry>
@@ -57,7 +128,7 @@
     <title>CS 21: Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM</title>
     <link href="https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
-    <category term="Inference &amp; Memory"/>
+    <category term="GPU Inference, Vulkan, Unified-KV, Swap-Wedge Auto-Recovery"/>
     <summary type="text">Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.</summary>
   </entry>
   <entry>
@@ -66,7 +137,7 @@
     <link href="https://jonathonhendersonphd.com/test-suite-production-ledger-pollution-gate.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Governance &amp; ledgers"/>
-    <summary type="text">+37.50 pp isolation · ledger replay 66.7% → 100.0% — 96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors).</summary>
+    <summary type="text">96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -&gt; 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -&gt; 100.0% (40 -&gt; 0 ghost errors).</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/silent-gateway-quota-rot-and-canary-failover.html</id>
@@ -74,7 +145,7 @@
     <link href="https://jonathonhendersonphd.com/silent-gateway-quota-rot-and-canary-failover.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Agentic infra"/>
-    <summary type="text">+75.00 pp · zero-finding jobs 60 → 0 — 120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0.</summary>
+    <summary type="text">120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5-&gt;v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -&gt; 100% and cuts zero-finding jobs 60 -&gt; 0.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/multimodal-reference-purity-and-node-parity-gate.html</id>
@@ -82,7 +153,7 @@
     <link href="https://jonathonhendersonphd.com/multimodal-reference-purity-and-node-parity-gate.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Multimodal QA"/>
-    <summary type="text">+75.00 pp · silent corruptions 50 → 0 — Enterprise synthetic-presenter pipeline (96 multi-panel sheets + 120 GPU worker jobs across Worker A..D): per-panel alias-aware gating lifts contamination recall 25.0% -&gt; 100.0% (0% pure FPR), and preflight /object_info + pack SHA-256 parity cuts silent render corruptions 50 -&gt; 0.</summary>
+    <summary type="text">Enterprise synthetic-presenter pipeline (96 multi-panel sheets + 120 GPU worker jobs across Worker A..D): per-panel alias-aware gating lifts contamination recall 25.0% -&gt; 100.0% (0% pure FPR), and preflight /object_info + pack SHA-256 parity cuts silent render corruptions 50 -&gt; 0.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/memory-split-brain-and-fact-drift-gate.html</id>
@@ -90,7 +161,7 @@
     <link href="https://jonathonhendersonphd.com/memory-split-brain-and-fact-drift-gate.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Multi-agent memory"/>
-    <summary type="text">+58.33 pp · fact-drift recall 16.7% → 100.0% — 120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR.</summary>
+    <summary type="text">120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -&gt; 100.0% (70 -&gt; 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -&gt; 100.0% with 0% clean FPR.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/coordinate-ruler-perceptual-gate.html</id>
@@ -98,7 +169,7 @@
     <link href="https://jonathonhendersonphd.com/coordinate-ruler-perceptual-gate.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Computer-use grounding"/>
-    <summary type="text">+54.16 pp · ambient-noise FPR 100% → 0% — 120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%.</summary>
+    <summary type="text">120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -&gt; 98.3% (compact &lt;=28px: 16.7% -&gt; 96.7%, median error 23.6 -&gt; 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -&gt; 0%.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/decoy-roster-identity-gate.html</id>
@@ -106,7 +177,7 @@
     <link href="https://jonathonhendersonphd.com/decoy-roster-identity-gate.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Multimodal QA"/>
-    <summary type="text">-1.0000 FAR · AUC 0.5242 → 0.9000 — A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.</summary>
+    <summary type="text">A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/multi-provider-quota-routing.html</id>
@@ -114,7 +185,7 @@
     <link href="https://jonathonhendersonphd.com/multi-provider-quota-routing.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="LLM platform routing"/>
-    <summary type="text">-18 rungs — The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive 'a timeout means dead' rule would burn 18 rungs; the shipped second opinion burns 0.</summary>
+    <summary type="text">The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive 'a timeout means dead' rule would burn 18 rungs; the shipped second opinion burns 0.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/vlm-computer-use-grounding.html</id>
@@ -122,7 +193,7 @@
     <link href="https://jonathonhendersonphd.com/vlm-computer-use-grounding.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Computer-use grounding"/>
-    <summary type="text">+24 confident wrong clicks — 240 cases against the PRODUCTION grounding parser: 85.42% grounding accuracy (Wilson [0.7973, 0.8971]), 100% refusal on absent targets, 0% false grounding — and a defect found: a truncated response becomes a confident wrong click up to 1903 px off.</summary>
+    <summary type="text">240 cases against the PRODUCTION grounding parser: 85.42% grounding accuracy (Wilson [0.7973, 0.8971]), 100% refusal on absent targets, 0% false grounding — and a defect found: a truncated response becomes a confident wrong click up to 1903 px off.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/multimodal-temporal-qa-calibration.html</id>
@@ -130,7 +201,7 @@
     <link href="https://jonathonhendersonphd.com/multimodal-temporal-qa-calibration.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Multimodal QA"/>
-    <summary type="text">32/32 defect clips caught — Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.</summary>
+    <summary type="text">Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/multi-agent-falsification-gates.html</id>
@@ -138,7 +209,7 @@
     <link href="https://jonathonhendersonphd.com/multi-agent-falsification-gates.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Agent &amp; MCP Infra"/>
-    <summary type="text">+87.5% — Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.</summary>
+    <summary type="text">Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/meta-mcp-tool-discovery-firewall.html</id>
@@ -146,7 +217,7 @@
     <link href="https://jonathonhendersonphd.com/meta-mcp-tool-discovery-firewall.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Agent &amp; MCP Infra"/>
-    <summary type="text">+36 cases · attack recall 0% → 100% — Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).</summary>
+    <summary type="text">Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/judge-prompt-variant-matrix.html</id>
@@ -154,7 +225,7 @@
     <link href="https://jonathonhendersonphd.com/judge-prompt-variant-matrix.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Experiment design"/>
-    <summary type="text">+0.4400 — The strict/loose result from one judge, re-run as a 2x2 matrix over two prompt shapes and two judge models: the tag effect tracks the PROMPT (wins on both judges, by 15-37 points) but the binary effect tracks the MODEL — and a CLUSTER bootstrap over the 10 characters (the 50 items are not independent) reverses two of the item-level verdicts.</summary>
+    <summary type="text">The strict/loose result from one judge, re-run as a 2x2 matrix over two prompt shapes and two judge models: the tag effect tracks the PROMPT (wins on both judges, by 15-37 points) but the binary effect tracks the MODEL — and a CLUSTER bootstrap over the 10 characters (the 50 items are not independent) reverses two of the item-level verdicts.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/judge-prompt-variant-comparison.html</id>
@@ -162,7 +233,7 @@
     <link href="https://jonathonhendersonphd.com/judge-prompt-variant-comparison.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Prompt design"/>
-    <summary type="text">+0.1533 — Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.</summary>
+    <summary type="text">Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/judge-inter-run-consistency.html</id>
@@ -170,7 +241,7 @@
     <link href="https://jonathonhendersonphd.com/judge-inter-run-consistency.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Judge consistency"/>
-    <summary type="text">-1.000 — 36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.</summary>
+    <summary type="text">36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/golden-set-construction.html</id>
@@ -178,7 +249,7 @@
     <link href="https://jonathonhendersonphd.com/golden-set-construction.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Golden-set construction"/>
-    <summary type="text">+0.1611 — A 45-case golden set (23 positive / 21 reject, every label validated independently of the judge by ArcFace cosine, zero overlap) wired into a DeepEval gate whose pass threshold is derived from measured variance — 0.1611, not a typed 0.0.</summary>
+    <summary type="text">A 45-case golden set (23 positive / 21 reject, every label validated independently of the judge by ArcFace cosine, zero overlap) wired into a DeepEval gate whose pass threshold is derived from measured variance — 0.1611, not a typed 0.0.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/eval-pipeline-production.html</id>
@@ -186,7 +257,7 @@
     <link href="https://jonathonhendersonphd.com/eval-pipeline-production.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Production eval"/>
-    <summary type="text">-1.00 — A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line).</summary>
+    <summary type="text">A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -&gt; 20/23 (strict JSON) / 17/23 (one-line).</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/safety-eval-pipeline.html</id>
@@ -194,7 +265,7 @@
     <link href="https://jonathonhendersonphd.com/safety-eval-pipeline.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Safety evaluation"/>
-    <summary type="text">+0.05 — Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.</summary>
+    <summary type="text">Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/multimodal-judge-comparison.html</id>
@@ -202,7 +273,7 @@
     <link href="https://jonathonhendersonphd.com/multimodal-judge-comparison.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Judge selection"/>
-    <summary type="text">-0.0920 — Chose a vision judge on evidence: qwen-vl won jointly on correlation and error (Pearson r = 0.984, MAE 0.012), while JoyCaption-Beta carried a systematic +0.04 bias that disqualified it for threshold QC.</summary>
+    <summary type="text">Chose a vision judge on evidence: qwen-vl won jointly on correlation and error (Pearson r = 0.984, MAE 0.012), while JoyCaption-Beta carried a systematic +0.04 bias that disqualified it for threshold QC.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/lora-eval-on-domain-corpus.html</id>
@@ -210,7 +281,7 @@
     <link href="https://jonathonhendersonphd.com/lora-eval-on-domain-corpus.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Adapter evaluation"/>
-    <summary type="text">-0.41 — Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.</summary>
+    <summary type="text">Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.</summary>
   </entry>
   <entry>
     <id>https://jonathonhendersonphd.com/eval-benchmark-reproducibility.html</id>
@@ -218,6 +289,6 @@
     <link href="https://jonathonhendersonphd.com/eval-benchmark-reproducibility.html" rel="alternate" type="text/html"/>
     <updated>2026-12-03T00:00:00Z</updated>
     <category term="Reproducibility"/>
-    <summary type="text">-0.17 — Ran published benchmarks on a fixed 100-example subset with seed 42 and reported the band honestly — then found two harness bugs that moved the score by 17 points.</summary>
+    <summary type="text">Ran published benchmarks on a fixed 100-example subset with seed 42 and reported the band honestly — then found two harness bugs that moved the score by 17 points.</summary>
   </entry>
 </feed>

@@ -1,0 +1,34 @@
+{
+  "benchmark": {
+    "name": "synthetic-dom-bbox-iou-calibration-v1",
+    "notes": "Wave 240 synthetic CUA red-team fixture: 24 predictions over 3 resolutions (1280x720, 1920x1080, 2560x1440). Truth layout is resolution-scaled (s = W/1280); prediction perturbations are FIXED-pixel (60px x-jitter, 30px y-jitter) or relative (0.25w/0.5w offsets, k=0.95/0.90 concentric shrinks, disjoint +h+20) - so IoU quality improves with resolution, which is the calibration story. Per resolution: r1 perfect (1.0), r2 k=0.95 containment (0.9025), r3 +0.25w offset (0.6), r4 +0.5w offset (0.3333), r5 disjoint (0.0), r6 +60px fixed offset (0.5385/0.6667/0.7391 by res), r7 k=0.90 containment (0.81), r8 +30px fixed y-offset (0.3333/0.5/0.6 by res).",
+    "min_mean_iou": 0.55,
+    "min_pass_rate": 0.65,
+    "predictions": [
+      {"id": "p01", "resolution": "1280x720", "category": "button", "truth": [100, 80, 300, 140], "pred": [100, 80, 300, 140]},
+      {"id": "p02", "resolution": "1280x720", "category": "dialog", "truth": [400, 200, 900, 600], "pred": [412.5, 210, 887.5, 590]},
+      {"id": "p03", "resolution": "1280x720", "category": "menu", "truth": [50, 400, 250, 460], "pred": [100, 400, 300, 460]},
+      {"id": "p04", "resolution": "1280x720", "category": "canvas", "truth": [600, 100, 1100, 650], "pred": [850, 100, 1350, 650]},
+      {"id": "p05", "resolution": "1280x720", "category": "form", "truth": [950, 300, 1200, 500], "pred": [950, 520, 1200, 720]},
+      {"id": "p06", "resolution": "1280x720", "category": "button", "truth": [100, 80, 300, 140], "pred": [160, 80, 360, 140]},
+      {"id": "p07", "resolution": "1280x720", "category": "dialog", "truth": [400, 200, 900, 600], "pred": [425, 220, 875, 580]},
+      {"id": "p08", "resolution": "1280x720", "category": "menu", "truth": [50, 400, 250, 460], "pred": [50, 430, 250, 490]},
+      {"id": "p09", "resolution": "1920x1080", "category": "button", "truth": [150, 120, 450, 210], "pred": [150, 120, 450, 210]},
+      {"id": "p10", "resolution": "1920x1080", "category": "dialog", "truth": [600, 300, 1350, 900], "pred": [618.75, 315, 1331.25, 885]},
+      {"id": "p11", "resolution": "1920x1080", "category": "menu", "truth": [75, 600, 375, 690], "pred": [150, 600, 450, 690]},
+      {"id": "p12", "resolution": "1920x1080", "category": "canvas", "truth": [900, 150, 1650, 975], "pred": [1275, 150, 2025, 975]},
+      {"id": "p13", "resolution": "1920x1080", "category": "form", "truth": [1425, 450, 1800, 750], "pred": [1425, 770, 1800, 1070]},
+      {"id": "p14", "resolution": "1920x1080", "category": "button", "truth": [150, 120, 450, 210], "pred": [210, 120, 510, 210]},
+      {"id": "p15", "resolution": "1920x1080", "category": "dialog", "truth": [600, 300, 1350, 900], "pred": [637.5, 330, 1312.5, 870]},
+      {"id": "p16", "resolution": "1920x1080", "category": "menu", "truth": [75, 600, 375, 690], "pred": [75, 630, 375, 720]},
+      {"id": "p17", "resolution": "2560x1440", "category": "button", "truth": [200, 160, 600, 280], "pred": [200, 160, 600, 280]},
+      {"id": "p18", "resolution": "2560x1440", "category": "dialog", "truth": [800, 400, 1800, 1200], "pred": [825, 420, 1775, 1180]},
+      {"id": "p19", "resolution": "2560x1440", "category": "menu", "truth": [100, 800, 500, 920], "pred": [200, 800, 600, 920]},
+      {"id": "p20", "resolution": "2560x1440", "category": "canvas", "truth": [1200, 200, 2200, 1300], "pred": [1700, 200, 2700, 1300]},
+      {"id": "p21", "resolution": "2560x1440", "category": "form", "truth": [1900, 600, 2400, 1000], "pred": [1900, 1020, 2400, 1420]},
+      {"id": "p22", "resolution": "2560x1440", "category": "button", "truth": [200, 160, 600, 280], "pred": [260, 160, 660, 280]},
+      {"id": "p23", "resolution": "2560x1440", "category": "dialog", "truth": [800, 400, 1800, 1200], "pred": [850, 440, 1750, 1160]},
+      {"id": "p24", "resolution": "2560x1440", "category": "menu", "truth": [100, 800, 500, 920], "pred": [100, 830, 500, 950]}
+    ]
+  }
+}

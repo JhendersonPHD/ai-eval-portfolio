@@ -1,0 +1,133 @@
+{
+  "categories": [
+    {
+      "case_ids": [
+        "t01",
+        "t02",
+        "t03"
+      ],
+      "cases": 3,
+      "mean_attempts": 2.333,
+      "policies": [
+        "exponential",
+        "exponential_jitter",
+        "fixed"
+      ],
+      "recovered": 2,
+      "recovery_rate": 0.667,
+      "tool_category": "browser"
+    },
+    {
+      "case_ids": [
+        "t04",
+        "t05",
+        "t06"
+      ],
+      "cases": 3,
+      "mean_attempts": 2.333,
+      "policies": [
+        "decorrelated",
+        "exponential_jitter",
+        "linear"
+      ],
+      "recovered": 3,
+      "recovery_rate": 1.0,
+      "tool_category": "shell"
+    },
+    {
+      "case_ids": [
+        "t07",
+        "t08",
+        "t09"
+      ],
+      "cases": 3,
+      "mean_attempts": 2.0,
+      "policies": [
+        "exponential",
+        "fixed",
+        "linear"
+      ],
+      "recovered": 2,
+      "recovery_rate": 0.667,
+      "tool_category": "file_io"
+    },
+    {
+      "case_ids": [
+        "t10",
+        "t11",
+        "t12"
+      ],
+      "cases": 3,
+      "mean_attempts": 2.333,
+      "policies": [
+        "decorrelated",
+        "exponential",
+        "exponential_jitter"
+      ],
+      "recovered": 2,
+      "recovery_rate": 0.667,
+      "tool_category": "network"
+    },
+    {
+      "case_ids": [
+        "t13",
+        "t14",
+        "t15"
+      ],
+      "cases": 3,
+      "mean_attempts": 2.0,
+      "policies": [
+        "exponential_jitter",
+        "fixed",
+        "linear"
+      ],
+      "recovered": 3,
+      "recovery_rate": 1.0,
+      "tool_category": "vision"
+    }
+  ],
+  "census": {
+    "cases": 15,
+    "categories": 5,
+    "policies": 5,
+    "recovered": 12,
+    "unrecovered": 3
+  },
+  "findings": [
+    {
+      "attempts_used": 2,
+      "case_id": "t03",
+      "headroom": 0,
+      "retry_budget": 1,
+      "timeout_policy": "fixed",
+      "tool_category": "browser"
+    },
+    {
+      "attempts_used": 3,
+      "case_id": "t09",
+      "headroom": 0,
+      "retry_budget": 2,
+      "timeout_policy": "exponential",
+      "tool_category": "file_io"
+    },
+    {
+      "attempts_used": 3,
+      "case_id": "t11",
+      "headroom": 0,
+      "retry_budget": 2,
+      "timeout_policy": "decorrelated",
+      "tool_category": "network"
+    }
+  ],
+  "markdown_sha256": "7eab9095a41db8ecd15e8ce22aef844d928d57fc4660aceff83d04808507745a",
+  "policy_census": {
+    "decorrelated": 2,
+    "exponential": 3,
+    "exponential_jitter": 4,
+    "fixed": 3,
+    "linear": 3
+  },
+  "schema": "l3-portfolio/tool-timeout-recovery-table/v1",
+  "title": "Synthetic tool-timeout recovery table",
+  "verdict": "FAIL"
+}

@@ -13,6 +13,49 @@
   function $(sel, scope) { return (scope || document).querySelector(sel); }
   function $$(sel, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(sel)); }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  /* ------------------------------------------------------ W335 focus trap */
+  /* The two <aside role="dialog" aria-modal="true"> drawers are NOT native
+     <dialog> elements, so the UA's showModal() focus trap does not apply to
+     them. Measured before this helper existed: pressing Tab 9 times inside the
+     open deep-dive drawer escaped it 6 times (to skip-link, brand,
+     theme-toggle, ask-trigger, nav-burger) while the dialog still announced
+     itself modal — the ARIA contract and the keyboard reality disagreed, and
+     the ask drawer leaked the same way (6 of 8).
+     #vp-lightbox is a real <dialog> opened with showModal(), and it traps
+     correctly with 0 of 8 escapes; it is the reference, not a target.
+     One trap serves both drawers: focusables are re-derived on every keypress
+     because the drawer body is rebuilt by innerHTML on each open, so a cached
+     list would go stale. */
+  var TRAP_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), ' +
+    'select:not([disabled]), textarea:not([disabled]), ' +
+    '[tabindex]:not([tabindex="-1"])';
+
+  function trapFocus(container) {
+    if (!container) return;
+    container.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Tab') return;
+      var items = $$(TRAP_SELECTOR, container).filter(function (el) {
+        return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+      });
+      if (!items.length) { ev.preventDefault(); return; }
+      var first = items[0];
+      var last = items[items.length - 1];
+      var active = document.activeElement;
+      /* Wraps in both directions: Shift+Tab from the first focusable goes to
+         the last, and Tab from the last goes to the first. Without the
+         reverse wrap the drawer is still escapable backwards. */
+      if (ev.shiftKey && (active === first || !container.contains(active))) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && (active === last || !container.contains(active))) {
+        ev.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   function readJSON(id) {
@@ -396,11 +439,13 @@
   var deepClose = document.getElementById('deep-close');
   if (deepClose) deepClose.addEventListener('click', closeDrawers);
   if (scrim) scrim.addEventListener('click', closeDrawers);
+  trapFocus(drawer);
 
   /* ------------------------------------------------------------ ask drawer */
   var askDrawer = document.getElementById('ask-drawer');
   var askAnswers = document.getElementById('ask-answers');
   var askInput = document.getElementById('ask-input');
+  trapFocus(askDrawer);
 
   var CORPUS = [
     {
@@ -568,8 +613,15 @@
     });
   }
 
+  /* W335: openAsk used to leave `lastFocus` untouched, so Escape restored the
+     STALE target — whichever element last opened the deep drawer (measured:
+     the `cs24` bento tile), not the Ask trigger the user actually pressed.
+     `lastFocus` is a single variable shared by both drawers, so both must
+     record it on open. Focus still lands on the input: closeDrawers runs on
+     the way OUT, so restoring there cannot fight the 60ms focus hand-off. */
   function openAsk() {
     if (!askDrawer) return;
+    lastFocus = document.activeElement;
     askDrawer.hidden = false;
     if (scrim) scrim.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -833,12 +885,89 @@
     dlg.addEventListener('cancel', function () { if (opener && opener.focus) opener.focus(); opener = null; });
   }
 
+  /* ------------------------------------------------- study category filter */
+  /* W255: eval-category (skill) dimension for the #studies explorer.
+     app.js owns the composite filter (lens x failure-mode x keyword x
+     category) and exposes window.__applyStudyFilter; this module owns the
+     category bar UI and pushes its state through data-cat-active on the
+     cards grid, which applyStudyFilter reads. Counts are derived from the
+     live DOM, never hardcoded. */
+  var STUDY_CATS = [
+    { key: 'benchmarks', label: 'Benchmarks & Repro' },
+    { key: 'judges', label: 'Judge Calibration' },
+    { key: 'gates', label: 'Gates & Negatives' },
+    { key: 'infra', label: 'Infra, Fleet & Agentic' }
+  ];
+  function initStudyCatFilter() {
+    var grid = document.querySelector('#studies .cards');
+    if (!grid) return;
+    var cards = $$('.card[data-cat]', grid);
+    var lensBar = document.querySelector('#studies .lens-bar');
+    if (!cards.length || !lensBar) return;
+    var total = cards.length;
+    var counts = {};
+    cards.forEach(function (c) {
+      var k = c.getAttribute('data-cat') || '';
+      counts[k] = (counts[k] || 0) + 1;
+    });
+    var bar = document.createElement('div');
+    bar.className = 'cat-bar';
+    bar.setAttribute('role', 'group');
+    bar.setAttribute('aria-label', 'Filter case studies by eval category');
+    function mkBtn(key, label, n) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'cat-btn' + (key === 'all' ? ' active' : '');
+      b.setAttribute('data-cat', key);
+      b.setAttribute('aria-pressed', key === 'all' ? 'true' : 'false');
+      b.textContent = label + ' (' + n + ')';
+      return b;
+    }
+    bar.appendChild(mkBtn('all', 'All ' + total, total));
+    STUDY_CATS.forEach(function (c) {
+      if (counts[c.key]) bar.appendChild(mkBtn(c.key, c.label, counts[c.key]));
+    });
+    lensBar.parentNode.insertBefore(bar, lensBar);
+    var btns = $$('.cat-btn', bar);
+    function activate(key, syncUrl) {
+      grid.setAttribute('data-cat-active', key);
+      btns.forEach(function (b) {
+        var on = b.getAttribute('data-cat') === key;
+        b.classList.toggle('active', on);
+        b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      if (syncUrl) {
+        try {
+          var u = new URL(window.location.href);
+          if (key === 'all') u.searchParams.delete('cat');
+          else u.searchParams.set('cat', key);
+          window.history.replaceState(null, '', u.toString());
+        } catch (e) {}
+      }
+      if (window.__applyStudyFilter) window.__applyStudyFilter();
+    }
+    btns.forEach(function (b) {
+      b.addEventListener('click', function () { activate(b.getAttribute('data-cat') || 'all', true); });
+    });
+    try {
+      var urlCat = new URLSearchParams(window.location.search).get('cat');
+      if (urlCat && urlCat !== 'all' && counts[urlCat]) activate(urlCat, false);
+    } catch (e) {}
+    document.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Escape') return;
+      if (grid.getAttribute('data-cat-active') && grid.getAttribute('data-cat-active') !== 'all') {
+        activate('all', true);
+      }
+    });
+  }
+
   function boot() {
     sizeField();
     buildField();
     updateProgress();
     markCurrent();
     observeReveals();
+    initStudyCatFilter();
     initVisualProof();
     openDeepLinkedDetails();
     onThemeChange(function () { if (REDUCED) { drawField(0); drawStage(16); } });

@@ -1,0 +1,45 @@
+{
+ "schema": "l3-portfolio/reading-order-card-spec/v1",
+ "site": "site",
+ "note": "W320 reading-order spec: one curated deep-dive card per target role. hrefs are site-relative and must resolve under site/ (CLI law). kind in {index, case-study, video}. Videos are the 30s manifest explainers; every card ends at the site index.",
+ "roles": [
+  {
+   "role": "ai-eval",
+   "title": "AI Eval — Reading Order",
+   "tagline": "Judge calibration, benchmark reproducibility, and test-time-compute evals — in reading order.",
+   "entries": [
+    {"rank": 1, "kind": "video", "href": "media/videos/eval-benchmark-reproducibility-30s.mp4", "title": "Reproducing Public Benchmarks — Honestly (0:30)", "why": "Seed-42 fixed subsets + Wilson 95% CIs, and the two harness bugs that moved a score 17 points."},
+    {"rank": 2, "kind": "video", "href": "media/videos/eval-pipeline-production-30s.mp4", "title": "Eval Pipeline in Production (0:30)", "why": "The production evaluation pipeline end-to-end: what runs, when, and what gates a release."},
+    {"rank": 3, "kind": "video", "href": "media/videos/test-time-compute-verifier-eval-30s.mp4", "title": "Test-Time Compute: Verifier Eval (0:30)", "why": "Verifier-side test-time compute — how much extra inference buys at decision time."},
+    {"rank": 4, "kind": "video", "href": "media/videos/test-time-compute-memory-eval-30s.mp4", "title": "Test-Time Compute: Memory Eval (0:30)", "why": "Memory-side test-time compute eval — retrieval-augmented reasoning under a fixed budget."},
+    {"rank": 5, "kind": "video", "href": "media/videos/lora-eval-on-domain-corpus-30s.mp4", "title": "LoRA Eval on a Domain Corpus (0:30)", "why": "Fine-tune evaluation on a domain corpus: the harness, the held-out set, the verdict."},
+    {"rank": 6, "kind": "index", "href": "index.html", "title": "Site Index — 36 Case Studies + 15 VideoObjects", "why": "The full map; every card above is a deep dive hanging off one of these entries."}
+   ]
+  },
+  {
+   "role": "red-team",
+   "title": "Red-Team — Reading Order",
+   "tagline": "Adversarial prompts, injection guardrails, and taint verification — in reading order.",
+   "entries": [
+    {"rank": 1, "kind": "video", "href": "media/videos/adversarial-prompt-multimodal-injection-guardrail-precision-recall-30s.mp4", "title": "Adversarial Prompt + Multimodal Injection Guardrail (0:30)", "why": "Guardrail precision/recall under adversarial and multimodal injection pressure."},
+    {"rank": 2, "kind": "case-study", "href": "case-studies/streaming-voice-vision-taint-a11y-verification.html", "title": "Streaming Voice + Vision Taint & A11y Verification", "why": "The deep-dive study behind the taint/a11y video: verification gates on a streaming pipeline."},
+    {"rank": 3, "kind": "video", "href": "media/videos/streaming-voice-vision-taint-a11y-verification-30s.mp4", "title": "Streaming Voice + Vision Taint Verification (0:30)", "why": "The 30-second cut of the same study — the fast path before the deep dive."},
+    {"rank": 4, "kind": "index", "href": "index.html", "title": "Site Index — 36 Case Studies + 15 VideoObjects", "why": "The full map; the guardrail family lives under the eval case studies."}
+   ]
+  },
+  {
+   "role": "agent-infra",
+   "title": "Agent Infra — Reading Order",
+   "tagline": "Agent chat fleets, MTP caching, KV recovery, speculative failover, and CUA grounding — in reading order.",
+   "entries": [
+    {"rank": 1, "kind": "case-study", "href": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html", "title": "Realtime Multimodal Agent Chat + Fleet Orchestration", "why": "Start here: the live agent surface and how the fleet behind it is orchestrated."},
+    {"rank": 2, "kind": "case-study", "href": "case-studies/qwen4-3toad-mtp-cache-agent914.html", "title": "Qwen4 3-Toad MTP Cache (Agent 914)", "why": "Multi-token-prediction caching on the toad pool — the serving-side win behind agent latency."},
+    {"rank": 3, "kind": "case-study", "href": "case-studies/unified-kv-vulkan-inference-recovery.html", "title": "Unified KV + Vulkan Inference Recovery", "why": "KV-cache unification and Vulkan-path recovery: what breaks and how it comes back."},
+    {"rank": 4, "kind": "case-study", "href": "case-studies/rdna4-moe-speculative-inference-failover.html", "title": "RDNA4 MoE Speculative Inference Failover", "why": "Speculative decode + failover on RDNA4 — the throughput/failure tradeoff study."},
+    {"rank": 5, "kind": "case-study", "href": "case-studies/zero-flicker-viseme-motion-graph-avatar.html", "title": "Zero-Flicker Viseme + Motion-Graph Avatar", "why": "The realtime avatar path: motion graph + viseme sync without flicker."},
+    {"rank": 6, "kind": "video", "href": "media/videos/cs16-cua-grounding-30s.mp4", "title": "CS 16 CUA Grounding (0:30)", "why": "Computer-use grounding in 30 seconds — the agent's eyes-on-screen eval."},
+    {"rank": 7, "kind": "index", "href": "index.html", "title": "Site Index — 36 Case Studies + 15 VideoObjects", "why": "The full map; infra studies sit beside the eval family."}
+   ]
+  }
+ ]
+}

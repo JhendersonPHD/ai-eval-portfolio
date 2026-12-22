@@ -1,0 +1,112 @@
+{
+ "schema": "l3-portfolio/check-css-contrast/v1",
+ "root": "ops/qa/css_contrast_fixture",
+ "pages": 2,
+ "tokens": 12,
+ "findings": [
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 1,
+   "kind": "contrast_aa_fail",
+   "token": "body-text",
+   "found": "fg=#777777 bg=#ffffff ratio=4.48:1 large=no exempt=no",
+   "fix": "darken/lighten fg or bg until AA passes [needs >= 4.50:1, delta 0.02]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 1,
+   "kind": "contrast_aaa_fail",
+   "token": "body-text",
+   "found": "fg=#777777 bg=#ffffff ratio=4.48:1 large=no exempt=no",
+   "fix": "darken/lighten fg or bg until AAA passes [needs >= 7.00:1, delta 2.52]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 2,
+   "kind": "contrast_aa_fail",
+   "token": "muted",
+   "found": "fg=#999999 bg=#ffffff ratio=2.85:1 large=no exempt=no",
+   "fix": "darken/lighten fg or bg until AA passes [needs >= 4.50:1, delta 1.65]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 2,
+   "kind": "contrast_aaa_fail",
+   "token": "muted",
+   "found": "fg=#999999 bg=#ffffff ratio=2.85:1 large=no exempt=no",
+   "fix": "darken/lighten fg or bg until AAA passes [needs >= 7.00:1, delta 4.15]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 5,
+   "kind": "token_unreadable",
+   "token": "faded",
+   "found": "fg='#zzzzzz' bg='#ffffff'",
+   "fix": "fix the hex: #rgb or #rrggbb required [bad hex]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 7,
+   "kind": "token_unreadable",
+   "token": "no-bg",
+   "found": "fg='#123456' bg=None",
+   "fix": "fix the hex: #rgb or #rrggbb required [bad hex]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 8,
+   "kind": "contrast_aa_large_fail",
+   "token": "big-label",
+   "found": "fg=#aaaaaa bg=#ffffff ratio=2.32:1 large=yes exempt=no",
+   "fix": "darken/lighten fg or bg until AA-large passes [needs >= 3.00:1, delta 0.68]"
+  },
+  {
+   "priority": 1,
+   "page": "bad.json",
+   "line": 8,
+   "kind": "contrast_aaa_large_fail",
+   "token": "big-label",
+   "found": "fg=#aaaaaa bg=#ffffff ratio=2.32:1 large=yes exempt=no",
+   "fix": "darken/lighten fg or bg until AAA-large passes [needs >= 4.50:1, delta 2.18]"
+  },
+  {
+   "priority": 2,
+   "page": "bad.json",
+   "line": 1,
+   "kind": "contrast_large_text_only",
+   "token": "body-text",
+   "found": "fg=#777777 bg=#ffffff ratio=4.48:1 large=no exempt=no",
+   "fix": "large-text escape: passes >= 3.00:1 as large text only"
+  },
+  {
+   "priority": 3,
+   "page": "bad.json",
+   "line": 6,
+   "kind": "exempt_still_passing",
+   "token": "ghost",
+   "found": "fg=#000000 bg=#ffffff ratio=21.00:1 large=no exempt=yes",
+   "fix": "exempt yet passes normal AA+AAA - reconsider exemption [passes 21.00:1]"
+  }
+ ],
+ "counts_by_kind": {
+  "contrast_aa_fail": 2,
+  "contrast_aaa_fail": 2,
+  "token_unreadable": 2,
+  "contrast_aa_large_fail": 1,
+  "contrast_aaa_large_fail": 1,
+  "contrast_large_text_only": 1,
+  "exempt_still_passing": 1
+ },
+ "counts_by_priority": {
+  "1": 8,
+  "2": 1,
+  "3": 1
+ }
+}

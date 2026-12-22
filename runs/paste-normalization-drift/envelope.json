@@ -1,0 +1,89 @@
+{
+  "schema": "l3-portfolio/paste-normalization-drift/v1",
+  "title": "CUA paste-normalization drift report — Wave 290",
+  "source": "cua_paste_normalization_drift_example.jsonl",
+  "n_records": 3,
+  "sources": [
+    "plain_textarea",
+    "rich_text_editor"
+  ],
+  "verdict": "FAIL",
+  "reasons": [
+    "r2 clean ratio 0.25 < 0.75",
+    "r2 mangled 1 > 0"
+  ],
+  "per_source": {
+    "plain_textarea": {
+      "records": 2,
+      "checks": 8,
+      "clean": 5,
+      "clean_ratio": 0.625,
+      "whitespace": 0,
+      "newline": 1,
+      "unicode": 1,
+      "mangled": 1,
+      "records_within": 1,
+      "all_within": false
+    },
+    "rich_text_editor": {
+      "records": 1,
+      "checks": 4,
+      "clean": 3,
+      "clean_ratio": 0.75,
+      "whitespace": 1,
+      "newline": 0,
+      "unicode": 0,
+      "mangled": 0,
+      "records_within": 1,
+      "all_within": true
+    }
+  },
+  "records": [
+    {
+      "record_id": "r2",
+      "source_id": "plain_textarea",
+      "checks": 4,
+      "clean": 1,
+      "clean_ratio": 0.25,
+      "whitespace": 0,
+      "newline": 1,
+      "unicode": 1,
+      "mangled": 1,
+      "within_budget": false
+    },
+    {
+      "record_id": "r3",
+      "source_id": "plain_textarea",
+      "checks": 4,
+      "clean": 4,
+      "clean_ratio": 1.0,
+      "whitespace": 0,
+      "newline": 0,
+      "unicode": 0,
+      "mangled": 0,
+      "within_budget": true
+    },
+    {
+      "record_id": "r1",
+      "source_id": "rich_text_editor",
+      "checks": 4,
+      "clean": 3,
+      "clean_ratio": 0.75,
+      "whitespace": 1,
+      "newline": 0,
+      "unicode": 0,
+      "mangled": 0,
+      "within_budget": true
+    }
+  ],
+  "overall": {
+    "checks": 12,
+    "clean": 8,
+    "clean_ratio": 0.667,
+    "whitespace": 1,
+    "newline": 1,
+    "unicode": 1,
+    "mangled": 1
+  },
+  "md_sha256": "af2e560e5560334ea7774c01eb78d8797dc211388af65ece899217be995f0877"
+}

@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG eval error taxonomy - 1200 failed assertions - error taxonomy treemap</title>
+<style>
+:root { --bg:#0b0f15; --fg:#eef2f8; --fg2:#b9c5d8; --rule:#2a3648; }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg);
+  font-family:system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif; line-height:1.5; }
+.wrap { max-width:1240px; margin:0 auto; padding:20px 16px 48px; }
+h1 { font-size:1.5rem; margin:0 0 4px; }
+.sub { color:var(--fg2); font-size:.9rem; margin:0 0 18px; }
+.chart { overflow-x:auto; border:1px solid var(--rule); border-radius:8px; }
+.chart svg { display:block; min-width:1180px; height:auto; }
+h2 { font-size:1.05rem; margin:26px 0 8px; color:var(--fg2);
+  text-transform:uppercase; letter-spacing:.06em; }
+.tablewrap { overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:.88rem; }
+th, td { text-align:left; padding:6px 10px; border-bottom:1px solid var(--rule); }
+th { color:var(--fg2); font-weight:600; white-space:nowrap; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.sw { display:inline-block; width:12px; height:12px; border-radius:2px;
+  border:1px solid; margin-right:7px; vertical-align:-1px; }
+.chips { display:flex; flex-wrap:wrap; gap:8px; margin:10px 0 4px; }
+.chip { display:inline-flex; align-items:center; gap:7px; cursor:pointer;
+  background:transparent; color:var(--fg); border:1px solid var(--stroke);
+  border-radius:999px; padding:5px 12px; font:inherit; font-size:.85rem; }
+.chip .dot { width:11px; height:11px; border-radius:50%;
+  background:var(--fill); border:1px solid var(--stroke); }
+.chip .n { font-variant-numeric:tabular-nums; font-weight:700; }
+.chip .p { color:var(--fg2); }
+.chip[aria-pressed="true"], .chip:focus-visible { outline:2px solid #f7b955;
+  outline-offset:2px; }
+#status { color:var(--fg2); font-size:.85rem; min-height:1.4em; margin:8px 0 0; }
+.laws { font-size:.85rem; color:var(--fg2); }
+.laws code { color:var(--fg); }
+footer { margin-top:26px; font-size:.8rem; color:var(--fg2);
+  border-top:1px solid var(--rule); padding-top:12px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>RAG eval error taxonomy - 1200 failed assertions</h1>
+<p class="sub">Every failure mode seen across the 2026-12 evaluation sweep, decomposed where the sub-cause is actionable. Area is proportional to count; ranking is count descending with name-ascending tie-breaks.</p>
+
+<div class="chart">
+<svg xmlns="http://www.w3.org/2000/svg" width="1180" height="860" viewBox="0 0 1180 860" role="img" aria-labelledby="tm-title tm-desc">
+<title id="tm-title">RAG eval error taxonomy - 1200 failed assertions</title>
+<desc id="tm-desc">Every failure mode seen across the 2026-12 evaluation sweep, decomposed where the sub-cause is actionable. Area is proportional to count; ranking is count descending with name-ascending tie-breaks.. Squarified treemap: 15 leaf tiles, area proportional to count, ranked count DESC, name ASC. Every tile is named in its own title and listed with its count and share in the legend below.</desc>
+<rect x="0" y="0" width="1180" height="860" fill="#0b0f15"/>
+<text x="20" y="34" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="22" font-weight="600">RAG eval error taxonomy - 1200 failed assertions</text>
+<text x="20" y="56" fill="#b9c5d8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12">Every failure mode seen across the 2026-12 evaluation sweep, decomposed where the sub-cause is actionable. Area is proportional t…</text>
+<rect x="19.0" y="73.0" width="1142.0" height="600.0" fill="none" stroke="#5c6e88" stroke-width="1"/>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 1: hallucination, 312 errors, 26.0 percent of all errors">
+<title>hallucination: 312 (26.0% of 1200)</title>
+<rect x="21.5" y="75.5" width="548.0" height="318.7" fill="#1a6f90" stroke="#1a6f90" stroke-width="1.5"/>
+<text x="27.5" y="90.5" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">hallucination</text>
+<text x="563.5" y="90.5" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="end">312 / 26.0%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 2: retrieval-miss, 268 errors, 22.33 percent of all errors">
+<title>retrieval-miss: 268 (22.33% of 1200)</title>
+<rect x="21.5" y="397.2" width="548.0" height="273.3" fill="#2f6b3a" stroke="#336e3e" stroke-width="1.5"/>
+<text x="27.5" y="412.2" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">retrieval-miss</text>
+<text x="563.5" y="412.2" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="end">268 / 22.33%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 3: format-violation, 194 errors, 16.17 percent of all errors">
+<title>format-violation: 194 (16.17% of 1200)</title>
+<rect x="572.5" y="75.5" width="338.1" height="320.1" fill="#8a5a2a" stroke="#8a5a2a" stroke-width="1.5"/>
+<text x="578.5" y="90.5" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">format-violation</text>
+<text x="904.6" y="90.5" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="end">194 / 16.17%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 4: refusal-error, 141 errors, 11.75 percent of all errors">
+<title>refusal-error: 141 (11.75% of 1200)</title>
+<rect x="913.6" y="75.5" width="244.9" height="320.1" fill="#1f6b5a" stroke="#236e5d" stroke-width="1.5"/>
+<text x="919.6" y="90.5" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">refusal-error</text>
+<text x="1152.5" y="90.5" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="end">141 / 11.75%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 5: truncation, 108 errors, 9.0 percent of all errors">
+<title>truncation: 108 (9.0% of 1200)</title>
+<rect x="572.5" y="398.6" width="220.2" height="271.9" fill="#4a6b2f" stroke="#4a6b2f" stroke-width="1.5"/>
+<text x="682.6" y="530.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle">truncation</text>
+<text x="682.6" y="548.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">108</text>
+<text x="682.6" y="563.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle">9.0%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 6: citation-gap, 87 errors, 7.25 percent of all errors">
+<title>citation-gap: 87 (7.25% of 1200)</title>
+<rect x="795.7" y="398.6" width="176.8" height="271.9" fill="#3a6b5a" stroke="#3a6b5a" stroke-width="1.5"/>
+<text x="884.1" y="530.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle">citation-gap</text>
+<text x="884.1" y="548.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">87</text>
+<text x="884.1" y="563.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle">7.25%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 7: arithmetic-slip, 54 errors, 4.5 percent of all errors">
+<title>arithmetic-slip: 54 (4.5% of 1200)</title>
+<rect x="975.5" y="398.6" width="183.0" height="161.9" fill="#6b2f4a" stroke="#835168" stroke-width="1.5"/>
+<text x="1067.0" y="475.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle">arithmetic-slip</text>
+<text x="1067.0" y="493.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">54</text>
+<text x="1067.0" y="508.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle">4.5%</text>
+</g>
+<g class="cat" role="button" tabindex="0" aria-label="Rank 8: instruction-drift, 36 errors, 3.0 percent of all errors">
+<title>instruction-drift: 36 (3.0% of 1200)</title>
+<rect x="975.5" y="563.5" width="183.0" height="107.0" fill="#3a4a7a" stroke="#53618a" stroke-width="1.5"/>
+<text x="1067.0" y="613.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle">instruction-drift</text>
+<text x="1067.0" y="631.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700" text-anchor="middle">36</text>
+<text x="1067.0" y="646.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" text-anchor="middle">3.0%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 1.1: hallucination / unsupported-claim, 168 errors, 14.0 percent of all errors, 53.8 percent of its category">
+<title>hallucination / unsupported-claim: 168 (14.0% of all, 53.8% of category)</title>
+<rect x="275.9" y="99.0" width="292.1" height="293.7" fill="#1f6b5a" stroke="#236e5d" stroke-width="1"/>
+<text x="280.9" y="115.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">unsupported-claim</text>
+<text x="280.9" y="133.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">168</text>
+<text x="280.9" y="148.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">14.0%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 1.2: hallucination / contradiction, 84 errors, 7.0 percent of all errors, 26.9 percent of its category">
+<title>hallucination / contradiction: 84 (7.0% of all, 26.9% of category)</title>
+<rect x="23.0" y="222.6" width="249.9" height="170.1" fill="#1f6b5a" stroke="#236e5d" stroke-width="1"/>
+<text x="28.0" y="238.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">contradiction</text>
+<text x="28.0" y="256.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">84</text>
+<text x="28.0" y="271.6" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">7.0%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 1.3: hallucination / fabricated-citation, 60 errors, 5.0 percent of all errors, 19.2 percent of its category">
+<title>hallucination / fabricated-citation: 60 (5.0% of all, 19.2% of category)</title>
+<rect x="23.0" y="99.0" width="249.9" height="120.6" fill="#1f6b5a" stroke="#236e5d" stroke-width="1"/>
+<text x="28.0" y="115.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">fabricated-citation</text>
+<text x="28.0" y="133.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">60</text>
+<text x="28.0" y="148.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">5.0%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 2.1: retrieval-miss / wrong-chunk, 151 errors, 12.58 percent of all errors, 56.3 percent of its category">
+<title>retrieval-miss / wrong-chunk: 151 (12.58% of all, 56.3% of category)</title>
+<rect x="262.2" y="420.7" width="305.8" height="248.3" fill="#4a6b2f" stroke="#4a6b2f" stroke-width="1"/>
+<text x="267.2" y="436.7" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">wrong-chunk</text>
+<text x="267.2" y="454.7" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">151</text>
+<text x="267.2" y="469.7" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">12.58%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 2.2: retrieval-miss / no-chunk-recalled, 74 errors, 6.17 percent of all errors, 27.6 percent of its category">
+<title>retrieval-miss / no-chunk-recalled: 74 (6.17% of all, 27.6% of category)</title>
+<rect x="23.0" y="513.0" width="236.2" height="156.0" fill="#4a6b2f" stroke="#4a6b2f" stroke-width="1"/>
+<text x="28.0" y="529.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">no-chunk-recalled</text>
+<text x="28.0" y="547.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">74</text>
+<text x="28.0" y="562.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">6.17%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 2.3: retrieval-miss / rank-out-of-k, 43 errors, 3.58 percent of all errors, 16.0 percent of its category">
+<title>retrieval-miss / rank-out-of-k: 43 (3.58% of all, 16.0% of category)</title>
+<rect x="23.0" y="420.7" width="236.2" height="89.4" fill="#4a6b2f" stroke="#4a6b2f" stroke-width="1"/>
+<text x="28.0" y="436.7" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">rank-out-of-k</text>
+<text x="28.0" y="454.7" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">43</text>
+<text x="28.0" y="469.7" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">3.58%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 3.1: format-violation / json-unparseable, 112 errors, 9.33 percent of all errors, 57.7 percent of its category">
+<title>format-violation / json-unparseable: 112 (9.33% of all, 57.7% of category)</title>
+<rect x="716.9" y="99.0" width="192.2" height="295.1" fill="#3a6b5a" stroke="#3a6b5a" stroke-width="1"/>
+<text x="721.9" y="115.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">json-unparseable</text>
+<text x="721.9" y="133.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">112</text>
+<text x="721.9" y="148.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">9.33%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 3.2: format-violation / schema-field-missing, 52 errors, 4.33 percent of all errors, 26.8 percent of its category">
+<title>format-violation / schema-field-missing: 52 (4.33% of all, 26.8% of category)</title>
+<rect x="574.0" y="208.1" width="139.9" height="186.0" fill="#3a6b5a" stroke="#3a6b5a" stroke-width="1"/>
+<text x="579.0" y="224.1" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">schema-field-missing</text>
+<text x="579.0" y="242.1" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">52</text>
+<text x="579.0" y="257.1" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">4.33%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 3.3: format-violation / extra-keys, 30 errors, 2.5 percent of all errors, 15.5 percent of its category">
+<title>format-violation / extra-keys: 30 (2.5% of all, 15.5% of category)</title>
+<rect x="574.0" y="99.0" width="139.9" height="106.1" fill="#3a6b5a" stroke="#3a6b5a" stroke-width="1"/>
+<text x="579.0" y="115.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">extra-keys</text>
+<text x="579.0" y="133.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">30</text>
+<text x="579.0" y="148.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">2.5%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 4.1: refusal-error / over-refusal, 96 errors, 8.0 percent of all errors, 68.1 percent of its category">
+<title>refusal-error / over-refusal: 96 (8.0% of all, 68.1% of category)</title>
+<rect x="915.1" y="194.1" width="241.9" height="200.0" fill="#6b2f4a" stroke="#835168" stroke-width="1"/>
+<text x="920.1" y="210.1" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">over-refusal</text>
+<text x="920.1" y="228.1" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">96</text>
+<text x="920.1" y="243.1" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">8.0%</text>
+</g>
+<g class="leaf" role="button" tabindex="0" aria-label="Rank 4.2: refusal-error / under-refusal, 45 errors, 3.75 percent of all errors, 31.9 percent of its category">
+<title>refusal-error / under-refusal: 45 (3.75% of all, 31.9% of category)</title>
+<rect x="915.1" y="99.0" width="241.9" height="92.1" fill="#6b2f4a" stroke="#835168" stroke-width="1"/>
+<text x="920.1" y="115.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600">under-refusal</text>
+<text x="920.1" y="133.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="17" font-weight="700">45</text>
+<text x="920.1" y="148.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11">3.75%</text>
+</g>
+<text x="20" y="694.0" fill="#b9c5d8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12">RANKED LEGEND - area order = count order</text>
+<rect x="20.0" y="701.0" width="13" height="13" fill="#1a6f90" stroke="#1a6f90" stroke-width="1"/>
+<text x="40.0" y="712.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">1. hallucination - 312 (26.0%)</text>
+<rect x="20.0" y="723.0" width="13" height="13" fill="#2f6b3a" stroke="#336e3e" stroke-width="1"/>
+<text x="40.0" y="734.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">2. retrieval-miss - 268 (22.33%)</text>
+<rect x="20.0" y="745.0" width="13" height="13" fill="#8a5a2a" stroke="#8a5a2a" stroke-width="1"/>
+<text x="40.0" y="756.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">3. format-violation - 194 (16.17%)</text>
+<rect x="20.0" y="767.0" width="13" height="13" fill="#1f6b5a" stroke="#236e5d" stroke-width="1"/>
+<text x="40.0" y="778.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">4. refusal-error - 141 (11.75%)</text>
+<rect x="590.0" y="701.0" width="13" height="13" fill="#4a6b2f" stroke="#4a6b2f" stroke-width="1"/>
+<text x="610.0" y="712.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">5. truncation - 108 (9.0%)</text>
+<rect x="590.0" y="723.0" width="13" height="13" fill="#3a6b5a" stroke="#3a6b5a" stroke-width="1"/>
+<text x="610.0" y="734.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">6. citation-gap - 87 (7.25%)</text>
+<rect x="590.0" y="745.0" width="13" height="13" fill="#6b2f4a" stroke="#835168" stroke-width="1"/>
+<text x="610.0" y="756.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">7. arithmetic-slip - 54 (4.5%)</text>
+<rect x="590.0" y="767.0" width="13" height="13" fill="#3a4a7a" stroke="#53618a" stroke-width="1"/>
+<text x="610.0" y="778.0" fill="#eef2f8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13">8. instruction-drift - 36 (3.0%)</text>
+<text x="20" y="848" fill="#b9c5d8" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12">area law: tile area / plot area == count / 1200 (max error 0.00e+00) - contrast law: every fill &gt;= 4.5:1 vs the label colour, every stroke &gt;= 3.0:1 vs the background, both measured</text>
+</svg>
+
+</div>
+
+<h2>Ranked categories</h2>
+<div class="chips" id="chips">
+<button type="button" class="chip" data-rank="1" style="--fill:#1a6f90;--stroke:#1a6f90"><span class="dot"></span>hallucination <span class="n">312</span> <span class="p">26.0%</span></button><button type="button" class="chip" data-rank="2" style="--fill:#2f6b3a;--stroke:#336e3e"><span class="dot"></span>retrieval-miss <span class="n">268</span> <span class="p">22.33%</span></button><button type="button" class="chip" data-rank="3" style="--fill:#8a5a2a;--stroke:#8a5a2a"><span class="dot"></span>format-violation <span class="n">194</span> <span class="p">16.17%</span></button><button type="button" class="chip" data-rank="4" style="--fill:#1f6b5a;--stroke:#236e5d"><span class="dot"></span>refusal-error <span class="n">141</span> <span class="p">11.75%</span></button><button type="button" class="chip" data-rank="5" style="--fill:#4a6b2f;--stroke:#4a6b2f"><span class="dot"></span>truncation <span class="n">108</span> <span class="p">9.0%</span></button><button type="button" class="chip" data-rank="6" style="--fill:#3a6b5a;--stroke:#3a6b5a"><span class="dot"></span>citation-gap <span class="n">87</span> <span class="p">7.25%</span></button><button type="button" class="chip" data-rank="7" style="--fill:#6b2f4a;--stroke:#835168"><span class="dot"></span>arithmetic-slip <span class="n">54</span> <span class="p">4.5%</span></button><button type="button" class="chip" data-rank="8" style="--fill:#3a4a7a;--stroke:#53618a"><span class="dot"></span>instruction-drift <span class="n">36</span> <span class="p">3.0%</span></button>
+</div>
+<p id="status" role="status" aria-live="polite">Use the arrow keys to walk the
+ranking. Left/Right move between categories, Up/Down jump to the first and
+last.</p>
+
+<h2>Measurement table</h2>
+<div class="tablewrap">
+<table>
+<thead><tr><th>#</th><th>Category</th><th>Count</th><th>Share</th>
+<th>Area px&sup2;</th><th>Label contrast</th><th>Decomposition</th></tr></thead>
+<tbody>
+<tr><td>1</td><td><span class="sw" style="background:#1a6f90;border-color:#1a6f90"></span>hallucination</td><td class="num">312</td><td class="num">26.0%</td><td class="num">174638</td><td class="num">5.02:1</td><td>unsupported-claim 168 (54%), contradiction 84 (27%), fabricated-citation 60 (19%)</td></tr>
+<tr><td>2</td><td><span class="sw" style="background:#2f6b3a;border-color:#336e3e"></span>retrieval-miss</td><td class="num">268</td><td class="num">22.33%</td><td class="num">149778</td><td class="num">5.69:1</td><td>wrong-chunk 151 (56%), no-chunk-recalled 74 (28%), rank-out-of-k 43 (16%)</td></tr>
+<tr><td>3</td><td><span class="sw" style="background:#8a5a2a;border-color:#8a5a2a"></span>format-violation</td><td class="num">194</td><td class="num">16.17%</td><td class="num">108228</td><td class="num">5.23:1</td><td>json-unparseable 112 (58%), schema-field-missing 52 (27%), extra-keys 30 (15%)</td></tr>
+<tr><td>4</td><td><span class="sw" style="background:#1f6b5a;border-color:#236e5d"></span>refusal-error</td><td class="num">141</td><td class="num">11.75%</td><td class="num">78398</td><td class="num">5.65:1</td><td>over-refusal 96 (68%), under-refusal 45 (32%)</td></tr>
+<tr><td>5</td><td><span class="sw" style="background:#4a6b2f;border-color:#4a6b2f"></span>truncation</td><td class="num">108</td><td class="num">9.0%</td><td class="num">59870</td><td class="num">5.44:1</td><td>-</td></tr>
+<tr><td>6</td><td><span class="sw" style="background:#3a6b5a;border-color:#3a6b5a"></span>citation-gap</td><td class="num">87</td><td class="num">7.25%</td><td class="num">48070</td><td class="num">5.45:1</td><td>-</td></tr>
+<tr><td>7</td><td><span class="sw" style="background:#6b2f4a;border-color:#835168"></span>arithmetic-slip</td><td class="num">54</td><td class="num">4.5%</td><td class="num">29634</td><td class="num">8.77:1</td><td>-</td></tr>
+<tr><td>8</td><td><span class="sw" style="background:#3a4a7a;border-color:#53618a"></span>instruction-drift</td><td class="num">36</td><td class="num">3.0%</td><td class="num">19573</td><td class="num">7.66:1</td><td>-</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Laws this page is pinned to</h2>
+<p class="laws">
+<b>Area law</b> - tile area / plot area == count / 1200, maximum
+deviation <code>0.00e+00</code>.<br>
+<b>Share law</b> - shares sum to <code>1.000000000000</code>.<br>
+<b>Order law</b> - <code>count DESC, name ASC</code>, so input order cannot move
+a tile.<br>
+<b>Contrast law</b> - every tile fill is &ge; <code>4.5:1</code> against the
+label colour (measured minimum
+<code>5.02:1</code>) and every
+stroke &ge; <code>3.0:1</code> against the background (measured minimum
+<code>3.06:1</code>).<br>
+<b>Colour is not the only channel</b> - every tile that fits carries its name,
+count and share as text; a tile too small draws nothing inside it and is still
+named by its <code>&lt;title&gt;</code> and by this table.
+</p>
+
+<footer>
+Generated by <code>tools/error_taxonomy_treemap.py</code> - schema
+<code>l3-portfolio/error-taxonomy-treemap/v1</code>, offline, stdlib only, zero CDN asset,
+deterministic. Largest category: <b>hallucination</b>
+(312 errors,
+26.0%).
+</footer>
+</div>
+<script>
+(function () {
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var tiles = Array.prototype.slice.call(document.querySelectorAll('svg g[role="button"]'));
+  var status = document.getElementById('status');
+  var i = 0;
+  function say() {
+    var c = chips[i];
+    if (!c) return;
+    chips.forEach(function (x, k) { x.setAttribute('aria-pressed', k === i ? 'true' : 'false'); });
+    var t = tiles[i];
+    if (t) t.focus();
+    status.textContent = c.textContent.replace(/\s+/g, ' ').trim();
+  }
+  function move(d) { i = (i + d + chips.length) % chips.length; say(); }
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown') { move(1); e.preventDefault(); }
+    else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') { move(-1); e.preventDefault(); }
+    else if (e.key === 'Home') { i = 0; say(); e.preventDefault(); }
+    else if (e.key === 'End') { i = chips.length - 1; say(); e.preventDefault(); }
+  });
+  chips.forEach(function (c, k) {
+    c.addEventListener('click', function () { i = k; say(); });
+  });
+  tiles.forEach(function (t, k) {
+    t.addEventListener('focus', function () { i = k; say(); });
+  });
+})();
+</script>
+</body>
+</html>

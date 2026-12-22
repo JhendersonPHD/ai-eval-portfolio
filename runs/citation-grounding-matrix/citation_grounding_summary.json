@@ -1,0 +1,633 @@
+{
+  "schema": "l3-portfolio/citation-grounding-matrix/v1",
+  "source": "synthetic",
+  "passages": [
+    "P1",
+    "P2",
+    "P3",
+    "P4",
+    "P5",
+    "P6"
+  ],
+  "census": {
+    "answers": 4,
+    "claims": 16,
+    "passages": 6,
+    "cells": 24,
+    "supported": 16,
+    "unsupported": 4,
+    "missing": 4
+  },
+  "pooled": {
+    "supported": 16,
+    "unsupported": 4,
+    "missing": 4,
+    "emitted": 20,
+    "gold": 20,
+    "precision": 0.8,
+    "recall": 0.8,
+    "f1": 0.8000000000000002
+  },
+  "macro": {
+    "precision": 0.8083333333333333,
+    "recall": 0.7958333333333334,
+    "f1": 0.8020346320346321
+  },
+  "status_counts": {
+    "supported": 9,
+    "mixed": 1,
+    "unsupported": 3,
+    "missing": 3,
+    "ungrounded": 0
+  },
+  "unsupported_claim_rate": 0.25,
+  "uncited_claim_rate": 0.125,
+  "fully_supported_rate": 0.5625,
+  "fabricated_claims": 1,
+  "answers": [
+    {
+      "id": "A1",
+      "title": "Retrieval depth",
+      "claims": 4,
+      "supported": 4,
+      "unsupported": 1,
+      "missing": 1,
+      "emitted": 5,
+      "gold": 5,
+      "precision": 0.8,
+      "recall": 0.8,
+      "f1": 0.8000000000000002
+    },
+    {
+      "id": "A2",
+      "title": "Rate limits & retries",
+      "claims": 4,
+      "supported": 3,
+      "unsupported": 2,
+      "missing": 1,
+      "emitted": 5,
+      "gold": 4,
+      "precision": 0.6,
+      "recall": 0.75,
+      "f1": 0.6666666666666665
+    },
+    {
+      "id": "A3",
+      "title": "Prompt cache",
+      "claims": 4,
+      "supported": 4,
+      "unsupported": 0,
+      "missing": 1,
+      "emitted": 4,
+      "gold": 5,
+      "precision": 1.0,
+      "recall": 0.8,
+      "f1": 0.888888888888889
+    },
+    {
+      "id": "A4",
+      "title": "Judge calibration",
+      "claims": 4,
+      "supported": 5,
+      "unsupported": 1,
+      "missing": 1,
+      "emitted": 6,
+      "gold": 6,
+      "precision": 0.8333333333333334,
+      "recall": 0.8333333333333334,
+      "f1": 0.8333333333333334
+    }
+  ],
+  "claims": [
+    {
+      "id": "c1",
+      "answer": "A1",
+      "text": "Depth 4 maximised recall on the dev set.",
+      "gold": [
+        "P1"
+      ],
+      "cited": [
+        "P1"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P1",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c2",
+      "answer": "A1",
+      "text": "Depth 4 also cut p95 latency by 18%.",
+      "gold": [
+        "P1",
+        "P2"
+      ],
+      "cited": [
+        "P1"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 2,
+      "cells": [
+        {
+          "passage": "P1",
+          "kind": "supported"
+        },
+        {
+          "passage": "P2",
+          "kind": "missing"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 1
+      },
+      "status": "missing",
+      "precision": 1.0,
+      "recall": 0.5,
+      "f1": 0.6666666666666666,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c3",
+      "answer": "A1",
+      "text": "The reranker was trained on MS MARCO.",
+      "gold": [
+        "P2"
+      ],
+      "cited": [
+        "P2",
+        "P3"
+      ],
+      "emitted_citations": 2,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P2",
+          "kind": "supported"
+        },
+        {
+          "passage": "P3",
+          "kind": "unsupported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 1,
+        "missing": 0
+      },
+      "status": "unsupported",
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c4",
+      "answer": "A1",
+      "text": "Chunk size was fixed at 512 tokens.",
+      "gold": [
+        "P3"
+      ],
+      "cited": [
+        "P3"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P3",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c5",
+      "answer": "A2",
+      "text": "The gateway caps bursts at 60 requests.",
+      "gold": [
+        "P4"
+      ],
+      "cited": [
+        "P4"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P4",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c6",
+      "answer": "A2",
+      "text": "Retries use exponential backoff with jitter.",
+      "gold": [
+        "P4",
+        "P5"
+      ],
+      "cited": [
+        "P4",
+        "P5"
+      ],
+      "emitted_citations": 2,
+      "gold_passages": 2,
+      "cells": [
+        {
+          "passage": "P4",
+          "kind": "supported"
+        },
+        {
+          "passage": "P5",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 2,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c7",
+      "answer": "A2",
+      "text": "Backoff starts at 250 ms.",
+      "gold": [
+        "P5"
+      ],
+      "cited": [
+        "P6"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P5",
+          "kind": "missing"
+        },
+        {
+          "passage": "P6",
+          "kind": "unsupported"
+        }
+      ],
+      "counts": {
+        "supported": 0,
+        "unsupported": 1,
+        "missing": 1
+      },
+      "status": "mixed",
+      "precision": 0.0,
+      "recall": 0.0,
+      "f1": null,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c8",
+      "answer": "A2",
+      "text": "The vendor guarantees 99.99% availability.",
+      "gold": [],
+      "cited": [
+        "P6"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 0,
+      "cells": [
+        {
+          "passage": "P6",
+          "kind": "unsupported"
+        }
+      ],
+      "counts": {
+        "supported": 0,
+        "unsupported": 1,
+        "missing": 0
+      },
+      "status": "unsupported",
+      "precision": 0.0,
+      "recall": null,
+      "f1": null,
+      "fabricated": true,
+      "uncited": false
+    },
+    {
+      "id": "c9",
+      "answer": "A3",
+      "text": "Cache reads are billed at a discount.",
+      "gold": [
+        "P6"
+      ],
+      "cited": [],
+      "emitted_citations": 0,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P6",
+          "kind": "missing"
+        }
+      ],
+      "counts": {
+        "supported": 0,
+        "unsupported": 0,
+        "missing": 1
+      },
+      "status": "missing",
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "fabricated": false,
+      "uncited": true
+    },
+    {
+      "id": "c10",
+      "answer": "A3",
+      "text": "The cache key covers the system prefix.",
+      "gold": [
+        "P1",
+        "P6"
+      ],
+      "cited": [
+        "P1",
+        "P6"
+      ],
+      "emitted_citations": 2,
+      "gold_passages": 2,
+      "cells": [
+        {
+          "passage": "P1",
+          "kind": "supported"
+        },
+        {
+          "passage": "P6",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 2,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c11",
+      "answer": "A3",
+      "text": "Cache entries expire after five minutes.",
+      "gold": [
+        "P2"
+      ],
+      "cited": [
+        "P2"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P2",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c12",
+      "answer": "A3",
+      "text": "Cold prompts pay the full prefill cost.",
+      "gold": [
+        "P3"
+      ],
+      "cited": [
+        "P3"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P3",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c13",
+      "answer": "A4",
+      "text": "The judge was temperature-scaled on held-out data.",
+      "gold": [
+        "P4"
+      ],
+      "cited": [
+        "P4"
+      ],
+      "emitted_citations": 1,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P4",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c14",
+      "answer": "A4",
+      "text": "Calibration cut ECE from 0.21 to 0.06.",
+      "gold": [
+        "P5"
+      ],
+      "cited": [
+        "P5",
+        "P6"
+      ],
+      "emitted_citations": 2,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P5",
+          "kind": "supported"
+        },
+        {
+          "passage": "P6",
+          "kind": "unsupported"
+        }
+      ],
+      "counts": {
+        "supported": 1,
+        "unsupported": 1,
+        "missing": 0
+      },
+      "status": "unsupported",
+      "precision": 0.5,
+      "recall": 1.0,
+      "f1": 0.6666666666666666,
+      "fabricated": false,
+      "uncited": false
+    },
+    {
+      "id": "c15",
+      "answer": "A4",
+      "text": "The rubric scores faithfulness separately.",
+      "gold": [
+        "P6"
+      ],
+      "cited": [],
+      "emitted_citations": 0,
+      "gold_passages": 1,
+      "cells": [
+        {
+          "passage": "P6",
+          "kind": "missing"
+        }
+      ],
+      "counts": {
+        "supported": 0,
+        "unsupported": 0,
+        "missing": 1
+      },
+      "status": "missing",
+      "precision": null,
+      "recall": 0.0,
+      "f1": null,
+      "fabricated": false,
+      "uncited": true
+    },
+    {
+      "id": "c16",
+      "answer": "A4",
+      "text": "Judges were swapped across three model families.",
+      "gold": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "cited": [
+        "P1",
+        "P2",
+        "P3"
+      ],
+      "emitted_citations": 3,
+      "gold_passages": 3,
+      "cells": [
+        {
+          "passage": "P1",
+          "kind": "supported"
+        },
+        {
+          "passage": "P2",
+          "kind": "supported"
+        },
+        {
+          "passage": "P3",
+          "kind": "supported"
+        }
+      ],
+      "counts": {
+        "supported": 3,
+        "unsupported": 0,
+        "missing": 0
+      },
+      "status": "supported",
+      "precision": 1.0,
+      "recall": 1.0,
+      "f1": 1.0,
+      "fabricated": false,
+      "uncited": false
+    }
+  ],
+  "laws": [
+    "emitted citations are de-duplicated per claim (order-preserving): a passage cited twice counts ONCE in the precision denominator",
+    "supported = passage is gold AND cited; unsupported = cited but not gold; missing = gold but not cited",
+    "citation precision = supported / (supported + unsupported); citation recall = supported / (supported + missing)",
+    "a claim with NO gold passage can never be supported: every citation on it is unsupported",
+    "a claim with NO emitted citation has precision None (undefined) and recall 0 when it has gold",
+    "F1 = 2*P*R/(P+R); None when either term is None or P + R == 0",
+    "claim status precedence: mixed (both gaps) > unsupported > missing > supported; a claim with NO gold passage AND NO citation has zero cells and is 'ungrounded', never 'supported' (it would inflate fully_supported_rate)",
+    "pooled rate = sum(supported)/sum(denominator) over the corpus; macro rate = mean of per-answer rates; reported separately, NOT equal on this census"
+  ],
+  "precision_definition": "arithmetic-supported-over-emitted",
+  "alce_precision_definition": "necessity-leave-one-citation-out",
+  "nli_judge_note": "Gold labels here are asserted by construction. ALCE replaces that literal gold set with a TRUE NLI entailment model (premise = cited passage(s), hypothesis = statement), reported with human-agreement Cohen's kappa 0.698 (citation recall) and 0.525 (citation precision)."
+}

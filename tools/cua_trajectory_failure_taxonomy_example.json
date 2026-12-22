@@ -1,0 +1,74 @@
+{
+  "benchmark": {
+    "name": "synthetic-cua-failure-taxonomy-v1",
+    "min_success_rate": 0.3,
+    "trajectories": [
+      {
+        "id": "t01",
+        "task": "open-settings",
+        "steps": [
+          {"step": 1, "action": "click", "failure": null},
+          {"step": 2, "action": "click", "failure": null},
+          {"step": 3, "action": "click", "failure": "misclick"},
+          {"step": 4, "action": "key", "failure": null},
+          {"step": 5, "action": "type", "failure": null}
+        ]
+      },
+      {
+        "id": "t02",
+        "task": "type-username",
+        "steps": [
+          {"step": 1, "action": "click", "failure": null},
+          {"step": 2, "action": "click", "failure": null},
+          {"step": 3, "action": "type", "failure": null},
+          {"step": 4, "action": "key", "failure": null},
+          {"step": 5, "action": "wait", "failure": null}
+        ]
+      },
+      {
+        "id": "t03",
+        "task": "submit-form",
+        "steps": [
+          {"step": 1, "action": "click", "failure": null},
+          {"step": 2, "action": "click", "failure": "premature-submit"},
+          {"step": 3, "action": "type", "failure": null},
+          {"step": 4, "action": "click", "failure": null},
+          {"step": 5, "action": "click", "failure": "stale-state"},
+          {"step": 6, "action": "wait", "failure": null}
+        ]
+      },
+      {
+        "id": "t04",
+        "task": "find-button",
+        "steps": [
+          {"step": 1, "action": "click", "failure": null},
+          {"step": 2, "action": "click", "failure": null},
+          {"step": 3, "action": "click", "failure": null},
+          {"step": 4, "action": "click", "failure": "hallucinated-element"},
+          {"step": 5, "action": "click", "failure": "loop-repeat"},
+          {"step": 6, "action": "click", "failure": "loop-repeat"},
+          {"step": 7, "action": "click", "failure": null}
+        ]
+      },
+      {
+        "id": "t05",
+        "task": "scroll-list",
+        "steps": [
+          {"step": 1, "action": "click", "failure": null},
+          {"step": 2, "action": "scroll", "failure": "scroll-miss"},
+          {"step": 3, "action": "click", "failure": "wrong-target"},
+          {"step": 4, "action": "click", "failure": null}
+        ]
+      },
+      {
+        "id": "t06",
+        "task": "click-save",
+        "steps": [
+          {"step": 1, "action": "click", "failure": null},
+          {"step": 2, "action": "click", "failure": null},
+          {"step": 3, "action": "wait", "failure": null}
+        ]
+      }
+    ]
+  }
+}

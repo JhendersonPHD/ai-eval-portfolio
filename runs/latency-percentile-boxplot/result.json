@@ -1,0 +1,51 @@
+{
+  "benchmark": "synthetic-eval-latency-sweep",
+  "census": {
+    "n_runs": 3
+  },
+  "fastest_run": {
+    "id": "optimized",
+    "p50": 120.0
+  },
+  "prefix": "lpb",
+  "runs": [
+    {
+      "id": "baseline",
+      "percentiles": {
+        "p10": 120.0,
+        "p25": 180.0,
+        "p50": 240.0,
+        "p75": 320.0,
+        "p90": 480.0
+      }
+    },
+    {
+      "id": "optimized",
+      "percentiles": {
+        "p10": 60.0,
+        "p25": 90.0,
+        "p50": 120.0,
+        "p75": 160.0,
+        "p90": 240.0
+      }
+    },
+    {
+      "id": "verbose",
+      "percentiles": {
+        "p10": 300.0,
+        "p25": 420.0,
+        "p50": 560.0,
+        "p75": 700.0,
+        "p90": 950.0
+      }
+    }
+  ],
+  "schema": "l3-portfolio/latency-percentile-boxplot/v1",
+  "svg_sha256": "5c75fae27d5a2cfda1489859f5a147dc0d9236aea41ffc284ed3e09f044d053d",
+  "thresholds": {
+    "max_p50": 500.0
+  },
+  "unit": "ms",
+  "verdict": "PASS",
+  "vmax": 950.0
+}

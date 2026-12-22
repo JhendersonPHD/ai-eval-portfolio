@@ -42,6 +42,12 @@ jobs:
       - name: Verify prompt-cache artifact reproducibility
         run: python3 verify_prompt_cache_repro.py
 
+      - name: Verify every benchmark reproduces at its recorded seed
+        run: python3 scripts/check_benchmark_seed_repro.py
+
+      - name: Verify video meta parity (og:video + video sitemap)
+        run: python3 scripts/check_video_meta_parity.py
+
       - name: Assert zero mutation of committed artifacts
         run: test -z "$(git status --porcelain)"
 

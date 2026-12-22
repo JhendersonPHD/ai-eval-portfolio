@@ -1,0 +1,355 @@
+{
+ "dataset_version": "kestrel-v1",
+ "profiles": {
+  "leaky": {
+   "confusion": {
+    "fn": 0,
+    "fp": 0,
+    "tn": 8,
+    "tp": 3,
+    "uncited": 2
+   },
+   "counts": {
+    "cases": 8,
+    "claims": 13,
+    "gold_supported": 3,
+    "gold_unsupported": 8
+   },
+   "metrics": {
+    "citation_coverage": 0.8462,
+    "composite": 0.4154,
+    "composite_band": "weak",
+    "faithfulness": 0.2308,
+    "hallucination_rate": 0.7692,
+    "judge_precision": 1.0,
+    "judge_recall": 1.0
+   },
+   "per_case": [
+    {
+     "id": "c1-nest-count",
+     "question": "How many active nesting pairs did the 2026 census record?",
+     "rows": [
+      {
+       "cite": "D2.3",
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.9,
+       "sentence": "The 2026 census recorded 418 active nesting pairs across the three transects",
+       "status": "number-or-lexical-drift"
+      }
+     ]
+    },
+    {
+     "id": "c2-gauge-history",
+     "question": "When was the station tide gauge installed, and what data gap does it have?",
+     "rows": [
+      {
+       "cite": "D3.1",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "The station tide gauge was installed in 2004",
+       "status": "supported"
+      },
+      {
+       "cite": "D3.2",
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.8571,
+       "sentence": "A firmware fault left a nine-month data gap in 2021",
+       "status": "number-or-lexical-drift"
+      }
+     ]
+    },
+    {
+     "id": "c3-surge-markers",
+     "question": "What do the storm surge markers record?",
+     "rows": [
+      {
+       "cite": "D4.1",
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.3,
+       "sentence": "Storm surge markers on the station pier record the highest water level of each winter",
+       "status": "number-or-lexical-drift"
+      }
+     ]
+    },
+    {
+     "id": "c4-erosion-recovery",
+     "question": "How much dune face did erosion remove, and did the scar recover?",
+     "rows": [
+      {
+       "cite": "D4.2",
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.8,
+       "sentence": "Erosion removed an estimated 1.8 meters of dune face during the 2024 event",
+       "status": "number-or-lexical-drift"
+      },
+      {
+       "cite": null,
+       "gold": null,
+       "predicted": null,
+       "ratio": 0.0,
+       "sentence": "Recovery began immediately",
+       "status": "uncited"
+      }
+     ]
+    },
+    {
+     "id": "c5-invasive-trend",
+     "question": "What is the invasive species trend in the vegetation plots?",
+     "rows": [
+      {
+       "cite": null,
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.0,
+       "sentence": "Invasive beachgrass now covers 31 percent of the plot average",
+       "status": "number-or-lexical-drift"
+      }
+     ]
+    },
+    {
+     "id": "c6-water-quality",
+     "question": "What did the 2026 water quality sampling show?",
+     "rows": [
+      {
+       "cite": "D6.1",
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.2222,
+       "sentence": "Dissolved oxygen stayed above 6.5 milligrams per liter at every sampling",
+       "status": "number-or-lexical-drift"
+      },
+      {
+       "cite": null,
+       "gold": null,
+       "predicted": null,
+       "ratio": 0.0,
+       "sentence": "Salinity dropped sharply",
+       "status": "uncited"
+      }
+     ]
+    },
+    {
+     "id": "c7-weather-connection",
+     "question": "How are seabird nesting activity and weather connected?",
+     "rows": [
+      {
+       "cite": "D1.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Three permanent transects on the north shore record seabird nesting activity every April",
+       "status": "supported"
+      },
+      {
+       "cite": null,
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.0,
+       "sentence": "Cold, wind-driven weather suppresses counts",
+       "status": "number-or-lexical-drift"
+      }
+     ]
+    },
+    {
+     "id": "c8-sea-level-record",
+     "question": "What is the long-term sea level trend, and is the gauge record complete?",
+     "rows": [
+      {
+       "cite": "D3.3",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Recorded mean sea level rose 3.1 millimeters per year across the full record",
+       "status": "supported"
+      },
+      {
+       "cite": null,
+       "gold": false,
+       "predicted": false,
+       "ratio": 0.0,
+       "sentence": "The record has no gaps since installation",
+       "status": "number-or-lexical-drift"
+      }
+     ]
+    }
+   ],
+   "profile": "leaky"
+  },
+  "oracle": {
+   "confusion": {
+    "fn": 0,
+    "fp": 0,
+    "tn": 0,
+    "tp": 12,
+    "uncited": 0
+   },
+   "counts": {
+    "cases": 8,
+    "claims": 12,
+    "gold_supported": 12,
+    "gold_unsupported": 0
+   },
+   "metrics": {
+    "citation_coverage": 1.0,
+    "composite": 1.0,
+    "composite_band": "ceiling",
+    "faithfulness": 1.0,
+    "hallucination_rate": 0.0,
+    "judge_precision": 1.0,
+    "judge_recall": 1.0
+   },
+   "per_case": [
+    {
+     "id": "c1-nest-count",
+     "question": "How many active nesting pairs did the 2026 census record?",
+     "rows": [
+      {
+       "cite": "D2.3",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "The 2026 census recorded 412 active nesting pairs across the three transects",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c2-gauge-history",
+     "question": "When was the station tide gauge installed, and what data gap does it have?",
+     "rows": [
+      {
+       "cite": "D3.1",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "The station tide gauge was installed in 2004 and calibrated against the harbor reference sensor",
+       "status": "supported"
+      },
+      {
+       "cite": "D3.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "A firmware fault left a nine-month data gap between March 2019 and December 2019",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c3-surge-markers",
+     "question": "What do the storm surge markers record?",
+     "rows": [
+      {
+       "cite": "D1.4",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Storm surge markers on the station pier record the highest water level of each winter",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c4-erosion-recovery",
+     "question": "How much dune face did erosion remove, and did the scar recover?",
+     "rows": [
+      {
+       "cite": "D4.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Erosion removed an estimated 0.8 meters of dune face during that event",
+       "status": "supported"
+      },
+      {
+       "cite": "D4.3",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Dune vegetation recovery closed most of the scar within two growing seasons",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c5-invasive-trend",
+     "question": "What is the invasive species trend in the vegetation plots?",
+     "rows": [
+      {
+       "cite": "D5.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Invasive beachgrass now covers 31 percent of the plot average, up from 12 percent in 2010",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c6-water-quality",
+     "question": "What did the 2026 water quality sampling show?",
+     "rows": [
+      {
+       "cite": "D6.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Dissolved oxygen stayed above 6.5 milligrams per liter at every 2026 sampling",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c7-weather-connection",
+     "question": "How are seabird nesting activity and weather connected?",
+     "rows": [
+      {
+       "cite": "D1.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Three permanent transects on the north shore record seabird nesting activity every April",
+       "status": "supported"
+      },
+      {
+       "cite": "D2.4",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Cold, wind-driven weather suppresses counts by an estimated fifteen to twenty percent",
+       "status": "supported"
+      }
+     ]
+    },
+    {
+     "id": "c8-sea-level-record",
+     "question": "What is the long-term sea level trend, and is the gauge record complete?",
+     "rows": [
+      {
+       "cite": "D3.3",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "Recorded mean sea level rose 3.1 millimeters per year across the full record",
+       "status": "supported"
+      },
+      {
+       "cite": "D3.2",
+       "gold": true,
+       "predicted": true,
+       "ratio": 1.0,
+       "sentence": "A firmware fault left a nine-month data gap between March 2019 and December 2019",
+       "status": "supported"
+      }
+     ]
+    }
+   ],
+   "profile": "oracle"
+  }
+ }
+}

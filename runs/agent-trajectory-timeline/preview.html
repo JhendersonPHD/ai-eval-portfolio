@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent Trajectory &lt;demo&gt; &amp; notes</title>
+<style>
+body{background:#0d1117;color:#c9d1d9;font:14px/1.5 system-ui,sans-serif;margin:0;padding:24px}
+h1{font-size:20px;color:#e6edf3;margin:0 0 6px}
+.atts-sum{color:#8b949e;margin:0 0 18px}
+ol.att-tl{list-style:none;margin:0;padding:0 0 0 18px;border-left:2px solid #30363d}
+li.att-step{position:relative;margin:0 0 10px;padding:8px 12px;background:#161b22;border:1px solid #30363d;border-radius:8px}
+.att-kd{font:600 10px ui-monospace,monospace;padding:1px 6px;border-radius:4px;color:#0d1117;text-transform:none}
+.att-k-tool_call{background:#58a6ff}
+.att-k-observation{background:#3fb950}
+.att-k-thought{background:#d2a8ff}
+.att-k-error{background:#f85149}
+.att-k-final{background:#d29922}
+.att-label{font-weight:600;margin-left:8px;color:#c9d1d9}
+.att-dur{font:10px ui-monospace,monospace;color:#8b949e;margin-left:8px}
+.att-tok{font:10px ui-monospace,monospace;color:#8b949e;border:1px solid #30363d;border-radius:4px;padding:0 5px;margin-left:6px}
+.att-track{background:#21262d;border-radius:3px;height:8px;margin:5px 0;max-width:420px}
+.att-bar{background:#58a6ff;height:8px;border-radius:3px}
+.att-detail{display:block;font:11px system-ui,sans-serif;color:#8b949e;margin-top:4px}
+footer{color:#6e7681;font-size:11px;margin-top:18px}
+@media print{body{background:#fff;color:#111}li.att-step{background:#fff;border-color:#999}.att-detail,.att-dur,.att-tok{color:#333}.att-track{background:#eee}.att-bar{background:#58a6ff}}
+</style>
+</head>
+<body>
+<h1>Agent Trajectory &lt;demo&gt; &amp; notes</h1>
+<p class="atts-sum">6 steps · 2880 ms total · 1 error.</p>
+<ol class="att-tl" aria-label="Execution timeline: 6 steps."><li class="att-step" id="att-step-0"><span class="att-kd att-k-thought">thought</span><span class="att-label">Plan: search then verify</span><span class="att-dur">400 ms</span><span class="att-tok">30 tokens</span><div class="att-track"><div class="att-bar" style="width:33.3%" aria-hidden="true"></div></div><span class="att-detail">Pick sources</span></li><li class="att-step" id="att-step-1"><span class="att-kd att-k-tool_call">tool_call</span><span class="att-label">search_web &lt;query&gt;</span><span class="att-dur">1200 ms</span><div class="att-track"><div class="att-bar" style="width:100.0%" aria-hidden="true"></div></div><span class="att-detail">SearXNG</span></li><li class="att-step" id="att-step-2"><span class="att-kd att-k-observation">observation</span><span class="att-label">8 results</span><span class="att-dur">80 ms</span><div class="att-track"><div class="att-bar" style="width:6.7%" aria-hidden="true"></div></div><span class="att-detail">Top hit: docs</span></li><li class="att-step" id="att-step-3"><span class="att-kd att-k-error">error</span><span class="att-label">fetch_url 404</span><span class="att-dur">300 ms</span><div class="att-track"><div class="att-bar" style="width:25.0%" aria-hidden="true"></div></div><span class="att-detail">Retry once</span></li><li class="att-step" id="att-step-4"><span class="att-kd att-k-tool_call">tool_call</span><span class="att-label">fetch_url retry</span><span class="att-dur">900 ms</span><div class="att-track"><div class="att-bar" style="width:75.0%" aria-hidden="true"></div></div><span class="att-detail">OK</span></li><li class="att-step" id="att-step-5"><span class="att-kd att-k-final">final</span><span class="att-label">Answer written</span><span class="att-dur">0 ms</span><span class="att-tok">12 tokens</span><span class="att-detail">Done</span></li></ol>
+<footer>agent-trajectory-timeline v1 · deterministic · zero-CDN</footer>
+</body>
+</html>

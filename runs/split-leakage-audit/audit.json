@@ -1,0 +1,110 @@
+{
+  "counts": {
+    "contained": 1,
+    "exact": 2,
+    "normalized": 1
+  },
+  "excerpt": 60,
+  "intra_eval_duplicates": 2,
+  "leaked": [
+    {
+      "containment_ratio": 1.0,
+      "eval_excerpt": "A train travels 90 km in 1.5 hours. What is its average spee\u2026",
+      "eval_id": "e-01",
+      "eval_line": 1,
+      "eval_norm_len": 62,
+      "hidden_matches": 0,
+      "tier": "exact",
+      "train_ids": [
+        "t-01",
+        "t-06"
+      ],
+      "train_lines": [
+        1,
+        6
+      ],
+      "train_norm_len": 62
+    },
+    {
+      "containment_ratio": 1.0,
+      "eval_excerpt": "a train TRAVELS 90 km in 1.5 hours. what is its average spee\u2026",
+      "eval_id": "e-02",
+      "eval_line": 2,
+      "eval_norm_len": 62,
+      "hidden_matches": 0,
+      "tier": "normalized",
+      "train_ids": [
+        "t-01",
+        "t-06"
+      ],
+      "train_lines": [
+        1,
+        6
+      ],
+      "train_norm_len": 62
+    },
+    {
+      "containment_ratio": 0.7692307692307693,
+      "eval_excerpt": "Quantify the effect of test set contamination on generative\u2026",
+      "eval_id": "e-03",
+      "eval_line": 3,
+      "eval_norm_len": 80,
+      "hidden_matches": 0,
+      "tier": "contained",
+      "train_ids": [
+        "t-04"
+      ],
+      "train_lines": [
+        4
+      ],
+      "train_norm_len": 104
+    },
+    {
+      "containment_ratio": 1.0,
+      "eval_excerpt": "short",
+      "eval_id": "e-05",
+      "eval_line": 5,
+      "eval_norm_len": 5,
+      "hidden_matches": 0,
+      "tier": "exact",
+      "train_ids": [
+        "t-05"
+      ],
+      "train_lines": [
+        5
+      ],
+      "train_norm_len": 5
+    }
+  ],
+  "max_matches": 3,
+  "min_contained": 20,
+  "overall_rate": 0.6666666666666666,
+  "rates": {
+    "contained": 0.16666666666666666,
+    "exact": 0.3333333333333333,
+    "normalized": 0.16666666666666666
+  },
+  "schema": "l3-portfolio/split-leakage-audit-md/v1",
+  "total_eval": 6,
+  "total_train": 6,
+  "violations": [
+    {
+      "detail": "line does not parse as JSON",
+      "kind": "bad_json",
+      "line": 7,
+      "split": "eval"
+    },
+    {
+      "detail": "no string text field",
+      "kind": "missing_text",
+      "line": 8,
+      "split": "eval"
+    },
+    {
+      "detail": "text normalises to empty",
+      "kind": "empty_text",
+      "line": 9,
+      "split": "eval"
+    }
+  ]
+}

@@ -630,18 +630,19 @@ body.landing-page .vbtn:hover,body.landing-page .ex-view-btn:hover{color:var(--l
 body.landing-page .vbtn.active,body.landing-page .ex-view-btn.active{
   background:var(--l-panel-3);color:var(--l-fg);box-shadow:0 1px 0 rgba(255,255,255,.06) inset;
 }
-body.landing-page .lens-bar,body.landing-page .filters{
+body.landing-page .lens-bar,body.landing-page .filters,body.landing-page .cat-bar{
   display:flex;gap:7px;flex-wrap:wrap;margin:0 0 12px;
 }
-body.landing-page .lbtn,body.landing-page .fbtn{
+body.landing-page .lbtn,body.landing-page .fbtn,body.landing-page .cat-btn{
   min-height:34px;padding:0 13px;border-radius:999px;cursor:pointer;
   border:1px solid var(--l-line-2);background:var(--l-panel-2);color:var(--l-muted);
   font-size:12.5px;font-weight:580;transition:all .25s var(--l-ease);
 }
-body.landing-page .lbtn:hover,body.landing-page .fbtn:hover{color:var(--l-fg);border-color:var(--l-line-3)}
-body.landing-page .lbtn.active,body.landing-page .fbtn.active{
+body.landing-page .lbtn:hover,body.landing-page .fbtn:hover,body.landing-page .cat-btn:hover{color:var(--l-fg);border-color:var(--l-line-3)}
+body.landing-page .lbtn.active,body.landing-page .fbtn.active,body.landing-page .cat-btn.active{
   background:var(--l-em-soft);border-color:rgba(62,224,168,.42);color:var(--l-em);
 }
+body.landing-page .cat-btn:focus-visible{outline:2px solid var(--l-em);outline-offset:2px}
 body.landing-page .lbtn-copy{margin-left:auto}
 body.landing-page .fm-bar{margin:0 0 18px}
 body.landing-page .cards{
@@ -984,9 +985,11 @@ body.landing-page .ask-drawer{
 @keyframes slideIn{from{transform:translateX(36px);opacity:0}to{transform:none;opacity:1}}
 body.landing-page .drawer-close{
   position:absolute;top:16px;right:18px;z-index:4;
-  width:38px;height:38px;border-radius:11px;cursor:pointer;font-size:22px;line-height:1;
+  width:46px;height:46px;min-width:46px;min-height:46px;
+  border-radius:11px;cursor:pointer;font-size:22px;line-height:1;
   border:1px solid var(--l-line-2);background:var(--l-panel-2);color:var(--l-fg-2);
   transition:all .25s var(--l-ease);
+  display:grid;place-items:center;
 }
 body.landing-page .drawer-close:hover{color:var(--l-fg);border-color:var(--l-line-3)}
 body.landing-page .drawer-inner{padding:34px 34px 48px}
@@ -1370,6 +1373,21 @@ body.landing-page .explainer-meta .ex-spec{
 }
 body.landing-page .explainer-meta h4{margin:0 0 4px;font-size:14.5px;color:var(--l-fg);font-weight:700}
 body.landing-page .explainer-meta p{margin:0;font-size:12.5px;color:var(--l-muted);line-height:1.45}
+body.landing-page .explainer-meta .ex-cta{
+  display:inline-block;margin-top:10px;font-size:12.5px;font-weight:700;color:var(--l-em);
+  text-decoration:none;border:1px solid rgba(62,224,168,.42);border-radius:8px;padding:5px 11px;
+}
+body.landing-page .explainer-meta .ex-cta:hover{background:rgba(62,224,168,.12)}
+/* W331 (Wave 151): the .ex-kicker / .ex-cta inks above resolve to --l-cy /
+   --l-em, and this sheet's [data-theme=light] block already darkens those two
+   tokens — but to values that still fail WCAG 2.2 SC 1.4.3 for this text size.
+   Measured at 390px under data-theme=light: kicker 4.10:1 and CTA 3.61:1 on
+   --l-bg (4.5:1 required for 10px/12.5px text). These two overrides are the
+   same hues stepped down to clear 4.5:1 on every light surface in the sheet
+   (worst case --l-panel-3 #e9eef6: kicker 5.48:1, CTA 5.10:1) and leave the
+   dark theme untouched (dark worst case 10.05:1 / 10.34:1). */
+[data-theme=light] body.landing-page .explainer-meta .ex-kicker{color:#06687e}
+[data-theme=light] body.landing-page .explainer-meta .ex-cta{color:#077252}
 
 /* ------------------------------------------- AI Avatar stage inside drawer - */
 body.landing-page .avatar-stage{
@@ -1484,3 +1502,55 @@ body.landing-page .rc-crosswalk .tw{margin:0}
 @media (max-width:640px){
   body.landing-page .rc-crosswalk{padding:14px}
 }
+
+/* ------------------------------------------------- wave 143: focus ring -- */
+/* The landing page owns an emerald palette; the shared
+   :where(...):focus-visible ring from style.css would paint it --accent
+   blue here. Recolor only — width, style and offset stay inherited. */
+body.landing-page :where(div,figure,main,section,article,aside,nav,pre,table):focus-visible{outline-color:var(--l-em)}
+
+/* ---------------- W331 mobile video-card tap floor (Wave 151) ------------- */
+/* The intro transport (Play Preview / Prev / Next / Sound / Play Live Reel),
+   the chapter chips and the intro action links are the controls that drive the
+   90s showcase and the 30s reel. Measured at 844x390 and 1280x800 with
+   pointer:coarse matching they were 32.0-35.9px tall — over the WCAG 2.2
+   Level AA floor (SC 2.5.8 Target Size Minimum, 24px) but under the Level AAA
+   bar this site holds itself to (SC 2.5.5 Target Size Enhanced, 44px).
+   style.css's blanket floor is width-gated
+   (`max-width:768px`) and these rules set explicit min-heights (30-36px) at a
+   higher specificity, so both miss. This floor is gated on the POINTER, so it
+   follows the input device, and is `!important` on min-height only — matching
+   the house blanket — so the author min-heights above cannot win. */
+@media (hover:none),(pointer:coarse){
+  body.landing-page .intro-tbtn,
+  body.landing-page .intro-ch,
+  body.landing-page .intro-actions .btn{min-height:46px!important;min-width:44px;box-sizing:border-box}
+  body.landing-page .explainer-meta .ex-cta{min-height:46px;min-width:44px;box-sizing:border-box}
+}
+
+/* W333 (Wave 153): metric-highlight chips + unified kicker on the flagship
+   explainer cards. Chips are NOT decorative: every chip string is an exact
+   substring of its own card's <p>, so a chip can never claim a number the
+   card does not already state. (Asserted by test_wave333.)
+
+   `.ex-top` was flex row + nowrap, so the one long kicker ("Flagship Deep
+   Dive · CS 16") wrapped to two lines at 375px while the other 13 stayed on
+   one, misaligning the cards. `flex-wrap` + a non-shrinking kicker keeps the
+   spec on the right when it fits and drops it below when it does not.
+
+   Chips are non-interactive, so SC 2.5.5 does not apply; they are 22px tall
+   and must stay outside the 44px tap floor W331 scans for. */
+body.landing-page .explainer-meta .ex-top{flex-wrap:wrap}
+body.landing-page .explainer-meta .ex-kicker{flex:0 0 auto}
+body.landing-page .explainer-meta .ex-chips{
+  display:flex;flex-wrap:wrap;gap:5px;margin:8px 0 0;
+}
+body.landing-page .explainer-meta .ex-chip{
+  display:inline-flex;align-items:center;padding:3px 8px;border-radius:var(--l-r-sm);
+  border:1px solid var(--l-line-2);background:var(--l-cy-soft);
+  font-family:var(--l-mono);font-size:10px;line-height:1.4;color:var(--l-fg);
+}
+/* Light theme: --l-cy-soft is a translucent cyan that would drop the chip text
+   under 4.5:1 on the light surfaces, so the chip ink is stepped down to
+   --l-fg-2, which is the darkest ink the sheet declares for small text. */
+[data-theme=light] body.landing-page .explainer-meta .ex-chip{color:var(--l-fg-2)}

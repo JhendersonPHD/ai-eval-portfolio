@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model cost vs eval accuracy</title>
+<style>
+body{margin:0;padding:24px;background:#0f1319;color:#e9edf4;
+font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+.cq-card{max-width:820px;margin:0 auto;background:#161c26;border:1px solid #2a3340;
+border-radius:12px;padding:20px 22px}
+h1{font-size:19px;margin:0 0 4px}
+.cq-sum,.cq-legend{color:#9aa8bd;margin:6px 0}
+.cq-svg{width:100%;height:auto;display:block;margin:10px 0}
+.cq-grid{stroke:#2a3340;stroke-width:1}
+.cq-axis{stroke:#9aa8bd;stroke-width:1}
+.cq-tick{fill:#9aa8bd;font-size:11px}
+.cq-axlab{fill:#e9edf4;font-size:12px}
+.cq-floor{stroke:#e3b341;stroke-width:2;stroke-dasharray:6 4}
+.cq-floorlab{fill:#e3b341;font-size:11px}
+.cq-line{fill:none;stroke:#58a6ff;stroke-width:2;stroke-linejoin:round}
+.cq-pt-front{fill:#58a6ff}
+.cq-pt-dom{fill:#9aa8bd}
+.cq-pt-below{fill:none;stroke:#8b949e;stroke-width:2}
+.cq-pickring{fill:none;stroke:#3fb950;stroke-width:2}
+.cq-picklab{fill:#3fb950;font-size:11px}
+.cq-table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px}
+.cq-table th,.cq-table td{border-bottom:1px solid #2a3340;padding:6px 8px;
+text-align:left}
+.cq-table caption{text-align:left;color:#9aa8bd;padding-bottom:6px}
+.cq-pick{color:#3fb950}
+.cq-none{color:#e3b341}
+.empty{color:#9aa8bd}
+.k-front{color:#58a6ff}.k-dom{color:#9aa8bd}
+.k-below{color:#8b949e}.k-ring{color:#3fb950}
+</style></head><body>
+<main class="cq-card">
+<h1>Model cost vs eval accuracy</h1>
+<p class="cq-sum">8 models · 6 on the Pareto frontier · 3 meet the floor · 5 below it (frontier 2, dominated 1, below floor 5)</p>
+<p class="cq-pick"><strong>Cheapest model at or above 85.0%: large-accurate</strong> — $1.20 per 1k tasks at 88.5% accuracy. Going to the dearest qualifying model (reasoning-heavy) costs $4.30 more per 1k tasks.</p>
+<svg class="cq-svg" viewBox="0 0 760 460" role="img" aria-label="Model cost vs eval accuracy: 8 models, 6 on the Pareto frontier, 3 at or above the 85.0% accuracy floor">
+<title>Model cost vs eval accuracy</title>
+<rect x="0" y="0" width="760" height="460" fill="#161c26" rx="8"/>
+<line class="cq-grid" x1="74.0" y1="30" x2="74.0" y2="402"/>
+<text class="cq-tick" x="74.0" y="420" text-anchor="middle">$0.00</text>
+<line class="cq-grid" x1="239.0" y1="30" x2="239.0" y2="402"/>
+<text class="cq-tick" x="239.0" y="420" text-anchor="middle">$1.44</text>
+<line class="cq-grid" x1="404.0" y1="30" x2="404.0" y2="402"/>
+<text class="cq-tick" x="404.0" y="420" text-anchor="middle">$2.89</text>
+<line class="cq-grid" x1="569.0" y1="30" x2="569.0" y2="402"/>
+<text class="cq-tick" x="569.0" y="420" text-anchor="middle">$4.33</text>
+<line class="cq-grid" x1="734.0" y1="30" x2="734.0" y2="402"/>
+<text class="cq-tick" x="734.0" y="420" text-anchor="middle">$5.78</text>
+<line class="cq-grid" x1="74" y1="402.0" x2="734" y2="402.0"/>
+<text class="cq-tick" x="66" y="406.0" text-anchor="end">53.2%</text>
+<line class="cq-grid" x1="74" y1="309.0" x2="734" y2="309.0"/>
+<text class="cq-tick" x="66" y="313.0" text-anchor="end">63.1%</text>
+<line class="cq-grid" x1="74" y1="216.0" x2="734" y2="216.0"/>
+<text class="cq-tick" x="66" y="220.0" text-anchor="end">73.0%</text>
+<line class="cq-grid" x1="74" y1="123.0" x2="734" y2="123.0"/>
+<text class="cq-tick" x="66" y="127.0" text-anchor="end">82.9%</text>
+<line class="cq-grid" x1="74" y1="30.0" x2="734" y2="30.0"/>
+<text class="cq-tick" x="66" y="34.0" text-anchor="end">92.8%</text>
+<line class="cq-axis" x1="74" y1="402" x2="734" y2="402"/>
+<line class="cq-axis" x1="74" y1="30" x2="74" y2="402"/>
+<text class="cq-axlab" x="404.0" y="446" text-anchor="middle">cost (USD per 1k tasks)</text>
+<text class="cq-axlab" transform="translate(18,216.0) rotate(-90)" text-anchor="middle">eval accuracy</text>
+<line class="cq-floor" x1="74" y1="103.3" x2="734" y2="103.3"/>
+<text class="cq-floorlab" x="730" y="97.3" text-anchor="end">accuracy floor 85.0%</text>
+<polyline class="cq-line" points="74.0,385.1 79.7,314.6 94.6,234.8 119.7,112.7 211.1,70.4 439.7,46.9"/>
+<g><polygon class="cq-pt-below" points="79.7,307.6 86.7,314.6 79.7,321.6 72.7,314.6"/><title>nano-fast: $0.05/1k, 62.5% accuracy — below floor</title></g>
+<g><polygon class="cq-pt-below" points="94.6,227.8 101.6,234.8 94.6,241.8 87.6,234.8"/><title>small-balanced: $0.18/1k, 71.0% accuracy — below floor</title></g>
+<g><polygon class="cq-pt-below" points="119.7,105.7 126.7,112.7 119.7,119.7 112.7,112.7"/><title>mid-workhorse: $0.40/1k, 84.0% accuracy — below floor</title></g>
+<g><polygon class="cq-pt-below" points="148.3,105.7 155.3,112.7 148.3,119.7 141.3,112.7"/><title>mid-plus: $0.65/1k, 84.0% accuracy — below floor</title></g>
+<g><polygon class="cq-pt-below" points="74.0,378.1 81.0,385.1 74.0,392.1 67.0,385.1"/><title>free-tier: $0.00/1k, 55.0% accuracy — below floor</title></g>
+<g><rect class="cq-pt-dom" x="697.6" y="60.7" width="10" height="10"/><title>reasoning-heavy: $5.50/1k, 89.0% accuracy — dominated</title></g>
+<g><circle class="cq-pt-front" cx="211.1" cy="70.4" r="6"/><title>large-accurate: $1.20/1k, 88.5% accuracy — frontier (pick)</title></g>
+<circle class="cq-pickring" cx="211.1" cy="70.4" r="11"/>
+<text class="cq-picklab" x="225.1" y="60.4">pick: large-accurate</text>
+<g><circle class="cq-pt-front" cx="439.7" cy="46.9" r="6"/><title>xl-flagship: $3.20/1k, 91.0% accuracy — frontier</title></g>
+</svg>
+<p class="cq-legend"><span class="k-front">●</span> frontier <span class="k-dom">■</span> dominated <span class="k-below">◇</span> below floor <span class="k-ring">◯</span> pick</p>
+<table class="cq-table"><caption>Every model, cheapest first</caption><thead><tr><th>Model</th><th>Cost / 1k</th><th>Accuracy</th><th>On frontier</th><th>Meets floor</th><th>Class</th></tr></thead><tbody><tr><td>free-tier</td><td>$0.00</td><td>55.0%</td><td>yes</td><td>no</td><td>below floor</td></tr><tr><td>nano-fast</td><td>$0.05</td><td>62.5%</td><td>yes</td><td>no</td><td>below floor</td></tr><tr><td>small-balanced</td><td>$0.18</td><td>71.0%</td><td>yes</td><td>no</td><td>below floor</td></tr><tr><td>mid-workhorse</td><td>$0.40</td><td>84.0%</td><td>yes</td><td>no</td><td>below floor</td></tr><tr><td>mid-plus</td><td>$0.65</td><td>84.0%</td><td>no</td><td>no</td><td>below floor</td></tr><tr><td>large-accurate</td><td>$1.20</td><td>88.5%</td><td>yes</td><td>yes</td><td>frontier</td></tr><tr><td>xl-flagship</td><td>$3.20</td><td>91.0%</td><td>yes</td><td>yes</td><td>frontier</td></tr><tr><td>reasoning-heavy</td><td>$5.50</td><td>89.0%</td><td>no</td><td>yes</td><td>dominated</td></tr></tbody></table>
+<p class="cq-sum">Generated by tools/model_cost_quality_frontier_card_html.py</p>
+</main></body></html>

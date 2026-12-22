@@ -1,0 +1,51 @@
+{
+  "schema": "l3-portfolio/rubric-sheet/v1",
+  "title": "Agent answer quality — grader sheet",
+  "threshold": 0.7,
+  "criteria": [
+    {
+      "id": "accuracy",
+      "label": "Factual accuracy",
+      "description": "Every claim is supported by the supplied source passages; no invented facts.",
+      "weight": 3.0,
+      "levels": [
+        {"score": 0, "label": "contradicts the source"},
+        {"score": 2, "label": "mostly right, one unsupported claim"},
+        {"score": 4, "label": "every claim grounded"}
+      ]
+    },
+    {
+      "id": "completeness",
+      "label": "Completeness",
+      "description": "Answers every part of the question asked.",
+      "weight": 2.0,
+      "levels": [
+        {"score": 0, "label": "misses the question"},
+        {"score": 1, "label": "answers part of it"},
+        {"score": 2, "label": "answers all of it"}
+      ]
+    },
+    {
+      "id": "citation",
+      "label": "Citation fidelity",
+      "description": "Each citation points at the passage that actually supports the claim.",
+      "weight": 2.0,
+      "levels": [
+        {"score": 0, "label": "citations absent or wrong"},
+        {"score": 2, "label": "citations mostly correct"},
+        {"score": 4, "label": "every citation checks out"}
+      ]
+    },
+    {
+      "id": "tone",
+      "label": "Register and tone",
+      "description": "Matches the requested audience; no hedging pile-ups.",
+      "weight": 1.0,
+      "levels": [
+        {"score": 0, "label": "wrong register"},
+        {"score": 1, "label": "usable"},
+        {"score": 2, "label": "exactly right"}
+      ]
+    }
+  ]
+}

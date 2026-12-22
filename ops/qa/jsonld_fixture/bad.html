@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<link rel="canonical" href="https://example.com/wrong.html">
+<script type="application/ld+json">
+{oops  -- not valid JSON: trailing comment style
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "name": "typed nowhere"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "Service", "name": "Audit Service"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "FAQPage", "mainEntity": [
+  {"@type": "Question", "name": "Fine?", "acceptedAnswer": {"@type": "Answer", "text": "Fine."}},
+  {"@type": "Question", "name": "Answerless?"}
+]}
+</script>
+<script type="application/ld+json">
+{"@type": "Person", "jobTitle": "Engineer"}
+</script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "CreativeWork", "name": "N", "url": "https://example.com/real.html"}
+</script>
+</head>
+<body>
+<h1>JSON-LD fixture — bad page</h1>
+<p>Expect: P1 jsonld_invalid, P1 jsonld_no_type, P2 missing_key Service.provider +
+Service.description + Person.name, P2 faq_question_missing_name, P3 missing_context,
+P1 canonical_mismatch. Eight findings total.</p>
+</body>
+</html>

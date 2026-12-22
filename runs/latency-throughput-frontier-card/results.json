@@ -1,0 +1,210 @@
+{
+  "schema": "l3-portfolio/latency-throughput-frontier-card/v1",
+  "csv": "latency_throughput_frontier_card_example.csv",
+  "slo_ms": 250.0,
+  "n_runs": 15,
+  "n_models": 4,
+  "models": [
+    {
+      "model": "frontier-xl",
+      "configs": [
+        {
+          "config": "bs1",
+          "latency_ms": 412.0,
+          "throughput_tok_s": 96.0,
+          "on_frontier": false,
+          "within_slo": false
+        },
+        {
+          "config": "bs8",
+          "latency_ms": 268.0,
+          "throughput_tok_s": 214.0,
+          "on_frontier": false,
+          "within_slo": false
+        },
+        {
+          "config": "bs32",
+          "latency_ms": 251.0,
+          "throughput_tok_s": 318.0,
+          "on_frontier": true,
+          "within_slo": false
+        },
+        {
+          "config": "bs64",
+          "latency_ms": 389.0,
+          "throughput_tok_s": 352.0,
+          "on_frontier": true,
+          "within_slo": false
+        }
+      ],
+      "n_configs": 4,
+      "n_frontier": 2,
+      "n_within_slo": 0,
+      "meets_slo": false,
+      "slo_config": null,
+      "slo_throughput": null,
+      "slo_latency_ms": null,
+      "headroom_ms": null,
+      "tok_per_ms": null,
+      "rank": null
+    },
+    {
+      "model": "mid-moe",
+      "configs": [
+        {
+          "config": "bs1",
+          "latency_ms": 188.0,
+          "throughput_tok_s": 142.0,
+          "on_frontier": false,
+          "within_slo": true
+        },
+        {
+          "config": "bs8",
+          "latency_ms": 141.0,
+          "throughput_tok_s": 318.0,
+          "on_frontier": true,
+          "within_slo": true
+        },
+        {
+          "config": "bs32",
+          "latency_ms": 196.0,
+          "throughput_tok_s": 441.0,
+          "on_frontier": true,
+          "within_slo": true
+        },
+        {
+          "config": "bs64",
+          "latency_ms": 274.0,
+          "throughput_tok_s": 512.0,
+          "on_frontier": true,
+          "within_slo": false
+        }
+      ],
+      "n_configs": 4,
+      "n_frontier": 3,
+      "n_within_slo": 3,
+      "meets_slo": true,
+      "slo_config": "bs32",
+      "slo_throughput": 441.0,
+      "slo_latency_ms": 196.0,
+      "headroom_ms": 54.0,
+      "tok_per_ms": 2.25,
+      "rank": 1
+    },
+    {
+      "model": "edge-nano",
+      "configs": [
+        {
+          "config": "bs1",
+          "latency_ms": 96.0,
+          "throughput_tok_s": 58.0,
+          "on_frontier": false,
+          "within_slo": true
+        },
+        {
+          "config": "bs8",
+          "latency_ms": 71.0,
+          "throughput_tok_s": 121.0,
+          "on_frontier": true,
+          "within_slo": true
+        },
+        {
+          "config": "bs32",
+          "latency_ms": 84.0,
+          "throughput_tok_s": 163.0,
+          "on_frontier": true,
+          "within_slo": true
+        }
+      ],
+      "n_configs": 3,
+      "n_frontier": 2,
+      "n_within_slo": 3,
+      "meets_slo": true,
+      "slo_config": "bs32",
+      "slo_throughput": 163.0,
+      "slo_latency_ms": 84.0,
+      "headroom_ms": 166.0,
+      "tok_per_ms": 1.940476,
+      "rank": 3
+    },
+    {
+      "model": "open-32b",
+      "configs": [
+        {
+          "config": "bs1",
+          "latency_ms": 318.0,
+          "throughput_tok_s": 88.0,
+          "on_frontier": false,
+          "within_slo": false
+        },
+        {
+          "config": "bs8",
+          "latency_ms": 205.0,
+          "throughput_tok_s": 196.0,
+          "on_frontier": false,
+          "within_slo": true
+        },
+        {
+          "config": "bs32",
+          "latency_ms": 171.0,
+          "throughput_tok_s": 287.0,
+          "on_frontier": true,
+          "within_slo": true
+        },
+        {
+          "config": "bs64",
+          "latency_ms": 250.0,
+          "throughput_tok_s": 331.0,
+          "on_frontier": true,
+          "within_slo": true
+        }
+      ],
+      "n_configs": 4,
+      "n_frontier": 2,
+      "n_within_slo": 3,
+      "meets_slo": true,
+      "slo_config": "bs64",
+      "slo_throughput": 331.0,
+      "slo_latency_ms": 250.0,
+      "headroom_ms": 0.0,
+      "tok_per_ms": 1.324,
+      "rank": 2
+    }
+  ],
+  "champion": "mid-moe",
+  "findings": [
+    "dominated_configs_present",
+    "unmet_models_present"
+  ],
+  "laws": [
+    "SCHEMA LAW: the envelope and the artefact both carry the schema id.",
+    "RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the lt: prefix and stdout stays pure.",
+    "COLUMN LAW: the header must contain model, config, latency_ms and throughput_tok_s (case-insensitive, whitespace-stripped, extras allowed, duplicates rejected).",
+    "ROW LAW: model and config are non-empty, the (model, config) pair is unique, and latency_ms and throughput_tok_s are finite floats > 0; a row missing a column is a violation, not a zero.",
+    "MODEL LAW: at least 2 distinct models (lt:model_count) -- one model is not a comparison.",
+    "ORDER LAW: models render in CSV first-appearance order and configs in CSV order inside each card; the drawn curve is the frontier sorted by latency ascending, because a curve is not a ranking.",
+    "DOMINANCE LAW: within a model, A dominates B iff latency_A <= latency_B and throughput_A >= throughput_B with at least one strict, compared as EXACT RATIONALS.",
+    "TIE LAW: identical coordinates never dominate each other; both stay on the frontier.",
+    "SLO LAW: a config is within the SLO iff latency_ms <= slo_ms (inclusive); slo_throughput is the max throughput among a model's within-SLO configs, ties broken by the lowest latency then CSV order.",
+    "UNMET LAW: a model with no within-SLO config reports slo_throughput, slo_config, headroom_ms and rank as None, and its card still renders.",
+    "HEADROOM LAW: headroom_ms = slo_ms - latency of the slo config, so a config exactly at the budget reports 0 headroom rather than a negative number.",
+    "RATIO LAW: tok_per_ms = slo_throughput / latency of the slo config, in exact rationals, reported only for met models.",
+    "RANK LAW: met models are ranked by slo_throughput descending with COMPETITION ranks: ties share the best rank and the next rank skips.",
+    "CHAMPION LAW: the champion is the rank-1 model; a tie resolves to the lowest slo-config latency, then the model name ascending.",
+    "AXIS LAW: x is throughput and y is latency ascending, both padded 5% per side; a degenerate span gets +-0.5 and then 5% of the new span.",
+    "SLO-VISIBLE LAW: the latency span always CONTAINS slo_ms, so the ceiling line is on the plot even when every config is slower than the budget.",
+    "PAINT LAW: the SLO line paints before the points, dominated points paint before frontier points, and the slo config additionally carries a ring and a direct text label -- never colour alone.",
+    "TWIN LAW: every card mirrors its configs in a table row and the cross-model summary table carries one row per model.",
+    "OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.",
+    "PRINT LAW: the @media print block inverts to white with its own ink set, and every print ink clears WCAG 4.5:1 on white.",
+    "ENVELOPE LAW: results.json carries the runs, per-model frontier and SLO verdicts, the ranking, the findings, the laws and the sources; the sources never enter the artefact."
+  ],
+  "sources": [
+    "https://evaltude.com/docs/learn/fund-latency/",
+    "https://clickhouse.com/resources/engineering/llm-inference-latency",
+    "https://blog.ecitis.org/inference-slos/",
+    "https://www.digitalocean.com/blog/llm-inference-tradeoffs",
+    "https://explainx.ai/blog/baseten-efficient-frontier-llm-inference-guide-2026",
+    "https://arxiv.org/html/2609.17863"
+  ]
+}

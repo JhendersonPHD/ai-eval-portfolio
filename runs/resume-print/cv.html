@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alexandra Rivera - CV</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; }
+body {
+  font-family: ui-serif, Georgia, "Times New Roman", Times, serif;
+  font-size: 10.5pt;
+  line-height: 1.45;
+  color: #1a1a1a;
+  background: #ffffff;
+}
+.cv { max-width: 180mm; margin: 0 auto; padding: 12mm 4mm; }
+header { border-bottom: 2px solid #1a1a1a; padding-bottom: 4mm; margin-bottom: 5mm; }
+h1 { font-size: 22pt; margin: 0 0 1mm; letter-spacing: 0.2px; }
+.headline { font-size: 11.5pt; color: #444444; margin: 0 0 2mm; font-style: italic; }
+.contacts {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 2mm 6mm;
+  margin: 0; padding: 0; font-size: 9.5pt;
+}
+.contacts a { color: #1a1a1a; }
+h2 {
+  font-size: 12.5pt; text-transform: uppercase; letter-spacing: 1.2px;
+  border-bottom: 1px solid #999999; padding-bottom: 1mm; margin: 6mm 0 3mm;
+}
+h3 { font-size: 11pt; margin: 0 0 0.5mm; }
+.meta { color: #555555; font-size: 9.5pt; margin: 0 0 1.5mm; }
+.bullets { margin: 0 0 4mm; padding-left: 5mm; }
+.bullets li { margin-bottom: 1mm; }
+.skill-group { margin-bottom: 3mm; }
+.skill-group h3 { margin-bottom: 1.5mm; }
+.skills {
+  list-style: none; display: flex; flex-wrap: wrap; gap: 1.5mm 3mm;
+  margin: 0; padding: 0;
+}
+.skills li {
+  border: 1px solid #bbbbbb; border-radius: 2mm; padding: 0.5mm 2mm;
+  font-size: 9.5pt;
+}
+section { margin-bottom: 2mm; }
+@page { size: A4; margin: 18mm 16mm; }
+@media print {
+  body { font-size: 10pt; }
+  .cv { max-width: none; padding: 0; }
+  article, .skill-group { break-inside: avoid; page-break-inside: avoid; }
+  h2 { break-after: avoid; page-break-after: avoid; }
+  a { color: inherit; text-decoration: none; }
+}
+
+</style>
+</head>
+<body>
+<main class="cv">
+<header>
+<h1>Alexandra Rivera</h1>
+<p class="headline">Senior Data Engineer - eval harnesses, pipelines, reproducible research</p>
+<ul class="contacts">
+<li>alex.rivera@example.com</li>
+<li>+1-555-0134</li>
+<li>Remote (UTC-7)</li>
+<li><a href="https://examplerivera.example.com">https://examplerivera.example.com</a></li>
+</ul>
+</header>
+<section id="summary">
+<h2>Summary</h2>
+<p>Data engineer with nine years building evaluation harnesses and batch pipelines for research teams. Ships reproducible notebooks, rubric-scored evals, and CI-guarded data contracts; happiest when a claim has a measured number behind it.</p>
+</section>
+<section id="experience">
+<h2>Experience</h2>
+<article class="entry">
+<h3>Senior Data Engineer</h3>
+<p class="meta">Northwind Analytics &middot; <time datetime="2021-04">2021-04</time> &ndash; present</p>
+<ul class="bullets">
+<li>Built the eval-harness platform behind three flagship model releases; rubric scoring now gates every deploy.</li>
+<li>Cut nightly regression runtime from 47 to 9 minutes by parallelising dataset sharding and caching render steps.</li>
+<li>Own the data-contract CI: 214 guarded tables, zero silent schema drift in two years.</li>
+</ul>
+</article>
+<article class="entry">
+<h3>Data Engineer</h3>
+<p class="meta">Contoso Labs &middot; <time datetime="2017-08">2017-08</time> &ndash; <time datetime="2021-03">2021-03</time></p>
+<ul class="bullets">
+<li>Migrated 38 batch jobs from cron+shell to a typed DAG runner with replayable runs.</li>
+<li>Introduced row-level quality probes; defect escape rate fell by a third.</li>
+</ul>
+</article>
+<article class="entry">
+<h3>Research Engineer</h3>
+<p class="meta">Fabrikam Institute &middot; <time datetime="2015">2015</time> &ndash; <time datetime="2017">2017</time></p>
+</article>
+</section>
+<section id="education">
+<h2>Education</h2>
+<article class="entry">
+<h3>M.Sc. Computer Science</h3>
+<p class="meta">University of Contoso &middot; <time datetime="2013">2013</time> &ndash; <time datetime="2015">2015</time></p>
+</article>
+<article class="entry">
+<h3>B.Sc. Software Engineering</h3>
+<p class="meta">State University of Fabrikam &middot; <time datetime="2009">2009</time> &ndash; <time datetime="2013">2013</time></p>
+</article>
+</section>
+<section id="skills">
+<h2>Skills</h2>
+<article class="skill-group">
+<h3>Languages</h3>
+<ul class="skills"><li>Python</li><li>SQL</li><li>Bash</li></ul>
+</article>
+<article class="skill-group">
+<h3>Data</h3>
+<ul class="skills"><li>dbt</li><li>DuckDB</li><li>PostgreSQL</li><li>Arrow/Parquet</li></ul>
+</article>
+<article class="skill-group">
+<h3>Eval</h3>
+<ul class="skills"><li>pytest</li><li>harness design</li><li>rubric scoring</li></ul>
+</article>
+<article class="skill-group">
+<h3>Infra</h3>
+<ul class="skills"><li>Docker</li><li>GitHub Actions</li><li>ROCm</li></ul>
+</article>
+</section>
+</main>
+</body>
+</html>

@@ -1,0 +1,43 @@
+{
+  "tool": "ops/qa/check_jsonld_fields.py",
+  "wave": 334,
+  "runs": [
+    {
+      "root": "ops/qa/jsonld_fixture",
+      "pages": 2,
+      "blocks": 8,
+      "counts_by_kind": {
+        "canonical_mismatch": 1,
+        "faq_question_missing_name": 1,
+        "jsonld_invalid": 1,
+        "jsonld_no_type": 1,
+        "missing_context": 1,
+        "missing_key": 3
+      },
+      "counts_by_priority": {
+        "P1": 3,
+        "P2": 4,
+        "P3": 1
+      },
+      "table": "runs/jsonld-fields/fix_table.md",
+      "rc": 2
+    },
+    {
+      "root": "site",
+      "pages": 56,
+      "blocks": 55,
+      "counts_by_kind": {
+        "missing_context": 9,
+        "missing_key": 11
+      },
+      "counts_by_priority": {
+        "P2": 11,
+        "P3": 9
+      },
+      "table": "runs/jsonld-fields/live_table.md",
+      "rc": 2
+    }
+  ],
+  "determinism": "live table byte-identical across two renders (cmp clean); tool has NO clock",
+  "live_notes": "56 pages / 55 ld+json blocks. ZERO jsonld_invalid, ZERO canonical_mismatch, ZERO jsonld_no_type live - every block parses and every canonical matches a declared url/@id. Real debt: 11 missing_key (Service.provider/description x2-3 nodes in @graph blocks on audit pages) + 9 missing_context (blocks lacking @context, all on single-line pages)."
+}

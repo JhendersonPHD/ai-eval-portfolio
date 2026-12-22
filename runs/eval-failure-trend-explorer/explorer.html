@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trend &lt;b&gt;&amp; explorer&lt;/b&gt;</title>
+<style>
+:root { color-scheme: dark; }
+body { background:#0d1117; color:#e6edf3; font:14px/1.5 system-ui,sans-serif;
+       margin:0; padding:1.5rem; }
+h1 { font-size:1.3rem; margin:0 0 .25rem; }
+h2 { font-size:1.05rem; margin:1.4rem 0 .4rem; color:#79c0ff; }
+.sub { color:#8b949e; margin:0 0 .8rem; }
+.legend { border:1px solid #30363d; border-radius:8px; padding:.5rem .75rem;
+          color:#8b949e; font-size:.85rem; margin:0 0 1rem; }
+table { border-collapse:collapse; margin:.4rem 0 1rem; }
+caption { caption-side:top; text-align:left; color:#8b949e; font-size:.8rem;
+          padding-bottom:.3rem; }
+th,td { border:1px solid #30363d; padding:.28rem .55rem; text-align:left;
+        font-size:.85rem; }
+th { background:#161b22; }
+td.num { text-align:right; font-variant-numeric:tabular-nums; }
+.efx-high { color:#f78166; } .efx-med { color:#d29922; } .efx-low { color:#3fb950; }
+.efx-imp { color:#3fb950; font-weight:600; }
+.efx-reg { color:#f78166; font-weight:600; }
+.efx-flat { color:#8b949e; }
+.controls { border:1px solid #30363d; border-radius:8px; padding:.6rem .75rem;
+            margin:0 0 .8rem; display:flex; gap:1.2rem; flex-wrap:wrap;
+            align-items:center; }
+.controls label { font-size:.8rem; color:#8b949e; margin-right:.35rem; }
+.controls select,.controls input { background:#161b22; color:#e6edf3;
+  border:1px solid #30363d; border-radius:6px; padding:.25rem .4rem;
+  font:inherit; }
+.controls fieldset { border:1px solid #30363d; border-radius:6px;
+  display:flex; gap:.6rem; padding:.3rem .6rem; }
+.controls legend { font-size:.8rem; color:#8b949e; padding:0 .3rem; }
+.controls .fac { font-size:.85rem; }
+.controls .fac input { vertical-align:middle; margin-right:.25rem; }
+tr[hidden] { display:none; }
+footer { color:#8b949e; font-size:.75rem; margin-top:1.2rem;
+  border-top:1px solid #30363d; padding-top:.5rem; }
+@media (prefers-color-scheme: light) {
+  body { background:#ffffff; color:#1f2328; }
+  th { background:#f6f8fa; }
+  th,td,.controls select,.controls input { border-color:#d0d7de; }
+  .legend,.controls,.controls label,.controls legend,footer { border-color:#d0d7de;
+    color:#59636e; }
+  h2 { color:#0969da; }
+  .efx-imp,.efx-low { color:#1a7f37; } .efx-reg,.efx-high { color:#cf222e; }
+  .efx-med { color:#9a6700; } .efx-flat { color:#59636e; }
+}
+</style>
+</head>
+<body>
+<h1>Trend &lt;b&gt;&amp; explorer&lt;/b&gt;</h1>
+<p class="sub">12 records &middot; 3 runs &middot; 3 failure classes &middot; explicit mode</p>
+<p class="legend">Trend law: delta = count(last run) - count(first run); &lt;0 IMPROVED (fewer failures), &gt;0 REGRESSED, ==0 FLAT</p>
+<h2>Failure-class trend matrix</h2>
+<table><caption>Trend matrix: counts of each failure class per run with first-to-last delta (delta = count(last run) - count(first run); &lt;0 IMPROVED (fewer failures), &gt;0 REGRESSED, ==0 FLAT).</caption>
+<thead><tr><th scope="col">Failure class</th><th scope="col">r0</th><th scope="col">r1</th><th scope="col">r2</th><th scope="col">Delta</th><th scope="col">Verdict</th></tr></thead>
+<tbody><tr><th scope="row">hallucinated_total</th><td class="num">2</td><td class="num">1</td><td class="num">1</td><td class="num">-1</td><td><span class="efx-imp">IMPROVED</span></td></tr><tr><th scope="row">missed_cue</th><td class="num">1</td><td class="num">2</td><td class="num">1</td><td class="num">+0</td><td><span class="efx-flat">FLAT</span></td></tr><tr><th scope="row">bbox_drift</th><td class="num">1</td><td class="num">1</td><td class="num">2</td><td class="num">+1</td><td><span class="efx-reg">REGRESSED</span></td></tr></tbody></table>
+<h2>Run census</h2>
+<table><caption>Record counts per run (static; never filtered). Sum equals the record total.</caption>
+<thead><tr><th scope="col">Run</th><th scope="col">Records</th></tr></thead>
+<tbody><tr><th scope="row">r0</th><td class="num">4</td></tr><tr><th scope="row">r1</th><td class="num">4</td></tr><tr><th scope="row">r2</th><td class="num">4</td></tr></tbody></table>
+<div class="controls">
+<label for="efx-run">Run</label><select id="efx-run"><option value="all" selected>all runs</option><option value="r0">r0</option><option value="r1">r1</option><option value="r2">r2</option></select>
+<fieldset><legend>Failure classes</legend><label class="fac"><input type="checkbox" class="efx-fac" value="hallucinated_total" checked> hallucinated_total</label><label class="fac"><input type="checkbox" class="efx-fac" value="missed_cue" checked> missed_cue</label><label class="fac"><input type="checkbox" class="efx-fac" value="bbox_drift" checked> bbox_drift</label></fieldset>
+<label for="efx-q">Search</label><input id="efx-q" type="search" placeholder="id, task, model, class, detail, cue">
+<p id="efx-status" role="status" aria-live="polite">12 of 12 records shown</p>
+</div>
+<h2>Records</h2>
+<table><caption>Failure records — every record stays in the DOM; facets hide rows.</caption>
+<thead><tr><th scope="col">Id</th><th scope="col">Task</th><th scope="col">Model</th><th scope="col">Failure class</th><th scope="col">Severity</th><th scope="col">Detail</th><th scope="col">Cue</th><th scope="col">Run</th></tr></thead>
+<tbody><tr id="efx-r-0"><th scope="row">t_001</th><td>task_01</td><td>toad-a</td><td>hallucinated_total</td><td><span class="efx-high">high</span></td><td>claimed a cue the frame never contained</td><td>cup</td><td>r0</td></tr><tr id="efx-r-1"><th scope="row">t_002</th><td>task_01</td><td>toad-b</td><td>hallucinated_total</td><td><span class="efx-med">med</span></td><td>invented a third object in an empty bowl</td><td>&mdash;</td><td>r0</td></tr><tr id="efx-r-2"><th scope="row">t_003</th><td>task_02</td><td>toad-a</td><td>missed_cue</td><td><span class="efx-low">low</span></td><td>ignored the verbal 'next to the lamp' cue</td><td>&mdash;</td><td>r0</td></tr><tr id="efx-r-3"><th scope="row">t_004</th><td>task_02</td><td>toad-b</td><td>bbox_drift</td><td><span class="efx-med">med</span></td><td>box drifted 12% right of the true object</td><td>lamp</td><td>r0</td></tr><tr id="efx-r-4"><th scope="row">t_005</th><td>task_03</td><td>toad-a</td><td>hallucinated_total</td><td><span class="efx-med">med</span></td><td>reported text that was cropped out</td><td>label</td><td>r1</td></tr><tr id="efx-r-5"><th scope="row">t_006</th><td>task_03</td><td>toad-b</td><td>missed_cue</td><td><span class="efx-high">high</span></td><td>missed the color cue entirely</td><td>red</td><td>r1</td></tr><tr id="efx-r-6"><th scope="row">t_007</th><td>task_01</td><td>toad-a</td><td>missed_cue</td><td><span class="efx-low">low</span></td><td>weak positional cue not followed</td><td>&mdash;</td><td>r1</td></tr><tr id="efx-r-7"><th scope="row">t_008</th><td>task_02</td><td>toad-b</td><td>bbox_drift</td><td><span class="efx-high">high</span></td><td>box shrank to half the object</td><td>cup</td><td>r1</td></tr><tr id="efx-r-8"><th scope="row">t_009</th><td>task_03</td><td>toad-a</td><td>hallucinated_total</td><td><span class="efx-low">low</span></td><td>extra sentence added to the caption</td><td>caption</td><td>r2</td></tr><tr id="efx-r-9"><th scope="row">t_010</th><td>task_01</td><td>toad-b</td><td>missed_cue</td><td><span class="efx-med">med</span></td><td>ignored &lt;/script&gt;&lt;b&gt;&amp; bait cue</td><td>bait</td><td>r2</td></tr><tr id="efx-r-10"><th scope="row">t_011</th><td>task_02</td><td>toad-a</td><td>bbox_drift</td><td><span class="efx-high">high</span></td><td>box offset by one grid cell</td><td>grid</td><td>r2</td></tr><tr id="efx-r-11"><th scope="row">t_012</th><td>task_03</td><td>toad-b</td><td>bbox_drift</td><td><span class="efx-med">med</span></td><td>rotated box around the wrong center</td><td>ball</td><td>r2</td></tr></tbody></table>
+<script type="application/json" id="efx-data">[{"id": "t_001", "task": "task_01", "model": "toad-a", "failure_class": "hallucinated_total", "severity": "high", "detail": "claimed a cue the frame never contained", "cue": "cup", "run": "r0"}, {"id": "t_002", "task": "task_01", "model": "toad-b", "failure_class": "hallucinated_total", "severity": "med", "detail": "invented a third object in an empty bowl", "cue": "", "run": "r0"}, {"id": "t_003", "task": "task_02", "model": "toad-a", "failure_class": "missed_cue", "severity": "low", "detail": "ignored the verbal 'next to the lamp' cue", "cue": "", "run": "r0"}, {"id": "t_004", "task": "task_02", "model": "toad-b", "failure_class": "bbox_drift", "severity": "med", "detail": "box drifted 12% right of the true object", "cue": "lamp", "run": "r0"}, {"id": "t_005", "task": "task_03", "model": "toad-a", "failure_class": "hallucinated_total", "severity": "med", "detail": "reported text that was cropped out", "cue": "label", "run": "r1"}, {"id": "t_006", "task": "task_03", "model": "toad-b", "failure_class": "missed_cue", "severity": "high", "detail": "missed the color cue entirely", "cue": "red", "run": "r1"}, {"id": "t_007", "task": "task_01", "model": "toad-a", "failure_class": "missed_cue", "severity": "low", "detail": "weak positional cue not followed", "cue": "", "run": "r1"}, {"id": "t_008", "task": "task_02", "model": "toad-b", "failure_class": "bbox_drift", "severity": "high", "detail": "box shrank to half the object", "cue": "cup", "run": "r1"}, {"id": "t_009", "task": "task_03", "model": "toad-a", "failure_class": "hallucinated_total", "severity": "low", "detail": "extra sentence added to the caption", "cue": "caption", "run": "r2"}, {"id": "t_010", "task": "task_01", "model": "toad-b", "failure_class": "missed_cue", "severity": "med", "detail": "ignored <\/script><b>& bait cue", "cue": "bait", "run": "r2"}, {"id": "t_011", "task": "task_02", "model": "toad-a", "failure_class": "bbox_drift", "severity": "high", "detail": "box offset by one grid cell", "cue": "grid", "run": "r2"}, {"id": "t_012", "task": "task_03", "model": "toad-b", "failure_class": "bbox_drift", "severity": "med", "detail": "rotated box around the wrong center", "cue": "ball", "run": "r2"}]</script>
+<script>
+(function () {
+  var data = JSON.parse(document.getElementById('efx-data').textContent);
+  var runSel = document.getElementById('efx-run');
+  var q = document.getElementById('efx-q');
+  var boxes = Array.prototype.slice.call(document.querySelectorAll('.efx-fac'));
+  function apply() {
+    var run = runSel.value;
+    var ql = q.value.toLowerCase();
+    var cls = {}; var any = false;
+    boxes.forEach(function (b) { if (b.checked) { cls[b.value] = 1; any = true; } });
+    var n = 0, m = data.length;
+    data.forEach(function (r, i) {
+      var hay = (r.id + ' ' + r.task + ' ' + r.model + ' ' + r.failure_class +
+                 ' ' + r.severity + ' ' + r.detail + ' ' + r.cue).toLowerCase();
+      var ok = (run === 'all' || r.run === run) &&
+               (!any || cls[r.failure_class] === 1) &&
+               (!ql || hay.indexOf(ql) !== -1);
+      document.getElementById('efx-r-' + i).hidden = !ok;
+      if (ok) { n++; }
+    });
+    document.getElementById('efx-status').textContent =
+      n + ' of ' + m + ' records shown';
+  }
+  runSel.addEventListener('change', apply);
+  q.addEventListener('input', apply);
+  boxes.forEach(function (b) { b.addEventListener('change', apply); });
+  apply();
+})();
+</script>
+<footer>schema l3-portfolio/eval-failure-trend-explorer/v1 &middot; explicit mode &middot; 12 records &middot; zero-CDN &middot; trend law: delta = count(last run) - count(first run); &lt;0 IMPROVED (fewer failures), &gt;0 REGRESSED, ==0 FLAT</footer>
+</body>
+</html>

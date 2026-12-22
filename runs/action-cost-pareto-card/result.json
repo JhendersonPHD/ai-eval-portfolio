@@ -1,0 +1,78 @@
+{
+ "census": {
+  "configs": 4,
+  "dominated": 2,
+  "frontier": 2,
+  "tasks": 24
+ },
+ "configs": [
+  {
+   "config": "baseline",
+   "cost": 3.0,
+   "dominated_by": [
+    "plan-first"
+   ],
+   "on_frontier": false,
+   "rate": 0.833,
+   "steps_total": 18,
+   "tasks": 6
+  },
+  {
+   "config": "plan-first",
+   "cost": 2.5,
+   "dominated_by": [],
+   "on_frontier": true,
+   "rate": 1.0,
+   "steps_total": 15,
+   "tasks": 6
+  },
+  {
+   "config": "retry-cheap",
+   "cost": 1.833,
+   "dominated_by": [],
+   "on_frontier": true,
+   "rate": 0.667,
+   "steps_total": 11,
+   "tasks": 6
+  },
+  {
+   "config": "verify-heavy",
+   "cost": 4.333,
+   "dominated_by": [
+    "baseline",
+    "plan-first"
+   ],
+   "on_frontier": false,
+   "rate": 0.833,
+   "steps_total": 26,
+   "tasks": 6
+  }
+ ],
+ "findings": [
+  {
+   "config": "baseline",
+   "cost": 3.0,
+   "dominated_by": [
+    "plan-first"
+   ],
+   "rate": 0.833
+  },
+  {
+   "config": "verify-heavy",
+   "cost": 4.333,
+   "dominated_by": [
+    "baseline",
+    "plan-first"
+   ],
+   "rate": 0.833
+  }
+ ],
+ "frontier": [
+  "retry-cheap",
+  "plan-first"
+ ],
+ "html_sha256": "8549fd75769db6619bdc8f68b3b640ed674454d69ef24cb9c9b8d94de2e6f6fa",
+ "schema": "l3-portfolio/action-cost-pareto-card/v1",
+ "title": "Synthetic CUA action-cost vs success-rate",
+ "verdict": "FAIL"
+}

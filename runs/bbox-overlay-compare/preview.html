@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model A vs B &lt;compare &amp; drilldown&gt;</title>
+<style>
+:root{color-scheme:dark}
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1000px;
+padding:1.5rem;color:#e6e8ea;background:#0d1117}
+@media (prefers-color-scheme:light){body{color:#1b1f24;background:#fbfbfd}
+.boc-canvas{fill:#ffffff}
+.boc-gt{stroke:#0969da}
+.boc-preda{stroke:#bc4c00}
+.boc-predb{stroke:#8250df}
+.boc-lbl{fill:#1b1f24}}
+h1{font-size:1.4rem;margin:0 0 .25rem}
+.sub{color:#9198a1;margin:0 0 1rem}
+@media (prefers-color-scheme:light){.sub{color:#57606a}}
+h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.boc-fig{margin:0 0 1.6rem}
+.boc-canvas{fill:#161b22}
+.boc-gt{fill:none;stroke:#58a6ff;stroke-width:2}
+.boc-preda{fill:none;stroke:#f78166;stroke-width:2;stroke-dasharray:6 4}
+.boc-predb{fill:none;stroke:#d2a8ff;stroke-width:2;stroke-dasharray:2 3}
+.boc-lbl{fill:#e6e8ea;font:12px system-ui,sans-serif}
+.boc-legend{display:flex;gap:1.2rem;align-items:center;font-size:.85rem;
+color:#9198a1;margin:.4rem 0 1rem;flex-wrap:wrap}
+.boc-legend svg{width:34px;height:16px}
+table{border-collapse:collapse;width:100%;font-size:.85rem;margin:.4rem 0}
+caption{text-align:left;font-weight:600;padding:.3rem 0;color:inherit}
+th,td{border:1px solid #30363d;padding:.3rem .5rem;text-align:left}
+th{background:#161b22}
+@media (prefers-color-scheme:light){th,td{border-color:#d0d7de}
+th{background:#f0f3f6}}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.boc-hit{color:#3fb950;font-weight:600}
+.boc-miss{color:#f85149;font-weight:600}
+.boc-flat{color:#9198a1}
+.boc-na{color:#6e7681}
+footer{margin-top:1.6rem;color:#9198a1;font-size:.8rem;
+border-top:1px solid #30363d;padding-top:.6rem}
+@media (prefers-color-scheme:light){footer{color:#57606a;
+border-top-color:#d0d7de}}
+@media print{body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<h1>Model A vs B &lt;compare &amp; drilldown&gt;</h1>
+<p class="sub">6 objects &middot; 3 frames &middot; mode explicit &middot; mean IoU 0.5534 vs 0.6766 &middot; overall IMPROVED &middot; v1.0.0</p>
+<div class="boc-legend"><span><svg viewBox="0 0 34 16" role="img" aria-label="ground truth swatch"><rect class="boc-gt" x="1" y="1" width="32" height="14"/></svg> ground truth (solid)</span><span><svg viewBox="0 0 34 16" role="img" aria-label="baseline swatch"><rect class="boc-preda" x="1" y="1" width="32" height="14"/></svg> baseline (dashed)</span><span><svg viewBox="0 0 34 16" role="img" aria-label="candidate swatch"><rect class="boc-predb" x="1" y="1" width="32" height="14"/></svg> candidate (dotted)</span></div>
+<figure class="boc-fig"><h2>Frame frm-001 (320&times;240) &mdash; IMPROVED</h2><svg viewBox="0 0 320 240" role="img" aria-labelledby="boc-t-0 boc-d-0"><title id="boc-t-0">Frame frm-001 — 2 objects</title><desc id="boc-d-0">cat A=0.8544 (match) B=0.9553 (match) delta=+0.1009 (candidate); dog A=0.3256 (miss) B=0.7407 (match) delta=+0.4151 (candidate)</desc><rect class="boc-canvas" x="0" y="0" width="320" height="240"/><rect class="boc-gt" x="20" y="30" width="80" height="60"/><rect class="boc-preda" x="24" y="33" width="78" height="59"/><rect class="boc-predb" x="21" y="31" width="79" height="60"/><text class="boc-lbl" x="24" y="26">cat A=0.8544 B=0.9553</text><rect class="boc-gt" x="150" y="100" width="120" height="90"/><rect class="boc-preda" x="210" y="110" width="90" height="70"/><rect class="boc-predb" x="160" y="105" width="100" height="80"/><text class="boc-lbl" x="154" y="96">dog A=0.3256 B=0.7407</text></svg><table><caption>Object compare — IoU boundary-inclusive (&ge; 0.5) per side; &Delta; = candidate &minus; baseline</caption><tr><th scope="col">Label</th><th scope="col" class="num">IoU baseline</th><th scope="col">Match baseline</th><th scope="col" class="num">IoU candidate</th><th scope="col">Match candidate</th><th scope="col" class="num">&Delta;</th><th scope="col">Verdict</th></tr><tr><th scope="row">cat</th><td class="num">0.8544</td><td><span class="boc-hit">match</span></td><td class="num">0.9553</td><td><span class="boc-hit">match</span></td><td class="num">+0.1009</td><td class="boc-hit">candidate better</td></tr><tr><th scope="row">dog</th><td class="num">0.3256</td><td><span class="boc-miss">miss</span></td><td class="num">0.7407</td><td><span class="boc-hit">match</span></td><td class="num">+0.4151</td><td class="boc-hit">candidate better</td></tr></table></figure><figure class="boc-fig"><h2>Frame frm-002 (320&times;240) &mdash; FLAT</h2><svg viewBox="0 0 320 240" role="img" aria-labelledby="boc-t-1 boc-d-1"><title id="boc-t-1">Frame frm-002 — 2 objects</title><desc id="boc-d-1">person A=0.8906 (match) B=no-pred; car A=no-pred B=0.8674 (match)</desc><rect class="boc-canvas" x="0" y="0" width="320" height="240"/><rect class="boc-gt" x="10" y="10" width="40" height="50"/><rect class="boc-preda" x="12" y="11" width="39" height="48"/><text class="boc-lbl" x="14" y="24">person A=0.8906 B=—</text><rect class="boc-gt" x="200" y="150" width="100" height="70"/><rect class="boc-predb" x="205" y="152" width="92" height="66"/><text class="boc-lbl" x="204" y="146">car A=— B=0.8674</text></svg><table><caption>Object compare — IoU boundary-inclusive (&ge; 0.5) per side; &Delta; = candidate &minus; baseline</caption><tr><th scope="col">Label</th><th scope="col" class="num">IoU baseline</th><th scope="col">Match baseline</th><th scope="col" class="num">IoU candidate</th><th scope="col">Match candidate</th><th scope="col" class="num">&Delta;</th><th scope="col">Verdict</th></tr><tr><th scope="row">person</th><td class="num">0.8906</td><td><span class="boc-hit">match</span></td><td>no pred</td><td>—</td>—<td class="boc-na">n/a</td></tr><tr><th scope="row">car</th><td>no pred</td><td>—</td><td class="num">0.8674</td><td><span class="boc-hit">match</span></td>—<td class="boc-na">n/a</td></tr></table></figure><figure class="boc-fig"><h2>Frame frm-003 (640&times;480) &mdash; FLAT</h2><svg viewBox="0 0 640 480" role="img" aria-labelledby="boc-t-2 boc-d-2"><title id="boc-t-2">Frame frm-003 — 2 objects</title><desc id="boc-d-2">cat &lt;b&gt;&amp; A=0.1429 (miss) B=0.1429 (miss) delta=+0.0000 (flat); bird no-pred</desc><rect class="boc-canvas" x="0" y="0" width="640" height="480"/><rect class="boc-gt" x="0" y="0" width="320" height="240"/><rect class="boc-preda" x="160" y="120" width="320" height="240"/><rect class="boc-predb" x="160" y="120" width="320" height="240"/><text class="boc-lbl" x="4" y="14">cat &lt;b&gt;&amp; A=0.1429 B=0.1429</text><rect class="boc-gt" x="10" y="400" width="100" height="60"/><text class="boc-lbl" x="14" y="396">bird A=— B=—</text></svg><table><caption>Object compare — IoU boundary-inclusive (&ge; 0.5) per side; &Delta; = candidate &minus; baseline</caption><tr><th scope="col">Label</th><th scope="col" class="num">IoU baseline</th><th scope="col">Match baseline</th><th scope="col" class="num">IoU candidate</th><th scope="col">Match candidate</th><th scope="col" class="num">&Delta;</th><th scope="col">Verdict</th></tr><tr><th scope="row">cat &lt;b&gt;&amp;</th><td class="num">0.1429</td><td><span class="boc-miss">miss</span></td><td class="num">0.1429</td><td><span class="boc-miss">miss</span></td><td class="num">+0.0000</td><td class="boc-flat">flat</td></tr><tr><th scope="row">bird</th><td>no pred</td><td>—</td><td>no pred</td><td>—</td>—<td class="boc-na">n/a</td></tr></table></figure>
+<footer>schema l3-portfolio/bbox-overlay-compare/v1 &middot; deterministic output (no clock, no
+paths) &middot; zero-CDN single file</footer>
+</body>
+</html>

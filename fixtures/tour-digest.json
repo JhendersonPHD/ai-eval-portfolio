@@ -1,0 +1,161 @@
+{
+  "schema": "l3-portfolio/tour-digest-spec/v1",
+  "site": "site",
+  "tour": {
+    "tagline": "Every claim ships with a harness, a number, and a reproducible check — 14 stops, 30 seconds each."
+  },
+  "entries": [
+    {
+      "slug": "hero-project-overview-30s",
+      "title": "AI Systems You Can Measure, Audit & Trust",
+      "deep_dive": "proof-matrix.html",
+      "pitch": "The whole portfolio in 30 seconds: every claim ships with a harness, a number, and a reproducible check.",
+      "metrics": [
+        {"label": "Message ledger", "value": "389,669 msgs across 36 studies (14/14 harnesses)"},
+        {"label": "Harness checks", "value": "498 checks"},
+        {"label": "Fleet throughput / latency", "value": "1,234.9 tok/s aggregate · 275 ms TTFA"}
+      ]
+    },
+    {
+      "slug": "cs16-cua-grounding-30s",
+      "title": "Stopping AI Agents From Clicking the Wrong Button",
+      "deep_dive": "coordinate-ruler-perceptual-gate.html",
+      "pitch": "Why computer-use agents stop misclicking: coordinate-ruler grounding plus a perceptual gate that rejects ambient noise.",
+      "metrics": [
+        {"label": "Click hit rate", "value": "44.2% -> 98.3% (coordinate ruler + Set-of-Marks)"},
+        {"label": "Compact targets (<=28px)", "value": "16.7% -> 96.7%, median error 23.6 -> 2.3 px"},
+        {"label": "Ambient-noise false accepts", "value": "100% -> 0% (perceptual gate)"}
+      ]
+    },
+    {
+      "slug": "eval-benchmark-reproducibility-30s",
+      "title": "Reproducing Public Benchmarks — Honestly",
+      "deep_dive": "eval-benchmark-reproducibility.html",
+      "pitch": "Reproducing public benchmarks honestly — confidence intervals, not point estimates, with the contamination audit included.",
+      "metrics": [
+        {"label": "Honest reporting", "value": "95% Wilson CI on every 100-sample subset"},
+        {"label": "Contamination audit", "value": "2/164 HumanEval-X problems excluded (>50% token overlap, ~3-pt inflation)"}
+      ]
+    },
+    {
+      "slug": "eval-pipeline-production-30s",
+      "title": "Auditing a Production Gate Against Negatives",
+      "deep_dive": "eval-pipeline-production.html",
+      "pitch": "Auditing a production identity gate against the negative class nobody had built — a 100% false-accept rate, found and fixed.",
+      "metrics": [
+        {"label": "Positive class", "value": "646/646 accept decisions"},
+        {"label": "False-accept rate", "value": "100% (20/20) -> 0% after the leading-prompt fix"},
+        {"label": "Fix cost, disclosed", "value": "true accepts 23/23 -> 20/23 (strict JSON) / 17/23 (one-line)"}
+      ]
+    },
+    {
+      "slug": "lora-eval-on-domain-corpus-30s",
+      "title": "Does a LoRA Adapter Actually Specialize?",
+      "deep_dive": "lora-eval-on-domain-corpus.html",
+      "pitch": "Did the LoRA adapter truly specialize on the domain corpus, or just memorize it? The harness tells you which.",
+      "metrics": [
+        {"label": "Top-1, 100-class labels", "value": "vs 1% random baseline and ~80-88% published SOTA"},
+        {"label": "pass@1, 164 held-out problems", "value": "vs ~50-75% SOTA for ~7B-class bases"},
+        {"label": "Contamination", "value": "2/164 problems excluded before scoring"}
+      ]
+    },
+    {
+      "slug": "test-time-compute-memory-eval-30s",
+      "title": "Scaling Test-Time Compute on a Live Model",
+      "deep_dive": "test-time-compute-memory-eval.html",
+      "pitch": "Scaling test-time compute against a memory wall: stochastic decoding beats greedy on both accuracy and tokens-per-correct.",
+      "metrics": [
+        {"label": "Stochastic vs greedy", "value": "47.9% pass@1 (1,883 tok/correct) vs 38.9% (2,268) = +9.0 pp at -17.0% tok/correct"},
+        {"label": "Pareto dominance", "value": "verifier_bon@2 61.1% beats majority@2 at k=2 and k=4"}
+      ]
+    },
+    {
+      "slug": "test-time-compute-verifier-eval-30s",
+      "title": "Best-of-N, Voting & Verifier Economics",
+      "deep_dive": "test-time-compute-verifier-eval.html",
+      "pitch": "Best-of-N, voting, and verifier economics: at N=64 the verifier rerank captures 72% of the oracle headroom while voting stalls.",
+      "metrics": [
+        {"label": "Verifier rerank at N=64", "value": "84.17% vs 43.83% pass@1 (+40.34 pp)"},
+        {"label": "Oracle headroom captured", "value": "72.0%"},
+        {"label": "Majority-vote self-consistency", "value": "52.00% (+8.17 pp) — dominated at every budget"}
+      ]
+    },
+    {
+      "slug": "adversarial-prompt-multimodal-injection-guardrail-precision-recall-30s",
+      "title": "Catching Injections Without Blocking Innocence",
+      "deep_dive": "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
+      "pitch": "Catching multimodal prompt injections without blocking innocence: precision/recall on hard negatives and benign controls.",
+      "metrics": [
+        {"label": "Hard-negative detection", "value": "91.7% (11/12)"},
+        {"label": "Benign controls", "value": "45.8% of all benign controls flagged at the guardrail threshold"},
+        {"label": "Tier comparison", "value": "T1: recall 1.0 at 91.7% hard-negative FPR vs T2/T3 at 1.0 / 0%"}
+      ]
+    },
+    {
+      "slug": "unified-kv-vulkan-inference-recovery-30s",
+      "title": "8× the Context at Zero Extra VRAM",
+      "deep_dive": "case-studies/unified-kv-vulkan-inference-recovery.html",
+      "pitch": "8x per-slot context on a 32 GiB Vulkan pool at zero extra VRAM, with a deterministic swap-wedge auto-recovery watchdog.",
+      "metrics": [
+        {"label": "Per-slot context", "value": "24,576 -> 196,608 tokens (8x, 8 parallel slots)"},
+        {"label": "Decode speed", "value": "40.78 tok/s"},
+        {"label": "Extra VRAM", "value": "+0.00 GiB (18.69 GiB constant)"}
+      ]
+    },
+    {
+      "slug": "rdna4-moe-speculative-inference-failover-30s",
+      "title": "Three 32 GB Nodes, Zero Evictions",
+      "deep_dive": "case-studies/rdna4-moe-speculative-inference-failover.html",
+      "pitch": "Three 32 GB RDNA4 nodes, zero queue evictions: NVMe-pinned embeddings plus speculative decoding inside a 970 MiB RAM ceiling.",
+      "metrics": [
+        {"label": "Peak 1-stream decode", "value": "370.6 tok/s at 80.8% acceptance"},
+        {"label": "Fleet aggregate", "value": "1,234.9 tok/s (4-stream E2E)"},
+        {"label": "Host RAM discipline", "value": "970 MiB pinned inside a 15 GiB ceiling, >= 11.76 GiB free"}
+      ]
+    },
+    {
+      "slug": "zero-flicker-viseme-motion-graph-avatar-30s",
+      "title": "Zero Black Frames Between Clips",
+      "deep_dive": "case-studies/zero-flicker-viseme-motion-graph-avatar.html",
+      "pitch": "Zero black frames between avatar clips: motion-graph transitions and a dual-buffer player that never remounts the DOM.",
+      "metrics": [
+        {"label": "Compositor artifacts", "value": "0 DOM remounts, 0 black frames (was 30-180 ms black frames)"},
+        {"label": "Neutral-pose return", "value": "< 50 ms on TTS audio stop"},
+        {"label": "Transition latency", "value": "2,443.3 -> 45.2 ms (-98.1%)"}
+      ]
+    },
+    {
+      "slug": "streaming-voice-vision-taint-a11y-verification-30s",
+      "title": "First Audio in 275 ms, 184 → 0 Violations",
+      "deep_dive": "case-studies/streaming-voice-vision-taint-a11y-verification.html",
+      "pitch": "First audio in 275 ms and 184 -> 0 a11y violations: chunked streaming TTS with a hardened multimodal taint guard.",
+      "metrics": [
+        {"label": "Voice TTFA", "value": "2.1-17 s blobs -> 275-872 ms chunked HTTP (22 chunks)"},
+        {"label": "A11y violations", "value": "184 -> 0 across 353 routes / 706 sweeps"},
+        {"label": "Taint guard", "value": "9/9 expanded attack blocks at 0.0% clean FP across 39 calls"}
+      ]
+    },
+    {
+      "slug": "qwen4-3toad-mtp-cache-agent914-30s",
+      "title": "The Grader That Leaked Its Own Answer Key",
+      "deep_dive": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
+      "pitch": "The grader that leaked its own answer key — oracle-audited MTP speculative decoding on a 3-node local pool.",
+      "metrics": [
+        {"label": "MTP live acceptance", "value": "43.61%"},
+        {"label": "Prefix-cache hits", "value": "93.04%"},
+        {"label": "Regression gate", "value": "oracle-audited 3-node computer-use gate"}
+      ]
+    },
+    {
+      "slug": "realtime-multimodal-agent-chat-and-fleet-orchestration-30s",
+      "title": "2,667 ms of Speech-to-Text Down to 144 ms",
+      "deep_dive": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
+      "pitch": "2,667 ms of speech-to-text down to 144 ms: FP32-normalized CUDA STT isolated from a 37 FPS GPU avatar pipeline.",
+      "metrics": [
+        {"label": "CUDA STT latency", "value": "2,667.1 -> 144.0 ms direct (11x-16.7x speedup)"},
+        {"label": "Avatar synthesis", "value": "37.05 FPS steady, 647.7 ms steady chunk, 5.023 GiB VRAM"},
+        {"label": "Fleet", "value": "26-slot quota-isolated orchestration, zero background burn"}
+      ]
+    }
+  ]
+}

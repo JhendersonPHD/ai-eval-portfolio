@@ -1,0 +1,921 @@
+{
+ "schema": "l3-portfolio/calibration-abstention-explorer/v1",
+ "nature": "SYNTHETIC - a disclosed deterministic model over a synthetic 240-item labelled corpus (10 probability levels x 24 items, whole-number correct counts); NOT a measurement of any real model",
+ "corpus": {
+  "n_items": 240,
+  "n_levels": 10,
+  "items_per_level": 24,
+  "true_probabilities": [
+   0.05,
+   0.15,
+   0.25,
+   0.35,
+   0.45,
+   0.55,
+   0.65,
+   0.75,
+   0.85,
+   0.95
+  ],
+  "correct_counts": [
+   1,
+   4,
+   6,
+   8,
+   11,
+   13,
+   16,
+   18,
+   20,
+   23
+  ],
+  "outcome_rule": "level k has true probability p_k=(k+0.5)/10; items j=0..23, the first CORRECT_COUNTS[k] are correct (y=1), the rest wrong (y=0)",
+  "base_rate": 0.5
+ },
+ "binning": {
+  "n_bins": 10,
+  "edges": [
+   0.0,
+   0.1,
+   0.2,
+   0.3,
+   0.4,
+   0.5,
+   0.6,
+   0.7,
+   0.8,
+   0.9,
+   1.0
+  ],
+  "scheme": "equal-width over [0, 1]; bin = min(int(conf*10), 9)"
+ },
+ "systems": {
+  "calibrated": {
+   "label": "Calibrated (confidence = true probability)",
+   "formula": "conf = p",
+   "confidence_levels": [
+    0.05,
+    0.15,
+    0.25,
+    0.35,
+    0.45,
+    0.55,
+    0.65,
+    0.75,
+    0.85,
+    0.95
+   ],
+   "ece": 0.01,
+   "mce": 0.016667,
+   "brier": 0.1675,
+   "n_nonempty_bins": 10,
+   "bins": [
+    {
+     "bin": 0,
+     "lower": 0.0,
+     "upper": 0.1,
+     "n": 24,
+     "mean_confidence": 0.05,
+     "accuracy": 0.041667
+    },
+    {
+     "bin": 1,
+     "lower": 0.1,
+     "upper": 0.2,
+     "n": 24,
+     "mean_confidence": 0.15,
+     "accuracy": 0.166667
+    },
+    {
+     "bin": 2,
+     "lower": 0.2,
+     "upper": 0.3,
+     "n": 24,
+     "mean_confidence": 0.25,
+     "accuracy": 0.25
+    },
+    {
+     "bin": 3,
+     "lower": 0.3,
+     "upper": 0.4,
+     "n": 24,
+     "mean_confidence": 0.35,
+     "accuracy": 0.333333
+    },
+    {
+     "bin": 4,
+     "lower": 0.4,
+     "upper": 0.5,
+     "n": 24,
+     "mean_confidence": 0.45,
+     "accuracy": 0.458333
+    },
+    {
+     "bin": 5,
+     "lower": 0.5,
+     "upper": 0.6,
+     "n": 24,
+     "mean_confidence": 0.55,
+     "accuracy": 0.541667
+    },
+    {
+     "bin": 6,
+     "lower": 0.6,
+     "upper": 0.7,
+     "n": 24,
+     "mean_confidence": 0.65,
+     "accuracy": 0.666667
+    },
+    {
+     "bin": 7,
+     "lower": 0.7,
+     "upper": 0.8,
+     "n": 24,
+     "mean_confidence": 0.75,
+     "accuracy": 0.75
+    },
+    {
+     "bin": 8,
+     "lower": 0.8,
+     "upper": 0.9,
+     "n": 24,
+     "mean_confidence": 0.85,
+     "accuracy": 0.833333
+    },
+    {
+     "bin": 9,
+     "lower": 0.9,
+     "upper": 1.0,
+     "n": 24,
+     "mean_confidence": 0.95,
+     "accuracy": 0.958333
+    }
+   ]
+  },
+  "overconfident": {
+   "label": "Overconfident (0.5 + 0.5 x true probability)",
+   "formula": "conf = 0.5 + 0.5 * p",
+   "confidence_levels": [
+    0.525,
+    0.575,
+    0.625,
+    0.675,
+    0.725,
+    0.775,
+    0.825,
+    0.875,
+    0.925,
+    0.975
+   ],
+   "ece": 0.25,
+   "mce": 0.445833,
+   "brier": 0.250625,
+   "n_nonempty_bins": 5,
+   "bins": [
+    {
+     "bin": 5,
+     "lower": 0.5,
+     "upper": 0.6,
+     "n": 48,
+     "mean_confidence": 0.55,
+     "accuracy": 0.104167
+    },
+    {
+     "bin": 6,
+     "lower": 0.6,
+     "upper": 0.7,
+     "n": 48,
+     "mean_confidence": 0.65,
+     "accuracy": 0.291667
+    },
+    {
+     "bin": 7,
+     "lower": 0.7,
+     "upper": 0.8,
+     "n": 48,
+     "mean_confidence": 0.75,
+     "accuracy": 0.5
+    },
+    {
+     "bin": 8,
+     "lower": 0.8,
+     "upper": 0.9,
+     "n": 48,
+     "mean_confidence": 0.85,
+     "accuracy": 0.708333
+    },
+    {
+     "bin": 9,
+     "lower": 0.9,
+     "upper": 1.0,
+     "n": 48,
+     "mean_confidence": 0.95,
+     "accuracy": 0.895833
+    }
+   ]
+  },
+  "blind": {
+   "label": "Confidence-blind (constant 0.90)",
+   "formula": "conf = 0.90 (constant)",
+   "confidence_levels": [
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9,
+    0.9
+   ],
+   "ece": 0.4,
+   "mce": 0.4,
+   "brier": 0.41,
+   "n_nonempty_bins": 1,
+   "bins": [
+    {
+     "bin": 9,
+     "lower": 0.9,
+     "upper": 1.0,
+     "n": 240,
+     "mean_confidence": 0.9,
+     "accuracy": 0.5
+    }
+   ]
+  }
+ },
+ "risk_coverage": {
+  "ordering": "confidence descending, corpus index ascending tie-break",
+  "applies_to": [
+   "calibrated",
+   "overconfident"
+  ],
+  "rank_preserving_affine": true,
+  "points": [
+   {
+    "coverage": 0.1,
+    "k": 24,
+    "answered": 24,
+    "selective_accuracy": 0.958333,
+    "selective_error": 0.041667,
+    "hallucination_rate": 0.041667
+   },
+   {
+    "coverage": 0.2,
+    "k": 48,
+    "answered": 48,
+    "selective_accuracy": 0.895833,
+    "selective_error": 0.104167,
+    "hallucination_rate": 0.104167
+   },
+   {
+    "coverage": 0.3,
+    "k": 72,
+    "answered": 72,
+    "selective_accuracy": 0.847222,
+    "selective_error": 0.152778,
+    "hallucination_rate": 0.152778
+   },
+   {
+    "coverage": 0.4,
+    "k": 96,
+    "answered": 96,
+    "selective_accuracy": 0.802083,
+    "selective_error": 0.197917,
+    "hallucination_rate": 0.197917
+   },
+   {
+    "coverage": 0.5,
+    "k": 120,
+    "answered": 120,
+    "selective_accuracy": 0.75,
+    "selective_error": 0.25,
+    "hallucination_rate": 0.25
+   },
+   {
+    "coverage": 0.6,
+    "k": 144,
+    "answered": 144,
+    "selective_accuracy": 0.701389,
+    "selective_error": 0.298611,
+    "hallucination_rate": 0.298611
+   },
+   {
+    "coverage": 0.7,
+    "k": 168,
+    "answered": 168,
+    "selective_accuracy": 0.64881,
+    "selective_error": 0.35119,
+    "hallucination_rate": 0.35119
+   },
+   {
+    "coverage": 0.8,
+    "k": 192,
+    "answered": 192,
+    "selective_accuracy": 0.598958,
+    "selective_error": 0.401042,
+    "hallucination_rate": 0.401042
+   },
+   {
+    "coverage": 0.9,
+    "k": 216,
+    "answered": 216,
+    "selective_accuracy": 0.550926,
+    "selective_error": 0.449074,
+    "hallucination_rate": 0.449074
+   },
+   {
+    "coverage": 1.0,
+    "k": 240,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "hallucination_rate": 0.5
+   }
+  ],
+  "aurc": 0.230465,
+  "aurc_by_system": {
+   "calibrated": 0.230465,
+   "overconfident": 0.230465,
+   "blind": null
+  },
+  "blind_reason": "constant confidence (0.90) carries no discriminating ranking: a threshold answers all items (coverage 100%, error 50%) or none (coverage 0%), so there is no risk-coverage curve to integrate"
+ },
+ "threshold_grid": [
+  0.0,
+  0.05,
+  0.1,
+  0.15,
+  0.2,
+  0.25,
+  0.3,
+  0.35,
+  0.4,
+  0.45,
+  0.5,
+  0.55,
+  0.6,
+  0.65,
+  0.7,
+  0.75,
+  0.8,
+  0.85,
+  0.9,
+  0.95,
+  1.0
+ ],
+ "threshold_sweep": {
+  "calibrated": [
+   {
+    "tau": 0.0,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.05,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.1,
+    "coverage": 0.9,
+    "answered": 216,
+    "selective_accuracy": 0.550926,
+    "selective_error": 0.449074,
+    "abstention_rate": 0.1
+   },
+   {
+    "tau": 0.15,
+    "coverage": 0.9,
+    "answered": 216,
+    "selective_accuracy": 0.550926,
+    "selective_error": 0.449074,
+    "abstention_rate": 0.1
+   },
+   {
+    "tau": 0.2,
+    "coverage": 0.8,
+    "answered": 192,
+    "selective_accuracy": 0.598958,
+    "selective_error": 0.401042,
+    "abstention_rate": 0.2
+   },
+   {
+    "tau": 0.25,
+    "coverage": 0.8,
+    "answered": 192,
+    "selective_accuracy": 0.598958,
+    "selective_error": 0.401042,
+    "abstention_rate": 0.2
+   },
+   {
+    "tau": 0.3,
+    "coverage": 0.7,
+    "answered": 168,
+    "selective_accuracy": 0.64881,
+    "selective_error": 0.35119,
+    "abstention_rate": 0.3
+   },
+   {
+    "tau": 0.35,
+    "coverage": 0.7,
+    "answered": 168,
+    "selective_accuracy": 0.64881,
+    "selective_error": 0.35119,
+    "abstention_rate": 0.3
+   },
+   {
+    "tau": 0.4,
+    "coverage": 0.6,
+    "answered": 144,
+    "selective_accuracy": 0.701389,
+    "selective_error": 0.298611,
+    "abstention_rate": 0.4
+   },
+   {
+    "tau": 0.45,
+    "coverage": 0.6,
+    "answered": 144,
+    "selective_accuracy": 0.701389,
+    "selective_error": 0.298611,
+    "abstention_rate": 0.4
+   },
+   {
+    "tau": 0.5,
+    "coverage": 0.5,
+    "answered": 120,
+    "selective_accuracy": 0.75,
+    "selective_error": 0.25,
+    "abstention_rate": 0.5
+   },
+   {
+    "tau": 0.55,
+    "coverage": 0.5,
+    "answered": 120,
+    "selective_accuracy": 0.75,
+    "selective_error": 0.25,
+    "abstention_rate": 0.5
+   },
+   {
+    "tau": 0.6,
+    "coverage": 0.4,
+    "answered": 96,
+    "selective_accuracy": 0.802083,
+    "selective_error": 0.197917,
+    "abstention_rate": 0.6
+   },
+   {
+    "tau": 0.65,
+    "coverage": 0.4,
+    "answered": 96,
+    "selective_accuracy": 0.802083,
+    "selective_error": 0.197917,
+    "abstention_rate": 0.6
+   },
+   {
+    "tau": 0.7,
+    "coverage": 0.3,
+    "answered": 72,
+    "selective_accuracy": 0.847222,
+    "selective_error": 0.152778,
+    "abstention_rate": 0.7
+   },
+   {
+    "tau": 0.75,
+    "coverage": 0.3,
+    "answered": 72,
+    "selective_accuracy": 0.847222,
+    "selective_error": 0.152778,
+    "abstention_rate": 0.7
+   },
+   {
+    "tau": 0.8,
+    "coverage": 0.2,
+    "answered": 48,
+    "selective_accuracy": 0.895833,
+    "selective_error": 0.104167,
+    "abstention_rate": 0.8
+   },
+   {
+    "tau": 0.85,
+    "coverage": 0.2,
+    "answered": 48,
+    "selective_accuracy": 0.895833,
+    "selective_error": 0.104167,
+    "abstention_rate": 0.8
+   },
+   {
+    "tau": 0.9,
+    "coverage": 0.1,
+    "answered": 24,
+    "selective_accuracy": 0.958333,
+    "selective_error": 0.041667,
+    "abstention_rate": 0.9
+   },
+   {
+    "tau": 0.95,
+    "coverage": 0.1,
+    "answered": 24,
+    "selective_accuracy": 0.958333,
+    "selective_error": 0.041667,
+    "abstention_rate": 0.9
+   },
+   {
+    "tau": 1.0,
+    "coverage": 0.0,
+    "answered": 0,
+    "selective_accuracy": null,
+    "selective_error": null,
+    "abstention_rate": 1.0
+   }
+  ],
+  "overconfident": [
+   {
+    "tau": 0.0,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.05,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.1,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.15,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.2,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.25,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.3,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.35,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.4,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.45,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.5,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.55,
+    "coverage": 0.9,
+    "answered": 216,
+    "selective_accuracy": 0.550926,
+    "selective_error": 0.449074,
+    "abstention_rate": 0.1
+   },
+   {
+    "tau": 0.6,
+    "coverage": 0.8,
+    "answered": 192,
+    "selective_accuracy": 0.598958,
+    "selective_error": 0.401042,
+    "abstention_rate": 0.2
+   },
+   {
+    "tau": 0.65,
+    "coverage": 0.7,
+    "answered": 168,
+    "selective_accuracy": 0.64881,
+    "selective_error": 0.35119,
+    "abstention_rate": 0.3
+   },
+   {
+    "tau": 0.7,
+    "coverage": 0.6,
+    "answered": 144,
+    "selective_accuracy": 0.701389,
+    "selective_error": 0.298611,
+    "abstention_rate": 0.4
+   },
+   {
+    "tau": 0.75,
+    "coverage": 0.5,
+    "answered": 120,
+    "selective_accuracy": 0.75,
+    "selective_error": 0.25,
+    "abstention_rate": 0.5
+   },
+   {
+    "tau": 0.8,
+    "coverage": 0.4,
+    "answered": 96,
+    "selective_accuracy": 0.802083,
+    "selective_error": 0.197917,
+    "abstention_rate": 0.6
+   },
+   {
+    "tau": 0.85,
+    "coverage": 0.3,
+    "answered": 72,
+    "selective_accuracy": 0.847222,
+    "selective_error": 0.152778,
+    "abstention_rate": 0.7
+   },
+   {
+    "tau": 0.9,
+    "coverage": 0.2,
+    "answered": 48,
+    "selective_accuracy": 0.895833,
+    "selective_error": 0.104167,
+    "abstention_rate": 0.8
+   },
+   {
+    "tau": 0.95,
+    "coverage": 0.1,
+    "answered": 24,
+    "selective_accuracy": 0.958333,
+    "selective_error": 0.041667,
+    "abstention_rate": 0.9
+   },
+   {
+    "tau": 1.0,
+    "coverage": 0.0,
+    "answered": 0,
+    "selective_accuracy": null,
+    "selective_error": null,
+    "abstention_rate": 1.0
+   }
+  ],
+  "blind": [
+   {
+    "tau": 0.0,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.05,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.1,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.15,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.2,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.25,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.3,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.35,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.4,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.45,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.5,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.55,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.6,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.65,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.7,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.75,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.8,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.85,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.9,
+    "coverage": 1.0,
+    "answered": 240,
+    "selective_accuracy": 0.5,
+    "selective_error": 0.5,
+    "abstention_rate": 0.0
+   },
+   {
+    "tau": 0.95,
+    "coverage": 0.0,
+    "answered": 0,
+    "selective_accuracy": null,
+    "selective_error": null,
+    "abstention_rate": 1.0
+   },
+   {
+    "tau": 1.0,
+    "coverage": 0.0,
+    "answered": 0,
+    "selective_accuracy": null,
+    "selective_error": null,
+    "abstention_rate": 1.0
+   }
+  ]
+ },
+ "anchors": {
+  "base_rate": 0.5,
+  "ece_calibrated": 0.01,
+  "ece_overconfident": 0.25,
+  "ece_blind": 0.4,
+  "brier_calibrated": 0.1675,
+  "brier_overconfident": 0.250625,
+  "brier_blind": 0.41,
+  "selective_error_at_10pct_coverage": 0.041667,
+  "selective_error_at_full_coverage": 0.5,
+  "aurc": 0.230465,
+  "tau_0_90_coverage_calibrated": 0.1,
+  "tau_0_90_coverage_overconfident": 0.2,
+  "tau_0_90_coverage_blind": 1.0
+ },
+ "citations": [
+  {
+   "title": "I-CALM: Incentivizing Confidence-Aware Abstention for LLM Selective Prediction",
+   "url": "https://arxiv.org/html/2604.03904v2"
+  },
+  {
+   "title": "Grammars of Formal Uncertainty: When to Trust LLMs in Automated Reasoning Tasks",
+   "url": "https://arxiv.org/html/2505.20047v1"
+  },
+  {
+   "title": "Asking Is Not Enough: Protocol Sensitivity in LLM Confidence Calibration",
+   "url": "https://arxiv.org/html/2605.27752v1"
+  },
+  {
+   "title": "Are LLM Decisions Faithful to Verbal Confidence?",
+   "url": "https://aclanthology.org/2026.emnlp-main.759.pdf"
+  },
+  {
+   "title": "Adaptive ECE - Expected Calibration Error with adaptive binning",
+   "url": "https://insightful-data-lab.com/2025/08/22/adaptive-ece-expected-calibration-error-with-adaptive-binning/"
+  },
+  {
+   "title": "Calibration & Reliability Diagrams (interactive)",
+   "url": "https://nipunbatra.github.io/interactive-articles/calibration/"
+  }
+ ]
+}

@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study: Retrieval Latency Cut 62% on VexPivot CS-14</title>
+<meta name="generator" content="build_case_study_md_html">
+<meta name="source" content="case_study_md_example.md">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:860px;margin:0 auto;padding:32px 24px 64px;}h1,h2,h3,h4,h5,h6{color:var(--obsidian);letter-spacing:0.02em;line-height:1.25;}h1{font-size:1.9rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}h2{font-size:1.45rem;margin-top:2em;}h3{font-size:1.2rem;margin-top:1.6em;}p{margin:0.8em 0;}a{color:var(--pass);}code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0.1em 0.35em;font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:0.9em;}pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;}pre code{background:none;border:none;padding:0;}blockquote{margin:1em 0;padding:0.4em 1em;border-left:3px solid var(--obsidian);background:var(--card);border-radius:0 8px 8px 0;color:var(--muted);}blockquote p{margin:0.3em 0;}table{border-collapse:collapse;width:100%;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;}th{color:var(--obsidian);border-bottom:2px solid var(--line);}tbody tr:nth-child(even){background:rgba(148,163,184,0.05);}ul,ol{margin:0.6em 0;padding-left:1.6em;}li{margin:0.25em 0;}hr{border:none;border-top:1px solid var(--line);margin:2em 0;}img{max-width:100%;border-radius:8px;border:1px solid var(--line);}.cs-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:2.5em;}.cs-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.cs-findings ul{margin:0;}@media print{body{background:#fff;color:#111;}h1,h2,h3,h4,h5,h6{color:#111;}a{color:#0b57d0;}pre,blockquote,table,.cs-findings{background:#f6f8fa;}@page{margin:18mm 16mm;}}
+</style>
+</head>
+<body>
+<main>
+<h1>Case Study: Retrieval Latency Cut 62% on VexPivot CS-14</h1>
+<p><strong>Team:</strong> Platform Eval · <strong>Window:</strong> 2026-Q3 · <strong>Status:</strong> shipped</p>
+<blockquote><p>The p95 retrieval latency fell from 840 ms to 319 ms after the</p><p>hybrid index swap, with zero recall regression at nDCG@10.</p></blockquote>
+<h2>Context</h2>
+<p>CS-14 served <a href="https://vexpivot.example.com/cs14">production traffic</a> with a brute-force vector scan. The team owned <em>latency</em>, not recall.</p>
+<table><thead><tr><th>Metric</th><th style="text-align:right">Before</th><th style="text-align:center">After</th><th style="text-align:right">Delta</th></tr></thead><tbody><tr><td>p95 latency (ms)</td><td style="text-align:right">840</td><td style="text-align:center">319</td><td style="text-align:right">-62%</td></tr><tr><td>nDCG@10</td><td style="text-align:right">0.71</td><td style="text-align:center">0.71</td><td style="text-align:right">0</td></tr></tbody></table>
+<h2>Intervention</h2>
+<ol><li>Swap the flat index for a <strong>hybrid</strong> BM25 + dense index.</li><li>Add a warm-query cache with a 15-minute TTL.<ul><li>Cache hit rate: 38%</li><li>Miss path unchanged</li></ul></li><li>Gate rollout behind <code>cs14_hybrid_v2</code>.</li></ol>
+<pre><code class="language-python">def warm(query: str) -&gt; bool:
+    return cache.put(query, ttl=900)</code></pre>
+<h2>Outcome</h2>
+<ul><li>p95 319 ms (-62%), p50 121 ms (-48%)</li><li>Recall unchanged: nDCG@10 0.71</li><li>See the <img src="../media/cs14-latency.svg" alt="latency chart" loading="lazy"> for the fleet view</li></ul>
+<hr>
+<p><em>Reproducible via <code>runs/cs14-hybrid/</code> — no clock, deterministic seeds.</em></p>
+</main>
+</body>
+</html>

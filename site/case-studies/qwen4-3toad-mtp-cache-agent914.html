@@ -10,11 +10,16 @@
 <meta property="og:description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/qwen4-3toad-mtp-cache-agent914-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate">
 <meta name="twitter:description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/qwen4-3toad-mtp-cache-agent914-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -55,6 +60,11 @@
   </nav>
 </header>
 <main id="main">
+<nav class="cs-crumb" aria-label="Breadcrumb"><div class="wrap"><ol>
+  <li><a href="../index.html">Home</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><a href="../index.html#studies">Case Studies</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><span aria-current="page">CS 25 &mdash; Local 3-Node Qwen4 Inference Pool</span></li>
+</ol></div></nav>
 <div class="wrap">
   <article>
     <p class="eyebrow"><i></i>Flagship Case Study 25 &middot; Local Inference Pool, Speculative Decoding, Cache Accounting &amp; Agent Architecture</p>
@@ -116,7 +126,18 @@
   <figcaption>Local pool architecture measured 2026-12-05 (benchmark) and 2026-12-12/13 (24 live telemetry samples): a local router fronts three Qwen4-35B-A3B IQ4R nodes (163,840-token context, 6 sequences, 983,040 KV tokens per card, 18 concurrent fleet streams) with adaptive-draft MTP speculative decoding at 43.61% mean live acceptance and a 2,560 MiB prefix cache at 93.04% mean hit rate, and the Agent914 agent runtime consumes that pool for check-ins, nudges and work-start openers.</figcaption>
 </figure>
 
-    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+    <section class="video-explainer" aria-label="30-second visual explainer">
+  <div class="video-shell">
+  <video poster="../media/videos/qwen4-3toad-mtp-cache-agent914-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+    <source src="../media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4
+  </video>
+    <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
+    <span class="duration-badge">0:30</span>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 25</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</section>
+    <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
         <span class="pb-k">Problem</span>
         <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="24" cy="24" r="13"/><path d="M24 16v8l6 4"/></svg>
@@ -579,6 +600,34 @@
     </ul>
   </article>
 </div>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 25 — Qwen4 3-Toad MTP Cache + Agent914 Was Measured</h2>
+    <ol><li>Served Qwen4-35B-A3B on a three-node local pool with MTP speculative decoding, then measured decode and prefill separately instead of quoting one blended throughput number.</li><li>Counted prefix-cache benefit as a token ratio (cache_hit_tokens over new_prompt_tokens), because a request ratio overstates the saving on long prompts.</li><li>Scored the computer-use regression with an oracle that is forbidden from seeing the ground-truth box, and published the raw model score alongside the snapped score.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Turn-2 prefill latency</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Turn-2 prefill latency: 1,327 ms before versus 123.8 ms after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after" data-cs-source="runs/moe-kv-slo-eval/results.json" data-cs-source-pointers="before=/long_context/turn2_cache_ms_before@ms;after=/long_context/turn2_cache_ms_after@ms"><text x="0" y="14" fill="currentColor" font-size="12">Turn-2 prefill latency</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="1,327 ms"/><text x="64" y="58" fill="currentColor" font-size="11">1,327 ms &mdash; cold cache</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="28.0" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="123.8 ms"/><text x="64" y="102" fill="currentColor" font-size="11">123.8 ms &mdash; prefix cache</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Benchmark acceptance is not production acceptance: the 80.8% DFlash2 figure came from a 200-token fixed generation while the live gauge reads 42-45%.</li><li>Three-node agreement is not three independent confirmations: the same case set is replayed against every node, so node-to-node agreement measures stability, not accuracy.</li><li>Zero-error telemetry is a window property: the 24-sample window had no scrape errors, which does not bound the failure rate outside it.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the live three-node pool and the Agent914 runtime, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/qwen4-3toad-mtp-cache-agent914.html
+python3 scripts/generate_project_overview_videos.py --only qwen4-3toad-mtp-cache-agent914-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
+<nav class="cs-pager" aria-label="Case study pagination"><div class="wrap">
+  <a class="cs-pager-prev" rel="prev" href="streaming-voice-vision-taint-a11y-verification.html"><span class="cs-pager-dir">&larr; Previous</span><span class="cs-pager-title">CS 24 &mdash; Streaming Voice, Vision Taint &amp; Self-Falsified A11y</span></a>
+  <a class="cs-pager-next" rel="next" href="realtime-multimodal-agent-chat-and-fleet-orchestration.html"><span class="cs-pager-dir">Next &rarr;</span><span class="cs-pager-title">CS 26 &mdash; Real-Time Multimodal Agent Chat</span></a>
+</div></nav>
 </main>
 
 <footer><div class="wrap">
@@ -1120,5 +1169,9 @@
   });
 })();
 </script>
+<script src="../video-shell.js" defer></script>
+<script src="../video-keys.js" defer></script>
+<script src="../video-chapters.js" defer></script>
+<script src="../chapter-ticks.js" defer></script>
 </body>
 </html>

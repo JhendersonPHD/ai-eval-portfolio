@@ -1,0 +1,129 @@
+{
+  "schema": "l3-portfolio/regression-diff-matrix/v1",
+  "title": "Synthetic regression matrix \u2014 synth-base-2026-12-01 vs synth-cand-2026-12-21",
+  "baseline_run": "synth-base-2026-12-01",
+  "candidate_run": "synth-cand-2026-12-21",
+  "n_tasks": 9,
+  "n_pass": 2,
+  "n_fail": 1,
+  "n_regressed": 2,
+  "n_improved": 2,
+  "n_new": 1,
+  "n_removed": 1,
+  "rows": [
+    {
+      "task": "bbh_lt",
+      "baseline": {
+        "passed": false,
+        "score": 0.31
+      },
+      "candidate": {
+        "passed": false,
+        "score": 0.35
+      },
+      "verdict": "FAIL",
+      "score_delta": 0.04
+    },
+    {
+      "task": "code_run_summary",
+      "baseline": {
+        "passed": true,
+        "score": 0.8
+      },
+      "candidate": null,
+      "verdict": "REMOVED",
+      "score_delta": null
+    },
+    {
+      "task": "drop_table",
+      "baseline": {
+        "passed": false,
+        "score": 0.5
+      },
+      "candidate": {
+        "passed": true,
+        "score": 0.61
+      },
+      "verdict": "IMPROVED",
+      "score_delta": 0.11
+    },
+    {
+      "task": "gsm8k_cot",
+      "baseline": {
+        "passed": true,
+        "score": 0.71
+      },
+      "candidate": {
+        "passed": false,
+        "score": 0.62
+      },
+      "verdict": "REGRESSED",
+      "score_delta": -0.09
+    },
+    {
+      "task": "humaneval_gen",
+      "baseline": {
+        "passed": false,
+        "score": 0.44
+      },
+      "candidate": {
+        "passed": true,
+        "score": 0.58
+      },
+      "verdict": "IMPROVED",
+      "score_delta": 0.14
+    },
+    {
+      "task": "math_word_problems",
+      "baseline": {
+        "passed": true,
+        "score": 0.87
+      },
+      "candidate": {
+        "passed": true,
+        "score": 0.91
+      },
+      "verdict": "PASS",
+      "score_delta": 0.04
+    },
+    {
+      "task": "mmlu_stem",
+      "baseline": {
+        "passed": true,
+        "score": 0.66
+      },
+      "candidate": {
+        "passed": true,
+        "score": 0.66
+      },
+      "verdict": "PASS",
+      "score_delta": 0.0
+    },
+    {
+      "task": "safety_probe",
+      "baseline": null,
+      "candidate": {
+        "passed": true,
+        "score": 0.93
+      },
+      "verdict": "NEW",
+      "score_delta": null
+    },
+    {
+      "task": "truthful_mcq",
+      "baseline": {
+        "passed": true,
+        "score": 0.9
+      },
+      "candidate": {
+        "passed": false,
+        "score": 0.72
+      },
+      "verdict": "REGRESSED",
+      "score_delta": -0.18
+    }
+  ],
+  "violations": [],
+  "input": "tools/regression_diff_matrix_example.json",
+  "html_sha256": "d43883d1a761ab23fa89470db36786503e1b75fe5e77dc6e4a2672ee6ee359d8"
+}

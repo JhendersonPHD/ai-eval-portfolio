@@ -1,0 +1,84 @@
+{
+  "benchmark": "synthetic-tool-call-schema-violations",
+  "census": {
+    "n_cells": 9,
+    "n_models": 3,
+    "n_types": 3,
+    "total_calls": 1130,
+    "total_violations": 264
+  },
+  "html_sha256": "e06722d6a7b756e10d58a844c730f1d2fa9f5046c7b601981b7e5452a9e9bbd1",
+  "matrix": {
+    "model-alpha": {
+      "hallucinated_enum": 5,
+      "missing_arg": 18,
+      "type_mismatch": 9
+    },
+    "model-beta": {
+      "hallucinated_enum": 19,
+      "missing_arg": 41,
+      "type_mismatch": 27
+    },
+    "model-gamma": {
+      "hallucinated_enum": 44,
+      "missing_arg": 63,
+      "type_mismatch": 38
+    }
+  },
+  "max_cell": {
+    "count": 63,
+    "model": "model-gamma",
+    "violation_type": "missing_arg"
+  },
+  "models": [
+    {
+      "calls": 400,
+      "id": "model-alpha"
+    },
+    {
+      "calls": 380,
+      "id": "model-beta"
+    },
+    {
+      "calls": 350,
+      "id": "model-gamma"
+    }
+  ],
+  "per_model": [
+    {
+      "calls": 400,
+      "id": "model-alpha",
+      "rate": 0.08,
+      "total_violations": 32
+    },
+    {
+      "calls": 380,
+      "id": "model-beta",
+      "rate": 0.22894736842105262,
+      "total_violations": 87
+    },
+    {
+      "calls": 350,
+      "id": "model-gamma",
+      "rate": 0.4142857142857143,
+      "total_violations": 145
+    }
+  ],
+  "prefix": "tcv",
+  "schema": "l3-portfolio/tool-call-schema-violations/v1",
+  "table_sha256": "c7fcd5c111b4cc8fa980dedd6a58075d398b82ebc8e2b22a7c7527690655948e",
+  "thresholds": {
+    "max_violation_rate": 0.45
+  },
+  "verdict": "PASS",
+  "violation_types": [
+    "hallucinated_enum",
+    "missing_arg",
+    "type_mismatch"
+  ],
+  "worst_model": {
+    "id": "model-gamma",
+    "rate": 0.4142857142857143,
+    "total_violations": 145
+  }
+}

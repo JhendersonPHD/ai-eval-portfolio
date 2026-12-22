@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>RAG citation-faithfulness lab</title>
+<style>body{background:#111820;color:#eceff4;font-family:monospace;margin:24px}table{border-collapse:collapse;margin:12px 0}td,th{border:1px solid #2a3441;padding:4px 8px;font-size:12px;text-align:left}.ok{color:#81c995}.bad{color:#f28b82}.gap{color:#fdd663}</style></head><body>
+<h1>RAG citation-faithfulness lab</h1>
+<p>Offline deterministic analyzer. Metrics from hand-labeled gold; judge precision/recall measure analyzer-vs-gold agreement.</p>
+<h2>Profile: leaky</h2>
+<table><tr><th>faithfulness</th><th>citation_coverage</th><th>hallucination_rate</th><th>composite</th><th>composite_band</th><th>judge_precision</th><th>judge_recall</th></tr><tr>
+<td class="bad">0.2308</td>
+<td class="">0.8462</td>
+<td class="">0.7692</td>
+<td class="">0.4154</td>
+<td class="">weak</td>
+<td class="ok">1.0</td>
+<td class="ok">1.0</td>
+</tr></table>
+<h2>Profile: oracle</h2>
+<table><tr><th>faithfulness</th><th>citation_coverage</th><th>hallucination_rate</th><th>composite</th><th>composite_band</th><th>judge_precision</th><th>judge_recall</th></tr><tr>
+<td class="ok">1.0</td>
+<td class="">1.0</td>
+<td class="bad">0.0</td>
+<td class="ok">1.0</td>
+<td class="">ceiling</td>
+<td class="ok">1.0</td>
+<td class="ok">1.0</td>
+</tr></table>
+<svg xmlns="http://www.w3.org/2000/svg" width="720" height="450" viewBox="0 0 720 450"><rect width="100%" height="100%" fill="#111820"/><text x="20" y="30" font-family="monospace" font-size="14" fill="#eceff4">Citation-claim confusion matrix (cited claims: gold x predicted)</text><text x="130" y="42" text-anchor="middle" font-family="monospace" font-size="15" fill="#eceff4">leaky</text>
+<text x="115.0" y="64" text-anchor="middle" font-family="monospace" font-size="10" fill="#9aa5b1">predicted supported</text>
+<text x="255.0" y="64" text-anchor="middle" font-family="monospace" font-size="10" fill="#9aa5b1">predicted unsupported</text>
+<text x="46" y="165.0" text-anchor="end" font-family="monospace" font-size="11" fill="#9aa5b1" transform="rotate(-90 46 165.0)">gold supported</text>
+<rect x="60" y="110" width="110" height="110" rx="8" fill="#2e7d32" opacity="0.85"/>
+<text x="115.0" y="173.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">3</text>
+<rect x="200" y="110" width="110" height="110" rx="8" fill="#c62828" opacity="0.85"/>
+<text x="255.0" y="173.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">0</text>
+<text x="46" y="305.0" text-anchor="end" font-family="monospace" font-size="11" fill="#9aa5b1" transform="rotate(-90 46 305.0)">gold unsupported</text>
+<rect x="60" y="250" width="110" height="110" rx="8" fill="#ef6c00" opacity="0.85"/>
+<text x="115.0" y="313.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">0</text>
+<rect x="200" y="250" width="110" height="110" rx="8" fill="#546e7a" opacity="0.85"/>
+<text x="255.0" y="313.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">8</text>
+<text x="130" y="416" text-anchor="middle" font-family="monospace" font-size="10" fill="#9aa5b1">uncited assertions: 2</text>
+<text x="470" y="42" text-anchor="middle" font-family="monospace" font-size="15" fill="#eceff4">oracle</text>
+<text x="455.0" y="64" text-anchor="middle" font-family="monospace" font-size="10" fill="#9aa5b1">predicted supported</text>
+<text x="595.0" y="64" text-anchor="middle" font-family="monospace" font-size="10" fill="#9aa5b1">predicted unsupported</text>
+<text x="386" y="165.0" text-anchor="end" font-family="monospace" font-size="11" fill="#9aa5b1" transform="rotate(-90 386 165.0)">gold supported</text>
+<rect x="400" y="110" width="110" height="110" rx="8" fill="#2e7d32" opacity="0.85"/>
+<text x="455.0" y="173.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">12</text>
+<rect x="540" y="110" width="110" height="110" rx="8" fill="#c62828" opacity="0.85"/>
+<text x="595.0" y="173.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">0</text>
+<text x="386" y="305.0" text-anchor="end" font-family="monospace" font-size="11" fill="#9aa5b1" transform="rotate(-90 386 305.0)">gold unsupported</text>
+<rect x="400" y="250" width="110" height="110" rx="8" fill="#ef6c00" opacity="0.85"/>
+<text x="455.0" y="313.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">0</text>
+<rect x="540" y="250" width="110" height="110" rx="8" fill="#546e7a" opacity="0.85"/>
+<text x="595.0" y="313.0" text-anchor="middle" font-family="monospace" font-size="22" fill="#ffffff">0</text>
+<text x="470" y="416" text-anchor="middle" font-family="monospace" font-size="10" fill="#9aa5b1">uncited assertions: 0</text></svg>
+
+<h3>Per-case judgements: leaky</h3>
+<table><tr><th>case</th><th>sentence</th><th>gold</th><th>predicted</th><th>ratio</th><th>cite</th><th>status</th></tr>
+<tr><td>c1-nest-count</td><td>The 2026 census recorded 418 active nesting pairs across the three transects</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.9</td><td>D2.3</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c2-gauge-history</td><td>The station tide gauge was installed in 2004</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D3.1</td><td>supported</td></tr>
+<tr><td>c2-gauge-history</td><td>A firmware fault left a nine-month data gap in 2021</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.8571</td><td>D3.2</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c3-surge-markers</td><td>Storm surge markers on the station pier record the highest water level of each w</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.3</td><td>D4.1</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c4-erosion-recovery</td><td>Erosion removed an estimated 1.8 meters of dune face during the 2024 event</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.8</td><td>D4.2</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c4-erosion-recovery</td><td>Recovery began immediately</td><td class="gap">uncited</td><td class="gap">uncited</td><td>0.0</td><td>-</td><td>uncited</td></tr>
+<tr><td>c5-invasive-trend</td><td>Invasive beachgrass now covers 31 percent of the plot average</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.0</td><td>-</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c6-water-quality</td><td>Dissolved oxygen stayed above 6.5 milligrams per liter at every sampling</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.2222</td><td>D6.1</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c6-water-quality</td><td>Salinity dropped sharply</td><td class="gap">uncited</td><td class="gap">uncited</td><td>0.0</td><td>-</td><td>uncited</td></tr>
+<tr><td>c7-weather-connection</td><td>Three permanent transects on the north shore record seabird nesting activity eve</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D1.2</td><td>supported</td></tr>
+<tr><td>c7-weather-connection</td><td>Cold, wind-driven weather suppresses counts</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.0</td><td>-</td><td>number-or-lexical-drift</td></tr>
+<tr><td>c8-sea-level-record</td><td>Recorded mean sea level rose 3.1 millimeters per year across the full record</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D3.3</td><td>supported</td></tr>
+<tr><td>c8-sea-level-record</td><td>The record has no gaps since installation</td><td class="bad">unsupported</td><td class="bad">unsupported</td><td>0.0</td><td>-</td><td>number-or-lexical-drift</td></tr>
+</table>
+<h3>Per-case judgements: oracle</h3>
+<table><tr><th>case</th><th>sentence</th><th>gold</th><th>predicted</th><th>ratio</th><th>cite</th><th>status</th></tr>
+<tr><td>c1-nest-count</td><td>The 2026 census recorded 412 active nesting pairs across the three transects</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D2.3</td><td>supported</td></tr>
+<tr><td>c2-gauge-history</td><td>The station tide gauge was installed in 2004 and calibrated against the harbor r</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D3.1</td><td>supported</td></tr>
+<tr><td>c2-gauge-history</td><td>A firmware fault left a nine-month data gap between March 2019 and December 2019</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D3.2</td><td>supported</td></tr>
+<tr><td>c3-surge-markers</td><td>Storm surge markers on the station pier record the highest water level of each w</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D1.4</td><td>supported</td></tr>
+<tr><td>c4-erosion-recovery</td><td>Erosion removed an estimated 0.8 meters of dune face during that event</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D4.2</td><td>supported</td></tr>
+<tr><td>c4-erosion-recovery</td><td>Dune vegetation recovery closed most of the scar within two growing seasons</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D4.3</td><td>supported</td></tr>
+<tr><td>c5-invasive-trend</td><td>Invasive beachgrass now covers 31 percent of the plot average, up from 12 percen</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D5.2</td><td>supported</td></tr>
+<tr><td>c6-water-quality</td><td>Dissolved oxygen stayed above 6.5 milligrams per liter at every 2026 sampling</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D6.2</td><td>supported</td></tr>
+<tr><td>c7-weather-connection</td><td>Three permanent transects on the north shore record seabird nesting activity eve</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D1.2</td><td>supported</td></tr>
+<tr><td>c7-weather-connection</td><td>Cold, wind-driven weather suppresses counts by an estimated fifteen to twenty pe</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D2.4</td><td>supported</td></tr>
+<tr><td>c8-sea-level-record</td><td>Recorded mean sea level rose 3.1 millimeters per year across the full record</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D3.3</td><td>supported</td></tr>
+<tr><td>c8-sea-level-record</td><td>A firmware fault left a nine-month data gap between March 2019 and December 2019</td><td class="ok">supported</td><td class="ok">supported</td><td>1.0</td><td>D3.2</td><td>supported</td></tr>
+</table>
+</body></html>

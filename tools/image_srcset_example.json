@@ -1,0 +1,175 @@
+{
+ "schema": "l3-portfolio/image-asset-manifest/v1",
+ "title": "Synthetic image-asset manifest — CLS-safe picture + width/height audit",
+ "note": "Every asset here is SYNTHETIC. No bytes are fetched, no network, no binary in the repo. The manifest is the input; build_image_srcset_html.py renders the markup and audits it against itself.",
+ "assets": [
+  {
+   "id": "hero-eval-radar",
+   "slug": "hero-eval-radar",
+   "alt": "Eval radar chart comparing 40 models across 6 capability axes",
+   "caption": "The portfolio hero: 40 models, 6 axes, one radar.",
+   "width": 1200,
+   "height": 675,
+   "aspect": "16:9",
+   "src": "/assets/img/hero-eval-radar-1200.avif",
+   "srcset": [
+    { "src": "/assets/img/hero-eval-radar-480.avif", "width": 480 },
+    { "src": "/assets/img/hero-eval-radar-960.avif", "width": 960 },
+    { "src": "/assets/img/hero-eval-radar-1200.avif", "width": 1200 }
+   ],
+   "sizes": "auto, (max-width: 50em) 100vw, 50vw",
+   "sources": [
+    {
+     "media": "(min-width: 60em)",
+     "type": "image/avif",
+     "width": 1200,
+     "height": 675,
+     "srcset": [
+      { "src": "/assets/img/hero-eval-radar-640.avif", "width": 640 },
+      { "src": "/assets/img/hero-eval-radar-1200.avif", "width": 1200 }
+     ]
+    },
+    {
+     "media": "(min-width: 30em)",
+     "type": "image/webp",
+     "width": 960,
+     "height": 600,
+     "srcset": [
+      { "src": "/assets/img/hero-eval-radar-480.webp", "width": 480 },
+      { "src": "/assets/img/hero-eval-radar-960.webp", "width": 960 }
+     ]
+    }
+   ],
+   "loading": "eager",
+   "decoding": "async",
+   "fetchpriority": "high"
+  },
+  {
+   "id": "srcset-width-drift",
+   "slug": "srcset-width-drift",
+   "alt": "Benchmark bar chart with a deliberately drifting srcset width descriptor",
+   "caption": "Law 5: the 800w candidate declares width 640, so the descriptor lies.",
+   "width": 800,
+   "height": 600,
+   "aspect": "4:3",
+   "src": "/assets/img/srcset-width-drift-800.jpg",
+   "srcset": [
+    { "src": "/assets/img/srcset-width-drift-480.jpg", "width": 480 },
+    { "src": "/assets/img/srcset-width-drift-800.jpg", "width": 640, "descriptor": "800w" }
+   ],
+   "sizes": "auto, 100vw",
+   "sources": [
+    {
+     "media": "(min-width: 40em)",
+     "type": "image/webp",
+     "width": 800,
+     "srcset": [
+      { "src": "/assets/img/srcset-width-drift-800.webp", "width": 800 }
+     ]
+    }
+   ],
+   "loading": "lazy",
+   "decoding": "async"
+  },
+  {
+   "id": "density-only-sizes",
+   "slug": "density-only-sizes",
+   "alt": "Calibration scatter plot served as density candidates only",
+   "caption": "Law 6: sizes is present but no srcset entry uses a width descriptor.",
+   "width": 640,
+   "height": 640,
+   "src": "/assets/img/density-only-sizes-1x.png",
+   "srcset": [
+    { "src": "/assets/img/density-only-sizes-1x.png", "density": 1 },
+    { "src": "/assets/img/density-only-sizes-2x.png", "density": 2 }
+   ],
+   "sizes": "100vw",
+   "sources": [
+    {
+     "media": "(min-width: 40em)",
+     "type": "image/avif",
+     "width": 1280,
+     "srcset": [
+      { "src": "/assets/img/density-only-sizes-2x.avif", "width": 1280 }
+     ]
+    }
+   ],
+   "loading": "lazy",
+   "decoding": "async"
+  },
+  {
+   "id": "auto-not-first",
+   "slug": "auto-not-first",
+   "alt": "Latency waterfall diagram used to demonstrate the sizes=auto ordering rule",
+   "caption": "Law 7: auto must be the FIRST entry of the sizes list.",
+   "width": 1600,
+   "height": 900,
+   "src": "/assets/img/auto-not-first-1600.avif",
+   "srcset": [
+    { "src": "/assets/img/auto-not-first-800.avif", "width": 800 },
+    { "src": "/assets/img/auto-not-first-1600.avif", "width": 1600 }
+   ],
+   "sizes": "(max-width: 50em) 100vw, auto",
+   "loading": "lazy",
+   "decoding": "async"
+  },
+  {
+   "id": "decorative-divider",
+   "slug": "decorative-divider",
+   "alt": "",
+   "decorative": true,
+   "width": 2400,
+   "height": 120,
+   "src": "/assets/img/decorative-divider.svg",
+   "caption": null
+  },
+  {
+   "id": "no-dimensions",
+   "slug": "no-dimensions",
+   "alt": "A trace timeline with no declared intrinsic dimensions at all",
+   "caption": "Law 3: without width/height the UA cannot reserve the box, so CLS is unbounded.",
+   "src": "/assets/img/no-dimensions.png",
+   "sizes": "auto"
+  },
+  {
+   "id": "dupe-id-a",
+   "slug": "dupe-id-a",
+   "alt": "First of two assets that share an id",
+   "width": 1000,
+   "height": 1000,
+   "src": "/assets/img/dupe-id-a.png",
+   "loading": "lazy"
+  },
+  {
+   "id": "dupe-id-a",
+   "slug": "dupe-id-b",
+   "alt": "Second of two assets that share an id",
+   "width": 1000,
+   "height": 1000,
+   "src": "/assets/img/dupe-id-b.png",
+   "loading": "lazy"
+  },
+  {
+   "id": "aspect-lie",
+   "slug": "aspect-lie",
+   "alt": "A 16:9 photograph whose manifest declares a 4:3 aspect ratio",
+   "caption": "Law 4: the declared aspect disagrees with the measured one.",
+   "width": 1200,
+   "height": 675,
+   "aspect": "4:3",
+   "src": "assets/img/aspect-lie.jpg",
+   "credit": "synthetic, CC0",
+   "loading": "lazy",
+   "decoding": "async",
+   "fetchpriority": "high"
+  },
+  {
+   "id": "orphan-no-fallback",
+   "slug": "orphan-no-fallback",
+   "alt": "An asset that declares dimensions but offers no src and no sources",
+   "caption": "Law 9: the <img> is always emitted, but there is nothing to point it at.",
+   "width": 800,
+   "height": 450
+  }
+ ]
+}

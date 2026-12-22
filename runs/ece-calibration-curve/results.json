@@ -1,0 +1,190 @@
+{
+  "schema": "l3-portfolio/ece-calibration-curve/v1",
+  "csv": "ece_calibration_curve_example.csv",
+  "n_items": 26,
+  "n_positive": 13,
+  "bins": 10,
+  "bin_rows": [
+    {
+      "bin": 0,
+      "range": "[0, 0.1)",
+      "n": 2,
+      "mean_confidence": 0.05,
+      "accuracy": 0.0,
+      "gap": -0.05,
+      "band": "overconfident",
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.65762,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 1,
+      "range": "[0.1, 0.2)",
+      "n": 2,
+      "mean_confidence": 0.14,
+      "accuracy": 0.0,
+      "gap": -0.14,
+      "band": "overconfident",
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.65762,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 2,
+      "range": "[0.2, 0.3)",
+      "n": 2,
+      "mean_confidence": 0.26,
+      "accuracy": 0.0,
+      "gap": -0.26,
+      "band": "overconfident",
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.65762,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 3,
+      "range": "[0.3, 0.4)",
+      "n": 3,
+      "mean_confidence": 0.346667,
+      "accuracy": 0.666667,
+      "gap": 0.32,
+      "band": "underconfident",
+      "wilson_lo": 0.20766,
+      "wilson_hi": 0.938508,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 4,
+      "range": "[0.4, 0.5)",
+      "n": 3,
+      "mean_confidence": 0.44,
+      "accuracy": 0.0,
+      "gap": -0.44,
+      "band": "overconfident",
+      "wilson_lo": 0.0,
+      "wilson_hi": 0.561497,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 5,
+      "range": "[0.5, 0.6)",
+      "n": 3,
+      "mean_confidence": 0.55,
+      "accuracy": 0.666667,
+      "gap": 0.116667,
+      "band": "underconfident",
+      "wilson_lo": 0.20766,
+      "wilson_hi": 0.938508,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 6,
+      "range": "[0.6, 0.7)",
+      "n": 3,
+      "mean_confidence": 0.66,
+      "accuracy": 0.666667,
+      "gap": 0.006667,
+      "band": "underconfident",
+      "wilson_lo": 0.20766,
+      "wilson_hi": 0.938508,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 7,
+      "range": "[0.7, 0.8)",
+      "n": 3,
+      "mean_confidence": 0.743333,
+      "accuracy": 0.666667,
+      "gap": -0.076667,
+      "band": "overconfident",
+      "wilson_lo": 0.20766,
+      "wilson_hi": 0.938508,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 8,
+      "range": "[0.8, 0.9)",
+      "n": 3,
+      "mean_confidence": 0.843333,
+      "accuracy": 1.0,
+      "gap": 0.156667,
+      "band": "underconfident",
+      "wilson_lo": 0.438503,
+      "wilson_hi": 1.0,
+      "interval_covers_diagonal": true
+    },
+    {
+      "bin": 9,
+      "range": "[0.9, 1]",
+      "n": 2,
+      "mean_confidence": 0.925,
+      "accuracy": 1.0,
+      "gap": 0.075,
+      "band": "underconfident",
+      "wilson_lo": 0.34238,
+      "wilson_hi": 1.0,
+      "interval_covers_diagonal": true
+    }
+  ],
+  "n_nonempty_bins": 10,
+  "ece": 0.169231,
+  "mce": 0.44,
+  "brier": 0.147462,
+  "worst_bin": 4,
+  "direction": "overconfident",
+  "ece_by_bins": [
+    {
+      "bins": 5,
+      "ece": 0.100769,
+      "mce": 0.161667,
+      "n_nonempty": 5
+    },
+    {
+      "bins": 10,
+      "ece": 0.169231,
+      "mce": 0.44,
+      "n_nonempty": 10
+    },
+    {
+      "bins": 20,
+      "ece": 0.302308,
+      "mce": 0.78,
+      "n_nonempty": 20
+    }
+  ],
+  "ece_spread": 0.201538,
+  "findings": [
+    "ece_varies_with_bins",
+    "all_bins_cover_diagonal"
+  ],
+  "laws": [
+    "SCHEMA LAW: the envelope and the artefact both carry the schema id.",
+    "RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the ec: prefix and stdout stays pure (HTML, or JSON with --json).",
+    "ORDER LAW: bins render in ascending bin index, empty bins included and marked; the curve joins the non-empty bins in that same order, so the leftmost marker is the lowest-confidence bin. No row is ever sorted by a statistic, so the worst bin cannot jump to the top of the table.",
+    "COUNT LAW: at least 2 items (ec:item_count, rc 1) with unique names (ec:duplicate_item).",
+    "RANGE LAW: confidence is a fraction in [0, 1] (ec:confidence_out_of_range) and correct is exactly the string 0 or 1 (ec:bad_correct); non-numeric confidence is ec:bad_confidence.",
+    "BIN LAW: bin index = min(floor(p * M), M - 1): equal-width bins over [0, 1] with the last bin absorbing p == 1.0.",
+    "EMPTY LAW: an empty bin is carried with n == 0 and no statistics, and is excluded from ECE, MCE, the worst bin and the direction.",
+    "GAP LAW: gap = accuracy - mean_confidence per non-empty bin, in exact rationals; positive is underconfident, negative overconfident.",
+    "ECE LAW: ECE = sum over non-empty bins of (n_b / N) * |gap_b| in exact rationals; MCE = max |gap_b|; ECE <= MCE <= 1.",
+    "BRIER LAW: Brier = mean((p - y)^2) over all items, unweighted and binning-independent, in exact rationals.",
+    "WORST LAW: worst_bin is the non-empty bin with the largest |gap|; the lowest bin index wins a tie.",
+    "DIRECTION LAW: direction is the sign of sum(n_b * gap_b) over non-empty bins, named underconfident / overconfident / calibrated.",
+    "WILSON LAW: every non-empty bin carries a Wilson 95% interval on its accuracy (z = 1.959963984540054) clamped to [0, 1]; a bin with n == 0 carries none.",
+    "COVER LAW: interval_covers_diagonal is true when the Wilson interval contains that bin's mean confidence, so the bin is not distinguishable from calibrated at 95%.",
+    "SWEEP LAW: ECE and MCE are recomputed at every bin count in --sweep, in command-line order, and ece_spread is max - min over that sweep.",
+    "FINDING LAW: ece_varies_with_bins is reported when ece_spread > 0 and all_bins_cover_diagonal when every non-empty bin's interval covers its mean confidence; findings are results, not errors.",
+    "GATE LAW: fewer than 2 non-empty bins at the primary bin count gates at rc 3 (ec:no_curve).",
+    "TABLE-TWIN LAW: every bin is mirrored by a table row carrying n, mean confidence, accuracy, gap, band, the Wilson interval and the cover flag.",
+    "OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.",
+    "ENVELOPE LAW: results.json carries schema, counts, per-bin statistics, ECE, MCE, Brier, worst bin, direction, the bin sweep, findings, laws and sources; the sources never enter the artefact."
+  ],
+  "sources": [
+    "https://latenteval.ai/tools/eval/judge-calibration-calculator",
+    "https://arxiv.org/html/2207.03199v1",
+    "https://en.wikipedia.org/wiki/Binomial_proportion_confidence_interval",
+    "https://statisticsfundamentals.com/confidence-intervals/wilson-score-interval/",
+    "https://pmc.ncbi.nlm.nih.gov/articles/PMC12249208/",
+    "https://arxiv.org/html/2610.20634v1"
+  ]
+}

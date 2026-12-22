@@ -10,11 +10,16 @@
 <meta property="og:description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/rdna4-moe-speculative-inference-failover.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/rdna4-moe-speculative-inference-failover-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/rdna4-moe-speculative-inference-failover-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/rdna4-moe-speculative-inference-failover-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM">
 <meta name="twitter:description" content="Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving &gt;= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/rdna4-moe-speculative-inference-failover-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -67,6 +72,11 @@
 </div></div>
 
 <main id="main">
+<nav class="cs-crumb" aria-label="Breadcrumb"><div class="wrap"><ol>
+  <li><a href="../index.html">Home</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><a href="../index.html#studies">Case Studies</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><span aria-current="page">CS 22 &mdash; RDNA4 MoE Speculative Inference &amp; Failover</span></li>
+</ol></div></nav>
 <header class="hero"><div class="wrap">
   <span class="eyebrow"><i></i>Flagship Case Study 22 &middot; Speculative Decoding &amp; GPU Fleet Resilience</span>
   <h1>RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM</h1>
@@ -97,7 +107,18 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--fg);"><strong>What it built:</strong> A memory-placement and speculative-decoding configuration that moves 19.8 GiB of lookup tables from scarce system RAM onto fast NVMe SSD storage across three GPUs.</p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> Instead of crashing and locking up the server, three affordable machines stay responsive and push <strong>1,234.9 tokens/second</strong> &mdash; eliminating expensive cloud bills for heavy AI evaluation runs.</p>
     </div>
-    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+    <section class="video-explainer" aria-label="30-second visual explainer">
+  <div class="video-shell">
+  <video poster="../media/videos/rdna4-moe-speculative-inference-failover-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+    <source src="../media/videos/rdna4-moe-speculative-inference-failover-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/rdna4-moe-speculative-inference-failover-30s.mp4
+  </video>
+    <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
+    <span class="duration-badge">0:30</span>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 22</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</section>
+    <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
         <span class="pb-k">Problem</span>
         <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="12" y="12" width="24" height="24" rx="3"/><path d="M18 12V5M24 12V5M30 12V5M18 43v-7M24 43v-7M30 43v-7M12 18H5M12 24H5M12 30H5M36 18h7M36 24h7M36 30h7"/></svg>
@@ -408,6 +429,34 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
     </ul>
   </article>
 </div></section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 22 — RDNA4 MoE Speculative Inference Failover Was Measured</h2>
+    <ol><li>Moved expert weights to an NVMe disk tier and measured pinned host RAM before and after, rather than inferring memory pressure from OOM events.</li><li>Fixed the KV geometry at 160K x 6 with a 28-slot linear-state prefix cache so every measurement in the study ran on one configuration.</li><li>Collected live three-node telemetry on a single date and recorded it per node, so a reader can see which node produced which number.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Pinned host RAM</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Pinned host RAM: 19.8 GiB before versus 970 MiB after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after" data-cs-source-state="unverified" data-cs-unverified-reason="Measured on the RDNA4 nodes; the PLE disk-tier container that produced 19.8 GiB and 970 MiB is not vendored in this repository and no results.json here records them."><text x="0" y="14" fill="currentColor" font-size="12">Pinned host RAM</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="19.8 GiB"/><text x="64" y="58" fill="currentColor" font-size="11">19.8 GiB &mdash; naive ROCm</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="14.4" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="970 MiB"/><text x="64" y="102" fill="currentColor" font-size="11">970 MiB &mdash; NVMe PLE tier</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Not a dense-model substitution: measured on a sparse 35B-total / 3B-active MoE on 32 GB RDNA4 GPUs, with no dense 70B+ control.</li><li>Cold NVMe cache misses exist: first-token latency after a cold restart includes page-fault warm-up before the hot n-gram blocks settle.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the RDNA4 GPU nodes and the PLE disk-tier container, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/rdna4-moe-speculative-inference-failover.html
+python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative-inference-failover-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
+<nav class="cs-pager" aria-label="Case study pagination"><div class="wrap">
+  <a class="cs-pager-prev" rel="prev" href="unified-kv-vulkan-inference-recovery.html"><span class="cs-pager-dir">&larr; Previous</span><span class="cs-pager-title">CS 21 &mdash; Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery</span></a>
+  <a class="cs-pager-next" rel="next" href="zero-flicker-viseme-motion-graph-avatar.html"><span class="cs-pager-dir">Next &rarr;</span><span class="cs-pager-title">CS 23 &mdash; Zero-Flicker Viseme Motion-Graph Avatar</span></a>
+</div></nav>
 </main>
 
 <footer><div class="wrap">
@@ -988,5 +1037,9 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
   render();
 })();
 </script>
+<script src="../video-shell.js" defer></script>
+<script src="../video-keys.js" defer></script>
+<script src="../video-chapters.js" defer></script>
+<script src="../chapter-ticks.js" defer></script>
 </body>
 </html>

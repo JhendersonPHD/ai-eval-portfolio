@@ -10,11 +10,16 @@
 <meta property="og:description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/unified-kv-vulkan-inference-recovery-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/unified-kv-vulkan-inference-recovery-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/unified-kv-vulkan-inference-recovery-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM">
 <meta name="twitter:description" content="Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -&gt; 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/unified-kv-vulkan-inference-recovery-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="../favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="../style.css">
@@ -88,6 +93,11 @@
 </div></div>
 
 <main id="main">
+<nav class="cs-crumb" aria-label="Breadcrumb"><div class="wrap"><ol>
+  <li><a href="../index.html">Home</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><a href="../index.html#studies">Case Studies</a></li>
+  <li><span class="cs-crumb-sep" aria-hidden="true">/</span><span aria-current="page">CS 21 &mdash; Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery</span></li>
+</ol></div></nav>
 <header class="hero"><div class="wrap">
   <span class="eyebrow"><i></i>Flagship Case Study 21 &middot; GPU Inference &amp; Local Rollover</span>
   <h1>Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM</h1>
@@ -107,7 +117,18 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
 
 <section><div class="wrap">
   <article class="study">
-    <section class="pb-strip" aria-label="Plain-English summary — problem, what was built, measured impact">
+    <section class="video-explainer" aria-label="30-second visual explainer">
+  <div class="video-shell">
+  <video poster="../media/videos/unified-kv-vulkan-inference-recovery-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+    <source src="../media/videos/unified-kv-vulkan-inference-recovery-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/unified-kv-vulkan-inference-recovery-30s.mp4
+  </video>
+    <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
+    <span class="duration-badge">0:30</span>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 21</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</section>
+    <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
         <span class="pb-k">Problem</span>
         <svg class="pb-ico" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="5" width="15" height="15" rx="2"/><rect x="28" y="5" width="15" height="15" rx="2"/><rect x="5" y="28" width="15" height="15" rx="2"/><path d="M28 35h14M35 28v14"/></svg>
@@ -357,6 +378,34 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
     </ul>
   </article>
 </div></section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery Was Measured</h2>
+    <ol><li>Replaced eight static per-slot KV slices with one shared 196,608-token pool (`--kv-unified`) and measured usable context and throughput on the same 32 GiB card.</li><li>Added a watchdog that detects the swap-wedge hang with a synthetic completion probe rather than trusting `/health`, then drains, restarts and re-tests before traffic resumes.</li><li>Fenced the server with `MemoryMax` so host swap cannot silently absorb an over-commit, and recorded every recovery instead of counting only the clean runs.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Usable context per slot</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Usable context per slot: 3,072 tok before versus 196,608 tok after" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after" data-cs-source-state="unverified" data-cs-unverified-reason="Measured on the 32 GiB Vulkan host; the --kv-unified server build that produced 3,072 tok and 196,608 tok is not vendored in this repository and no results.json here records them."><text x="0" y="14" fill="currentColor" font-size="12">Usable context per slot</text><text x="0" y="40" fill="currentColor" font-size="11">Before</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="4.7" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="3,072 tok"/><text x="64" y="58" fill="currentColor" font-size="11">3,072 tok &mdash; split-KV</text><text x="0" y="84" fill="currentColor" font-size="11">After</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="196,608 tok"/><text x="64" y="102" fill="currentColor" font-size="11">196,608 tok &mdash; shared pool</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Before and after on the same configuration. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>Liveness is not throughput: a swap-wedged server still answers `/health` with 200 OK, so the headline context number says nothing about hang behaviour on its own.</li><li>Static slot partitioning is a hidden tax: the before/after comparison is a configuration change on one card, not a controlled multi-hardware study.</li><li>Hardware-aligned MoE quantization: the 40.78 tok/s figure depends on pairing a 35B-total / 3B-active IQ3_XS checkpoint with the unified pool.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the 32 GiB Vulkan GPU host and the swap-wedge watchdog service, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/unified-kv-vulkan-inference-recovery.html
+python3 scripts/generate_project_overview_videos.py --only unified-kv-vulkan-inference-recovery-30s</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
+<nav class="cs-pager" aria-label="Case study pagination"><div class="wrap">
+  <a class="cs-pager-prev" rel="prev" href="realtime-multimodal-agent-chat-and-fleet-orchestration.html"><span class="cs-pager-dir">&larr; Previous</span><span class="cs-pager-title">CS 26 &mdash; Real-Time Multimodal Agent Chat</span></a>
+  <a class="cs-pager-next" rel="next" href="rdna4-moe-speculative-inference-failover.html"><span class="cs-pager-dir">Next &rarr;</span><span class="cs-pager-title">CS 22 &mdash; RDNA4 MoE Speculative Inference &amp; Failover</span></a>
+</div></nav>
 </main>
 
 <footer><div class="wrap">
@@ -1126,5 +1175,9 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
   render();
 })();
 </script>
+<script src="../video-shell.js" defer></script>
+<script src="../video-keys.js" defer></script>
+<script src="../video-chapters.js" defer></script>
+<script src="../chapter-ticks.js" defer></script>
 </body>
 </html>

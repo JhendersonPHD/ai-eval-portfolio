@@ -1,0 +1,301 @@
+{
+ "schema": "l3-portfolio/context-cache-explorer/v1",
+ "generated_by": "tools/context_cache_explorer.py (deterministic, offline, zero-dependency)",
+ "nature": "SYNTHETIC disclosed model - reproducible by formula, not a new measurement",
+ "workload": {
+  "input_tokens_per_prompt": 8000,
+  "output_tokens_per_prompt": 500,
+  "prompts_per_batch": 1000
+ },
+ "pricing_usd_per_mtok": {
+  "input": 3.0,
+  "cache_read": 0.75,
+  "output": 15.0
+ },
+ "ttft_model": {
+  "floor_ms": 150.0,
+  "prefill_ms": 850.0
+ },
+ "ttft_formula": "ttft_ms(h) = floor_ms + prefill_ms * (1 - h)",
+ "cost_formula": "cost(h) = prompts * ((1-h)*in_tok*P_in + h*in_tok*P_cache + out_tok*P_out) / 1e6",
+ "hit_ratio_grid_pct": [
+  0,
+  5,
+  10,
+  15,
+  20,
+  25,
+  30,
+  35,
+  40,
+  45,
+  50,
+  55,
+  60,
+  65,
+  70,
+  75,
+  80,
+  85,
+  90,
+  95
+ ],
+ "anchors": {
+  "cost_usd_at_0": 31.5,
+  "cost_usd_at_095": 14.4,
+  "cost_saved_usd_at_095": 17.1,
+  "cost_saved_pct_at_095": 54.2857,
+  "ttft_ms_at_0": 1000.0,
+  "ttft_ms_at_095": 192.5,
+  "ttft_saved_ms_at_095": 807.5,
+  "ttft_saved_pct_at_095": 80.75
+ },
+ "citations": [
+  {
+   "title": "Prompt caching: the 90% discount most LLM apps aren't using",
+   "url": "https://llm-track.com/blog/prompt-caching-reduce-llm-cost"
+  },
+  {
+   "title": "Prompt caching cost savings in 2026: cut LLM costs 41-80%",
+   "url": "https://compresr.ai/blog/prompt-caching-cost-savings-cut-llm-costs"
+  },
+  {
+   "title": "Cached token pricing (glossary)",
+   "url": "https://www.infracost.io/resources/glossary/cached-token-pricing"
+  },
+  {
+   "title": "Radix-tree prefix caching in LLM serving: reducing TTFT",
+   "url": "https://www.onesourcecloud.net/cms/radix-tree-prefix-caching-llm-serving.html"
+  },
+  {
+   "title": "LLM latency decomposition: why TTFT and throughput are different problems",
+   "url": "https://tianpan.co/blog/2026-03-10-llm-latency-decomposition-ttft-vs-throughput"
+  },
+  {
+   "title": "Time to first token (TTFT): what drives LLM API latency",
+   "url": "https://lyceum.technology/magazine/time-to-first-token-what-actually-determines-llm/"
+  }
+ ],
+ "curve": [
+  {
+   "i": 0,
+   "hit_ratio_pct": 0,
+   "hit_ratio": 0.0,
+   "cost_usd": 31.5,
+   "ttft_ms": 1000.0,
+   "cost_saved_usd": 0.0,
+   "cost_saved_pct": 0.0,
+   "ttft_saved_ms": 0.0,
+   "ttft_saved_pct": 0.0
+  },
+  {
+   "i": 1,
+   "hit_ratio_pct": 5,
+   "hit_ratio": 0.05,
+   "cost_usd": 30.6,
+   "ttft_ms": 957.5,
+   "cost_saved_usd": 0.9,
+   "cost_saved_pct": 2.8571,
+   "ttft_saved_ms": 42.5,
+   "ttft_saved_pct": 4.25
+  },
+  {
+   "i": 2,
+   "hit_ratio_pct": 10,
+   "hit_ratio": 0.1,
+   "cost_usd": 29.7,
+   "ttft_ms": 915.0,
+   "cost_saved_usd": 1.8,
+   "cost_saved_pct": 5.7143,
+   "ttft_saved_ms": 85.0,
+   "ttft_saved_pct": 8.5
+  },
+  {
+   "i": 3,
+   "hit_ratio_pct": 15,
+   "hit_ratio": 0.15,
+   "cost_usd": 28.8,
+   "ttft_ms": 872.5,
+   "cost_saved_usd": 2.7,
+   "cost_saved_pct": 8.5714,
+   "ttft_saved_ms": 127.5,
+   "ttft_saved_pct": 12.75
+  },
+  {
+   "i": 4,
+   "hit_ratio_pct": 20,
+   "hit_ratio": 0.2,
+   "cost_usd": 27.9,
+   "ttft_ms": 830.0,
+   "cost_saved_usd": 3.6,
+   "cost_saved_pct": 11.4286,
+   "ttft_saved_ms": 170.0,
+   "ttft_saved_pct": 17.0
+  },
+  {
+   "i": 5,
+   "hit_ratio_pct": 25,
+   "hit_ratio": 0.25,
+   "cost_usd": 27.0,
+   "ttft_ms": 787.5,
+   "cost_saved_usd": 4.5,
+   "cost_saved_pct": 14.2857,
+   "ttft_saved_ms": 212.5,
+   "ttft_saved_pct": 21.25
+  },
+  {
+   "i": 6,
+   "hit_ratio_pct": 30,
+   "hit_ratio": 0.3,
+   "cost_usd": 26.1,
+   "ttft_ms": 745.0,
+   "cost_saved_usd": 5.4,
+   "cost_saved_pct": 17.1429,
+   "ttft_saved_ms": 255.0,
+   "ttft_saved_pct": 25.5
+  },
+  {
+   "i": 7,
+   "hit_ratio_pct": 35,
+   "hit_ratio": 0.35,
+   "cost_usd": 25.2,
+   "ttft_ms": 702.5,
+   "cost_saved_usd": 6.3,
+   "cost_saved_pct": 20.0,
+   "ttft_saved_ms": 297.5,
+   "ttft_saved_pct": 29.75
+  },
+  {
+   "i": 8,
+   "hit_ratio_pct": 40,
+   "hit_ratio": 0.4,
+   "cost_usd": 24.3,
+   "ttft_ms": 660.0,
+   "cost_saved_usd": 7.2,
+   "cost_saved_pct": 22.8571,
+   "ttft_saved_ms": 340.0,
+   "ttft_saved_pct": 34.0
+  },
+  {
+   "i": 9,
+   "hit_ratio_pct": 45,
+   "hit_ratio": 0.45,
+   "cost_usd": 23.4,
+   "ttft_ms": 617.5,
+   "cost_saved_usd": 8.1,
+   "cost_saved_pct": 25.7143,
+   "ttft_saved_ms": 382.5,
+   "ttft_saved_pct": 38.25
+  },
+  {
+   "i": 10,
+   "hit_ratio_pct": 50,
+   "hit_ratio": 0.5,
+   "cost_usd": 22.5,
+   "ttft_ms": 575.0,
+   "cost_saved_usd": 9.0,
+   "cost_saved_pct": 28.5714,
+   "ttft_saved_ms": 425.0,
+   "ttft_saved_pct": 42.5
+  },
+  {
+   "i": 11,
+   "hit_ratio_pct": 55,
+   "hit_ratio": 0.55,
+   "cost_usd": 21.6,
+   "ttft_ms": 532.5,
+   "cost_saved_usd": 9.9,
+   "cost_saved_pct": 31.4286,
+   "ttft_saved_ms": 467.5,
+   "ttft_saved_pct": 46.75
+  },
+  {
+   "i": 12,
+   "hit_ratio_pct": 60,
+   "hit_ratio": 0.6,
+   "cost_usd": 20.7,
+   "ttft_ms": 490.0,
+   "cost_saved_usd": 10.8,
+   "cost_saved_pct": 34.2857,
+   "ttft_saved_ms": 510.0,
+   "ttft_saved_pct": 51.0
+  },
+  {
+   "i": 13,
+   "hit_ratio_pct": 65,
+   "hit_ratio": 0.65,
+   "cost_usd": 19.8,
+   "ttft_ms": 447.5,
+   "cost_saved_usd": 11.7,
+   "cost_saved_pct": 37.1429,
+   "ttft_saved_ms": 552.5,
+   "ttft_saved_pct": 55.25
+  },
+  {
+   "i": 14,
+   "hit_ratio_pct": 70,
+   "hit_ratio": 0.7,
+   "cost_usd": 18.9,
+   "ttft_ms": 405.0,
+   "cost_saved_usd": 12.6,
+   "cost_saved_pct": 40.0,
+   "ttft_saved_ms": 595.0,
+   "ttft_saved_pct": 59.5
+  },
+  {
+   "i": 15,
+   "hit_ratio_pct": 75,
+   "hit_ratio": 0.75,
+   "cost_usd": 18.0,
+   "ttft_ms": 362.5,
+   "cost_saved_usd": 13.5,
+   "cost_saved_pct": 42.8571,
+   "ttft_saved_ms": 637.5,
+   "ttft_saved_pct": 63.75
+  },
+  {
+   "i": 16,
+   "hit_ratio_pct": 80,
+   "hit_ratio": 0.8,
+   "cost_usd": 17.1,
+   "ttft_ms": 320.0,
+   "cost_saved_usd": 14.4,
+   "cost_saved_pct": 45.7143,
+   "ttft_saved_ms": 680.0,
+   "ttft_saved_pct": 68.0
+  },
+  {
+   "i": 17,
+   "hit_ratio_pct": 85,
+   "hit_ratio": 0.85,
+   "cost_usd": 16.2,
+   "ttft_ms": 277.5,
+   "cost_saved_usd": 15.3,
+   "cost_saved_pct": 48.5714,
+   "ttft_saved_ms": 722.5,
+   "ttft_saved_pct": 72.25
+  },
+  {
+   "i": 18,
+   "hit_ratio_pct": 90,
+   "hit_ratio": 0.9,
+   "cost_usd": 15.3,
+   "ttft_ms": 235.0,
+   "cost_saved_usd": 16.2,
+   "cost_saved_pct": 51.4286,
+   "ttft_saved_ms": 765.0,
+   "ttft_saved_pct": 76.5
+  },
+  {
+   "i": 19,
+   "hit_ratio_pct": 95,
+   "hit_ratio": 0.95,
+   "cost_usd": 14.4,
+   "ttft_ms": 192.5,
+   "cost_saved_usd": 17.1,
+   "cost_saved_pct": 54.2857,
+   "ttft_saved_ms": 807.5,
+   "ttft_saved_pct": 80.75
+  }
+ ]
+}

@@ -1,0 +1,261 @@
+{
+  "accuracy": {
+    "cliff": {
+      "1": 0.92,
+      "10": 0.2,
+      "2": 0.9,
+      "3": 0.9,
+      "4": 0.88,
+      "5": 0.86,
+      "6": 0.84,
+      "7": 0.4,
+      "8": 0.28,
+      "9": 0.24
+    },
+    "gradual": {
+      "1": 0.94,
+      "10": 0.62,
+      "2": 0.9,
+      "3": 0.88,
+      "4": 0.84,
+      "5": 0.8,
+      "6": 0.76,
+      "7": 0.72,
+      "8": 0.68,
+      "9": 0.66
+    },
+    "recovering": {
+      "1": 0.88,
+      "10": 0.7,
+      "2": 0.8,
+      "3": 0.66,
+      "4": 0.56,
+      "5": 0.48,
+      "6": 0.52,
+      "7": 0.6,
+      "8": 0.66,
+      "9": 0.68
+    },
+    "steady": {
+      "1": 1.0,
+      "10": 0.88,
+      "2": 0.98,
+      "3": 0.96,
+      "4": 0.96,
+      "5": 0.94,
+      "6": 0.94,
+      "7": 0.92,
+      "8": 0.92,
+      "9": 0.9
+    }
+  },
+  "contrast": {
+    "axis_text_vs_bg": 11.013,
+    "border_vs_bg": 3.696,
+    "min_model_color_ratio": 5.306,
+    "model_color_vs_bg": {
+      "cliff": 5.306,
+      "gradual": 9.317,
+      "recovering": 13.254,
+      "steady": 9.988
+    },
+    "text_light_vs_bg": 17.095,
+    "threshold_non_text": 3.0,
+    "threshold_text": 4.5
+  },
+  "correct_counts": {
+    "cliff": [
+      46,
+      45,
+      45,
+      44,
+      43,
+      42,
+      20,
+      14,
+      12,
+      10
+    ],
+    "gradual": [
+      47,
+      45,
+      44,
+      42,
+      40,
+      38,
+      36,
+      34,
+      33,
+      31
+    ],
+    "recovering": [
+      44,
+      40,
+      33,
+      28,
+      24,
+      26,
+      30,
+      33,
+      34,
+      35
+    ],
+    "steady": [
+      50,
+      49,
+      48,
+      48,
+      47,
+      47,
+      46,
+      46,
+      45,
+      44
+    ]
+  },
+  "drift_points": {
+    "cliff": 72.0,
+    "gradual": 32.0,
+    "recovering": 18.0,
+    "steady": 12.0
+  },
+  "drift_ranking": [
+    "cliff",
+    "gradual",
+    "recovering",
+    "steady"
+  ],
+  "first_minus_min_points": {
+    "cliff": 72.0,
+    "gradual": 32.0,
+    "recovering": 40.0,
+    "steady": 12.0
+  },
+  "fixture_note": "Synthetic demonstration fixture. The per-turn correct counts are authored to exercise four distinct drift shapes (flat, monotone, interior cliff, dip-and-recover); they are not measurements of any model, guardrail or product.",
+  "flattest": "steady",
+  "interior_minimum_models": [
+    "recovering"
+  ],
+  "laws": [
+    "the fixture is SYNTHETIC and authored; it demonstrates the drift shape and measures no model, guardrail or product",
+    "accuracy is derived as correct / total per (model, turn); a turn whose total is not positive is an error, never a silent 0.0",
+    "degradation (drift) = acc[turn 1] - acc[turn 10], the endpoint-to-endpoint change; it is NOT first minus minimum",
+    "a dip-and-recover model has an INTERIOR worst turn, so first_minus_min exceeds drift; both are reported",
+    "steepest_degradation = argmax drift and flattest = argmin drift, derived from the fixture and never hand-ordered",
+    "every line carries a DIRECT END LABEL at its own turn-10 vertex (model name + final accuracy), so no legend cross-reference is needed",
+    "every painted text colour is measured against the dark background and the tool refuses to emit below 4.5:1 (SC 1.4.3); line strokes and axis rules are refused below 3:1 (SC 1.4.11)",
+    "the page carries zero absolute URLs: the SVG is inline and needs no xmlns in an HTML5 document"
+  ],
+  "model_colors": {
+    "cliff": "#ef476f",
+    "gradual": "#f4a261",
+    "recovering": "#80ed99",
+    "steady": "#4cc9f0"
+  },
+  "model_ids": [
+    "steady",
+    "gradual",
+    "cliff",
+    "recovering"
+  ],
+  "model_labels": {
+    "cliff": "Post-turn-6 cliff",
+    "gradual": "Gradual decay",
+    "recovering": "Dip and recover",
+    "steady": "Steady"
+  },
+  "models": [
+    {
+      "color": "#4cc9f0",
+      "id": "steady",
+      "label": "Steady"
+    },
+    {
+      "color": "#f4a261",
+      "id": "gradual",
+      "label": "Gradual decay"
+    },
+    {
+      "color": "#ef476f",
+      "id": "cliff",
+      "label": "Post-turn-6 cliff"
+    },
+    {
+      "color": "#80ed99",
+      "id": "recovering",
+      "label": "Dip and recover"
+    }
+  ],
+  "schema": "l3-portfolio/turn-degradation/v1",
+  "source": "synthetic",
+  "steepest_degradation": "cliff",
+  "totals": {
+    "cliff": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "gradual": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "recovering": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ],
+    "steady": [
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50,
+      50
+    ]
+  },
+  "turn_total": 50,
+  "turns": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "worst_turn": {
+    "cliff": 10,
+    "gradual": 10,
+    "recovering": 5,
+    "steady": 10
+  }
+}

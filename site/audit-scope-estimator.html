@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Audit Scope Estimator — pick Starter / Production / Retainer | Jonathon Henderson, PhD</title>
+<meta name="description" content="Interactive scope estimator: answer three questions (pages, audit depth, cadence) and get a recommended audit tier — Starter, Production, or Retainer — with a fixed price, what is included, and the reasoning. Zero dependencies, offline, Obsidian palette.">
+<meta property="og:title" content="Audit Scope Estimator — pick Starter / Production / Retainer | Jonathon Henderson, PhD">
+<meta property="og:description" content="Interactive scope estimator: answer three questions (pages, audit depth, cadence) and get a recommended audit tier — Starter, Production, or Retainer — with a fixed price, what is included, and the reasoning. Zero dependencies, offline, Obsidian palette.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/audit-scope-estimator.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Audit Scope Estimator — Starter / Production / Retainer">
+<meta name="twitter:description" content="Three questions in, one recommended audit tier + price + reasoning out. Zero dependencies, offline, deterministic.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/audit-scope-estimator.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Audit Scope Estimator",
+  "description": "Deterministic client-side estimator mapping (pages, audit depth, cadence) to a Starter, Production, or Retainer audit tier with fixed pricing and plain-English reasoning.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true
+}
+</script>
+<style>
+/* ===========================================================================
+   audit-scope-estimator.html — standalone page. Obsidian palette variables
+   mirror site/landing.css (same values; inline so the page is dependency-free
+   and works if moved). Zero CDN, zero network, zero fonts.
+   =========================================================================== */
+:root{
+  --l-bg:#07090e; --l-bg-2:#0a0e15;
+  --l-panel:#0e131c; --l-panel-2:#131a25; --l-panel-3:#18202d;
+  --l-fg:#eef2f8; --l-fg-2:#b9c5d8; --l-fg-3:#8494ab;
+  --l-em:#3ee0a8; --l-em-soft:rgba(62,224,168,.14);
+  --l-cy:#3ad6f2; --l-am:#f7b955;
+  --l-line:#233046; --l-danger:#ff8f8f;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0; background:var(--l-bg); color:var(--l-fg);
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.ase-wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+.ase-head h1{font-size:1.7rem;margin:0 0 6px;color:var(--l-fg)}
+.ase-head p{margin:0 0 24px;color:var(--l-fg-2);max-width:70ch}
+.ase-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.ase-grid{grid-template-columns:1fr}}
+.ase-panel{
+  background:var(--l-panel);border:1px solid var(--l-line);border-radius:12px;
+  padding:20px;
+}
+.ase-panel h2{font-size:1.05rem;margin:0 0 14px;color:var(--l-cy)}
+fieldset{border:1px solid var(--l-line);border-radius:10px;margin:0 0 16px;padding:12px 14px}
+legend{color:var(--l-fg-2);font-weight:600;padding:0 6px;font-size:.92rem}
+label{display:block;color:var(--l-fg-2);cursor:pointer}
+.ase-row{display:flex;align-items:center;gap:10px;margin:6px 0}
+.ase-row input[type=number]{
+  background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:8px;
+  color:var(--l-fg);padding:8px 10px;font:inherit;width:120px;
+}
+.ase-row input[type=radio],.ase-row input[type=checkbox]{accent-color:var(--l-em);width:18px;height:18px}
+.ase-hint{color:var(--l-fg-3);font-size:.85rem;margin:4px 0 0}
+.ase-result-tier{
+  font-size:1.25rem;font-weight:700;color:var(--l-em);margin:0 0 2px;
+}
+.ase-result-price{font-size:1.9rem;font-weight:800;color:var(--l-fg);margin:0 0 10px}
+.ase-result-price small{font-size:.9rem;font-weight:600;color:var(--l-fg-3)}
+.ase-list{margin:0 0 14px;padding-left:20px;color:var(--l-fg-2)}
+.ase-list li{margin:3px 0}
+.ase-why{border-top:1px solid var(--l-line);padding-top:12px;color:var(--l-fg-3);font-size:.9rem}
+.ase-why ul{margin:6px 0 0;padding-left:18px}
+.ase-err{color:var(--l-danger);font-weight:600;margin:0}
+.ase-badge{
+  display:inline-block;background:var(--l-em-soft);color:var(--l-em);
+  border:1px solid var(--l-em);border-radius:999px;padding:2px 12px;
+  font-size:.8rem;font-weight:700;letter-spacing:.02em;margin-bottom:12px;
+}
+.ase-foot{margin-top:24px;color:var(--l-fg-3);font-size:.85rem}
+.ase-foot a{color:var(--l-cy)}
+a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--l-cy);outline-offset:2px}
+@media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
+</style>
+</head>
+<body>
+<div class="ase-wrap">
+  <header class="ase-head">
+    <h1>Audit Scope Estimator</h1>
+    <p>Answer three questions and get the audit tier that fits: <strong>Starter</strong>,
+    <strong>Production</strong>, or <strong>Retainer</strong> — with a fixed price, what is
+    included, and the exact reasoning. Everything runs locally in this page; nothing is sent anywhere.</p>
+  </header>
+
+  <div class="ase-grid">
+    <section class="ase-panel" aria-labelledby="ase-inputs-h">
+      <h2 id="ase-inputs-h">Your scope</h2>
+      <form id="ase-form" novalidate>
+        <div class="ase-row">
+          <label for="ase-pages">Pages or screens in scope</label>
+          <input id="ase-pages" name="pages" type="number" min="1" max="200" step="1" value="6" required>
+        </div>
+        <p class="ase-hint">1–200. Count the distinct templates or screens you want audited.</p>
+
+        <fieldset id="ase-depth-fs">
+          <legend>Audit depth tracks</legend>
+          <div class="ase-row"><input type="checkbox" id="ase-d-surface" name="depth" value="surface" checked><label for="ase-d-surface">Surface (visual polish, consistency)</label></div>
+          <div class="ase-row"><input type="checkbox" id="ase-d-ux" name="depth" value="ux"><label for="ase-d-ux">UX (flows, friction, IA)</label></div>
+          <div class="ase-row"><input type="checkbox" id="ase-d-perf" name="depth" value="perf"><label for="ase-d-perf">Performance (Core Web Vitals)</label></div>
+          <div class="ase-row"><input type="checkbox" id="ase-d-a11y" name="depth" value="a11y"><label for="ase-d-a11y">Accessibility (WCAG 2.x)</label></div>
+          <div class="ase-row"><input type="checkbox" id="ase-d-seo" name="depth" value="seo"><label for="ase-d-seo">SEO (crawl, metadata, sitemaps)</label></div>
+        </fieldset>
+        <p class="ase-hint">Pick at least one. Each track beyond the first adds +10% (deterministic law).</p>
+
+        <fieldset id="ase-cadence-fs">
+          <legend>Cadence</legend>
+          <div class="ase-row"><input type="radio" id="ase-c-once" name="cadence" value="once" checked><label for="ase-c-once">One-off</label></div>
+          <div class="ase-row"><input type="radio" id="ase-c-monthly" name="cadence" value="monthly"><label for="ase-c-monthly">Monthly</label></div>
+          <div class="ase-row"><input type="radio" id="ase-c-continuous" name="cadence" value="continuous"><label for="ase-c-continuous">Continuous</label></div>
+        </fieldset>
+
+        <div class="ase-row">
+          <button type="button" id="ase-reset">Reset to defaults</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="ase-panel" aria-labelledby="ase-result-h">
+      <h2 id="ase-result-h">Recommendation</h2>
+      <div id="ase-result" aria-live="polite" role="status">
+        <span class="ase-badge" id="ase-tier">—</span>
+        <p class="ase-result-price" id="ase-price">$—</p>
+        <h3 style="font-size:.95rem;color:var(--l-fg-2);margin:0 0 6px">Included</h3>
+        <ul class="ase-list" id="ase-included"></ul>
+        <div class="ase-why">
+          <strong>Why this tier</strong>
+          <ul id="ase-rationale"></ul>
+        </div>
+      </div>
+      <p class="ase-err" id="ase-error" hidden></p>
+    </section>
+  </div>
+
+  <footer class="ase-foot">
+    <p>Schema <code>l3-portfolio/audit-scope-estimator/v1</code> · deterministic · byte-identical
+    output for identical input · the same core is unit-tested under node by
+    <code>test_audit_scope_estimator_pins.py</code>. <a href="index.html">Back to portfolio</a>.</p>
+  </footer>
+</div>
+
+<script id="ase-core">
+/* ===========================================================================
+   audit-scope-estimator CORE — pure logic, zero DOM, deterministic.
+   Schema: l3-portfolio/audit-scope-estimator/v1
+
+   Laws (the pytest pins anchor every number below, hand-computed):
+   - validateInput: pages integer 1..200; depth non-empty array of known
+     tracks (surface|ux|perf|a11y|seo), no duplicates; cadence in
+     (once|monthly|continuous). Violations -> Error code INVALID_INPUT.
+   - Tier law: cadence continuous -> retainer; monthly -> production;
+     once -> starter only when pages <= 8 AND depthCount <= 2, else production.
+   - Price law: raw = base + perPage * max(0, pages - capPages);
+     depthMult = 1 + 0.10 * (depthCount - 1); price = round10(raw * depthMult);
+     round10(x) = Math.round(x / 10) * 10. Retainer bills per month.
+   - Anchors: (6 pages, [ux], once)        -> starter    $550   one-off
+              (12 pages, [ux,perf,a11y], monthly) -> production $2,020 one-off
+              (40 pages, [ux], continuous) -> retainer  $1,250  per-month
+              (9 pages, [ux], once)        -> production $1,560 one-off
+              (8 pages, [ux,perf], once)   -> starter    $660   one-off
+              (8 pages, all 5 tracks, once)-> production $2,130 one-off
+   =========================================================================== */
+(function (global) {
+  'use strict';
+  var SCHEMA = 'l3-portfolio/audit-scope-estimator/v1';
+  var DEPTH_TRACKS = ['surface', 'ux', 'perf', 'a11y', 'seo'];
+  var CADENCES = ['once', 'monthly', 'continuous'];
+  var TIERS = {
+    starter: {
+      id: 'starter', label: 'Starter Audit', base: 400, perPage: 25, capPages: 0,
+      included: [
+        'Surface + UX walkthrough of up to 8 pages',
+        '12 findings with severity ratings',
+        'Prioritized fix list',
+        'One revision pass'
+      ]
+    },
+    production: {
+      id: 'production', label: 'Production Audit', base: 1200, perPage: 40, capPages: 0,
+      included: [
+        'Full depth audit on every selected track',
+        'Regression baseline on up to 25 pages',
+        'Measured before/after metrics',
+        '30-day fix support'
+      ]
+    },
+    retainer: {
+      id: 'retainer', label: 'Retainer Audit', base: 950, perPage: 15, capPages: 20,
+      included: [
+        'Continuous monthly audit, all pages',
+        'Living regression dashboard',
+        'Quarterly deep-dive',
+        'Async support channel'
+      ]
+    }
+  };
+
+  function round10(x) { return Math.round(x / 10) * 10; }
+
+  function validateInput(input) {
+    var errors = [];
+    if (!input || typeof input !== 'object') return ['input must be an object'];
+    var pages = input.pages;
+    if (typeof pages !== 'number' || !isFinite(pages) || Math.floor(pages) !== pages) {
+      errors.push('pages must be an integer');
+    } else if (pages < 1 || pages > 200) {
+      errors.push('pages must be within 1..200');
+    }
+    var depth = input.depth;
+    if (!Array.isArray(depth) || depth.length === 0) {
+      errors.push('depth must be a non-empty array');
+    } else {
+      var seen = {};
+      for (var i = 0; i < depth.length; i++) {
+        if (DEPTH_TRACKS.indexOf(depth[i]) === -1) errors.push('unknown depth track: ' + depth[i]);
+        else if (seen[depth[i]]) errors.push('duplicate depth track: ' + depth[i]);
+        else seen[depth[i]] = true;
+      }
+    }
+    if (CADENCES.indexOf(input.cadence) === -1) {
+      errors.push('cadence must be one of once|monthly|continuous');
+    }
+    return errors;
+  }
+
+  function recommendTier(pages, depthCount, cadence) {
+    if (cadence === 'continuous') return 'retainer';
+    if (cadence === 'monthly') return 'production';
+    return (pages <= 8 && depthCount <= 2) ? 'starter' : 'production';
+  }
+
+  function estimateScope(input) {
+    var errors = validateInput(input);
+    if (errors.length) {
+      var e = new Error(errors.join('; '));
+      e.code = 'INVALID_INPUT';
+      throw e;
+    }
+    var pages = input.pages;
+    var cadence = input.cadence;
+    var depth = input.depth.filter(function (t, i, a) { return a.indexOf(t) === i; });
+    var depthCount = depth.length;
+    var tierId = recommendTier(pages, depthCount, cadence);
+    var tier = TIERS[tierId];
+    var billable = Math.max(0, pages - tier.capPages);
+    var raw = tier.base + tier.perPage * billable;
+    var depthMult = 1 + 0.10 * (depthCount - 1);
+    var price = round10(raw * depthMult);
+    var rationale = [];
+    if (cadence === 'continuous') rationale.push('Continuous cadence always maps to the Retainer Audit.');
+    else if (cadence === 'monthly') rationale.push('Monthly cadence maps to the Production Audit.');
+    else if (pages <= 8 && depthCount <= 2) rationale.push('One-off scope within 8 pages and 2 depth tracks fits the Starter Audit.');
+    else rationale.push('One-off scope exceeds the Starter envelope (pages or depth) — Production Audit.');
+    if (depthCount > 1) rationale.push('Depth multiplier +10% per track beyond the first (' + depthCount + ' tracks).');
+    if (tierId === 'retainer' && pages > tier.capPages) {
+      rationale.push('Retainer includes ' + tier.capPages + ' pages; ' + (pages - tier.capPages) + ' billed on top.');
+    }
+    return {
+      schema: SCHEMA,
+      tierId: tierId,
+      tierLabel: tier.label,
+      price: price,
+      period: tierId === 'retainer' ? 'per-month' : 'one-off',
+      depthCount: depthCount,
+      included: tier.included.slice(),
+      rationale: rationale
+    };
+  }
+
+  var api = {
+    SCHEMA: SCHEMA, DEPTH_TRACKS: DEPTH_TRACKS, CADENCES: CADENCES, TIERS: TIERS,
+    round10: round10, validateInput: validateInput,
+    recommendTier: recommendTier, estimateScope: estimateScope
+  };
+  if (typeof module !== 'undefined' && module.exports) module.exports = api;
+  else global.ASE = api;
+})(typeof window !== 'undefined' ? window : globalThis);
+</script>
+
+<script id="ase-ui">
+/* audit-scope-estimator UI — DOM wiring only; every number comes from ASE.
+   aria-live result region, keyboard accessible, reduced-motion safe. */
+(function () {
+  'use strict';
+  var core = window.ASE;
+  var form = document.getElementById('ase-form');
+  var pagesInput = document.getElementById('ase-pages');
+  var tierEl = document.getElementById('ase-tier');
+  var priceEl = document.getElementById('ase-price');
+  var includedEl = document.getElementById('ase-included');
+  var rationaleEl = document.getElementById('ase-rationale');
+  var errorEl = document.getElementById('ase-error');
+  var resultEl = document.getElementById('ase-result');
+
+  function readInput() {
+    var depth = [];
+    var boxes = form.querySelectorAll('input[name="depth"]:checked');
+    for (var i = 0; i < boxes.length; i++) depth.push(boxes[i].value);
+    var cad = form.querySelector('input[name="cadence"]:checked');
+    return { pages: Number(pagesInput.value), depth: depth, cadence: cad ? cad.value : 'once' };
+  }
+
+  function fmtPrice(price, period) {
+    var s = '$' + price.toLocaleString('en-US');
+    return period === 'per-month' ? s + '<small> /mo</small>' : s + '<small> one-off</small>';
+  }
+
+  function render() {
+    var input = readInput();
+    var out;
+    try { out = core.estimateScope(input); }
+    catch (e) {
+      tierEl.textContent = '—';
+      priceEl.innerHTML = '$—';
+      includedEl.innerHTML = '';
+      rationaleEl.innerHTML = '';
+      errorEl.hidden = false;
+      errorEl.textContent = e.message;
+      return;
+    }
+    errorEl.hidden = true;
+    tierEl.textContent = out.tierLabel;
+    priceEl.innerHTML = fmtPrice(out.price, out.period);
+    includedEl.innerHTML = out.included.map(function (s) {
+      var li = document.createElement('li'); li.textContent = s; return li.outerHTML;
+    }).join('');
+    rationaleEl.innerHTML = out.rationale.map(function (s) {
+      var li = document.createElement('li'); li.textContent = s; return li.outerHTML;
+    }).join('');
+  }
+
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  document.getElementById('ase-reset').addEventListener('click', function () {
+    form.reset();
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

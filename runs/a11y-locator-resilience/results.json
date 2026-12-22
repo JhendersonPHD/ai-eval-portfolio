@@ -1,0 +1,283 @@
+{
+ "census": {
+  "elements": 7,
+  "locators": {
+   "aria": 3,
+   "css": 3,
+   "xpath": 2
+  },
+  "locators_total": 8,
+  "mutations": 8
+ },
+ "findings": [
+  "Pooled survival winner: aria (83.3%) over xpath 81.2%, css 79.2%.",
+  "Always survives (8/8): css-id-submit, xpath-id.",
+  "Never survives: none.",
+  "Most destructive mutation: M6 Duplicate submit sibling inserted \u2014 4 non-survivals (0 broken, 4 ambiguous)."
+ ],
+ "kinds": [
+  {
+   "kind": "css",
+   "locators": 3,
+   "pairs": 24,
+   "rank": 3,
+   "rate": 79.2,
+   "survived": 19
+  },
+  {
+   "kind": "xpath",
+   "locators": 2,
+   "pairs": 16,
+   "rank": 2,
+   "rate": 81.2,
+   "survived": 13
+  },
+  {
+   "kind": "aria",
+   "locators": 3,
+   "pairs": 24,
+   "rank": 1,
+   "rate": 83.3,
+   "survived": 20
+  }
+ ],
+ "locators": [
+  {
+   "cells": [
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived"
+   ],
+   "expr": "#submit",
+   "first_broken": null,
+   "kind": "css",
+   "name": "css-id-submit",
+   "pairs": 8,
+   "rate": 100.0,
+   "survived": 8
+  },
+  {
+   "cells": [
+    "survived",
+    "broken",
+    "survived",
+    "survived",
+    "survived",
+    "ambiguous",
+    "survived",
+    "survived"
+   ],
+   "expr": ".btn-primary",
+   "first_broken": "M2",
+   "kind": "css",
+   "name": "css-primary-class",
+   "pairs": 8,
+   "rate": 75.0,
+   "survived": 6
+  },
+  {
+   "cells": [
+    "broken",
+    "survived",
+    "survived",
+    "survived",
+    "broken",
+    "ambiguous",
+    "survived",
+    "survived"
+   ],
+   "expr": "div.toolbar > button",
+   "first_broken": "M1",
+   "kind": "css",
+   "name": "css-child-button",
+   "pairs": 8,
+   "rate": 62.5,
+   "survived": 5
+  },
+  {
+   "cells": [
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived"
+   ],
+   "expr": "//*[@id='submit']",
+   "first_broken": null,
+   "kind": "xpath",
+   "name": "xpath-id",
+   "pairs": 8,
+   "rate": 100.0,
+   "survived": 8
+  },
+  {
+   "cells": [
+    "broken",
+    "survived",
+    "broken",
+    "survived",
+    "survived",
+    "ambiguous",
+    "survived",
+    "survived"
+   ],
+   "expr": "//button[text()='Pay now']",
+   "first_broken": "M1",
+   "kind": "xpath",
+   "name": "xpath-button-text",
+   "pairs": 8,
+   "rate": 62.5,
+   "survived": 5
+  },
+  {
+   "cells": [
+    "survived",
+    "survived",
+    "broken",
+    "survived",
+    "survived",
+    "ambiguous",
+    "survived",
+    "survived"
+   ],
+   "expr": "button+Pay now",
+   "first_broken": "M3",
+   "kind": "aria",
+   "name": "aria-pay-button",
+   "pairs": 8,
+   "rate": 75.0,
+   "survived": 6
+  },
+  {
+   "cells": [
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "broken"
+   ],
+   "expr": "link+Help",
+   "first_broken": "M8",
+   "kind": "aria",
+   "name": "aria-help-link",
+   "pairs": 8,
+   "rate": 87.5,
+   "survived": 7
+  },
+  {
+   "cells": [
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "survived",
+    "broken",
+    "survived"
+   ],
+   "expr": "textbox+Email address",
+   "first_broken": "M7",
+   "kind": "aria",
+   "name": "aria-email-textbox",
+   "pairs": 8,
+   "rate": 87.5,
+   "survived": 7
+  }
+ ],
+ "markdown_sha256": "dee09d4c01b242894c65577f833939fd1135b5032ef95fc79558a4fe4e60f979",
+ "most_destructive": {
+  "ambiguous": 4,
+  "broken": 0,
+  "id": "M6",
+  "label": "Duplicate submit sibling inserted",
+  "op": "dup_sibling",
+  "survived": 4
+ },
+ "mutations": [
+  {
+   "ambiguous": 0,
+   "broken": 2,
+   "id": "M1",
+   "label": "Submit button demoted to bare div (explicit role kept)",
+   "op": "rename_tag",
+   "survived": 6
+  },
+  {
+   "ambiguous": 0,
+   "broken": 1,
+   "id": "M2",
+   "label": "Primary class dropped",
+   "op": "set_attr",
+   "survived": 7
+  },
+  {
+   "ambiguous": 0,
+   "broken": 2,
+   "id": "M3",
+   "label": "Button label shortened",
+   "op": "set_text",
+   "survived": 6
+  },
+  {
+   "ambiguous": 0,
+   "broken": 0,
+   "id": "M4",
+   "label": "Toolbar children reversed (control: nothing breaks)",
+   "op": "reorder_children",
+   "survived": 8
+  },
+  {
+   "ambiguous": 0,
+   "broken": 1,
+   "id": "M5",
+   "label": "Submit wrapped in an extra div",
+   "op": "wrap",
+   "survived": 7
+  },
+  {
+   "ambiguous": 4,
+   "broken": 0,
+   "id": "M6",
+   "label": "Duplicate submit sibling inserted",
+   "op": "dup_sibling",
+   "survived": 4
+  },
+  {
+   "ambiguous": 0,
+   "broken": 1,
+   "id": "M7",
+   "label": "Email aria-label removed",
+   "op": "remove_attr",
+   "survived": 7
+  },
+  {
+   "ambiguous": 0,
+   "broken": 1,
+   "id": "M8",
+   "label": "Help link given explicit role",
+   "op": "add_attr",
+   "survived": 7
+  }
+ ],
+ "schema": "l3-portfolio/a11y-locator-resilience/v1",
+ "title": "Checkout toolbar \u2014 locator resilience under 8 DOM mutations",
+ "winner": {
+  "kind": "aria",
+  "locators": 3,
+  "pairs": 24,
+  "rank": 1,
+  "rate": 83.3,
+  "survived": 20
+ }
+}

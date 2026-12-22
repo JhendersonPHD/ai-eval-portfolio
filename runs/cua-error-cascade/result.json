@@ -1,0 +1,181 @@
+{
+  "benchmark": "cua-error-cascade",
+  "census": {
+    "n_models": 2,
+    "n_rows": 11
+  },
+  "first_divergence_histogram": [
+    {
+      "count": 1,
+      "step": 0
+    },
+    {
+      "count": 3,
+      "step": 1
+    },
+    {
+      "count": 2,
+      "step": 2
+    },
+    {
+      "count": 1,
+      "step": 3
+    },
+    {
+      "count": 1,
+      "step": 4
+    },
+    {
+      "count": 3,
+      "step": null
+    }
+  ],
+  "kinds": {
+    "extension": 1,
+    "none": 3,
+    "substitution": 6,
+    "truncation": 1
+  },
+  "md_sha256": "b4b4b6013b8e0eaf1e3ae1feca6fbb584cf9c879bd250a2b214434fe2400d8e8",
+  "models": [
+    {
+      "divergence_rate": 0.8,
+      "mean_cascade_length": 3.0,
+      "mean_first_divergence": 1.75,
+      "median_first_divergence": 1.5,
+      "model": "agent-a",
+      "n": 5,
+      "n_diverged": 4,
+      "n_recovered": 2,
+      "recovery_rate": 0.5
+    },
+    {
+      "divergence_rate": 0.6666666666666666,
+      "mean_cascade_length": 2.25,
+      "mean_first_divergence": 1.75,
+      "median_first_divergence": 1.5,
+      "model": "agent-b",
+      "n": 6,
+      "n_diverged": 4,
+      "n_recovered": 2,
+      "recovery_rate": 0.5
+    }
+  ],
+  "pooled": {
+    "divergence_rate": 0.7272727272727273,
+    "mean_cascade_length": 2.625,
+    "mean_first_divergence": 1.75,
+    "median_first_divergence": 1.5,
+    "n": 11,
+    "n_diverged": 8,
+    "n_recovered": 4,
+    "recovery_rate": 0.5
+  },
+  "prefix": "cuaec",
+  "schema": "l3-portfolio/cua-error-cascade/v1",
+  "thresholds": {
+    "min_recovery": 0.5
+  },
+  "trajectories": [
+    {
+      "cascade_length": 3,
+      "first_divergence": 2,
+      "kind": "substitution",
+      "model": "agent-a",
+      "outcome": "fail",
+      "recovered": false,
+      "task_id": "a-t01"
+    },
+    {
+      "cascade_length": null,
+      "first_divergence": null,
+      "kind": "none",
+      "model": "agent-a",
+      "outcome": "pass",
+      "recovered": false,
+      "task_id": "a-t02"
+    },
+    {
+      "cascade_length": 1,
+      "first_divergence": 4,
+      "kind": "extension",
+      "model": "agent-a",
+      "outcome": "fail",
+      "recovered": false,
+      "task_id": "a-t03"
+    },
+    {
+      "cascade_length": 4,
+      "first_divergence": 1,
+      "kind": "substitution",
+      "model": "agent-a",
+      "outcome": "fail",
+      "recovered": true,
+      "task_id": "a-t04"
+    },
+    {
+      "cascade_length": 4,
+      "first_divergence": 0,
+      "kind": "substitution",
+      "model": "agent-a",
+      "outcome": "fail",
+      "recovered": true,
+      "task_id": "a-t05"
+    },
+    {
+      "cascade_length": null,
+      "first_divergence": null,
+      "kind": "none",
+      "model": "agent-b",
+      "outcome": "pass",
+      "recovered": false,
+      "task_id": "b-t01"
+    },
+    {
+      "cascade_length": 2,
+      "first_divergence": 2,
+      "kind": "truncation",
+      "model": "agent-b",
+      "outcome": "fail",
+      "recovered": false,
+      "task_id": "b-t02"
+    },
+    {
+      "cascade_length": null,
+      "first_divergence": null,
+      "kind": "none",
+      "model": "agent-b",
+      "outcome": "pass",
+      "recovered": false,
+      "task_id": "b-t03"
+    },
+    {
+      "cascade_length": 1,
+      "first_divergence": 3,
+      "kind": "substitution",
+      "model": "agent-b",
+      "outcome": "fail",
+      "recovered": false,
+      "task_id": "b-t04"
+    },
+    {
+      "cascade_length": 3,
+      "first_divergence": 1,
+      "kind": "substitution",
+      "model": "agent-b",
+      "outcome": "fail",
+      "recovered": true,
+      "task_id": "b-t05"
+    },
+    {
+      "cascade_length": 3,
+      "first_divergence": 1,
+      "kind": "substitution",
+      "model": "agent-b",
+      "outcome": "fail",
+      "recovered": true,
+      "task_id": "b-t06"
+    }
+  ],
+  "verdict": "PASS"
+}

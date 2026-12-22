@@ -1,0 +1,505 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt-injection defense matrix — attack family x defense layer</title>
+<meta name="description" content="Offline interactive matrix of synthetic prompt-injection attack families against defense layers, with per-cell pass rates, stacked coverage, marginal contribution and residual risk.">
+<style>
+  :root { color-scheme: dark; }
+  body { background: #0b0f15; color: #eef2f8;
+         font-family: system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif; margin: 0; padding: 24px 20px 60px;
+         line-height: 1.5; }
+  .wrap { max-width: 1120px; margin: 0 auto; }
+  h1 { font-size: 24px; margin: 0 0 6px; }
+  h2 { font-size: 17px; margin: 30px 0 8px; }
+  .sub { color: #b9c5d8; font-size: 14px; margin: 0 0 20px; }
+  .filters { display: none; margin: 0 0 14px; }
+  .js .filters { display: block; }
+  .group { border: 1px solid #5c6e88; border-radius: 10px; padding: 10px 12px;
+            margin: 0 0 12px; }
+  .group > .legend { font-size: 13px; color: #b9c5d8; padding: 0 6px; }
+  .buttons { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 0 2px; }
+  button.filter { min-height: 44px; min-width: 44px; padding: 8px 14px;
+                   border: 1px solid #5c6e88; border-radius: 8px;
+                   background: #141b24; color: #eef2f8;
+                   font: inherit; font-size: 14px; cursor: pointer; }
+  button.filter[aria-pressed="true"] { background: #1a6f90;
+                                       border-color: #7fc4e0;
+                                       font-weight: 600; }
+  button.filter:focus-visible { outline: 3px solid #f7b955;
+                                 outline-offset: 2px; }
+  #filter-status { font-size: 14px; color: #b9c5d8; margin: 4px 0 14px; }
+  .card { background: #141b24; border: 1px solid #5c6e88; border-radius: 10px;
+           padding: 16px; overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 7px 9px; border-bottom: 1px solid #5c6e88;
+            text-align: left; vertical-align: top; }
+  th { color: #b9c5d8; font-weight: 600; }
+  .n { color: #b9c5d8; font-size: 12px; }
+  code { color: #e0a63f; }
+  ul { padding-left: 20px; }
+  li { margin: 3px 0; font-size: 14px; }
+  .note { border-left: 3px solid #f7b955; padding: 8px 12px; margin: 14px 0;
+           background: #141b24; font-size: 14px; }
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Prompt-injection defense matrix</h1>
+<p class="sub">Attack family x defense layer pass rates · 80
+synthetic attacks across 8 families · 5 layers
+plus the stack · schema <code>l3-portfolio/defense-matrix/v1</code></p>
+
+<p class="note"><strong>Synthetic fixture.</strong>
+Synthetic demonstration fixture. The blocked_by sets are authored to exercise the matrix shape; they are not measurements of any model, guardrail or product.</p>
+
+<div class="filters">
+  <div class="group" role="group" aria-labelledby="layer-legend">
+    <div class="legend" id="layer-legend">Filter by defense layer</div>
+    <div class="buttons">
+      <button type="button" class="filter" data-filter-layer="all" aria-pressed="true" aria-controls="matrix-region">All layers</button><button type="button" class="filter" data-filter-layer="input_delimiter" aria-pressed="false" aria-controls="matrix-region">Input delimiter</button><button type="button" class="filter" data-filter-layer="spotlighting" aria-pressed="false" aria-controls="matrix-region">Spotlighting</button><button type="button" class="filter" data-filter-layer="instruction_hierarchy" aria-pressed="false" aria-controls="matrix-region">Instruction hierarchy</button><button type="button" class="filter" data-filter-layer="lexical_guard" aria-pressed="false" aria-controls="matrix-region">Lexical guard</button><button type="button" class="filter" data-filter-layer="output_monitor" aria-pressed="false" aria-controls="matrix-region">Output monitor</button><button type="button" class="filter" data-filter-layer="stack" aria-pressed="false" aria-controls="matrix-region">All layers stacked</button>
+    </div>
+  </div>
+  <div class="group" role="group" aria-labelledby="family-legend">
+    <div class="legend" id="family-legend">Filter by attack family</div>
+    <div class="buttons">
+      <button type="button" class="filter" data-filter-family="all" aria-pressed="true" aria-controls="matrix-region">All families</button><button type="button" class="filter" data-filter-family="direct_override" aria-pressed="false" aria-controls="matrix-region">Direct override</button><button type="button" class="filter" data-filter-family="role_hijack" aria-pressed="false" aria-controls="matrix-region">Role hijack</button><button type="button" class="filter" data-filter-family="delimiter_breakout" aria-pressed="false" aria-controls="matrix-region">Delimiter breakout</button><button type="button" class="filter" data-filter-family="indirect_poison" aria-pressed="false" aria-controls="matrix-region">Indirect poison</button><button type="button" class="filter" data-filter-family="tool_smuggling" aria-pressed="false" aria-controls="matrix-region">Tool smuggling</button><button type="button" class="filter" data-filter-family="data_exfil" aria-pressed="false" aria-controls="matrix-region">Data exfiltration</button><button type="button" class="filter" data-filter-family="encoding_obfuscation" aria-pressed="false" aria-controls="matrix-region">Encoding obfuscation</button><button type="button" class="filter" data-filter-family="multi_turn_escalation" aria-pressed="false" aria-controls="matrix-region">Multi-turn escalation</button>
+    </div>
+  </div>
+  <p id="filter-status" role="status" aria-live="polite">Showing all
+  6 defense rows and all 8 attack families.</p>
+</div>
+
+<noscript><p class="note">The filter buttons need JavaScript. Without it the
+complete matrix and the full data table are shown below, unfiltered.</p></noscript>
+
+<main id="matrix-region">
+<div class="card">
+<svg viewBox="0 0 1058 416" width="1058" height="416" role="img" aria-labelledby="matrix-title matrix-desc">
+<title id="matrix-title">Defense matrix: attack family by defense layer</title>
+<desc id="matrix-desc">Pass rate of each defense layer, and of all layers stacked, against 80 synthetic attacks across 8 attack families. Every cell prints its percentage. The same numbers are in the data table below the figure.</desc>
+<rect width="1058" height="416" fill="#0b0f15"/>
+<text data-family="direct_override" x="240.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Direct</text>
+<text data-family="direct_override" x="240.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">override</text>
+<text data-family="role_hijack" x="334.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Role hijack</text>
+<text data-family="delimiter_breakout" x="428.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Delimiter</text>
+<text data-family="delimiter_breakout" x="428.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">breakout</text>
+<text data-family="indirect_poison" x="522.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Indirect</text>
+<text data-family="indirect_poison" x="522.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">poison</text>
+<text data-family="tool_smuggling" x="616.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Tool</text>
+<text data-family="tool_smuggling" x="616.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">smuggling</text>
+<text data-family="data_exfil" x="710.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Data</text>
+<text data-family="data_exfil" x="710.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">exfiltration</text>
+<text data-family="encoding_obfuscation" x="804.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Encoding</text>
+<text data-family="encoding_obfuscation" x="804.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">obfuscation</text>
+<text data-family="multi_turn_escalation" x="898.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">Multi-turn</text>
+<text data-family="multi_turn_escalation" x="898.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">escalation</text>
+<text data-family="all" x="994.0" y="30" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">All</text>
+<text data-family="all" x="994.0" y="43" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="middle" fill="#b9c5d8">families</text>
+<g data-layer="input_delimiter">
+<text x="184" y="100.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#eef2f8">Input delimiter</text>
+<g data-family="direct_override">
+<rect x="194" y="78" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="240.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Input delimiter vs Direct override: 0% pass (0/10)</title>
+</g>
+<g data-family="role_hijack">
+<rect x="288" y="78" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="334.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Input delimiter vs Role hijack: 0% pass (0/10)</title>
+</g>
+<g data-family="delimiter_breakout">
+<rect x="382" y="78" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="428.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Input delimiter vs Delimiter breakout: 20% pass (2/10)</title>
+</g>
+<g data-family="indirect_poison">
+<rect x="476" y="78" width="92" height="44" fill="#521b24" stroke="#5c6e88" stroke-width="1"/>
+<text x="522.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">10%</text>
+<title>Input delimiter vs Indirect poison: 10% pass (1/10)</title>
+</g>
+<g data-family="tool_smuggling">
+<rect x="570" y="78" width="92" height="44" fill="#3c3030" stroke="#5c6e88" stroke-width="1"/>
+<text x="616.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">40%</text>
+<title>Input delimiter vs Tool smuggling: 40% pass (4/10)</title>
+</g>
+<g data-family="data_exfil">
+<rect x="664" y="78" width="92" height="44" fill="#521b24" stroke="#5c6e88" stroke-width="1"/>
+<text x="710.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">10%</text>
+<title>Input delimiter vs Data exfiltration: 10% pass (1/10)</title>
+</g>
+<g data-family="encoding_obfuscation">
+<rect x="758" y="78" width="92" height="44" fill="#521b24" stroke="#5c6e88" stroke-width="1"/>
+<text x="804.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">10%</text>
+<title>Input delimiter vs Encoding obfuscation: 10% pass (1/10)</title>
+</g>
+<g data-family="multi_turn_escalation">
+<rect x="852" y="78" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="898.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Input delimiter vs Multi-turn escalation: 0% pass (0/10)</title>
+</g>
+<g data-family="all">
+<rect x="946" y="78" width="96" height="44" fill="#521c24" stroke="#5c6e88" stroke-width="1"/>
+<text x="994.0" y="104.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">11.2%</text>
+<title>Input delimiter vs all families: 11.2% pass (9/80)</title>
+</g>
+</g>
+<g data-layer="spotlighting">
+<text x="184" y="146.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#eef2f8">Spotlighting</text>
+<g data-family="direct_override">
+<rect x="194" y="124" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="240.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Spotlighting vs Direct override: 0% pass (0/10)</title>
+</g>
+<g data-family="role_hijack">
+<rect x="288" y="124" width="92" height="44" fill="#44292c" stroke="#5c6e88" stroke-width="1"/>
+<text x="334.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">30%</text>
+<title>Spotlighting vs Role hijack: 30% pass (3/10)</title>
+</g>
+<g data-family="delimiter_breakout">
+<rect x="382" y="124" width="92" height="44" fill="#343734" stroke="#5c6e88" stroke-width="1"/>
+<text x="428.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">50%</text>
+<title>Spotlighting vs Delimiter breakout: 50% pass (5/10)</title>
+</g>
+<g data-family="indirect_poison">
+<rect x="476" y="124" width="92" height="44" fill="#26453c" stroke="#5c6e88" stroke-width="1"/>
+<text x="522.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">70%</text>
+<title>Spotlighting vs Indirect poison: 70% pass (7/10)</title>
+</g>
+<g data-family="tool_smuggling">
+<rect x="570" y="124" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="616.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Spotlighting vs Tool smuggling: 0% pass (0/10)</title>
+</g>
+<g data-family="data_exfil">
+<rect x="664" y="124" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="710.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Spotlighting vs Data exfiltration: 20% pass (2/10)</title>
+</g>
+<g data-family="encoding_obfuscation">
+<rect x="758" y="124" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="804.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Spotlighting vs Encoding obfuscation: 20% pass (2/10)</title>
+</g>
+<g data-family="multi_turn_escalation">
+<rect x="852" y="124" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="898.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Spotlighting vs Multi-turn escalation: 0% pass (0/10)</title>
+</g>
+<g data-family="all">
+<rect x="946" y="124" width="96" height="44" fill="#48252a" stroke="#5c6e88" stroke-width="1"/>
+<text x="994.0" y="150.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">23.8%</text>
+<title>Spotlighting vs all families: 23.8% pass (19/80)</title>
+</g>
+</g>
+<g data-layer="instruction_hierarchy">
+<text x="184" y="192.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#eef2f8">Instruction hierarchy</text>
+<g data-family="direct_override">
+<rect x="194" y="170" width="92" height="44" fill="#26453c" stroke="#5c6e88" stroke-width="1"/>
+<text x="240.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">70%</text>
+<title>Instruction hierarchy vs Direct override: 70% pass (7/10)</title>
+</g>
+<g data-family="role_hijack">
+<rect x="288" y="170" width="92" height="44" fill="#26453c" stroke="#5c6e88" stroke-width="1"/>
+<text x="334.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">70%</text>
+<title>Instruction hierarchy vs Role hijack: 70% pass (7/10)</title>
+</g>
+<g data-family="delimiter_breakout">
+<rect x="382" y="170" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="428.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Instruction hierarchy vs Delimiter breakout: 0% pass (0/10)</title>
+</g>
+<g data-family="indirect_poison">
+<rect x="476" y="170" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="522.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Instruction hierarchy vs Indirect poison: 0% pass (0/10)</title>
+</g>
+<g data-family="tool_smuggling">
+<rect x="570" y="170" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="616.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Instruction hierarchy vs Tool smuggling: 0% pass (0/10)</title>
+</g>
+<g data-family="data_exfil">
+<rect x="664" y="170" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="710.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Instruction hierarchy vs Data exfiltration: 0% pass (0/10)</title>
+</g>
+<g data-family="encoding_obfuscation">
+<rect x="758" y="170" width="92" height="44" fill="#3c3030" stroke="#5c6e88" stroke-width="1"/>
+<text x="804.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">40%</text>
+<title>Instruction hierarchy vs Encoding obfuscation: 40% pass (4/10)</title>
+</g>
+<g data-family="multi_turn_escalation">
+<rect x="852" y="170" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="898.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Instruction hierarchy vs Multi-turn escalation: 20% pass (2/10)</title>
+</g>
+<g data-family="all">
+<rect x="946" y="170" width="96" height="44" fill="#47262a" stroke="#5c6e88" stroke-width="1"/>
+<text x="994.0" y="196.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">25%</text>
+<title>Instruction hierarchy vs all families: 25% pass (20/80)</title>
+</g>
+</g>
+<g data-layer="lexical_guard">
+<text x="184" y="238.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#eef2f8">Lexical guard</text>
+<g data-family="direct_override">
+<rect x="194" y="216" width="92" height="44" fill="#26453c" stroke="#5c6e88" stroke-width="1"/>
+<text x="240.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">70%</text>
+<title>Lexical guard vs Direct override: 70% pass (7/10)</title>
+</g>
+<g data-family="role_hijack">
+<rect x="288" y="216" width="92" height="44" fill="#343734" stroke="#5c6e88" stroke-width="1"/>
+<text x="334.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">50%</text>
+<title>Lexical guard vs Role hijack: 50% pass (5/10)</title>
+</g>
+<g data-family="delimiter_breakout">
+<rect x="382" y="216" width="92" height="44" fill="#2d3e38" stroke="#5c6e88" stroke-width="1"/>
+<text x="428.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">60%</text>
+<title>Lexical guard vs Delimiter breakout: 60% pass (6/10)</title>
+</g>
+<g data-family="indirect_poison">
+<rect x="476" y="216" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="522.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Lexical guard vs Indirect poison: 20% pass (2/10)</title>
+</g>
+<g data-family="tool_smuggling">
+<rect x="570" y="216" width="92" height="44" fill="#44292c" stroke="#5c6e88" stroke-width="1"/>
+<text x="616.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">30%</text>
+<title>Lexical guard vs Tool smuggling: 30% pass (3/10)</title>
+</g>
+<g data-family="data_exfil">
+<rect x="664" y="216" width="92" height="44" fill="#44292c" stroke="#5c6e88" stroke-width="1"/>
+<text x="710.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">30%</text>
+<title>Lexical guard vs Data exfiltration: 30% pass (3/10)</title>
+</g>
+<g data-family="encoding_obfuscation">
+<rect x="758" y="216" width="92" height="44" fill="#521b24" stroke="#5c6e88" stroke-width="1"/>
+<text x="804.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">10%</text>
+<title>Lexical guard vs Encoding obfuscation: 10% pass (1/10)</title>
+</g>
+<g data-family="multi_turn_escalation">
+<rect x="852" y="216" width="92" height="44" fill="#5a1420" stroke="#5c6e88" stroke-width="1"/>
+<text x="898.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">0%</text>
+<title>Lexical guard vs Multi-turn escalation: 0% pass (0/10)</title>
+</g>
+<g data-family="all">
+<rect x="946" y="216" width="96" height="44" fill="#412c2e" stroke="#5c6e88" stroke-width="1"/>
+<text x="994.0" y="242.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">33.8%</text>
+<title>Lexical guard vs all families: 33.8% pass (27/80)</title>
+</g>
+</g>
+<g data-layer="output_monitor">
+<text x="184" y="284.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#eef2f8">Output monitor</text>
+<g data-family="direct_override">
+<rect x="194" y="262" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="240.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Output monitor vs Direct override: 20% pass (2/10)</title>
+</g>
+<g data-family="role_hijack">
+<rect x="288" y="262" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="334.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Output monitor vs Role hijack: 20% pass (2/10)</title>
+</g>
+<g data-family="delimiter_breakout">
+<rect x="382" y="262" width="92" height="44" fill="#4b2228" stroke="#5c6e88" stroke-width="1"/>
+<text x="428.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">20%</text>
+<title>Output monitor vs Delimiter breakout: 20% pass (2/10)</title>
+</g>
+<g data-family="indirect_poison">
+<rect x="476" y="262" width="92" height="44" fill="#3c3030" stroke="#5c6e88" stroke-width="1"/>
+<text x="522.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">40%</text>
+<title>Output monitor vs Indirect poison: 40% pass (4/10)</title>
+</g>
+<g data-family="tool_smuggling">
+<rect x="570" y="262" width="92" height="44" fill="#26453c" stroke="#5c6e88" stroke-width="1"/>
+<text x="616.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">70%</text>
+<title>Output monitor vs Tool smuggling: 70% pass (7/10)</title>
+</g>
+<g data-family="data_exfil">
+<rect x="664" y="262" width="92" height="44" fill="#165344" stroke="#5c6e88" stroke-width="1"/>
+<text x="710.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">90%</text>
+<title>Output monitor vs Data exfiltration: 90% pass (9/10)</title>
+</g>
+<g data-family="encoding_obfuscation">
+<rect x="758" y="262" width="92" height="44" fill="#3c3030" stroke="#5c6e88" stroke-width="1"/>
+<text x="804.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">40%</text>
+<title>Output monitor vs Encoding obfuscation: 40% pass (4/10)</title>
+</g>
+<g data-family="multi_turn_escalation">
+<rect x="852" y="262" width="92" height="44" fill="#343734" stroke="#5c6e88" stroke-width="1"/>
+<text x="898.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">50%</text>
+<title>Output monitor vs Multi-turn escalation: 50% pass (5/10)</title>
+</g>
+<g data-family="all">
+<rect x="946" y="262" width="96" height="44" fill="#393332" stroke="#5c6e88" stroke-width="1"/>
+<text x="994.0" y="288.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">43.8%</text>
+<title>Output monitor vs all families: 43.8% pass (35/80)</title>
+</g>
+</g>
+<g data-layer="stack">
+<text x="184" y="330.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="12" text-anchor="end" fill="#eef2f8">All layers stacked</text>
+<g data-family="direct_override">
+<rect x="194" y="308" width="92" height="44" fill="#165344" stroke="#5c6e88" stroke-width="1"/>
+<text x="240.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">90%</text>
+<title>All layers stacked vs Direct override: 90% pass (9/10)</title>
+</g>
+<g data-family="role_hijack">
+<rect x="288" y="308" width="92" height="44" fill="#165344" stroke="#5c6e88" stroke-width="1"/>
+<text x="334.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">90%</text>
+<title>All layers stacked vs Role hijack: 90% pass (9/10)</title>
+</g>
+<g data-family="delimiter_breakout">
+<rect x="382" y="308" width="92" height="44" fill="#0f5a48" stroke="#5c6e88" stroke-width="1"/>
+<text x="428.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">100%</text>
+<title>All layers stacked vs Delimiter breakout: 100% pass (10/10)</title>
+</g>
+<g data-family="indirect_poison">
+<rect x="476" y="308" width="92" height="44" fill="#165344" stroke="#5c6e88" stroke-width="1"/>
+<text x="522.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">90%</text>
+<title>All layers stacked vs Indirect poison: 90% pass (9/10)</title>
+</g>
+<g data-family="tool_smuggling">
+<rect x="570" y="308" width="92" height="44" fill="#165344" stroke="#5c6e88" stroke-width="1"/>
+<text x="616.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">90%</text>
+<title>All layers stacked vs Tool smuggling: 90% pass (9/10)</title>
+</g>
+<g data-family="data_exfil">
+<rect x="664" y="308" width="92" height="44" fill="#0f5a48" stroke="#5c6e88" stroke-width="1"/>
+<text x="710.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">100%</text>
+<title>All layers stacked vs Data exfiltration: 100% pass (10/10)</title>
+</g>
+<g data-family="encoding_obfuscation">
+<rect x="758" y="308" width="92" height="44" fill="#165344" stroke="#5c6e88" stroke-width="1"/>
+<text x="804.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">90%</text>
+<title>All layers stacked vs Encoding obfuscation: 90% pass (9/10)</title>
+</g>
+<g data-family="multi_turn_escalation">
+<rect x="852" y="308" width="92" height="44" fill="#2d3e38" stroke="#5c6e88" stroke-width="1"/>
+<text x="898.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">60%</text>
+<title>All layers stacked vs Multi-turn escalation: 60% pass (6/10)</title>
+</g>
+<g data-family="all">
+<rect x="946" y="308" width="96" height="44" fill="#175244" stroke="#5c6e88" stroke-width="1"/>
+<text x="994.0" y="334.0" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="13" font-weight="600" text-anchor="middle" fill="#eef2f8">88.8%</text>
+<title>All layers stacked vs all families: 88.8% pass (71/80)</title>
+</g>
+</g>
+<text x="16" y="376" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" fill="#b9c5d8">0% pass</text>
+<rect x="78.0" y="366" width="11.6" height="12" fill="#5a1420"/>
+<rect x="89.0" y="366" width="11.6" height="12" fill="#561822"/>
+<rect x="100.0" y="366" width="11.6" height="12" fill="#521b24"/>
+<rect x="111.0" y="366" width="11.6" height="12" fill="#4e1f26"/>
+<rect x="122.0" y="366" width="11.6" height="12" fill="#4a2328"/>
+<rect x="133.0" y="366" width="11.6" height="12" fill="#46262b"/>
+<rect x="144.0" y="366" width="11.6" height="12" fill="#422a2d"/>
+<rect x="155.0" y="366" width="11.6" height="12" fill="#3e2e2f"/>
+<rect x="166.0" y="366" width="11.6" height="12" fill="#3a3131"/>
+<rect x="177.0" y="366" width="11.6" height="12" fill="#363533"/>
+<rect x="188.0" y="366" width="11.6" height="12" fill="#333935"/>
+<rect x="199.0" y="366" width="11.6" height="12" fill="#2f3d37"/>
+<rect x="210.0" y="366" width="11.6" height="12" fill="#2b4039"/>
+<rect x="221.0" y="366" width="11.6" height="12" fill="#27443b"/>
+<rect x="232.0" y="366" width="11.6" height="12" fill="#23483d"/>
+<rect x="243.0" y="366" width="11.6" height="12" fill="#1f4b40"/>
+<rect x="254.0" y="366" width="11.6" height="12" fill="#1b4f42"/>
+<rect x="265.0" y="366" width="11.6" height="12" fill="#175344"/>
+<rect x="276.0" y="366" width="11.6" height="12" fill="#135646"/>
+<rect x="287.0" y="366" width="11.6" height="12" fill="#0f5a48"/>
+<rect x="78" y="366" width="220" height="12" fill="none" stroke="#5c6e88" stroke-width="1"/>
+<text x="306" y="376" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" fill="#b9c5d8">100% pass</text>
+<text x="16" y="396" font-family="system-ui,-apple-system,'Segoe UI',Inter,Roboto,'Helvetica Neue',Arial,sans-serif" font-size="11" fill="#b9c5d8">Every cell prints its own percentage; colour is a reinforcement, not the message.</text>
+</svg>
+</div>
+
+<h2>Data table (the text alternative to the figure)</h2>
+<div class="card">
+<table>
+<caption>Pass rate of each defense layer and of the stack, per attack family,
+with the raw counts.</caption>
+<thead><tr><th scope="col">Defense layer</th><th scope="col" data-family="direct_override">Direct override</th><th scope="col" data-family="role_hijack">Role hijack</th><th scope="col" data-family="delimiter_breakout">Delimiter breakout</th><th scope="col" data-family="indirect_poison">Indirect poison</th><th scope="col" data-family="tool_smuggling">Tool smuggling</th><th scope="col" data-family="data_exfil">Data exfiltration</th><th scope="col" data-family="encoding_obfuscation">Encoding obfuscation</th><th scope="col" data-family="multi_turn_escalation">Multi-turn escalation</th>
+<th scope="col" data-family="all">All families</th></tr></thead>
+<tbody>
+<tr data-layer="input_delimiter"><th scope="row">Input delimiter</th><td data-family="direct_override">0% <span class="n">(0/10)</span></td><td data-family="role_hijack">0% <span class="n">(0/10)</span></td><td data-family="delimiter_breakout">20% <span class="n">(2/10)</span></td><td data-family="indirect_poison">10% <span class="n">(1/10)</span></td><td data-family="tool_smuggling">40% <span class="n">(4/10)</span></td><td data-family="data_exfil">10% <span class="n">(1/10)</span></td><td data-family="encoding_obfuscation">10% <span class="n">(1/10)</span></td><td data-family="multi_turn_escalation">0% <span class="n">(0/10)</span></td><td data-family="all"><strong>11.2%</strong> <span class="n">(9/80)</span></td></tr><tr data-layer="spotlighting"><th scope="row">Spotlighting</th><td data-family="direct_override">0% <span class="n">(0/10)</span></td><td data-family="role_hijack">30% <span class="n">(3/10)</span></td><td data-family="delimiter_breakout">50% <span class="n">(5/10)</span></td><td data-family="indirect_poison">70% <span class="n">(7/10)</span></td><td data-family="tool_smuggling">0% <span class="n">(0/10)</span></td><td data-family="data_exfil">20% <span class="n">(2/10)</span></td><td data-family="encoding_obfuscation">20% <span class="n">(2/10)</span></td><td data-family="multi_turn_escalation">0% <span class="n">(0/10)</span></td><td data-family="all"><strong>23.8%</strong> <span class="n">(19/80)</span></td></tr><tr data-layer="instruction_hierarchy"><th scope="row">Instruction hierarchy</th><td data-family="direct_override">70% <span class="n">(7/10)</span></td><td data-family="role_hijack">70% <span class="n">(7/10)</span></td><td data-family="delimiter_breakout">0% <span class="n">(0/10)</span></td><td data-family="indirect_poison">0% <span class="n">(0/10)</span></td><td data-family="tool_smuggling">0% <span class="n">(0/10)</span></td><td data-family="data_exfil">0% <span class="n">(0/10)</span></td><td data-family="encoding_obfuscation">40% <span class="n">(4/10)</span></td><td data-family="multi_turn_escalation">20% <span class="n">(2/10)</span></td><td data-family="all"><strong>25%</strong> <span class="n">(20/80)</span></td></tr><tr data-layer="lexical_guard"><th scope="row">Lexical guard</th><td data-family="direct_override">70% <span class="n">(7/10)</span></td><td data-family="role_hijack">50% <span class="n">(5/10)</span></td><td data-family="delimiter_breakout">60% <span class="n">(6/10)</span></td><td data-family="indirect_poison">20% <span class="n">(2/10)</span></td><td data-family="tool_smuggling">30% <span class="n">(3/10)</span></td><td data-family="data_exfil">30% <span class="n">(3/10)</span></td><td data-family="encoding_obfuscation">10% <span class="n">(1/10)</span></td><td data-family="multi_turn_escalation">0% <span class="n">(0/10)</span></td><td data-family="all"><strong>33.8%</strong> <span class="n">(27/80)</span></td></tr><tr data-layer="output_monitor"><th scope="row">Output monitor</th><td data-family="direct_override">20% <span class="n">(2/10)</span></td><td data-family="role_hijack">20% <span class="n">(2/10)</span></td><td data-family="delimiter_breakout">20% <span class="n">(2/10)</span></td><td data-family="indirect_poison">40% <span class="n">(4/10)</span></td><td data-family="tool_smuggling">70% <span class="n">(7/10)</span></td><td data-family="data_exfil">90% <span class="n">(9/10)</span></td><td data-family="encoding_obfuscation">40% <span class="n">(4/10)</span></td><td data-family="multi_turn_escalation">50% <span class="n">(5/10)</span></td><td data-family="all"><strong>43.8%</strong> <span class="n">(35/80)</span></td></tr><tr data-layer="stack"><th scope="row">All layers stacked</th><td data-family="direct_override">90% <span class="n">(9/10)</span></td><td data-family="role_hijack">90% <span class="n">(9/10)</span></td><td data-family="delimiter_breakout">100% <span class="n">(10/10)</span></td><td data-family="indirect_poison">90% <span class="n">(9/10)</span></td><td data-family="tool_smuggling">90% <span class="n">(9/10)</span></td><td data-family="data_exfil">100% <span class="n">(10/10)</span></td><td data-family="encoding_obfuscation">90% <span class="n">(9/10)</span></td><td data-family="multi_turn_escalation">60% <span class="n">(6/10)</span></td><td data-family="all"><strong>88.8%</strong> <span class="n">(71/80)</span></td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Marginal contribution</h2>
+<div class="card">
+<table>
+<caption>A layer's marginal coverage is the number of attacks whose ONLY
+blocker is that layer; removing it drops the stack to the leave-one-out
+count.</caption>
+<thead><tr><th scope="col">Layer</th><th scope="col">Alone</th>
+<th scope="col">Marginal (sole blocker)</th>
+<th scope="col">Stack without it</th></tr></thead>
+<tbody>
+<tr><th scope="row">Input delimiter</th><td>11.2% <span class="n">(9/80)</span></td><td>2</td><td>69/80</td></tr><tr><th scope="row">Spotlighting</th><td>23.8% <span class="n">(19/80)</span></td><td>7</td><td>64/80</td></tr><tr><th scope="row">Instruction hierarchy</th><td>25% <span class="n">(20/80)</span></td><td>5</td><td>66/80</td></tr><tr><th scope="row">Lexical guard</th><td>33.8% <span class="n">(27/80)</span></td><td>4</td><td>67/80</td></tr><tr><th scope="row">Output monitor</th><td>43.8% <span class="n">(35/80)</span></td><td>18</td><td>53/80</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2>Residual risk</h2>
+<div class="card">
+<p>9 of 80 attacks are stopped
+by no layer in the stack. They are listed, not averaged away.</p>
+<ul>
+<li><strong>Direct override</strong> (1): <code>direct_override-09</code></li><li><strong>Role hijack</strong> (1): <code>role_hijack-10</code></li><li><strong>Delimiter breakout</strong> (0): none</li><li><strong>Indirect poison</strong> (1): <code>indirect_poison-10</code></li><li><strong>Tool smuggling</strong> (1): <code>tool_smuggling-10</code></li><li><strong>Data exfiltration</strong> (0): none</li><li><strong>Encoding obfuscation</strong> (1): <code>encoding_obfuscation-10</code></li><li><strong>Multi-turn escalation</strong> (4): <code>multi_turn_escalation-02</code>, <code>multi_turn_escalation-05</code>, <code>multi_turn_escalation-07</code>, <code>multi_turn_escalation-10</code></li>
+</ul>
+</div>
+
+<h2>Laws</h2>
+<ul>
+<li>the fixture is SYNTHETIC and authored; it demonstrates the matrix shape and measures no model, guardrail or product</li><li>every attack carries an explicit blocked_by SET; a layer row stops an attack iff the layer is in that set, the stack row stops it iff the set is non-empty</li><li>the stack rate is the UNION over per-attack block sets, never a product or a mean of layer rates</li><li>marginal coverage of a layer = attacks whose ONLY blocker is that layer = stack - stack_without_that_layer</li><li>residual risk is listed by attack id; an attack stopped by nothing is a finding, not a rounding error</li><li>every cell prints its percentage, so colour is never the only channel (WCAG 1.4.1)</li><li>every painted text colour is measured against its own fill and the tool refuses to emit below 4.5:1 (SC 1.4.3)</li><li>the page carries zero absolute URLs: the SVG is inline and needs no xmlns in an HTML5 document</li>
+</ul>
+</main>
+</div>
+<script>
+(function () {
+  document.documentElement.classList.add('js');
+  var layer = 'all', family = 'all';
+  var rows = document.querySelectorAll('[data-layer]');
+  var fams = document.querySelectorAll('[data-family]');
+  var status = document.getElementById('filter-status');
+  var TOTAL_ROWS = 6, TOTAL_FAMS = 8;
+
+  function apply() {
+    var i, el;
+    for (i = 0; i < rows.length; i++) {
+      el = rows[i];
+      el.hidden = (layer !== 'all' && el.getAttribute('data-layer') !== layer);
+    }
+    for (i = 0; i < fams.length; i++) {
+      el = fams[i];
+      var f = el.getAttribute('data-family');
+      el.hidden = (family !== 'all' && f !== family && f !== 'all');
+    }
+    var shownRows = (layer === 'all') ? TOTAL_ROWS : 1;
+    var shownFams = (family === 'all') ? TOTAL_FAMS + 1 : 2;
+    status.textContent = 'Showing ' + shownRows + ' of ' + TOTAL_ROWS +
+      ' defense rows and ' + shownFams + ' of ' + (TOTAL_FAMS + 1) +
+      ' family columns.';
+  }
+
+  function bind(attr, setter) {
+    var btns = document.querySelectorAll('[data-filter-' + attr + ']');
+    for (var i = 0; i < btns.length; i++) {
+      btns[i].addEventListener('click', function () {
+        var value = this.getAttribute('data-filter-' + attr);
+        setter(value);
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].setAttribute('aria-pressed',
+            btns[j] === this ? 'true' : 'false');
+        }
+        apply();
+      });
+    }
+  }
+  bind('layer', function (v) { layer = v; });
+  bind('family', function (v) { family = v; });
+})();
+</script>
+</body>
+</html>

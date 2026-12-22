@@ -1,0 +1,333 @@
+"""Wave 51 pins — Playwright visual & contrast QA harness.
+
+Drives the REAL ``tools/visual_qa_playwright.py`` against tiny fixture
+sites in ``tmp_path`` (never the live site, except for the live census
+anchor) and pins the two laws that a naive audit gets wrong:
+
+* an off-screen ``loading="lazy"`` image is NOT a broken-media defect —
+  the harness forces it eager and re-measures ``naturalWidth``;
+* a dark-text-on-gradient button is NOT a low-contrast defect — the
+  harness resolves gradient stops and takes the worst stop.
+
+Plus true-positive pins: page overflow, an element with no scrollable
+ancestor, real low contrast, a genuinely broken image, console errors,
+CLI exit codes and determinism.
+"""
+from __future__ import annotations
+
+import json
+import subprocess
+import sys
+from pathlib import Path
+
+import pytest
+from playwright.sync_api import sync_playwright
+
+REPO = Path(__file__).resolve().parent.parent.parent
+TOOL = REPO / "tools" / "visual_qa_playwright.py"
+
+sys.path.insert(0, str(REPO / "tools"))
+import visual_qa_playwright as vqa  # noqa: E402
+
+TINY_SVG = (
+    '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20">'
+    '<rect width="40" height="20" fill="#336699"/></svg>\n'
+)
+
+
+def build_site(root: Path, index_body: str, extra: dict[str, str] | None = None) -> Path:
+    (root / "media").mkdir(parents=True, exist_ok=True)
+    (root / "media" / "ok.svg").write_text(TINY_SVG)
+    for rel, body in (extra or {}).items():
+        p = root / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        p.write_text(body)
+    (root / "index.html").write_text(
+        "<!doctype html><html><head><meta charset='utf-8'>"
+        "<style>body{margin:0;background:#ffffff;color:#111111}</style>"
+        f"</head><body>{index_body}</body></html>\n"
+    )
+    return root
+
+
+def run(site: Path) -> dict:
+    return vqa.audit(site)
+
+
+def rec(report: dict, vp: str = "desktop", page: str = "index.html") -> dict:
+    return report["results"][f"{vp}:{page}"]
+
+
+# --- law 1: lazy off-screen media is not a defect -----------------------
+
+def test_lazy_offscreen_image_is_not_broken_media(tmp_path):
+    body = (
+        '<div style="height:6000px">spacer</div>'
+        '<img src="media/ok.svg" loading="lazy" width="40" height="20">'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["media"] == [], r["media"]
+    assert r["request_failures"] == []
+
+
+def test_genuinely_broken_image_is_reported(tmp_path):
+    body = '<img src="media/missing.svg" width="40" height="20">'
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert [m["src"] for m in r["media"]] == ["media/missing.svg"]
+
+
+def test_lazy_broken_image_is_still_reported(tmp_path):
+    """Forcing eager must not launder a real 404 into a pass."""
+    body = (
+        '<div style="height:6000px">spacer</div>'
+        '<img src="media/missing.svg" loading="lazy" width="40" height="20">'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert [m["src"] for m in r["media"]] == ["media/missing.svg"]
+
+
+# --- law 2: gradient backgrounds resolve --------------------------------
+
+def test_dark_text_on_gradient_button_passes(tmp_path):
+    body = (
+        '<button style="background-image:linear-gradient(rgb(75,240,180),'
+        'rgb(34,199,140));color:rgb(3,32,24);font-size:13px">Read CS 21</button>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"] == [], r["contrast"]
+
+
+def test_low_contrast_on_gradient_worst_stop_is_reported(tmp_path):
+    """Worst stop wins: light text over a near-white gradient stop fails."""
+    body = (
+        '<button style="background-image:linear-gradient(rgb(20,20,20),'
+        'rgb(250,250,250));color:rgb(240,240,240);font-size:13px">Pale label</button>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"], "expected a contrast defect at the light stop"
+    assert all(c["ratio"] < c["need"] for c in r["contrast"])
+
+
+def test_mid_blend_failure_is_caught_when_both_stops_pass(tmp_path):
+    """Black text on red->green passes at both stops and fails mid-blend.
+
+    Browsers blend the STORED sRGB channels; luminance curves against
+    those stored values, so the blend can be darker than either stop.
+    Stop-only sampling reports a pass here and is wrong.
+    """
+    body = (
+        '<div style="background-image:linear-gradient(90deg,rgb(255,0,0),'
+        'rgb(0,200,0));color:rgb(0,0,0);font-size:13px">Black on red to green</div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"], "expected a mid-blend contrast defect"
+    worst = min(c["ratio"] for c in r["contrast"])
+    assert worst < 4.5
+
+
+def test_translucent_gradient_stop_is_composited_over_the_backdrop(tmp_path):
+    """A translucent stop must be composited, not dropped."""
+    body = (
+        '<div style="background:#ffffff">'
+        '<div style="background-image:linear-gradient(rgba(0,0,0,0.05),'
+        'rgba(0,0,0,0.05));color:#bbbbbb;font-size:14px">'
+        'Faint text on a faint scrim</div></div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"], "expected the composited scrim to still fail"
+
+
+def test_text_over_background_image_is_unresolved_not_a_defect(tmp_path):
+    """Pixels under text on a photo cannot be derived from CSS."""
+    body = (
+        '<div style="background-image:url(media/ok.svg);background-size:cover">'
+        '<p style="color:#888888;font-size:14px">Copy over a picture</p></div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"] == []
+    assert r["unresolved_contrast"], "expected an unresolved entry"
+    assert r["unresolved_contrast"][0]["why"] == "text over a background image"
+
+
+def test_unresolved_contrast_does_not_gate_clean(tmp_path):
+    body = (
+        '<div style="background-image:url(media/ok.svg)">'
+        '<p style="color:#888888;font-size:14px">Copy over a picture</p></div>'
+    )
+    s = vqa.summarize(run(build_site(tmp_path / "s", body)))
+    assert s["totals"]["unresolved_contrast"] >= 1
+    assert s["clean"] is True
+
+
+def test_plain_low_contrast_text_is_reported(tmp_path):
+    body = '<p style="color:#bbbbbb;font-size:14px">Faint body copy here</p>'
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["contrast"], "expected a contrast defect"
+    assert r["contrast"][0]["need"] == 4.5
+
+
+def test_large_bold_text_uses_the_3_to_1_threshold(tmp_path):
+    """Ratio 3.4 passes for large bold text and fails for body text."""
+    bg, fg = "rgb(255,255,255)", "rgb(120,120,120)"
+    large = (f'<h1 style="color:{fg};font-size:32px;font-weight:700">'
+             'Large heading text</h1>')
+    body = f'<p style="color:{fg};font-size:14px">Small body text</p>'
+    assert rec(run(build_site(tmp_path / "large", large)))["contrast"] == []
+    got = rec(run(build_site(tmp_path / "small", body)))["contrast"]
+    assert got and got[0]["need"] == 4.5
+
+
+# --- law 3: overflow containment ---------------------------------------
+
+def test_page_overflow_is_reported(tmp_path):
+    body = '<div style="width:3000px;height:10px">wide</div>'
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert r["page_overflow"] is True
+    assert r["document_width"] > r["viewport_width"]
+
+
+def test_wide_table_in_scroll_container_is_information_not_defect(tmp_path):
+    body = (
+        '<div style="overflow-x:auto;width:300px">'
+        '<table style="width:1200px"><tr><td>cell</td></tr></table></div>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body)), "mobile")
+    assert r["page_overflow"] is False
+    assert r["uncontained"] == []
+    assert r["scrollable"], "expected the table to be listed as scrollable info"
+
+
+def test_svg_child_inside_scrollable_figure_is_not_uncontained(tmp_path):
+    """The <svg> root clips its own descendants; that is not a defect."""
+    body = (
+        '<figure style="overflow-x:auto;width:300px">'
+        '<svg viewBox="0 0 900 100" width="900" height="100">'
+        '<rect x="800" y="0" width="100" height="100" fill="#333"/></svg></figure>'
+    )
+    r = rec(run(build_site(tmp_path / "s", body), ), "mobile")
+    assert r["uncontained"] == [], r["uncontained"]
+    assert r["page_overflow"] is False
+
+
+def test_uncontained_element_is_reported(tmp_path):
+    body = '<div style="position:absolute;left:360px;width:400px;height:10px">x</div>'
+    r = rec(run(build_site(tmp_path / "s", body), ), "mobile")
+    assert r["page_overflow"] is False or r["uncontained"]
+    assert r["uncontained"], "expected an uncontained element"
+    assert r["uncontained"][0]["ctx"] == "none"
+
+
+# --- console / request failures ----------------------------------------
+
+def test_console_error_is_captured(tmp_path):
+    body = "<script>console.error('boom from fixture')</script>"
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert any("boom from fixture" in e for e in r["console_errors"])
+
+
+def test_pageerror_is_captured(tmp_path):
+    body = "<script>throw new Error('uncaught fixture error')</script>"
+    r = rec(run(build_site(tmp_path / "s", body)))
+    assert any("uncaught fixture error" in e for e in r["console_errors"])
+
+
+# --- page census --------------------------------------------------------
+
+def test_case_studies_are_included_in_the_page_list(tmp_path):
+    site = build_site(tmp_path / "s", "<p>hello there</p>", extra={
+        "case-studies/a.html": "<p>alpha study body</p>",
+        "case-studies/b.html": "<p>beta study body</p>",
+    })
+    assert vqa.page_list(site) == ["index.html", "case-studies/a.html",
+                                   "case-studies/b.html"]
+    report = run(site)
+    assert len(report["results"]) == 2 * 3
+
+
+# --- summarisation / chart / CLI ---------------------------------------
+
+def test_summary_totals_and_clean_flag(tmp_path):
+    body = '<p style="color:#bbbbbb;font-size:14px">Faint body copy here</p>'
+    s = vqa.summarize(run(build_site(tmp_path / "s", body)))
+    assert s["clean"] is False
+    assert s["totals"]["contrast"] >= 1
+
+
+def test_chart_svg_is_deterministic_and_escaped(tmp_path):
+    body = "<p>clean body copy</p>"
+    rep = run(build_site(tmp_path / "s", body))
+    s = vqa.summarize(rep)
+    a, b = vqa.chart_svg(s), vqa.chart_svg(vqa.summarize(rep))
+    assert a == b
+    assert a.startswith("<svg") and a.rstrip().endswith("</svg>")
+    assert "defects=0" in a
+
+
+def test_cli_exit_codes_and_artifacts(tmp_path):
+    site = build_site(tmp_path / "s", "<p>clean body copy</p>")
+    clean_out = tmp_path / "clean"
+    rc = subprocess.run(
+        [sys.executable, str(TOOL), "--site", str(site), "--out", str(clean_out)],
+        capture_output=True, text=True)
+    assert rc.returncode == 0, rc.stderr
+    assert "clean=True" in rc.stdout
+    assert (clean_out / "results.json").is_file()
+    assert (clean_out / "visual_qa_matrix.svg").is_file()
+
+    bad = build_site(tmp_path / "bad", '<p style="color:#bbbbbb">Faint copy</p>')
+    rc = subprocess.run(
+        [sys.executable, str(TOOL), "--site", str(bad)],
+        capture_output=True, text=True)
+    assert rc.returncode == 1
+    assert "clean=False" in rc.stdout
+
+
+def test_cli_check_reproduces_committed_results(tmp_path):
+    site = build_site(tmp_path / "s", "<p>clean body copy</p>")
+    out = tmp_path / "out"
+    subprocess.run([sys.executable, str(TOOL), "--site", str(site),
+                    "--out", str(out)], capture_output=True, text=True)
+    rc = subprocess.run([sys.executable, str(TOOL), "--site", str(site),
+                         "--check", str(out / "results.json")],
+                        capture_output=True, text=True)
+    assert rc.returncode == 0, rc.stdout + rc.stderr
+    assert "results.json match" in rc.stdout
+
+    (out / "results.json").write_text(json.dumps({"tampered": True}))
+    rc = subprocess.run([sys.executable, str(TOOL), "--site", str(site),
+                         "--check", str(out / "results.json")],
+                        capture_output=True, text=True)
+    assert rc.returncode == 1
+    assert "MISMATCH" in rc.stdout
+
+
+# --- live census anchor -------------------------------------------------
+
+def test_live_site_is_clean_at_both_viewports():
+    """The measured claim: 14 cells, zero defects, zero console errors."""
+    report = vqa.audit(vqa.SITE)
+    s = vqa.summarize(report)
+    assert len(s["per_page"]) == 14
+    assert s["clean"] is True, s["totals"]
+    assert s["totals"] == {"page_overflow": 0, "uncontained": 0, "contrast": 0,
+                           "unresolved_contrast": 0,
+                           "media": 0, "console_errors": 0,
+                           "request_failures": 0}
+
+
+def test_live_mobile_figures_are_scrollable_not_clipped():
+    """Mobile case studies scroll their wide architecture figures."""
+    report = vqa.audit(vqa.SITE)
+    key = "mobile:case-studies/unified-kv-vulkan-inference-recovery.html"
+    r = report["results"][key]
+    assert r["uncontained"] == []
+    assert r["scrollable"], "expected scrollable figures on mobile"
+    assert r["viewport_width"] == 390
+
+
+@pytest.fixture(scope="module")
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()

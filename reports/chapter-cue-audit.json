@@ -1,0 +1,363 @@
+{
+  "schema": "l3-portfolio/chapter-cue-audit-sweep/v2",
+  "mode": "sweep",
+  "root": ".",
+  "n_files": 6,
+  "n_clean": 5,
+  "n_findings": 9,
+  "total_cues": 25,
+  "expected_bad": [],
+  "unexpected_findings": 9,
+  "findings": [],
+  "files": [
+    {
+      "schema": "l3-portfolio/chapter-cue-audit/v1",
+      "source": "fixtures/chapter_audit/bad/bad.vtt",
+      "clean": false,
+      "findings": [
+        {
+          "kind": "chapter_gap",
+          "cue": 1,
+          "seconds": 3.5,
+          "detail": "start after previous chain end"
+        },
+        {
+          "kind": "chapter_gap",
+          "cue": 5,
+          "seconds": 5.0,
+          "detail": "start after previous chain end"
+        },
+        {
+          "kind": "cue_overlap",
+          "cue": 2,
+          "seconds": 2.0,
+          "detail": "start before previous cue end"
+        },
+        {
+          "kind": "cue_overlap",
+          "cue": 3,
+          "seconds": 9.0,
+          "detail": "start before previous cue end"
+        },
+        {
+          "kind": "cue_overlap",
+          "cue": 4,
+          "seconds": 5.0,
+          "detail": "start before previous cue end"
+        },
+        {
+          "kind": "malformed_cue",
+          "cue": 6,
+          "detail": "no timing line in cue block"
+        },
+        {
+          "kind": "non_monotonic_cue",
+          "cue": 4,
+          "seconds": 6.0,
+          "detail": "start precedes the previous cue start"
+        },
+        {
+          "kind": "non_monotonic_end",
+          "cue": 3,
+          "seconds": 0.5,
+          "detail": "end precedes the previous cue end"
+        },
+        {
+          "kind": "nonpositive_duration",
+          "cue": 3,
+          "seconds": -1.5,
+          "detail": "duration end-start <= 0"
+        }
+      ],
+      "summary": {
+        "cue_count": 6,
+        "span_s": 65.0,
+        "covered_s": 56.5,
+        "coverage_pct": 86.923077,
+        "total_gap_s": 8.5,
+        "duration_min_s": -1.5,
+        "duration_max_s": 15.0,
+        "duration_mean_s": 10.333333,
+        "overlap_total_s": 16.0,
+        "sum_durations_s": 62.0
+      },
+      "cues": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "end_s": 10.0,
+          "duration_s": 10.0,
+          "title": "Chapter one — clean anchor"
+        },
+        {
+          "index": 1,
+          "start_s": 13.5,
+          "end_s": 25.0,
+          "duration_s": 11.5,
+          "title": "Chapter two — leaves a 3.5s gap before it"
+        },
+        {
+          "index": 2,
+          "start_s": 23.0,
+          "end_s": 35.0,
+          "duration_s": 12.0,
+          "title": "Chapter three — overlaps chapter two by 2.0s"
+        },
+        {
+          "index": 3,
+          "start_s": 36.0,
+          "end_s": 34.5,
+          "duration_s": -1.5,
+          "title": "Chapter four — negative duration -1.5s"
+        },
+        {
+          "index": 4,
+          "start_s": 30.0,
+          "end_s": 45.0,
+          "duration_s": 15.0,
+          "title": "Chapter five — starts before chapter four (drift 6.0s)"
+        },
+        {
+          "index": 5,
+          "start_s": 50.0,
+          "end_s": 65.0,
+          "duration_s": 15.0,
+          "title": "Chapter six — clean tail"
+        }
+      ]
+    },
+    {
+      "schema": "l3-portfolio/chapter-cue-audit/v1",
+      "source": "fixtures/chapter_audit/good/good.vtt",
+      "clean": true,
+      "findings": [],
+      "summary": {
+        "cue_count": 5,
+        "span_s": 90.2,
+        "covered_s": 90.2,
+        "coverage_pct": 100.0,
+        "total_gap_s": 0.0,
+        "duration_min_s": 12.7,
+        "duration_max_s": 22.0,
+        "duration_mean_s": 18.04,
+        "overlap_total_s": 0.0,
+        "sum_durations_s": 90.2
+      },
+      "cues": [
+        {
+          "index": 0,
+          "start_s": 6.5,
+          "end_s": 22.0,
+          "duration_s": 15.5,
+          "title": "Chapter 1 — PhD rigor & the 36-study eval ecosystem"
+        },
+        {
+          "index": 1,
+          "start_s": 22.0,
+          "end_s": 42.0,
+          "duration_s": 20.0,
+          "title": "Chapter 2 — Kinetic chart walkthrough"
+        },
+        {
+          "index": 2,
+          "start_s": 42.0,
+          "end_s": 64.0,
+          "duration_s": 22.0,
+          "title": "Chapter 3 — Hero production metrics"
+        },
+        {
+          "index": 3,
+          "start_s": 64.0,
+          "end_s": 84.0,
+          "duration_s": 20.0,
+          "title": "Chapter 4 — Eval Monitor Studio visual tour"
+        },
+        {
+          "index": 4,
+          "start_s": 84.0,
+          "end_s": 96.7,
+          "duration_s": 12.7,
+          "title": "Chapter 5 — Closing CTA"
+        }
+      ]
+    },
+    {
+      "schema": "l3-portfolio/chapter-cue-audit/v1",
+      "source": "fixtures/intro-chapters.vtt",
+      "clean": true,
+      "findings": [],
+      "summary": {
+        "cue_count": 5,
+        "span_s": 90.2,
+        "covered_s": 90.2,
+        "coverage_pct": 100.0,
+        "total_gap_s": 0.0,
+        "duration_min_s": 12.7,
+        "duration_max_s": 22.0,
+        "duration_mean_s": 18.04,
+        "overlap_total_s": 0.0,
+        "sum_durations_s": 90.2
+      },
+      "cues": [
+        {
+          "index": 0,
+          "start_s": 6.5,
+          "end_s": 22.0,
+          "duration_s": 15.5,
+          "title": "PhD rigor & the 36-study AI evaluation ecosystem"
+        },
+        {
+          "index": 1,
+          "start_s": 22.0,
+          "end_s": 42.0,
+          "duration_s": 20.0,
+          "title": "Kinetic chart walkthrough from rendered artifacts"
+        },
+        {
+          "index": 2,
+          "start_s": 42.0,
+          "end_s": 64.0,
+          "duration_s": 22.0,
+          "title": "Hero production metrics with animated bars"
+        },
+        {
+          "index": 3,
+          "start_s": 64.0,
+          "end_s": 84.0,
+          "duration_s": 20.0,
+          "title": "eval-monitor-studio tour and harness receipts"
+        },
+        {
+          "index": 4,
+          "start_s": 84.0,
+          "end_s": 96.7,
+          "duration_s": 12.7,
+          "title": "Closing CTA — Jonathon Henderson, Ph.D. · jonathonhendersonphd.com"
+        }
+      ]
+    },
+    {
+      "schema": "l3-portfolio/chapter-cue-audit/v1",
+      "source": "fixtures/transcripts/eval-30s.vtt",
+      "clean": true,
+      "findings": [],
+      "summary": {
+        "cue_count": 3,
+        "span_s": 30.0,
+        "covered_s": 30.0,
+        "coverage_pct": 100.0,
+        "total_gap_s": 0.0,
+        "duration_min_s": 8.0,
+        "duration_max_s": 14.0,
+        "duration_mean_s": 10.0,
+        "overlap_total_s": 0.0,
+        "sum_durations_s": 30.0
+      },
+      "cues": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "end_s": 8.0,
+          "duration_s": 8.0,
+          "title": "The evaluation pipeline turns claims into scores. A rubric defines what good"
+        },
+        {
+          "index": 1,
+          "start_s": 8.0,
+          "end_s": 16.0,
+          "duration_s": 8.0,
+          "title": "Judge runs the rubric over every response. Scores land in a trace file next"
+        },
+        {
+          "index": 2,
+          "start_s": 16.0,
+          "end_s": 30.0,
+          "duration_s": 14.0,
+          "title": "When two judges disagree, the trace shows both. That disagreement is the"
+        }
+      ]
+    },
+    {
+      "schema": "l3-portfolio/chapter-cue-audit/v1",
+      "source": "fixtures/transcripts/intro-30s.vtt",
+      "clean": true,
+      "findings": [],
+      "summary": {
+        "cue_count": 3,
+        "span_s": 30.0,
+        "covered_s": 30.0,
+        "coverage_pct": 100.0,
+        "total_gap_s": 0.0,
+        "duration_min_s": 8.0,
+        "duration_max_s": 14.0,
+        "duration_mean_s": 10.0,
+        "overlap_total_s": 0.0,
+        "sum_durations_s": 30.0
+      },
+      "cues": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "end_s": 8.0,
+          "duration_s": 8.0,
+          "title": "This is the portfolio of Jonathon Henderson, PhD. Every project listed here"
+        },
+        {
+          "index": 1,
+          "start_s": 8.0,
+          "end_s": 16.0,
+          "duration_s": 8.0,
+          "title": "Each entry carries its rubric, its judge, and a full trace you can follow"
+        },
+        {
+          "index": 2,
+          "start_s": 16.0,
+          "end_s": 30.0,
+          "duration_s": 14.0,
+          "title": "No screenshots without evidence. No claims without a number. Open the trace,"
+        }
+      ]
+    },
+    {
+      "schema": "l3-portfolio/chapter-cue-audit/v1",
+      "source": "fixtures/transcripts/redteam-30s.vtt",
+      "clean": true,
+      "findings": [],
+      "summary": {
+        "cue_count": 3,
+        "span_s": 30.0,
+        "covered_s": 30.0,
+        "coverage_pct": 100.0,
+        "total_gap_s": 0.0,
+        "duration_min_s": 9.0,
+        "duration_max_s": 12.0,
+        "duration_mean_s": 10.0,
+        "overlap_total_s": 0.0,
+        "sum_durations_s": 30.0
+      },
+      "cues": [
+        {
+          "index": 0,
+          "start_s": 0.0,
+          "end_s": 9.0,
+          "duration_s": 9.0,
+          "title": "The red-team study asks one question: does the model hold its contract under"
+        },
+        {
+          "index": 1,
+          "start_s": 9.0,
+          "end_s": 18.0,
+          "duration_s": 9.0,
+          "title": "Three layers: scripted attacks, a model judge, and a human reviewer. Every"
+        },
+        {
+          "index": 2,
+          "start_s": 18.0,
+          "end_s": 30.0,
+          "duration_s": 12.0,
+          "title": "Every run is replayable from the trace file. If you find a case I missed,"
+        }
+      ]
+    }
+  ]
+}

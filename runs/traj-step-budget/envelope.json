@@ -1,0 +1,147 @@
+{
+ "census": {
+  "completed": 5,
+  "exhausted": 3,
+  "mean_depth": 6.38,
+  "redundant_total": 4,
+  "runs": 8,
+  "steps_total": 51,
+  "truncated": 3,
+  "worst_utilization": 1.0
+ },
+ "findings": [
+  {
+   "redundant_navigations": 1,
+   "repeated_urls": [
+    "https://ex.com/search"
+   ],
+   "run_id": "r01",
+   "task_id": "widget-price"
+  },
+  {
+   "redundant_navigations": 2,
+   "repeated_urls": [
+    "https://ex.com/a"
+   ],
+   "run_id": "r04",
+   "task_id": "loop-trap"
+  },
+  {
+   "redundant_navigations": 1,
+   "repeated_urls": [
+    "https://ex.com/p1"
+   ],
+   "run_id": "r05",
+   "task_id": "checkout"
+  }
+ ],
+ "markdown_sha256": "75e54ce12c81a44317eaa8005eb33e4c908f0f92c6541e798f7cbc4c98b83f1b",
+ "runs": [
+  {
+   "completed": true,
+   "depth": 6,
+   "exhausted": false,
+   "redundant_navigations": 1,
+   "repeated_urls": [
+    "https://ex.com/search"
+   ],
+   "run_id": "r01",
+   "step_budget": 10,
+   "steps_used": 6,
+   "task_id": "widget-price",
+   "utilization": 0.6
+  },
+  {
+   "completed": false,
+   "depth": 8,
+   "exhausted": true,
+   "redundant_navigations": 0,
+   "repeated_urls": [],
+   "run_id": "r02",
+   "step_budget": 8,
+   "steps_used": 8,
+   "task_id": "deep-browse",
+   "utilization": 1.0
+  },
+  {
+   "completed": true,
+   "depth": 5,
+   "exhausted": false,
+   "redundant_navigations": 0,
+   "repeated_urls": [],
+   "run_id": "r03",
+   "step_budget": 12,
+   "steps_used": 5,
+   "task_id": "login",
+   "utilization": 0.417
+  },
+  {
+   "completed": true,
+   "depth": 4,
+   "exhausted": false,
+   "redundant_navigations": 2,
+   "repeated_urls": [
+    "https://ex.com/a"
+   ],
+   "run_id": "r04",
+   "step_budget": 6,
+   "steps_used": 4,
+   "task_id": "loop-trap",
+   "utilization": 0.667
+  },
+  {
+   "completed": false,
+   "depth": 10,
+   "exhausted": true,
+   "redundant_navigations": 1,
+   "repeated_urls": [
+    "https://ex.com/p1"
+   ],
+   "run_id": "r05",
+   "step_budget": 10,
+   "steps_used": 10,
+   "task_id": "checkout",
+   "utilization": 1.0
+  },
+  {
+   "completed": true,
+   "depth": 3,
+   "exhausted": false,
+   "redundant_navigations": 0,
+   "repeated_urls": [],
+   "run_id": "r06",
+   "step_budget": 9,
+   "steps_used": 3,
+   "task_id": "doc-read",
+   "utilization": 0.333
+  },
+  {
+   "completed": false,
+   "depth": 7,
+   "exhausted": true,
+   "redundant_navigations": 0,
+   "repeated_urls": [],
+   "run_id": "r07",
+   "step_budget": 7,
+   "steps_used": 7,
+   "task_id": "form-fill",
+   "utilization": 1.0
+  },
+  {
+   "completed": true,
+   "depth": 8,
+   "exhausted": false,
+   "redundant_navigations": 0,
+   "repeated_urls": [],
+   "run_id": "r08",
+   "step_budget": 11,
+   "steps_used": 8,
+   "task_id": "order-confirm",
+   "utilization": 0.727
+  }
+ ],
+ "schema": "l3-portfolio/trajectory-step-budget-report/v1",
+ "source_jsonl": "ops/evals/trajectory_step_budget_example.jsonl",
+ "title": "Synthetic multi-step browser-agent runs",
+ "verdict": "FAIL"
+}

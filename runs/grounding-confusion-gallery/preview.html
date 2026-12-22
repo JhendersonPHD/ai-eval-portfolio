@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounding Confusion Gallery &amp; Cards &lt;v1&gt;</title>
+<style>body{background:#0d1117;color:#c9d1d9;font:13px/1.45 system-ui,sans-serif;margin:0;padding:16px}h1{font:600 16px system-ui,sans-serif;margin:0 0 4px}.gcf-sum{color:#8b949e;margin:0 0 12px}.gcf-grid{display:flex;flex-wrap:wrap;gap:12px}.gcf-card{flex:1 1 220px;max-width:260px;margin:0;border:1px solid #30363d;border-radius:8px;padding:8px;background:#161b22}.gcf-card svg{width:100%;height:auto;display:block;background:#0d1117;border-radius:6px}.gcf-gt{fill:none;stroke:#3fb950;stroke-width:1.6}.gcf-pred{fill:none;stroke:#58a6ff;stroke-width:1.6}figcaption{margin-top:6px}.gcf-badge{display:inline-block;color:#fff;font:600 10px system-ui,sans-serif;padding:1px 6px;border-radius:4px;margin-right:6px}.gcf-tp{background:#238636}.gcf-fp{background:#da3633}.gcf-fn{background:#9e6a03}.gcf-iou{font:10px system-ui,sans-serif;color:#8b949e;margin-right:6px}.gcf-cap{font:11px system-ui,sans-serif;color:#c9d1d9;display:block;margin-top:4px}.gcf-id{font:9px ui-monospace,monospace;color:#8b949e;display:block;margin-top:2px}@media print{body{background:#fff;color:#111}.gcf-card{background:#fff;border-color:#999}.gcf-card svg{background:#fff}.gcf-cap,.gcf-sum{color:#111}.gcf-iou,.gcf-id{color:#333}}</style>
+</head>
+<body>
+<h1>Grounding Confusion Gallery &amp; Cards &lt;v1&gt;</h1>
+<p class="gcf-sum">4 cards: 2 TP, 1 FP, 1 FN @ IoU &ge; 0.5.</p>
+<div class="gcf-grid">
+<figure class="gcf-card" id="gcf-card-0">
+<svg viewBox="0 0 100 70" role="img" aria-label="Card card-a: TP. IoU 0.849. Dog &lt;b&gt; on couch — tight match.">
+<rect class="gcf-gt" x="10" y="10" width="40" height="30"/>
+<rect class="gcf-pred" x="12" y="11" width="40" height="30"/>
+</svg>
+<figcaption>
+<span class="gcf-badge gcf-tp">TP</span>
+<span class="gcf-iou">IoU 0.849 &ge; 0.5</span>
+<span class="gcf-cap">Dog &lt;b&gt; on couch — tight match</span>
+<span class="gcf-id">card-a</span>
+</figcaption>
+</figure>
+<figure class="gcf-card" id="gcf-card-1">
+<svg viewBox="0 0 100 70" role="img" aria-label="Card card-b: FP. IoU 0.28. Cat &amp; hat — partial overlap.">
+<rect class="gcf-gt" x="5" y="5" width="50" height="40"/>
+<rect class="gcf-pred" x="30" y="10" width="50" height="40"/>
+</svg>
+<figcaption>
+<span class="gcf-badge gcf-fp">FP</span>
+<span class="gcf-iou">IoU 0.28 &lt; 0.5</span>
+<span class="gcf-cap">Cat &amp; hat — partial overlap</span>
+<span class="gcf-id">card-b</span>
+</figcaption>
+</figure>
+<figure class="gcf-card" id="gcf-card-2">
+<svg viewBox="0 0 100 70" role="img" aria-label="Card card-c: FN. IoU 0.0. Bird — prediction missed entirely.">
+<rect class="gcf-gt" x="20" y="20" width="30" height="25"/>
+</svg>
+<figcaption>
+<span class="gcf-badge gcf-fn">FN</span>
+<span class="gcf-iou">IoU 0.0 (no prediction)</span>
+<span class="gcf-cap">Bird — prediction missed entirely</span>
+<span class="gcf-id">card-c</span>
+</figcaption>
+</figure>
+<figure class="gcf-card" id="gcf-card-3">
+<svg viewBox="0 0 100 70" role="img" aria-label="Card card-d: TP. IoU 1.0. Laptop — exact duplicate box.">
+<rect class="gcf-gt" x="15" y="12" width="45" height="35"/>
+<rect class="gcf-pred" x="15" y="12" width="45" height="35"/>
+</svg>
+<figcaption>
+<span class="gcf-badge gcf-tp">TP</span>
+<span class="gcf-iou">IoU 1.0 &ge; 0.5</span>
+<span class="gcf-cap">Laptop — exact duplicate box</span>
+<span class="gcf-id">card-d</span>
+</figcaption>
+</figure>
+</div>
+<footer>grounding-confusion-gallery v1 &middot; deterministic (no clock) &middot; zero-CDN &middot; offline-printable</footer>
+</body>
+</html>

@@ -1,0 +1,16 @@
+{
+ "schema": "l3-portfolio/eval-failure-cluster-browser/v1",
+ "title": "Grounding Failure Explorer <demo & drilldown>",
+ "version": "1.0.0",
+ "records": [
+  {"id": "f-001", "task": "receipt-ocr", "model": "qwen3-vl-7b", "failure_class": "hallucinated_total", "severity": "high", "detail": "Reports 42.10 when the receipt prints 42.01.", "cue": "total line"},
+  {"id": "f-002", "task": "receipt-ocr", "model": "glm-5.3-flash", "failure_class": "hallucinated_total", "severity": "med", "detail": "Invents a tip line that is not printed on the receipt.", "cue": ""},
+  {"id": "f-003", "task": "chart-qa", "model": "qwen3-vl-7b", "failure_class": "missed_cue", "severity": "high", "detail": "Answers 'revenue grew' without citing the axis labels.</script><b>& escape bait", "cue": "y-axis"},
+  {"id": "f-004", "task": "chart-qa", "model": "kimi-k3", "failure_class": "missed_cue", "severity": "low", "detail": "Cites the title but not the legend.", "cue": "legend"},
+  {"id": "f-005", "task": "scene-caption", "model": "glm-5.3-flash", "failure_class": "bbox_drift", "severity": "med", "detail": "Box covers the sign, not the storefront named in the caption.", "cue": "bbox"},
+  {"id": "f-006", "task": "form-extract", "model": "kimi-k3", "failure_class": "bbox_drift", "severity": "low", "detail": "Field box off by one row in a dense table.", "cue": "row 7"},
+  {"id": "f-007", "task": "receipt-ocr", "model": "kimi-k3", "failure_class": "over_confident", "severity": "high", "detail": "States the subtotal as fact from a blurred scan.", "cue": "blur region"},
+  {"id": "f-008", "task": "chart-qa", "model": "qwen3-vl-7b", "failure_class": "over_confident", "severity": "med", "detail": "No hedging on an unreadable bar label.", "cue": ""},
+  {"id": "f-009", "task": "form-extract", "model": "glm-5.3-flash", "failure_class": "hallucinated_total", "severity": "low", "detail": "Sums a column the form never totals.", "cue": "column 3"}
+ ]
+}

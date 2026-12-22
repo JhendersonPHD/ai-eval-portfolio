@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Prompt-regression diff - AI-eval portfolio</title>
+<meta name="description" content="Baseline versus candidate eval diff: per-task pass/fail flips, concordance table and an exact McNemar test over the discordant pairs.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0f1319;color:#e9edf4;
+ font:15px/1.55 ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+main{max-width:960px;margin:0 auto;padding:28px 20px 60px}
+h1{font-size:26px;margin:0 0 8px}
+h2{font-size:18px;margin:32px 0 10px}
+.lede{color:#98a6bc;margin:0 0 20px}
+.panel{background:#141922;border:1px solid #242c38;border-radius:10px;
+ padding:16px 18px;margin:16px 0}
+table{border-collapse:collapse;width:100%;font-size:13.5px}
+th,td{border-bottom:1px solid #242c38;padding:7px 8px;text-align:left;
+ vertical-align:top}
+th{color:#98a6bc;font-weight:600;white-space:nowrap}
+td.num,th.num{text-align:right;font-family:ui-monospace,monospace}
+code{font-family:ui-monospace,monospace;font-size:13px}
+.k{color:#98a6bc}
+.v{font-family:ui-monospace,monospace;font-size:18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));
+ gap:12px}
+.tag{font-family:ui-monospace,monospace;font-size:12px;color:#98a6bc}
+.pass{color:#34d399}
+.fail{color:#f87171}
+footer{color:#98a6bc;font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Prompt-regression diff</h1>
+<p class="lede">Baseline <code>baseline-prompt-v7</code>
+versus candidate <code>candidate-prompt-v8</code>,
+aligned by task id. Verdict is driven ONLY by the discordant pairs.
+Schema <code>l3-portfolio/prompt-regression/v1</code>. Zero external resources: inline CSS,
+no script, no CDN.</p>
+
+<div class="panel">
+<div class="grid">
+<div><span class="k">Regressions</span><br><span class="v">3</span></div>
+<div><span class="k">Fixes</span><br><span class="v">1</span></div>
+<div><span class="k">Discordant pairs</span><br><span class="v">4</span></div>
+<div><span class="k">McNemar exact p</span><br><span class="v">0.6250</span></div>
+<div><span class="k">Verdict</span><br><span class="v">unresolved</span></div>
+<div><span class="k">Pass-rate delta</span><br><span class="v">-16.667 pts</span></div>
+</div>
+<p class="tag">paired 12 · added 1 ·
+removed 1 · baseline pass rate
+75.0% · candidate
+58.3% · alpha 0.05 ·
+significant false</p>
+</div>
+
+<h2 id="pr-concordance">Concordance (paired tasks only)</h2>
+<div class="panel">
+<table>
+<thead><tr><th></th><th class="num">candidate pass</th>
+<th class="num">candidate fail</th></tr></thead>
+<tbody>
+<tr><td>baseline pass</td><td class="num">6</td>
+<td class="num">3</td></tr>
+<tr><td>baseline fail</td><td class="num">1</td>
+<td class="num">2</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="pr-regressions">Regressions, pass to fail (3)</h2>
+<div class="panel">
+<table>
+<thead><tr><th>Task</th><th>Baseline</th><th>Candidate</th>
+<th class="num">Baseline score</th><th class="num">Candidate score</th>
+<th class="num">Score delta</th></tr></thead>
+<tbody>
+<tr><td><code>t02</code></td><td><span class="pass">pass</span></td><td><span class="fail">fail</span></td><td class="num">0.880</td><td class="num">0.410</td><td class="num">-0.470</td></tr>
+<tr><td><code>t07</code></td><td><span class="pass">pass</span></td><td><span class="fail">fail</span></td><td class="num">—</td><td class="num">—</td><td class="num">—</td></tr>
+<tr><td><code>t10</code></td><td><span class="pass">pass</span></td><td><span class="fail">fail</span></td><td class="num">0.630</td><td class="num">0.300</td><td class="num">-0.330</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="pr-fixes">Fixes, fail to pass (1)</h2>
+<div class="panel">
+<table>
+<thead><tr><th>Task</th><th>Baseline</th><th>Candidate</th>
+<th class="num">Baseline score</th><th class="num">Candidate score</th>
+<th class="num">Score delta</th></tr></thead>
+<tbody>
+<tr><td><code>t05</code></td><td><span class="fail">fail</span></td><td><span class="pass">pass</span></td><td class="num">0.340</td><td class="num">0.580</td><td class="num">+0.240</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="pr-scope">Scope changes, never scored
+(2)</h2>
+<div class="panel">
+<table>
+<thead><tr><th>Task</th><th>Change</th><th>Side result</th>
+<th class="num">Side score</th></tr></thead>
+<tbody>
+<tr><td><code>t13</code></td><td>added</td><td><span class="pass">pass</span></td><td class="num">0.660</td></tr>
+<tr><td><code>t14</code></td><td>removed</td><td><span class="pass">pass</span></td><td class="num">0.720</td></tr>
+</tbody>
+</table>
+</div>
+
+<h2 id="pr-laws">The laws (disclosed, no hidden constants)</h2>
+<div class="panel">
+<ol>
+<li>ids are aligned by exact string match; a task present in only one file is added (candidate only) or removed (baseline only) and NEVER enters any rate, the 2x2 table or the flip tables</li>
+<li>only the DISCORDANT pairs (b = pass-&gt;fail, c = fail-&gt;pass) carry information about change; concordant cells a and d are reported but never decide a verdict</li>
+<li>McNemar EXACT two-sided test: under equal marginals b ~ Binomial(b+c, 0.5); p = min(1, 2 * sum_{k=0..min(b,c)} C(n,k) / 2**n); n == 0 =&gt; p == 1.0 (no evidence)</li>
+<li>verdict precedence: stable (n == 0) &gt; unresolved (p &gt;= alpha) &gt; regressed (b &gt; c) / improved (c &gt; b)</li>
+<li>a tie b == c can never be significant: min(b,c) = n/2 puts at least half the binomial mass in the tail, so p == 1.0</li>
+<li>the exit code is a CI GATE, not the verdict: rc 2 iff at least one regression exists, rc 1 on a validation defect, rc 0 otherwise</li>
+<li>alpha is a declared input (default 0.05) and is never tuned to make a diff look resolved</li>
+<li>score_delta is emitted only when BOTH sides carry a finite numeric score; booleans are rejected as scores</li>
+</ol>
+</div>
+
+<footer>Generated by <code>tools/prompt_regression_diff.py</code> -
+deterministic, offline, stdlib-only, zero external resources. The exit code is
+a CI gate (rc 2 when any regression exists), not the statistical verdict.
+Schema <code>l3-portfolio/prompt-regression/v1</code>.</footer>
+</main>
+</body>
+</html>

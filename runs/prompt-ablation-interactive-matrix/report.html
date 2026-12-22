@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Prompt-Ablation Matrix — synthetic-prompt-ablation-interactive</title>
+<style>
+body{background:#11131a;color:#e6e6e6;font:14px/1.5 system-ui,sans-serif;
+margin:0;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:#9aa0ae;margin:0 0 16px}
+.panel{background:#1a1d27;border:1px solid #2a2e3d;border-radius:8px;
+padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;color:#c0caf5}
+table{border-collapse:collapse}
+caption{text-align:left;color:#9aa0ae;padding-bottom:8px}
+th,td{padding:8px 10px;border:1px solid #2a2e3d;font-size:13px;
+text-align:center}
+th{color:#9aa0ae}
+td.mean,th.mean{background:#161a24;font-weight:600}
+.pass{color:#9ece6a}.fail{color:#f7768e}
+.verdict{font-size:16px;font-weight:700}
+.legend{color:#9aa0ae;font-size:12px}
+td[data-score]{cursor:pointer}
+td[data-score]:focus-visible{outline:2px solid #7aa2f7;outline-offset:-2px}
+td[data-selected]{outline:2px solid #7aa2f7;outline-offset:-2px;
+font-weight:700}
+#pai-detail{min-height:1.5em;font-family:ui-monospace,monospace}
+footer{color:#9aa0ae;font-size:12px;margin-top:16px}
+</style></head><body>
+<h1>Prompt-Ablation Matrix — synthetic-prompt-ablation-interactive</h1>
+<p class="meta">Benchmark: <code>synthetic-prompt-ablation-interactive</code> · variants: 3 · categories: 3 · cells: 9 · best: <code>v_cot</code> (0.8)</p>
+<div class="panel"><h2>Score heatmap</h2>
+<table>
+<caption>Mean score per prompt variant (rows) x task category (columns); darker-to-greener cells = higher scores; mean column and mean row are aggregates. Click a cell (or Tab to it and press Enter/Space) to inspect it in the detail panel.</caption>
+<thead><tr><th scope="col">variant</th><th scope="col">c_code</th><th scope="col">c_math</th><th scope="col">c_sql</th><th scope="col" class="mean">mean</th></tr></thead>
+<tbody><tr><th scope="row">v_base</th><td style="background:rgb(105, 135, 79); color:#11131a" tabindex="0" data-variant="v_base" data-category="c_code" data-score="0.6" aria-label="variant v_base, category c_code: score 0.6" title="variant v_base, category c_code: score 0.6">0.6</td><td style="background:rgb(118, 153, 86); color:#11131a" tabindex="0" data-variant="v_base" data-category="c_math" data-score="0.7" aria-label="variant v_base, category c_math: score 0.7" title="variant v_base, category c_math: score 0.7">0.7</td><td style="background:rgb(92, 117, 73); color:#11131a" tabindex="0" data-variant="v_base" data-category="c_sql" data-score="0.5" aria-label="variant v_base, category c_sql: score 0.5" title="variant v_base, category c_sql: score 0.5">0.5</td><td class="mean">0.6</td></tr><tr><th scope="row">v_cot</th><td style="background:rgb(132, 171, 93); color:#11131a" tabindex="0" data-variant="v_cot" data-category="c_code" data-score="0.8" aria-label="variant v_cot, category c_code: score 0.8" title="variant v_cot, category c_code: score 0.8">0.8</td><td style="background:rgb(145, 188, 99); color:#11131a" tabindex="0" data-variant="v_cot" data-category="c_math" data-score="0.9" aria-label="variant v_cot, category c_math: score 0.9" title="variant v_cot, category c_math: score 0.9">0.9</td><td style="background:rgb(118, 153, 86); color:#11131a" tabindex="0" data-variant="v_cot" data-category="c_sql" data-score="0.7" aria-label="variant v_cot, category c_sql: score 0.7" title="variant v_cot, category c_sql: score 0.7">0.7</td><td class="mean">0.8</td></tr><tr><th scope="row">v_fewshot</th><td style="background:rgb(125, 162, 89); color:#11131a" tabindex="0" data-variant="v_fewshot" data-category="c_code" data-score="0.75" aria-label="variant v_fewshot, category c_code: score 0.75" title="variant v_fewshot, category c_code: score 0.75">0.75</td><td style="background:rgb(138, 179, 96); color:#11131a" tabindex="0" data-variant="v_fewshot" data-category="c_math" data-score="0.85" aria-label="variant v_fewshot, category c_math: score 0.85" title="variant v_fewshot, category c_math: score 0.85">0.85</td><td style="background:rgb(99, 126, 76); color:#11131a" tabindex="0" data-variant="v_fewshot" data-category="c_sql" data-score="0.55" aria-label="variant v_fewshot, category c_sql: score 0.55" title="variant v_fewshot, category c_sql: score 0.55">0.55</td><td class="mean">0.7167</td></tr></tbody>
+<tfoot><tr><th scope="row" class="mean">mean</th><td class="mean">0.7167</td><td class="mean">0.8167</td><td class="mean">0.5833</td><td class="mean">0.7056</td></tr></tfoot>
+</table>
+<p class="legend">cells carry their score as text (color is never the only channel) · every cell has an aria-label and tabindex=0 · progressive enhancement: the script decorates selection only</p></div>
+<div class="panel"><h2>Cell detail</h2><div id="pai-detail" role="status" aria-live="polite">no cell selected</div><p class="legend">click / Enter / Space on a heat cell routes its variant, category and score here</p></div>
+<div class="panel"><span class="verdict pass">VERDICT: PASS</span> — best variant v_cot mean 0.8 &gt;= min 0.5</div>
+<footer><code>l3-portfolio/prompt-ablation-interactive-matrix/v1</code> · pai · deterministic (no timestamps)</footer>
+<script>
+(function(){
+var cells=document.querySelectorAll("td[data-score]");
+var panel=document.getElementById("pai-detail");
+function select(td){
+for(var i=0;i<cells.length;i++){cells[i].removeAttribute("data-selected");}
+td.setAttribute("data-selected","");
+panel.textContent="variant="+td.getAttribute("data-variant")+
+" category="+td.getAttribute("data-category")+
+" score="+td.getAttribute("data-score");
+}
+for(var i=0;i<cells.length;i++){(function(td){
+td.addEventListener("click",function(){select(td);});
+td.addEventListener("keydown",function(e){
+if(e.key==="Enter"||e.key===" "){e.preventDefault();select(td);}
+});
+})(cells[i]);}
+})();
+</script>
+</body></html>

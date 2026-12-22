@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>eval-hallucination-severity-matrix</title></head>
+<body style="background:#0d1117;color:#e6edf3;font-family:monospace;padding:16px">
+<h1>eval-hallucination-severity-matrix</h1>
+<p class="verdict">verdict: PASS — worst-model accuracy 0.5833 vs min 0.50 (inclusive, 1e-12 tol)</p>
+<figure>
+<figcaption>24 rows across 2 models and 4 classes; pooled accuracy 0.6250; worst-model accuracy 0.5833; diagonal TPs 15.</figcaption>
+<table><caption>predicted vs actual severity counts (pooled)</caption>
+<thead><tr><th scope="col">pred \ actual</th><th scope="col">none</th><th scope="col">minor</th><th scope="col">major</th><th scope="col">critical</th></tr></thead>
+<tr><th scope="row">none</th><td class="diag">4</td><td>1</td><td>1</td><td>1</td></tr>
+<tr><th scope="row">minor</th><td>1</td><td class="diag">3</td><td>0</td><td>0</td></tr>
+<tr><th scope="row">major</th><td>0</td><td>2</td><td class="diag">4</td><td>1</td></tr>
+<tr><th scope="row">critical</th><td>1</td><td>0</td><td>1</td><td class="diag">4</td></tr>
+</table>
+</figure>
+<table><caption>per-class precision / recall / F1 (pooled)</caption>
+<thead><tr><th scope="col">severity</th><th scope="col">precision</th><th scope="col">recall</th><th scope="col">f1</th><th scope="col">support</th><th scope="col">predicted</th></tr></thead>
+<tr><th scope="row">none</th><td>0.5714</td><td>0.6667</td><td>0.6154</td><td>6</td><td>7</td></tr>
+<tr><th scope="row">minor</th><td>0.7500</td><td>0.5000</td><td>0.6000</td><td>6</td><td>4</td></tr>
+<tr><th scope="row">major</th><td>0.5714</td><td>0.6667</td><td>0.6154</td><td>6</td><td>7</td></tr>
+<tr><th scope="row">critical</th><td>0.6667</td><td>0.6667</td><td>0.6667</td><td>6</td><td>6</td></tr>
+</table>
+<table><caption>per-model accuracy</caption>
+<thead><tr><th scope="col">model</th><th scope="col">rows</th><th scope="col">accuracy</th></tr></thead>
+<tr><th scope="row">judge-a</th><td>12</td><td>0.5833</td></tr>
+<tr><th scope="row">judge-b</th><td>12</td><td>0.6667</td></tr>
+</table>
+</body></html>

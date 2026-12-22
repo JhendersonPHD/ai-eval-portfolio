@@ -1,0 +1,40 @@
+{
+  "title": "Checkout toolbar — locator resilience under 8 DOM mutations",
+  "dom": {
+    "tag": "form",
+    "attrs": {"id": "checkout"},
+    "children": [
+      {
+        "tag": "div",
+        "attrs": {"id": "toolbar", "class": "toolbar"},
+        "children": [
+          {"tag": "button", "attrs": {"id": "submit", "class": "btn btn-primary", "role": "button"}, "text": "Pay now"},
+          {"tag": "a", "attrs": {"id": "help", "class": "link", "href": "/help"}, "text": "Help"},
+          {"tag": "input", "attrs": {"id": "email", "type": "text", "aria-label": "Email address"}},
+          {"tag": "span", "attrs": {"id": "status", "role": "status"}, "text": "Ready"},
+          {"tag": "div", "attrs": {"id": "cart", "class": "badge"}, "text": "3"}
+        ]
+      }
+    ]
+  },
+  "locators": [
+    {"id": "css-id-submit", "kind": "css", "expr": "#submit"},
+    {"id": "css-primary-class", "kind": "css", "expr": ".btn-primary"},
+    {"id": "css-child-button", "kind": "css", "expr": "div.toolbar > button"},
+    {"id": "xpath-id", "kind": "xpath", "expr": "//*[@id='submit']"},
+    {"id": "xpath-button-text", "kind": "xpath", "expr": "//button[text()='Pay now']"},
+    {"id": "aria-pay-button", "kind": "aria", "role": "button", "name": "Pay now"},
+    {"id": "aria-help-link", "kind": "aria", "role": "link", "name": "Help"},
+    {"id": "aria-email-textbox", "kind": "aria", "role": "textbox", "name": "Email address"}
+  ],
+  "mutations": [
+    {"op": "rename_tag", "target_id": "submit", "tag": "div", "label": "Submit button demoted to bare div (explicit role kept)"},
+    {"op": "set_attr", "target_id": "submit", "attr": "class", "value": "btn", "label": "Primary class dropped"},
+    {"op": "set_text", "target_id": "submit", "text": "Pay", "label": "Button label shortened"},
+    {"op": "reorder_children", "target_id": "toolbar", "label": "Toolbar children reversed (control: nothing breaks)"},
+    {"op": "wrap", "target_id": "submit", "label": "Submit wrapped in an extra div"},
+    {"op": "dup_sibling", "target_id": "submit", "label": "Duplicate submit sibling inserted"},
+    {"op": "remove_attr", "target_id": "email", "attr": "aria-label", "label": "Email aria-label removed"},
+    {"op": "add_attr", "target_id": "help", "attr": "role", "value": "button", "label": "Help link given explicit role"}
+  ]
+}

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Showcase page for the viewport hit-box margin card CLI: the rendered WCAG 2.5.8 / 2.5.5 touch-target margin card embedded inline, its margin census summary, the margin laws, and the offline smoke test. Zero external CDNs.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/viewport-hitbox-margin-card.html">
+<meta property="og:title" content="Viewport Hit-Box Margin Card — Showcase">
+<meta property="og:description" content="Showcase page for the viewport hit-box margin card CLI: the rendered WCAG 2.5.8 / 2.5.5 touch-target margin card embedded inline, its margin census summary, the margin laws, and the offline smoke test. Zero external CDNs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/viewport-hitbox-margin-card.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Viewport Hit-Box Margin Card — Showcase">
+<meta name="twitter:description" content="Showcase page for the viewport hit-box margin card CLI: the rendered WCAG 2.5.8 / 2.5.5 touch-target margin card embedded inline, its margin census summary, the margin laws, and the offline smoke test. Zero external CDNs.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<title>Viewport Hit-Box Margin Card — Showcase</title>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Viewport Hit-Box Margin Card — Showcase",
+  "description": "Showcase page embedding the viewport hit-box margin card inline with its margin census summary, the margin laws behind it, and the offline smoke test.",
+  "url": "https://jonathonhendersonphd.com/viewport-hitbox-margin-card.html"
+}
+</script>
+<style>
+/* --- card CSS: byte-identical rules from runs/viewport-hitbox-margin-card/card.html --- */
+body{background:#0d1117;color:#e6edf3;font-family:system-ui,sans-serif;margin:24px;max-width:960px}
+h1{font-size:22px}h2{font-size:17px;margin-top:28px}
+.totals{color:#8b949e;font-size:13px}
+.card{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 16px;margin:12px 0}
+.verdict{font-size:15px;font-weight:600}
+.verdict.pass{color:#3fb96a}.verdict.fail{color:#f85149}
+.legend{font-size:13px;color:#8b949e}
+.chip{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:middle;margin-right:4px}
+table{border-collapse:collapse;font-size:13px;margin-top:8px}
+th,td{border:1px solid #30363d;padding:4px 10px;text-align:left}
+th{background:#161b22}
+/* --- page additions --- */
+code{background:#161b22;border:1px solid #30363d;border-radius:4px;padding:1px 5px;font-size:12.5px}
+.kicker{color:#8b949e;font-size:13px}
+nav{font-size:14px;margin:0 0 18px}
+nav a,footer a{color:#58a6ff}
+.prov{font-size:13.5px;line-height:1.7}
+caption{caption-side:top;text-align:left;color:#8b949e;font-size:13px;padding-bottom:6px}
+.bar-track{display:inline-block;width:220px;height:12px;background:#161b22;border:1px solid #30363d;border-radius:4px;vertical-align:middle}
+.bar{display:block;height:100%;border-radius:3px}
+.law{font-size:13.5px;line-height:1.6}
+.cites{font-size:12.5px;color:#8b949e;line-height:1.7}
+pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 14px;font-size:12.5px;overflow-x:auto;line-height:1.55}
+footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #30363d;padding-top:12px}
+@media (max-width: 480px){body{margin:12px}.bar-track{width:110px}pre{font-size:11.5px}table{font-size:12px}}
+</style>
+</head>
+<body>
+<nav aria-label="Showcase navigation"><a href="index.html">&larr; Portfolio index</a></nav>
+<main>
+<h1>Viewport hit-box margin card</h1>
+<p class="kicker">showcase &middot; wt4_cua_grounding_v2 wave 271 &middot; zero-CDN dark theme &middot; source of truth <code>runs/viewport-hitbox-margin-card/</code></p>
+
+<section class="card">
+<h2>Provenance</h2>
+<ul class="prov">
+<li>Tool: <code>ops/evals/viewport_hitbox_margin_card.py</code> — pure-stdlib JSON &rarr; HTML card CLI (born wave 226, deepened wave 228).</li>
+<li>Artefact: <code>runs/viewport-hitbox-margin-card/card.html</code> + envelope <code>runs/viewport-hitbox-margin-card/result.json</code>.</li>
+<li>Schema: <code>l3-portfolio/viewport-hitbox-margin-card/v2</code>.</li>
+<li><code>html_sha256</code>: <code>92e87956a2e05320e1d30a838d9e908bce89cbf5a6150777d00328efe8abc631</code> — the embedded card re-renders byte-identically (no timestamps; determinism law).</li>
+<li>Viewport: <code>synthetic-mobile-320x240</code> (320&times;240) &middot; targets: 9 &middot; verdict <strong style="color:#f85149">FAIL</strong> (CLI rc law: 0 PASS / 3 FAIL / 4 with <code>--fail-on-verdict</code>).</li>
+</ul>
+</section>
+
+<h2>Hit-box margin card (embedded inline)</h2>
+<!-- vhmc-embed:begin -->
+<h1>Viewport hit-box margin card</h1>
+<p class="totals">viewport: synthetic-mobile-320x240 320&times;240 · targets: 9 · aaa: 2 · aa: 3 · fail: 4 · spacing exc: 2 · bleed: 2</p>
+<p class="verdict fail">VERDICT: FAIL</p>
+<h2>Hit-box card</h2>
+<section class="card">
+<p class="legend">
+<span class="chip" style="background:#3fb96a" role="img" aria-label="aaa class: 2 targets"></span>aaa &ge; 44px: 2
+<span class="chip" style="background:#d29922" role="img" aria-label="aa class: 3 targets"></span>aa &ge; 24px: 3
+<span class="chip" style="background:#f85149" role="img" aria-label="fail class: 4 targets"></span>fail &lt; 24px: 4
+<span class="chip" style="background:#f85149;opacity:0.5" role="img" aria-label="bleeding targets: 2"></span>bleed: 2
+<span class="chip" style="background:#3fb96a;opacity:0.5" role="img" aria-label="spacing-excepted undersized targets: 2"></span>spacing exc: 2</p>
+<svg width="560" height="420" viewBox="0 0 560 420" role="img" aria-label="viewport 320 by 240 px with 9 touch targets, verdict FAIL">
+<rect x="0" y="0" width="560" height="420" fill="#161b22" stroke="#30363d"/>
+<rect x="35" y="35" width="210" height="105" fill="#3fb96a" fill-opacity="0.35" stroke="#3fb96a" role="img" aria-label="hero CTA 120 by 60 px at 20,20; margin vs 24px +36; vs 44px +16; class aaa"/>
+<text x="35" y="31" fill="#e6edf3" font-size="11">hero CTA 120&times;60</text>
+<rect x="280" y="42" width="52.5" height="52.5" fill="#d29922" fill-opacity="0.35" stroke="#d29922" role="img" aria-label="t-chip 30 by 30 px at 160,24; margin vs 24px +6; vs 44px -14; class aa"/>
+<text x="280" y="38" fill="#e6edf3" font-size="11">t-chip 30&times;30</text>
+<rect x="350" y="105" width="42" height="42" fill="#d29922" fill-opacity="0.35" stroke="#d29922" role="img" aria-label="exact 24px AA floor 24 by 24 px at 200,60; margin vs 24px +0; vs 44px -20; class aa"/>
+<text x="350" y="101" fill="#e6edf3" font-size="11">exact 24px AA floor 24&times;24</text>
+<rect x="70" y="175" width="31.5" height="38.5" fill="#f85149" fill-opacity="0.35" stroke="#f85149" role="img" aria-label="t-tiny 18 by 22 px at 40,100; margin vs 24px -6; vs 44px -26; class fail; spacing exception"/>
+<text x="70" y="171" fill="#e6edf3" font-size="11">t-tiny 18&times;22</text>
+<rect x="140" y="245" width="0" height="0" fill="#f85149" fill-opacity="0.35" stroke="#f85149" role="img" aria-label="t-zero 0 by 0 px at 80,140; margin vs 24px -24; vs 44px -44; class fail; spacing exception"/>
+<text x="140" y="241" fill="#e6edf3" font-size="11">t-zero 0&times;0</text>
+<rect x="490" y="280" width="140" height="70" fill="#d29922" fill-opacity="0.35" stroke="#d29922" stroke-dasharray="4 3" role="img" aria-label="t-bleed-right 80 by 40 px at 280,160; margin vs 24px +16; vs 44px -4; class aa; bleeds viewport"/>
+<text x="490" y="276" fill="#e6edf3" font-size="11">t-bleed-right 80&times;40</text>
+<rect x="175" y="-17.5" width="87.5" height="87.5" fill="#3fb96a" fill-opacity="0.35" stroke="#3fb96a" stroke-dasharray="4 3" role="img" aria-label="t-bleed-top 50 by 50 px at 100,-10; margin vs 24px +26; vs 44px +6; class aaa; bleeds viewport"/>
+<text x="175" y="82" fill="#e6edf3" font-size="11">t-bleed-top 50&times;50</text>
+<rect x="262.5" y="262.5" width="28" height="28" fill="#f85149" fill-opacity="0.35" stroke="#f85149" role="img" aria-label="dense pair a 16 by 16 px at 150,150; margin vs 24px -8; vs 44px -28; class fail"/>
+<text x="262.5" y="258.5" fill="#e6edf3" font-size="11">dense pair a 16&times;16</text>
+<rect x="290.5" y="262.5" width="28" height="28" fill="#f85149" fill-opacity="0.35" stroke="#f85149" role="img" aria-label="dense pair b 16 by 16 px at 166,150; margin vs 24px -8; vs 44px -28; class fail"/>
+<text x="290.5" y="258.5" fill="#e6edf3" font-size="11">dense pair b 16&times;16</text>
+</svg>
+</section>
+<h2>Target margin findings</h2>
+<table>
+<thead><tr><th scope="col">#</th><th scope="col">target</th><th scope="col">label</th><th scope="col">x</th><th scope="col">y</th><th scope="col">width</th><th scope="col">height</th><th scope="col">min dim</th><th scope="col">margin vs 24px</th><th scope="col">margin vs 44px</th><th scope="col">class</th><th scope="col">bleed</th><th scope="col">spacing</th></tr></thead>
+<tbody>
+<tr><td>1</td><th scope="row">t-hero</th><td>hero CTA</td><td>20</td><td>20</td><td>120</td><td>60</td><td>60</td><td>+36</td><td>+16</td><td>aaa</td><td>no</td><td>no</td></tr>
+<tr><td>2</td><th scope="row">t-chip</th><td>t-chip</td><td>160</td><td>24</td><td>30</td><td>30</td><td>30</td><td>+6</td><td>-14</td><td>aa</td><td>no</td><td>no</td></tr>
+<tr><td>3</td><th scope="row">t-tap24</th><td>exact 24px AA floor</td><td>200</td><td>60</td><td>24</td><td>24</td><td>24</td><td>+0</td><td>-20</td><td>aa</td><td>no</td><td>no</td></tr>
+<tr><td>4</td><th scope="row">t-tiny</th><td>t-tiny</td><td>40</td><td>100</td><td>18</td><td>22</td><td>18</td><td>-6</td><td>-26</td><td>fail</td><td>no</td><td>yes</td></tr>
+<tr><td>5</td><th scope="row">t-zero</th><td>t-zero</td><td>80</td><td>140</td><td>0</td><td>0</td><td>0</td><td>-24</td><td>-44</td><td>fail</td><td>no</td><td>yes</td></tr>
+<tr><td>6</td><th scope="row">t-bleed-right</th><td>t-bleed-right</td><td>280</td><td>160</td><td>80</td><td>40</td><td>40</td><td>+16</td><td>-4</td><td>aa</td><td>yes</td><td>no</td></tr>
+<tr><td>7</td><th scope="row">t-bleed-top</th><td>t-bleed-top</td><td>100</td><td>-10</td><td>50</td><td>50</td><td>50</td><td>+26</td><td>+6</td><td>aaa</td><td>yes</td><td>no</td></tr>
+<tr><td>8</td><th scope="row">t-dense-a</th><td>dense pair a</td><td>150</td><td>150</td><td>16</td><td>16</td><td>16</td><td>-8</td><td>-28</td><td>fail</td><td>no</td><td>no</td></tr>
+<tr><td>9</td><th scope="row">t-dense-b</th><td>dense pair b</td><td>166</td><td>150</td><td>16</td><td>16</td><td>16</td><td>-8</td><td>-28</td><td>fail</td><td>no</td><td>no</td></tr>
+</tbody>
+</table>
+<!-- vhmc-embed:end -->
+
+<h2>Margin census summary</h2>
+<p class="kicker">Every count below is copied from the <code>census</code> object of <code>runs/viewport-hitbox-margin-card/result.json</code>; each bar is the share of the 9 targets.</p>
+<table>
+<caption>Margin census — synthetic-mobile-320x240 (9 targets, verdict FAIL)</caption>
+<thead><tr><th scope="col">metric</th><th scope="col">count</th><th scope="col">share</th><th scope="col">bar</th></tr></thead>
+<tbody>
+<tr><th scope="row">targets</th><td>9</td><td>100.0%</td><td><span class="bar-track"><span class="bar" style="width:100%;background:#58a6ff"></span></span></td></tr>
+<tr><th scope="row">aaa</th><td>2</td><td>22.2%</td><td><span class="bar-track"><span class="bar" style="width:22.2%;background:#3fb96a"></span></span></td></tr>
+<tr><th scope="row">aa</th><td>3</td><td>33.3%</td><td><span class="bar-track"><span class="bar" style="width:33.3%;background:#d29922"></span></span></td></tr>
+<tr><th scope="row">fail</th><td>4</td><td>44.4%</td><td><span class="bar-track"><span class="bar" style="width:44.4%;background:#f85149"></span></span></td></tr>
+<tr><th scope="row">spacing_exception</th><td>2</td><td>22.2%</td><td><span class="bar-track"><span class="bar" style="width:22.2%;background:#3fb96a;opacity:0.5"></span></span></td></tr>
+<tr><th scope="row">bleed</th><td>2</td><td>22.2%</td><td><span class="bar-track"><span class="bar" style="width:22.2%;background:#f85149;opacity:0.5"></span></span></td></tr>
+</tbody>
+</table>
+
+<h2>The margin laws behind the card</h2>
+<ul class="law">
+<li><strong>MARGIN LAW.</strong> <code>min_dim = min(width, height)</code>; <code>margin_vs_24 = min_dim - 24</code> (WCAG 2.2 SC 2.5.8 Target Size (Minimum), Level AA); <code>margin_vs_44 = min_dim - 44</code> (WCAG 2.1 SC 2.5.5 Target Size (Enhanced), Level AAA / Apple HIG 44 pt). Signed integers; <code>0</code> renders <code>+0</code>.</li>
+<li><strong>CLASS LAW.</strong> <code>aaa</code> when <code>min_dim &ge; 44</code>; <code>aa</code> when <code>24 &le; min_dim &lt; 44</code>; <code>fail</code> when <code>min_dim &lt; 24</code>.</li>
+<li><strong>BLEED LAW.</strong> A target bleeds when <code>x &lt; 0</code> or <code>y &lt; 0</code> or <code>x + width &gt; viewport.width</code> or <code>y + height &gt; viewport.height</code>; negative <code>x</code>/<code>y</code> are valid input (bleed left / top).</li>
+<li><strong>SPACING EXCEPTION LAW (SC 2.5.8).</strong> A 24 px-diameter circle centred on each undersized target's bounding-box centre must intersect neither another target's rect nor another undersized target's circle (centres 24 px apart or more; tangent counts as clear). <code>spacing_exception</code> is True for exempt undersized targets only.</li>
+<li><strong>VERDICT LAW.</strong> <code>unresolved = fail - spacing_exception</code>; the verdict is <code>PASS</code> iff <code>unresolved == 0</code> and <code>bleed == 0</code>, else <code>FAIL</code>. This fixture: unresolved <code>4 - 2 = 2</code> (dense pair a / dense pair b, both non-exempt fail targets) and bleed <code>2</code> &rarr; <code>FAIL</code>.</li>
+</ul>
+<p class="cites">Standards cited live (search 2026-12-22; bare text — this page fetches nothing): <code>www.w3.org/TR/WCAG22/#target-size-minimum</code> &middot; <code>www.w3.org/TR/WCAG21/#target-size</code> &middot; <code>accessibility.build/wcag/2-5-8</code> &middot; <code>getaccessguard.com/posts/wcag-2-5-8-target-size-minimum-24px</code></p>
+
+<h2>Smoke test (offline, under 5 s)</h2>
+<pre>
+# 1. Re-render the card and verify the sha256 pin (determinism law: byte-identical, no timestamps)
+python3 ops/evals/viewport_hitbox_margin_card.py \
+    ops/evals/viewport_hitbox_margin_example.json \
+    --out /tmp/vhmc-card.html --json --quiet
+#    -&gt; envelope html_sha256 92e87956a2e0... == runs/viewport-hitbox-margin-card/result.json
+
+# 2. Tool battery (43 pins; silent on success)
+python3 ops/evals/test_viewport_hitbox_margin_card.py          # rc 0
+
+# 3. The same battery under pytest
+python3 -m pytest ops/evals/test_viewport_hitbox_margin_card.py -q    # 43 passed
+
+# Exit-code law: 0 PASS / 3 FAIL verdict or bad input (vhmc: messages) / 4 FAIL with --fail-on-verdict
+</pre>
+
+</main>
+<footer>Wave 271 &middot; wt4_cua_grounding_v2 &middot; built 2026-12-22 from <code>runs/viewport-hitbox-margin-card/</code> &middot; zero external CDNs &middot; <a href="index.html">portfolio index</a></footer>
+</body>
+</html>

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>VexPivot Engineering Notes — Atom reader preview</title>
+<style>
+:root { color-scheme: light; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 8mm;
+  font-family: ui-serif, Georgia, "Times New Roman", serif;
+  background: #f3f4f6;
+  color: #111827;
+}
+.atom-reader { max-width: 720px; margin: 0 auto; }
+.feed-head {
+  background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px;
+  padding: 14px 16px; margin-bottom: 14px;
+}
+.feed-title { margin: 0 0 4px; font-size: 24px; line-height: 1.25; }
+.feed-subtitle { margin: 0 0 10px; font-size: 14px; color: #4b5563; }
+.feed-meta { margin: 0; font-size: 12px; color: #374151; }
+.feed-meta div { margin-bottom: 3px; }
+.feed-meta dt {
+  display: inline; font-weight: 600; text-transform: uppercase;
+  letter-spacing: 0.4px; font-size: 10px; color: #6b7280; margin-right: 6px;
+}
+.feed-meta dd { display: inline; margin: 0; overflow-wrap: anywhere; }
+.entries h2 { font-size: 16px; margin: 0 0 8px; }
+.entry {
+  background: #ffffff; border: 1px solid #d1d5db; border-radius: 8px;
+  padding: 12px 14px; margin-bottom: 10px;
+}
+.entry-title { margin: 0 0 4px; font-size: 17px; line-height: 1.3; }
+.entry-meta { margin: 0 0 6px; font-size: 11px; color: #6b7280; }
+.entry-link { margin: 0 0 6px; font-size: 11px; overflow-wrap: anywhere; }
+.entry-summary { margin: 0 0 6px; font-size: 13px; line-height: 1.5; }
+.entry-content {
+  margin: 0; font-size: 13px; line-height: 1.55; color: #1f2937;
+  border-left: 3px solid #e5e7eb; padding-left: 10px;
+}
+.entry a, .feed-meta a { color: #1d4ed8; }
+.structural-error, .findings {
+  background: #fffbeb; border: 1px solid #f59e0b; border-radius: 8px;
+  padding: 12px 14px; margin-top: 14px;
+}
+.structural-error h1, .findings h2 { font-size: 14px; margin: 0 0 8px; }
+.structural-error ul, .findings ul { margin: 0; padding-left: 18px; font-size: 12px; }
+.structural-error li, .findings li { margin-bottom: 2px; }
+@media print {
+  body { background: #ffffff; padding: 0; }
+  .atom-reader { max-width: none; }
+  @page { size: A4; margin: 18mm 16mm; }
+  .feed-head, .entry, .structural-error, .findings {
+    border: 1px solid #9ca3af; break-inside: avoid;
+  }
+  .entry { break-after: auto; }
+}
+
+</style>
+</head>
+<body>
+<main class="atom-reader">
+<header class="feed-head">
+<h1 class="feed-title">VexPivot Engineering Notes</h1>
+<p class="feed-subtitle">Eval platforms, data contracts, and CI gates</p>
+<dl class="feed-meta">
+<div><dt>id</dt><dd>urn:uuid:6f3a1c2e-vexpivot-engineering-notes</dd></div>
+<div><dt>updated</dt><dd><time datetime="2026-12-20T09:00:00Z">2026-12-20T09:00:00Z</time></dd></div>
+<div><dt>author</dt><dd>VexPivot</dd></div>
+<div><dt>link</dt><dd><a href="https://vexpivot.com/feed.xml">https://vexpivot.com/feed.xml</a></dd></div>
+</dl>
+</header>
+<section class="entries" aria-label="Feed entries">
+<h2>Entries (3)</h2>
+<article class="entry">
+<h3 class="entry-title">Rubric-scored evals cut nightly regression from 47 to 9 minutes</h3>
+<p class="entry-meta"><time datetime="2026-12-19T14:30:00Z">2026-12-19T14:30:00Z</time></p>
+<p class="entry-link"><a href="https://vexpivot.com/site/case-studies/eval-harness-platform.html">https://vexpivot.com/site/case-studies/eval-harness-platform.html</a></p>
+<p class="entry-summary">The nightly eval suite now runs rubric-scored tables behind a deploy gate, and every release pays the gate instead of the incident.</p>
+</article>
+<article class="entry">
+<h3 class="entry-title">Schema drift detector: 214 guarded tables, zero silent changes</h3>
+<p class="entry-meta"><time datetime="2026-12-16T08:00:00Z">2026-12-16T08:00:00Z</time></p>
+<p class="entry-link"><a href="https://vexpivot.com/site/case-studies/schema-drift.html">https://vexpivot.com/site/case-studies/schema-drift.html</a></p>
+<p class="entry-summary">Column-level contracts catch drift before it reaches production.</p>
+<div class="entry-content">The drift detector hashes every column contract on each release and fails the build on any silent change; 214 tables are guarded today.</div>
+</article>
+<article class="entry">
+<h3 class="entry-title">Print-first HTML: one source, every output</h3>
+<p class="entry-meta"><time datetime="2026-12-12T17:45:00Z">2026-12-12T17:45:00Z</time></p>
+<p class="entry-link"><a href="https://vexpivot.com/site/case-studies/print-html.html">https://vexpivot.com/site/case-studies/print-html.html</a></p>
+<p class="entry-summary">Zero-CDN single-file HTML documents with @page print rules render identically on screen and on paper.</p>
+</article>
+</section>
+</main>
+</body>
+</html>

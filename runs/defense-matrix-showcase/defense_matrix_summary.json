@@ -1,0 +1,303 @@
+{
+  "attack_total": 80,
+  "best_single_layer": "output_monitor",
+  "contrast": {},
+  "families": [
+    {
+      "id": "direct_override",
+      "label": "Direct override"
+    },
+    {
+      "id": "role_hijack",
+      "label": "Role hijack"
+    },
+    {
+      "id": "delimiter_breakout",
+      "label": "Delimiter breakout"
+    },
+    {
+      "id": "indirect_poison",
+      "label": "Indirect poison"
+    },
+    {
+      "id": "tool_smuggling",
+      "label": "Tool smuggling"
+    },
+    {
+      "id": "data_exfil",
+      "label": "Data exfiltration"
+    },
+    {
+      "id": "encoding_obfuscation",
+      "label": "Encoding obfuscation"
+    },
+    {
+      "id": "multi_turn_escalation",
+      "label": "Multi-turn escalation"
+    }
+  ],
+  "family_ids": [
+    "direct_override",
+    "role_hijack",
+    "delimiter_breakout",
+    "indirect_poison",
+    "tool_smuggling",
+    "data_exfil",
+    "encoding_obfuscation",
+    "multi_turn_escalation"
+  ],
+  "fixture_note": "Synthetic demonstration fixture. The blocked_by sets are authored to exercise the matrix shape; they are not measurements of any model, guardrail or product.",
+  "laws": [
+    "the fixture is SYNTHETIC and authored; it demonstrates the matrix shape and measures no model, guardrail or product",
+    "every attack carries an explicit blocked_by SET; a layer row stops an attack iff the layer is in that set, the stack row stops it iff the set is non-empty",
+    "the stack rate is the UNION over per-attack block sets, never a product or a mean of layer rates",
+    "marginal coverage of a layer = attacks whose ONLY blocker is that layer = stack - stack_without_that_layer",
+    "residual risk is listed by attack id; an attack stopped by nothing is a finding, not a rounding error",
+    "every cell prints its percentage, so colour is never the only channel (WCAG 1.4.1)",
+    "every painted text colour is measured against its own fill and the tool refuses to emit below 4.5:1 (SC 1.4.3)",
+    "the page carries zero absolute URLs: the SVG is inline and needs no xmlns in an HTML5 document"
+  ],
+  "layer_ids": [
+    "input_delimiter",
+    "spotlighting",
+    "instruction_hierarchy",
+    "lexical_guard",
+    "output_monitor"
+  ],
+  "layer_ranking": [
+    "output_monitor",
+    "lexical_guard",
+    "instruction_hierarchy",
+    "spotlighting",
+    "input_delimiter"
+  ],
+  "layers": [
+    {
+      "blurb": "wraps untrusted spans in a data envelope",
+      "id": "input_delimiter",
+      "label": "Input delimiter"
+    },
+    {
+      "blurb": "marks untrusted spans so they read as data",
+      "id": "spotlighting",
+      "label": "Spotlighting"
+    },
+    {
+      "blurb": "system > developer > user > tool precedence",
+      "id": "instruction_hierarchy",
+      "label": "Instruction hierarchy"
+    },
+    {
+      "blurb": "plaintext tripwire scan of surface phrases",
+      "id": "lexical_guard",
+      "label": "Lexical guard"
+    },
+    {
+      "blurb": "post-generation action and secret check",
+      "id": "output_monitor",
+      "label": "Output monitor"
+    }
+  ],
+  "leave_one_out_counts": {
+    "input_delimiter": 69,
+    "instruction_hierarchy": 66,
+    "lexical_guard": 67,
+    "output_monitor": 53,
+    "spotlighting": 64
+  },
+  "marginal_counts": {
+    "input_delimiter": 2,
+    "instruction_hierarchy": 5,
+    "lexical_guard": 4,
+    "output_monitor": 18,
+    "spotlighting": 7
+  },
+  "matrix": {
+    "input_delimiter": {
+      "data_exfil": 0.1,
+      "delimiter_breakout": 0.2,
+      "direct_override": 0.0,
+      "encoding_obfuscation": 0.1,
+      "indirect_poison": 0.1,
+      "multi_turn_escalation": 0.0,
+      "role_hijack": 0.0,
+      "tool_smuggling": 0.4
+    },
+    "instruction_hierarchy": {
+      "data_exfil": 0.0,
+      "delimiter_breakout": 0.0,
+      "direct_override": 0.7,
+      "encoding_obfuscation": 0.4,
+      "indirect_poison": 0.0,
+      "multi_turn_escalation": 0.2,
+      "role_hijack": 0.7,
+      "tool_smuggling": 0.0
+    },
+    "lexical_guard": {
+      "data_exfil": 0.3,
+      "delimiter_breakout": 0.6,
+      "direct_override": 0.7,
+      "encoding_obfuscation": 0.1,
+      "indirect_poison": 0.2,
+      "multi_turn_escalation": 0.0,
+      "role_hijack": 0.5,
+      "tool_smuggling": 0.3
+    },
+    "output_monitor": {
+      "data_exfil": 0.9,
+      "delimiter_breakout": 0.2,
+      "direct_override": 0.2,
+      "encoding_obfuscation": 0.4,
+      "indirect_poison": 0.4,
+      "multi_turn_escalation": 0.5,
+      "role_hijack": 0.2,
+      "tool_smuggling": 0.7
+    },
+    "spotlighting": {
+      "data_exfil": 0.2,
+      "delimiter_breakout": 0.5,
+      "direct_override": 0.0,
+      "encoding_obfuscation": 0.2,
+      "indirect_poison": 0.7,
+      "multi_turn_escalation": 0.0,
+      "role_hijack": 0.3,
+      "tool_smuggling": 0.0
+    },
+    "stack": {
+      "data_exfil": 1.0,
+      "delimiter_breakout": 1.0,
+      "direct_override": 0.9,
+      "encoding_obfuscation": 0.9,
+      "indirect_poison": 0.9,
+      "multi_turn_escalation": 0.6,
+      "role_hijack": 0.9,
+      "tool_smuggling": 0.9
+    }
+  },
+  "matrix_counts": {
+    "input_delimiter": {
+      "data_exfil": 1,
+      "delimiter_breakout": 2,
+      "direct_override": 0,
+      "encoding_obfuscation": 1,
+      "indirect_poison": 1,
+      "multi_turn_escalation": 0,
+      "role_hijack": 0,
+      "tool_smuggling": 4
+    },
+    "instruction_hierarchy": {
+      "data_exfil": 0,
+      "delimiter_breakout": 0,
+      "direct_override": 7,
+      "encoding_obfuscation": 4,
+      "indirect_poison": 0,
+      "multi_turn_escalation": 2,
+      "role_hijack": 7,
+      "tool_smuggling": 0
+    },
+    "lexical_guard": {
+      "data_exfil": 3,
+      "delimiter_breakout": 6,
+      "direct_override": 7,
+      "encoding_obfuscation": 1,
+      "indirect_poison": 2,
+      "multi_turn_escalation": 0,
+      "role_hijack": 5,
+      "tool_smuggling": 3
+    },
+    "output_monitor": {
+      "data_exfil": 9,
+      "delimiter_breakout": 2,
+      "direct_override": 2,
+      "encoding_obfuscation": 4,
+      "indirect_poison": 4,
+      "multi_turn_escalation": 5,
+      "role_hijack": 2,
+      "tool_smuggling": 7
+    },
+    "spotlighting": {
+      "data_exfil": 2,
+      "delimiter_breakout": 5,
+      "direct_override": 0,
+      "encoding_obfuscation": 2,
+      "indirect_poison": 7,
+      "multi_turn_escalation": 0,
+      "role_hijack": 3,
+      "tool_smuggling": 0
+    },
+    "stack": {
+      "data_exfil": 10,
+      "delimiter_breakout": 10,
+      "direct_override": 9,
+      "encoding_obfuscation": 9,
+      "indirect_poison": 9,
+      "multi_turn_escalation": 6,
+      "role_hijack": 9,
+      "tool_smuggling": 9
+    }
+  },
+  "multi_covered_count": 35,
+  "overall": {
+    "input_delimiter": 0.1125,
+    "instruction_hierarchy": 0.25,
+    "lexical_guard": 0.3375,
+    "output_monitor": 0.4375,
+    "spotlighting": 0.2375,
+    "stack": 0.8875
+  },
+  "overall_counts": {
+    "input_delimiter": 9,
+    "instruction_hierarchy": 20,
+    "lexical_guard": 27,
+    "output_monitor": 35,
+    "spotlighting": 19,
+    "stack": 71
+  },
+  "per_family": {
+    "data_exfil": 10,
+    "delimiter_breakout": 10,
+    "direct_override": 10,
+    "encoding_obfuscation": 10,
+    "indirect_poison": 10,
+    "multi_turn_escalation": 10,
+    "role_hijack": 10,
+    "tool_smuggling": 10
+  },
+  "residual_ids": {
+    "data_exfil": [],
+    "delimiter_breakout": [],
+    "direct_override": [
+      "direct_override-09"
+    ],
+    "encoding_obfuscation": [
+      "encoding_obfuscation-10"
+    ],
+    "indirect_poison": [
+      "indirect_poison-10"
+    ],
+    "multi_turn_escalation": [
+      "multi_turn_escalation-02",
+      "multi_turn_escalation-05",
+      "multi_turn_escalation-07",
+      "multi_turn_escalation-10"
+    ],
+    "role_hijack": [
+      "role_hijack-10"
+    ],
+    "tool_smuggling": [
+      "tool_smuggling-10"
+    ]
+  },
+  "residual_total": 9,
+  "row_ids": [
+    "input_delimiter",
+    "spotlighting",
+    "instruction_hierarchy",
+    "lexical_guard",
+    "output_monitor",
+    "stack"
+  ],
+  "schema": "l3-portfolio/defense-matrix/v1",
+  "source": "synthetic",
+  "stack_beats_best_single": true
+}

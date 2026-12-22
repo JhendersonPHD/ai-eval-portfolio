@@ -1,0 +1,405 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval Cost Estimator — what one LLM-judge eval run costs | Jonathon Henderson, PhD</title>
+<meta name="description" content="Interactive estimator: dataset size, average tokens, judge calls per item and model rates in; generation cost, judge cost, total, cost per item, judge share of total and items-within-budget out. Self-contained, offline, zero CDN, deterministic.">
+<meta property="og:title" content="Eval Cost Estimator — what one LLM-judge eval run costs | Jonathon Henderson, PhD">
+<meta property="og:description" content="Interactive estimator: dataset size, average tokens, judge calls per item and model rates in; generation cost, judge cost, total, cost per item, judge share of total and items-within-budget out. Self-contained, offline, zero CDN, deterministic.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/eval-cost-estimator.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Eval Cost Estimator — what one LLM-judge eval run costs">
+<meta name="twitter:description" content="Cost = calls × tokens per call × price per token. Estimate a full LLM-judge eval run — generation and judge — plus budget capacity, offline and deterministic.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/eval-cost-estimator.html">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Eval Cost Estimator",
+  "description": "Deterministic client-side estimator mapping (dataset size, average tokens per item, judge calls per item, judge tokens per call, model and judge $/Mtok rates) to generation cost, judge cost, total cost, cost per item, judge share of total, and items affordable within a budget.",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "isAccessibleForFree": true
+}
+</script>
+<style>
+/* ===========================================================================
+   eval-cost-estimator.html — standalone page. Obsidian palette variables
+   mirror site/audit-scope-estimator.html (same values; inline so the page is
+   dependency-free and works if moved). Zero CDN, zero network, zero fonts.
+   =========================================================================== */
+:root{
+  --l-bg:#07090e; --l-bg-2:#0a0e15;
+  --l-panel:#0e131c; --l-panel-2:#131a25; --l-panel-3:#18202d;
+  --l-fg:#eef2f8; --l-fg-2:#b9c5d8; --l-fg-3:#8494ab;
+  --l-em:#3ee0a8; --l-em-soft:rgba(62,224,168,.14);
+  --l-cy:#3ad6f2; --l-am:#f7b955;
+  --l-line:#233046; --l-danger:#ff8f8f;
+}
+*{box-sizing:border-box}
+html{color-scheme:dark}
+body{
+  margin:0; background:var(--l-bg); color:var(--l-fg);
+  font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+.ece-wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
+.ece-head h1{font-size:1.7rem;margin:0 0 6px;color:var(--l-fg)}
+.ece-head p{margin:0 0 24px;color:var(--l-fg-2);max-width:70ch}
+.ece-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media (max-width:760px){.ece-grid{grid-template-columns:1fr}}
+.ece-panel{
+  background:var(--l-panel);border:1px solid var(--l-line);border-radius:12px;
+  padding:20px;
+}
+.ece-panel h2{font-size:1.05rem;margin:0 0 14px;color:var(--l-cy)}
+fieldset{border:1px solid var(--l-line);border-radius:10px;margin:0 0 16px;padding:12px 14px}
+legend{color:var(--l-fg-2);font-weight:600;padding:0 6px;font-size:.92rem}
+label{display:block;color:var(--l-fg-2);cursor:pointer}
+.ece-row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:8px 0}
+.ece-row input[type=number]{
+  background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:8px;
+  color:var(--l-fg);padding:8px 10px;font:inherit;width:140px;text-align:right;
+}
+.ece-hint{color:var(--l-fg-3);font-size:.85rem;margin:4px 0 0}
+.ece-out-row{display:flex;align-items:baseline;justify-content:space-between;gap:10px;
+  border-bottom:1px dashed var(--l-line);padding:7px 0}
+.ece-out-row dt{color:var(--l-fg-2);font-size:.92rem;margin:0}
+.ece-out-row dd{margin:0;font-weight:700;color:var(--l-fg);font-variant-numeric:tabular-nums}
+.ece-out-row.ece-total dd{color:var(--l-em);font-size:1.3rem}
+.ece-out-row.ece-judge dd{color:var(--l-am)}
+dl{margin:0}
+.ece-bar{height:10px;border-radius:5px;background:var(--l-panel-3);overflow:hidden;margin:6px 0 2px}
+.ece-bar>span{display:block;height:100%;background:var(--l-am);width:0}
+.ece-share-note{color:var(--l-fg-3);font-size:.85rem;margin:0 0 10px}
+.ece-status{margin:12px 0 0;color:var(--l-fg-2);font-size:.92rem;min-height:1.4em}
+.ece-status[data-bad="1"]{color:var(--l-danger)}
+.ece-formulas{background:var(--l-panel);border:1px solid var(--l-line);border-radius:12px;
+  padding:20px;margin-top:20px}
+.ece-formulas h2{font-size:1.05rem;margin:0 0 10px;color:var(--l-cy)}
+.ece-formulas code{
+  display:block;background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:8px;
+  padding:8px 12px;margin:6px 0;color:var(--l-fg);font-size:.9rem;overflow-x:auto;
+}
+.ece-formulas p{color:var(--l-fg-2);max-width:75ch}
+.ece-foot{margin-top:24px;color:var(--l-fg-3);font-size:.88rem}
+.ece-foot a{color:var(--l-cy)}
+.ece-noscript{background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:10px;
+  padding:12px 14px;color:var(--l-fg-2);margin-top:16px}
+</style>
+</head>
+<body>
+<div class="ece-wrap">
+  <header class="ece-head">
+    <h1>Eval Cost Estimator</h1>
+    <p>What does one LLM-judge eval run actually cost? Feed dataset size, average tokens,
+    judge calls and model rates; get generation cost, judge cost, the total, cost per item,
+    the judge's share of the bill, and how many items a budget affords. Deterministic,
+    offline, zero dependencies — the same numbers the shipped core computes.</p>
+  </header>
+
+  <div class="ece-grid">
+    <section class="ece-panel" aria-labelledby="ece-inputs-h">
+      <h2 id="ece-inputs-h">Inputs</h2>
+      <fieldset>
+        <legend>Dataset</legend>
+        <div class="ece-row">
+          <label for="ece-dataset-size">Dataset size (eval items)</label>
+          <input id="ece-dataset-size" type="number" min="0" step="any" value="2000">
+        </div>
+        <div class="ece-row">
+          <label for="ece-avg-tokens">Avg tokens per item (generation)</label>
+          <input id="ece-avg-tokens" type="number" min="0" step="any" value="1700">
+        </div>
+        <p class="ece-hint">Prompt + completion tokens the model under test emits per item.</p>
+      </fieldset>
+      <fieldset>
+        <legend>LLM judge</legend>
+        <div class="ece-row">
+          <label for="ece-judge-calls">Judge calls per item</label>
+          <input id="ece-judge-calls" type="number" min="0" step="any" value="3">
+        </div>
+        <div class="ece-row">
+          <label for="ece-judge-tokens">Avg tokens per judge call</label>
+          <input id="ece-judge-tokens" type="number" min="0" step="any" value="1700">
+        </div>
+        <p class="ece-hint">One criterion judged separately is one more call. 0 calls = no judge.</p>
+      </fieldset>
+      <fieldset>
+        <legend>Rates (USD per million tokens)</legend>
+        <div class="ece-row">
+          <label for="ece-model-rate">Model under test</label>
+          <input id="ece-model-rate" type="number" min="0" step="any" value="3">
+        </div>
+        <div class="ece-row">
+          <label for="ece-judge-rate">Judge model</label>
+          <input id="ece-judge-rate" type="number" min="0" step="any" value="0.6">
+        </div>
+      </fieldset>
+      <fieldset>
+        <legend>Budget (optional)</legend>
+        <div class="ece-row">
+          <label for="ece-budget">Budget, USD</label>
+          <input id="ece-budget" type="number" min="0" step="any" value="50">
+        </div>
+        <p class="ece-hint">Drives the items-within-budget row only.</p>
+      </fieldset>
+    </section>
+
+    <section class="ece-panel" aria-labelledby="ece-output-h">
+      <h2 id="ece-output-h">Estimated cost of one run</h2>
+      <dl>
+        <div class="ece-out-row"><dt>Generation tokens</dt><dd id="ece-gen-tokens">—</dd></div>
+        <div class="ece-out-row"><dt>Generation cost</dt><dd id="ece-gen-cost">—</dd></div>
+        <div class="ece-out-row ece-judge"><dt>Judge cost</dt><dd id="ece-judge-cost">—</dd></div>
+        <div class="ece-out-row ece-total"><dt>Total cost</dt><dd id="ece-total-cost">—</dd></div>
+        <div class="ece-out-row"><dt>Cost per item</dt><dd id="ece-per-item">—</dd></div>
+        <div class="ece-out-row"><dt>Cost per 1,000 items</dt><dd id="ece-per-1k">—</dd></div>
+      </dl>
+      <div class="ece-bar" aria-hidden="true"><span id="ece-judge-bar"></span></div>
+      <p class="ece-share-note" id="ece-judge-share">Judge share of total: —</p>
+      <div class="ece-out-row"><dt>Items within budget</dt><dd id="ece-capacity">—</dd></div>
+      <p class="ece-status" id="ece-status" role="status" aria-live="polite"></p>
+      <noscript>
+        <p class="ece-noscript">JavaScript is off, so the live numbers below cannot compute.
+        The formulas, laws and provenance on this page are plain HTML and remain fully
+        readable without JS.</p>
+      </noscript>
+    </section>
+  </div>
+
+  <section class="ece-formulas" aria-labelledby="ece-formulas-h">
+    <h2 id="ece-formulas-h">The formulas (disclosed in full)</h2>
+    <p>The cost law this page ships — and the one the source below states:
+    cost per run = calls × tokens per call × price per token.</p>
+    <code>generation_tokens = dataset_size × avg_tokens_per_item</code>
+    <code>generation_cost_usd = generation_tokens / 1,000,000 × model_rate_usd_per_mtok</code>
+    <code>judge_tokens = dataset_size × judge_calls_per_item × judge_tokens_per_call</code>
+    <code>judge_cost_usd = judge_tokens / 1,000,000 × judge_rate_usd_per_mtok</code>
+    <code>total_cost_usd = generation_cost_usd + judge_cost_usd</code>
+    <code>judge_share_of_total = judge_cost_usd / total_cost_usd  (0 when total is 0)</code>
+    <code>cost_per_item_usd = total_cost_usd / dataset_size  (0 when dataset_size is 0)</code>
+    <code>cost_per_1k_items_usd = cost_per_item_usd × 1,000</code>
+    <code>items_within_budget = floor(budget_usd / cost_per_item_usd)  (null = unbounded when cost_per_item_usd is 0)</code>
+    <p>Every argument is validated before use: a non-number, NaN, Infinity or a negative
+    value raises, never silently returns NaN. Rates are USD per million tokens; the judge
+    may be a cheaper model than the system under test, which is exactly why judge share
+    is reported separately.</p>
+  </section>
+
+  <footer class="ece-foot">
+    <p>Provenance: the cost law and the “judge calls dominate eval bills” observation follow
+    <a href="https://slancha.ai/llm-eval-cost">slancha.ai/llm-eval-cost</a>
+    (cost per run = calls × tokens per call × price per token; HELM reports $85–$10,926 per
+    model through paid APIs). Worked example here mirrors its shape: 2,000 examples × 3
+    separately-judged criteria. This estimator is a calculator, not a measurement of any
+    specific fleet run — the numbers move when you move the inputs.</p>
+    <p><a href="https://jonathonhendersonphd.com/">Jonathon Henderson, PhD</a> ·
+    <a href="https://jonathonhendersonphd.com/audit-scope-estimator.html">Audit Scope Estimator</a> ·
+    <a href="https://jonathonhendersonphd.com/tradeoff-calculator.html">Tradeoff Calculator</a></p>
+  </footer>
+</div>
+
+<script id="eval-cost-core">
+/* eval-cost-core — the SHIPPED math of site/eval-cost-estimator.html.
+   Schema: l3-portfolio/eval-cost-estimator/v1.
+   Pure functions, zero dependencies, fail-closed: every argument is
+   validated before use and a bad input raises TypeError, never NaN.
+   Dual-exported (CommonJS for the node-driven pins, globalThis for the
+   browser) exactly like tradeoff-calculator.html's tradeoff-core.
+
+   Formulas (the page discloses the same lines to the reader):
+     generation_tokens = dataset_size * avg_tokens_per_item
+     generation_cost   = generation_tokens / 1e6 * model_rate_usd_per_mtok
+     judge_tokens      = dataset_size * judge_calls_per_item * judge_tokens_per_call
+     judge_cost        = judge_tokens / 1e6 * judge_rate_usd_per_mtok
+     total_cost        = generation_cost + judge_cost
+     judge_share       = judge_cost / total_cost        (0 when total is 0)
+     cost_per_item     = total_cost / dataset_size      (0 when dataset_size is 0)
+     items_within_budget = floor(budget_usd / cost_per_item)  (null when cost_per_item is 0)
+
+   Validation law: every field must be a finite number; every field must be
+   >= 0. Anything else raises TypeError with the field name in the message.
+*/
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.evalCostCore = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+  var SCHEMA = "l3-portfolio/eval-cost-estimator/v1";
+
+  function req(name, value, min) {
+    if (typeof value !== "number" || !Number.isFinite(value)) {
+      throw new TypeError(name + " must be a finite number, got " + String(value));
+    }
+    if (value < min) {
+      throw new TypeError(name + " must be >= " + min + ", got " + String(value));
+    }
+    return value;
+  }
+
+  function validateRunCost(i) {
+    if (i === null || typeof i !== "object") {
+      throw new TypeError("input must be an object, got " + String(i));
+    }
+    return {
+      datasetSize: req("datasetSize", i.datasetSize, 0),
+      avgTokensPerItem: req("avgTokensPerItem", i.avgTokensPerItem, 0),
+      judgeCallsPerItem: req("judgeCallsPerItem", i.judgeCallsPerItem, 0),
+      judgeTokensPerCall: req("judgeTokensPerCall", i.judgeTokensPerCall, 0),
+      modelRateUsdPerMtok: req("modelRateUsdPerMtok", i.modelRateUsdPerMtok, 0),
+      judgeRateUsdPerMtok: req("judgeRateUsdPerMtok", i.judgeRateUsdPerMtok, 0)
+    };
+  }
+
+  function estimateRunCost(input) {
+    var v = validateRunCost(input);
+    var generationTokens = v.datasetSize * v.avgTokensPerItem;
+    var generationCostUsd = generationTokens / 1e6 * v.modelRateUsdPerMtok;
+    var judgeTokens = v.datasetSize * v.judgeCallsPerItem * v.judgeTokensPerCall;
+    var judgeCostUsd = judgeTokens / 1e6 * v.judgeRateUsdPerMtok;
+    var totalCostUsd = generationCostUsd + judgeCostUsd;
+    var judgeShareOfTotal = totalCostUsd > 0 ? judgeCostUsd / totalCostUsd : 0;
+    var costPerItemUsd = v.datasetSize > 0 ? totalCostUsd / v.datasetSize : 0;
+    return {
+      schema: SCHEMA,
+      generationTokens: generationTokens,
+      generationCostUsd: generationCostUsd,
+      judgeTokens: judgeTokens,
+      judgeCostUsd: judgeCostUsd,
+      totalCostUsd: totalCostUsd,
+      judgeShareOfTotal: judgeShareOfTotal,
+      costPerItemUsd: costPerItemUsd,
+      costPer1kItemsUsd: costPerItemUsd * 1000
+    };
+  }
+
+  function validateBudget(input) {
+    if (input === null || typeof input !== "object") {
+      throw new TypeError("input must be an object, got " + String(input));
+    }
+    return {
+      budgetUsd: req("budgetUsd", input.budgetUsd, 0),
+      avgTokensPerItem: req("avgTokensPerItem", input.avgTokensPerItem, 0),
+      judgeCallsPerItem: req("judgeCallsPerItem", input.judgeCallsPerItem, 0),
+      judgeTokensPerCall: req("judgeTokensPerCall", input.judgeTokensPerCall, 0),
+      modelRateUsdPerMtok: req("modelRateUsdPerMtok", input.modelRateUsdPerMtok, 0),
+      judgeRateUsdPerMtok: req("judgeRateUsdPerMtok", input.judgeRateUsdPerMtok, 0)
+    };
+  }
+
+  function itemsWithinBudget(input) {
+    var v = validateBudget(input);
+    var costPerItemUsd =
+      (v.avgTokensPerItem * v.modelRateUsdPerMtok +
+       v.judgeCallsPerItem * v.judgeTokensPerCall * v.judgeRateUsdPerMtok) / 1e6;
+    if (costPerItemUsd === 0) {
+      return {
+        schema: SCHEMA,
+        budgetUsd: v.budgetUsd,
+        costPerItemUsd: 0,
+        items: null,
+        totalCostUsdAtItems: null
+      };
+    }
+    var items = Math.floor(v.budgetUsd / costPerItemUsd);
+    return {
+      schema: SCHEMA,
+      budgetUsd: v.budgetUsd,
+      costPerItemUsd: costPerItemUsd,
+      items: items,
+      totalCostUsdAtItems: items * costPerItemUsd
+    };
+  }
+
+  return {
+    schema: SCHEMA,
+    estimateRunCost: estimateRunCost,
+    itemsWithinBudget: itemsWithinBudget
+  };
+});
+</script>
+
+<script id="eval-cost-ui">
+/* eval-cost-ui — browser wiring only. Reads the seven inputs, calls the
+   shipped core, paints the results and the aria-live status line. No math
+   lives here: every number comes from eval-cost-core. */
+(function () {
+  "use strict";
+  var core = (typeof globalThis !== "undefined" && globalThis.evalCostCore) ||
+             (typeof module === "object" && module.exports) || window.evalCostCore;
+  function $(id) { return document.getElementById(id); }
+  var FIELDS = [
+    ["ece-dataset-size", "datasetSize"],
+    ["ece-avg-tokens", "avgTokensPerItem"],
+    ["ece-judge-calls", "judgeCallsPerItem"],
+    ["ece-judge-tokens", "judgeTokensPerCall"],
+    ["ece-model-rate", "modelRateUsdPerMtok"],
+    ["ece-judge-rate", "judgeRateUsdPerMtok"]
+  ];
+  function money(x, dp) {
+    return "$" + x.toLocaleString("en-US", {minimumFractionDigits: dp, maximumFractionDigits: dp});
+  }
+  function count(x) {
+    return x.toLocaleString("en-US", {maximumFractionDigits: 0});
+  }
+  function compute() {
+    var status = $("ece-status");
+    var input = {};
+    var bad = [];
+    FIELDS.forEach(function (pair) {
+      var raw = $(pair[0]).value.trim();
+      var n = raw === "" ? NaN : Number(raw);
+      if (!Number.isFinite(n) || n < 0) { bad.push(pair[0]); }
+      input[pair[1]] = n;
+    });
+    var budgetRaw = $("ece-budget").value.trim();
+    var budget = budgetRaw === "" ? 0 : Number(budgetRaw);
+    if (!Number.isFinite(budget) || budget < 0) { bad.push("ece-budget"); }
+    if (bad.length) {
+      status.setAttribute("data-bad", "1");
+      status.textContent = "Fix the highlighted inputs — every field must be a non-negative number.";
+      return;
+    }
+    status.removeAttribute("data-bad");
+    var r = core.estimateRunCost(input);
+    $("ece-gen-tokens").textContent = count(r.generationTokens);
+    $("ece-gen-cost").textContent = money(r.generationCostUsd, 2);
+    $("ece-judge-cost").textContent = money(r.judgeCostUsd, 2);
+    $("ece-total-cost").textContent = money(r.totalCostUsd, 2);
+    $("ece-per-item").textContent = "$" + r.costPerItemUsd.toFixed(5);
+    $("ece-per-1k").textContent = money(r.costPer1kItemsUsd, 2);
+    var pct = r.judgeShareOfTotal * 100;
+    $("ece-judge-bar").style.width = pct.toFixed(1) + "%";
+    $("ece-judge-share").textContent =
+      "Judge share of total: " + pct.toFixed(1) + "%" +
+      (pct >= 50 ? " — the judge is the bigger half of this bill." : "");
+    if (budget > 0) {
+      var cap = core.itemsWithinBudget({
+        budgetUsd: budget,
+        avgTokensPerItem: input.avgTokensPerItem,
+        judgeCallsPerItem: input.judgeCallsPerItem,
+        judgeTokensPerCall: input.judgeTokensPerCall,
+        modelRateUsdPerMtok: input.modelRateUsdPerMtok,
+        judgeRateUsdPerMtok: input.judgeRateUsdPerMtok
+      });
+      $("ece-capacity").textContent = cap.items === null
+        ? "unbounded (cost per item is $0)"
+        : count(cap.items) + " items";
+    } else {
+      $("ece-capacity").textContent = "— (set a budget > 0)";
+    }
+    status.textContent = "One run of " + count(input.datasetSize) + " items: " +
+      money(r.totalCostUsd, 2) + " total, judge share " + pct.toFixed(1) + "%.";
+  }
+  FIELDS.map(function (p) { return p[0]; }).concat(["ece-budget"]).forEach(function (id) {
+    $(id).addEventListener("input", compute);
+  });
+  compute();
+})();
+</script>
+</body>
+</html>

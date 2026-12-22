@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CS 37 — Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture — Jonathon Henderson</title>
+<meta name="description" content="A seeded six-problem, 70-trial fixture run through the unbiased pass@k estimator with a z=1.96 normal-approximation confidence band and a threshold-defined elbow rule: mean pass@k rises from 58.3% at k=1 to 99.0% at the elbow k*=4, and every artifact re-derives bit-for-bit from the input JSON.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/pass-at-k-confidence-bands.html">
+<meta property="og:title" content="CS 37 — Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture">
+<meta property="og:description" content="A seeded six-problem, 70-trial fixture run through the unbiased pass@k estimator with a z=1.96 normal-approximation confidence band and a threshold-defined elbow rule: mean pass@k rises from 58.3% at k=1 to 99.0% at the elbow k*=4, and every artifact re-derives bit-for-bit from the input JSON.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/pass-at-k-confidence-bands.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 37 — Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture">
+<meta name="twitter:description" content="A seeded six-problem, 70-trial fixture run through the unbiased pass@k estimator with a z=1.96 normal-approximation confidence band and a threshold-defined elbow rule: mean pass@k rises from 58.3% at k=1 to 99.0% at the elbow k*=4, and every artifact re-derives bit-for-bit from the input JSON.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 37 — Pass@k Confidence Bands & Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture",
+  "description": "A seeded six-problem, 70-trial fixture run through the unbiased pass@k estimator with a z=1.96 normal-approximation confidence band and a threshold-defined elbow rule: mean pass@k rises from 58.3% at k=1 to 99.0% at the elbow k*=4, and every artifact re-derives bit-for-bit from the input JSON.",
+  "url": "https://jonathonhendersonphd.com/pass-at-k-confidence-bands.html",
+  "datePublished": "2026-12-22",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson, PhD"
+  }
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+  <p class="eyebrow">Case Study 37 · Sampling-Based Evaluation · Estimator &amp; Confidence-Band Method</p>
+  <h1>Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture</h1>
+  <p><strong>Date:</strong> 2026-12-22 · <strong>Fixture:</strong> <code>tools/pass_at_k_confidence_example.json</code> (6 problems, 70 trials) · <strong>Band:</strong> <code>ci_z=1.96</code> · <strong>Elbow threshold:</strong> <code>1.0</code> point · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/pass-at-k-confidence">runs/pass-at-k-confidence/</a></p>
+
+  <section aria-labelledby="exec" id="deep-dive">
+    <h2 id="exec">Executive Summary</h2>
+    <p>A <code>pass@k</code> number quoted without an interval is a point estimate pretending to be a measurement. This study pins the estimator and its uncertainty instead of a model: a <strong>seeded six-problem fixture</strong> (70 total trials) is pushed through the unbiased <code>pass@k</code> estimator, a normal-approximation 95% band is attached at every <code>k</code>, and the elbow <code>k*</code> is defined by a rule rather than by eye.</p>
+    <ul>
+      <li><strong>Mean <code>pass@1</code> is 58.3%</strong> (<code>58.3333</code>, band <code>[48.0032, 68.6634]</code>, <code>se=5.2705</code>) over the six fixture problems — a single sample per problem leaves a 20.7-point interval.</li>
+      <li><strong>The elbow lands at <code>k*=4</code>, where mean <code>pass@k</code> is 99.0%</strong> (<code>98.9941</code>, band <code>[97.7629, 100.0]</code>, <code>se=0.6281</code>): four samples recover essentially the whole fixture, and the interval has collapsed from 20.7 points to 2.2.</li>
+      <li><strong>The gains flatten exactly where the rule says they should:</strong> <code>k=2</code> 84.6285, <code>k=3</code> 95.91, <code>k=4</code> 98.9941, <code>k=5</code> 99.7096, <code>k=6</code> 99.9534 — marginal gain falls below the 1.0-point threshold after <code>k*=4</code>.</li>
+      <li><strong>The fixture is honest about its own shape:</strong> four problems sit at 50.0% <code>pass@1</code> (<code>alpha4</code> 2/4, <code>beta6</code> 3/6, <code>gamma10</code> 5/10, <code>delta14</code> 7/14) and two at 75.0% (<code>eps16</code> 12/16, <code>zeta20</code> 15/20).</li>
+      <li><strong>Everything re-derives:</strong> the input fixture, the estimator, the SVG and <code>results.json</code> are all in this repository, so the command below regenerates the artifacts and fails if the committed ones drift.</li>
+    </ul>
+  </section>
+
+  <section aria-labelledby="charts">
+    <h2 id="charts">Measured Benchmark Chart</h2>
+    <figure style="margin:18px 0">
+      <img src="media/charts/pass-at-k-confidence/pass_at_k_confidence.svg" class="cs-chart-img" decoding="async" alt="Mean pass@k curve from k=1 to k=20 with a 95% confidence band, rising from 58.3% at k=1 to 99.0% at the elbow k*=4 and flattening to 100% by k=8" loading="lazy" width="900" height="560">
+      <figcaption style="margin-top:8px;font-size:0.9rem;opacity:0.85">Figure 1. Mean <code>pass@k</code> with a z=1.96 band over the six-problem fixture; the marked elbow <code>k*=4</code> is the largest <code>k</code> whose marginal gain clears the 1.0-point threshold.</figcaption>
+    </figure>
+  </section>
+
+  <section aria-labelledby="reading">
+    <h2 id="reading">How To Read The Curve</h2>
+    <p>Each problem contributes its own <code>pass@k</code> estimate at every <code>k</code> it can support, and the plotted mean is the average across the problems that contribute at that <code>k</code>. At <code>k=1</code> all six contribute, so the estimate is widest; by <code>k=8</code> the fixture is saturated at 100.0% with a zero-width band, which is a property of the fixture's small per-problem trial counts, not evidence of certainty.</p>
+    <p>The band is a normal approximation at <code>z=1.96</code> built from the standard error of the per-problem estimates. With six problems that approximation is optimistic in the tails: the per-problem spread at <code>k=1</code> (50.0% to 75.0%) is wider than the reported band suggests, so treat the band as a lower bound on the real uncertainty.</p>
+  </section>
+
+  <section aria-labelledby="crosslinks">
+    <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
+    <ul>
+      <li><strong>Estimator + renderer:</strong> <code>tools/pass_at_k_confidence_svg.py</code> (input JSON &rarr; SVG + <code>index.html</code> + <code>results.json</code>; exit 0 clean, 1 unreadable or drifted artifacts, 2 parse violations).</li>
+      <li><strong>Fixture:</strong> <code>tools/pass_at_k_confidence_example.json</code>.</li>
+      <li><strong>Artifacts:</strong> <code>runs/pass-at-k-confidence/</code> (<code>results.json</code>, <code>pass_at_k_confidence.svg</code>, <code>index.html</code>).</li>
+      <li><strong>Related live-model study:</strong> <a href="test-time-compute-memory-eval.html">CS 36 — Test-Time Compute Scaling &amp; Long-Horizon Memory Decay</a> (real 307-completion <code>Qwen4-35B-A3B</code> run).</li>
+      <li><strong>Related estimator study:</strong> <a href="test-time-compute-verifier-eval.html">CS 28 — Test-Time Compute Verifier Eval</a>.</li>
+    </ul>
+  </section>
+<!-- cs-evidence:start -->
+<section class="cs-evidence" aria-label="Study evidence: method, results, limitations, reproduce" style="margin:32px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)">
+  <section data-cs-section="method" style="margin:0 0 24px">
+    <h2>Method &mdash; How CS 37 — Pass@k Confidence Bands &amp; Elbow Detection Was Measured</h2>
+    <ol><li>Ran the unbiased pass@k estimator 1 - C(n-c,k)/C(n,k) over a seeded six-problem fixture (70 total trials) with per-problem n and c fixed by the fixture, so every curve point is reproducible bit-for-bit from the input JSON.</li><li>Attached a normal-approximation confidence band (z = 1.96) to each k from the standard error of the per-problem estimates, and published lo/hi alongside the mean instead of a bare point estimate.</li><li>Declared the elbow k* as the largest k &gt;= 2 whose marginal gain over the previous k is at least the 1.0-point threshold (the last qualifying k wins, so non-monotonic gains are honoured), which is a rule a reader can re-apply rather than an eyeballed kink.</li></ol>
+  </section>
+  <section data-cs-section="results" style="margin:0 0 24px">
+    <h2>Results Chart &mdash; Mean pass@k on the seeded fixture</h2>
+    <figure style="margin:0"><svg role="img" aria-label="Mean pass@k on the seeded fixture: 58.3% versus 99.0%" viewBox="0 0 480 132" width="480" height="132" style="max-width:100%;height:auto" data-cs-chart="before-after" data-cs-source="runs/pass-at-k-confidence/results.json" data-cs-source-pointers="before=/curve/0/mean@%;after=/curve/3/mean@%" data-cs-source-round="before=1;after=1"><text x="0" y="14" fill="currentColor" font-size="12">Mean pass@k on the seeded fixture</text><text x="0" y="40" fill="currentColor" font-size="11">k = 1</text><rect x="64" y="30" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="30" width="176.7" height="14" rx="7" fill="currentColor" opacity="0.55" data-cs-bar="before" data-cs-value="58.3%"/><text x="64" y="58" fill="currentColor" font-size="11">58.3% &mdash; single sample per problem</text><text x="0" y="84" fill="currentColor" font-size="11">k = 4 (elbow)</text><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.18"/><rect x="64" y="74" width="300.0" height="14" rx="7" fill="currentColor" opacity="0.85" data-cs-bar="after" data-cs-value="99.0%"/><text x="64" y="102" fill="currentColor" font-size="11">99.0% &mdash; elbow k*, CI [97.8, 100.0]</text><text x="0" y="126" fill="currentColor" font-size="10" opacity="0.7">Bar length is proportional to the measured value; both figures appear in the study text.</text></svg>
+      <figcaption style="font-size:13px;opacity:0.8">Pass@k on the same six-problem fixture, k = 1 versus the elbow k* = 4. Both values are quoted in the study text above.</figcaption>
+    </figure>
+  </section>
+  <section data-cs-section="limitations" style="margin:0 0 24px">
+    <h2>Limitations &mdash; What These Numbers Do Not Show</h2>
+    <ul><li>This is a seeded fixture, not a model benchmark: the six problems carry fixed success counts chosen by the input file, so the curve validates the estimator and the band, and says nothing about any model&#x27;s pass@k.</li><li>The band is a normal approximation at z = 1.96 over six problems, which understates tail risk at small n; the per-problem spread (50% to 75% at k = 1) is wider than the band suggests.</li><li>The elbow rule is threshold-dependent: k* = 4 is the largest k whose marginal gain clears the 1.0-point default, so a different --elbow value (or a fixture whose gains flatten earlier) moves k*.</li></ul>
+  </section>
+  <section data-cs-section="reproduce" data-cs-repro-scope="full" style="margin:0">
+    <h2>Reproduce &mdash; Copy-Paste Command</h2>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Full reproduction: the estimator, the fixture, and the artifacts are all in this repository, so the command below re-derives the numbers above from the input file and fails if the committed SVG or results drift from them.</p>
+    <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 tools/pass_at_k_confidence_svg.py tools/pass_at_k_confidence_example.json --out runs/pass-at-k-confidence/pass_at_k_confidence.svg --check runs/pass-at-k-confidence</code></pre>
+  </section>
+</section>
+<!-- cs-evidence:end -->
+</main>
+<footer class="cs-foot">
+  <div class="wrap">
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+  </div>
+</footer>
+<script src="app.js" defer></script>
+</body>
+</html>

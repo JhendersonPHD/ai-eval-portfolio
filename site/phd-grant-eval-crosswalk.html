@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Obsidian-styled crosswalk mapping Ph.D. research and federal/state grant reporting rigor — IRB protocols, methodology chapters, audit trails, closeout reports — onto the AI evaluation controls that enforce them: golden sets, judge calibration, contamination control, offline deterministic harnesses.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/phd-grant-eval-crosswalk.html">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Grant Rigor → AI Eval Controls — An Obsidian-Style Crosswalk">
+<meta property="og:description" content="Obsidian-styled crosswalk mapping Ph.D. research and federal/state grant reporting rigor onto the AI evaluation controls that enforce them: golden sets, judge calibration, contamination control, offline deterministic harnesses.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/phd-grant-eval-crosswalk.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Grant Rigor → AI Eval Controls — An Obsidian-Style Crosswalk">
+<meta name="twitter:description" content="Obsidian-styled crosswalk mapping Ph.D. research and federal/state grant reporting rigor onto the AI evaluation controls that enforce them.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<title>Grant Rigor → AI Eval Controls — An Obsidian-Style Crosswalk</title>
+<style>
+  :root {
+    --bg: #070b13;
+    --bg-elev: #0d1422;
+    --card: #101828;
+    --card-hi: #142033;
+    --line: rgba(148, 163, 184, 0.16);
+    --line-hi: rgba(168, 130, 255, 0.42);
+    --text: #e6edf7;
+    --muted: #93a4bc;
+    --dim: #64748b;
+    --obsidian: #a882ff;
+    --obsidian-soft: rgba(168, 130, 255, 0.13);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.13);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text); font-family: var(--sans); line-height: 1.6; }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 28px 20px 64px; }
+  a { color: var(--obsidian); }
+
+  /* ---- Obsidian frontmatter block ---- */
+  .frontmatter {
+    background: var(--bg-elev); border: 1px solid var(--line); border-left: 4px solid var(--obsidian);
+    border-radius: var(--radius); padding: 16px 20px; margin: 18px 0 26px;
+    font-family: var(--mono); font-size: 0.82rem; color: var(--muted);
+  }
+  .frontmatter .fm-key { color: var(--obsidian); }
+  .frontmatter .fm-str { color: var(--text); }
+  .frontmatter .fm-tag { color: var(--emerald); }
+
+  h1 { font-size: clamp(1.6rem, 4vw, 2.3rem); line-height: 1.25; margin: 8px 0 4px; }
+  .subtitle { color: var(--muted); margin: 0 0 22px; font-size: 1.02rem; }
+  h2 { font-size: 1.25rem; margin: 34px 0 12px; border-bottom: 1px solid var(--line); padding-bottom: 6px; }
+
+  /* ---- Obsidian callouts ---- */
+  .callout {
+    border: 1px solid var(--line); border-left: 4px solid var(--cyan);
+    background: var(--card); border-radius: var(--radius);
+    padding: 14px 18px; margin: 16px 0;
+  }
+  .callout .callout-title { font-weight: 700; display: block; margin-bottom: 4px; color: var(--cyan); }
+  .callout.tip { border-left-color: var(--emerald); }
+  .callout.tip .callout-title { color: var(--emerald); }
+  .callout.warning { border-left-color: var(--amber); }
+  .callout.warning .callout-title { color: var(--amber); }
+  .callout.info { border-left-color: var(--obsidian); background: var(--obsidian-soft); }
+  .callout.info .callout-title { color: var(--obsidian); }
+  .callout p { margin: 4px 0; color: var(--muted); }
+  .callout p strong { color: var(--text); }
+
+  /* ---- wikilink chips ---- */
+  a.wl {
+    color: var(--obsidian); text-decoration: none; border-bottom: 1px dashed var(--line-hi);
+    background: var(--obsidian-soft); border-radius: 6px; padding: 1px 7px;
+    font-family: var(--mono); font-size: 0.86em; white-space: nowrap;
+  }
+  a.wl:hover { border-bottom-style: solid; color: var(--text); }
+
+  /* ---- crosswalk controls ---- */
+  .cw-controls { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin: 14px 0 18px; }
+  .cw-controls input[type="search"] {
+    flex: 1 1 260px; background: var(--card); color: var(--text);
+    border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px; font-size: 0.95rem;
+  }
+  .cw-controls input[type="search"]:focus { outline: 2px solid var(--line-hi); }
+  .cw-count { font-family: var(--mono); font-size: 0.8rem; color: var(--dim); }
+  .cw-tagbar { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 16px; }
+  .cw-tag {
+    background: var(--card); border: 1px solid var(--line); color: var(--muted);
+    border-radius: 999px; padding: 3px 12px; font-size: 0.78rem; cursor: pointer; font-family: var(--mono);
+  }
+  .cw-tag[aria-pressed="true"] { background: var(--obsidian-soft); border-color: var(--line-hi); color: var(--obsidian); }
+
+  /* ---- crosswalk table ---- */
+  .cw-scroll { overflow-x: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+  table.cw { width: 100%; border-collapse: collapse; min-width: 760px; background: var(--card); }
+  table.cw th {
+    text-align: left; font-size: 0.78rem; letter-spacing: 0.06em; text-transform: uppercase;
+    color: var(--dim); padding: 10px 14px; border-bottom: 1px solid var(--line); background: var(--bg-elev);
+  }
+  table.cw td { padding: 12px 14px; border-bottom: 1px solid var(--line); vertical-align: top; font-size: 0.92rem; }
+  table.cw tr:last-child td { border-bottom: none; }
+  table.cw tr:hover td { background: var(--card-hi); }
+  table.cw tr.cw-hidden { display: none; }
+  td.cw-grant .cw-src { display: block; font-weight: 700; color: var(--amber); margin-bottom: 3px; }
+  td.cw-eval .cw-dst { display: block; font-weight: 700; color: var(--emerald); margin-bottom: 3px; }
+  td.cw-arrow { text-align: center; color: var(--obsidian); font-size: 1.15rem; width: 42px; }
+  td.cw-note p, td.cw-grant p, td.cw-eval p { margin: 0; color: var(--muted); }
+  td.cw-note p strong { color: var(--text); }
+
+  /* ---- backlinks footer ---- */
+  .backlinks {
+    margin-top: 34px; border-top: 1px solid var(--line); padding-top: 14px;
+    font-size: 0.86rem; color: var(--dim);
+  }
+  .backlinks h2 { border: none; margin: 0 0 8px; font-size: 0.95rem; color: var(--muted); }
+  footer { margin-top: 40px; color: var(--dim); font-size: 0.8rem; border-top: 1px solid var(--line); padding-top: 14px; }
+  .vaultnav { margin: 4px 0 14px; font-size: 0.85rem; color: var(--dim); font-family: var(--mono); }
+</style>
+</head>
+<body>
+<main class="wrap">
+
+  <nav class="vaultnav" aria-label="Vault navigation">
+    <a class="wl" href="agent-index.html">agent-index</a> <span class="vw-sep">→</span> phd-grant-eval-crosswalk
+  </nav>
+
+  <div class="frontmatter" role="doc-preamble" aria-label="Note frontmatter">
+    <div><span class="fm-key">title:</span> <span class="fm-str">"Grant Rigor → AI Eval Controls — An Obsidian-Style Crosswalk"</span></div>
+    <div><span class="fm-key">aliases:</span> <span class="fm-str">["phd-grant-crosswalk", "grant-eval-map"]</span></div>
+    <div><span class="fm-key">tags:</span> <span class="fm-tag">[ai-eval, grant-compliance, phd-research, audit-grade, crosswalk]</span></div>
+    <div><span class="fm-key">created:</span> <span class="fm-str">2026-12-21</span> · <span class="fm-key">canonical:</span> <span class="fm-str">https://jonathonhendersonphd.com/phd-grant-eval-crosswalk.html</span></div>
+  </div>
+
+  <h1>Grant Rigor → AI Eval Controls</h1>
+  <p class="subtitle">An Obsidian-style crosswalk: every reporting discipline from Ph.D. research and federal/state grant compliance, mapped to the AI evaluation control that enforces the same rigor in production. Zero external CDNs — this page, its styles, and its filter script are fully self-contained.</p>
+
+  <div class="callout info">
+    <span class="callout-title">[!info] What "Obsidian-styled" means here</span>
+    <p><strong>Frontmatter block</strong> (the YAML-style header above), <strong>callouts</strong> (<code>[!info]</code>, <code>[!tip]</code>, <code>[!warning]</code> boxes), <strong>wikilink chips</strong> (<span class="cw-src">purple mono links</span> to sibling vault notes = sibling site pages), and a <strong>backlinks footer</strong>. Rendered as static HTML with inline CSS/JS — no vault app, no CDN, no build step.</p>
+  </div>
+
+  <div class="callout">
+    <span class="callout-title">[!abstract] The one-paragraph version</span>
+    <p>Ph.D. in Research &amp; Quantitative Evaluation (University of Oregon) + 8 years as Associate Director of Research running <strong>federal/state grant compliance reporting under statutory audit scrutiny</strong>. Grant reporting forced a discipline: every reported number traceable to a source artifact, rubric-first scoring, disclosed limitations, reproducible methods. AI evaluation is the same job on a faster clock — this page maps each grant discipline to the eval control that carries it, with links into the live vault.</p>
+  </div>
+
+  <h2>The crosswalk</h2>
+  <p style="color:var(--muted);font-size:0.92rem;">Ten mappings. Filter by text or tag; every destination chip is a real page in this vault.</p>
+
+  <div class="cw-controls">
+    <input type="search" id="cw-filter" placeholder="Filter rows — e.g. IRB, audit, reproduction…" aria-label="Filter crosswalk rows">
+    <span class="cw-count" id="cw-count" aria-live="polite">10 / 10 shown</span>
+  </div>
+  <div class="cw-tagbar" role="group" aria-label="Filter by tag">
+    <button class="cw-tag" data-tag="governance" aria-pressed="false">governance</button>
+    <button class="cw-tag" data-tag="reporting" aria-pressed="false">reporting</button>
+    <button class="cw-tag" data-tag="reproducibility" aria-pressed="false">reproducibility</button>
+    <button class="cw-tag" data-tag="audit-trail" aria-pressed="false">audit-trail</button>
+    <button class="cw-tag" data-tag="scoring" aria-pressed="false">scoring</button>
+    <button class="cw-tag" data-tag="all" aria-pressed="true">all</button>
+  </div>
+
+  <div class="cw-scroll">
+  <table class="cw" id="cw-table">
+    <thead>
+      <tr><th>Grant / Ph.D. rigor</th><th aria-label="maps to">→</th><th>AI evaluation control</th><th>Why the mapping holds</th></tr>
+    </thead>
+    <tbody>
+      <tr data-tags="governance scoring">
+        <td class="cw-grant"><span class="cw-src">Research question &amp; hypotheses</span><p>Dissertation chapter 1: what is being measured, and what result would count as evidence.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Eval spec &amp; golden sets</span><a class="wl" href="golden-set-construction.html">golden-set-construction</a></td>
+        <td class="cw-note"><p>A golden set is a hypothesis you can rerun: the same rubric, the same expected outputs, decided <strong>before</strong> the model answers.</p></td>
+      </tr>
+      <tr data-tags="governance reproducibility">
+        <td class="cw-grant"><span class="cw-src">IRB protocol &amp; data-handling plan</span><p>Human-subjects review fixes what data may be used, by whom, and under which conditions — before collection starts.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Contamination control &amp; held-out governance</span><a class="wl" href="eval-benchmark-reproducibility.html">eval-benchmark-reproducibility</a></td>
+        <td class="cw-note"><p>Train/test separation and held-out sets are the IRB of evals: they decide what the model was <strong>allowed to have seen</strong> before the score means anything.</p></td>
+      </tr>
+      <tr data-tags="scoring governance">
+        <td class="cw-grant"><span class="cw-src">Methodology chapter</span><p>Instruments, procedures, and inter-rater reliability — reproducible by a stranger.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Pipeline architecture &amp; judge calibration</span><a class="wl" href="eval-pipeline-production.html">eval-pipeline-production</a> <a class="wl" href="adversarial-guardrail-rag-eval.html">adversarial-guardrail-rag-eval</a></td>
+        <td class="cw-note"><p>An LLM judge is an instrument: calibrate it against human raters (inter-rater agreement), or the measurement is <strong>anecdote with extra steps</strong>.</p></td>
+      </tr>
+      <tr data-tags="reporting">
+        <td class="cw-grant"><span class="cw-src">Federal annual &amp; interim reports</span><p>NSF/DOE-style periodic reporting: progress against milestones, on a cadence, to an external reader.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Monitoring cadence &amp; eval dashboards</span><a class="wl" href="eval-monitor-studio.html">eval-monitor-studio</a></td>
+        <td class="cw-note"><p>Drift monitoring is the interim report: same metrics, shorter clock, and a named reader who acts on them.</p></td>
+      </tr>
+      <tr data-tags="reporting audit-trail">
+        <td class="cw-grant"><span class="cw-src">State-grant SOW &amp; deliverable milestones</span><p>Scope-of-work documents bind deliverables to dates and acceptance criteria.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Audit SOWs &amp; sprint deliverables</span><a class="wl" href="audit-sow.html">audit-sow</a> <a class="wl" href="audit-sprint.html">audit-sprint</a></td>
+        <td class="cw-note"><p>The audit sprint is the state grant: written scope, fixed deliverables, and a deliverable sample that survives <strong>outside review</strong>.</p></td>
+      </tr>
+      <tr data-tags="reproducibility reporting">
+        <td class="cw-grant"><span class="cw-src">Results &amp; discussion chapter</span><p>Numbers with provenance: every figure traceable to an analysis a reviewer can rerun.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Byte-identical benchmark regeneration</span><a class="wl" href="eval-benchmark-reproducibility.html">eval-benchmark-reproducibility</a></td>
+        <td class="cw-note"><p>The offline harnesses regenerate committed artifacts <strong>byte-for-byte</strong> — the results chapter's "rerun me" demand, satisfied by CI instead of a reviewer's patience.</p></td>
+      </tr>
+      <tr data-tags="scoring governance">
+        <td class="cw-grant"><span class="cw-src">Limitations section</span><p>Grant-grade honesty: state what the method cannot support, before the auditor asks.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Disclosed stubs &amp; violation counters</span><a class="wl" href="agent-index.html">agent-index</a></td>
+        <td class="cw-note"><p>Aggregate-only stubs are disclosed, and audit runs report violation counts — the limitations section, <strong>machine-readable</strong>.</p></td>
+      </tr>
+      <tr data-tags="reproducibility">
+        <td class="cw-grant"><span class="cw-src">Data availability statement</span><p>"Data and code available at…" — reproducibility as a published commitment.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Offline, credential-free deterministic harnesses</span><a class="wl" href="eval-benchmark-reproducibility.html">eval-benchmark-reproducibility</a></td>
+        <td class="cw-note"><p>Zero credentials, zero network, deterministic output: the data availability statement is <strong>the repository itself</strong>.</p></td>
+      </tr>
+      <tr data-tags="audit-trail">
+        <td class="cw-grant"><span class="cw-src">Budget ledger &amp; timesheets</span><p>Audit trails: append-only records, reconciled against source documents, surviving statutory scrutiny.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Append-only event ledger + secret gate</span><a class="wl" href="audit.html">audit</a></td>
+        <td class="cw-note"><p>Append-only events plus a pre-commit secret gate are the ledger-and-timesheet pair: <strong>nothing rewrites history, nothing leaks credentials</strong>.</p></td>
+      </tr>
+      <tr data-tags="audit-trail reporting governance">
+        <td class="cw-grant"><span class="cw-src">Closeout &amp; final reports</span><p>The grant ends; the record stays: final deliverables, lessons, and a clean audit closure.</p></td>
+        <td class="cw-arrow" aria-hidden="true">→</td>
+        <td class="cw-eval"><span class="cw-dst">Wave records, census counts &amp; commit lineage</span><a class="wl" href="agent-index.html">agent-index</a> <a class="wl" href="interview-mode.html">interview-mode</a></td>
+        <td class="cw-note"><p>Every wave writes a dated record, a test census, and a commit trail — the closeout report, <strong>versioned</strong>.</p></td>
+      </tr>
+    </tbody>
+  </table>
+  </div>
+
+  <div class="callout tip">
+    <span class="callout-title">[!tip] How a recruiter should read this</span>
+    <p>Skim the left column: if you managed federal/state grants or ran a lab, you already know these disciplines. The right column is the same job in AI evaluation — and each purple chip is a live page where the control is implemented, tested, and measured. The <a class="wl" href="audit-sample-deliverable.html">audit-sample-deliverable</a> is the fastest single proof.</p>
+  </div>
+
+  <div class="callout warning">
+    <span class="callout-title">[!warning] The audit law this page obeys</span>
+    <p>Every claim on this page is anchored to a site artifact: the Oregon Ph.D. and 8 years of compliance reporting come from the person schema in <a class="wl" href="agent-index.html">agent-index</a>; the byte-identical regeneration claim is the reproducibility harness itself. <strong>No number here is hand-waving</strong> — same rule as the grant office taught.</p>
+  </div>
+
+  <div class="backlinks" aria-label="Backlinks">
+    <h2>Linked mentions (backlinks)</h2>
+    <p>This note is referenced from the vault map and the audit trail pages. Outbound wikilinks on this page: golden-set-construction · eval-benchmark-reproducibility · eval-pipeline-production · adversarial-guardrail-rag-eval · eval-monitor-studio · audit-sow · audit-sprint · agent-index · audit · interview-mode · audit-sample-deliverable.</p>
+  </div>
+
+  <footer>
+    <p>jonathonhendersonphd.com vault · Obsidian-style static page · zero external CDNs · inline CSS/JS only · Wave 267 (2026-12-21).</p>
+  </footer>
+</main>
+
+<script>
+(function () {
+  "use strict";
+  var input = document.getElementById("cw-filter");
+  var count = document.getElementById("cw-count");
+  var rows = Array.prototype.slice.call(document.querySelectorAll("#cw-table tbody tr"));
+  var tagbar = document.querySelectorAll(".cw-tag");
+  var activeTag = "all";
+
+  function apply() {
+    var q = (input.value || "").trim().toLowerCase();
+    var shown = 0;
+    rows.forEach(function (tr) {
+      var tags = (tr.getAttribute("data-tags") || "").split(/\s+/);
+      var text = tr.textContent.toLowerCase();
+      var tagOk = activeTag === "all" || tags.indexOf(activeTag) !== -1;
+      var textOk = q === "" || text.indexOf(q) !== -1;
+      var vis = tagOk && textOk;
+      tr.classList.toggle("cw-hidden", !vis);
+      if (vis) shown += 1;
+    });
+    count.textContent = shown + " / " + rows.length + " shown";
+  }
+
+  input.addEventListener("input", apply);
+  tagbar.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      activeTag = btn.getAttribute("data-tag");
+      tagbar.forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      apply();
+    });
+  });
+  apply();
+})();
+</script>
+</body>
+</html>

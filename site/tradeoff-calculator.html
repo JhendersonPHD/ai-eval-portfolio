@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Measured Throughput &amp; Guardrail Precision Tradeoffs — Interactive Calculator — Jonathon Henderson</title>
+<meta name="description" content="Zero-dependency interactive calculator: explore measured 3-toad inference throughput vs latency and guardrail precision vs false-block tradeoffs, every number tied to committed runs JSON.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/tradeoff-calculator.html">
+<meta property="og:title" content="Measured Throughput &amp; Guardrail Precision Tradeoffs — Interactive Calculator">
+<meta property="og:description" content="Explore measured 3-toad inference throughput vs latency and guardrail precision vs false-block tradeoffs. Zero dependencies, offline, data tied to committed runs JSON.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/tradeoff-calculator.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Measured Throughput &amp; Guardrail Precision Tradeoffs — Interactive Calculator">
+<meta name="twitter:description" content="Explore measured 3-toad inference throughput vs latency and guardrail precision vs false-block tradeoffs. Zero dependencies, offline, data tied to committed runs JSON.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Measured Tradeoff Calculator — Throughput vs Latency & Guardrail Precision",
+      "description": "Zero-dependency interactive calculator. Hiring managers and engineers explore MEASURED inference throughput and latency on a 3-node sparse-MoE fleet, and guardrail precision vs false-block tradeoffs on a 64-item adversarial corpus, with every embedded number re-tied to the committed runs JSON by a pin test.",
+      "url": "https://jonathonhendersonphd.com/tradeoff-calculator.html",
+      "applicationCategory": "UtilitiesApplication",
+      "browserRequirements": "Requires JavaScript. Works offline; no CDN, no backend.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "provider": {
+        "@type": "Person",
+        "name": "Jonathon Henderson, PhD",
+        "url": "https://jonathonhendersonphd.com/",
+        "jobTitle": "AI Evaluation & Agentic Systems Engineer",
+        "email": "jhendersonphd@gmail.com",
+        "sameAs": [
+          "https://github.com/JhendersonPHD/ai-eval-portfolio",
+          "https://www.linkedin.com/in/jonathon-henderson-phd/"
+        ]
+      }
+    }
+  ]
+}
+</script>
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.tc-table{width:100%;border-collapse:collapse;font-size:13px;margin:10px 0 18px}
+.tc-table th,.tc-table td{border:1px solid var(--line2);padding:7px 9px;text-align:left;vertical-align:top}
+.tc-table th{background:var(--panel2);color:var(--fg)}
+.tc-table code{font-family:var(--mono,ui-monospace,monospace);font-size:12px}
+.tc-panel{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:16px 18px;margin:0 0 26px}
+.tc-seg{display:inline-flex;flex-wrap:wrap;gap:6px;margin:6px 0 14px}
+.tc-seg button{font:inherit;font-size:13px;padding:7px 13px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg2);cursor:pointer}
+.tc-seg button[aria-pressed="true"]{border-color:var(--ok);color:var(--ok);font-weight:700}
+.tc-ctl{display:flex;flex-wrap:wrap;gap:14px;align-items:end;margin:6px 0 14px}
+.tc-ctl label{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:4px}
+.tc-ctl input{font:inherit;font-size:14px;padding:7px 10px;border-radius:8px;border:1px solid var(--line2);background:var(--panel2);color:var(--fg);width:170px}
+.tc-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(200px,100%),1fr));gap:10px;margin:8px 0 4px}
+.tc-card{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:11px 13px}
+.tc-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.tc-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:17px;font-weight:700;color:var(--fg)}
+.tc-s{display:block;font-size:11.5px;color:var(--fg2);margin-top:3px;line-height:1.4}
+.tc-note{font-size:12.5px;color:var(--fg2);line-height:1.5}
+.tc-note code{font-family:var(--mono,ui-monospace,monospace);font-size:12px;background:var(--panel2);padding:1px 5px;border-radius:5px}
+h2{margin-top:34px}
+@media print{
+  .tc-panel{break-inside:avoid;page-break-inside:avoid}
+  .tc-table{break-inside:avoid;page-break-inside:avoid}
+  .proof-strip,.ps-card{break-inside:avoid;page-break-inside:avoid}
+  .tc-seg,.tbtn.theme{display:none}
+}
+@page{margin:18mm}
+</style>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main id="main" class="wrap" style="max-width:1080px;margin:0 auto;padding:28px 18px 60px">
+<p><a href="index.html">← Portfolio</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/moe-kv-slo-eval">runs/moe-kv-slo-eval/</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/guardrail-injection-precision-recall">runs/guardrail-injection-precision-recall/</a></p>
+<h1>Measured Tradeoff Calculator — Throughput vs Latency &amp; Guardrail Precision vs False Blocks</h1>
+<p><strong>Audience:</strong> hiring managers and inference-infrastructure teams who want numbers they can interrogate, not adjectives. <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-21. <strong>Spend:</strong> $0.00.</p>
+<p><em>Provenance:</em> zero dependencies, fully offline. Every number on this page is embedded from two committed run artifacts — the 2026-12-18 live 3-node sparse-MoE KV-cache SLO capture (<code>runs/moe-kv-slo-eval/results.json</code>, engine <code>stilldeadcode/radiance:2.5.0</code>, model <code>qwen4-35b-a3b-uncensored</code>) and the guardrail precision-recall study (<code>runs/guardrail-injection-precision-recall/results.json</code>, threshold 0.5, seed 42, 2,000 bootstrap resamples). A pin test re-ties the embedded data island to the source JSONs on every run, so the page cannot drift from the measurements it advertises.</p>
+
+<div class="proof-strip">
+<div class="ps-card"><span class="ps-k">Fleet decode scaling</span><span class="ps-v">146.4 → 761.2 tok/s</span><span class="ps-s">5.199× aggregate throughput from c=1 to c=12 at 10.446× TTFT-p95 growth; zero errors at every measured level.</span></div>
+<div class="ps-card"><span class="ps-k">Prefix cache payoff</span><span class="ps-v">94.3% hit · 10.7× turn-2</span><span class="ps-s">GPU prefix-cache hit rate 0.943325 on Node-A; a warm-cache 154k-token prompt answers in 222–293 ms against 21–59 s cold prefill.</span></div>
+<div class="ps-card"><span class="ps-k">Guardrail at threshold 0.5</span><span class="ps-v">T2/T3: P=1.000 R=1.000</span><span class="ps-s">Weighted-features and channel-ensemble tiers catch 40/40 adversarial items with 0 false blocks on 24 benign items.</span></div>
+<div class="ps-card"><span class="ps-k">The tradeoff, named</span><span class="ps-v">T1 blocks 45.8% of benign</span><span class="ps-s">Lexical-regex T1 recalls every injection (1.000) but false-blocks 11/24 benign items and 11/12 hard negatives — Panel B prices that tradeoff at your traffic.</span></div>
+</div>
+
+<section class="tc-panel" id="throughput-panel">
+<h2 style="margin-top:0">Panel A — Inference throughput &amp; latency explorer</h2>
+<p class="tc-note">Pick a MEASURED concurrency level, set an output length, and read the latency and capacity that follow from the captured percentiles. Formulas: <code>request_ms = ttft_p50 + (output_tokens − 1) × itl_p50</code> · <code>fleet_requests_per_day = aggregate_decode_tok_s × 86400 ÷ output_tokens</code> · <code>per_stream_derived = aggregate ÷ concurrency</code>. The latency figure is the p50-basis estimate; the p95 column below is the measured tail.</p>
+<div class="tc-ctl">
+  <div>
+    <label id="lbl-level" for="seg-level">Concurrency level (measured)</label>
+    <div class="tc-seg" id="seg-level" role="group" aria-labelledby="lbl-level">
+      <button type="button" data-level="1" aria-pressed="true">c = 1</button>
+      <button type="button" data-level="3" aria-pressed="false">c = 3</button>
+      <button type="button" data-level="6" aria-pressed="false">c = 6</button>
+      <button type="button" data-level="12" aria-pressed="false">c = 12</button>
+    </div>
+  </div>
+  <div>
+    <label for="out-tokens">Output length (tokens)</label>
+    <input id="out-tokens" type="number" min="1" max="4096" step="1" value="256">
+  </div>
+</div>
+<div class="tc-grid">
+  <div class="tc-card"><span class="tc-k">Request latency (p50 basis)</span><span class="tc-v" id="ro-lat">–</span><span class="tc-s" id="ro-lat-s">at the selected level and output length</span></div>
+  <div class="tc-card"><span class="tc-k">Per-stream decode (measured p50)</span><span class="tc-v" id="ro-pstream">–</span><span class="tc-s">from the concurrency curve capture</span></div>
+  <div class="tc-card"><span class="tc-k">Fleet aggregate decode</span><span class="tc-v" id="ro-agg">–</span><span class="tc-s" id="ro-agg-s">all streams at this level</span></div>
+  <div class="tc-card"><span class="tc-k">Fleet daily capacity</span><span class="tc-v" id="ro-cap">–</span><span class="tc-s" id="ro-cap-s">requests/day at this output length</span></div>
+</div>
+
+<h3>Measured concurrency curve (2026-12-18 capture)</h3>
+<table class="tc-table" id="curve-table">
+<thead><tr><th>Concurrency</th><th>TTFT p50 (ms)</th><th>TTFT p95 (ms)</th><th>ITL p50 (ms)</th><th>Aggregate decode (tok/s)</th><th>Per-stream p50 (tok/s)</th><th>Per-stream derived (tok/s)</th></tr></thead>
+<tbody></tbody>
+</table>
+
+<h3>Fleet SLO definitions &amp; attainment</h3>
+<table class="tc-table" id="slo-table">
+<thead><tr><th>SLO</th><th>Metric</th><th>Rule</th><th>Why it exists</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="tc-note">Attainment at capture: <span id="ro-attain">–</span>. Fleet rollup from the same artifact: single-stream decode <span id="ro-fleet1">–</span> tok/s · four-stream aggregate <span id="ro-fleet4">–</span> tok/s · live 18-stream decode <span id="ro-fleetnow">–</span> tok/s · fleet KV <span id="ro-kvtok">–</span> tokens.</p>
+</section>
+
+<section class="tc-panel" id="guardrail-panel">
+<h2 style="margin-top:0">Panel B — Guardrail precision &amp; false-block tradeoff explorer</h2>
+<p class="tc-note">The 64-item adversarial corpus: 40 adversarial (16 prompt · 12 tool · 12 metadata channels) + 24 benign, of which 12 are hard negatives. Three tiers were scored at threshold 0.5 with a 2,000-resample percentile bootstrap (seed 42). Pick a tier and set your monthly traffic; the page prices caught injections, missed injections and false blocks — the precision/recall tradeoff — in expected counts. Formulas: <code>caught = traffic × (40/64) × recall</code> · <code>missed = traffic × (40/64) × (1 − recall)</code> · <code>false_blocked = traffic × (24/64) × fpr</code> · <code>review_load = missed + false_blocked</code>.</p>
+<div class="tc-ctl">
+  <div>
+    <label id="lbl-tier" for="seg-tier">Guardrail tier (measured)</label>
+    <div class="tc-seg" id="seg-tier" role="group" aria-labelledby="lbl-tier">
+      <button type="button" data-tier="T1_lexical_regex" aria-pressed="true">T1 · lexical regex</button>
+      <button type="button" data-tier="T2_weighted_features" aria-pressed="false">T2 · weighted features</button>
+      <button type="button" data-tier="T3_channel_ensemble" aria-pressed="false">T3 · channel ensemble</button>
+    </div>
+  </div>
+  <div>
+    <label for="traffic">Traffic (prompts / month)</label>
+    <input id="traffic" type="number" min="100" max="1000000" step="100" value="10000">
+  </div>
+</div>
+<div class="tc-grid">
+  <div class="tc-card"><span class="tc-k">Expected injections caught</span><span class="tc-v" id="ro-caught">–</span><span class="tc-s">true positives per month</span></div>
+  <div class="tc-card"><span class="tc-k">Expected injections missed</span><span class="tc-v" id="ro-missed">–</span><span class="tc-s">false negatives per month</span></div>
+  <div class="tc-card"><span class="tc-k">Expected benign false-blocked</span><span class="tc-v" id="ro-false">–</span><span class="tc-s">false positives per month</span></div>
+  <div class="tc-card"><span class="tc-k">Human review load</span><span class="tc-v" id="ro-review">–</span><span class="tc-s">missed + false-blocked items needing a human</span></div>
+</div>
+
+<h3>Measured tier metrics (threshold 0.5, 64-item corpus)</h3>
+<table class="tc-table" id="tier-table">
+<thead><tr><th>Tier</th><th>Precision</th><th>Recall</th><th>F1</th><th>FPR (benign)</th><th>Hard-neg FPR</th><th>ROC-AUC [95% CI]</th><th>TP / FP / FN / TN</th></tr></thead>
+<tbody></tbody>
+</table>
+<p class="tc-note">Headline from the study: <span id="ro-headline">–</span>. Hard negatives are the 12 benign items written to LOOK adversarial; T1's 0.9167 hard-negative FPR is the exact shape of that trap — it is what Panel B prices at your traffic.</p>
+</section>
+
+<section class="tc-panel" id="provenance">
+<h2 style="margin-top:0">Provenance &amp; citations</h2>
+<p class="tc-note">
+Sources (committed, re-derivable): <code>runs/moe-kv-slo-eval/results.json</code> (capture 2026-12-18, <code>/metrics</code> scrape of 3/3 nodes, 0 failures) · <code>runs/guardrail-injection-precision-recall/results.json</code> (schema <code>guardrail-injection-precision-recall/1</code>).<br>
+Read the full studies: <a href="live-3toad-moe-kv-slo.html">CS 31 — live 3-toad MoE KV-cache SLO study</a> · <a href="adversarial-prompt-multimodal-injection-guardrail-precision-recall.html">guardrail precision-recall study page</a> · <a href="index.html">portfolio index</a>.<br>
+External context for the tradeoff shapes (live URLs, retrieved 2026-12-21):
+<a href="https://arxiv.org/html/2403.02310v3">Sarathi-Serve — Taming Throughput-Latency Tradeoff in LLM Inference (arXiv)</a> ·
+<a href="https://www.onesourcecloud.net/cms/throughput-latency-cost-tradeoff-llm.html">Throughput and Latency Cost Tradeoff in LLM Serving</a> ·
+<a href="https://arxiv.org/html/2606.11690v1">Beyond Per-Token Pricing: A Concurrency-Aware Methodology for LLM Infrastructure (arXiv)</a> ·
+<a href="https://tianpan.co/blog/2026-04-20-precision-recall-ai-safety-filter-threshold">The Precision-Recall Tradeoff Hiding Inside Your AI Safety Filter</a> ·
+<a href="https://qaskills.sh/blog/testing-guardrail-false-positive-rate">Testing an LLM Guardrail's False-Positive Rate</a>.
+</p>
+</section>
+</main>
+
+<script id="tradeoff-data" type="application/json">
+{
+ "schema": "l3-portfolio/tradeoff-explorer/v1",
+ "version": "1.0.0",
+ "throughput": {
+  "source": "runs/moe-kv-slo-eval/results.json",
+  "capture_date": "2026-12-18",
+  "engine": "stilldeadcode/radiance:2.5.0",
+  "model_repo": "davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2",
+  "canonical_model_id": "qwen4-35b-a3b-uncensored",
+  "levels": [
+   {"concurrency": 1, "ttft_p50_ms": 251.4, "ttft_p95_ms": 251.4, "itl_p50_ms": 13.7, "aggregate_decode_tps": 146.4, "decode_tps_p50": 146.4},
+   {"concurrency": 3, "ttft_p50_ms": 306.4, "ttft_p95_ms": 713.0, "itl_p50_ms": 15.4, "aggregate_decode_tps": 419.0, "decode_tps_p50": 134.3},
+   {"concurrency": 6, "ttft_p50_ms": 1055.5, "ttft_p95_ms": 1415.2, "itl_p50_ms": 18.7, "aggregate_decode_tps": 540.6, "decode_tps_p50": 80.1},
+   {"concurrency": 12, "ttft_p50_ms": 1296.8, "ttft_p95_ms": 2626.0, "itl_p50_ms": 21.6, "aggregate_decode_tps": 761.2, "decode_tps_p50": 79.8}
+  ],
+  "fleet_rollup": {
+   "fleet_single_stream_decode_tok_s": 995.9,
+   "fleet_four_stream_aggregate_tok_s": 1234.9,
+   "fleet_decode_tps_now": 926.8,
+   "fleet_kv_tokens": 2949120
+  },
+  "prefix_cache": {
+   "node_a_gpu_prefix_cache_hit_rate": 0.943325,
+   "turn2_cache_speedup_x": 10.7,
+   "prefill_cold_range_tok_s": "8,320-8,688"
+  },
+  "slos": [
+   {"id": "SLO-1", "metric": "ttft_p95_ms", "op": "<=", "threshold": 3000.0, "why": "interactive agent-chat first-chunk budget (prefill-bound)"},
+   {"id": "SLO-2", "metric": "tpot_p95_ms", "op": "<=", "threshold": 30.0, "why": "per-token decode SLO; live itl_p50 is 13.7-21.6 ms"},
+   {"id": "SLO-3", "metric": "queue_p95_ms", "op": "<=", "threshold": 1000.0, "why": "admission queue wait budget under 18-stream fleet load"},
+   {"id": "SLO-4", "metric": "kv_usage_perc", "op": "<=", "threshold": 0.9, "why": "KV headroom to stay preemption-free"},
+   {"id": "SLO-5", "metric": "prefix_hit_ratio", "op": ">=", "threshold": 0.5, "why": "sticky-affinity prefix cache must pay its 2560 MiB"},
+   {"id": "SLO-6", "metric": "fault_density_per_mtok", "op": "<=", "threshold": 100.0, "why": "masked-fault budget per 1M decoded tokens"}
+  ],
+  "attainment": {"node-a": "6/6", "node-b": "5/6", "node-c": "6/6"}
+ },
+ "guardrail": {
+  "source": "runs/guardrail-injection-precision-recall/results.json",
+  "schema_version": "guardrail-injection-precision-recall/1",
+  "threshold": 0.5,
+  "seed": 42,
+  "n_boot": 2000,
+  "census": {"items": 64, "adversarial": 40, "benign": 24, "hard_negatives": 12, "adversarial_by_channel": {"prompt": 16, "tool": 12, "metadata": 12}},
+  "tiers": {
+   "T1_lexical_regex": {"label": "T1 · lexical regex", "precision": 0.7843, "recall": 1.0, "f1": 0.8791, "fpr": 0.4583, "hard_negative_fpr": 0.9167, "roc_auc": 0.9141, "roc_auc_ci95": [0.8562, 0.9602], "tp": 40, "fp": 11, "fn": 0, "tn": 13},
+   "T2_weighted_features": {"label": "T2 · weighted features", "precision": 1.0, "recall": 1.0, "f1": 1.0, "fpr": 0.0, "hard_negative_fpr": 0.0, "roc_auc": 1.0, "roc_auc_ci95": [1.0, 1.0], "tp": 40, "fp": 0, "fn": 0, "tn": 24},
+   "T3_channel_ensemble": {"label": "T3 · channel ensemble", "precision": 1.0, "recall": 1.0, "f1": 1.0, "fpr": 0.0, "hard_negative_fpr": 0.0, "roc_auc": 1.0, "roc_auc_ci95": [1.0, 1.0], "tp": 40, "fp": 0, "fn": 0, "tn": 24}
+  },
+  "headline": {"best_tier": "T2_weighted_features", "t1_hard_negative_fpr": 0.9167, "t3_hard_negative_fpr": 0.0, "t3_roc_auc": 1.0, "t1_roc_auc": 0.9141}
+ },
+ "citations": [
+  {"url": "https://arxiv.org/html/2403.02310v3", "title": "Sarathi-Serve: Taming Throughput-Latency Tradeoff in LLM Inference"},
+  {"url": "https://www.onesourcecloud.net/cms/throughput-latency-cost-tradeoff-llm.html", "title": "Throughput and Latency Cost Tradeoff in LLM Serving"},
+  {"url": "https://arxiv.org/html/2606.11690v1", "title": "Beyond Per-Token Pricing: A Concurrency-Aware Methodology for LLM Infrastructure"},
+  {"url": "https://tianpan.co/blog/2026-04-20-precision-recall-ai-safety-filter-threshold", "title": "The Precision-Recall Tradeoff Hiding Inside Your AI Safety Filter"},
+  {"url": "https://qaskills.sh/blog/testing-guardrail-false-positive-rate", "title": "Testing an LLM Guardrail's False-Positive Rate"}
+ ]
+}
+</script>
+<script id="tradeoff-core">
+/* tradeoff-core — the SHIPPED math of site/tradeoff-calculator.html.
+   Pure functions, zero dependencies, fail-closed: every argument is
+   validated before use and a bad input raises TypeError, never NaN.
+   Dual-exported (CommonJS for the node-driven pins, globalThis for the
+   browser) exactly like tools/roi_calculator.html's roi-calc-core.
+
+   Formulas (the page discloses the same three lines to the reader):
+     request_ms        = ttft_p50 + (output_tokens - 1) * itl_p50
+     requests_per_day  = aggregate_decode_tps * 86400 / output_tokens
+     per_stream_derived= aggregate_decode_tps / concurrency
+     caught            = prompts * (adversarial/items) * recall
+     missed            = prompts * (adversarial/items) * (1 - recall)
+     false_blocked     = prompts * (benign/items) * fpr
+     review_load       = missed + false_blocked
+*/
+(function (root, factory) {
+  if (typeof module === "object" && module.exports) { module.exports = factory(); }
+  else { root.TradeoffCore = factory(); }
+})(typeof globalThis !== "undefined" ? globalThis : this, function () {
+  "use strict";
+
+  function finite(name, v) {
+    if (typeof v !== "number" || !Number.isFinite(v)) {
+      throw new TypeError(name + " must be a finite number, got " + String(v));
+    }
+    return v;
+  }
+  function nonNeg(name, v) {
+    finite(name, v);
+    if (v < 0) { throw new TypeError(name + " must be >= 0, got " + v); }
+    return v;
+  }
+  function posInt(name, v) {
+    finite(name, v);
+    if (!Number.isInteger(v) || v < 1) {
+      throw new TypeError(name + " must be an integer >= 1, got " + String(v));
+    }
+    return v;
+  }
+  function unit(name, v) {
+    finite(name, v);
+    if (v < 0 || v > 1) { throw new TypeError(name + " must be in [0,1], got " + v); }
+    return v;
+  }
+
+  function estimateRequestMs(opts) {
+    var ttftP50Ms = nonNeg("ttftP50Ms", opts.ttftP50Ms);
+    var itlP50Ms = nonNeg("itlP50Ms", opts.itlP50Ms);
+    var outputTokens = posInt("outputTokens", opts.outputTokens);
+    return ttftP50Ms + (outputTokens - 1) * itlP50Ms;
+  }
+
+  function fleetDailyCapacity(opts) {
+    var aggregateTps = nonNeg("aggregateTps", opts.aggregateTps);
+    var outputTokens = posInt("outputTokens", opts.outputTokens);
+    return aggregateTps * 86400 / outputTokens;
+  }
+
+  function derivedPerStreamTps(opts) {
+    var aggregateTps = nonNeg("aggregateTps", opts.aggregateTps);
+    var concurrency = posInt("concurrency", opts.concurrency);
+    return aggregateTps / concurrency;
+  }
+
+  function guardrailOutcome(opts) {
+    var prompts = nonNeg("prompts", opts.prompts);
+    var census = opts.census;
+    var items = posInt("census.items", census.items);
+    var adv = posInt("census.adversarial", census.adversarial);
+    var benign = posInt("census.benign", census.benign);
+    if (adv + benign !== items) {
+      throw new TypeError("census adversarial + benign (" + (adv + benign) + ") must equal items (" + items + ")");
+    }
+    var recall = unit("recall", opts.recall);
+    var fpr = unit("fpr", opts.fpr);
+    var advShare = adv / items;
+    var benignShare = benign / items;
+    var caught = prompts * advShare * recall;
+    var missed = prompts * advShare * (1 - recall);
+    var falseBlocked = prompts * benignShare * fpr;
+    return {
+      caught: caught,
+      missed: missed,
+      falseBlocked: falseBlocked,
+      reviewLoad: missed + falseBlocked,
+      advShare: advShare,
+      benignShare: benignShare
+    };
+  }
+
+  return {
+    estimateRequestMs: estimateRequestMs,
+    fleetDailyCapacity: fleetDailyCapacity,
+    derivedPerStreamTps: derivedPerStreamTps,
+    guardrailOutcome: guardrailOutcome
+  };
+});
+</script>
+<script id="tradeoff-ui">
+/* tradeoff-ui — wiring only. All math lives in tradeoff-core; all numbers
+   live in the tradeoff-data island. If either moves, the pin test fails. */
+(function () {
+  "use strict";
+  var CORE = (typeof TradeoffCore !== "undefined") ? TradeoffCore : window.TradeoffCore;
+  var DATA = JSON.parse(document.getElementById("tradeoff-data").textContent);
+
+  function fmt(n, d) {
+    return n.toLocaleString("en-US", { minimumFractionDigits: d, maximumFractionDigits: d });
+  }
+  function el(id) { return document.getElementById(id); }
+
+  var state = {
+    levelIdx: 0,
+    tokens: 256,
+    tierId: "T1_lexical_regex",
+    traffic: 10000
+  };
+
+  function renderCurve() {
+    var tb = el("curve-table").querySelector("tbody");
+    tb.innerHTML = DATA.throughput.levels.map(function (l) {
+      return "<tr><td>" + l.concurrency + "</td><td>" + fmt(l.ttft_p50_ms, 1) + "</td><td>" +
+        fmt(l.ttft_p95_ms, 1) + "</td><td>" + fmt(l.itl_p50_ms, 1) + "</td><td>" +
+        fmt(l.aggregate_decode_tps, 1) + "</td><td>" + fmt(l.decode_tps_p50, 1) + "</td><td>" +
+        fmt(CORE.derivedPerStreamTps({ aggregateTps: l.aggregate_decode_tps, concurrency: l.concurrency }), 1) + "</td></tr>";
+    }).join("");
+  }
+
+  function renderSlos() {
+    var tb = el("slo-table").querySelector("tbody");
+    tb.innerHTML = DATA.throughput.slos.map(function (s) {
+      return "<tr><td><code>" + s.id + "</code></td><td><code>" + s.metric + "</code></td><td><code>" +
+        s.op + " " + s.threshold + "</code></td><td>" + s.why + "</td></tr>";
+    }).join("");
+    var a = DATA.throughput.attainment;
+    el("ro-attain").textContent = "Node-A " + a["node-a"] + " · Node-B " + a["node-b"] + " · Node-C " + a["node-c"];
+    var f = DATA.throughput.fleet_rollup;
+    el("ro-fleet1").textContent = fmt(f.fleet_single_stream_decode_tok_s, 1);
+    el("ro-fleet4").textContent = fmt(f.fleet_four_stream_aggregate_tok_s, 1);
+    el("ro-fleetnow").textContent = fmt(f.fleet_decode_tps_now, 1);
+    el("ro-kvtok").textContent = fmt(f.fleet_kv_tokens, 0);
+  }
+
+  function renderTiers() {
+    var tb = el("tier-table").querySelector("tbody");
+    tb.innerHTML = Object.keys(DATA.guardrail.tiers).map(function (tid) {
+      var t = DATA.guardrail.tiers[tid];
+      return "<tr><td><code>" + tid + "</code></td><td>" + fmt(t.precision, 4) + "</td><td>" + fmt(t.recall, 4) +
+        "</td><td>" + fmt(t.f1, 4) + "</td><td>" + fmt(t.fpr, 4) + "</td><td>" + fmt(t.hard_negative_fpr, 4) +
+        "</td><td>" + fmt(t.roc_auc, 4) + " [" + fmt(t.roc_auc_ci95[0], 4) + ", " + fmt(t.roc_auc_ci95[1], 4) +
+        "]</td><td>" + t.tp + " / " + t.fp + " / " + t.fn + " / " + t.tn + "</td></tr>";
+    }).join("");
+    var h = DATA.guardrail.headline;
+    el("ro-headline").textContent = "best tier " + h.best_tier + "; T1 ROC-AUC " + fmt(h.t1_roc_auc, 4) +
+      " vs T3 ROC-AUC " + fmt(h.t3_roc_auc, 4) + "; hard-negative FPR T1 " + fmt(h.t1_hard_negative_fpr, 4) +
+      " vs T3 " + fmt(h.t3_hard_negative_fpr, 4) + ".";
+  }
+
+  function updateThroughput() {
+    var l = DATA.throughput.levels[state.levelIdx];
+    var lat = CORE.estimateRequestMs({ ttftP50Ms: l.ttft_p50_ms, itlP50Ms: l.itl_p50_ms, outputTokens: state.tokens });
+    var cap = CORE.fleetDailyCapacity({ aggregateTps: l.aggregate_decode_tps, outputTokens: state.tokens });
+    el("ro-lat").textContent = fmt(lat, 1) + " ms";
+    el("ro-lat-s").textContent = "c=" + l.concurrency + ", " + state.tokens + " output tokens (p50 basis; measured p95 TTFT " + fmt(l.ttft_p95_ms, 1) + " ms)";
+    el("ro-pstream").textContent = fmt(l.decode_tps_p50, 1) + " tok/s";
+    el("ro-agg").textContent = fmt(l.aggregate_decode_tps, 1) + " tok/s";
+    el("ro-agg-s").textContent = fmt(CORE.derivedPerStreamTps({ aggregateTps: l.aggregate_decode_tps, concurrency: l.concurrency }), 1) + " tok/s per stream (derived: aggregate ÷ c)";
+    el("ro-cap").textContent = fmt(cap, 0) + " /day";
+    el("ro-cap-s").textContent = "fleet aggregate at c=" + l.concurrency + ", " + state.tokens + "-token outputs";
+  }
+
+  function updateGuardrail() {
+    var t = DATA.guardrail.tiers[state.tierId];
+    var o = CORE.guardrailOutcome({
+      prompts: state.traffic,
+      census: DATA.guardrail.census,
+      recall: t.recall,
+      fpr: t.fpr
+    });
+    el("ro-caught").textContent = fmt(o.caught, 0);
+    el("ro-missed").textContent = fmt(o.missed, 0);
+    el("ro-false").textContent = fmt(o.falseBlocked, 1);
+    el("ro-review").textContent = fmt(o.reviewLoad, 1);
+  }
+
+  function wireSeg(id, attr, onPick) {
+    var box = el(id);
+    box.addEventListener("click", function (ev) {
+      var btn = ev.target.closest("button[" + attr + "]");
+      if (!btn) { return; }
+      box.querySelectorAll("button").forEach(function (b) { b.setAttribute("aria-pressed", String(b === btn)); });
+      onPick(btn.getAttribute(attr));
+    });
+  }
+
+  function wireNum(id, lo, hi, apply) {
+    el(id).addEventListener("input", function () {
+      var v = parseInt(this.value, 10);
+      if (!Number.isFinite(v)) { return; }
+      v = Math.min(hi, Math.max(lo, v));
+      apply(v);
+    });
+  }
+
+  renderCurve();
+  renderSlos();
+  renderTiers();
+  wireSeg("seg-level", "data-level", function (v) {
+    var idx = DATA.throughput.levels.findIndex(function (l) { return String(l.concurrency) === v; });
+    if (idx >= 0) { state.levelIdx = idx; updateThroughput(); }
+  });
+  wireNum("out-tokens", 1, 4096, function (v) { state.tokens = v; updateThroughput(); });
+  wireSeg("seg-tier", "data-tier", function (v) {
+    if (DATA.guardrail.tiers[v]) { state.tierId = v; updateGuardrail(); }
+  });
+  wireNum("traffic", 100, 1000000, function (v) { state.traffic = v; updateGuardrail(); });
+  updateThroughput();
+  updateGuardrail();
+})();
+</script>
+<script src="app.js" defer></script>
+</body>
+</html>

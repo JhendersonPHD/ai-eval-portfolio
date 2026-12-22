@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="schema" content="l3-portfolio/rubric-weight-sensitivity-slope/v1">
+<title>Rubric-weight sensitivity — rank shifts under alternative weights</title>
+<style>
+:root { color-scheme: dark; }
+body { background: #0b0f14; color: #e6edf3; font-family: system-ui, sans-serif;
+       margin: 24px; line-height: 1.45; }
+h1 { font-size: 1.25rem; margin: 0 0 4px; }
+p.caption { color: #9fb0c0; margin: 0 0 16px; max-width: 900px; }
+svg.chart { display: block; max-width: 100%; height: auto; }
+svg .bg { fill: #0b0f14; }
+svg .axis { stroke: #9fb0c0; stroke-width: 1; }
+svg .axis-title { fill: #e6edf3; font-size: 14px; font-weight: 600; }
+svg .tick { fill: #9fb0c0; font-size: 12px; }
+svg .slope { stroke-width: 2.5; fill: none; }
+svg .dot { stroke: #0b0f14; stroke-width: 1.5; }
+svg .label { font-size: 13px; }
+.improved { stroke: #3fb950; fill: #3fb950; }
+.regressed { stroke: #f85149; fill: #f85149; }
+.unchanged { stroke: #8b949e; fill: #8b949e; }
+p.legend span { margin-right: 18px; font-size: 0.9rem; }
+p.legend .swatch { display: inline-block; width: 22px; height: 4px;
+                    margin-right: 6px; vertical-align: middle; }
+table { border-collapse: collapse; margin: 16px 0; font-size: 0.9rem; }
+caption { text-align: left; color: #9fb0c0; padding-bottom: 6px; }
+th, td { border: 1px solid #9fb0c0; padding: 4px 10px; text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+td.improved, td.regressed, td.unchanged { font-weight: 600; }
+ol.laws li { color: #9fb0c0; font-size: 0.85rem; margin-bottom: 4px; }
+footer { color: #9fb0c0; font-size: 0.8rem; margin-top: 16px; }
+</style>
+</head>
+<body>
+<h1>Rubric-weight sensitivity — rank shifts under alternative weights</h1>
+<p class="caption">Rank of 5 models on 4 criteria (accuracy, latency, cost, format) under two weight vectors. Left column: baseline; right column: alternative. A line that rises means the model climbs the leaderboard under the alternative weights. Largest rank move: 4.</p>
+<svg class="chart" viewBox="0 0 900 356" width="900" height="356" role="img" aria-label="slope chart of model rank shifts between baseline and alternative">
+<rect class="bg" x="0" y="0" width="900" height="356"/>
+<text class="axis-title" x="280" y="44" text-anchor="middle">baseline</text>
+<text class="axis-title" x="620" y="44" text-anchor="middle">alternative</text>
+<line class="axis" x1="280" y1="60" x2="280" y2="324"/>
+<line class="axis" x1="620" y1="60" x2="620" y2="324"/>
+<text class="tick" x="272" y="88" text-anchor="end">1</text>
+<text class="tick" x="628" y="88" text-anchor="start">1</text>
+<text class="tick" x="272" y="144" text-anchor="end">2</text>
+<text class="tick" x="628" y="144" text-anchor="start">2</text>
+<text class="tick" x="272" y="200" text-anchor="end">3</text>
+<text class="tick" x="628" y="200" text-anchor="start">3</text>
+<text class="tick" x="272" y="256" text-anchor="end">4</text>
+<text class="tick" x="628" y="256" text-anchor="start">4</text>
+<text class="tick" x="272" y="312" text-anchor="end">5</text>
+<text class="tick" x="628" y="312" text-anchor="start">5</text>
+<line class="slope regressed" x1="280" y1="252" x2="620" y2="308"/>
+<circle class="dot regressed" cx="280" cy="252" r="5"/>
+<circle class="dot regressed" cx="620" cy="308" r="5"/>
+<text class="label regressed" x="240" y="256" text-anchor="end">alpha</text>
+<text class="label regressed" x="660" y="312" text-anchor="start">alpha</text>
+<line class="slope improved" x1="280" y1="196" x2="620" y2="140"/>
+<circle class="dot improved" cx="280" cy="196" r="5"/>
+<circle class="dot improved" cx="620" cy="140" r="5"/>
+<text class="label improved" x="240" y="200" text-anchor="end">bravo</text>
+<text class="label improved" x="660" y="144" text-anchor="start">bravo</text>
+<line class="slope regressed" x1="280" y1="140" x2="620" y2="196"/>
+<circle class="dot regressed" cx="280" cy="140" r="5"/>
+<circle class="dot regressed" cx="620" cy="196" r="5"/>
+<text class="label regressed" x="240" y="144" text-anchor="end">charlie</text>
+<text class="label regressed" x="660" y="200" text-anchor="start">charlie</text>
+<line class="slope improved" x1="280" y1="308" x2="620" y2="84"/>
+<circle class="dot improved" cx="280" cy="308" r="5"/>
+<circle class="dot improved" cx="620" cy="84" r="5"/>
+<text class="label improved" x="240" y="312" text-anchor="end">delta</text>
+<text class="label improved" x="660" y="88" text-anchor="start">delta</text>
+<line class="slope regressed" x1="280" y1="84" x2="620" y2="252"/>
+<circle class="dot regressed" cx="280" cy="84" r="5"/>
+<circle class="dot regressed" cx="620" cy="252" r="5"/>
+<text class="label regressed" x="240" y="88" text-anchor="end">echo</text>
+<text class="label regressed" x="660" y="256" text-anchor="start">echo</text>
+</svg>
+<p class="legend"><span><span class="swatch improved"></span>improved</span><span><span class="swatch regressed"></span>regressed</span><span><span class="swatch unchanged"></span>unchanged</span></p>
+<table>
+<caption>Table twin of the slope chart: baseline vs alternative.</caption>
+<thead>
+<tr><th>model</th><th>baseline composite</th><th>rank</th><th>alternative composite</th><th>rank</th><th>delta composite</th><th>shift</th><th>band</th></tr>
+</thead>
+<tbody>
+<tr><td>alpha</td><td>0.6250</td><td>4</td><td>0.3875</td><td>5</td><td>-0.2375</td><td>-1</td><td class="regressed">regressed</td></tr>
+<tr><td>bravo</td><td>0.6750</td><td>3</td><td>0.8500</td><td>2</td><td>+0.1750</td><td>+1</td><td class="improved">improved</td></tr>
+<tr><td>charlie</td><td>0.7250</td><td>2</td><td>0.6500</td><td>3</td><td>-0.0750</td><td>-1</td><td class="regressed">regressed</td></tr>
+<tr><td>delta</td><td>0.6000</td><td>5</td><td>0.8750</td><td>1</td><td>+0.2750</td><td>+4</td><td class="improved">improved</td></tr>
+<tr><td>echo</td><td>0.8000</td><td>1</td><td>0.6000</td><td>4</td><td>-0.2000</td><td>-3</td><td class="regressed">regressed</td></tr>
+</tbody>
+</table>
+<ol class="laws">
+<li>SCHEMA LAW: the envelope and the artefact both carry the schema id.</li>
+<li>RC LAW: rc 0 clean, rc 1 violation, rc 3 gate; every diagnostic goes to stderr with the rw: prefix and stdout stays pure (HTML, or JSON with --json).</li>
+<li>ORDER LAW: models and criteria render in CSV first-appearance order; nothing sorts.</li>
+<li>COUNT LAW: at least 2 models (rw:model_count, rc 1); every model must cover every criterion (rw:ragged_model); a repeated (model, criterion) cell is rw:duplicate_cell.</li>
+<li>WEIGHT LAW: a criterion&#x27;s weight is constant across models within a scenario (rw:weight_inconsistent); weights are never negative (rw:negative_weight); each scenario&#x27;s weight sum must be greater than 0 (rw:zero_weight_sum).</li>
+<li>SCALE LAW: composites use weights normalised to sum 1, so multiplying one scenario&#x27;s weights by a constant cannot change any composite or rank.</li>
+<li>ZERO-WEIGHT LAW: a criterion weighted 0 in a scenario is still parsed and still listed, but its score cannot move that scenario&#x27;s composite.</li>
+<li>COMPOSITE LAW: composite = sum over criteria of normalised_weight * score, computed as exact rationals and reported rounded to 4 decimals.</li>
+<li>RANK LAW: ranks are competition ranks on the exact composite; tied models share the best rank and the next rank skips. Rounded values are never compared.</li>
+<li>SHIFT LAW: shift = rank_baseline - rank_alt, so a positive shift is a move UP the leaderboard and rank 1 in the alternative scenario is that scenario&#x27;s winner.</li>
+<li>BAND LAW: shift above 0 is improved, below 0 regressed, equal to 0 unchanged; the band is always named in text (class, table cell, legend), never colour-only.</li>
+<li>GATE LAW: identical or proportional weight vectors prove nothing (rw:no_sensitivity, rc 3); the tool exits 3 rather than draw a chart with no sensitivity in it.</li>
+<li>FINDING LAW: when no model changes rank the envelope carries the no_rank_movement finding, because a flat slope chart is a result, not an error.</li>
+<li>TABLE-TWIN LAW: every slope line is mirrored by a table row carrying both composites, both ranks, the delta, the shift and the band.</li>
+<li>OFFLINE LAW: inline SVG and inline CSS only; no script and no external reference, so the page opens from a local file with the network off.</li>
+<li>ENVELOPE LAW: results.json carries schema, counts, criteria, normalised weights, per-model composites, ranks, shifts, bands, findings, laws and sources; the sources never enter the artefact.</li>
+</ol>
+<footer>schema l3-portfolio/rubric-weight-sensitivity-slope/v1 · source rubric_weight_sensitivity_example.csv · no external reference</footer>
+</body>
+</html>

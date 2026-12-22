@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Synthetic 4-class intent classifier — dev set</title>
+<style>
+body{background:#0f1319;color:#e9edf4;font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px}}
+h1{font-size:1.35rem;margin:0 0 4px}
+.sub{color:#9aa7b4;margin:0 0 16px}
+.card{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:16px;max-width:64rem}}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;color:#58a6ff;padding-bottom:8px;font-weight:600}
+th,td{border:1px solid #262c36;padding:6px 10px;text-align:right}
+th{background:#1d242e;color:#e9edf4}
+th[scope=row]{text-align:left;color:#e9edf4}
+td.txt{text-align:left}
+.diag{color:#58a6ff;font-weight:700}
+.weak{color:#f0883e;font-weight:700}
+.flag{color:#f0883e;margin:12px 0}
+h2{font-size:1.05rem;color:#58a6ff;margin:20px 0 6px}
+ul{margin:0;padding-left:20px}
+li{margin:2px 0}
+.foot{color:#9aa7b4;margin-top:16px;font-size:.85rem}
+@media print{body{background:#fff;color:#111111}.card{background:#fff;border:1px solid #c9d1d9}th{background:#f2f5f8;color:#111111}th[scope=row]{color:#111111}caption{color:#0b5cad}.diag{color:#0b5cad}.weak{color:#8a4b08}.sub,.foot{color:#3f4a56}}
+</style></head><body>
+<main class="card">
+<h1>Synthetic 4-class intent classifier — dev set</h1>
+<p class="sub">rows = gold intent · columns = predicted intent · 626 samples · accuracy 0.89 · macro F1 0.878 · weighted F1 0.89</p>
+<p class="flag">Below macro F1: <span class="weak">cancel_booking</span>, <span class="weak">refund_status</span>.</p>
+<h2>Count matrix</h2>
+<table>
+<caption>Counts: rows = gold intent (actual), columns = predicted intent (predicted). Diagonal cells are correct predictions.</caption>
+<thead><tr>
+<th scope="col">gold intent \ predicted intent</th>
+<th scope="col">book_flight</th>
+<th scope="col">cancel_booking</th>
+<th scope="col">refund_status</th>
+<th scope="col">chitchat</th>
+<th scope="col">Row total</th>
+</tr></thead><tbody>
+<tr><th scope="row">book_flight</th><td class="txt"><span class="diag">142 correct</span></td><td>9</td><td>4</td><td>3</td><td>158</td></tr>
+<tr><th scope="row">cancel_booking</th><td>11</td><td class="txt"><span class="diag">96 correct</span></td><td>6</td><td>5</td><td>118</td></tr>
+<tr><th scope="row">refund_status</th><td>7</td><td>13</td><td class="txt"><span class="diag">118 correct</span></td><td>2</td><td>140</td></tr>
+<tr><th scope="row">chitchat</th><td>2</td><td>4</td><td>3</td><td class="txt"><span class="diag">201 correct</span></td><td>210</td></tr>
+<tr><th scope="row">Column total</th><td>162</td><td>122</td><td>131</td><td>211</td><td>626</td></tr>
+</tbody></table>
+<table>
+<caption>Per-class support, precision, recall and F1 (exact rationals, displayed to 3 places HALF-UP)</caption>
+<thead><tr>
+<th scope="col">gold intent (actual)</th>
+<th scope="col">Support</th>
+<th scope="col">Predicted total</th>
+<th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th>
+<th scope="col">Precision</th><th scope="col">Recall</th>
+<th scope="col">F1</th><th scope="col">Flag</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row">book_flight</th>
+<td>158</td><td>162</td><td>142</td><td>20</td><td>16</td>
+<td>0.877</td><td>0.899</td><td>0.888</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<th scope="row">cancel_booking <span class="weak">WEAK</span></th>
+<td>118</td><td>122</td><td>96</td><td>26</td><td>22</td>
+<td>0.787</td><td>0.814</td><td>0.8</td>
+<td class="txt">below macro</td>
+</tr>
+<tr>
+<th scope="row">refund_status <span class="weak">WEAK</span></th>
+<td>140</td><td>131</td><td>118</td><td>13</td><td>22</td>
+<td>0.901</td><td>0.843</td><td>0.871</td>
+<td class="txt">below macro</td>
+</tr>
+<tr>
+<th scope="row">chitchat</th>
+<td>210</td><td>211</td><td>201</td><td>10</td><td>9</td>
+<td>0.953</td><td>0.957</td><td>0.955</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<th scope="row">Macro (defined classes only)</th>
+<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+<td>—</td><td>—</td>
+<td>0.878</td><td></td></tr>
+<tr>
+<th scope="row">Weighted by support</th>
+<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+<td>—</td><td>—</td>
+<td>0.89</td><td></td></tr>
+</tbody></table>
+<h2>Drilldown — what each class is mistaken for</h2>
+<p class="sub">book_flight · 16 off-diagonal · top 3</p>
+<ul>
+<li>predicted <strong>cancel_booking</strong> ×9 — 0.563 of this class's false negatives; and 0.074 of all cancel_booking predictions</li>
+<li>predicted <strong>refund_status</strong> ×4 — 0.25 of this class's false negatives; and 0.031 of all refund_status predictions</li>
+<li>predicted <strong>chitchat</strong> ×3 — 0.188 of this class's false negatives; and 0.014 of all chitchat predictions</li>
+</ul>
+<p class="sub">cancel_booking · 22 off-diagonal · top 3</p>
+<ul>
+<li>predicted <strong>book_flight</strong> ×11 — 0.5 of this class's false negatives; and 0.068 of all book_flight predictions</li>
+<li>predicted <strong>refund_status</strong> ×6 — 0.273 of this class's false negatives; and 0.046 of all refund_status predictions</li>
+<li>predicted <strong>chitchat</strong> ×5 — 0.227 of this class's false negatives; and 0.024 of all chitchat predictions</li>
+</ul>
+<p class="sub">refund_status · 22 off-diagonal · top 3</p>
+<ul>
+<li>predicted <strong>cancel_booking</strong> ×13 — 0.591 of this class's false negatives; and 0.107 of all cancel_booking predictions</li>
+<li>predicted <strong>book_flight</strong> ×7 — 0.318 of this class's false negatives; and 0.043 of all book_flight predictions</li>
+<li>predicted <strong>chitchat</strong> ×2 — 0.091 of this class's false negatives; and 0.009 of all chitchat predictions</li>
+</ul>
+<p class="sub">chitchat · 9 off-diagonal · top 3</p>
+<ul>
+<li>predicted <strong>cancel_booking</strong> ×4 — 0.444 of this class's false negatives; and 0.033 of all cancel_booking predictions</li>
+<li>predicted <strong>refund_status</strong> ×3 — 0.333 of this class's false negatives; and 0.023 of all refund_status predictions</li>
+<li>predicted <strong>book_flight</strong> ×2 — 0.222 of this class's false negatives; and 0.012 of all book_flight predictions</li>
+</ul>
+<p class="foot">l3-portfolio/confusion-matrix-drilldown-card/v1 · accuracy = micro F1 = trace / total = 557 / 626</p>
+</main></body></html>

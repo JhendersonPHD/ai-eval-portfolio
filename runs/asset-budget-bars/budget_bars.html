@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>asset_budget_example</title>
+<meta name="generator" content="build_asset_budget_bars_svg">
+<meta name="source" content="tools/asset_budget_example.csv">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:920px;margin:0 auto;padding:32px 24px 64px;}h1{color:var(--obsidian);font-size:1.7rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}.ab-sub{color:var(--muted);margin:0 0 1.2em;}.ab-fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 1.5em;}.ab-fig svg{width:100%;height:auto;display:block;}.ab-lbl{fill:var(--text);font:12px system-ui,sans-serif;}.ab-val{fill:var(--muted);font:11px ui-monospace,monospace;}.ab-over{fill:var(--warn);font:bold 11px ui-monospace,monospace;}.ab-within{fill:var(--pass);font:bold 11px ui-monospace,monospace;}.ab-tick{stroke:var(--obsidian);stroke-width:1.5;stroke-dasharray:4 3;}.ab-pass{fill:var(--pass);}.ab-warn{fill:var(--warn);}.ab-baseline{stroke:var(--line);stroke-width:1;}.ab-empty{fill:var(--dim);font:13px system-ui,sans-serif;}.ab-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:1.5em;}.ab-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.ab-findings ul{margin:0;}@media print{body{background:#fff;color:#111;print-color-adjust:exact;-webkit-print-color-adjust:exact;}h1{color:#111;}.ab-fig{border:1px solid #ccc;background:#fff;}.ab-lbl{fill:#111;}.ab-val{fill:#333;}}@page{margin:18mm 16mm;}
+</style>
+</head>
+<body>
+<main>
+<h1>asset_budget_example</h1>
+<p class="ab-sub">8 asset rows &middot; 2 over budget &middot; 1164180 B total &middot; budget tick = obsidian dashed line</p>
+<figure class="ab-fig">
+<svg role="img" aria-labelledby="ab-t ab-d" viewBox="0 0 860 342" width="860" height="342" xmlns="http://www.w3.org/2000/svg">
+<title id="ab-t">Asset byte budget bars</title>
+<desc id="ab-d">Horizontal bar chart of 8 asset rows; 2 exceed their byte budget. Bars are normalised against the largest byte or budget value; dashed obsidian ticks mark each row's budget.</desc>
+<line class="ab-baseline" x1="230" y1="12" x2="230" y2="332"/>
+<g><title>home · html: 48210 B vs budget 200000 B (WITHIN)</title>
+<text class="ab-lbl" x="220" y="34" text-anchor="end">home · html</text>
+<rect class="ab-pass" x="230" y="12" width="74.1" height="34" rx="3"/>
+<line class="ab-tick" x1="537.3" y1="9" x2="537.3" y2="49"/>
+<text class="ab-val" x="312.1" y="34">48210 B</text>
+<text class="ab-within" x="806" y="34">WITHIN</text>
+</g>
+<g><title>home · css: 31240 B vs budget 200000 B (WITHIN)</title>
+<text class="ab-lbl" x="220" y="74" text-anchor="end">home · css</text>
+<rect class="ab-pass" x="230" y="52" width="48.0" height="34" rx="3"/>
+<line class="ab-tick" x1="537.3" y1="49" x2="537.3" y2="89"/>
+<text class="ab-val" x="286.0" y="74">31240 B</text>
+<text class="ab-within" x="806" y="74">WITHIN</text>
+</g>
+<g><title>home · js: 121400 B vs budget 200000 B (WITHIN)</title>
+<text class="ab-lbl" x="220" y="114" text-anchor="end">home · js</text>
+<rect class="ab-pass" x="230" y="92" width="186.5" height="34" rx="3"/>
+<line class="ab-tick" x1="537.3" y1="89" x2="537.3" y2="129"/>
+<text class="ab-val" x="424.5" y="114">121400 B</text>
+<text class="ab-within" x="806" y="114">WITHIN</text>
+</g>
+<g><title>home · image: 250000 B vs budget 250000 B (WITHIN)</title>
+<text class="ab-lbl" x="220" y="154" text-anchor="end">home · image</text>
+<rect class="ab-pass" x="230" y="132" width="384.1" height="34" rx="3"/>
+<line class="ab-tick" x1="614.1" y1="129" x2="614.1" y2="169"/>
+<text class="ab-val" x="622.1" y="154">250000 B</text>
+<text class="ab-within" x="806" y="154">WITHIN</text>
+</g>
+<g><title>pricing · html: 52110 B vs budget 200000 B (WITHIN)</title>
+<text class="ab-lbl" x="220" y="194" text-anchor="end">pricing · html</text>
+<rect class="ab-pass" x="230" y="172" width="80.1" height="34" rx="3"/>
+<line class="ab-tick" x1="537.3" y1="169" x2="537.3" y2="209"/>
+<text class="ab-val" x="318.1" y="194">52110 B</text>
+<text class="ab-within" x="806" y="194">WITHIN</text>
+</g>
+<g><title>pricing · image: 312400 B vs budget 250000 B (OVER)</title>
+<text class="ab-lbl" x="220" y="234" text-anchor="end">pricing · image</text>
+<rect class="ab-warn" x="230" y="212" width="480.0" height="34" rx="3"/>
+<line class="ab-tick" x1="614.1" y1="209" x2="614.1" y2="249"/>
+<text class="ab-val" x="718.0" y="234">312400 B</text>
+<text class="ab-over" x="806" y="234">OVER</text>
+</g>
+<g><title>pricing · font: 88420 B vs budget 200000 B (WITHIN)</title>
+<text class="ab-lbl" x="220" y="274" text-anchor="end">pricing · font</text>
+<rect class="ab-pass" x="230" y="252" width="135.9" height="34" rx="3"/>
+<line class="ab-tick" x1="537.3" y1="249" x2="537.3" y2="289"/>
+<text class="ab-val" x="373.9" y="274">88420 B</text>
+<text class="ab-within" x="806" y="274">WITHIN</text>
+</g>
+<g><title>blog · js: 260400 B vs budget 200000 B (OVER)</title>
+<text class="ab-lbl" x="220" y="314" text-anchor="end">blog · js</text>
+<rect class="ab-warn" x="230" y="292" width="400.1" height="34" rx="3"/>
+<line class="ab-tick" x1="537.3" y1="289" x2="537.3" y2="329"/>
+<text class="ab-val" x="638.1" y="314">260400 B</text>
+<text class="ab-over" x="806" y="314">OVER</text>
+</g>
+</svg>
+</figure>
+</main>
+</body>
+</html>

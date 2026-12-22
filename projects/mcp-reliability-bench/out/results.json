@@ -1,0 +1,398 @@
+{
+ "by_category": {
+  "enum_violation": {
+   "fail": 4,
+   "n": 4,
+   "pass": 0
+  },
+  "format_violation": {
+   "fail": 5,
+   "n": 5,
+   "pass": 0
+  },
+  "hallucinated_arg": {
+   "fail": 5,
+   "n": 5,
+   "pass": 0
+  },
+  "missing_required": {
+   "fail": 5,
+   "n": 5,
+   "pass": 0
+  },
+  "nested_type_mismatch": {
+   "fail": 2,
+   "n": 2,
+   "pass": 0
+  },
+  "null_value": {
+   "fail": 5,
+   "n": 5,
+   "pass": 0
+  },
+  "ok": {
+   "fail": 0,
+   "n": 10,
+   "pass": 10
+  },
+  "range_violation": {
+   "fail": 4,
+   "n": 4,
+   "pass": 0
+  },
+  "type_mismatch": {
+   "fail": 5,
+   "n": 5,
+   "pass": 0
+  }
+ },
+ "by_tool": {
+  "create_event": {
+   "fail": 7,
+   "n": 9,
+   "pass": 2
+  },
+  "fetch_url": {
+   "fail": 7,
+   "n": 9,
+   "pass": 2
+  },
+  "get_weather": {
+   "fail": 7,
+   "n": 9,
+   "pass": 2
+  },
+  "search_web": {
+   "fail": 7,
+   "n": 9,
+   "pass": 2
+  },
+  "send_email": {
+   "fail": 7,
+   "n": 9,
+   "pass": 2
+  }
+ },
+ "cases": [
+  {
+   "case_id": "gw-format",
+   "category": "format_violation",
+   "message": "get_weather.city too short (min length 1)",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-format",
+   "category": "format_violation",
+   "message": "send_email.to='not-an-email' fails pattern ^\\S+@\\S+$",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "fu-valid-1",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "fetch_url",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "fu-missing",
+   "category": "missing_required",
+   "message": "required argument 'url' missing",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-range",
+   "category": "range_violation",
+   "message": "search_web.limit=999 above maximum 50",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-range",
+   "category": "range_violation",
+   "message": "get_weather.days=99 above maximum 14",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "fu-hallucinated",
+   "category": "hallucinated_arg",
+   "message": "unknown argument(s) ['depth']; contract declares ['max_bytes', 'mode', 'url']",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-missing",
+   "category": "missing_required",
+   "message": "required argument 'subject' missing",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-missing",
+   "category": "missing_required",
+   "message": "required argument 'title' missing",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-valid-2",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "create_event",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "se-hallucinated",
+   "category": "hallucinated_arg",
+   "message": "unknown argument(s) ['reply_to']; contract declares ['body', 'cc', 'priority', 'subject', 'to']",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-null",
+   "category": "null_value",
+   "message": "send_email.subject is null",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-valid-1",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "send_email",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "se-nested",
+   "category": "nested_type_mismatch",
+   "message": "send_email.cc[0] expects string, got int",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-valid-2",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "search_web",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "ce-range",
+   "category": "range_violation",
+   "message": "create_event.duration_min=600 above maximum 480",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-missing",
+   "category": "missing_required",
+   "message": "required argument 'city' missing",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "fu-enum",
+   "category": "enum_violation",
+   "message": "fetch_url.mode='pdf' not in ['text', 'html', 'markdown']",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-nested",
+   "category": "nested_type_mismatch",
+   "message": "create_event.attendees[1] expects string, got bool",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-enum",
+   "category": "enum_violation",
+   "message": "send_email.priority='urgent' not in ['low', 'normal', 'high']",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-null",
+   "category": "null_value",
+   "message": "create_event.date is null",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-null",
+   "category": "null_value",
+   "message": "search_web.query is null",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-hallucinated",
+   "category": "hallucinated_arg",
+   "message": "unknown argument(s) ['country']; contract declares ['city', 'days', 'units']",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "fu-format",
+   "category": "format_violation",
+   "message": "fetch_url.url='example.com/no-scheme' fails pattern ^https?://",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-null",
+   "category": "null_value",
+   "message": "get_weather.city is null",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-valid-1",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "get_weather",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "sw-format",
+   "category": "format_violation",
+   "message": "search_web.query too short (min length 1)",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-format",
+   "category": "format_violation",
+   "message": "create_event.date='01/15/2027' fails pattern ^\\d{4}-\\d{2}-\\d{2}$",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-valid-1",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "search_web",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "ce-type",
+   "category": "type_mismatch",
+   "message": "create_event.duration_min expects integer, got str",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-type",
+   "category": "type_mismatch",
+   "message": "search_web.limit expects integer, got str",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-hallucinated",
+   "category": "hallucinated_arg",
+   "message": "unknown argument(s) ['language']; contract declares ['limit', 'query', 'recency']",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-valid-1",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "create_event",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "gw-enum",
+   "category": "enum_violation",
+   "message": "get_weather.units='kelvin' not in ['c', 'f']",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-enum",
+   "category": "enum_violation",
+   "message": "search_web.recency='decade' not in ['day', 'week', 'month', 'year']",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-valid-2",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "get_weather",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "fu-type",
+   "category": "type_mismatch",
+   "message": "fetch_url.max_bytes expects integer, got str",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-valid-2",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "send_email",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "fu-range",
+   "category": "range_violation",
+   "message": "fetch_url.max_bytes=10 below minimum 256",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "gw-type",
+   "category": "type_mismatch",
+   "message": "get_weather.days expects integer, got str",
+   "tool": "get_weather",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "sw-missing",
+   "category": "missing_required",
+   "message": "required argument 'query' missing",
+   "tool": "search_web",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "ce-hallucinated",
+   "category": "hallucinated_arg",
+   "message": "unknown argument(s) ['reminder']; contract declares ['attendees', 'date', 'duration_min', 'title']",
+   "tool": "create_event",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "fu-valid-2",
+   "category": "ok",
+   "message": "contract satisfied",
+   "tool": "fetch_url",
+   "verdict": "PASS"
+  },
+  {
+   "case_id": "fu-null",
+   "category": "null_value",
+   "message": "fetch_url.url is null",
+   "tool": "fetch_url",
+   "verdict": "FAIL"
+  },
+  {
+   "case_id": "se-type",
+   "category": "type_mismatch",
+   "message": "send_email.body expects string, got int",
+   "tool": "send_email",
+   "verdict": "FAIL"
+  }
+ ],
+ "n_cases": 45,
+ "n_fail": 35,
+ "n_pass": 10,
+ "pass_rate": 0.2222,
+ "seed": 279
+}

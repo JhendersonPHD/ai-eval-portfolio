@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Case Study 6 — Building a Negative-Enriched Golden Set and Wiring It Into a Runnable Eval Gate</title>
+<meta name="generator" content="build_case_study_md_html">
+<meta name="source" content="golden-set-construction.md">
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:860px;margin:0 auto;padding:32px 24px 64px;}h1,h2,h3,h4,h5,h6{color:var(--obsidian);letter-spacing:0.02em;line-height:1.25;}h1{font-size:1.9rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}h2{font-size:1.45rem;margin-top:2em;}h3{font-size:1.2rem;margin-top:1.6em;}p{margin:0.8em 0;}a{color:var(--pass);}code{background:var(--card);border:1px solid var(--line);border-radius:4px;padding:0.1em 0.35em;font-family:ui-monospace,'Cascadia Code',Menlo,monospace;font-size:0.9em;}pre{background:var(--card);border:1px solid var(--line);border-radius:8px;padding:14px 16px;overflow-x:auto;}pre code{background:none;border:none;padding:0;}blockquote{margin:1em 0;padding:0.4em 1em;border-left:3px solid var(--obsidian);background:var(--card);border-radius:0 8px 8px 0;color:var(--muted);}blockquote p{margin:0.3em 0;}table{border-collapse:collapse;width:100%;margin:1em 0;background:var(--card);border:1px solid var(--line);border-radius:8px;}th,td{border:1px solid var(--line);padding:7px 10px;text-align:left;}th{color:var(--obsidian);border-bottom:2px solid var(--line);}tbody tr:nth-child(even){background:rgba(148,163,184,0.05);}ul,ol{margin:0.6em 0;padding-left:1.6em;}li{margin:0.25em 0;}hr{border:none;border-top:1px solid var(--line);margin:2em 0;}img{max-width:100%;border-radius:8px;border:1px solid var(--line);}.cs-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:2.5em;}.cs-findings h2{color:var(--warn);font-size:1.05rem;margin:0 0 0.5em;}.cs-findings ul{margin:0;}@media print{body{background:#fff;color:#111;}h1,h2,h3,h4,h5,h6{color:#111;}a{color:#0b57d0;}pre,blockquote,table,.cs-findings{background:#f6f8fa;}@page{margin:18mm 16mm;}}
+</style>
+</head>
+<body>
+<main>
+<h1>Case Study 6 — Building a Negative-Enriched Golden Set and Wiring It Into a Runnable Eval Gate</h1>
+<p><strong>Audience:</strong> AI Evaluation Engineer / LLM eval pipeline hiring managers <strong>Author:</strong> jonathon (sanitized for portfolio publication) <strong>Date:</strong> 2026-11-30 <strong>Repo path:</strong> <code>case-studies/golden-set-construction.md</code> <strong>Artifact path:</strong> <code>runs/eval-pipeline-production/</code> — <code>golden_set.jsonl</code>, <code>build_golden_set.py</code>, <code>test_golden_set.py</code>, <code>metrics.py</code>, <code>test_gate_golden_set.py</code>, <code>requirements-eval.txt</code></p>
+<blockquote><p><strong>Sanitization note:</strong> Same standard as Case Study 5, whose corpus this</p><p>golden set is. Character identities appear only as <code>subject_001</code> and</p><p><code>char_a</code>–<code>char_d</code>; no absolute paths, no hostnames, no image bytes are</p><p>published. Every case is identified by the sha256 of the exact bytes sent</p><p>to the judge.</p></blockquote>
+<hr>
+<h2>Context — what skill does this demonstrate?</h2>
+<p>The 2026 job-market description of the applied evals-engineer seat names one artifact above all others: <strong>a golden set of 50–200 labeled cases, wired into CI, with the pass threshold derived from measured variance rather than a round number.</strong> Most portfolios that claim &quot;I built eval sets&quot; fail it on two points: the labels are the judge&#x27;s own opinion (so the set measures agreement with yesterday&#x27;s model, not correctness), and the gate threshold is typed in as <code>0.9</code> or <code>0.0</code> because it looked reasonable.</p>
+<p>This study demonstrates the whole loop on a real production gate:</p>
+<ul><li><strong>Construct</strong> a 45-case golden set from files the judge actually received</li></ul>
+<p>(byte-hashable, seed-declared, no invented cases).</p>
+<ul><li><strong>Label it independently of the judge</strong> — face-embedding cosine, not model</li></ul>
+<p>agreement — so the set can contradict the judge.</p>
+<ul><li><strong>Prove the labels are separable</strong>: same-person and different-person score</li></ul>
+<p>distributions must not overlap, or the labels are noise.</p>
+<ul><li><strong>Derive the gate threshold from measured variance</strong> (a Wilson bound), not</li></ul>
+<p>a round number.</p>
+<ul><li><strong>Ship a harness a stranger can run</strong> — offline, no API key, no GPU — and</li></ul>
+<p>pin every property above with regression tests so the set cannot quietly drift back into an unnamed JSON blob.</p>
+<p>The prior study (<code>case-studies/eval-pipeline-production.md</code>) showed the gate&#x27;s false-accept failure and its fix. This study is the artifact that made that audit possible: the labeled set itself, given its canonical name, made countable, and wired into a runnable gate.</p>
+<h2>Methodology — what was done, why this approach?</h2>
+<h3>The corpus: what a golden set line must carry</h3>
+<p><code>build_golden_set.py</code> promotes the audited corpus (<code>corpus_manifest.json</code>, <code>n_items: 45</code>, seed 42) into <code>golden_set.jsonl</code> — one JSON object per line, so the set is countable with <code>wc -l</code> and loadable with one line of Python. Each line carries:</p>
+<table><thead><tr><th>Field</th><th>Why it is there</th></tr></thead><tbody><tr><td><code>id</code></td><td>opaque case id (<code>ref_01</code>, <code>pos_01</code>…<code>pos_23</code>, <code>neg_01_01</code>…<code>neg_04_sheet</code>, <code>null_control</code>)</td></tr><tr><td><code>class</code> + <code>expected_verdict</code></td><td>the set exists to be RUN; a case with no expected verdict cannot gate</td></tr><tr><td><code>framing</code> + <code>source_role</code></td><td>how the image was produced, so the label&#x27;s provenance is auditable</td></tr><tr><td><code>sha256</code> + <code>bytes</code></td><td>the hash of the exact bytes sent to the judge — the run is checkable without publishing the corpus</td></tr><tr><td><code>label_metric</code>, <code>label_independent_of_judge</code>, <code>arcface_cos_to_reference</code>, <code>label_status</code></td><td>the judge-free label check, per case</td></tr></tbody></table>
+<p>The builder does not invent, re-decide, or inflate anything: it is a view over the manifest plus <code>label_validation.json</code>, and it emits exactly what was sent to the judge. Rebuilding is byte-identical (pinned by test).</p>
+<h3>Composition — negative-enriched by construction</h3>
+<table><thead><tr><th>Class</th><th>n</th><th>Framing</th><th>Expected verdict</th></tr></thead><tbody><tr><td>reference</td><td>1</td><td>face crop of <code>subject_001</code>&#x27;s source panel</td><td>(reference image, not judged)</td></tr><tr><td>positive</td><td>23</td><td>renders of <code>subject_001</code> (4 LoRA probe + 15 stage-E grid + 4 smoke)</td><td>accept</td></tr><tr><td>negative — face crops</td><td>16</td><td>largest detected face from four other characters&#x27; face panels (4 each)</td><td>reject</td></tr><tr><td>negative — full sheets</td><td>4</td><td>the same four characters&#x27; complete anchor sheets</td><td>reject</td></tr><tr><td>null control</td><td>1</td><td>a 768×768 blue rectangle, no person in it</td><td>reject</td></tr></tbody></table>
+<p>44 judged cases: 23 positives, 21 rejects. <strong>Nearly half the set is negative</strong>, because a gate that has only ever seen positives is unmeasured — the production gate in Case Study 5 had accepted 646 of 646 positives and no negative had ever been offered to it. The null control exists so the gate cannot pass by hallucinating a person in a colour field.</p>
+<h3>Label independence: the property that makes it a golden set</h3>
+<p>Labels come from <code>label_validation.json</code>, computed with insightface <strong>ArcFace buffalo_l</strong> cosine similarity to the reference embedding — taken from the SOURCE detection, not a re-detection on the crop — with no judge model in the loop. The separation check is <strong>like-for-like face crops only</strong> (a crop against a full render is not a comparable pairing):</p>
+<table><thead><tr><th>Population</th><th>n scored</th><th>min</th><th>mean</th><th>max</th></tr></thead><tbody><tr><td>same-person crops (<code>subject_001</code>)</td><td>8</td><td>0.5406</td><td>0.5819</td><td>0.6146</td></tr><tr><td>different-person crops (<code>char_a</code>–<code>char_d</code>)</td><td>16</td><td>−0.0283</td><td>0.1131</td><td>0.2458</td></tr></tbody></table>
+<p><strong>Separation margin 0.2948; the distributions do not overlap</strong> (<code>same_min &gt; different_max</code>). Positives that are full renders are reported separately (21 of 23 detectable, cos 0.0495–0.6869) and are deliberately excluded from the margin. Three cases carry <code>label_status: no_face_detected</code> — honestly recorded, not hidden (2 renders and the blue rectangle).</p>
+<h3>The threshold: derived from measured variance, never typed</h3>
+<p><code>metrics.py::compute_thresholds()</code> computes the gate&#x27;s pass bar at run time from the recording of the arm expected to pass (<code>neutral_strictjson</code>: 0 false accepts on 20 negatives, 20 true accepts on 23 positives):</p>
+<ul><li><strong>max false-accept rate = 0.1611</strong> — the Wilson 95% <strong>upper</strong> bound of a</li></ul>
+<p>measured 0/20. Not 0.0: a 0/20 sample does not prove a zero rate, and a threshold of 0.0 is exactly the round number the rule forbids — it would fail an honest re-run that allowed one false accept in twenty, which is inside sampling noise.</p>
+<ul><li><strong>min true-accept rate = 0.6787</strong> — the Wilson 95% <strong>lower</strong> bound of a</li></ul>
+<p>measured 20/23, so a gate cannot pass by rejecting everything.</p>
+<p>Both bounds recompute identically on every run (pinned by test), and the suite errors out rather than skipping if the golden set, the recorded judge output, and the thresholds disagree. A gate that skips is not a gate.</p>
+<h3>The harness: DeepEval, offline, stranger-runnable</h3>
+<p><code>test_gate_golden_set.py</code> is a <strong>DeepEval</strong> (pytest-native) suite over the golden set that replays the five recorded judge arms from <code>raw/&lt;arm&gt;.jsonl</code> — 220 real judge calls (5 arms × 44 cases), parsed verdicts, scores, latency and per-call image hashes. DeepEval&#x27;s built-in metrics score LLM <em>answers</em> against references; the thing under test here is a <strong>binary gate</strong>, so the suite ships a custom metric (<code>BinaryGateAccuracyMetric</code>) that per-restores the framework&#x27;s role: metric protocol, test-case structure, the pytest-native runner, and uniform aggregation. It makes <strong>no model calls</strong> — no API key, no GPU, no fleet — so a reviewer can clone the repo and run the whole gate in seconds:</p>
+<pre><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+pip install -r requirements-eval.txt          # DeepEval 4.3.6, ~22 s clean install
+python3 -m pytest test_gate_golden_set.py -v  # 11 passed in ~0.03 s
+python3 -m pytest test_golden_set.py -v       # 11 passed in ~0.02 s (stdlib-only guard suite)</code></pre>
+<p>If DeepEval is absent the suite SKIPS with the install line rather than exploding at collection — measured, because a stranger&#x27;s first <code>pytest</code> run returning a module-not-found error reads as &quot;the suite is broken&quot;.</p>
+<p>The set is deliberately <strong>countable, hashable and re-runnable</strong>; the CI gate shape it feeds is <code>pytest -q</code> in any runner, exit code as the verdict.</p>
+<h2>Results — table of metrics, raw numbers</h2>
+<h3>The artifact, measured</h3>
+<table><thead><tr><th>Property</th><th>Value</th></tr></thead><tbody><tr><td><code>golden_set.jsonl</code></td><td>45 lines (44 judged + 1 reference), sha256 <code>6234316b…c7fb8d</code> of the file as committed</td></tr><tr><td>Image payload covered</td><td>57,617,233 bytes across 45 cases, every one sha256-identified</td></tr><tr><td>Expected verdicts</td><td>accept 23 · reject 21 · reference 1</td></tr><tr><td>Label independence</td><td>ArcFace cosine, judge-free; margin 0.2948, overlap = False</td></tr><tr><td>Manifest agreement</td><td>ids and sha256s match <code>corpus_manifest.json</code> 1:1, order preserved</td></tr><tr><td>Determinism</td><td>rebuild is byte-identical (pinned by test)</td></tr><tr><td>Builder self-audit</td><td><code>python3 build_golden_set.py --check</code> → <code>OK 45 items … labels independent of the judge</code></td></tr></tbody></table>
+<h3>The gate, replayed against the set</h3>
+<p>From <code>results.json</code> (the same recording the DeepEval suite replays):</p>
+<table><thead><tr><th>Arm (prompt × output format)</th><th>false-accept / 20 negatives</th><th>true-accept / 23 positives</th><th>precision</th><th>vs derived bar (FA ≤ 0.1611, TA ≥ 0.6787)</th></tr></thead><tbody><tr><td>production prompt × one-line</td><td>20 (100%)</td><td>23 (100%)</td><td>0.535</td><td><strong>FAILS</strong> — the suite says so by name</td></tr><tr><td>production prompt × strict JSON</td><td>16 (80%)</td><td>23 (100%)</td><td>0.590</td><td><strong>FAILS</strong></td></tr><tr><td>production prompt × replicate</td><td>17 (85%)</td><td>23 (100%)</td><td>0.575</td><td><strong>FAILS</strong></td></tr><tr><td>neutral premise × one-line</td><td>0 (0%)</td><td>17 (73.9%)</td><td>1.0</td><td>passes the FA bar; TA 0.739 ≥ 0.679</td></tr><tr><td>neutral premise × strict JSON</td><td>0 (0%)</td><td>20 (87.0%)</td><td>1.0</td><td><strong>passes both bars — the working gate</strong></td></tr></tbody></table>
+<h3>What the suite locks down (22 tests total, 11 + 11)</h3>
+<ul><li>The production prompt <strong>must fail</strong> the derived threshold; a future edit</li></ul>
+<p>that hard-codes <code>0.0</code> or any round number fails <code>test_the_thresholds_are_derived_not_typed</code> (verified by injecting the round number and watching the suite fail).</p>
+<ul><li>Every one of the 44 golden cases is scored per arm; a case missing from</li></ul>
+<p>the recording errors the suite instead of shrinking the denominator.</p>
+<ul><li>The null control is rejected by the passing arm and (with the production</li></ul>
+<p>premise) accepted by it — the premise bug stays pinned in CI shape.</p>
+<ul><li><code>test_golden_set.py</code> (stdlib-only) pins countability, uniqueness of ids</li></ul>
+<p>and sha256s, manifest agreement, label independence, negative enrichment, class separability, determinism, and — as a discoverability regression — that the published prose actually names the golden set.</p>
+<h3>Honest position against the market band</h3>
+<p>The market&#x27;s advice says 50–200 cases; this set has <strong>44 judged cases</strong>. It is reported as 44, not rounded up to the band. The property that makes it worth more than a padded 200 is the composition: 21/44 are negatives, every label is validated independently of the judge, and every case carries the hash of the exact bytes a real judge saw.</p>
+<h2>Lessons — what worked, what didn&#x27;t</h2>
+<ol><li><strong>Worked: labels outside the judge.</strong> The single design decision that</li></ol>
+<p>made the audit possible. If the labels had been &quot;what the judge said&quot;, the 100% false-accept finding in Case Study 5 would have been unobservable.</p>
+<ol><li><strong>Worked: upper-bound, not point-estimate, thresholds.</strong> 0/20 does not</li></ol>
+<p>mean 0%. The Wilson upper bound (0.1611) is what a re-run has to beat, and it is defensible in a design review; a typed 0.0 is indefensible and fails on sampling noise.</p>
+<ol><li><strong>Worked: the suite caught four of my own bugs</strong> while it was being</li></ol>
+<p>written (DeepEval <code>context</code> must be a list of strings; a 4.3.6 builder quirk; an arm-id typo that silently matched zero cases; a skip-that- should-be-an-error). A harness a stranger can run is also a harness that argues back.</p>
+<ol><li><strong>Didn&#x27;t work: 2 renders have no detectable face.</strong> <code>no_face_detected</code></li></ol>
+<p>is recorded per case rather than dropped — but it means 2 of the 23 &quot;positive&quot; labels are asserted by provenance, not by the embedding check. The count that is embedding-validated is 42 of 45.</p>
+<ol><li><strong>Crop-to-render pairing is not a like-for-like comparison.</strong> The first</li></ol>
+<p>pass of the label check mixed framings and produced a meaningless margin; the split (crops in the margin, renders reported separately) is what made the separability claim true.</p>
+<ol><li><strong>Naming is part of the artifact.</strong> For weeks this file existed as</li></ol>
+<p><code>corpus_manifest.json</code> — measurable, re-runnable, and invisible to every search for &quot;golden set&quot;. The fix was not to rename prose to match the keyword; it was to promote the corpus to a first-class file and pin it with tests, so the name became true. One of the 11 guard tests exists solely so the word cannot silently disappear again.</p>
+<h3>What this study does NOT claim</h3>
+<ul><li><strong>No human labels.</strong> The independent check is a face-embedding metric, not</li></ul>
+<p>a human identity judgement, and no second judge was run. Agreement with humans is unmeasured here (Case Study 3 measured judge-vs-human on n=8; this set was not human-labeled).</p>
+<ul><li><strong>Not the 50–200 band.</strong> 44 judged cases, stated plainly.</li><li><strong>No CI workflow is wired in this repo yet</strong> — the gate ships as a</li></ul>
+<p>pytest-native suite (the shape a CI gate takes, exit code as verdict); the repo&#x27;s GitHub Actions currently deploy the site only.</p>
+<ul><li><strong>Thresholds are derived for the measured recording.</strong> Re-running the</li></ul>
+<p>judge on fresh calls re-derives different bounds; that is intended.</p>
+<ul><li><strong>One gate, one judge.</strong> A binary identity gate on a frozen local VLM; not</li></ul>
+<p>a general-purpose eval platform.</p>
+<hr>
+<h2>Cross-references</h2>
+<ul><li><code>case-studies/eval-pipeline-production.md</code> — the gate audit this set made</li></ul>
+<p>possible; same corpus, same recording.</p>
+<ul><li><code>case-studies/multimodal-judge-comparison.md</code> — judge-vs-human agreement</li></ul>
+<p>at n=8, the comparison this study explicitly does not claim.</p>
+<ul><li>Repo: <code>runs/eval-pipeline-production/README.md</code> — exact re-run commands.</li></ul>
+<h2>Artifact — paths to data, code, weights, output</h2>
+<pre><code>runs/eval-pipeline-production/
+├── golden_set.jsonl           # THE golden set — 45 lines, one per case
+├── build_golden_set.py        # promotes the corpus manifest to the set (--summary, --check)
+├── test_golden_set.py         # 11 stdlib-only regression tests (countable, hashed, labelled, named)
+├── metrics.py                 # DeepEval custom metric + variance-derived threshold computation
+├── test_gate_golden_set.py    # 11-test DeepEval suite over the golden set (offline replay)
+├── requirements-eval.txt      # DeepEval 4.3.6 + pytest — the whole install is one line
+├── corpus_manifest.json       # n_items=45, seed 42, sha256 of exact bytes sent
+├── label_validation.json      # the independent ArcFace label check
+├── results.json               # the 5-arm recording the suite replays
+├── raw/                       # 5 arm JSONL × 44 calls — per-example judge responses
+└── README.md                  # re-run commands + what each file is</code></pre>
+<p>No model weights are produced or required by this study. The judge is the frozen open-weights VLM documented in Case Study 5; the suite replays its recorded responses, so <strong>no judge server is needed to run the gate</strong>.</p>
+<h2>Sanitization note</h2>
+<ul><li>Character identifiers appear only as <code>subject_001</code> / <code>char_a</code>–<code>char_d</code>;</li></ul>
+<p>a grep of this document for internal identifiers returns 0 matches (verified at write time).</p>
+<ul><li>No absolute paths, hostnames, IPs, keys or image bytes are published;</li></ul>
+<p>every case is identified by its sha256.</p>
+<ul><li>The only quoted artefacts are counts, scores and hashes.</li></ul>
+<hr>
+<h2>Footer</h2>
+<table><thead><tr><th>Field</th><th>Value</th></tr></thead><tbody><tr><td>Golden set</td><td>45 cases (23 positive / 20 negative / 1 null control / 1 reference), seed 42</td></tr><tr><td>Label check</td><td>ArcFace buffalo_l cosine, independent of the judge; margin 0.2948, no overlap</td></tr><tr><td>Derived thresholds</td><td>max false-accept 0.1611 (Wilson upper, 0/20) · min true-accept 0.6787 (Wilson lower, 20/23)</td></tr><tr><td>Gate outcome</td><td>production arm fails (20/20 false-accept); neutral × strict-JSON passes (0/20, 20/23)</td></tr><tr><td>Harness</td><td>DeepEval 4.3.6 + pytest; 22 tests; offline, ~0.05 s, no key/GPU/fleet</td></tr><tr><td>Status</td><td>written 2026-11-30; every number regenerable from the committed artifacts listed above</td></tr></tbody></table>
+<hr>
+<h2>On-Site Enterprise Practice &amp; Engagement Cross-Links</h2>
+<ul><li><strong>Standalone Playbook Template:</strong> <a href="../docs/templates/02-golden-set-curation-and-wilson-gate.md">Template 02 — Golden-Set Curation &amp; Wilson CI Threshold Sheet</a></li><li><strong>On-Site Enterprise Playbook:</strong> <a href="../docs/onsite-enterprise-ai-eval-practice.md#part-2-golden-sets">On-Site Enterprise AI Evaluation Practice Playbook — Part 2 — Proprietary Data Golden-Set Curation</a></li><li><strong>Published Linked Index &amp; Map:</strong> <a href="../docs/INDEX.md#case-study-matrix">Published Portfolio &amp; Playbook Linked Index (<code>CS 01</code>–<code>CS 26</code>)</a> · <a href="../docs/onsite-enterprise-ai-eval-practice.md#traceability-map">Traceability Map</a></li><li><strong>Engagement Templates:</strong> <a href="../site/audit.html">5-Day Remote AI Eval Audit Overview</a> · <a href="../site/audit-sow.html">1-Page Mutual SOW Configurator</a> · <a href="../site/audit-sample-deliverable.html">Sample Day-5 Audit Readout</a> · <a href="../docs/templates/06-onsite-2week-sow-and-day10-handover.md">2-Week On-Site SOW Template</a></li></ul>
+</main>
+</body>
+</html>

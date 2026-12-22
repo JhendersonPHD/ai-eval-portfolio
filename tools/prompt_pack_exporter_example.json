@@ -1,0 +1,58 @@
+{
+ "schema": "l3-portfolio/prompt-pack-exporter/v1",
+ "title": "Vision-Eval Prompt Pack <grounding & rubrics>",
+ "version": "1.0.0",
+ "model_targets": ["qwen3-vl-7b", "glm-5.3-flash"],
+ "cards": [
+  {
+   "id": "ve-001",
+   "title": "Receipt total grounding",
+   "modality": "vision",
+   "task": "Read the receipt image and report the total <b>exactly</b> as printed. Quote the line item that produces the total.",
+   "system_prompt": "You are a receipt-reading evaluator.",
+   "expected": "The printed total plus the cited line items.",
+   "rubric": [
+    {"criterion": "groundedness", "weight": 0.6, "anchors": {"low": "total invented or misread", "high": "total matches the printed figure"}},
+    {"criterion": "completeness", "weight": 0.4, "anchors": {"low": "no cited line item", "high": "every component cited"}}
+   ],
+   "failure_exemplars": [
+    {"label": "misread decimal", "text": "Reports 42.10 when the receipt prints 42.01.", "why": "Digit transposition under low light."}
+   ],
+   "tags": ["receipts", "ocr|scan"]
+  },
+  {
+   "id": "ve-002",
+   "title": "Chart claim verification",
+   "modality": "multimodal",
+   "task": "A caption claims 'revenue grew 20% QoQ'. Verify against the chart image.",
+   "expected": "Verdict plus the axis/label evidence.",
+   "rubric": [
+    {"criterion": "claim_fidelity", "weight": 1.0, "anchors": {"low": "verdict contradicts chart", "high": "verdict matches chart exactly"}}
+   ],
+   "tags": ["charts"]
+  },
+  {
+   "id": "ve-003",
+   "title": "Text-only instruction following",
+   "modality": "text",
+   "task": "Summarize the policy excerpt in <= 40 words, then list the two obligations it creates.",
+   "rubric": [
+    {"criterion": "brevity", "weight": 0.3, "anchors": {"low": "> 40 words", "high": "<= 40 words"}},
+    {"criterion": "obligation_coverage", "weight": 0.7, "anchors": {"low": "misses an obligation", "high": "both obligations listed"}}
+   ],
+   "failure_exemplars": [
+    {"label": "paraphrase drift", "text": "Rewrites 'notify within 30 days' as 'notify immediately'.", "why": "Loses the numeric constraint."}
+   ]
+  },
+  {
+   "id": "ve-004",
+   "title": "Scene caption audit with no anchors",
+   "modality": "vision",
+   "task": "Caption the photo, then mark every noun in the caption as visible or inferred.",
+   "rubric": [
+    {"criterion": "visibility_discipline", "weight": 0.5, "anchors": {}}
+   ],
+   "tags": ["captioning", "grounding"]
+  }
+ ]
+}
