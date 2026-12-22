@@ -61,6 +61,7 @@ Run directories produced by tool waves without a case-study row above (census re
 | [`runs/csv-reliability-curve/`](runs/csv-reliability-curve/) | model-calibration reliability curve from pre-aggregated CSV bins (wave 110: reliability.html + results.json; `tools/csv_reliability_curve_html.py`, `74` pins) |
 | [`runs/defense-matrix-showcase/`](runs/defense-matrix-showcase/) | tool-wave run directory (see results.json) |
 | [`runs/eval-cost-table/`](runs/eval-cost-table/) | model-pricing tier cost comparison table (wave 107: table.html + results.json; `tools/eval_cost_table_html.py`, `71` pins) |
+| [`runs/eval-coverage-heatmap/`](runs/eval-coverage-heatmap/) | capability × risk eval-suite coverage heatmap (wave 111: snippet.html + results.json; `tools/eval_coverage_heatmap_html.py`, `76` pins; luminance-bounded ramp so one text colour clears WCAG 1.4.3 4.5:1 on every cell, worst 5.048:1) |
 | [`runs/error-taxonomy-treemap/`](runs/error-taxonomy-treemap/) | error-taxonomy treemap tool output (treemap.svg, index.html, results.json) |
 | [`runs/flakiness-variance/`](runs/flakiness-variance/) | flakiness/variance report (SVG + summary) |
 | [`runs/json-repair-scorecard/`](runs/json-repair-scorecard/) | JSON-repair scorecard (json, md, SVG) |
