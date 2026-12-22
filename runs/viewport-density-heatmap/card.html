@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>CUA grounding viewport-density error heatmap</title>
+<style>
+body { background: #0d1117; color: #e6edf3;
+       font-family: system-ui, -apple-system, 'Segoe UI', sans-serif;
+       margin: 0; padding: 24px; }
+.card { max-width: 900px; margin: 0 auto; background: #161b22;
+        border: 1px solid #30363d; border-radius: 8px; padding: 20px; }
+h1 { font-size: 20px; margin: 0 0 12px; }
+h2 { font-size: 15px; margin: 20px 0 8px; color: #7d8590;
+     text-transform: uppercase; letter-spacing: 0.06em; }
+.strip { display: flex; gap: 12px; flex-wrap: wrap; margin: 10px 0; }
+.stat { background: #0d1117; border: 1px solid #30363d; border-radius: 6px;
+        padding: 6px 10px; font-size: 13px; }
+.banner { padding: 8px 12px; border-radius: 6px; font-weight: 700;
+          font-size: 14px; margin: 10px 0; }
+.banner.pass { background: #1c2b21; color: #3fb96a; }
+.banner.fail { background: #33201f; color: #f85149; }
+svg text { font-family: system-ui, -apple-system, 'Segoe UI', sans-serif; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid #30363d; padding: 4px 8px; text-align: left;
+         font-size: 13px; }
+th { background: #0d1117; color: #7d8590; }
+.chip { display: inline-block; width: 12px; height: 12px;
+        border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+.laws li, .prov li { font-size: 13px; margin: 4px 0; }
+code { background: #0d1117; border: 1px solid #30363d; border-radius: 4px;
+       padding: 0 4px; font-size: 12px; }
+@media (max-width: 760px) {
+  body { padding: 10px; }
+  .card { padding: 12px; }
+  .strip { flex-direction: column; }
+  th, td { font-size: 12px; padding: 3px 6px; }
+}
+</style>
+</head>
+<body>
+<main class="card">
+<h1>CUA grounding viewport-density error heatmap</h1>
+<div class="strip">
+<div class="stat">cells present: <strong>12/12</strong></div>
+<div class="stat">clicks: <strong>990</strong></div>
+<div class="stat">misses: <strong>173</strong></div>
+<div class="stat">overall miss rate: <strong>17.5%</strong></div>
+</div>
+<div class="banner fail">VERDICT: FAIL &mdash; worst cell: micro/mobile at 43.3%</div>
+<h2>Heatmap (miss rate by element size x viewport)</h2>
+<svg viewBox="0 0 540 264" role="img" aria-label="Click-miss rate heatmap: rows are element size buckets, columns are viewport buckets, cells are coloured by miss-rate band.">
+<text x="230" y="20" text-anchor="middle" fill="#e6edf3" font-size="12">mobile (360-414px)</text>
+<text x="350" y="20" text-anchor="middle" fill="#e6edf3" font-size="12">tablet (600-834px)</text>
+<text x="470" y="20" text-anchor="middle" fill="#e6edf3" font-size="12">desktop (1024-1440px)</text>
+<text x="160" y="62" text-anchor="end" fill="#e6edf3" font-size="12">micro (&lt;16px)</text>
+<rect x="170" y="30" width="120" height="56" fill="#f85149" stroke="#0d1117" aria-label="micro (&lt;16px) on mobile (360-414px): 43.3% miss rate, 52/120"></rect>
+<text x="230" y="54" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">43.3%</text>
+<text x="230" y="72" text-anchor="middle" fill="#0d1117" font-size="10">52/120</text>
+<rect x="290" y="30" width="120" height="56" fill="#f0883e" stroke="#0d1117" aria-label="micro (&lt;16px) on tablet (600-834px): 30.0% miss rate, 24/80"></rect>
+<text x="350" y="54" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">30.0%</text>
+<text x="350" y="72" text-anchor="middle" fill="#0d1117" font-size="10">24/80</text>
+<rect x="410" y="30" width="120" height="56" fill="#f0883e" stroke="#0d1117" aria-label="micro (&lt;16px) on desktop (1024-1440px): 25.0% miss rate, 15/60"></rect>
+<text x="470" y="54" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">25.0%</text>
+<text x="470" y="72" text-anchor="middle" fill="#0d1117" font-size="10">15/60</text>
+<text x="160" y="118" text-anchor="end" fill="#e6edf3" font-size="12">small (16-24px)</text>
+<rect x="170" y="86" width="120" height="56" fill="#d29922" stroke="#0d1117" aria-label="small (16-24px) on mobile (360-414px): 22.0% miss rate, 22/100"></rect>
+<text x="230" y="110" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">22.0%</text>
+<text x="230" y="128" text-anchor="middle" fill="#0d1117" font-size="10">22/100</text>
+<rect x="290" y="86" width="120" height="56" fill="#d29922" stroke="#0d1117" aria-label="small (16-24px) on tablet (600-834px): 17.8% miss rate, 16/90"></rect>
+<text x="350" y="110" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">17.8%</text>
+<text x="350" y="128" text-anchor="middle" fill="#0d1117" font-size="10">16/90</text>
+<rect x="410" y="86" width="120" height="56" fill="#d29922" stroke="#0d1117" aria-label="small (16-24px) on desktop (1024-1440px): 12.9% miss rate, 9/70"></rect>
+<text x="470" y="110" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">12.9%</text>
+<text x="470" y="128" text-anchor="middle" fill="#0d1117" font-size="10">9/70</text>
+<text x="160" y="174" text-anchor="end" fill="#e6edf3" font-size="12">target (24-44px)</text>
+<rect x="170" y="142" width="120" height="56" fill="#d29922" stroke="#0d1117" aria-label="target (24-44px) on mobile (360-414px): 10.0% miss rate, 14/140"></rect>
+<text x="230" y="166" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">10.0%</text>
+<text x="230" y="184" text-anchor="middle" fill="#0d1117" font-size="10">14/140</text>
+<rect x="290" y="142" width="120" height="56" fill="#3fb96a" stroke="#0d1117" aria-label="target (24-44px) on tablet (600-834px): 8.2% miss rate, 9/110"></rect>
+<text x="350" y="166" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">8.2%</text>
+<text x="350" y="184" text-anchor="middle" fill="#0d1117" font-size="10">9/110</text>
+<rect x="410" y="142" width="120" height="56" fill="#30363d" stroke="#0d1117" aria-label="target (24-44px) on desktop (1024-1440px): n/a miss rate, —"></rect>
+<text x="470" y="166" text-anchor="middle" fill="#8b949e" font-size="13" font-weight="700">n/a</text>
+<text x="470" y="184" text-anchor="middle" fill="#8b949e" font-size="10">—</text>
+<text x="160" y="230" text-anchor="end" fill="#e6edf3" font-size="12">large (&gt;44px)</text>
+<rect x="170" y="198" width="120" height="56" fill="#3fb96a" stroke="#0d1117" aria-label="large (&gt;44px) on mobile (360-414px): 8.3% miss rate, 5/60"></rect>
+<text x="230" y="222" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">8.3%</text>
+<text x="230" y="240" text-anchor="middle" fill="#0d1117" font-size="10">5/60</text>
+<rect x="290" y="198" width="120" height="56" fill="#3fb96a" stroke="#0d1117" aria-label="large (&gt;44px) on tablet (600-834px): 5.3% miss rate, 4/75"></rect>
+<text x="350" y="222" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">5.3%</text>
+<text x="350" y="240" text-anchor="middle" fill="#0d1117" font-size="10">4/75</text>
+<rect x="410" y="198" width="120" height="56" fill="#3fb96a" stroke="#0d1117" aria-label="large (&gt;44px) on desktop (1024-1440px): 3.5% miss rate, 3/85"></rect>
+<text x="470" y="222" text-anchor="middle" fill="#0d1117" font-size="13" font-weight="700">3.5%</text>
+<text x="470" y="240" text-anchor="middle" fill="#0d1117" font-size="10">3/85</text>
+</svg>
+<h2>Findings (every cell, canonical order)</h2>
+<table>
+<tr><th>order</th><th>size</th><th>viewport</th><th>clicks</th><th>misses</th><th>rate</th><th>band</th></tr>
+<tr><td>1</td><td>micro</td><td>mobile</td><td>120</td><td>52</td><td>43.3%</td><td><span class="chip" style="background:#f85149"></span>red</td></tr>
+<tr><td>2</td><td>micro</td><td>tablet</td><td>80</td><td>24</td><td>30.0%</td><td><span class="chip" style="background:#f0883e"></span>orange</td></tr>
+<tr><td>3</td><td>micro</td><td>desktop</td><td>60</td><td>15</td><td>25.0%</td><td><span class="chip" style="background:#f0883e"></span>orange</td></tr>
+<tr><td>4</td><td>small</td><td>mobile</td><td>100</td><td>22</td><td>22.0%</td><td><span class="chip" style="background:#d29922"></span>amber</td></tr>
+<tr><td>5</td><td>small</td><td>tablet</td><td>90</td><td>16</td><td>17.8%</td><td><span class="chip" style="background:#d29922"></span>amber</td></tr>
+<tr><td>6</td><td>small</td><td>desktop</td><td>70</td><td>9</td><td>12.9%</td><td><span class="chip" style="background:#d29922"></span>amber</td></tr>
+<tr><td>7</td><td>target</td><td>mobile</td><td>140</td><td>14</td><td>10.0%</td><td><span class="chip" style="background:#d29922"></span>amber</td></tr>
+<tr><td>8</td><td>target</td><td>tablet</td><td>110</td><td>9</td><td>8.2%</td><td><span class="chip" style="background:#3fb96a"></span>green</td></tr>
+<tr><td>9</td><td>target</td><td>desktop</td><td>0</td><td>0</td><td>n/a</td><td><span class="chip" style="background:#30363d"></span>na</td></tr>
+<tr><td>10</td><td>large</td><td>mobile</td><td>60</td><td>5</td><td>8.3%</td><td><span class="chip" style="background:#3fb96a"></span>green</td></tr>
+<tr><td>11</td><td>large</td><td>tablet</td><td>75</td><td>4</td><td>5.3%</td><td><span class="chip" style="background:#3fb96a"></span>green</td></tr>
+<tr><td>12</td><td>large</td><td>desktop</td><td>85</td><td>3</td><td>3.5%</td><td><span class="chip" style="background:#3fb96a"></span>green</td></tr>
+</table>
+<h2>Laws</h2>
+<ul class="laws">
+<li><strong>ORDER</strong> &mdash; heatmap rows/columns and findings render in fixed SIZE_ORDER x VIEWPORT_ORDER, independent of CSV row order; order is 1-based.</li>
+<li><strong>RATE</strong> &mdash; miss_rate = round(misses / clicks, 3); clicks == 0 or an absent cell is n/a (grey, rate None).</li>
+<li><strong>BAND</strong> &mdash; green &lt; 0.10, amber &lt; 0.25, orange &lt; 0.40, red &gt;= 0.40, na when None; boundaries fall in the higher band (0.10 amber, 0.25 orange, 0.40 red); colour is never the sole carrier (aria-label + text).</li>
+<li><strong>VERDICT</strong> &mdash; PASS iff the worst non-n/a cell rate &lt;= 0.25; all-n/a censuses PASS.</li>
+<li><strong>CSV</strong> &mdash; header must be exactly the four census columns (any order); unknown buckets, negative or non-int counts, misses &gt; clicks, duplicate cells and empty input are rc 3 with a vdhc: code.</li>
+<li><strong>GATE</strong> &mdash; --fail-on-worst-rate N exits rc 4 when the worst non-n/a cell rate &gt; N; N &lt; 0 is rc 3; an all-n/a census never fires.</li>
+<li><strong>ZERO-HTTP</strong> &mdash; no external CDN, no linked stylesheets, no SVG namespace attribute: the card is fully self-contained and every citation is scheme-less text.</li>
+<li><strong>DETERMINISM</strong> &mdash; same input bytes &rarr; byte-identical HTML; the envelope reports html_sha256.</li>
+</ul>
+<h2>Provenance</h2>
+<ul class="prov">
+<li>fixture: <code>ops/evals/viewport_density_example.csv</code></li>
+<li>schema: <code>l3-portfolio/viewport-density-heatmap/v1</code></li>
+<li>generator: <code>viewport_density_heatmap.py (wave 279, wt4_cua_grounding_v2)</code></li>
+<li>cells: 12 present / 12 total &middot; clicks 990 &middot; misses 173 &middot; overall 17.5% &middot; verdict FAIL</li>
+<li>citation: nngroup.com/articles/fitts-law/ &mdash; Fitts's law: smaller targets and longer distances raise pointing time and error, so miss rate should climb as size buckets shrink and viewport width narrows.</li>
+<li>citation: w3.org/TR/WCAG22/#target-size-minimum &mdash; WCAG 2.2 SC 2.5.8 (24px minimum) and SC 2.5.5 (44px AAA) size the size buckets used here.</li>
+</ul>
+</main>
+</body>
+</html>
