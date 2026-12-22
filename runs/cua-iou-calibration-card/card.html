@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CUA IoU calibration card</title>
+<style>body{background:#11131a;color:#c0caf5;font-family:monospace;margin:2rem}h1{font-size:1.2rem}h3{font-size:1rem;margin-bottom:2px}table{border-collapse:collapse;margin:6px 0}td,th{border:1px solid #2a2e3f;padding:2px 8px}.bad{color:#f7768e}.ok{color:#9ece6a}</style></head><body>
+<h1>CUA IoU calibration card</h1>
+<p>census: resolutions 3 &middot; samples 12 &middot; misses 5 &middot; verdict <b>FAIL</b> (miss ceiling 0.25, miss threshold 0.5)</p>
+<h2>Calibration by resolution</h2>
+<table><tr><th>resolution</th><th>samples</th><th>mean_iou</th><th>miss_rate</th><th>peak_bucket</th><th>within_ceiling</th></tr>
+<tr><td>640x360</td><td>4</td><td>0.593</td><td>0.250</td><td>[0.4,0.5)</td><td class="ok">yes</td></tr>
+<tr><td>480x640</td><td>4</td><td>0.335</td><td>1.000</td><td>[0.4,0.5)</td><td class="bad">no</td></tr>
+<tr><td>1280x720</td><td>4</td><td>0.797</td><td>0.000</td><td>[0.6,0.7)</td><td class="ok">yes</td></tr>
+</table>
+<h3>640x360 (n=4)</h3>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="IoU histogram"><rect x="8" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="46" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="84" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="122" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="160" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="198" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="236" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="274" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="312" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="350" y="108" width="32" height="0" fill="#7aa2f7"/><line x1="198" y1="4" x2="198" y2="108" stroke="#f7768e" stroke-dasharray="4 3"/></svg>
+<h3>480x640 (n=4)</h3>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="IoU histogram"><rect x="8" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="46" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="84" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="122" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="160" y="58" width="32" height="50" fill="#7aa2f7"/><rect x="198" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="236" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="274" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="312" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="350" y="108" width="32" height="0" fill="#7aa2f7"/><line x1="198" y1="4" x2="198" y2="108" stroke="#f7768e" stroke-dasharray="4 3"/></svg>
+<h3>1280x720 (n=4)</h3>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 120" role="img" aria-label="IoU histogram"><rect x="8" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="46" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="84" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="122" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="160" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="198" y="108" width="32" height="0" fill="#7aa2f7"/><rect x="236" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="274" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="312" y="83" width="32" height="25" fill="#7aa2f7"/><rect x="350" y="83" width="32" height="25" fill="#7aa2f7"/><line x1="198" y1="4" x2="198" y2="108" stroke="#f7768e" stroke-dasharray="4 3"/></svg>
+<p>schema l3-portfolio/cua-iou-calibration-card/v1 &middot; 12 sample rows</p>
+</body></html>
