@@ -187,3 +187,66 @@ def test_totals_aggregate_across_files():
     assert result["empty_alt"] == 3
     assert result["filename_only_alt"] == 2
     assert result["decorative_ok"] == 3
+
+
+def test_check_mode_identical(tmp_path: Path, capsys):
+    report = tmp_path / "rep.md"
+    rc = M.main([str(BAD), "--out", str(report)])
+    assert rc == 2
+    capsys.readouterr()
+    rc = M.main([str(BAD), "--check", str(report)])
+    out = capsys.readouterr().out
+    assert rc == 0
+    assert out.startswith("IDENTICAL sha256=")
+
+
+def test_check_mode_drift_with_diff(tmp_path: Path, capsys):
+    report = tmp_path / "rep.md"
+    M.main([str(BAD), "--out", str(report)])
+    stale = report.read_text(encoding="utf-8").replace(
+        "missing_alt: 1", "missing_alt: 99")
+    report.write_text(stale, encoding="utf-8")
+    rc = M.main([str(BAD), "--check", str(report)])
+    out = capsys.readouterr().out
+    assert rc == 1
+    assert out.startswith("---")
+    assert "+++ " in out
+    assert "DRIFT sha_committed=" in out and "sha_rerender=" in out
+
+
+def test_check_mode_missing_target(capsys):
+    rc = M.main([str(BAD), "--check", str(HERE / "no_such_report.md")])
+    assert rc == 1
+    assert "--check target missing" in capsys.readouterr().err
+
+
+def test_check_mode_determinism(tmp_path: Path, capsys):
+    report = tmp_path / "rep.md"
+    M.main([str(BAD), str(GOOD), "--out", str(report)])
+    rc1 = M.main([str(BAD), str(GOOD), "--check", str(report)])
+    out1 = capsys.readouterr().out
+    rc2 = M.main([str(BAD), str(GOOD), "--check", str(report)])
+    out2 = capsys.readouterr().out
+    assert rc1 == rc2 == 0
+    assert out1 == out2
+
+
+def test_check_mode_json_format(tmp_path: Path, capsys):
+    report = tmp_path / "rep.json"
+    M.main([str(BAD), "--format", "json", "--out", str(report)])
+    capsys.readouterr()
+    rc = M.main([str(BAD), "--format", "json", "--check", str(report)])
+    assert rc == 0
+    assert capsys.readouterr().out.startswith("IDENTICAL")
+
+
+def test_committed_corpus_report_is_in_sync():
+    """Drift gate on the committed artifact: the 170-file corpus must
+    re-render runs/img-alt/img_alt_report.md byte-identically (wave 345)."""
+    root = HERE.parent.parent
+    corpus_file = root / "runs" / "img-alt" / "corpus.txt"
+    report = root / "runs" / "img-alt" / "img_alt_report.md"
+    corpus = corpus_file.read_text(encoding="utf-8").splitlines()
+    assert len(corpus) == 170
+    assert all(Path(p).exists() for p in corpus)
+    assert M.main(corpus + ["--check", str(report)]) == 0

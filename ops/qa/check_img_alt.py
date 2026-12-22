@@ -29,12 +29,17 @@ Laws:
 
 Usage:
   python3 check_img_alt.py <paths...> [--format md|json] [--out FILE]
+  python3 check_img_alt.py <paths...> --check REPORT.md
+      Drift mode (wave 345): re-render from the corpus and sha256-compare
+      against the committed REPORT.md; rc 0 IDENTICAL, rc 1 DRIFT + diff.
 
 Schema: l3-portfolio/check-img-alt/v1
 """
 from __future__ import annotations
 
 import argparse
+import difflib
+import hashlib
 import json
 import re
 import sys
@@ -228,6 +233,10 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("paths", nargs="+", type=Path)
     ap.add_argument("--format", choices=("md", "json"), default="md")
     ap.add_argument("--out", type=Path, default=None)
+    ap.add_argument("--check", type=Path, default=None,
+                    help="drift mode: re-render and sha256-compare against "
+                         "this committed report; rc 0 identical, rc 1 drift "
+                         "+ unified diff")
     args = ap.parse_args(argv)
 
     missing = [str(p) for p in args.paths if not p.exists()]
@@ -239,6 +248,24 @@ def main(argv: list[str] | None = None) -> int:
     result = audit(args.paths)
     rendered = (render_md(result) if args.format == "md"
                 else json.dumps(result, indent=2, sort_keys=True) + "\n")
+    if args.check is not None:
+        if not args.check.exists():
+            print("check-img-alt: --check target missing: %s" % args.check,
+                  file=sys.stderr)
+            return 1
+        old = args.check.read_text(encoding="utf-8")
+        old_sha = hashlib.sha256(old.encode("utf-8")).hexdigest()
+        new_sha = hashlib.sha256(rendered.encode("utf-8")).hexdigest()
+        if old == rendered:
+            print("IDENTICAL sha256=%s" % new_sha)
+            return 0
+        sys.stdout.write("".join(difflib.unified_diff(
+            old.splitlines(keepends=True),
+            rendered.splitlines(keepends=True),
+            fromfile="%s (committed)" % args.check,
+            tofile="re-render")))
+        print("DRIFT sha_committed=%s sha_rerender=%s" % (old_sha, new_sha))
+        return 1
     if args.out is not None:
         args.out.parent.mkdir(parents=True, exist_ok=True)
         args.out.write_text(rendered, encoding="utf-8")
