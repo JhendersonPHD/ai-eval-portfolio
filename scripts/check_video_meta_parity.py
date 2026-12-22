@@ -1,0 +1,710 @@
+#!/usr/bin/env python3
+"""check_video_meta_parity.py — og:video / twitter / video-sitemap parity verifier.
+
+Wave 141 (2026-12-22, mm4_ci_portfolio, PORTFOLIO-VIDEO-OVERHAUL-SPEC-2026-12-22.md).
+
+The parity chain pinned here, for every 30s explainer in
+``site/media/videos/manifest.json``::
+
+    manifest.json  ->  deep-dive page <head> og:video* + og:image/twitter:image
+                   ->  sitemap.xml <video:video> block under the page's <url>
+                   ->  robots.txt keeps /media/videos/ crawlable
+
+Stdlib only, no network, deterministic. Check mode is READ-ONLY; ``--inject``
+repairs idempotently: manifest ``description`` fields (sourced from the
+index.html VideoObject JSON-LD), the og:video block after ``og:image`` on the
+14 deep-dive pages + index.html (hero video), ``og:image``/``twitter:image``
+swapped to the video poster, and the video namespace + ``<video:video>`` blocks
+in sitemap.xml.
+
+Laws (violation kinds)
+----------------------
+L1 og-video-manifest — every ``og:video`` / ``og:video:secure_url`` on any page
+   matches a manifest mp4 URL exactly; ``og:video:type`` == ``video/mp4``;
+   ``og:video:width``/``og:video:height`` == 1280/720 (ffprobe-pinned);
+   legacy ``og:video`` must equal ``og:video:secure_url``.
+   kinds: og_video_orphan, og_video_secure_missing, og_video_legacy_mismatch,
+          og_video_type_mismatch, og_video_dim_mismatch
+L2 coverage — every manifest entry is declared (og:video:secure_url) on its
+   ``deep_dive`` page.                              kind: coverage_missing
+L3 image-parity — a page declaring og:video for V has
+   ``og:image`` == ``twitter:image`` == SITE/media/videos/V.poster and
+   ``twitter:card`` == ``summary_large_image``.
+   kinds: og_image_mismatch, twitter_image_mismatch, twitter_card_missing
+L4 embed-parity — a page embedding >=1 manifest video declares og:video for at
+   least one embedded video.                   kind: embed_without_ogvideo
+L5 manifest-desc — every manifest entry carries a non-empty ``description``
+   (the sitemap ``video:description`` source).  kind: manifest_description_missing
+L6 sitemap-video — sitemap.xml declares the video namespace
+   (``http://www.google.com/schemas/sitemap-video/1.1``) and every manifest
+   video has a ``<video:video>`` under its deep_dive ``<loc>`` with
+   thumbnail_loc/title/content_loc == manifest values, duration ==
+   int(duration_s) and description == manifest description (Google Search
+   Central video-sitemap reference: thumbnail_loc + title + description
+   required, content_loc recommended, duration 1-28800 s).
+   kinds: sitemap_namespace_missing, sitemap_video_missing,
+          sitemap_field_mismatch, sitemap_description_empty
+L7 robots — robots.txt declares the absolute sitemap URL and the ``*`` group
+   does not disallow /media/videos/ (every referenced URL must be crawlable).
+   kinds: robots_sitemap_missing, robots_media_disallowed
+
+Exit codes: ``0`` clean, ``2`` violations, ``1`` usage/IO error.
+CLI: ``--root PATH`` (default ``site/``), ``--json``, ``--inject``.
+Importable: ``extract_page_facts``, ``sitemap_facts``, ``robots_facts``,
+``videoobject_descriptions``, ``scan``, ``inject``, ``main``.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import re
+import sys
+from collections import Counter
+from pathlib import Path
+from typing import Any, Dict, List, Optional, Tuple
+from xml.sax.saxutils import escape, unescape
+
+SCHEMA = "l3-portfolio/video-meta-parity/v1"
+SITE_BASE = "https://jonathonhendersonphd.com"
+VIDEO_NS = "http://www.google.com/schemas/sitemap-video/1.1"
+VIDEO_TYPE = "video/mp4"
+VIDEO_WIDTH = "1280"
+VIDEO_HEIGHT = "720"
+INDEX_VIDEO_SLUG = "hero-project-overview-30s"
+VO_NAME_SUFFIX = " (30-Second Explainer)"
+TWITTER_CARD_OK = "summary_large_image"
+
+REPO = Path(__file__).resolve().parents[1]
+DEFAULT_SITE = REPO / "site"
+
+REQUIRED_FILES = ("index.html", "sitemap.xml", "robots.txt",
+                  "media/videos/manifest.json")
+
+_LD_BLOCK_RE = re.compile(
+    r'<script\b[^>]*\btype=["\']application/ld\+json["\'][^>]*>(.*?)</script>',
+    re.S | re.I,
+)
+_EMBED_RE = re.compile(r'<(?:video|source)\b[^>]*\bsrc=["\']([^"\']+)["\']', re.I)
+_OG_IMAGE_LINE_RE = re.compile(r'\bproperty=["\']og:image["\']', re.I)
+_TW_IMAGE_LINE_RE = re.compile(r'\bname=["\']twitter:image["\']', re.I)
+_SECURE_PRESENT_RE = re.compile(r'\bproperty=["\']og:video:secure_url["\']', re.I)
+
+
+def _meta_patterns(key: str, value: str) -> Tuple[re.Pattern, re.Pattern]:
+    """Both attribute orders: key-then-content and content-then-key."""
+    v = re.escape(value)
+    a = re.compile(r'<meta\b[^>]*\b' + key + r'=["\']' + v + r'["\'][^>]*'
+                   r'\bcontent=["\']([^"\']*)["\']', re.I)
+    b = re.compile(r'<meta\b[^>]*\bcontent=["\']([^"\']*)["\'][^>]*'
+                   r'\b' + key + r'=["\']' + v + r'["\']', re.I)
+    return a, b
+
+
+_META_PATTERNS: Dict[Tuple[str, str], Tuple[re.Pattern, re.Pattern]] = {}
+for _k, _v in (
+    ("property", "og:video"),
+    ("property", "og:video:secure_url"),
+    ("property", "og:video:type"),
+    ("property", "og:video:width"),
+    ("property", "og:video:height"),
+    ("property", "og:image"),
+    ("name", "twitter:image"),
+    ("name", "twitter:card"),
+):
+    _META_PATTERNS[(_k, _v)] = _meta_patterns(_k, _v)
+
+
+def _find_meta(text: str, key: str, value: str) -> Tuple[Optional[str], int]:
+    """Return (content, 1-based line) of the first match, or (None, 0)."""
+    for pat in _META_PATTERNS[(key, value)]:
+        m = pat.search(text)
+        if m:
+            return m.group(1), text.count("\n", 0, m.start()) + 1
+    return None, 0
+
+
+def extract_page_facts(text: str) -> Dict[str, Any]:
+    """Per-page social/embed facts. Keys are the meta tag values; values are
+    ``(content, line)`` tuples (``(None, 0)`` when absent) plus an ``embeds``
+    list of ``(src, line)`` for every ``<video>``/``<source>`` src."""
+    facts: Dict[str, Any] = {}
+    for key, value in (
+        ("property", "og:video"),
+        ("property", "og:video:secure_url"),
+        ("property", "og:video:type"),
+        ("property", "og:video:width"),
+        ("property", "og:video:height"),
+        ("property", "og:image"),
+        ("name", "twitter:image"),
+        ("name", "twitter:card"),
+    ):
+        facts[value] = _find_meta(text, key, value)
+    facts["embeds"] = [
+        (m.group(1), text.count("\n", 0, m.start()) + 1)
+        for m in _EMBED_RE.finditer(text)
+    ]
+    return facts
+
+
+def load_manifest(site: Path) -> List[Dict[str, Any]]:
+    return json.loads((site / "media" / "videos" / "manifest.json").read_text(
+        encoding="utf-8"))
+
+
+def videoobject_descriptions(index_html: str) -> Dict[str, str]:
+    """name -> description map from every VideoObject in the page's JSON-LD."""
+    out: Dict[str, str] = {}
+    for m in _LD_BLOCK_RE.finditer(index_html):
+        try:
+            data = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            continue
+        nodes: List[Any] = []
+        if isinstance(data, dict):
+            graph = data.get("@graph")
+            if isinstance(graph, list):
+                nodes = graph
+            else:
+                nodes = [data]
+        for node in nodes:
+            if isinstance(node, dict) and node.get("@type") == "VideoObject":
+                name = str(node.get("name", ""))
+                if name:
+                    out[name] = str(node.get("description", ""))
+    return out
+
+
+def sitemap_facts(text: str) -> Dict[str, Any]:
+    """Line-based XML facts: namespace presence + every ``<video:video>`` block
+    (``loc``, block line, field dict) and the ``<url>`` block spans."""
+    lines = text.splitlines()
+    facts: Dict[str, Any] = {
+        "namespace": False, "ns_line": 0, "videos": [], "url_blocks": [],
+    }
+    url_start = 0
+    cur_loc: Optional[str] = None
+    cur_video: Optional[Dict[str, str]] = None
+    video_line = 0
+    for i, raw in enumerate(lines, 1):
+        s = raw.strip()
+        if "<urlset" in s:
+            facts["namespace"] = VIDEO_NS in s
+            facts["ns_line"] = i
+            continue
+        if s == "<url>":
+            url_start = i
+            cur_loc = None
+            continue
+        if s == "</url>":
+            if cur_loc:
+                facts["url_blocks"].append((url_start, i, cur_loc))
+            cur_loc = None
+            continue
+        if cur_loc is None and url_start:
+            m = re.match(r"<loc>(.*?)</loc>", s)
+            if m:
+                cur_loc = unescape(m.group(1))
+            continue
+        if s == "<video:video>":
+            cur_video = {}
+            video_line = i
+            continue
+        if s == "</video:video>" and cur_video is not None:
+            facts["videos"].append(
+                {"loc": cur_loc, "line": video_line, "fields": cur_video})
+            cur_video = None
+            continue
+        if cur_video is not None:
+            m = re.match(r"<video:(\w+)>(.*?)</video:\1>", s)
+            if m:
+                cur_video[m.group(1)] = unescape(m.group(2))
+    return facts
+
+
+def robots_facts(text: str) -> Dict[str, Any]:
+    """Sitemap lines + Disallow values grouped by User-agent."""
+    sitemaps: List[Tuple[str, int]] = []
+    groups: Dict[str, List[Tuple[str, int]]] = {}
+    cur: Optional[str] = None
+    for i, raw in enumerate(text.splitlines(), 1):
+        s = raw.strip()
+        if not s or s.startswith("#"):
+            continue
+        low = s.lower()
+        if low.startswith("sitemap:"):
+            sitemaps.append((s.split(":", 1)[1].strip(), i))
+        elif low.startswith("user-agent:"):
+            cur = s.split(":", 1)[1].strip()
+        elif low.startswith("disallow:") and cur is not None:
+            groups.setdefault(cur, []).append(
+                (s.split(":", 1)[1].strip(), i))
+    return {"sitemaps": sitemaps, "groups": groups}
+
+
+def _embed_slugs(embeds: List[Tuple[str, int]],
+                 manifest_slugs: set) -> List[Tuple[str, int]]:
+    out = []
+    for src, line in embeds:
+        if "media/videos/" not in src:
+            continue
+        fname = src.rsplit("media/videos/", 1)[-1]
+        if fname.endswith(".mp4") and fname[:-4] in manifest_slugs:
+            out.append((src, line))
+    return out
+
+
+def scan(site: Path) -> Dict[str, Any]:
+    site = Path(site)
+    violations: List[Dict[str, Any]] = []
+
+    def add(file: str, line: int, kind: str, detail: str) -> None:
+        violations.append({"file": str(file), "line": int(line),
+                           "kind": kind, "detail": detail})
+
+    manifest = load_manifest(site)
+    by_url = {SITE_BASE + "/media/videos/" + str(e["mp4"]): e for e in manifest}
+    manifest_slugs = {str(e["slug"]) for e in manifest}
+    pages_with_og = 0
+
+    for page in sorted(site.rglob("*.html")):
+        rel = str(page.relative_to(site))
+        text = page.read_text(encoding="utf-8")
+        facts = extract_page_facts(text)
+        og_video, ogv_line = facts["og:video"]
+        secure, sec_line = facts["og:video:secure_url"]
+        vtype, vtype_line = facts["og:video:type"]
+        vwidth, vw_line = facts["og:video:width"]
+        vheight, vh_line = facts["og:video:height"]
+        og_image, ogi_line = facts["og:image"]
+        tw_image, twi_line = facts["twitter:image"]
+        tw_card, twc_line = facts["twitter:card"]
+
+        declared = [(u, ln) for u, ln in ((og_video, ogv_line),
+                                          (secure, sec_line)) if u is not None]
+        entry: Optional[Dict[str, Any]] = None
+        for url, line in declared:
+            if url not in by_url:
+                add(rel, line, "og_video_orphan",
+                    f"{url} matches no manifest mp4")
+            elif entry is None:
+                entry = by_url[url]
+        if og_video is not None and secure is None:
+            add(rel, ogv_line, "og_video_secure_missing",
+                "og:video declared without og:video:secure_url")
+        if og_video is not None and secure is not None and og_video != secure:
+            add(rel, ogv_line, "og_video_legacy_mismatch",
+                f"og:video {og_video!r} != og:video:secure_url {secure!r}")
+        if secure is not None:
+            pages_with_og += 1
+            if vtype is None or vtype != VIDEO_TYPE:
+                add(rel, vtype_line or sec_line, "og_video_type_mismatch",
+                    f"og:video:type expected {VIDEO_TYPE!r}, got {vtype!r}")
+            if (vwidth is None or vwidth != VIDEO_WIDTH
+                    or vheight is None or vheight != VIDEO_HEIGHT):
+                add(rel, vw_line or vh_line or sec_line,
+                    "og_video_dim_mismatch",
+                    f"og:video dimensions expected {VIDEO_WIDTH}x{VIDEO_HEIGHT}"
+                    f", got {vwidth!r}x{vheight!r}")
+            if entry is not None:
+                poster = SITE_BASE + "/media/videos/" + str(entry["poster"])
+                if og_image != poster:
+                    add(rel, ogi_line, "og_image_mismatch",
+                        f"og:image {og_image!r} != video poster {poster}")
+                if tw_image != poster:
+                    add(rel, twi_line, "twitter_image_mismatch",
+                        f"twitter:image {tw_image!r} != video poster {poster}")
+                if tw_card != TWITTER_CARD_OK:
+                    add(rel, twc_line, "twitter_card_missing",
+                        f"twitter:card expected {TWITTER_CARD_OK!r}, "
+                        f"got {tw_card!r}")
+        embedded = _embed_slugs(facts["embeds"], manifest_slugs)
+        if embedded:
+            declared_slugs = {by_url[u]["slug"] for u, _ in declared
+                              if u in by_url}
+            embedded_slugs = {src.rsplit("media/videos/", 1)[-1][:-4]
+                              for src, _ in embedded}
+            if not (embedded_slugs & declared_slugs):
+                add(rel, embedded[0][1], "embed_without_ogvideo",
+                    f"page embeds {sorted(embedded_slugs)} but declares no "
+                    "og:video for any of them")
+
+    # L2 coverage — every manifest video declared on its own deep_dive page.
+    for e in manifest:
+        slug = str(e["slug"])
+        dd = str(e.get("deep_dive", ""))
+        url = SITE_BASE + "/media/videos/" + str(e["mp4"])
+        page = site / dd if dd else None
+        if page is None or not page.exists():
+            add(dd or slug, 0, "coverage_missing",
+                f"{slug}: deep_dive page {dd!r} missing")
+            continue
+        facts = extract_page_facts(page.read_text(encoding="utf-8"))
+        secure = facts["og:video:secure_url"][0]
+        if secure != url:
+            add(dd, 0, "coverage_missing",
+                f"{slug}: deep_dive page declares og:video:secure_url "
+                f"{secure!r}, expected {url}")
+
+    # L5 manifest descriptions.
+    for e in manifest:
+        if not str(e.get("description", "")).strip():
+            add("media/videos/manifest.json", 0,
+                "manifest_description_missing",
+                f"{e['slug']}: no description (sitemap video:description "
+                "source)")
+
+    # L6 sitemap video entries.
+    sm = sitemap_facts((site / "sitemap.xml").read_text(encoding="utf-8"))
+    if not sm["namespace"]:
+        add("sitemap.xml", sm["ns_line"], "sitemap_namespace_missing",
+            f"urlset lacks xmlns:video={VIDEO_NS}")
+    blocks_by_loc: Dict[str, List[Dict[str, Any]]] = {}
+    for v in sm["videos"]:
+        blocks_by_loc.setdefault(str(v["loc"]), []).append(v)
+    for e in manifest:
+        loc = SITE_BASE + "/" + str(e.get("deep_dive", ""))
+        vids = blocks_by_loc.get(loc, [])
+        if not vids:
+            add("sitemap.xml", 0, "sitemap_video_missing",
+                f"{e['slug']}: no <video:video> under <loc>{loc}</loc>")
+            continue
+        v = vids[0]
+        f = v["fields"]
+        poster = SITE_BASE + "/media/videos/" + str(e["poster"])
+        mp4 = SITE_BASE + "/media/videos/" + str(e["mp4"])
+        expected = {
+            "thumbnail_loc": poster,
+            "title": str(e["title"]),
+            "content_loc": mp4,
+            "duration": str(int(float(e["duration_s"]))),
+        }
+        for field, want in expected.items():
+            got = f.get(field)
+            if got != want:
+                add("sitemap.xml", v["line"], "sitemap_field_mismatch",
+                    f"{e['slug']}: video:{field} expected {want!r}, "
+                    f"got {got!r}")
+        desc = str(e.get("description", "")).strip()
+        if not desc:
+            add("sitemap.xml", v["line"], "sitemap_description_empty",
+                f"{e['slug']}: video:description empty")
+        elif f.get("description") != desc:
+            add("sitemap.xml", v["line"], "sitemap_field_mismatch",
+                f"{e['slug']}: video:description expected {desc!r}, "
+                f"got {f.get('description')!r}")
+
+    # L7 robots.
+    rf = robots_facts((site / "robots.txt").read_text(encoding="utf-8"))
+    want_sitemap = SITE_BASE + "/sitemap.xml"
+    if want_sitemap not in [v for v, _ in rf["sitemaps"]]:
+        add("robots.txt", rf["sitemaps"][0][1] if rf["sitemaps"] else 0,
+            "robots_sitemap_missing",
+            f"no absolute Sitemap: {want_sitemap}")
+    probe = ("/media/videos/" + str(manifest[0]["mp4"])) if manifest \
+        else "/media/videos/"
+    for d, dline in rf["groups"].get("*", []):
+        if d and probe.startswith(d):
+            add("robots.txt", dline, "robots_media_disallowed",
+                f"User-agent: * Disallow: {d} blocks {probe}")
+
+    violations.sort(key=lambda v: (v["file"], v["line"], v["kind"], v["detail"]))
+    by_kind = Counter(v["kind"] for v in violations)
+    return {
+        "schema": SCHEMA,
+        "root": str(site),
+        "files": len(list(site.rglob("*.html"))),
+        "manifest_entries": len(manifest),
+        "pages_with_og_video": pages_with_og,
+        "sitemap_video_blocks": len(sm["videos"]),
+        "violations": violations,
+        "by_kind": dict(sorted(by_kind.items())),
+    }
+
+
+# --- --inject (idempotent one-shot repair) -----------------------------------
+
+_OG_VIDEO_BLOCK = (
+    '<meta property="og:video" content="{mp4}">',
+    '<meta property="og:video:secure_url" content="{mp4}">',
+    '<meta property="og:video:type" content="video/mp4">',
+    '<meta property="og:video:width" content="1280">',
+    '<meta property="og:video:height" content="720">',
+)
+
+_VIDEO_SITEMAP_BLOCK = (
+    "    <video:video>",
+    "      <video:thumbnail_loc>{poster}</video:thumbnail_loc>",
+    "      <video:title>{title}</video:title>",
+    "      <video:description>{description}</video:description>",
+    "      <video:content_loc>{mp4}</video:content_loc>",
+    "      <video:duration>{duration}</video:duration>",
+    "    </video:video>",
+)
+
+
+def _set_meta_content(line: str, key: str, value: str,
+                      new: str) -> Optional[str]:
+    """Swap the content value of one meta tag line; None when absent."""
+    v = re.escape(value)
+    pats = (
+        re.compile(r'\b' + key + r'=["\']' + v + r'["\'][^>]*\bcontent=["\']'
+                   r'([^"\']*)["\']', re.I),
+        re.compile(r'\bcontent=["\']([^"\']*)["\'][^>]*\b' + key + r'=["\']'
+                   + v + r'["\']', re.I),
+    )
+    for pat in pats:
+        m = pat.search(line)
+        if m:
+            return line[:m.start(1)] + new + line[m.end(1):]
+    return None
+
+
+def inject(site: Path) -> Dict[str, Any]:
+    site = Path(site)
+    report: Dict[str, Any] = {
+        "schema": SCHEMA, "changed_files": [], "meta_injected": 0,
+        "images_fixed": 0, "sitemap_blocks_added": 0,
+        "sitemap_namespace_added": False, "manifest_descriptions_added": 0,
+        "sitemap_descriptions_patched": 0, "unfixed": [],
+    }
+    changed: List[str] = []
+    manifest = load_manifest(site)
+    by_slug = {str(e["slug"]): e for e in manifest}
+    index_path = site / "index.html"
+    vo = (videoobject_descriptions(index_path.read_text(encoding="utf-8"))
+          if index_path.exists() else {})
+
+    # 1. manifest descriptions (source: index.html VideoObject JSON-LD).
+    desc_added = 0
+    entries: List[Dict[str, Any]] = []
+    for e in manifest:
+        e2 = dict(e)
+        if not str(e2.get("description", "")).strip():
+            title = str(e2.get("title", ""))
+            want_name = title + VO_NAME_SUFFIX
+            desc = vo.get(want_name, "")
+            if desc:
+                rebuilt: Dict[str, Any] = {}
+                for k, v in e2.items():
+                    if k == "description":
+                        continue
+                    rebuilt[k] = v
+                    if k == "title":
+                        rebuilt["description"] = desc
+                if "description" not in rebuilt:
+                    rebuilt["description"] = desc
+                e2 = rebuilt
+                desc_added += 1
+            else:
+                report["unfixed"].append(
+                    f"manifest {e2.get('slug')}: no VideoObject description "
+                    f"for {want_name!r}")
+        entries.append(e2)
+    if desc_added:
+        (site / "media" / "videos" / "manifest.json").write_text(
+            json.dumps(entries, indent=2) + "\n", encoding="utf-8")
+        report["manifest_descriptions_added"] = desc_added
+        changed.append("media/videos/manifest.json")
+
+    # 2. page heads: og:video block + image parity.
+    page_to_entries: Dict[str, List[Dict[str, Any]]] = {}
+    for e in entries:
+        page_to_entries.setdefault(str(e.get("deep_dive", "")), []).append(e)
+    targets: List[Tuple[str, Dict[str, Any]]] = []
+    idx_entry = by_slug.get(INDEX_VIDEO_SLUG)
+    if idx_entry is not None:
+        targets.append(("index.html", idx_entry))
+    for rel, ens in sorted(page_to_entries.items()):
+        if rel == "index.html":
+            continue
+        if len(ens) > 1:
+            report["unfixed"].append(
+                f"{rel}: {len(ens)} manifest entries claim this deep_dive")
+        targets.append((rel, ens[0]))
+
+    for rel, entry in targets:
+        path = site / rel
+        if not path.exists():
+            report["unfixed"].append(f"{rel}: page missing")
+            continue
+        text = path.read_text(encoding="utf-8")
+        lines = text.splitlines()
+        mp4_url = SITE_BASE + "/media/videos/" + str(entry["mp4"])
+        poster_url = SITE_BASE + "/media/videos/" + str(entry["poster"])
+        page_changed = False
+        if not _SECURE_PRESENT_RE.search(text):
+            anchor = next((i for i, l in enumerate(lines)
+                           if _OG_IMAGE_LINE_RE.search(l)), None)
+            if anchor is None:
+                report["unfixed"].append(f"{rel}: no og:image anchor line")
+            else:
+                lines[anchor + 1:anchor + 1] = [
+                    t.format(mp4=mp4_url) for t in _OG_VIDEO_BLOCK]
+                report["meta_injected"] += 1
+                page_changed = True
+        for i, l in enumerate(lines):
+            if _OG_IMAGE_LINE_RE.search(l):
+                new = _set_meta_content(l, "property", "og:image", poster_url)
+                if new is not None and new != l:
+                    lines[i] = new
+                    report["images_fixed"] += 1
+                    page_changed = True
+                    l = lines[i]
+            if _TW_IMAGE_LINE_RE.search(l):
+                new = _set_meta_content(l, "name", "twitter:image", poster_url)
+                if new is not None and new != l:
+                    lines[i] = new
+                    report["images_fixed"] += 1
+                    page_changed = True
+        if page_changed:
+            path.write_text("\n".join(lines) + "\n", encoding="utf-8")
+            changed.append(rel)
+
+    # 3. sitemap: video namespace + <video:video> blocks.
+    sm_path = site / "sitemap.xml"
+    sm_lines = sm_path.read_text(encoding="utf-8").splitlines()
+    ns_added = False
+    for i, l in enumerate(sm_lines):
+        if "<urlset" in l and VIDEO_NS not in l:
+            sm_lines[i] = l.replace(">", f' xmlns:video="{VIDEO_NS}">', 1)
+            ns_added = True
+    by_loc: Dict[str, List[str]] = {}
+    for e in entries:
+        loc = SITE_BASE + "/" + str(e.get("deep_dive", ""))
+        by_loc[loc] = [
+            t.format(
+                poster=escape(SITE_BASE + "/media/videos/" + str(e["poster"])),
+                title=escape(str(e["title"])),
+                description=escape(str(e.get("description", "")).strip()),
+                mp4=escape(SITE_BASE + "/media/videos/" + str(e["mp4"])),
+                duration=int(float(e["duration_s"])),
+            ) for t in _VIDEO_SITEMAP_BLOCK
+        ]
+    loc_desc = {SITE_BASE + "/" + str(e.get("deep_dive", "")):
+                str(e.get("description", "")).strip() for e in entries}
+    patched = 0
+    in_url = False
+    cur_loc: Optional[str] = None
+    in_video = False
+    for i, l in enumerate(sm_lines):
+        s = l.strip()
+        if s == "<url>":
+            in_url = True
+            cur_loc = None
+            in_video = False
+        elif s == "</url>":
+            in_url = False
+            cur_loc = None
+            in_video = False
+        elif in_url:
+            m = re.match(r"<loc>(.*?)</loc>", s)
+            if m:
+                cur_loc = unescape(m.group(1))
+            elif s == "<video:video>":
+                in_video = True
+            elif s == "</video:video>":
+                in_video = False
+            elif in_video and loc_desc.get(cur_loc):
+                m2 = re.match(
+                    r"<video:description>(.*?)</video:description>", s)
+                if m2 and not m2.group(1).strip():
+                    sm_lines[i] = l.replace(
+                        "<video:description>" + m2.group(1)
+                        + "</video:description>",
+                        "<video:description>" + escape(loc_desc[cur_loc])
+                        + "</video:description>", 1)
+                    patched += 1
+    out: List[str] = []
+    in_url = False
+    cur_loc: Optional[str] = None
+    block_has_video = False
+    added = 0
+    for l in sm_lines:
+        s = l.strip()
+        if s == "<url>":
+            in_url = True
+            cur_loc = None
+            block_has_video = False
+        elif s == "</url>":
+            if in_url and cur_loc in by_loc and not block_has_video:
+                out.extend(by_loc[cur_loc])
+                added += 1
+            in_url = False
+            cur_loc = None
+        elif in_url:
+            m = re.match(r"<loc>(.*?)</loc>", s)
+            if m:
+                cur_loc = unescape(m.group(1))
+            elif "<video:video>" in s:
+                block_has_video = True
+        out.append(l)
+    if ns_added or added or patched:
+        sm_path.write_text("\n".join(out) + "\n", encoding="utf-8")
+        report["sitemap_blocks_added"] = added
+        report["sitemap_namespace_added"] = ns_added
+        report["sitemap_descriptions_patched"] = patched
+        changed.append("sitemap.xml")
+
+    report["changed_files"] = sorted(set(changed))
+    report["idempotent"] = not report["changed_files"]
+    return report
+
+
+def main(argv: Optional[List[str]] = None) -> int:
+    ap = argparse.ArgumentParser(
+        description="og:video / twitter / video-sitemap parity verifier "
+                    "(wave 141).")
+    ap.add_argument("--root", default=str(DEFAULT_SITE),
+                    help="site root (default: <repo>/site)")
+    ap.add_argument("--json", action="store_true",
+                    help="print the JSON payload / inject report")
+    ap.add_argument("--inject", action="store_true",
+                    help="one-shot idempotent repair (manifest descriptions, "
+                         "og:video blocks, image parity, sitemap video "
+                         "entries)")
+    args = ap.parse_args(argv)
+    root = Path(args.root)
+    if not root.is_dir():
+        print(f"check_video_meta_parity: --root not a directory: {root}",
+              file=sys.stderr)
+        return 1
+    for rel in REQUIRED_FILES:
+        if not (root / rel).exists():
+            print(f"check_video_meta_parity: missing required file "
+                  f"{root / rel}", file=sys.stderr)
+            return 1
+    if args.inject:
+        report = inject(root)
+        if args.json:
+            print(json.dumps(report, indent=2))
+        else:
+            print(f"changed_files={len(report['changed_files'])} "
+                  f"meta_injected={report['meta_injected']} "
+                  f"images_fixed={report['images_fixed']} "
+                  f"sitemap_blocks_added={report['sitemap_blocks_added']} "
+                  f"sitemap_descriptions_patched="
+                  f"{report['sitemap_descriptions_patched']} "
+                  f"manifest_descriptions_added="
+                  f"{report['manifest_descriptions_added']} "
+                  f"unfixed={len(report['unfixed'])} "
+                  f"idempotent={report['idempotent']}")
+            for u in report["unfixed"]:
+                print(f"  unfixed: {u}")
+        return 0
+    payload = scan(root)
+    if args.json:
+        print(json.dumps(payload, indent=2))
+    else:
+        for v in payload["violations"]:
+            print(f"{v['file']}:{v['line']} {v['kind']} — {v['detail']}")
+        print(f"files={payload['files']} "
+              f"manifest_entries={payload['manifest_entries']} "
+              f"pages_with_og_video={payload['pages_with_og_video']} "
+              f"sitemap_video_blocks={payload['sitemap_video_blocks']} "
+              f"violations={len(payload['violations'])} "
+              f"by_kind={payload['by_kind']}")
+    return 2 if payload["violations"] else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
