@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Eval latency percentile SLA card</title>
+<style>
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:16px/1.6 system-ui,-apple-system,'Segoe UI',sans-serif;}main{max-width:940px;margin:0 auto;padding:32px 24px 64px;}h1{color:var(--obsidian);font-size:1.7rem;border-bottom:2px solid var(--line);padding-bottom:0.3em;}.ls-sub{color:var(--muted);margin:0 0 1.1em;}.ls-badge{display:inline-block;border-radius:6px;padding:2px 10px;font:bold 13px ui-monospace,monospace;border:1px solid var(--line);}.ls-badge-pass{color:var(--pass);border-color:var(--pass);}.ls-badge-breach{color:var(--warn);border-color:var(--warn);}.ls-fig{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:14px;margin:0 0 1.5em;}.ls-fig svg{width:100%;height:auto;display:block;}.ls-lbl{fill:var(--text);font:12px system-ui,sans-serif;}.ls-breach{fill:var(--warn);font:bold 11px ui-monospace,monospace;}.ls-ok{fill:var(--pass);font:bold 11px ui-monospace,monospace;}.ls-tick{stroke:var(--obsidian);stroke-width:1.5;stroke-dasharray:4 3;}.ls-axis{stroke:var(--line);stroke-width:1;}.ls-pass{fill:var(--pass);}.ls-warn{fill:var(--warn);}.ls-group{fill:var(--dim);font:bold 11px system-ui,sans-serif;letter-spacing:0.06em;}table{border-collapse:collapse;width:100%;font:13px ui-monospace,monospace;margin:0 0 1.4em;}caption{text-align:left;color:var(--muted);font:13px system-ui,sans-serif;padding-bottom:6px;}th,td{border:1px solid var(--line);padding:5px 8px;text-align:right;}th{color:var(--muted);font-weight:600;}td:first-child,th:first-child,td:nth-child(2),th:nth-child(2),td:nth-child(8),th:nth-child(8){text-align:left;}tr.ls-row-breach td{color:var(--warn);}.ls-findings{background:var(--card);border:1px solid var(--warn);border-radius:8px;padding:12px 16px;margin-top:1.5em;}.ls-findings h2{color:var(--warn);font-size:1rem;margin:0 0 0.5em;}.ls-notes{color:var(--dim);font-size:12px;border-top:1px solid var(--line);margin-top:1.6em;padding-top:0.9em;}.ls-notes code{color:var(--muted);}
+</style>
+</head>
+<body>
+<main>
+<h1>Eval latency percentile SLA card</h1>
+<p class="ls-sub">Source: <code>tools/latency_sla_percentile_card_example.csv</code> — 10 data row(s), 9 rendered. Schema <code>l3-portfolio/latency-sla-percentile-card/v1</code>.</p>
+<p><span class="ls-badge ls-badge-breach">BREACH</span> 2 of 9 measured rows exceed their SLA ceiling; worst is chat-completions·p99 110 ms over</p>
+<p class="ls-sub">Provenance columns present: <code>samples</code>, <code>concurrency</code>, <code>region</code>, <code>model</code>, <code>run_id</code>. Absent: <em>none</em>. Ignored columns: <code>queue_depth</code>. A percentile with no stated concurrency is not comparable to a percentile at another concurrency.</p>
+<figure class="ls-fig">
+<svg role="img" aria-labelledby="ls-t ls-d" viewBox="0 0 860 371" width="860" height="371" xmlns="http://www.w3.org/2000/svg">
+<title id="ls-t">Measured latency percentiles against SLA ceilings</title>
+<desc id="ls-d">One horizontal bar per measured percentile row. Bar length is the measured milliseconds; the dashed vertical tick is that row&#39;s SLA ceiling in milliseconds. A bar reaching past its tick is a breach. Every bar is also labelled with its numbers in text.</desc>
+<text class="ls-group" x="2" y="28">chat-completions</text>
+<g><title>chat-completions·p50: measured 412 ms, SLA 600 ms, headroom 188 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="79">chat-completions·p50</text>
+<rect class="ls-pass" x="250" y="62" width="90.6" height="20" rx="2"/>
+<line class="ls-tick" x1="381.9" y1="59" x2="381.9" y2="85"/>
+<text class="ls-ok" x="678" y="79">412 / 600 ms ok</text>
+</g>
+<g><title>chat-completions·p95: measured 600 ms, SLA 600 ms, headroom 0 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="114">chat-completions·p95</text>
+<rect class="ls-pass" x="250" y="97" width="131.9" height="20" rx="2"/>
+<line class="ls-tick" x1="381.9" y1="94" x2="381.9" y2="120"/>
+<text class="ls-ok" x="678" y="114">600 / 600 ms ok</text>
+</g>
+<g><title>chat-completions·p99: measured 1910 ms, SLA 1800 ms, headroom -110 ms — BREACH</title>
+<text class="ls-lbl" x="2" y="149">chat-completions·p99</text>
+<rect class="ls-warn" x="250" y="132" width="420.0" height="20" rx="2"/>
+<line class="ls-tick" x1="645.8" y1="129" x2="645.8" y2="155"/>
+<text class="ls-breach" x="678" y="149">1910 / 1800 ms BREACH</text>
+</g>
+<text class="ls-group" x="2" y="147">embeddings</text>
+<g><title>embeddings·p50: measured 88.5 ms, SLA 150 ms, headroom 61.5 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="198">embeddings·p50</text>
+<rect class="ls-pass" x="250" y="181" width="19.5" height="20" rx="2"/>
+<line class="ls-tick" x1="283.0" y1="178" x2="283.0" y2="204"/>
+<text class="ls-ok" x="678" y="198">88.5 / 150 ms ok</text>
+</g>
+<g><title>embeddings·p95: measured 140 ms, SLA 150 ms, headroom 10 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="233">embeddings·p95</text>
+<rect class="ls-pass" x="250" y="216" width="30.8" height="20" rx="2"/>
+<line class="ls-tick" x1="283.0" y1="213" x2="283.0" y2="239"/>
+<text class="ls-ok" x="678" y="233">140 / 150 ms ok</text>
+</g>
+<g><title>embeddings·p99: measured 240 ms, SLA 200 ms, headroom -40 ms — BREACH</title>
+<text class="ls-lbl" x="2" y="268">embeddings·p99</text>
+<rect class="ls-warn" x="250" y="251" width="52.8" height="20" rx="2"/>
+<line class="ls-tick" x1="294.0" y1="248" x2="294.0" y2="274"/>
+<text class="ls-breach" x="678" y="268">240 / 200 ms BREACH</text>
+</g>
+<text class="ls-group" x="2" y="266">rerank</text>
+<g><title>rerank·p50: measured 35 ms, SLA 80 ms, headroom 45 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="317">rerank·p50</text>
+<rect class="ls-pass" x="250" y="300" width="7.7" height="20" rx="2"/>
+<line class="ls-tick" x1="267.6" y1="297" x2="267.6" y2="323"/>
+<text class="ls-ok" x="678" y="317">35 / 80 ms ok</text>
+</g>
+<g><title>rerank·p95: measured 61 ms, SLA 80 ms, headroom 19 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="352">rerank·p95</text>
+<rect class="ls-pass" x="250" y="335" width="13.4" height="20" rx="2"/>
+<line class="ls-tick" x1="267.6" y1="332" x2="267.6" y2="358"/>
+<text class="ls-ok" x="678" y="352">61 / 80 ms ok</text>
+</g>
+<g><title>rerank·p99: measured 79.9 ms, SLA 80 ms, headroom 0.1 ms — within SLA</title>
+<text class="ls-lbl" x="2" y="387">rerank·p99</text>
+<rect class="ls-pass" x="250" y="370" width="17.6" height="20" rx="2"/>
+<line class="ls-tick" x1="267.6" y1="367" x2="267.6" y2="393"/>
+<text class="ls-ok" x="678" y="387">79.9 / 80 ms ok</text>
+</g>
+<line class="ls-axis" x1="250" y1="14" x2="250" y2="357"/>
+</svg>
+<figcaption>Bar length = measured ms on a global scale that contains every measured value and every SLA ceiling; the dashed tick is the SLA ceiling. Blue = within SLA, red = breach. The table below carries the same numbers as text.</figcaption>
+</figure>
+<table>
+<caption>Measured latency percentiles against SLA ceilings — headroom is exact, HALF-UP 1 decimal place.</caption>
+<thead><tr>
+<th scope="col">endpoint</th>
+<th scope="col">percentile</th>
+<th scope="col">measured ms</th>
+<th scope="col">SLA ms</th>
+<th scope="col">headroom ms</th>
+<th scope="col">headroom %</th>
+<th scope="col">status</th>
+<th scope="col">context</th>
+</tr></thead><tbody>
+<tr><td>chat-completions</td><td>p50</td><td>412</td><td>600</td><td>188</td><td>31.3</td><td>PASS</td><td>concurrency=8, model=qwen4-35b-a3b, region=us-east, run_id=…</td></tr>
+<tr><td>chat-completions</td><td>p95</td><td>600</td><td>600</td><td>0</td><td>0.0</td><td>PASS</td><td>concurrency=8, model=qwen4-35b-a3b, region=us-east, run_id=…</td></tr>
+<tr class="ls-row-breach"><td>chat-completions</td><td>p99</td><td>1910</td><td>1800</td><td>-110</td><td>-6.1</td><td>BREACH</td><td>concurrency=8, model=qwen4-35b-a3b, region=us-east, run_id=…</td></tr>
+<tr><td>embeddings</td><td>p50</td><td>88.5</td><td>150</td><td>61.5</td><td>41.0</td><td>PASS</td><td>concurrency=16, model=bge-m3, region=us-east, run_id=w133, …</td></tr>
+<tr><td>embeddings</td><td>p95</td><td>140</td><td>150</td><td>10</td><td>6.7</td><td>PASS</td><td>concurrency=16, model=bge-m3, region=us-east, run_id=w133, …</td></tr>
+<tr class="ls-row-breach"><td>embeddings</td><td>p99</td><td>240</td><td>200</td><td>-40</td><td>-20.0</td><td>BREACH (thin tail)</td><td>concurrency=16, model=bge-m3, region=us-east, run_id=w133, …</td></tr>
+<tr><td>rerank</td><td>p50</td><td>35</td><td>80</td><td>45</td><td>56.3</td><td>PASS</td><td>concurrency=4, model=bge-reranker, region=us-east, run_id=w…</td></tr>
+<tr><td>rerank</td><td>p95</td><td>61</td><td>80</td><td>19</td><td>23.8</td><td>PASS</td><td>concurrency=4, model=bge-reranker, region=us-east, run_id=w…</td></tr>
+<tr><td>rerank</td><td>p99</td><td>79.9</td><td>80</td><td>0.1</td><td>0.1</td><td>PASS</td><td>concurrency=4, model=bge-reranker, region=us-east, run_id=w…</td></tr>
+</tbody></table>
+<p class="ls-sub">Thin-tail advisory: 1 row(s) sit at p99 or above with fewer than 100 samples — a tail percentile over a small sample interpolates between the maximum and the second maximum. Advisory only; it never changes the verdict.</p>
+<section class="ls-findings">
+<h2>Findings</h2>
+<ul>
+<li>row 10: <code>duplicate_row</code></li>
+</ul>
+</section>
+<p class="ls-notes">
+Laws: percentiles are rendered <strong>as supplied</strong> and are never averaged across rows (the percentile-of-percentile fallacy); an SLA is a <strong>ceiling</strong>, lower is better, and <code>measured == sla</code> is PASS (strict <code>&gt;</code>); headroom is exact <code>Fraction</code> arithmetic with HALF-UP 1-decimal display; endpoints keep first-appearance order and rows inside an endpoint sort by percentile <em>value</em>, never lexicographically; duplicates keep the first occurrence; generator <code>latency_sla_percentile_card_html</code>; no clock, no randomness, no JavaScript, no CDN.
+</p>
+</main>
+</body>
+</html>
