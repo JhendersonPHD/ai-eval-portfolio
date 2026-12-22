@@ -224,8 +224,16 @@ def test_19_reports_exist():
     js = HERE / "reports" / "chapter-cue-audit.json"
     assert md.is_file() and js.is_file()
     payload = json.loads(js.read_text(encoding="utf-8"))
-    assert payload["schema"] == cca.SCHEMA
-    sources = [s["source"] for s in payload["sources"]]
-    assert len(sources) == 4
+    # W330: this surface is legitimately EITHER a single-file payload OR
+    # the portfolio sweep payload — pin the DUAL-MODE law, not one
+    # generation of it (the sweep overwrote the hand-assembled 4-source
+    # report by design).
+    if payload["schema"] == cca.SWEEP_SCHEMA:
+        assert payload["mode"] == "sweep"
+        sources = [f["source"] for f in payload["files"]]
+    else:
+        assert payload["schema"] == cca.SCHEMA
+        sources = [s["source"] for s in payload["sources"]]
+    assert len(sources) >= 4
     assert any("intro-chapters.vtt" in s for s in sources)
     assert "chapter cue audit" in md.read_text(encoding="utf-8").lower()

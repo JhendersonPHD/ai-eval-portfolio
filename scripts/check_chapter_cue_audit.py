@@ -43,6 +43,12 @@ interval algebra; the ORIGINAL file order is preserved in ``cues``.
 
 Payload schema: l3-portfolio/chapter-cue-audit/v1
 Exit codes: 0 = clean, 2 = findings (including an unreadable source).
+
+W330 sweep wiring: with NO positional source the CLI becomes a portfolio
+SWEEP — every **/*.vtt under --root (default ".") is audited with the same
+P1-P5 laws, consolidated into reports/chapter-cue-audit.{md,json} (schema
+l3-portfolio/chapter-cue-audit-sweep/v1: per-file sections + totals; rc 0
+only when every file is clean; zero sources = fail-closed rc 2).
 """
 from __future__ import annotations
 
@@ -55,6 +61,9 @@ from typing import Any, Dict, List, Optional, Tuple
 
 SCHEMA = "l3-portfolio/chapter-cue-audit/v1"
 FLOAT_TOL = 1e-6
+SWEEP_SCHEMA = "l3-portfolio/chapter-cue-audit-sweep/v1"
+SWEEP_MD_DEFAULT = "reports/chapter-cue-audit.md"
+SWEEP_JSON_DEFAULT = "reports/chapter-cue-audit.json"
 
 _HEADER = "WEBVTT"
 _TS_RE = re.compile(
@@ -253,6 +262,75 @@ def build_payload(source: str, text: str) -> Dict[str, Any]:
     }
 
 
+def discover_vtt_sources(root: Path) -> List[Path]:
+    """W330 sweep law: every **/*.vtt under root, .git excluded, sorted."""
+    return sorted(p for p in root.rglob("*.vtt")
+                  if ".git" not in p.relative_to(root).parts)
+
+
+def audit_source(src: Path) -> Dict[str, Any]:
+    """One source -> one payload; unreadable files fail closed."""
+    try:
+        text = src.read_text(encoding="utf-8")
+    except OSError as exc:
+        return {"schema": SCHEMA, "source": str(src), "clean": False,
+                "findings": [{"kind": "source_unreadable", "cue": -1,
+                              "detail": str(exc)[:120]}],
+                "summary": summarize(str(src), [], []), "cues": []}
+    return build_payload(str(src), text)
+
+
+def _demote_headings(md: str) -> str:
+    """Per-file MD -> sweep subsection (# -> ##, ## -> ###)."""
+    out: List[str] = []
+    for line in md.splitlines():
+        if line.startswith("## "):
+            out.append("### " + line[3:])
+        elif line.startswith("# "):
+            out.append("## " + line[2:])
+        else:
+            out.append(line)
+    return "\n".join(out)
+
+
+def build_sweep_payload(root: Path,
+                        sources: List[Path]) -> Dict[str, Any]:
+    files = [audit_source(s) for s in sources]
+    top: List[Dict[str, Any]] = []
+    if not sources:
+        top.append({"kind": "no_vtt_sources", "cue": -1,
+                    "detail": "sweep root holds zero *.vtt files"})
+    return {
+        "schema": SWEEP_SCHEMA,
+        "mode": "sweep",
+        "root": str(root),
+        "n_files": len(files),
+        "n_clean": sum(1 for f in files if f["clean"]),
+        "n_findings": sum(len(f["findings"]) for f in files) + len(top),
+        "total_cues": sum(f["summary"]["cue_count"] for f in files),
+        "findings": top,
+        "files": files,
+    }
+
+
+def render_sweep_md(payload: Dict[str, Any]) -> str:
+    """Sweep MD: totals header + one demoted section per source."""
+    out: List[str] = []
+    out.append("# Chapter cue audit sweep — %s" % payload["root"])
+    out.append("")
+    out.append("- Schema: %s" % payload["schema"])
+    out.append("- Files: %d | clean: %d | findings: %d | cues: %d" %
+               (payload["n_files"], payload["n_clean"],
+                payload["n_findings"], payload["total_cues"]))
+    for f in payload["findings"]:
+        out.append("- **%s** — %s" % (f["kind"], f.get("detail", "")))
+    out.append("")
+    for f in payload["files"]:
+        out.append(_demote_headings(render_md(f)))
+        out.append("")
+    return "\n".join(out)
+
+
 def render_md(payload: Dict[str, Any]) -> str:
     """VTT -> MD: the human-readable audit surface."""
     s = payload["summary"]
@@ -298,34 +376,36 @@ def render_md(payload: Dict[str, Any]) -> str:
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(
         description="WebVTT chapter cue overlap & duration auditor "
-                    "(VTT -> MD + JSON).")
-    ap.add_argument("vtt", help="path to the .vtt source")
+                    "(VTT -> MD + JSON); no positional source = portfolio sweep.")
+    ap.add_argument("vtt", nargs="?", default=None,
+                    help="path to the .vtt source (omit to sweep --root)")
+    ap.add_argument("--root", default=".",
+                    help="sweep root when no source is given (default: .)")
     ap.add_argument("--md", default=None,
-                    help="write the MD audit here (default: stdout)")
+                    help="write the MD audit here (default: stdout; sweep: "
+                         "reports/chapter-cue-audit.md)")
     ap.add_argument("--json", dest="json_out", default=None,
-                    help="write the JSON payload here")
+                    help="write the JSON payload here (sweep: "
+                         "reports/chapter-cue-audit.json)")
     args = ap.parse_args(argv)
 
-    src = Path(args.vtt)
-    try:
-        text = src.read_text(encoding="utf-8")
-    except OSError as exc:
-        payload = {"schema": SCHEMA, "source": str(src), "clean": False,
-                   "findings": [{"kind": "source_unreadable", "cue": -1,
-                                 "detail": str(exc)[:120]}],
-                   "summary": summarize(str(src), [], []), "cues": []}
-        md = render_md(payload)
-        if args.md:
-            Path(args.md).write_text(md, encoding="utf-8")
-        if args.json_out:
-            Path(args.json_out).write_text(
-                json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
-                encoding="utf-8")
-        if not args.md:
-            sys.stdout.write(md)
-        return 2
+    if args.vtt is None:
+        # W330 sweep: every **/*.vtt under --root, consolidated reports.
+        root = Path(args.root)
+        sources = discover_vtt_sources(root)
+        payload = build_sweep_payload(root, sources)
+        md = render_sweep_md(payload)
+        md_path = Path(args.md) if args.md else root / SWEEP_MD_DEFAULT
+        json_path = (Path(args.json_out) if args.json_out
+                     else root / SWEEP_JSON_DEFAULT)
+        md_path.parent.mkdir(parents=True, exist_ok=True)
+        md_path.write_text(md, encoding="utf-8")
+        json_path.write_text(
+            json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+            encoding="utf-8")
+        return 0 if (sources and payload["n_findings"] == 0) else 2
 
-    payload = build_payload(str(src), text)
+    payload = audit_source(Path(args.vtt))
     md = render_md(payload)
     if args.md:
         Path(args.md).write_text(md, encoding="utf-8")
