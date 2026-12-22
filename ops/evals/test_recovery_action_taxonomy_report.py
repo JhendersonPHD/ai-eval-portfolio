@@ -198,3 +198,81 @@ def test_zero_denominator(tmp_path):
     assert env["kind_census"]["wait"]["sessions_with"] == 0
     assert run_cli("--fail-on-min-recovery-rate", "0",
                    tmp_out=tmp_path / "z2.md", fixture=fx).returncode == 0
+
+
+# --- Wave 278 extension pins: --top-n capping + structured envelope ---
+
+
+# 14. TOP-N LAW — --top-n 2 keeps the two highest-count kinds only
+#     (retry 2, then scroll; ties by taxonomy order), envelope records
+#     top_n and top_kinds.
+def test_topn_cap(tmp_path):
+    out, env_p = tmp_path / "cap.md", tmp_path / "cap.json"
+    r = run_cli("--top-n", "2", tmp_out=out, tmp_env=env_p)
+    assert r.returncode == 0
+    md = out.read_text(encoding="utf-8")
+    seq = md.split("## Recovery sequences")[1].split("## Laws")[0]
+    assert "| retry | 2 |" in seq and "| scroll | 1 |" in seq
+    for gone in ("re_click", "back", "wait"):
+        assert f"| {gone} |" not in seq
+    assert "_3 kind(s) omitted by --top-n 2 cap._" in md
+    env = json.loads(env_p.read_text(encoding="utf-8"))
+    assert env["top_n"] == 2
+    assert env["top_kinds"] == ["retry", "scroll"]
+
+
+# 15. TIE ORDER — equal counts resolved by taxonomy order, not fixture
+#     order: top-3 == retry, scroll, re_click.
+def test_topn_tie_order(tmp_path):
+    env_p = tmp_path / "tie.json"
+    assert run_cli("--top-n", "3", tmp_out=tmp_path / "t.md",
+                   tmp_env=env_p).returncode == 0
+    env = json.loads(env_p.read_text(encoding="utf-8"))
+    assert env["top_kinds"] == ["retry", "scroll", "re_click"]
+
+
+# 16. TOP-N 0 — no kind rows, full omission footnote, empty top_kinds.
+def test_topn_zero(tmp_path):
+    out, env_p = tmp_path / "z.md", tmp_path / "z.json"
+    assert run_cli("--top-n", "0", tmp_out=out,
+                   tmp_env=env_p).returncode == 0
+    md = out.read_text(encoding="utf-8")
+    seq = md.split("## Recovery sequences")[1].split("## Laws")[0]
+    for k in ("retry", "scroll", "re_click", "back", "wait"):
+        assert f"| {k} |" not in seq
+    assert "_5 kind(s) omitted by --top-n 0 cap._" in md
+    env = json.loads(env_p.read_text(encoding="utf-8"))
+    assert env["top_kinds"] == [] and env["top_n"] == 0
+
+
+# 17. TOP-N negative -> rc 3 (before any analysis).
+def test_topn_negative_rc3(tmp_path):
+    assert run_cli("--top-n", "-1",
+                   tmp_out=tmp_path / "n.md").returncode == 3
+
+
+# 18. STRUCTURED ENVELOPE — lengths_by_kind histograms bind counts;
+#     uncapped default records top_n null and all five kinds.
+def test_envelope_lengths_by_kind():
+    env = envelope()
+    assert env["top_n"] is None
+    assert env["top_kinds"] == ["retry", "scroll", "re_click", "back", "wait"]
+    lbk = env["lengths_by_kind"]
+    assert lbk["retry"] == {"1": 2}
+    assert lbk["re_click"] == {"2": 1}
+    assert lbk["scroll"] == {"1": 1}
+    for k in lbk:
+        assert sum(lbk[k].values()) == env["sequences"][k]["count"]
+
+
+# 19. CAPPED DETERMINISM — same --top-n twice -> same bytes.
+def test_topn_determinism(tmp_path):
+    a, b = tmp_path / "a.md", tmp_path / "b.md"
+    assert run_cli("--top-n", "2", tmp_out=a).returncode == 0
+    assert run_cli("--top-n", "2", tmp_out=b).returncode == 0
+    assert a.read_bytes() == b.read_bytes()
+
+
+# 20. TOP-N LAW RENDERED — the committed default report documents it.
+def test_topn_law_rendered():
+    assert "**TOP-N**" in report_md()

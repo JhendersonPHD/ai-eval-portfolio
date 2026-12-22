@@ -6,6 +6,11 @@ retry / scroll / re-click recovery sequences and success-after-retry
 rates. Pure stdlib, strict L2/L3 air-gap, deterministic (same input ->
 same bytes; no timestamps).
 
+Wave 278 extension: --top-n N caps the sequence table to the N
+highest-count kinds (ties by taxonomy order); the envelope grows a
+structured export: top_n, top_kinds, lengths_by_kind (per-length
+histograms).
+
 Grounded in the error-recovery definition (finding a failure, returning
 to a safe state, choosing the next useful step):
 https://agentmode.ai/glossary/error-recovery
@@ -19,6 +24,9 @@ Laws (pinned in test_recovery_action_taxonomy_report.py):
              ("other" never joins or extends a run)
   GATE       --fail-on-min-recovery-rate N: rc 4 when the worst non-empty
              kind rate < N; N < 0 -> rc 3
+  TOP-N      --top-n N: sequence table shows only the N highest-count
+             kinds (ties by KIND_ORDER); N < 0 -> rc 3; envelope
+             records top_n, top_kinds, lengths_by_kind
   rc 3       malformed JSONL line or missing file.
 
 Exit codes: 0 ok, 3 validation, 4 gate fired.
@@ -34,7 +42,7 @@ from pathlib import Path
 RECOVERY_KINDS = ("retry", "scroll", "re_click", "back", "wait")
 KIND_ORDER = RECOVERY_KINDS + ("other",)
 SCHEMA = "recovery-action-taxonomy-report/v1"
-GENERATOR = "recovery_action_taxonomy_report.py (wave 275, wt4_cua_grounding_v2)"
+GENERATOR = "recovery_action_taxonomy_report.py (wave 275, extended wave 278, wt4_cua_grounding_v2)"
 DEFAULT_TITLE = "Browser-Agent Recovery Action Taxonomy"
 DEFAULT_OUT = Path("runs/recovery-action-taxonomy/report.md")
 
@@ -122,6 +130,13 @@ def analyse(rows):
             "max_len": max(lengths) if lengths else 0,
             "mean_len": (sum(lengths) / len(lengths)) if lengths else 0.0,
         }
+    seq_hist = {}
+    for k in RECOVERY_KINDS:
+        hist = {}
+        for length in seqs[k]["lengths"]:
+            key = str(length)
+            hist[key] = hist.get(key, 0) + 1
+        seq_hist[k] = dict(sorted(hist.items(), key=lambda kv: int(kv[0])))
     nonempty = [kinds[k]["rate"] for k in KIND_ORDER if kinds[k]["sessions_with"]]
     worst = min(nonempty) if nonempty else 0.0
     worst_kind = next((k for k in KIND_ORDER
@@ -132,6 +147,7 @@ def analyse(rows):
         "events": n_events,
         "kinds": kinds,
         "sequences": seq_summary,
+        "seq_hist": seq_hist,
         "worst_rate": worst,
         "worst_kind": worst_kind,
     }
@@ -141,7 +157,16 @@ def pct(rate: float) -> str:
     return f"{rate * 100:.1f}%"
 
 
-def render_md(title: str, src: Path, a: dict) -> str:
+def top_kinds(seq_summary, top_n):
+    """TOP-N LAW: kinds ranked by sequence count desc (ties by
+    KIND_ORDER); top_n None -> all kinds. Pure function."""
+    ranked = sorted(RECOVERY_KINDS,
+                    key=lambda k: (-seq_summary[k]["count"],
+                                   KIND_ORDER.index(k)))
+    return ranked if top_n is None else ranked[:top_n]
+
+
+def render_md(title: str, src: Path, a: dict, top_n) -> str:
     lines = [
         f"# {title}",
         "",
@@ -165,10 +190,17 @@ def render_md(title: str, src: Path, a: dict) -> str:
         "| kind | sequences | max length | mean length |",
         "|---|---:|---:|---:|",
     ]
-    for k in RECOVERY_KINDS:
+    shown = top_kinds(a["sequences"], top_n)
+    for k in shown:
         s = a["sequences"][k]
         lines.append(
             f"| {k} | {s['count']} | {s['max_len']} | {s['mean_len']:.2f} |")
+    if top_n is not None and len(shown) < len(RECOVERY_KINDS):
+        omitted = len(RECOVERY_KINDS) - len(shown)
+        lines += [
+            "",
+            f"_{omitted} kind(s) omitted by --top-n {top_n} cap._",
+        ]
     lines += [
         "",
         "## Laws",
@@ -185,6 +217,10 @@ def render_md(title: str, src: Path, a: dict) -> str:
         "recovery events; `other` never joins or extends a run.",
         "- **GATE** — `--fail-on-min-recovery-rate N` exits rc 4 when the "
         "worst non-empty kind rate is below N; N < 0 is rc 3.",
+        "- **TOP-N** — `--top-n N` renders only the N sequence-table "
+        "kinds with the most sequences (ties by taxonomy order); "
+        "N < 0 is rc 3; the envelope records top_n, top_kinds and "
+        "lengths_by_kind per-length histograms.",
         "",
         "## Provenance",
         "",
@@ -216,6 +252,8 @@ def main(argv=None) -> int:
     ap.add_argument("--fail-on-min-recovery-rate", type=float, default=None,
                     dest="gate",
                     help="rc 4 when the worst non-empty kind rate < N")
+    ap.add_argument("--top-n", type=int, default=None, dest="top_n",
+                    help="cap the sequence table to the N highest-count kinds")
     args = ap.parse_args(argv)
 
     rows = load_rows(Path(args.jsonl))
@@ -224,6 +262,9 @@ def main(argv=None) -> int:
     if args.gate is not None and args.gate < 0:
         print("rc3: --fail-on-min-recovery-rate must be >= 0", file=sys.stderr)
         return 3
+    if args.top_n is not None and args.top_n < 0:
+        print("rc3: --top-n must be >= 0", file=sys.stderr)
+        return 3
 
     a = analyse(rows)
     src = Path(args.jsonl)
@@ -231,7 +272,7 @@ def main(argv=None) -> int:
         src_disp = src.resolve().relative_to(Path.cwd().resolve())
     except ValueError:
         src_disp = src.resolve()
-    md = render_md(args.title, src_disp, a)
+    md = render_md(args.title, src_disp, a, args.top_n)
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(md, encoding="utf-8")
@@ -245,6 +286,9 @@ def main(argv=None) -> int:
         "sequences": a["sequences"],
         "worst_rate": a["worst_rate"],
         "worst_kind": a["worst_kind"],
+        "top_n": args.top_n,
+        "top_kinds": top_kinds(a["sequences"], args.top_n),
+        "lengths_by_kind": a["seq_hist"],
         "md_sha256": hashlib.sha256(md.encode("utf-8")).hexdigest(),
         "generator": GENERATOR,
     }

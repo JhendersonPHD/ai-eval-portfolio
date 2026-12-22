@@ -30,13 +30,14 @@ Trace: synthetic-recovery-taxonomy-001 · schema: recovery-action-taxonomy-repor
 - **RATE** — success rate = eventual-success sessions containing the kind / sessions containing the kind; 0.0% when the denominator is zero.
 - **SEQUENCE** — a sequence is a run of consecutive same-kind recovery events; `other` never joins or extends a run.
 - **GATE** — `--fail-on-min-recovery-rate N` exits rc 4 when the worst non-empty kind rate is below N; N < 0 is rc 3.
+- **TOP-N** — `--top-n N` renders only the N sequence-table kinds with the most sequences (ties by taxonomy order); N < 0 is rc 3; the envelope records top_n, top_kinds and lengths_by_kind per-length histograms.
 
 ## Provenance
 
 - fixture: `ops/evals/recovery_action_taxonomy_example.jsonl`
 - schema: `recovery-action-taxonomy-report/v1`
 - sessions: 6 · events: 19 · worst kind rate: retry 50.0%
-- generator: recovery_action_taxonomy_report.py (wave 275, wt4_cua_grounding_v2)
+- generator: recovery_action_taxonomy_report.py (wave 275, extended wave 278, wt4_cua_grounding_v2)
 - deterministic: same input bytes -> same output bytes (no timestamps, no randomness).
 - definition source: agentmode.ai/glossary/error-recovery (failure -> safe state -> next useful step).
 - taxonomy reference: agentsuse.com/guides/agent-error-recovery (failure taxonomy and recovery patterns).
