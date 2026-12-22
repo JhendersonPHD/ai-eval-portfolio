@@ -1,11 +1,12 @@
-"""Wave 340 pins - check_fragment_targets.py (internal anchor & fragment
-target audit, schema l3-portfolio/fragment-targets/v1).
+"""Wave 340 + W178 pins - check_fragment_targets.py (internal anchor &
+fragment target audit, schema l3-portfolio/fragment-targets/v2).
 
-Six pins: (1) live-census determinism + rc consistency, (2) planted
-fragment_target_missing, (3) planted duplicate_id, (4) planted all-clean
-(in-page + cross-page + query-stripped + remote-skipped), (5) rc2
-fail-closed (missing/empty site), (6) primitives (split_fragment,
-extract_ids both quote styles, sort determinism, md shape).
+Wave-340 pins (1-6): live-census determinism + rc, planted
+fragment_target_missing, duplicate_id, all-clean, rc2 fail-closed,
+primitives. W178 pins (7-13): legacy <a name=> targets + advisory,
+percent-encoded fragment decoding, --subtree scopes + counts_by_scope,
+page-relative cross-page resolution, subtree missing-sibling advisory,
+meta/input name= NOT anchors, schema version.
 """
 from __future__ import annotations
 
@@ -128,3 +129,84 @@ def test_6_primitives():
                                    "cross_page_target_missing": 0}})
     assert "# Internal anchor & fragment target audit" in md
     assert "duplicate_id" in md
+
+
+# --- W178 extension pins (2026-12-22) -------------------------------------
+
+def _write_site_sub(tmp_path: Path) -> Path:
+    site = tmp_path / "site"
+    (site / "case-studies").mkdir(parents=True)
+    (site / "a.html").write_text(
+        '<a href="#sec">in</a><section id="sec">s</section>'
+        '<a href="case-studies/b.html#t">cross</a>', encoding="utf-8")
+    (site / "case-studies" / "b.html").write_text(
+        '<a href="../a.html#sec">up</a><div id="t">t</div>', encoding="utf-8")
+    return site
+
+
+def test_7_legacy_name_anchor_resolves_and_advises(tmp_path):
+    site = _write_site(tmp_path, {
+        "a.html": '<a href="#old">x</a><a name="old">legacy</a>',
+    })
+    rc, d = _run(site)
+    assert rc == 0, d  # name anchor IS a valid target - no R1
+    assert d["counts"]["legacy_name_anchor"] == 1
+    assert d["advisories"][0]["rule"] == "legacy_name_anchor"
+
+
+def test_8_percent_encoded_fragment_resolves(tmp_path):
+    site = _write_site(tmp_path, {
+        "a.html": '<a href="#se%C3%A7%C3%A3o">x</a><h2 id="seção">s</h2>'
+                  '<a href="#nope">y</a>',
+    })
+    rc, d = _run(site)
+    assert rc == 1  # only #nope is missing
+    assert d["counts"]["fragment_target_missing"] == 1
+
+
+def test_9_subtree_scope_and_counts(tmp_path):
+    site = _write_site_sub(tmp_path)
+    rc, d = _run(site, ("--subtree", "case-studies"))
+    assert d["pages_scanned"] == 2
+    assert d["scopes"] == {"site_root": 1, "case-studies": 1}
+    assert d["counts_by_scope"]["case-studies"]["fragment_target_missing"] == 0
+    assert rc == 0, d
+    # default run (no --subtree) sees only the root page
+    rc0, d0 = _run(site)
+    assert d0["pages_scanned"] == 1
+    assert d0["scopes"] == {"site_root": 1}
+
+
+def test_10_cross_parent_link_resolves_page_relative(tmp_path):
+    site = _write_site_sub(tmp_path)
+    rc, d = _run(site, ("--subtree", "case-studies"))
+    # b.html's ../a.html#sec must resolve PAGE-relatively -> all clean
+    assert d["counts"]["cross_page_fragment_unresolved"] == 0
+    assert d["advisories"] == []
+
+
+def test_11_subtree_missing_sibling_is_advisory(tmp_path):
+    site = tmp_path / "site"
+    (site / "case-studies").mkdir(parents=True)
+    (site / "case-studies" / "b.html").write_text(
+        '<a href="gone.html#x">g</a>', encoding="utf-8")
+    rc, d = _run(site, ("--subtree", "case-studies"))
+    assert rc == 0
+    assert d["counts"]["cross_page_target_missing"] == 1
+
+
+def test_12_meta_and_input_names_are_not_targets(tmp_path):
+    site = _write_site(tmp_path, {
+        "a.html": '<meta name="description" content="d">'
+                  '<input name="q">'
+                  '<a href="#description">x</a>',
+    })
+    rc, d = _run(site)
+    assert rc == 1
+    assert d["counts"]["fragment_target_missing"] == 1
+    assert d["counts"]["legacy_name_anchor"] == 0
+
+
+def test_13_schema_is_v2():
+    assert cft.SCHEMA == "l3-portfolio/fragment-targets/v2"
+    assert cft.extract_anchor_names('<a name="x">y</a><meta name="z">') == ["x"]

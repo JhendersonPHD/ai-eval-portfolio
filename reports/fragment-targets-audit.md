@@ -1,9 +1,10 @@
 # Internal anchor & fragment target audit
 
-- schema: `l3-portfolio/fragment-targets/v1`
+- schema: `l3-portfolio/fragment-targets/v2`
 - pages scanned: 54
+- scopes: site_root=54
 - findings: 10 (fragment_target_missing=0, duplicate_id=10, cross_page_fragment_unresolved=0)
-- advisories: 0 (cross_page_target_missing=0)
+- advisories: 0 (cross_page_target_missing=0, legacy_name_anchor=0)
 
 ## Findings
 
