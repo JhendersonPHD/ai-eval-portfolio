@@ -87,6 +87,13 @@ STUDIES: dict[str, dict] = {
         ],
         "missing_harness": "the live three-node pool and the Agent914 runtime",
         "video_slug": "qwen4-3toad-mtp-cache-agent914-30s",
+        "source": {
+            "path": "runs/moe-kv-slo-eval/results.json",
+            "pointers": {
+                "before": "/long_context/turn2_cache_ms_before@ms",
+                "after": "/long_context/turn2_cache_ms_after@ms",
+            },
+        },
     },
     "rdna4-moe-speculative-inference-failover": {
         "title": "CS 22 — RDNA4 MoE Speculative Inference Failover",
@@ -104,6 +111,13 @@ STUDIES: dict[str, dict] = {
         ],
         "missing_harness": "the RDNA4 GPU nodes and the PLE disk-tier container",
         "video_slug": "rdna4-moe-speculative-inference-failover-30s",
+        "source": {
+            "unverified_reason": (
+                "Measured on the RDNA4 nodes; the PLE disk-tier container that "
+                "produced 19.8 GiB and 970 MiB is not vendored in this repository "
+                "and no results.json here records them."
+            ),
+        },
     },
     "realtime-multimodal-agent-chat-and-fleet-orchestration": {
         "title": "CS 26 — Realtime Multimodal Agent Chat & Fleet Orchestration",
@@ -122,6 +136,13 @@ STUDIES: dict[str, dict] = {
         ],
         "missing_harness": "the 32 GB GPU video pipeline and the streaming worker fleet",
         "video_slug": "realtime-multimodal-agent-chat-and-fleet-orchestration-30s",
+        "source": {
+            "unverified_reason": (
+                "Measured on the live STT node; the Whisper FP32-LayerNorm harness "
+                "that produced 2,667 ms and 144 ms is not vendored in this "
+                "repository and no results.json here records them."
+            ),
+        },
     },
     "streaming-voice-vision-taint-a11y-verification": {
         "title": "CS 24 — Streaming Voice, Vision Taint & A11y Verification",
@@ -140,6 +161,13 @@ STUDIES: dict[str, dict] = {
         ],
         "missing_harness": "the streaming audio service, the vision guard and the audited UI build",
         "video_slug": "streaming-voice-vision-taint-a11y-verification-30s",
+        "source": {
+            "unverified_reason": (
+                "Measured against the production voice endpoint; the streaming "
+                "harness that produced the 16.4 s and 275 ms worst cases is not "
+                "vendored in this repository and no results.json here records them."
+            ),
+        },
     },
     "unified-kv-vulkan-inference-recovery": {
         "title": "CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery",
@@ -158,6 +186,13 @@ STUDIES: dict[str, dict] = {
         ],
         "missing_harness": "the 32 GiB Vulkan GPU host and the swap-wedge watchdog service",
         "video_slug": "unified-kv-vulkan-inference-recovery-30s",
+        "source": {
+            "unverified_reason": (
+                "Measured on the 32 GiB Vulkan host; the --kv-unified server build "
+                "that produced 3,072 tok and 196,608 tok is not vendored in this "
+                "repository and no results.json here records them."
+            ),
+        },
     },
     "zero-flicker-viseme-motion-graph-avatar": {
         "title": "CS 23 — Zero-Flicker Viseme Motion-Graph Avatar",
@@ -176,6 +211,13 @@ STUDIES: dict[str, dict] = {
         ],
         "missing_harness": "the avatar clip bank, the TTS audio clock and the browser playback harness",
         "video_slug": "zero-flicker-viseme-motion-graph-avatar-30s",
+        "source": {
+            "unverified_reason": (
+                "Measured in the avatar browser harness; the motion-graph sequencer "
+                "and TTS clock that produced 2,443.3 ms and 45.2 ms are not vendored "
+                "in this repository and no results.json here records them."
+            ),
+        },
     },
 }
 
@@ -188,22 +230,45 @@ def _esc(text: str) -> str:
     return html.escape(text, quote=True)
 
 
-def render_chart(metric: str, before: dict, after: dict) -> str:
+def render_chart(metric: str, before: dict, after: dict, source: dict | None = None) -> str:
     """A two-bar before/after chart under the inline-SVG byte budget.
 
     Each bar carries `data-cs-value` with the display string the page's own
     prose uses, so the validator can prove the chart never disagrees with the
     page.
+
+    `source` carries the chart's provenance for
+    scripts/check_chart_data_consistency.py. Either
+
+        {"path": "runs/.../results.json",
+         "pointers": {"before": "/a@ms", "after": "/b"}}
+
+    which makes the checker compare the plotted numbers against that file, or
+
+        {"unverified_reason": "..."}
+
+    which declares that no result JSON in this repository holds the number.
+    There is no third option: an unbacked chart that says nothing is a
+    violation.
     """
     top = max(before["value"], after["value"])
     span = 300.0
     wb = max(4.0, round(span * before["value"] / top, 1))
     wa = max(4.0, round(span * after["value"] / top, 1))
     label = _esc(f"{metric}: {before['label']} before versus {after['label']} after")
+    prov = ""
+    if source and source.get("path"):
+        pointers = ";".join(
+            f"{name}={ptr}" for name, ptr in source["pointers"].items())
+        prov = (f' data-cs-source="{_esc(source["path"])}"'
+                f' data-cs-source-pointers="{_esc(pointers)}"')
+    elif source and source.get("unverified_reason"):
+        prov = (f' data-cs-source-state="unverified"'
+                f' data-cs-unverified-reason="{_esc(source["unverified_reason"])}"')
     return (
         f'<svg role="img" aria-label="{label}" viewBox="0 0 480 132" '
         f'width="480" height="132" style="max-width:100%;height:auto" '
-        f'data-cs-chart="before-after">'
+        f'data-cs-chart="before-after"{prov}>'
         f'<text x="0" y="14" fill="currentColor" font-size="12">{_esc(metric)}</text>'
         f'<text x="0" y="40" fill="currentColor" font-size="11">Before</text>'
         f'<rect x="64" y="30" width="{span}" height="14" rx="7" fill="currentColor" opacity="0.18"/>'
@@ -229,7 +294,8 @@ def render_block(slug: str, spec: dict | None = None) -> str:
     page = f"site/case-studies/{slug}.html"
     steps = "".join(f"<li>{_esc(s)}</li>" for s in spec["method"])
     limits = "".join(f"<li>{_esc(s)}</li>" for s in spec["limitations"])
-    chart = render_chart(spec["metric"], spec["before"], spec["after"])
+    chart = render_chart(spec["metric"], spec["before"], spec["after"],
+                         spec.get("source"))
     command = (
         f"python3 scripts/check_case_study_sections.py --files {page}\n"
         f"python3 scripts/generate_project_overview_videos.py --only {spec['video_slug']}"
