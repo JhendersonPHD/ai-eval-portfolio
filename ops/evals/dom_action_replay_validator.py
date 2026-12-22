@@ -51,13 +51,22 @@ LAWS:
   its envelope finding (order/step_id/timestamp/defect/detail).
 - DETERMINISM LAW: byte-identical Markdown for identical input;
   ``markdown_sha256`` in the envelope equals the ``--out`` bytes.
+- TRUNCATION LAW: ``--top-n N`` renders only the first N findings in
+  the MD table; the envelope keeps the FULL record plus ``top_n`` /
+  ``findings_kept`` / ``findings_dropped``; a ``> findings truncated:
+  top N of T shown, D dropped`` banner appears iff D > 0. Non-int or
+  negative N -> ``bad_top_n`` rc 3.
+- VERDICT-GATE LAW: ``--fail-on-verdict`` exits 4 when the verdict is
+  FAIL; PASS exits 0; validation errors stay rc 3.
 
 CLI:
 
     python3 dom_action_replay_validator.py trace.json \
-        [--title TITLE] [--out FILE] [--json] [--quiet]
+        [--title TITLE] [--out FILE] [--json] [--quiet] \
+        [--top-n N] [--fail-on-verdict]
 
-Exit codes: 0 success, 3 validation failure (messages prefixed ``darv:``).
+Exit codes: 0 success, 3 validation failure (messages prefixed
+``darv:``), 4 FAIL verdict under ``--fail-on-verdict``.
 """
 
 from __future__ import annotations
@@ -68,7 +77,7 @@ import json
 import sys
 from pathlib import Path
 
-SCHEMA = "l3-portfolio/dom-action-replay-validator/v1"
+SCHEMA = "l3-portfolio/dom-action-replay-validator/v2"
 DEFAULT_TITLE = "Synthetic DOM action replay"
 TARGETED_ACTIONS = ("click", "type", "hover", "select")
 DEFECTS = ("missing_target", "duplicate_timestamp", "unreachable")
@@ -172,7 +181,8 @@ def _unreachable(steps: list[dict]) -> dict[str, str]:
     return unreachable
 
 
-def build_report(trace_id: str, steps: list[dict]) -> dict:
+def build_report(trace_id: str, steps: list[dict],
+                 top_n: int | None = None) -> dict:
     findings: list[tuple[int, int, dict]] = []
 
     def add(i: int, defect: str, detail: str) -> None:
@@ -216,8 +226,12 @@ def build_report(trace_id: str, steps: list[dict]) -> dict:
             1 for r in recs if r["defect"] == "unreachable"),
         "verdict": "PASS" if not recs else "FAIL",
     }
+    total = len(recs)
+    kept = total if top_n is None else min(top_n, total)
     return {"schema": SCHEMA, "trace_id": trace_id,
-            "census": census, "findings": recs}
+            "census": census, "findings": recs,
+            "top_n": top_n, "findings_kept": kept,
+            "findings_dropped": total - kept}
 
 
 def render_md(env: dict, title: str) -> str:
@@ -237,10 +251,13 @@ def render_md(env: dict, title: str) -> str:
         "| order | step_id | timestamp | defect | detail |",
         "|---|---|---|---|---|",
     ]
-    for f in env["findings"]:
+    for f in env["findings"][:env["findings_kept"]]:
         lines.append(
             f"| {f['order']} | {f['step_id']} | {f['timestamp']}"
             f" | {f['defect']} | {f['detail']} |")
+    if env["findings_dropped"]:
+        lines += ["", f"> findings truncated: top {env['top_n']} of"
+                  f" {c['defects']} shown, {env['findings_dropped']} dropped"]
     lines += ["", "## Defect census", "",
               "| defect | count | steps |", "|---|---|---|"]
     for d in DEFECTS:
@@ -259,6 +276,10 @@ def main(argv: list[str] | None = None) -> int:
                     help="print the envelope JSON instead of Markdown")
     ap.add_argument("--quiet", action="store_true",
                     help="print nothing to stdout (pair with --out)")
+    ap.add_argument("--top-n", default=None,
+                    help="render only the top N findings in the table")
+    ap.add_argument("--fail-on-verdict", action="store_true",
+                    help="exit 4 when the verdict is FAIL")
     a = ap.parse_args(argv)
 
     path = Path(a.input)
@@ -269,8 +290,16 @@ def main(argv: list[str] | None = None) -> int:
     except (OSError, UnicodeDecodeError) as exc:
         _fail(f"bad_input {a.input} ({exc})")
 
+    top_n = None
+    if a.top_n is not None:
+        try:
+            top_n = int(a.top_n)
+        except ValueError:
+            _fail("bad_top_n")
+        if top_n < 0:
+            _fail("bad_top_n")
     trace_id, steps = parse(text)
-    env = build_report(trace_id, steps)
+    env = build_report(trace_id, steps, top_n=top_n)
     md = render_md(env, a.title)
     env["markdown_sha256"] = hashlib.sha256(md.encode("utf-8")).hexdigest()
 
@@ -282,7 +311,8 @@ def main(argv: list[str] | None = None) -> int:
         print(json.dumps(env, indent=2))
     elif not a.quiet:
         sys.stdout.write(md)
-    return 0
+    return 4 if (a.fail_on_verdict
+                 and env["census"]["verdict"] == "FAIL") else 0
 
 
 if __name__ == "__main__":

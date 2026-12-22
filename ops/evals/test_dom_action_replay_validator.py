@@ -56,7 +56,7 @@ def _env(text: str) -> dict:
 
 def test_example_census_law():
     env = _env(str(EXAMPLE))
-    assert env["schema"] == "l3-portfolio/dom-action-replay-validator/v1"
+    assert env["schema"] == "l3-portfolio/dom-action-replay-validator/v2"
     assert env["trace_id"] == "synthetic-replay-001"
     c = env["census"]
     assert c == {"steps": 9, "defects": 9, "missing_target": 1,
@@ -320,3 +320,78 @@ def test_envelope_and_cli_laws(tmp_path):
     o = tmp_path / "d" / "r.md"
     q = _run(str(EXAMPLE), "--out", str(o), "--quiet")
     assert q.returncode == 0 and q.stdout == "" and o.is_file()
+
+
+# -- wave 227: truncation + verdict-gate laws --------------------------------
+
+
+def test_schema_v2_and_default_truncation_law():
+    env = _env(str(EXAMPLE))
+    assert env["schema"] == "l3-portfolio/dom-action-replay-validator/v2"
+    assert env["top_n"] is None
+    assert env["findings_kept"] == 9 and env["findings_dropped"] == 0
+    assert "truncated" not in _run(str(EXAMPLE)).stdout
+
+
+def test_top_n_truncation_law():
+    env = json.loads(_run(str(EXAMPLE), "--json", "--top-n", "3").stdout)
+    assert env["top_n"] == 3
+    assert env["findings_kept"] == 3 and env["findings_dropped"] == 6
+    assert len(env["findings"]) == 9  # envelope keeps the full record
+    assert env["census"]["defects"] == 9  # census stays complete
+    md = _run(str(EXAMPLE), "--top-n", "3").stdout
+    assert "findings truncated: top 3 of 9 shown, 6 dropped" in md
+    rows = [ln for ln in md.splitlines()
+            if ln.startswith("| ")
+            and not ln.startswith(("| order", "| defect"))]
+    assert len(rows) == 3 + 3  # kept findings + census rows
+    for f in env["findings"][:3]:
+        row = (f"| {f['order']} | {f['step_id']} | {f['timestamp']}"
+               f" | {f['defect']} | {f['detail']} |")
+        assert row in md.splitlines(), row
+    for f in env["findings"][3:]:
+        row = (f"| {f['order']} | {f['step_id']} | {f['timestamp']}"
+               f" | {f['defect']} | {f['detail']} |")
+        assert row not in md.splitlines(), row
+
+
+def test_top_n_zero_oversize_and_bad_laws():
+    env0 = json.loads(_run(str(EXAMPLE), "--json", "--top-n", "0").stdout)
+    assert env0["findings_kept"] == 0 and env0["findings_dropped"] == 9
+    md0 = _run(str(EXAMPLE), "--top-n", "0").stdout
+    assert "findings truncated: top 0 of 9 shown, 9 dropped" in md0
+    rows0 = [ln for ln in md0.splitlines()
+             if ln.startswith("| ")
+             and not ln.startswith(("| order", "| defect"))]
+    assert len(rows0) == 3  # census rows only
+    envb = json.loads(_run(str(EXAMPLE), "--json", "--top-n", "99").stdout)
+    assert envb["findings_kept"] == 9 and envb["findings_dropped"] == 0
+    assert "truncated" not in _run(str(EXAMPLE), "--top-n", "99").stdout
+    for bad in ("-1", "x", "3.5", ""):
+        r = _run(str(EXAMPLE), "--top-n", bad)
+        assert r.returncode == 3, bad
+        assert r.stderr.strip() == "darv: bad_top_n", (bad, r.stderr)
+
+
+def test_fail_on_verdict_gate_law():
+    r = _run(str(EXAMPLE), "--fail-on-verdict")
+    assert r.returncode == 4
+    assert r.stdout.startswith("# DOM action replay")  # report still emitted
+    rp = _run(str(EXAMPLE), "--fail-on-verdict", "--json")
+    assert rp.returncode == 4
+    assert json.loads(rp.stdout)["census"]["verdict"] == "FAIL"
+    pass_text = _mk([_step("a", 0, "navigate", "https://x/", [])])
+    assert _run(pass_text, "--fail-on-verdict").returncode == 0
+    bad = _run("{oops", "--fail-on-verdict")
+    assert bad.returncode == 3 and bad.stderr.startswith(PREFIX)
+
+
+def test_truncation_determinism_law(tmp_path):
+    o = tmp_path / "t.md"
+    r1 = _run(str(EXAMPLE), "--top-n", "2", "--out", str(o), "--quiet")
+    b1 = o.read_bytes()
+    r2 = _run(str(EXAMPLE), "--top-n", "2", "--out", str(o), "--quiet")
+    assert r1.returncode == 0 and r2.returncode == 0
+    assert b1 == o.read_bytes()
+    env = json.loads(_run(str(EXAMPLE), "--json", "--top-n", "2").stdout)
+    assert env["markdown_sha256"] == hashlib.sha256(b1).hexdigest()

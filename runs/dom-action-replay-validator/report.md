@@ -1,4 +1,4 @@
-# DOM action replay validation — Wave 225 dogfood
+# DOM action replay validation — Synthetic DOM action replay
 
 - trace: synthetic-replay-001 · steps: 9 · defects: 9 (missing-target: 1, duplicate-timestamps: 4, unreachable: 4)
 - verdict: **FAIL**
@@ -10,12 +10,8 @@
 | 1 | s3 | 200 | missing_target | targeted action `type` has no target |
 | 2 | s3 | 200 | duplicate_timestamp | shares timestamp 200 with s4 |
 | 3 | s4 | 200 | duplicate_timestamp | shares timestamp 200 with s3 |
-| 4 | s5 | 300 | unreachable | depends on unknown step sX |
-| 5 | s6 | 400 | unreachable | depends on unreachable s5 |
-| 6 | s7 | 500 | duplicate_timestamp | shares timestamp 500 with s8 |
-| 7 | s7 | 500 | unreachable | dependency cycle via s8 |
-| 8 | s8 | 500 | duplicate_timestamp | shares timestamp 500 with s7 |
-| 9 | s8 | 500 | unreachable | dependency cycle via s7 |
+
+> findings truncated: top 3 of 9 shown, 6 dropped
 
 ## Defect census
 
