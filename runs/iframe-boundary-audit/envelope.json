@@ -1,0 +1,49 @@
+{
+  "schema": "l3-portfolio/iframe-boundary-audit/v1",
+  "title": "CUA iframe-boundary action-routing audit — Wave 284",
+  "source": "cua_iframe_boundary_audit_example.jsonl",
+  "n_records": 4,
+  "frames": [
+    "iframe:checkout",
+    "root"
+  ],
+  "verdict": "FAIL",
+  "reasons": [
+    "iframe:checkout missed 0.5 > 0.25",
+    "root missed 0.333 > 0.25"
+  ],
+  "per_frame": {
+    "iframe:checkout": {
+      "records": 2,
+      "transforms": 5,
+      "inside_transforms": 3,
+      "inside_rate": 0.6,
+      "drift_sum": 117,
+      "mean_drift": 23.4,
+      "attempts": 6,
+      "misses": 3,
+      "missed_rate": 0.5,
+      "within_budget": false
+    },
+    "root": {
+      "records": 2,
+      "transforms": 5,
+      "inside_transforms": 4,
+      "inside_rate": 0.8,
+      "drift_sum": 430,
+      "mean_drift": 86.0,
+      "attempts": 6,
+      "misses": 2,
+      "missed_rate": 0.333,
+      "within_budget": false
+    }
+  },
+  "overall": {
+    "transforms": 10,
+    "inside_rate": 0.7,
+    "mean_drift": 54.7,
+    "attempts": 12,
+    "missed_rate": 0.417
+  },
+  "md_sha256": "d5332026eec16b250aae294a5687a02716a9ab2e148f1c4ef712be3a5bbfaae7"
+}
