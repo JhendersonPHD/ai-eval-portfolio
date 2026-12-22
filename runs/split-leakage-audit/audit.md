@@ -1,14 +1,17 @@
 # Split leakage audit
 
 - schema: `l3-portfolio/split-leakage-audit-md/v1`
-- train split: `tools/split_leakage_audit_train_example.jsonl` — 6 records
-- eval split: `tools/split_leakage_audit_eval_example.jsonl` — 6 records
-- normalization: NFKC -> casefold -> collapse whitespace -> strip
+- train split: `tools/split_leakage_audit_train_example.jsonl` — 6 record(s)
+- eval split: `tools/split_leakage_audit_eval_example.jsonl` — 6 record(s)
+- normalization: drop zero-width/BOM -> NFKC -> casefold -> collapse whitespace -> strip
+- text keys tried, in order: `text`, `prompt`, `question`, `input`, `content`
 - containment threshold: 20 normalized characters
 - max matches per row: 3
 
 Verdict: **LEAKY** — 4 of 6 eval records also occur in train (66.7%) and 3 violation(s).
 Eval-internal duplicate records: 2 (they inflate the rate above).
+Scope: **surface-text overlap only** (exact, normalized, contained).
+Paraphrase-level semantic duplication is NOT detected, so a clean audit certifies no textual overlap, not no duplication in distribution.
 
 ## Summary
 

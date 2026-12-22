@@ -96,9 +96,15 @@ class PayloadError(ValueError):
     """rc 1: the payload could not be read at all."""
 
 
+# Zero-width and BOM characters survive NFKC, so they would keep two
+# otherwise-identical strings apart and hide a real duplicate.
+_INVISIBLE = dict.fromkeys(map(ord, "\u200b\u200c\u200d\u2060\ufeff"), None)
+
+
 def normalize(text: str) -> str:
-    """NFKC -> casefold -> collapse whitespace -> strip (law 1)."""
-    return " ".join(unicodedata.normalize("NFKC", text).casefold().split())
+    """Drop zero-width/BOM -> NFKC -> casefold -> collapse whitespace (law 1)."""
+    return " ".join(unicodedata.normalize(
+        "NFKC", text.translate(_INVISIBLE)).casefold().split())
 
 
 def ratio_display(value: Fraction | None) -> str:
@@ -273,10 +279,13 @@ def render(env: dict, title: str, violations: list[dict],
     out = [f"# {title}", ""]
     out += [f"- schema: `{SCHEMA}`",
             f"- train split: `{md_cell(train_path, -1)}` — "
-            f"{env['total_train']} records",
+            f"{env['total_train']} record(s)",
             f"- eval split: `{md_cell(eval_path, -1)}` — "
-            f"{env['total_eval']} records",
-            "- normalization: NFKC -> casefold -> collapse whitespace -> strip",
+            f"{env['total_eval']} record(s)",
+            "- normalization: drop zero-width/BOM -> NFKC -> casefold -> "
+            "collapse whitespace -> strip",
+            "- text keys tried, in order: "
+            + ", ".join(f"`{k}`" for k in TEXT_KEYS),
             f"- containment threshold: {min_contained} normalized characters",
             f"- max matches per row: {max_matches or 'unlimited'}", ""]
 
@@ -291,6 +300,10 @@ def render(env: dict, title: str, violations: list[dict],
                    f"and {len(violations)} violation(s).")
     out.append(f"Eval-internal duplicate records: "
                f"{env['intra_eval_duplicates']} (they inflate the rate above).")
+    out.append("Scope: **surface-text overlap only** (exact, normalized, contained).")
+    out.append("Paraphrase-level semantic duplication is NOT detected, so a clean "
+               "audit certifies no textual overlap, not no duplication in "
+               "distribution.")
     out.append("")
 
     out += ["## Summary", "",

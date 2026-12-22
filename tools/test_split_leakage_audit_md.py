@@ -674,3 +674,25 @@ def test_no_leak_renders_placeholder_row():
     page, _ = slam.build(txt("alpha one two three", prefix="t"),
                          txt("nothing alike at all here", prefix="e"))
     assert "no leaked eval records" in page
+
+
+def test_normalize_drops_zero_width_and_bom():
+    assert slam.normalize("\u200bHello\ufeff World\u200d") == "hello world"
+
+    page, env = slam.build(txt("the quick brown fox"),
+                           txt("the\u200b quick brown fox", prefix="e"))
+    assert env["counts"]["normalized"] == 1
+    assert env["counts"]["exact"] == 0
+    # The audit table quotes RAW text, so the invisible character stays
+    # visible in the excerpt even though the tier that fired is normalized.
+    assert "the\u200b quick brown fox" in page.split("## Audit table")[1]
+
+
+def test_report_discloses_its_scope_and_text_keys():
+    page, _ = slam.build(txt("x"), txt("x", prefix="e"))
+    assert "surface-text overlap only" in page
+    assert "NOT detected" in page
+    assert "not no duplication in distribution" in page
+    for key in slam.TEXT_KEYS:
+        assert f"`{key}`" in page
+    assert "`prompt`" in page.split("## Summary")[0]
