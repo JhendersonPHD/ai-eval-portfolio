@@ -52,12 +52,20 @@ Exit codes: 0 = clean, 2 = findings (including an unreadable source).
 W330 sweep wiring: with NO positional source the CLI becomes a portfolio
 SWEEP — every **/*.vtt under --root (default ".") is audited with the same
 P1-P6 laws, consolidated into reports/chapter-cue-audit.{md,json} (schema
-l3-portfolio/chapter-cue-audit-sweep/v1: per-file sections + totals; rc 0
-only when every file is clean; zero sources = fail-closed rc 2).
+l3-portfolio/chapter-cue-audit-sweep/v2: per-file sections + totals; rc 0
+only when sources exist AND unexpected findings are zero; zero sources =
+fail-closed rc 2).
+W332 --expected-bad PATTERN (REPEATABLE): fnmatch against each source path
+(full path OR basename); findings on matched files are EXPECTED (the
+intentional bad.vtt fixture) and do NOT affect the rc; findings on
+unmatched files plus top-level findings count as UNEXPECTED -> rc 2 (real
+regressions still exit non-zero). The payload carries "expected_bad"
+(sorted matched sources) + "unexpected_findings" (the rc law's count).
 """
 from __future__ import annotations
 
 import argparse
+import fnmatch
 import json
 import re
 import sys
@@ -66,7 +74,7 @@ from typing import Any, Dict, List, Optional, Tuple
 
 SCHEMA = "l3-portfolio/chapter-cue-audit/v1"
 FLOAT_TOL = 1e-6
-SWEEP_SCHEMA = "l3-portfolio/chapter-cue-audit-sweep/v1"
+SWEEP_SCHEMA = "l3-portfolio/chapter-cue-audit-sweep/v2"
 SWEEP_MD_DEFAULT = "reports/chapter-cue-audit.md"
 SWEEP_JSON_DEFAULT = "reports/chapter-cue-audit.json"
 CHAPTER_BUDGET_S = 90.0  # W331 chapter budget law: inclusive per-cue ceiling (seconds)
@@ -315,10 +323,25 @@ def _demote_headings(md: str) -> str:
     return "\n".join(out)
 
 
+def _is_expected_bad(source: str, patterns: List[str]) -> bool:
+    """W332: fnmatch the FULL source path or its basename against patterns."""
+    if not patterns:
+        return False
+    base = Path(source).name
+    return any(fnmatch.fnmatch(source, p) or fnmatch.fnmatch(base, p)
+               for p in patterns)
+
+
 def build_sweep_payload(root: Path,
                         sources: List[Path],
-                        budget: float = CHAPTER_BUDGET_S) -> Dict[str, Any]:
+                        budget: float = CHAPTER_BUDGET_S,
+                        expected_bad: Optional[List[str]] = None) -> Dict[str, Any]:
     files = [audit_source(s, budget) for s in sources]
+    pats = expected_bad or []
+    expected_sources = sorted(f["source"] for f in files
+                              if _is_expected_bad(f["source"], pats))
+    unexpected = sum(len(f["findings"]) for f in files
+                     if not _is_expected_bad(f["source"], pats))
     top: List[Dict[str, Any]] = []
     if not sources:
         top.append({"kind": "no_vtt_sources", "cue": -1,
@@ -331,6 +354,8 @@ def build_sweep_payload(root: Path,
         "n_clean": sum(1 for f in files if f["clean"]),
         "n_findings": sum(len(f["findings"]) for f in files) + len(top),
         "total_cues": sum(f["summary"]["cue_count"] for f in files),
+        "expected_bad": expected_sources,
+        "unexpected_findings": unexpected + len(top),
         "findings": top,
         "files": files,
     }
@@ -345,6 +370,10 @@ def render_sweep_md(payload: Dict[str, Any]) -> str:
     out.append("- Files: %d | clean: %d | findings: %d | cues: %d" %
                (payload["n_files"], payload["n_clean"],
                 payload["n_findings"], payload["total_cues"]))
+    if payload.get("expected_bad"):
+        out.append("- Expected-bad: %s | unexpected findings: %d" %
+                   (", ".join(payload["expected_bad"]),
+                    payload["unexpected_findings"]))
     for f in payload["findings"]:
         out.append("- **%s** — %s" % (f["kind"], f.get("detail", "")))
     out.append("")
@@ -414,13 +443,19 @@ def main(argv: Optional[List[str]] = None) -> int:
                     default=CHAPTER_BUDGET_S,
                     help="per-cue duration budget in seconds (default "
                          "90.0; inclusive — exactly the budget is clean)")
+    ap.add_argument("--expected-bad", action="append", default=None,
+                    dest="expected_bad", metavar="PATTERN",
+                    help="fnmatch pattern (repeatable): findings on matched "
+                         "source files are expected (intentional bad "
+                         "fixtures) and do not affect the sweep rc")
     args = ap.parse_args(argv)
 
     if args.vtt is None:
         # W330 sweep: every **/*.vtt under --root, consolidated reports.
         root = Path(args.root)
         sources = discover_vtt_sources(root)
-        payload = build_sweep_payload(root, sources, args.chapter_budget)
+        payload = build_sweep_payload(root, sources, args.chapter_budget,
+                                      args.expected_bad)
         md = render_sweep_md(payload)
         md_path = Path(args.md) if args.md else root / SWEEP_MD_DEFAULT
         json_path = (Path(args.json_out) if args.json_out
@@ -430,7 +465,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         json_path.write_text(
             json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
             encoding="utf-8")
-        return 0 if (sources and payload["n_findings"] == 0) else 2
+        return 0 if (sources and payload["unexpected_findings"] == 0) else 2
 
     payload = audit_source(Path(args.vtt), args.chapter_budget)
     md = render_md(payload)

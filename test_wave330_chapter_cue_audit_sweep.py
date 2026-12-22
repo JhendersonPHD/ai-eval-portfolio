@@ -2,7 +2,7 @@
 
 Laws under test (scripts/check_chapter_cue_audit.py, W330 wiring):
   S1 discovery: every **/*.vtt under --root, .git excluded, sorted.
-  S2 sweep payload: schema l3-portfolio/chapter-cue-audit-sweep/v1 + mode
+  S2 sweep payload: schema l3-portfolio/chapter-cue-audit-sweep/v2 + mode
      field + per-file payloads + totals (n_files/n_clean/n_findings/
      total_cues).
   S3 rc law: 0 only when sources exist AND zero findings; 2 otherwise;
@@ -66,7 +66,7 @@ def test_sweep_payload_totals(tmp_path):
     root = _tree(tmp_path)
     srcs = cca.discover_vtt_sources(root)
     pl = cca.build_sweep_payload(root, srcs)
-    assert pl["schema"] == "l3-portfolio/chapter-cue-audit-sweep/v1"
+    assert pl["schema"] == "l3-portfolio/chapter-cue-audit-sweep/v2"
     assert pl["mode"] == "sweep" and pl["root"] == str(root)
     assert pl["n_files"] == 2 and pl["n_clean"] == 1
     assert pl["n_findings"] == sum(len(f["findings"]) for f in pl["files"])

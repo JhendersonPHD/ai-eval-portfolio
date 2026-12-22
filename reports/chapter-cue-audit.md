@@ -1,9 +1,9 @@
-# Chapter cue audit sweep — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio
+# Chapter cue audit sweep — .
 
-- Schema: l3-portfolio/chapter-cue-audit-sweep/v1
+- Schema: l3-portfolio/chapter-cue-audit-sweep/v2
 - Files: 6 | clean: 5 | findings: 9 | cues: 25
 
-## Chapter cue audit — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures/chapter_audit/bad/bad.vtt
+## Chapter cue audit — fixtures/chapter_audit/bad/bad.vtt
 
 - Schema: l3-portfolio/chapter-cue-audit/v1
 - Result: 9 findings
@@ -33,7 +33,7 @@
 - **non_monotonic_end** @ cue 3 0.500s — end precedes the previous cue end
 - **nonpositive_duration** @ cue 3 -1.500s — duration end-start <= 0
 
-## Chapter cue audit — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures/chapter_audit/good/good.vtt
+## Chapter cue audit — fixtures/chapter_audit/good/good.vtt
 
 - Schema: l3-portfolio/chapter-cue-audit/v1
 - Result: CLEAN
@@ -54,7 +54,7 @@
 
 (none — timeline chains clean)
 
-## Chapter cue audit — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures/intro-chapters.vtt
+## Chapter cue audit — fixtures/intro-chapters.vtt
 
 - Schema: l3-portfolio/chapter-cue-audit/v1
 - Result: CLEAN
@@ -75,7 +75,7 @@
 
 (none — timeline chains clean)
 
-## Chapter cue audit — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures/transcripts/eval-30s.vtt
+## Chapter cue audit — fixtures/transcripts/eval-30s.vtt
 
 - Schema: l3-portfolio/chapter-cue-audit/v1
 - Result: CLEAN
@@ -94,7 +94,7 @@
 
 (none — timeline chains clean)
 
-## Chapter cue audit — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures/transcripts/intro-30s.vtt
+## Chapter cue audit — fixtures/transcripts/intro-30s.vtt
 
 - Schema: l3-portfolio/chapter-cue-audit/v1
 - Result: CLEAN
@@ -113,7 +113,7 @@
 
 (none — timeline chains clean)
 
-## Chapter cue audit — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures/transcripts/redteam-30s.vtt
+## Chapter cue audit — fixtures/transcripts/redteam-30s.vtt
 
 - Schema: l3-portfolio/chapter-cue-audit/v1
 - Result: CLEAN
