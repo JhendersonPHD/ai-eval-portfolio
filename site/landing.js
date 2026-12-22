@@ -13,6 +13,49 @@
   function $(sel, scope) { return (scope || document).querySelector(sel); }
   function $$(sel, scope) { return Array.prototype.slice.call((scope || document).querySelectorAll(sel)); }
   function clamp(v, a, b) { return v < a ? a : (v > b ? b : v); }
+
+  /* ------------------------------------------------------ W335 focus trap */
+  /* The two <aside role="dialog" aria-modal="true"> drawers are NOT native
+     <dialog> elements, so the UA's showModal() focus trap does not apply to
+     them. Measured before this helper existed: pressing Tab 9 times inside the
+     open deep-dive drawer escaped it 6 times (to skip-link, brand,
+     theme-toggle, ask-trigger, nav-burger) while the dialog still announced
+     itself modal — the ARIA contract and the keyboard reality disagreed, and
+     the ask drawer leaked the same way (6 of 8).
+     #vp-lightbox is a real <dialog> opened with showModal(), and it traps
+     correctly with 0 of 8 escapes; it is the reference, not a target.
+     One trap serves both drawers: focusables are re-derived on every keypress
+     because the drawer body is rebuilt by innerHTML on each open, so a cached
+     list would go stale. */
+  var TRAP_SELECTOR =
+    'a[href], button:not([disabled]), input:not([disabled]), ' +
+    'select:not([disabled]), textarea:not([disabled]), ' +
+    '[tabindex]:not([tabindex="-1"])';
+
+  function trapFocus(container) {
+    if (!container) return;
+    container.addEventListener('keydown', function (ev) {
+      if (ev.key !== 'Tab') return;
+      var items = $$(TRAP_SELECTOR, container).filter(function (el) {
+        return el.offsetWidth > 0 || el.offsetHeight > 0 || el === document.activeElement;
+      });
+      if (!items.length) { ev.preventDefault(); return; }
+      var first = items[0];
+      var last = items[items.length - 1];
+      var active = document.activeElement;
+      /* Wraps in both directions: Shift+Tab from the first focusable goes to
+         the last, and Tab from the last goes to the first. Without the
+         reverse wrap the drawer is still escapable backwards. */
+      if (ev.shiftKey && (active === first || !container.contains(active))) {
+        ev.preventDefault();
+        last.focus();
+      } else if (!ev.shiftKey && (active === last || !container.contains(active))) {
+        ev.preventDefault();
+        first.focus();
+      }
+    });
+  }
+
   function lerp(a, b, t) { return a + (b - a) * t; }
 
   function readJSON(id) {
@@ -396,11 +439,13 @@
   var deepClose = document.getElementById('deep-close');
   if (deepClose) deepClose.addEventListener('click', closeDrawers);
   if (scrim) scrim.addEventListener('click', closeDrawers);
+  trapFocus(drawer);
 
   /* ------------------------------------------------------------ ask drawer */
   var askDrawer = document.getElementById('ask-drawer');
   var askAnswers = document.getElementById('ask-answers');
   var askInput = document.getElementById('ask-input');
+  trapFocus(askDrawer);
 
   var CORPUS = [
     {
@@ -568,8 +613,15 @@
     });
   }
 
+  /* W335: openAsk used to leave `lastFocus` untouched, so Escape restored the
+     STALE target — whichever element last opened the deep drawer (measured:
+     the `cs24` bento tile), not the Ask trigger the user actually pressed.
+     `lastFocus` is a single variable shared by both drawers, so both must
+     record it on open. Focus still lands on the input: closeDrawers runs on
+     the way OUT, so restoring there cannot fight the 60ms focus hand-off. */
   function openAsk() {
     if (!askDrawer) return;
+    lastFocus = document.activeElement;
     askDrawer.hidden = false;
     if (scrim) scrim.hidden = false;
     document.body.style.overflow = 'hidden';
