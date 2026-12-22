@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Agent grounding latency-vs-success Pareto — grounding benchmark card</title>
+<meta name="description" content="Pareto frontier of 6 synthetic agent-grounding configs: 3 non-dominated (frontier), 3 dominated. Latency lower-is-better, success higher-is-better.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/grounding-pareto-frontier.html">
+<meta property="og:title" content="Agent grounding latency-vs-success Pareto — grounding benchmark card">
+<meta property="og:description" content="Pareto frontier of 6 synthetic agent-grounding configs: 3 non-dominated (frontier), 3 dominated. Latency lower-is-better, success higher-is-better.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/grounding-pareto-frontier.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Agent grounding latency-vs-success Pareto — grounding benchmark card">
+<meta name="twitter:description" content="Pareto frontier of 6 synthetic agent-grounding configs: 3 non-dominated (frontier), 3 dominated. Latency lower-is-better, success higher-is-better.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "TechArticle",
+ "headline": "Agent grounding latency-vs-success Pareto", "description": "Pareto frontier of 6 synthetic agent-grounding configs: 3 non-dominated (frontier), 3 dominated. Latency lower-is-better, success higher-is-better.",
+ "url": "https://jonathonhendersonphd.com/grounding-pareto-frontier.html"}
+</script>
+<style>
+:root { --bg: #0d1117; --panel: #161b22; --ink: #e6edf3; --dim: #8b949e;
+  --acc: #58a6ff; --ok: #3fb950; --line: #30363d; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--ink);
+  font: 16px/1.55 system-ui, -apple-system, "Segoe UI", sans-serif; }
+main { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+nav a, footer a { color: var(--acc); }
+h1 { font-size: 1.5rem; } h2 { font-size: 1.15rem; margin-top: 2rem;
+  border-bottom: 1px solid var(--line); padding-bottom: 4px; }
+table { border-collapse: collapse; width: 100%; }
+th, td { border: 1px solid var(--line); padding: 6px 10px;
+  text-align: left; }
+th { background: var(--panel); }
+td.ok { color: var(--ok); font-weight: 600; }
+td.dim { color: var(--dim); }
+.strip { display: flex; flex-wrap: wrap; gap: 10px; margin: 12px 0; }
+.pill { background: var(--panel); border: 1px solid var(--line);
+  border-radius: 999px; padding: 4px 14px; }
+.pill b { color: var(--acc); }
+svg { background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; max-width: 100%; height: auto; }
+.pt-front { fill: var(--acc); stroke: var(--bg); stroke-width: 1.5; }
+.pt-dom { fill: none; stroke: var(--dim); stroke-width: 1.5;
+  stroke-dasharray: 3 2; }
+circle:focus, circle:hover { stroke: var(--ok); stroke-width: 2.5; }
+.axis { stroke: var(--line); stroke-width: 1; }
+.grid { stroke: var(--line); stroke-width: 0.5; stroke-dasharray: 2 4; }
+.tick { fill: var(--dim); font-size: 10px; }
+.polyline { fill: none; stroke: var(--ok); stroke-width: 2; }
+pre { background: var(--panel); border: 1px solid var(--line);
+  border-radius: 8px; padding: 12px; overflow-x: auto; }
+footer { margin-top: 3rem; border-top: 1px solid var(--line);
+  padding-top: 12px; color: var(--dim); font-size: 0.85rem; }
+@media (max-width: 480px) {
+  main { padding: 16px 10px 32px; }
+  th, td { padding: 4px 6px; font-size: 0.85rem; }
+}
+</style>
+</head>
+<body>
+<nav><a href="index.html">&larr; eval portfolio</a></nav>
+<main>
+<h1>Agent grounding latency-vs-success Pareto — grounding benchmark card</h1>
+<p>Synthetic agent-grounding benchmark (UI element localization):
+trade-off between inference <b>latency</b> (lower is better) and
+<b>task success rate</b> (higher is better) across 6 configs.
+The green polyline is the Pareto frontier; hollow dashed circles are
+dominated configs.</p>
+
+<div class="strip" role="group" aria-label="census">
+<span class="pill">configs <b>6</b></span>
+<span class="pill">frontier <b>3</b></span>
+<span class="pill">dominated <b>3</b></span>
+<span class="pill">trace <b>synthetic-grounding-pareto-001</b></span>
+</div>
+
+<h2>Pareto frontier (latency vs success)</h2>
+<svg viewBox="0 0 640 300" role="img"
+     aria-label="Scatter plot of latency versus task success rate; the green polyline connects the Pareto frontier points in latency order.">
+      <line class="axis" x1="56.0" y1="264.0" x2="616.0" y2="264.0"/>
+      <line class="axis" x1="56.0" y1="24.0" x2="56.0" y2="264.0"/>
+      <line class="grid" x1="56.0" y1="144.0" x2="616.0" y2="144.0"/>
+      <line class="grid" x1="336.0" y1="24.0" x2="336.0" y2="264.0"/>
+      <text class="tick" x="48.0" y="268.0" text-anchor="end">0%</text>
+      <text class="tick" x="48.0" y="148.0" text-anchor="end">50%</text>
+      <text class="tick" x="48.0" y="36.0" text-anchor="end">100%</text>
+      <text class="tick" x="56.0" y="282.0">0 ms</text>
+      <text class="tick" x="616.0" y="282.0" text-anchor="end">1150 ms</text>
+      <polyline class="polyline" points="196.2,155.0 291.1,80.7 576.0,45.9"/>
+      <circle cx="196.2" cy="155.0" r="6" tabindex="0" role="img" aria-label="turbo-loc: 310 ms latency, 47% success, 400 trials" class="pt-front"><title>turbo-loc: 310 ms latency, 47% success, 400 trials [FRONTIER]</title></circle>
+      <circle cx="291.1" cy="80.7" r="6" tabindex="0" role="img" aria-label="balanced-loc: 520 ms latency, 79% success, 400 trials" class="pt-front"><title>balanced-loc: 520 ms latency, 79% success, 400 trials [FRONTIER]</title></circle>
+      <circle cx="576.0" cy="45.9" r="6" tabindex="0" role="img" aria-label="precise-loc: 1150 ms latency, 94% success, 400 trials" class="pt-front"><title>precise-loc: 1150 ms latency, 94% success, 400 trials [FRONTIER]</title></circle>
+      <circle cx="345.4" cy="120.2" r="6" tabindex="0" role="img" aria-label="regression-v2: 640 ms latency, 62% success, 400 trials" class="pt-dom"><title>regression-v2: 640 ms latency, 62% success, 400 trials [dominated]</title></circle>
+      <circle cx="227.8" cy="161.9" r="6" tabindex="0" role="img" aria-label="cheap-quick: 380 ms latency, 44% success, 400 trials" class="pt-dom"><title>cheap-quick: 380 ms latency, 44% success, 400 trials [dominated]</title></circle>
+      <circle cx="463.0" cy="99.3" r="6" tabindex="0" role="img" aria-label="mid-slow: 900 ms latency, 71% success, 400 trials" class="pt-dom"><title>mid-slow: 900 ms latency, 71% success, 400 trials [dominated]</title></circle>
+</svg>
+<p class="dim">Every point is a tab stop with a descriptive label
+(colour is never the sole carrier — dari-pareto law:
+https://github.com/mupt-ai/dari-pareto).</p>
+
+<h2>Config census</h2>
+<table>
+<thead><tr><th scope="col">config</th><th scope="col">latency (ms)</th>
+<th scope="col">success</th><th scope="col">trials</th>
+<th scope="col">status</th></tr></thead>
+<tbody>
+        <tr><td>turbo-loc</td><td>310</td><td>47%</td><td>400</td><td class="ok">FRONTIER</td></tr>
+        <tr><td>balanced-loc</td><td>520</td><td>79%</td><td>400</td><td class="ok">FRONTIER</td></tr>
+        <tr><td>precise-loc</td><td>1150</td><td>94%</td><td>400</td><td class="ok">FRONTIER</td></tr>
+        <tr><td>regression-v2</td><td>640</td><td>62%</td><td>400</td><td class="dim">dominated by balanced-loc</td></tr>
+        <tr><td>cheap-quick</td><td>380</td><td>44%</td><td>400</td><td class="dim">dominated by turbo-loc</td></tr>
+        <tr><td>mid-slow</td><td>900</td><td>71%</td><td>400</td><td class="dim">dominated by balanced-loc</td></tr>
+</tbody>
+</table>
+
+<h2>Laws</h2>
+<ul>
+<li><b>DOMINATION LAW:</b> a config is dominated when another has
+latency &le; AND success &ge; with at least one strict inequality; the
+frontier is the non-dominated set (3 of 6 here).</li>
+<li><b>FRONTIER ORDER LAW:</b> the polyline connects frontier points in
+latency-ASC order.</li>
+<li><b>ORDER LAW:</b> the table renders configs in document order; no
+sorting.</li>
+<li><b>A11Y POINT LAW:</b> every point is a tab stop
+(``tabindex="0"``) with ``<title>`` + ``aria-label``.</li>
+<li><b>DETERMINISM:</b> same input &rarr; byte-identical HTML; the
+envelope reports ``html_sha256``.</li>
+<li><b>GATE LAW:</b> ``--fail-on-frontier N`` exits 4 when frontier size
+&lt; N (inclusive boundary: ``==`` passes).</li>
+</ul>
+
+<h2>Provenance &amp; smoke test</h2>
+<pre>python3 ops/evals/grounding_pareto_frontier_card.py ops/evals/grounding_pareto_frontier_example.json --out /tmp/gpfc.html --json /tmp/gpfc.env.json
+sha256sum /tmp/gpfc.html    # == envelope html_sha256</pre>
+
+<footer>Wave 274 (wt4_cua_grounding_v2) — trace synthetic-grounding-pareto-001 —
+schema l3-portfolio/grounding-pareto-frontier-card/v1 — generated 2026-12-22T18:50:00Z.
+Zero-CDN: no external script, stylesheet, image or font.</footer>
+</main>
+</body>
+</html>

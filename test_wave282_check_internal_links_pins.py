@@ -175,16 +175,16 @@ def test_cli_json_flag_parseable(tmp_path, capsys):
 
 
 # --------------------------------------------------------------------------
-# 7. live-site census anchors (measured 2026-12-22, post W273 dom-action-replay-validator showcase page; 59 = 58 tracked + untracked site/page.html scratch)
+# 7. live-site census anchors (measured 2026-12-22, post W274 grounding-pareto-frontier card; 60 = 59 tracked + untracked site/page.html scratch)
 # --------------------------------------------------------------------------
 
 def test_live_site_exact_census():
     res = CIL.check_site(CIL.DEFAULT_SITE)
-    assert res["pages"] == 59
-    assert res["refs_total"] == 1921
-    assert res["refs_checked"] == 1459
+    assert res["pages"] == 60
+    assert res["refs_total"] == 1923
+    assert res["refs_checked"] == 1460
     assert res["broken"] == []
-    assert res["skips"] == {"fragment": 108, "skip:data": 5, "skip:https": 338, "skip:mailto": 11}
+    assert res["skips"] == {"fragment": 108, "skip:data": 5, "skip:https": 339, "skip:mailto": 11}
 
 
 def test_live_site_census_floor():
