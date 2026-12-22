@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Retry &amp; Fallback &lt;flow&gt; &lt;b&gt;</title>
+<style>
+:root{color-scheme:dark}
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1100px;
+padding:1.5rem;color:#e6e8ea;background:#0d1117}
+h1{font-size:1.4rem;margin:0 0 .25rem}
+.sub{color:#9198a1;margin:0 0 1rem}
+.tfc-legend{display:flex;gap:1rem;align-items:center;font-size:.82rem;
+color:#9198a1;margin:.4rem 0 1.2rem;flex-wrap:wrap}
+.tfc-legend svg{width:34px;height:14px;flex:none}
+.tfc-svg{max-width:100%;height:auto;display:block;margin:0 0 1rem}
+.tfc-node rect{fill:#161b22;stroke-width:2}
+.tfc-node text{text-anchor:middle}
+.tfc-n-start{stroke:#3fb950}
+.tfc-n-tool_call{stroke:#58a6ff}
+.tfc-n-error{stroke:#f85149}
+.tfc-n-retry{stroke:#d29922}
+.tfc-n-fallback{stroke:#d2a8ff}
+.tfc-n-resolve{stroke:#3fb950}
+.tfc-n-escalate{stroke:#f78166}
+.tfc-kind{font:700 9px system-ui,sans-serif;letter-spacing:.08em}
+.tfc-lbl{fill:#e6e8ea;font:12px system-ui,sans-serif}
+.tfc-e{fill:none;stroke-width:2}
+.tfc-e-success{stroke:#58a6ff}
+.tfc-e-retry{stroke:#d29922;stroke-dasharray:6 4}
+.tfc-e-fallback{stroke:#d2a8ff;stroke-dasharray:2 3}
+.tfc-e-fail{stroke:#f85149;stroke-dasharray:8 3 2 3}
+.tfc-elbl{fill:#e6e8ea;font:10px system-ui,sans-serif;text-anchor:middle;
+paint-order:stroke;stroke:#0d1117;stroke-width:3px}
+footer{margin-top:1.6rem;color:#9198a1;font-size:.8rem;
+border-top:1px solid #30363d;padding-top:.6rem}
+@media (prefers-color-scheme:light){body{color:#1b1f24;background:#fbfbfd}
+.sub{color:#57606a}
+.tfc-lbl,.tfc-elbl{fill:#1b1f24}
+.tfc-elbl{stroke:#fbfbfd}
+.tfc-node rect{fill:#ffffff}
+.tfc-n-tool_call{stroke:#0969da}
+.tfc-n-error{stroke:#cf222e}
+.tfc-n-retry{stroke:#9a6700}
+.tfc-n-fallback{stroke:#8250df}
+.tfc-n-escalate{stroke:#bc4c00}
+.tfc-e-success{stroke:#0969da}
+.tfc-e-retry{stroke:#9a6700}
+.tfc-e-fallback{stroke:#8250df}
+.tfc-e-fail{stroke:#cf222e}
+footer{color:#57606a;border-top-color:#d0d7de}}
+@media print{body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<h1>Retry &amp; Fallback &lt;flow&gt; &lt;b&gt;</h1>
+<p class="sub">8 nodes &middot; 9 edges &middot; mode explicit &middot; terminals 2 &middot; back edges 1 &middot; CYCLE &middot; vfixture-1</p>
+<div class="tfc-legend"><span><svg viewBox="0 0 34 14" role="img" aria-label="start node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#3fb950" stroke-width="2"/></svg> start</span><span><svg viewBox="0 0 34 14" role="img" aria-label="tool_call node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#58a6ff" stroke-width="2"/></svg> tool_call</span><span><svg viewBox="0 0 34 14" role="img" aria-label="error node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#f85149" stroke-width="2"/></svg> error</span><span><svg viewBox="0 0 34 14" role="img" aria-label="retry node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#d29922" stroke-width="2"/></svg> retry</span><span><svg viewBox="0 0 34 14" role="img" aria-label="fallback node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#d2a8ff" stroke-width="2"/></svg> fallback</span><span><svg viewBox="0 0 34 14" role="img" aria-label="resolve node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#3fb950" stroke-width="2"/></svg> resolve</span><span><svg viewBox="0 0 34 14" role="img" aria-label="escalate node swatch"><rect x="1" y="1" width="32" height="12" rx="4" fill="#161b22" stroke="#f78166" stroke-width="2"/></svg> escalate</span><span><svg viewBox="0 0 34 14" role="img" aria-label="success edge swatch"><line x1="1" y1="7" x2="33" y2="7" stroke="#58a6ff" stroke-width="2"/></svg> success</span><span><svg viewBox="0 0 34 14" role="img" aria-label="retry edge swatch"><line x1="1" y1="7" x2="33" y2="7" stroke="#d29922" stroke-width="2" stroke-dasharray="6 4"/></svg> retry</span><span><svg viewBox="0 0 34 14" role="img" aria-label="fallback edge swatch"><line x1="1" y1="7" x2="33" y2="7" stroke="#d2a8ff" stroke-width="2" stroke-dasharray="2 3"/></svg> fallback</span><span><svg viewBox="0 0 34 14" role="img" aria-label="fail edge swatch"><line x1="1" y1="7" x2="33" y2="7" stroke="#f85149" stroke-width="2" stroke-dasharray="8 3 2 3"/></svg> fail</span></div>
+<figure>
+<svg class="tfc-svg" width="1248" height="178" viewBox="0 0 1248 178" role="img" aria-labelledby="tfc-t-0 tfc-d-0"><title id="tfc-t-0">Retry &amp; Fallback &lt;flow&gt; &lt;b&gt;</title><desc id="tfc-d-0">8 nodes, 9 edges. Nodes: s (start) Begin; c (tool_call) search_web &lt;b&gt;; e (error) rate_limit; r1 (retry) backoff 2s; r2 (retry) backoff 4s; f (fallback) vision alt; ok (resolve) done; up (escalate) human. Edges: s -success-&gt; c; c -fail-&gt; e (429); e -retry-&gt; r1 (wait); r1 -retry-&gt; e; e -retry-&gt; r2; r2 -fallback-&gt; f (still 429); r1 -fallback-&gt; f; f -success-&gt; ok; f -fail-&gt; up (&lt;b&gt;). Terminals: 2. Back edges: 1. Orphans: none.</desc><defs><marker id="tfc-arrow-success" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#58a6ff"/></marker><marker id="tfc-arrow-retry" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d29922"/></marker><marker id="tfc-arrow-fallback" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#d2a8ff"/></marker><marker id="tfc-arrow-fail" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 z" fill="#f85149"/></marker></defs><g class="tfc-edge"><line class="tfc-e tfc-e-success" x1="174.0" y1="46.0" x2="234.0" y2="46.0" marker-end="url(#tfc-arrow-success)"/></g><g class="tfc-edge"><line class="tfc-e tfc-e-fail" x1="384.0" y1="46.0" x2="444.0" y2="46.0" marker-end="url(#tfc-arrow-fail)"/><text class="tfc-elbl" x="414.0" y="42.0">429</text></g><g class="tfc-edge"><line class="tfc-e tfc-e-retry" x1="594.0" y1="46.0" x2="654.0" y2="46.0" marker-end="url(#tfc-arrow-retry)"/><text class="tfc-elbl" x="624.0" y="42.0">wait</text></g><g class="tfc-edge"><line class="tfc-e tfc-e-retry" x1="729.0" y1="68.0" x2="519.0" y2="68.0" marker-end="url(#tfc-arrow-retry)"/></g><g class="tfc-edge"><line class="tfc-e tfc-e-retry" x1="594.0" y1="46.0" x2="654.0" y2="132.0" marker-end="url(#tfc-arrow-retry)"/></g><g class="tfc-edge"><line class="tfc-e tfc-e-fallback" x1="804.0" y1="132.0" x2="864.0" y2="46.0" marker-end="url(#tfc-arrow-fallback)"/><text class="tfc-elbl" x="834.0" y="85.0">still 429</text></g><g class="tfc-edge"><line class="tfc-e tfc-e-fallback" x1="804.0" y1="46.0" x2="864.0" y2="46.0" marker-end="url(#tfc-arrow-fallback)"/></g><g class="tfc-edge"><line class="tfc-e tfc-e-success" x1="1014.0" y1="46.0" x2="1074.0" y2="46.0" marker-end="url(#tfc-arrow-success)"/></g><g class="tfc-edge"><line class="tfc-e tfc-e-fail" x1="1014.0" y1="46.0" x2="1074.0" y2="132.0" marker-end="url(#tfc-arrow-fail)"/><text class="tfc-elbl" x="1044.0" y="85.0">&lt;b&gt;</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-start" x="24" y="24" width="150" height="44" rx="10"/><text class="tfc-kind" x="99.0" y="41" fill="#3fb950">START</text><text class="tfc-lbl" x="99.0" y="58">Begin</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-tool_call" x="234" y="24" width="150" height="44" rx="10"/><text class="tfc-kind" x="309.0" y="41" fill="#58a6ff">TOOL_CALL</text><text class="tfc-lbl" x="309.0" y="58">search_web &lt;b&gt;</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-error" x="444" y="24" width="150" height="44" rx="10"/><text class="tfc-kind" x="519.0" y="41" fill="#f85149">ERROR</text><text class="tfc-lbl" x="519.0" y="58">rate_limit</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-retry" x="654" y="24" width="150" height="44" rx="10"/><text class="tfc-kind" x="729.0" y="41" fill="#d29922">RETRY</text><text class="tfc-lbl" x="729.0" y="58">backoff 2s</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-retry" x="654" y="110" width="150" height="44" rx="10"/><text class="tfc-kind" x="729.0" y="127" fill="#d29922">RETRY</text><text class="tfc-lbl" x="729.0" y="144">backoff 4s</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-fallback" x="864" y="24" width="150" height="44" rx="10"/><text class="tfc-kind" x="939.0" y="41" fill="#d2a8ff">FALLBACK</text><text class="tfc-lbl" x="939.0" y="58">vision alt</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-resolve" x="1074" y="24" width="150" height="44" rx="10"/><text class="tfc-kind" x="1149.0" y="41" fill="#3fb950">RESOLVE</text><text class="tfc-lbl" x="1149.0" y="58">done</text></g><g class="tfc-node"><rect class="tfc-n tfc-n-escalate" x="1074" y="110" width="150" height="44" rx="10"/><text class="tfc-kind" x="1149.0" y="127" fill="#f78166">ESCALATE</text><text class="tfc-lbl" x="1149.0" y="144">human</text></g></svg>
+</figure>
+<footer>schema l3-portfolio/tool-error-recovery-flowchart/v1 &middot; deterministic output (no clock, no
+paths) &middot; zero-CDN single file</footer>
+</body>
+</html>
