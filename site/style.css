@@ -1225,6 +1225,76 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 @media (hover:none),(pointer:coarse){.vs-kbd-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.vs-kbd-hint{transition:none}}
 
+/* ---------------- W334 (Wave 154) recruiter-PDF print polish ----------------
+   Every rule here was driven by a live print-emulation measurement of the six
+   site/case-studies pages, not by reading the stylesheet. Measured defects:
+
+   1. INK. The 30s explainer shell printed a 622,521px^2 solid near-black
+      block (the <video> element's #05070b backdrop) plus three translucent
+      dark scrims. A recruiter PDF is a handout, not a screenshot: the poster
+      is kept, the black backdrop and every scrim are not.
+   2. CONTRAST. Four captions printed near-invisible on white paper, because
+      they are authored for a dark frame: the runtime badge 0:30 at 1.18:1,
+      the keyboard hint at 1.48:1, the ve-kicker at 1.74:1 and the ve-cta at
+      1.69:1 (SC 1.4.3 needs 4.5:1 at these sizes). The three video-chrome
+      ones are hidden outright — a play glyph, a keyboard hint and a runtime
+      badge are meaningless on paper. The kicker and CTA are real content, so
+      they are re-inked instead of removed.
+   3. PAGE BREAKS. `section{break-inside:avoid}` (declared above) is unsafe
+      here: the main study section measures 8,034px and two more exceed a
+      1,050px A4 text column, so an `avoid` that cannot be honoured is at
+      best a no-op and at worst strands a page. Sections now break freely and
+      the guard moves down to the units that actually fit on a page.
+   4. UNGUARDED BREAK-CRITICAL UNITS. arch-box, pb-card, proof-strip, ps-card
+      and the per-study *-kpi / *-kpis grids all computed break-inside:auto
+      in print scope, so a card could split across a page boundary.
+
+   All colours are literal on purpose: print is the one medium where the
+   theme tokens are already overridden to a white sheet above, and a token
+   that resolves to a dark-theme value on paper is exactly the bug class this
+   block exists to remove. */
+@media print{
+  /* -- video shell: keep the poster, drop the black backdrop and scrims -- */
+  .video-shell > video{background:#fff!important}
+  .video-shell::before{display:none!important}
+  .play-overlay,.po-disc,.vs-kbd-hint,.duration-badge{display:none!important}
+
+  /* -- real content re-inked for white paper (was 1.74:1 / 1.69:1) -- */
+  .video-explainer .ve-kicker{color:#334155!important}
+  .video-explainer .ve-cta{color:#0f5132!important;border-color:#0f5132!important}
+
+  /* -- verdict chips + simulator controls. The page-level inline <style>
+        declares these AFTER this sheet, so every declaration here is
+        !important to win the cascade. Measured: a pressed toggle's --ok ink
+        on its own tinted fill was 3.81:1, under the 4.5:1 SC 1.4.3 floor. -- */
+  .cs24-verdict,.kv-verdict,.av-verdict,
+  .cs24-toggle,.cs24-tab,.cs24-chip,.av-tab,.kv-meter-bar{
+    background:#fff!important;border-color:#94a3b8!important;color:#111!important;
+  }
+  .cs24-verdict *,.kv-verdict *,.av-verdict *,
+  .cs24-toggle *,.cs24-tab *,.cs24-chip *,.av-tab *,.kv-meter-bar *{
+    color:#111!important;
+  }
+
+  /* -- sections break freely; the page-sized units carry the guard -- */
+  section{break-inside:auto}
+  .arch-box,.pb-card,.pb-strip,.proof-strip,.ps-card,
+  .cs24-kpi,.cs24-kpis,.kv-kpi,.kv-kpis,.av-kpi,.av-kpis{
+    break-inside:avoid;page-break-inside:avoid;
+  }
+
+  /* -- link URL formatting: the ::after URL is appended above, so it must
+        never widen the line box or orphan a slash. 129-character GitHub
+        deep-links are the longest printed strings on these pages. -- */
+  a[href^="http"]::after{
+    overflow-wrap:anywhere;word-break:break-word;
+    font-size:10px;color:#475569;
+  }
+  /* An in-page anchor and a mailto are already readable in the visible text;
+     repeating the target adds noise, not information. */
+  a[href^="#"]::after,a[href^="mailto:"]::after{content:none!important}
+}
+
 /* ---------------- W330 case-study breadcrumb + prev/next pager (Wave 150) --- */
 .cs-crumb{margin:0;padding:14px 0 0}
 .cs-crumb ol{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;align-items:center;
