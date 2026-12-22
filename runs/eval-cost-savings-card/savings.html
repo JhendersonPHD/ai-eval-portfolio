@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Eval-cost savings: prompt cache vs model routing (1000 synthetic tasks)</title>
+<style>
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b0e14;color:#c9d1d9;
+ font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+.wrap{max-width:1080px;margin:0 auto;padding:28px 20px 56px}
+h1{font-size:24px;line-height:1.25;margin:0 0 6px;color:#e6edf3;font-weight:650}
+.sub{margin:0 0 22px;color:#9aa7b4;font-size:13px}
+.sub b{color:#c9d1d9;font-weight:600}
+.cards{display:grid;gap:16px;grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
+article.esc-card{background:#11151d;border:1px solid #263041;border-radius:12px;
+ padding:16px 18px 14px}
+article.esc-card.best{border:2px solid #3fb6f0}
+article.esc-card.base{border-color:#4a5568}
+.esc-head{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:0 0 4px}
+.esc-head h2{font-size:17px;margin:0;color:#e6edf3;font-weight:650;letter-spacing:.01em}
+.esc-tag{font-size:11px;letter-spacing:.08em;text-transform:uppercase;
+ border:1px solid #3fb6f0;color:#3fb6f0;border-radius:999px;padding:1px 8px}
+.esc-tag.base{border-color:#8b949e;color:#8b949e}
+.esc-levers{margin:0 0 12px;color:#9aa7b4;font-size:12.5px}
+.esc-levers code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d1d9}
+.esc-figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:0}
+.esc-fig{background:#0d1117;border:1px solid #222c3b;border-radius:8px;padding:8px 10px;margin:0}
+.esc-fig dt{font-size:11px;letter-spacing:.05em;text-transform:uppercase;color:#8b98a8;margin:0 0 3px}
+.esc-fig dd{margin:0;font:600 16px/1.25 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#e6edf3}
+.esc-fig dd.save{color:#3fb97f}
+.esc-fig dd.flat{color:#8b98a8}
+.esc-note{margin:10px 0 0;font-size:12px;color:#8b98a8}
+.tbl-wrap{margin:26px 0 0;overflow-x:auto}
+table.esc-tbl{border-collapse:collapse;width:100%;font-size:13px}
+table.esc-tbl caption{text-align:left;color:#9aa7b4;font-size:12.5px;padding:0 0 8px}
+table.esc-tbl th,table.esc-tbl td{border:1px solid #263041;padding:6px 9px;text-align:right}
+table.esc-tbl th:first-child,table.esc-tbl td:first-child{text-align:left}
+table.esc-tbl thead th{background:#161c26;color:#e6edf3;font-weight:650}
+table.esc-tbl td.num{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.esc-laws{margin:26px 0 0;padding:14px 16px;background:#0d1117;border:1px solid #222c3b;
+ border-radius:10px;font-size:12.5px;color:#9aa7b4}
+.esc-laws h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:#c9d1d9;margin:0 0 8px}
+.esc-laws ol{margin:0;padding-left:20px}
+.esc-laws li{margin:0 0 5px}
+.esc-laws code{font:12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;color:#c9d1d9}
+@media print{
+ :root{color-scheme:light}
+ body{background:#fff;color:#111}
+ article.esc-card{background:#fff;border:1px solid #111;box-shadow:none;break-inside:avoid}
+ article.esc-card.best{border:2px solid #111}
+ .esc-head h2,.esc-fig dd{color:#111}
+ .esc-fig{background:#fff;border:1px solid #555}
+ .esc-fig dt,.esc-levers,.esc-note,.sub,.esc-laws,.sub b{color:#333}
+ .esc-fig dd.save{color:#111}
+ .esc-tag{border-color:#111;color:#111}
+ .esc-tag.base{border-color:#555;color:#555}
+ table.esc-tbl th,table.esc-tbl td{border:1px solid #111}
+ table.esc-tbl thead th{background:#eee;color:#111}
+ .esc-laws{background:#fff;border:1px solid #555}
+ .esc-laws h2,.esc-laws code{color:#111}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+<h1>Eval-cost savings: prompt cache vs model routing (1000 synthetic tasks)</h1>
+<p class="sub"><b>1,000</b> tasks &middot; <b>1,200</b> input and <b>300</b> output tokens per task (<b>1,200,000</b> / <b>300,000</b> total) &middot; <b>$1.6</b> input and <b>$3.2</b> output per 1M &middot; baseline <b>$2.88</b></p>
+<div class="cards">
+<article class="esc-card base">
+<div class="esc-head">
+<h2>baseline</h2>
+<span class="esc-tag base">baseline</span>
+</div>
+<p class="esc-levers">baseline — full input and output price, no lever</p>
+<dl class="esc-figs">
+<div class="esc-fig"><dt>Card cost</dt><dd class="">$2.88</dd></div>
+<div class="esc-fig"><dt>Per task</dt><dd class="">$0.0029</dd></div>
+<div class="esc-fig"><dt>Saved</dt><dd class="flat">&mdash;</dd></div>
+<div class="esc-fig"><dt>Saved %</dt><dd class="flat">&mdash;</dd></div>
+<div class="esc-fig"><dt>Blended in/1M</dt><dd class="">$1.6000</dd></div>
+</dl>
+<p class="esc-note">1,200,000 input / 300,000 output tokens — unchanged, these are money levers not prompt-shortening levers</p>
+</article>
+<article class="esc-card ">
+<div class="esc-head">
+<h2>prompt-cache-60</h2>
+</div>
+<p class="esc-levers">cache 60% of input tokens at <code>&times;0.25</code> input price; route 0% of tasks</p>
+<dl class="esc-figs">
+<div class="esc-fig"><dt>Card cost</dt><dd class="">$2.02</dd></div>
+<div class="esc-fig"><dt>Per task</dt><dd class="">$0.0020</dd></div>
+<div class="esc-fig"><dt>Saved</dt><dd class="save">$0.86</dd></div>
+<div class="esc-fig"><dt>Saved %</dt><dd class="save">30.0%</dd></div>
+<div class="esc-fig"><dt>Blended in/1M</dt><dd class="">$0.8800</dd></div>
+</dl>
+<p class="esc-note">1,200,000 input / 300,000 output tokens — unchanged, these are money levers not prompt-shortening levers</p>
+</article>
+<article class="esc-card ">
+<div class="esc-head">
+<h2>route-cheap-70</h2>
+</div>
+<p class="esc-levers">cache 0% of input tokens; route 70% of tasks at <code>&times;0.4</code> input / <code>&times;0.5</code> output price; accuracy delta <code>-1.2 pt</code></p>
+<dl class="esc-figs">
+<div class="esc-fig"><dt>Card cost</dt><dd class="">$1.74</dd></div>
+<div class="esc-fig"><dt>Per task</dt><dd class="">$0.0017</dd></div>
+<div class="esc-fig"><dt>Saved</dt><dd class="save">$1.14</dd></div>
+<div class="esc-fig"><dt>Saved %</dt><dd class="save">39.7%</dd></div>
+<div class="esc-fig"><dt>Blended in/1M</dt><dd class="">$0.9280</dd></div>
+</dl>
+<p class="esc-note">1,200,000 input / 300,000 output tokens — unchanged, these are money levers not prompt-shortening levers</p>
+</article>
+<article class="esc-card best">
+<div class="esc-head">
+<h2>cache-then-route</h2>
+<span class="esc-tag">best</span>
+</div>
+<p class="esc-levers">cache 60% of input tokens at <code>&times;0.25</code> input price; route 70% of tasks at <code>&times;0.4</code> input / <code>&times;0.5</code> output price; accuracy delta <code>-1.2 pt</code></p>
+<dl class="esc-figs">
+<div class="esc-fig"><dt>Card cost</dt><dd class="">$1.24</dd></div>
+<div class="esc-fig"><dt>Per task</dt><dd class="">$0.0012</dd></div>
+<div class="esc-fig"><dt>Saved</dt><dd class="save">$1.64</dd></div>
+<div class="esc-fig"><dt>Saved %</dt><dd class="save">57.1%</dd></div>
+<div class="esc-fig"><dt>Blended in/1M</dt><dd class="">$0.5104</dd></div>
+</dl>
+<p class="esc-note">1,200,000 input / 300,000 output tokens — unchanged, these are money levers not prompt-shortening levers &middot; highest savings in this document</p>
+</article>
+<article class="esc-card ">
+<div class="esc-head">
+<h2>no-lever</h2>
+</div>
+<p class="esc-levers">cache 0% of input tokens; route 0% of tasks</p>
+<dl class="esc-figs">
+<div class="esc-fig"><dt>Card cost</dt><dd class="">$2.88</dd></div>
+<div class="esc-fig"><dt>Per task</dt><dd class="">$0.0029</dd></div>
+<div class="esc-fig"><dt>Saved</dt><dd class="flat">&mdash;</dd></div>
+<div class="esc-fig"><dt>Saved %</dt><dd class="flat">&mdash;</dd></div>
+<div class="esc-fig"><dt>Blended in/1M</dt><dd class="">$1.6000</dd></div>
+</dl>
+<p class="esc-note">1,200,000 input / 300,000 output tokens — unchanged, these are money levers not prompt-shortening levers &middot; degenerate: both levers at zero, so this card equals the baseline</p>
+</article>
+</div>
+<div class="tbl-wrap">
+<table class="esc-tbl">
+<caption>Eval-cost savings: prompt cache vs model routing (1000 synthetic tasks) — every card's derived figures, in input document order</caption>
+<thead><tr>
+<th>Strategy</th>
+<th>Cost (USD)</th>
+<th>Per task (USD)</th>
+<th>Saved (USD)</th>
+<th>Saved %</th>
+<th>Blended input /1M (USD)</th>
+<th>Verdict</th>
+</tr></thead><tbody>
+<tr>
+<td>baseline</td>
+<td class="num">2.88</td>
+<td class="num">0.0029</td>
+<td class="num">&mdash;</td>
+<td class="num">&mdash;</td>
+<td class="num">1.6000</td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td>prompt-cache-60</td>
+<td class="num">2.02</td>
+<td class="num">0.0020</td>
+<td class="num">0.86</td>
+<td class="num">30.0%</td>
+<td class="num">0.8800</td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td>route-cheap-70</td>
+<td class="num">1.74</td>
+<td class="num">0.0017</td>
+<td class="num">1.14</td>
+<td class="num">39.7%</td>
+<td class="num">0.9280</td>
+<td>&mdash;</td>
+</tr>
+<tr>
+<td>cache-then-route</td>
+<td class="num">1.24</td>
+<td class="num">0.0012</td>
+<td class="num">1.64</td>
+<td class="num">57.1%</td>
+<td class="num">0.5104</td>
+<td>BEST</td>
+</tr>
+<tr>
+<td>no-lever</td>
+<td class="num">2.88</td>
+<td class="num">0.0029</td>
+<td class="num">&mdash;</td>
+<td class="num">&mdash;</td>
+<td class="num">1.6000</td>
+<td>&mdash;</td>
+</tr>
+</tbody></table>
+</div>
+<div class="esc-laws">
+<h2>Read this before the numbers</h2>
+<ol>
+<li><code>cost = baseline, then cache, then route</code>, in that order. The cache lever discounts the <b>input tokens</b> it hits; the routing lever re-prices the <b>tasks</b> it hits on both sides by a multiplicative blend <code>(1 - route_hit) + route_hit &times; ratio</code> on the post-cache bill — so two overlapping levers can never double-subtract into a bill below zero. Cache before route, always: reversing the order changes the number.</li>
+<li>Scope limit, disclosed rather than fudged: there is no cache-<b>write</b> surcharge and no semantic-cache hit model here. The cache lever is a pure read discount on the input share, which is what the provider price tables this portfolio quotes actually sell.</li>
+<li>Token volumes are identical on every card. The levers move money, not prompt length, so every difference you see is price, not fewer tokens.</li>
+<li>Cards stay in input order; the winner is tagged <code>best</code> but never moved. Ties break by name ascending.</li>
+<li>Money is rounded at render time: two decimals for card totals, four for per-task and blended figures, one decimal for percentages. Unrounded floats ship in <code>results.json</code> under <code>*_raw</code>.</li>
+<li>Every figure is derived from the pricing and workload supplied — synthetic economics, disclosed here rather than measured. Zero external references; the <code>@media print</code> block inverts the page for paper.</li>
+</ol>
+</div>
+</div>
+</body>
+</html>
