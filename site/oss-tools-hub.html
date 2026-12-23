@@ -52,6 +52,11 @@
 .sl-prov a{display:inline-flex;align-items:center;min-height:44px}
 .hub-links code{font-size:11.5px}
 .hub-links a{display:inline-block;min-height:44px;min-width:44px;vertical-align:middle}
+.hub-hook-fig{margin:0;display:flex;flex-direction:column;gap:6px}
+.hub-hook-v{display:block;width:100%;max-width:100%;height:auto;aspect-ratio:16/9;border-radius:10px;background:#000}
+.hub-hook-cap{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;font:500 12px/1.4 var(--mono,ui-monospace,monospace);color:var(--muted,#98a6bc)}
+.hub-hook-k{font-weight:700;color:var(--accent,#5b9dff)}
+.hub-hook-m{color:var(--dim,#8c9ab0)}
 input[type="checkbox"]{min-width:44px;min-height:44px}
 </style>
 <link rel="stylesheet" href="hook12.css">
@@ -1198,12 +1203,22 @@ feed the mouth-seam spike detector (strict <code>&gt; mean + sigma&middot;std</c
 <p class="h3sl-prov" style="max-width:980px"><a href="h3-seam-lipsync-explorer.html">standalone seam &amp; lip-sync phase explorer</a></p>
 </section>
 <!-- HSL-ISLAND:END -->
+<style id="w260-tap44-css">/* sub4 wave 260 — hub-level tap-target floor fix (mm2 W86-flagged wave374 regression from 65bc8b2).
+   Provenance/citation links and jepa session buttons rendered 15-31 CSS px tall at 1280x800.
+   Technique per WCAG 2.5.5 target-size + W3C working example: min-height/min-width on the
+   links themselves, not the parent (w3.org Understanding target-size, css-pointer-spacing).
+   No URLs in body text: hub zero-CDN law. Block sits OUTSIDE every island marker so the
+   island byte-parity pins (JCC/JDT/HSL/RIF) hold. */
+.ztb-sub a,.jcc-prov a,.jdt-prov a,.h3sl-prov a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+.joc-sess button{min-height:44px;min-width:44px}
+</style>
+
 
 </div>
 <script>
 "use strict";
 window.OSS_TOOLS = [
- {id:"mcp-firewall-scan",featured:true,study:"meta-mcp-tool-discovery-firewall.html",
+ {id:"mcp-firewall-scan",featured:true,study:"meta-mcp-tool-discovery-firewall.html",hook:"mcp-firewall-scan-hook-12s",walk:"mcp-firewall-scan-walkthrough.html",
   desc:"Scans an MCP server's tools/list schemas for hidden prompt injection, tool shadowing and rug-pull drift.",
   metrics:["Fixture run: BLOCK — 8 tools scanned, 1 critical / 4 high / 5 medium","Risk score 155, exit code 2 (block)","23 passing pins, 0 dependencies"]},
  {id:"agent-zombie-trace",featured:true,study:"otel-genai-trace-silent-zombie.html",demo:"agent-zombie-trace-waterfall-demo.html",
@@ -1212,7 +1227,7 @@ window.OSS_TOOLS = [
  {id:"rag-injection-fuzz",featured:false,study:"",matrix:"rag-attack-matrix.html",playground:"rag-fuzz-playground.html",multiturn:"rag-fuzz-multiturn-demo.html",
   desc:"Fuzzes benign vs poisoned RAG chunks across four detector-sensitivity stages; recall vs benign-FPR Pareto chart.",
   metrics:["Poison-fixture ladder: recall 4/6 → 4/6 → 5/6 → 6/6 across stages","Benign false-positive rate 0.000 at every stage","60 pins green; attack matrix 8 pairs x 3 families"]},
- {id:"kv-slo-bench",featured:false,study:"live-3toad-moe-kv-slo.html",envelope:"kv-slo-envelope-demo.html",sim:"kv-slo-simulator.html",
+ {id:"kv-slo-bench",featured:false,study:"live-3toad-moe-kv-slo.html",envelope:"kv-slo-envelope-demo.html",sim:"kv-slo-simulator.html",hook:"kv-slo-bench-hook-12s",
   desc:"Benchmarks TTFT, TPOT, KV-cache pressure, prefix-hit degradation and SLO violations for any OpenAI-shaped endpoint.",
   metrics:["Five metric families in one zero-CDN HTML report","SLO gates per family (ttft-slo-ms / tpot-slo-ms)","Fixture + trace + live-endpoint modes"]},
  {id:"cua-ruler-bench",featured:false,study:"coordinate-ruler-perceptual-gate.html",
@@ -1238,6 +1253,7 @@ window.OSS_TOOLS = [
     card.className = "hub-card";
     card.setAttribute("data-featured", tool.featured ? "1" : "0");
     card.setAttribute("data-open", "0");
+    card.id = "hub-card-" + tool.id;
     var h = document.createElement("h2");
     h.className = "hub-name";
     h.textContent = tool.id;
@@ -1252,6 +1268,33 @@ window.OSS_TOOLS = [
     p.className = "hub-desc";
     p.textContent = tool.desc;
     card.appendChild(p);
+    if (tool.hook) {
+      var fig = document.createElement("figure");
+      fig.className = "hub-hook-fig";
+      var vid = document.createElement("video");
+      vid.className = "hub-hook-v";
+      vid.setAttribute("poster", "media/hooks/" + tool.hook + ".webp");
+      vid.setAttribute("preload", "none");
+      vid.setAttribute("controls", "");
+      vid.setAttribute("playsinline", "");
+      vid.setAttribute("width", "1280");
+      vid.setAttribute("height", "720");
+      vid.setAttribute("src", "media/hooks/" + tool.hook + ".mp4");
+      vid.setAttribute("aria-label", "12-second walkthrough hook for the " + tool.id + " tool on the open-source evaluation suite hub");
+      var cap = document.createElement("figcaption");
+      cap.className = "hub-hook-cap";
+      var capK = document.createElement("span");
+      capK.className = "hub-hook-k";
+      capK.textContent = tool.id + " · 12s walkthrough preview";
+      var capM = document.createElement("span");
+      capM.className = "hub-hook-m";
+      capM.textContent = "12 s · 1280×720 · H.264 · SFW";
+      cap.appendChild(capK);
+      cap.appendChild(capM);
+      fig.appendChild(vid);
+      fig.appendChild(cap);
+      card.appendChild(fig);
+    }
     var ul = document.createElement("ul");
     ul.className = "hub-metrics";
     ul.id = "hub-metrics-" + tool.id;
@@ -1278,6 +1321,7 @@ window.OSS_TOOLS = [
     var links = document.createElement("p");
     links.className = "hub-links";
     var parts = [];
+    if (tool.walk) parts.push('<a href="' + tool.walk + '">walkthrough &rarr;</a>');
     if (tool.study) parts.push('<a href="' + tool.study + '">study page</a>');
     if (tool.demo) parts.push('<a href="' + tool.demo + '">waterfall demo</a>');
     if (tool.envelope) parts.push('<a href="' + tool.envelope + '">latency envelope demo</a>');
