@@ -2,6 +2,13 @@
 .hs-shell *{box-sizing:border-box}
 .hs-skip{position:absolute;left:-9999px;color:#cbd5e1;min-height:44px}
 .hs-skip:focus{left:12px;top:12px;z-index:10;background:#4ade80;color:#08110b;padding:10px 14px;border-radius:8px;min-height:44px;display:inline-flex;align-items:center}
+/* mm2 wave 85 (WCAG 2.4.7): this page ships no style.css, so the skip
+   link's revealed box and every controls-bearing <video> fell through to
+   the UA `outline:auto 1px` ring — measured 1px rgb(16,16,16)-class
+   against the #0a0f17/#070c13 palette (invisible; 1.4.11 failure
+   technique F78). Real keyboard stops, so they get the explicit ring. */
+.hs-skip:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.hs-media video:focus-visible,#hs-player:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .hs-head{margin-bottom:18px}
 .hs-eyebrow{margin:0 0 6px;color:#7dd3fc;font-size:.72rem;letter-spacing:.12em;text-transform:uppercase;font-weight:700}
 .hs-head h1{margin:0 0 8px;font-size:clamp(1.45rem,3.2vw,2.25rem);line-height:1.15}

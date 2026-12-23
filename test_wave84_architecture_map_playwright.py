@@ -5,9 +5,14 @@ Laws (measured in Chromium on the generated page, not asserted from source
 text, except where a file-existence law is the point):
 
   A1  builder drift: scripts/build_architecture_map.py --check exits 0.
-  A2  structure: exactly 8 tool nodes, 12 island anchors, 4 H3 hook nodes,
-      16 edges; each tool's edge fan-out matches its oss-suite-data.js
-      explorer count (the diagram cannot silently drop a tool).
+  A2  structure: exactly 8 tool nodes; island anchors == the total explorer
+      count in oss-suite-data.js; 4 H3 hook nodes; edges == islands + hooks
+      (every island and hook has exactly one incoming edge); each tool's
+      edge fan-out matches its oss-suite-data.js explorer count (the
+      diagram cannot silently drop a tool). Totals are data-derived — a
+      sibling adding an explorer moves the pin with the data, but a stale
+      generated page breaks the law (wave85 lesson: HEAD shipped a
+      12-island map against 13/14-explorer data).
   A3  focus/highlight contract: clicking a tool sets aria-pressed=true,
       lights exactly (explorers + owned hooks) edges with am-on and mutes
       the rest; a second click clears. Keyboard: Enter toggles, Escape
@@ -89,10 +94,11 @@ def test_a1_builder_is_deterministic():
 
 def test_a2_structure_matches_suite_data(browser):
     pg, errs = open_page(browser)
+    n_isles = sum(len(t["explorers"]) for t in suite()["tools"])
     assert pg.locator("g.am-tool").count() == 8
-    assert pg.locator("g.am-island").count() == 12
+    assert pg.locator("g.am-island").count() == n_isles
     assert pg.locator("g.am-hook").count() == 4
-    assert pg.locator("path.am-edge").count() == 16
+    assert pg.locator("path.am-edge").count() == n_isles + 4
     fan = tool_fanout()
     for tid, n in fan.items():
         lit_islands = pg.evaluate(
@@ -116,7 +122,8 @@ def test_a3_highlight_contract_click_and_keyboard(browser):
     owned = pg.evaluate(
         "document.querySelectorAll('g.am-hook[data-owner=\"mcp-firewall-scan\"]').length")
     assert on == fan + owned, f"lit edges {on} != {fan}+{owned}"
-    assert off == 16 - on
+    total = pg.evaluate("document.querySelectorAll('path.am-edge').length")
+    assert off == total - on
     status = pg.locator("#am-status").inner_text()
     assert str(on) in status and "mcp-firewall-scan" in status
     tool.click()  # toggle off

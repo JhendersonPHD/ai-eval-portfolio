@@ -331,15 +331,22 @@ vertical-align:-1px}
 border-radius:8px;padding:6px 10px;font-size:13px;background:var(--panel)}
 .am-dl:hover,.am-dl:focus-visible{text-decoration:underline;outline:2px solid var(--accent);
 outline-offset:1px}
+/* mm2 wave 85: the page ships no style.css, so the three breadcrumb
+   anchors (Portfolio / OSS hub / H3 showcase) fell through to the UA
+   `outline:auto 1px` ring — measured invisible against the dark palette.
+   WCAG 2.4.7: every keyboard stop needs a visible indicator. */
+a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:640px){.am-title{font-size:16px}.am-sub{font-size:12px}
 .am-isl,.am-hk{font-size:14px}.am-head{font-size:17px}}
 """
 
+    n_isles = sum(len(t["explorers"]) for t in tools)  # wave85: was hardcoded
     col_heads = "".join(
         f'<text class="am-head" x="{COLS[i]}" y="56">{h}</text>'
-        for i, h in enumerate(("OSS TOOLS (8)", "EXPLORER ISLANDS (12)",
-                               "RENDERED H3 HOOKS (4)")))
+        for i, h in enumerate((f"OSS TOOLS ({len(tools)})",
+                               f"EXPLORER ISLANDS ({n_isles})",
+                               f"RENDERED H3 HOOKS ({len(h3)})")))
 
     page = f"""<!DOCTYPE html>
 <html lang="en" data-theme="dark">
@@ -350,7 +357,7 @@ outline-offset:1px}
 <meta name="description" content="Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools (mcp-firewall-scan, agent-zombie-trace, cua-ruler-bench, h3-video-eval, judge-drift-check, kv-slo-bench, jepa-occlusion-probe, rag-injection-fuzz) through their interactive explorer islands to the four rendered 12s MiniMax-H3 MP4 hook clips. Click a tool to highlight its islands and hooks; click a hook to play it. Zero-CDN, fully offline.">
 <link rel="canonical" href="{HOST}/architecture-map.html">
 <meta property="og:title" content="Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks">
-<meta property="og:description" content="Interactive dark-theme SVG diagram: eight OSS eval tools, twelve explorer islands, four rendered 12s H3 hook clips, one air-gapped graph.">
+<meta property="og:description" content="Interactive dark-theme SVG diagram: eight OSS eval tools, {n_isles} explorer islands, four rendered 12s H3 hook clips, one air-gapped graph.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="{HOST}/architecture-map.html">
 <meta name="theme-color" content="#0b0d12">
