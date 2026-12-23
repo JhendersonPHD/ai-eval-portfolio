@@ -13,9 +13,9 @@ indent=1, ensure_ascii). ``--check`` re-emits and compares bytes.
 
 Laws asserted in ``build()``:
   L1  every package in the matrix table is present, 8 total.
-  L2  totals: passed == 376, failed == 0, 8/8 rc 0.
-  L3  launch_ready + blocked_hygiene == 8; the four launch_ready names
-      are the matrix's audit verdicts.
+  L2  totals: passed == 459, failed == 0, 8/8 rc 0 (et6-r1319z matrix).
+  L3  all 8 packages launch_ready, blocked_hygiene == 0 (et6-r1319z
+      promoted h3-video-eval; matrix audit verdicts are the truth).
   L4  every tool has metadata: category, desc, >=1 explorer href.
   L5  explorer hrefs that carry ``#fragment`` point at ids that exist on
       the target page (verified in the pin test, not here).
@@ -54,6 +54,7 @@ TOOL_META = {
         "desc": "Scans an MCP server's tools/list schemas for hidden prompt injection, tool shadowing and rug-pull drift.",
         "explorers": [
             {"label": "Firewall simulator", "href": "meta-mcp-tool-discovery-firewall.html#gw-sim"},
+            {"label": "Interactive rule-family walkthrough", "href": "mcp-firewall-scan-walkthrough.html"},
         ],
     },
     "agent-zombie-trace": {
@@ -79,6 +80,7 @@ TOOL_META = {
         "desc": "WAV energy-envelope vs mouth-region motion-lag detector for avatar speech clips with an annotated filmstrip.",
         "explorers": [
             {"label": "Frame-glitch & lip-sync explorer", "href": "#g-hglt"},
+            {"label": "H3 clip showcase + 12s hook player", "href": "h3-clip-showcase.html"},
         ],
     },
     "judge-drift-check": {
@@ -139,7 +141,7 @@ def parse_matrix(text: str) -> dict:
         if name not in TOOL_META:
             continue
         version = cells[1]
-        verdict = cells[2]
+        verdict = cells[2].lstrip("✓ ").strip().lower().replace(" ", "_")
         m_pass = re.search(r"\d+", cells[3])
         m_fail = re.search(r"\d+", cells[4])
         rc_digits = re.search(r"-?\d+", cells[5] or "0")
@@ -182,10 +184,10 @@ def build() -> dict:
 
     # L1–L4 matrix laws
     assert len(tools) == 8, len(tools)
-    assert total_passed == 376, total_passed
+    assert total_passed == 459, total_passed
     assert total_failed == 0, total_failed
     assert all(r["rc"] == 0 for r in rows.values())
-    assert launch_ready == 4 and blocked == 4, (launch_ready, blocked)
+    assert launch_ready == 8 and blocked == 0, (launch_ready, blocked)
     assert launch_ready + blocked == 8
 
     island = {

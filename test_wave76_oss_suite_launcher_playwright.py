@@ -5,8 +5,9 @@
 Laws under test:
   L1  site/oss-suite-data.js is byte-identical to a fresh build from
       oss-tools/SUITE-VERIFICATION-MATRIX.md (build_oss_suite_data.py --check).
-  L2  data island totals: 8 packages, 376 passed, 0 failed, 4 launch_ready,
-      4 blocked_hygiene; every tool carries version, test count, verdict,
+  L2  data island totals: 8 packages, 459 passed, 0 failed, 8 launch_ready,
+      0 blocked_hygiene (et6-r1319z matrix promoted all); every tool carries
+      version, test count, verdict,
       category and at least one explorer link.
   L3  every explorer href in the island resolves: relative file exists in
       site/, and any #fragment id exists in the target document.
@@ -61,10 +62,10 @@ def test_data_island_totals_and_tool_fields():
     t = d["totals"]
     assert t == {
         "packages": 8,
-        "passed": 376,
+        "passed": 459,
         "failed": 0,
-        "launch_ready": 4,
-        "blocked_hygiene": 4,
+        "launch_ready": 8,
+        "blocked_hygiene": 0,
     }
     assert len(d["tools"]) == 8
     by_id = {x["id"]: x for x in d["tools"]}
@@ -79,10 +80,10 @@ def test_data_island_totals_and_tool_fields():
         "rag-injection-fuzz",
     }
     launch = {k for k, v in by_id.items() if v["verdict"] == "launch_ready"}
-    assert launch == {"mcp-firewall-scan", "agent-zombie-trace", "cua-ruler-bench", "judge-drift-check"}
-    assert sum(v["passed"] for v in by_id.values()) == 376
+    assert launch == set(by_id)
+    assert sum(v["passed"] for v in by_id.values()) == 459
     assert all(v["failed"] == 0 for v in by_id.values())
-    assert by_id["judge-drift-check"]["version"] == "0.2.0"
+    assert by_id["judge-drift-check"]["version"] == "0.3.0"
     assert all(v["version"] == "0.1.0" for k, v in by_id.items() if k != "judge-drift-check")
     for v in by_id.values():
         assert v["cat"] and v["cat_label"] and v["desc"]
@@ -111,7 +112,7 @@ def test_explorer_links_resolve_to_real_pages_and_ids():
                 assert re.search(r'id="%s"' % re.escape(frag), text), (
                     f"{tool['id']} -> #{frag} missing in {doc.name}"
                 )
-    assert n == 10
+    assert n == 12
 
 
 def test_hub_wiring_and_zero_cdn():
@@ -180,13 +181,13 @@ def test_playwright_launcher_filters_svg_and_overflow(viewport):
         }
         card_text = page.locator("#sl-grid .sl-card").all_inner_texts()
         joined = "\n".join(card_text)
-        for needle in ["23 passed", "81 passed", "51 passed", "32 passed",
-                       "42 passed", "41 passed", "46 passed", "60 passed",
-                       "v0.1.0", "v0.2.0", "launch_ready", "blocked_hygiene"]:
+        for needle in ["23 passed", "93 passed", "51 passed", "72 passed",
+                       "63 passed", "46 passed", "60 passed",
+                       "v0.1.0", "v0.3.0", "launch_ready"]:
             assert needle in joined, needle
-        assert page.locator("#sl-grid .sl-link").count() == 10
+        assert page.locator("#sl-grid .sl-link").count() == 12
         assert page.locator("#sl-totals li").count() == 4
-        assert "376 passed / 0 failed" in page.locator("#sl-totals").inner_text()
+        assert "459 passed / 0 failed" in page.locator("#sl-totals").inner_text()
 
         # L6b — category filter
         page.locator('#suite-launcher .sl-pill[data-value="security"]').click()
@@ -202,12 +203,12 @@ def test_playwright_launcher_filters_svg_and_overflow(viewport):
 
         # L6c — AND combination with status
         page.locator('#suite-launcher .sl-pill[data-value="blocked_hygiene"]').click()
-        assert page.locator("#sl-count").inner_text().strip() == "Showing 1 of 8 tools"
+        assert page.locator("#sl-count").inner_text().strip() == "Showing 0 of 8 tools"
         vis = page.evaluate(
             "() => Array.from(document.querySelectorAll('#sl-grid .sl-card'))"
             ".filter(c => !c.hidden).map(c => c.dataset.tool)"
         )
-        assert vis == ["rag-injection-fuzz"]
+        assert vis == []
 
         # L6d — reset to all
         page.locator('#suite-launcher .sl-pill[data-group="cat"][data-value="all"]').click()

@@ -11,6 +11,10 @@ window.__OSS_SUITE__={
     {
      "href": "meta-mcp-tool-discovery-firewall.html#gw-sim",
      "label": "Firewall simulator"
+    },
+    {
+     "href": "mcp-firewall-scan-walkthrough.html",
+     "label": "Interactive rule-family walkthrough"
     }
    ],
    "failed": 0,
@@ -35,7 +39,7 @@ window.__OSS_SUITE__={
    ],
    "failed": 0,
    "id": "agent-zombie-trace",
-   "passed": 81,
+   "passed": 93,
    "verdict": "launch_ready",
    "version": "0.1.0"
   },
@@ -63,12 +67,16 @@ window.__OSS_SUITE__={
     {
      "href": "#g-hglt",
      "label": "Frame-glitch & lip-sync explorer"
+    },
+    {
+     "href": "h3-clip-showcase.html",
+     "label": "H3 clip showcase + 12s hook player"
     }
    ],
    "failed": 0,
    "id": "h3-video-eval",
-   "passed": 32,
-   "verdict": "blocked_hygiene",
+   "passed": 72,
+   "verdict": "launch_ready",
    "version": "0.1.0"
   },
   {
@@ -83,9 +91,9 @@ window.__OSS_SUITE__={
    ],
    "failed": 0,
    "id": "judge-drift-check",
-   "passed": 42,
+   "passed": 63,
    "verdict": "launch_ready",
-   "version": "0.2.0"
+   "version": "0.3.0"
   },
   {
    "cat": "performance",
@@ -99,8 +107,8 @@ window.__OSS_SUITE__={
    ],
    "failed": 0,
    "id": "kv-slo-bench",
-   "passed": 41,
-   "verdict": "blocked_hygiene",
+   "passed": 51,
+   "verdict": "launch_ready",
    "version": "0.1.0"
   },
   {
@@ -116,7 +124,7 @@ window.__OSS_SUITE__={
    "failed": 0,
    "id": "jepa-occlusion-probe",
    "passed": 46,
-   "verdict": "blocked_hygiene",
+   "verdict": "launch_ready",
    "version": "0.1.0"
   },
   {
@@ -136,16 +144,16 @@ window.__OSS_SUITE__={
    "failed": 0,
    "id": "rag-injection-fuzz",
    "passed": 60,
-   "verdict": "blocked_hygiene",
+   "verdict": "launch_ready",
    "version": "0.1.0"
   }
  ],
  "totals": {
-  "blocked_hygiene": 4,
+  "blocked_hygiene": 0,
   "failed": 0,
-  "launch_ready": 4,
+  "launch_ready": 8,
   "packages": 8,
-  "passed": 376
+  "passed": 459
  },
- "wave": 582
+ "wave": null
 };
