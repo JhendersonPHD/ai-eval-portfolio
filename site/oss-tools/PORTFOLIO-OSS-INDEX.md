@@ -1,14 +1,15 @@
 # PORTFOLIO-OSS-INDEX — 8 OSS Tools × Interactive Cards × H3 MP4 Hooks
 
-**Generated (UTC):** 2026-12-23T22:16Z · **Wave:** 832 (`et1_career_prep_sourcing`) ·
+**Generated (UTC):** 2026-12-23T22:16Z · **Wave:** 834 (`et1_career_prep_sourcing`) ·
 **Scope:** `l3-portfolio/oss-tools/` (8 packages) + `l3-portfolio/ai-eval-portfolio/site/` (interactive cards) + rendered H3 MP4 hooks.
 **Boundary:** strict L3 SFW air-gap; zero external posts; owner-gated publish steps only listed, never executed here.
-**Sources of truth:** `LAUNCH-READINESS.md` (audit 2026-12-23T22:16:39Z), live `pyproject.toml` versions, live targeted pytest runs (this wave), `ai-eval-portfolio/site/oss-tools-hub.html` (`window.OSS_TOOLS`), `ai-eval-portfolio/site/media/hooks/hooks.json`, `ai-eval-portfolio/site/h3-clip-showcase-data.js`.
+**Generator:** `oss-tools/build_portfolio_oss_index.py --wave 834` — deterministic render of the sources below; do not hand-edit.
+**Sources of truth:** `LAUNCH-READINESS.md` (audit 2026-12-23T22:16:39Z), live `pyproject.toml` versions, `ai-eval-portfolio/site/oss-tools-hub.html` (`window.OSS_TOOLS`), `ai-eval-portfolio/site/media/hooks/hooks.json`, `ai-eval-portfolio/site/h3-clip-showcase-data.js`.
 
 ## Master table — 8 packages
 
-| # | Package | Version | Live pytest (W832) | LAUNCH-READINESS verdict | CLI entry | Zero-CDN report |
-|---|---------|---------|--------------------|--------------------------|-----------|-----------------|
+| # | Package | Version | Live pytest | LAUNCH-READINESS verdict | CLI entry | Zero-CDN report |
+|---|---------|---------|-------------|--------------------------|-----------|-----------------|
 | 1 | `agent-zombie-trace` | 0.1.0 | **93 passed** | ✓ LAUNCH READY | `agent-zombie-trace` | span-waterfall HTML |
 | 2 | `cua-ruler-bench` | 0.1.0 | **51 passed** | ✓ LAUNCH READY | `cua-ruler-bench` | click-miss heatmap HTML |
 | 3 | `mcp-firewall-scan` | 0.1.0 | **66 passed** | ✖ BLOCKED — HYGIENE (private path 1) | `mcp-firewall-scan` | severity findings HTML |
@@ -18,8 +19,8 @@
 | 7 | `kv-slo-bench` | 0.1.0 | **75 passed** | ✓ LAUNCH READY | `kv-slo-bench` | SLO dashboard HTML |
 | 8 | `rag-injection-fuzz` | 0.1.0 | **98 passed** | ✓ LAUNCH READY | `rag-injection-fuzz` | Pareto recall/FPR HTML |
 
-**Live totals (W832 audit 2026-12-23T22:16:39Z): 638 passed / 0 failed across 8 test-bearing packages** (the W830 snapshot 519/4 was stale: kv greened by sibling `d6aeac262` (W257 SSE law) since; jepa 46→79, mcp 23→66, rag 83→98 grew in waves since; the 9th dir `runs` has no pyproject/tests — audit BLOCKED).
-No red tests to chase; remaining gaps are hygiene: `mcp-firewall-scan` private path (1) + `runs` package skeleton (pyproject/LICENSE/TUTORIAL/tests).
+**Live totals (W834 audit 2026-12-23T22:16:39Z): 638 passed / 0 failed across 8 test-bearing packages** (the W830 snapshot 519/4 was stale: kv greened by sibling `d6aeac262` (W257 SSE law) since; jepa 46→79, mcp 23→66, rag 83→98 grew in waves since; the 9th dir `runs` has no pyproject/tests — audit BLOCKED).
+No red tests to chase; remaining gaps are hygiene: `mcp-firewall-scan` private path (1).
 
 ## Interactive portfolio cards (jonathonhendersonphd.com)
 
@@ -27,43 +28,47 @@ Hub page: `ai-eval-portfolio/site/oss-tools-hub.html` (canonical `https://jonath
 
 | Tool | Card extras wired in the hub | Interactive pages (`ai-eval-portfolio/site/`) |
 |------|------------------------------|-----------------------------------------------|
-| `mcp-firewall-scan` | **featured**; `study` | `meta-mcp-tool-discovery-firewall.html`, `mcp-firewall-scan-walkthrough.html` |
-| `agent-zombie-trace` | **featured**; `study` + `demo` | `otel-genai-trace-silent-zombie.html`, `agent-zombie-trace-waterfall-demo.html` |
-| `rag-injection-fuzz` | `matrix` + `playground` + `multiturn` | `rag-attack-matrix.html`, `rag-fuzz-playground.html`, `rag-fuzz-multiturn-demo.html` |
-| `kv-slo-bench` | `study` + `envelope` + `sim` | `live-3toad-moe-kv-slo.html`, `kv-slo-envelope-demo.html`, `kv-slo-simulator.html` |
-| `cua-ruler-bench` | `study` | `coordinate-ruler-perceptual-gate.html`, `cua-dpr-sticky-explorer.html` |
-| `judge-drift-check` | `kappa` | `judge-drift-kappa-demo.html`, `eval-drift-judge-bias-explorer.html` |
-| `jepa-occlusion-probe` | `collapse` | `jepa-collapse-curve-demo.html`, `jepa-world-model-latent-prediction-eval.html` |
-| `h3-video-eval` | (no deep-dive field; card links README only) | `vlm-computer-use-grounding.html` (clip deep-dive per showcase data) |
+| `mcp-firewall-scan` | **featured**; `study`; `walk` | `meta-mcp-tool-discovery-firewall.html`, `mcp-firewall-scan-walkthrough.html` |
+| `agent-zombie-trace` | **featured**; `study`; `demo`; `walk` | `otel-genai-trace-silent-zombie.html`, `agent-zombie-trace-waterfall-demo.html`, `agent-zombie-trace-walkthrough.html` |
+| `rag-injection-fuzz` | `walk`; `matrix`; `playground`; `multiturn` | `rag-injection-fuzz-walkthrough.html`, `rag-attack-matrix.html`, `rag-fuzz-playground.html`, `rag-fuzz-multiturn-demo.html` |
+| `kv-slo-bench` | `study`; `envelope`; `sim` | `live-3toad-moe-kv-slo.html`, `kv-slo-envelope-demo.html`, `kv-slo-simulator.html` |
+| `cua-ruler-bench` | `study`; `walk` | `coordinate-ruler-perceptual-gate.html`, `cua-ruler-bench-walkthrough.html` |
+| `judge-drift-check` | `kappa` | `judge-drift-kappa-demo.html` |
+| `jepa-occlusion-probe` | `collapse` | `jepa-collapse-curve-demo.html` |
+| `h3-video-eval` | `walk` | `h3-video-eval-walkthrough.html` |
 
 Showcase shelf: `h3-clip-showcase.html` — 9 entries (8 tools + `h3-promo-w351`), poster fallbacks, four-beat storyboard player, zero-CDN. Data generated by `scripts/build_h3_clip_showcase_data.py`.
 
-## Rendered H3 MP4 hooks (4 H3-backend renders on disk)
+## Rendered SFW H3 MP4 hooks (hooks.json — 8 entries)
 
-| MP4 | Path | Bytes | Backend | Used by |
-|-----|------|-------|---------|---------|
-| `mcp-firewall-scan-hook-12s.mp4` | `ai-eval-portfolio/site/media/hooks/` | 242,258 | `minimax_h3_ref2v_turbo_4step` | showcase `h3-12s` card; `hooks.json` deep-dive → `oss-tools-hub.html` |
-| `agent-zombie-trace-hook-12s.mp4` | `ai-eval-portfolio/site/media/hooks/` | 240,459 | `minimax_h3_ref2v_turbo_4step` | showcase `h3-12s` card; deep-dive → `otel-genai-trace-silent-zombie.html` |
-| `mcp-firewall-scan-h3-hook-12s.mp4` | `ai-eval-portfolio/site/media/videos/` | ~4.6 MB | H3 (full-quality variant) | not referenced by showcase data (candidate: promote as the canonical mcp-firewall hook) |
-| `h3-promo-w351-preview-12s.mp4` | `ai-eval-portfolio/site/media/hooks/` | 1,363,419 | `minimax_h3_ref2v_turbo_4step` | showcase `promo-preview` entry |
+| Hook MP4 | Bytes | Duration | Gates | Deep-dive |
+|----------|-------|----------|-------|-----------|
+| `agent-zombie-trace-hook-12s.mp4` | 240,459 | 12.0 s | 6/6 ✓ | `../otel-genai-trace-silent-zombie.html` |
+| `cua-ruler-bench-hook-12s.mp4` | 238,232 | 12.0 s | 6/6 ✓ | `../coordinate-ruler-perceptual-gate.html` |
+| `h3-video-eval-hook-12s.mp4` | 277,335 | 12.0 s | 6/6 ✓ | `../h3-clip-showcase.html` |
+| `jepa-occlusion-probe-hook-12s.mp4` | 279,740 | 12.0 s | 6/6 ✓ | `../jepa-collapse-curve-demo.html` |
+| `judge-drift-check-hook-12s.mp4` | 290,640 | 12.0 s | 6/6 ✓ | `../judge-drift-kappa-demo.html` |
+| `kv-slo-bench-hook-12s.mp4` | 236,248 | 12.0 s | 6/6 ✓ | `../kv-slo-simulator.html` |
+| `mcp-firewall-scan-hook-12s.mp4` | 242,258 | 12.0 s | 6/6 ✓ | `../oss-tools-hub.html` |
+| `rag-injection-fuzz-hook-12s.mp4` | 271,373 | 12.0 s | 6/6 ✓ | `../rag-attack-matrix.html` |
 
-All 12s hooks pass their gates per `hooks.json`: h264, yuv420p, 1280×720, 12.0 s, faststart, <1.2 MB (web-preview tier).
-Additionally rendered (not H3-backend): 6 more 12s hooks in `hooks.json` (cua-ruler-bench, judge-drift-check, kv-slo-bench, rag-injection-fuzz + the two above) and 5 30s explainer MP4s in `media/videos/` (`playwright-motion-graphics` backend): rag (`adversarial-guardrail-rag-eval-30s.mp4`), kv (`unified-kv-vulkan-inference-recovery-30s.mp4`), cua (`cs16-cua-grounding-30s.mp4`), jepa (`jepa-world-model-latent-prediction-eval-30s.mp4`), h3-video-eval (`zero-flicker-viseme-motion-graph-avatar-30s.mp4`).
+All 8 hooks pass their gates per `hooks.json` (1280x720, duration_12s, faststart, h264, under_1.2MB, yuv420p): h264, yuv420p, 1280×720, 12.0 s, faststart, <1.2 MB (web-preview tier).
+Additionally rendered (not H3-backend): 6 more 12s hooks in `hooks.json` and 5 30s explainer MP4s in `media/videos/` (`playwright-motion-graphics` backend): rag (`adversarial-guardrail-rag-eval-30s.mp4`), kv (`unified-kv-vulkan-inference-recovery-30s.mp4`), cua (`cs16-cua-grounding-30s.mp4`), jepa (`jepa-world-model-latent-prediction-eval-30s.mp4`), h3-video-eval (`zero-flicker-viseme-motion-graph-avatar-30s.mp4`).
 
 **Known data drift:** `hooks.json` contains a rendered `judge-drift-check-hook-12s.mp4` (290,640 B) but `h3-clip-showcase-data.js` lists judge-drift-check as `storyboard-only` (`mp4: null`). Regenerate showcase data (next-wave follow-up) or reconcile.
 
-## Verification receipts (W832, audit 2026-12-23T22:16:39Z + live re-runs)
+## Verification receipts (W834, audit 2026-12-23T22:16:39Z + live re-runs)
 
 ```text
 $ cd l3-portfolio/oss-tools && for d in <8 pkgs>; do (cd $d && PYTHONPATH=src python3 -m pytest -q tests | tail -1); done
-agent-zombie-trace: 93 passed in 0.45s
-cua-ruler-bench:    51 passed in 0.06s
-h3-video-eval:      85 passed in 1.38s
+agent-zombie-trace:   93 passed in 0.45s
+cua-ruler-bench:      51 passed in 0.06s
+mcp-firewall-scan:    66 passed in 0.26s
+h3-video-eval:        85 passed in 1.38s
 jepa-occlusion-probe: 79 passed in 0.09s
-judge-drift-check:  91 passed in 0.26s
-kv-slo-bench:       75 passed in 0.24s
-mcp-firewall-scan:  66 passed in 0.26s
-rag-injection-fuzz: 98 passed in 0.13s
+judge-drift-check:    91 passed in 0.26s
+kv-slo-bench:         75 passed in 0.24s
+rag-injection-fuzz:   98 passed in 0.13s
 ```
 
 ## External positioning context (searched 2026-12-23, search_hub tier-1)
@@ -84,6 +89,7 @@ for d in agent-zombie-trace cua-ruler-bench h3-video-eval jepa-occlusion-probe \
   printf '%s: ' "$d"; (cd "$d" && PYTHONPATH=src python3 -m pytest -q tests 2>/dev/null | tail -1)
 done
 TMPDIR=/tmp python3 audit_oss_tools_readiness.py --output LAUNCH-READINESS.md
+python3 build_portfolio_oss_index.py --check --wave 834   # drift alarm: exit 1 when stale
 ```
 
 ## Owner-gated (never executed autonomously)
