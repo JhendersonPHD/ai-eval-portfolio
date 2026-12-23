@@ -10,11 +10,16 @@
 <meta property="og:description" content="Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/coding-rl-verifiable-rewards-eval.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/coding-rl-verifiable-rewards-eval-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/coding-rl-verifiable-rewards-eval-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/coding-rl-verifiable-rewards-eval-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3">
 <meta name="twitter:description" content="Deterministic offline benchmark of 13 sandboxed coding-RL environments measuring how much reward hacking survives four verifier tiers (public tests, style shaping, hidden properties, mutation-guided kill cases + fuzz + AST), with 208 AST mutants, 64 plausible-wrong distractors and bootstrap 95% CIs.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/coding-rl-verifiable-rewards-eval-30s.webp">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
@@ -56,7 +61,15 @@
   <h1>Coding RL Verifiable Rewards: How Much Reward Hacking Survives Each Verifier Tier?</h1>
   <p><strong>Date:</strong> 2026-12-18 · <strong>Seeds:</strong> bootstrap <code>n_boot=2000</code> <code>seed=42</code>, oracle <code>seed=777</code>, fuzz <code>seed=1234</code>, kill-case stream <code>seed=2024</code> · <strong>Digest:</strong> md5 <code>023a7f47b602831e1d0a2d8e69956e8a</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-30-coding-rl-verifiable-rewards-eval.md">case-study-30-coding-rl-verifiable-rewards-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/coding-rl-eval">runs/coding-rl-eval/</a></p>
 
-  <section aria-labelledby="exec">
+<section class="video-explainer"><div class="wrap">
+  <video poster="media/videos/coding-rl-verifiable-rewards-eval-30s.webp" preload="none" controls playsinline width="1280" height="720">
+    <source src="media/videos/coding-rl-verifiable-rewards-eval-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/coding-rl-verifiable-rewards-eval-30s.mp4
+  </video>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 30</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</div></section>
+
+  <section aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
     <p>Thirteen sandboxed coding-RL environments (Python-level isolation: <code>python -I -S -B</code>, RLIMITs, 1.5 s SIGALRM budget, 20 s hard kill, network/spawn surfaces disabled) each ship a stub, gold, public tests, hidden property tests, 4–6 plausible-wrong distractors (64 total, 29 failure modes), a canary and an AST fingerprint — plus 208 syntax-valid AST mutants across 5 operator classes. A fail-closed stub-that-fails admission gate admitted 13/13 tasks and rejected 2 of 13 drafts on the first pass.</p>
     <ul>
@@ -104,5 +117,7 @@
   </div>
 </footer>
 <script src="app.js" defer></script>
+<script src="video-chapters.js" defer></script>
+<script src="chapter-ticks.js" defer></script>
 </body>
 </html>
