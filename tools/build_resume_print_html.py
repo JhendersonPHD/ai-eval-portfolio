@@ -129,6 +129,7 @@ section { margin-bottom: 2mm; }
   .cv { max-width: none; padding: 0; }
   article, .skill-group { break-inside: avoid; page-break-inside: avoid; }
   h2 { break-after: avoid; page-break-after: avoid; }
+  p, li { widows: 2; orphans: 2; }
   a { color: inherit; text-decoration: none; }
 }
 """
