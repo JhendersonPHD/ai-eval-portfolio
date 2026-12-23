@@ -210,7 +210,7 @@ def test_p16_fixture_e2e():
     res = al.check(text)
     assert res["census"] == {
         "nodes_total": 4, "nodes_clean": 2, "headline_present": 4,
-        "date_published_valid": 3, "author_present": 3, "author_named": 2,
+        "date_published_valid": 3, "author_present": 4, "author_named": 3,
         "image_present": 4, "findings": 4, "advisories": 1,
     }
     assert res["by_law"] == {
@@ -219,14 +219,14 @@ def test_p16_fixture_e2e():
     }
     triples = [(f["law"], f["line"], f["stat"]) for f in res["findings"]]
     assert triples == [
-        ("author_not_named", 13, "Jonathon Henderson"),
-        ("date_published_missing", 13, ""),
-        ("headline_oversized", 10, OVER_HEADLINE),
+        ("author_not_named", 12, "Jonathon Henderson"),
+        ("date_published_missing", 12, ""),
+        ("headline_oversized", 9, OVER_HEADLINE),
         ("ld_json_invalid", 18, triples[3][2]),
     ]
     assert len(triples[3][2]) == 61 and triples[3][2].endswith("\u2026")
     assert [(a["law"], a["line"], a["stat"])
-            for a in res["advisories"]] == [("headline_short", 16,
+            for a in res["advisories"]] == [("headline_short", 15,
                                              SHORT_HEADLINE)]
     assert res["by_code"] == {"headline_short": 1}
     assert res["rc"] == 1
