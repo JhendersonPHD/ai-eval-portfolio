@@ -23,6 +23,7 @@
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="csr-tier.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -94,6 +95,21 @@
     </figure>
   </section>
 
+  <section aria-labelledby="csr-explorer-h" id="csr-explorer">
+    <h2 id="csr-explorer-h">Interactive Explorer — Verifier Tiers &amp; Reward-Hacking Failure Modes</h2>
+    <p>Click a tier chip (or a bar in the cliff chart) to inspect that tier's measured discrimination; click a failure-mode row to expand the plausible-wrong solutions it contains and which hidden-property tests killed them. Fully offline — data is derived by <code>scripts/build_csr_tier_data.py</code> from <code>runs/coding-rl-eval/results.json</code> (bootstrap 95% CIs, <code>n_boot=2000</code>, <code>seed=42</code>).</p>
+    <div class="csr-root" id="csr-root">
+      <span class="csr-kicker">Verifier-tier survival (cliff chart)</span>
+      <div class="csr-chips" id="csr-chips" role="group" aria-label="Verifier tier selector"></div>
+      <div id="csr-cliff"></div>
+      <div class="csr-panel" id="csr-detail"></div>
+      <span class="csr-kicker">Reward-hacking failure-mode matrix — 29 modes over 64 plausible-wrong solutions</span>
+      <div class="csr-matrix" id="csr-matrix"></div>
+      <p id="csr-status" role="status" aria-live="polite" class="csr-note"></p>
+      <noscript><p class="csr-note">JavaScript is off — Figures 1–2 and the case-study markdown carry the same numbers: reward-hacking survival V0 85.9% &rarr; V1 82.8% &rarr; V2 1.6% &rarr; V3 0.0%; the largest failure mode is <code>hardcoded_samples</code> (13 solutions; 13/13 earn reward at V0, 0/13 at V2).</p></noscript>
+    </div>
+  </section>
+
   <section aria-labelledby="crosslinks">
     <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
     <p>Reproduce locally with <code>python3 runs/coding-rl-eval/rl_env_harness.py</code> (~20–30 s; rewrites results.json and charts/) and <code>pytest -q runs/coding-rl-eval/tests/test_rl_env_harness.py</code> (39 offline tests).</p>
@@ -118,6 +134,8 @@
 </footer>
 <script src="app.js" defer></script>
 <script src="video-chapters.js" defer></script>
+<script src="csr-tier-data.js" defer></script>
+<script src="csr-tier.js" defer></script>
 <script src="chapter-ticks.js" defer></script>
 </body>
 </html>
