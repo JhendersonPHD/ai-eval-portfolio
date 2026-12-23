@@ -64,7 +64,7 @@ window.OSS_TOOLS = [
  {id:"agent-zombie-trace",featured:true,study:"otel-genai-trace-silent-zombie.html",
   desc:"Reads OTel spans JSONL and flags silent-zombie loops that burn tokens without producing output; zero-CDN span waterfall.",
   metrics:["Five-rule stall detector: 8/8 injected faults caught, recall 1.0","Verdict ladder: zombie > retry > clean (worst across traces)","Correlation audit rate 1.0 over 296 wave spans (CS 32)"]},
- {id:"rag-injection-fuzz",featured:false,study:"",
+ {id:"rag-injection-fuzz",featured:false,study:"",matrix:"rag-attack-matrix.html",
   desc:"Fuzzes benign vs poisoned RAG chunks across four detector-sensitivity stages; recall vs benign-FPR Pareto chart.",
   metrics:["Poison-fixture ladder: recall 4/6 → 4/6 → 5/6 → 6/6 across stages","Benign false-positive rate 0.000 at every stage","60 pins green; attack matrix 8 pairs x 3 families"]},
  {id:"kv-slo-bench",featured:false,study:"live-3toad-moe-kv-slo.html",
@@ -131,6 +131,7 @@ window.OSS_TOOLS = [
     links.className = "hub-links";
     var parts = [];
     if (tool.study) parts.push('<a href="' + tool.study + '">study page</a>');
+    if (tool.matrix) parts.push('<a href="' + tool.matrix + '">attack matrix</a>');
     parts.push('source: <a href="../../oss-tools/' + tool.id + '/README.md">README</a> (<code>oss-tools/' + tool.id + '/</code>)');
     links.innerHTML = parts.join(" · ");
     card.appendChild(links);
