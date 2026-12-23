@@ -234,12 +234,19 @@ PROBE_JS = r"""
                     src: tail(v.getAttribute('src') || v.currentSrc, '/site/'),
                     error: err});
   }
-  // H.264 capability of THIS engine. The bundled Playwright Chromium has
-  // no proprietary codec (playwright#7942), so every H.264 mp4 that
+  // Codec capability matrix of THIS engine (W387): avc1 (H.264 in mp4),
+  // vp9 (webm), av01 (AV1). The bundled Playwright Chromium has no
+  // proprietary codec (playwright#7942), so every H.264 mp4 that
   // attempts decode reports error 3 there no matter how healthy the file
-  // is; classify() uses this to demote those to advisories.
-  out.h264 = document.createElement('video')
-      .canPlayType('video/mp4; codecs="avc1.42E01E"');
+  // is; classify() uses out.h264 to demote those to advisories.
+  // canPlayType vocabulary per HTML spec: "" | "maybe" | "probably".
+  const _cv = document.createElement('video');
+  out.codecs = {
+    avc1: _cv.canPlayType('video/mp4; codecs="avc1.42E01E"'),
+    vp9: _cv.canPlayType('video/webm; codecs="vp9"'),
+    av01: _cv.canPlayType('video/mp4; codecs="av01.0.05M.08"')
+  };
+  out.h264 = out.codecs.avc1; // back-compat key read by classify()
   return out;
 }
 """
@@ -327,6 +334,7 @@ def classify(raw: dict) -> dict:
         "unresolved_contrast": raw.get("unresolved", []),
         "media": media,
         "media_advisories": advisories,
+        "codecs": raw.get("codecs", {}),
     }
 
 
@@ -414,7 +422,11 @@ def summarize(report: dict) -> dict:
     # playwright#7942); the page and the file are correct.
     defect_keys = ("page_overflow", "uncontained", "contrast", "media",
                    "console_errors", "request_failures")
+    engine_codecs = next(
+        (rec.get("codecs") for rec in report["results"].values()
+         if rec.get("codecs")), None)
     return {"per_page": per, "totals": totals,
+            "engine_codecs": engine_codecs,
             "clean": not any(totals[k] for k in defect_keys)}
 
 

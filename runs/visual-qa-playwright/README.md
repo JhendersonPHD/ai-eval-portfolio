@@ -8,7 +8,7 @@ mobile (390x844) viewport. Seven pages: `site/index.html` plus all six
 
 | File | What it is |
 |---|---|
-| `results.json` | Committed measurement: raw per-cell probe output plus a `summary` (`per_page`, `totals`, `clean`). Deterministic — re-derived byte-for-byte by `--check`. |
+| `results.json` | Committed measurement: raw per-cell probe output plus a `summary` (`per_page`, `totals`, `clean`, `engine_codecs` — the browser codec capability matrix avc1/vp9/av01). Deterministic — re-derived byte-for-byte by `--check`. |
 | `visual_qa_matrix.svg` | Pass/fail matrix, one cell per page x viewport: defect count, scrollable-figure count and unresolved-contrast count per cell. |
 | `test_visual_qa_playwright.py` | 24 pins over fixture sites in `tmp_path` plus two live-site census anchors. |
 
