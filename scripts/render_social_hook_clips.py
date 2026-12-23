@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
 """Render deterministic 12s 1280x720 H.264 (+faststart) social-hook clips.
 
-Two SFW portfolio hooks, rendered from Playwright motion graphics + FFmpeg:
+Four SFW portfolio hooks, rendered from Playwright motion graphics + FFmpeg:
   * mcp-firewall-scan-hook-12s  (OSS tool, outer repo l3-portfolio/oss-tools)
   * agent-zombie-trace-hook-12s (CS 32, case-studies/case-study-32-*.md)
+  * cua-ruler-bench-hook-12s    (OSS tool, oss-tools/cua-ruler-bench fixture)
+  * kv-slo-bench-hook-12s       (OSS tool, oss-tools/kv-slo-bench fixture;
+                                 fleet stat pinned to case-study-31-*.md)
 
 Every number in HOOK_SPECS is pinned to a committed on-disk artifact; no
 fabricated scores. Output: site/media/hooks/<slug>-12s.{mp4,webp} plus
@@ -11,7 +14,7 @@ hooks.json. Encoding: h264 / yuv420p / 1280x720 / 12.0s / moov-before-mdat,
 budget <= 1.2 MB each (verified by --check, exit 1 on any gate failure).
 
 Usage:
-  python3 scripts/render_social_hook_clips.py                 # render both
+  python3 scripts/render_social_hook_clips.py                 # render all
   python3 scripts/render_social_hook_clips.py --only agent-zombie-trace-hook-12s
   python3 scripts/render_social_hook_clips.py --check         # ffprobe gates only
 """
@@ -130,6 +133,96 @@ HOOK_SPECS: List[Dict[str, object]] = [
                 "bars": [
                     ("queue wait", 18266.2, 100, "alarm"),
                     ("generation", 282.3, 2, "accent"),
+                ],
+            },
+        ],
+    },
+    {
+        "slug": "cua-ruler-bench-hook-12s",
+        "title": "cua-ruler-bench",
+        "eyebrow": "Open-source CUA grounding bench",
+        "deep_dive": "../coordinate-ruler-perceptual-gate.html",
+        "accent": "#a78bfa",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "Where did the agent<br>actually click?",
+                "body": "Set-of-Marks label picks versus coordinate-ruler pixel clicks — one session JSON in, a decision out.",
+                "stat": "8/12",
+                "stat_label": "hits on the bundled demo fixture · 66.67%",
+                "verdict": "BLOCK · exit 2",
+                "rows": [
+                    ("som", "66.67% · 4/6 hits"),
+                    ("ruler", "66.67% · 4/6 hits"),
+                    ("tolerance", "10 px · inclusive"),
+                    ("unknown mark", "orphan · always a miss"),
+                ],
+            },
+            {
+                "kicker": "The margin law",
+                "headline": "Wrong mark?<br>Measure the miss.",
+                "body": "Euclidean margin from the scored point to the target bbox — zero inside the box, one number per trial.",
+                "stat": "56",
+                "stat_label": "px · som mean miss margin (ruler: 470.94)",
+                "verdict": "hit = margin ≤ tolerance",
+                "bars": [
+                    ("som mean", "56.00 px", 12, "accent"),
+                    ("ruler mean", "470.94 px", 99, "alarm"),
+                    ("ruler worst", "477.07 px", 100, "alarm"),
+                ],
+            },
+            {
+                "kicker": "Zero-CDN report",
+                "headline": "One JSON in.<br>One HTML out.",
+                "body": "Hit-rate cards, SoM overlay, click-miss heatmap. No CDN, no web fonts — it opens offline from a USB stick.",
+                "stat": "51/51",
+                "stat_label": "pytest pins · byte-identical renders",
+                "verdict": "pass ≥ 90 · warn ≥ 70",
+            },
+        ],
+    },
+    {
+        "slug": "kv-slo-bench-hook-12s",
+        "title": "kv-slo-bench",
+        "eyebrow": "Open-source KV-cache SLO bench",
+        "deep_dive": "../kv-slo-simulator.html",
+        "accent": "#34d399",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "First token<br>at 640 ms.",
+                "body": "TTFT, TPOT, KV-cache pressure and prefix-hit degradation from a JSONL trace — zero dependencies.",
+                "stat": "3",
+                "stat_label": "SLO breaches on the demo trace",
+                "verdict": "VIOLATED · exit 2",
+                "rows": [
+                    ("ttft p95", "640.0 ms > 500 ms"),
+                    ("tpot p95", "61.3 ms > 50 ms"),
+                    ("pressure warns", "5 of 14 requests"),
+                ],
+            },
+            {
+                "kicker": "The metric laws",
+                "headline": "Every number<br>is one division.",
+                "body": "tpot = (latency − ttft) / (out − 1). prefix hit = cached / prompt. Percentiles nearest-rank — trace mode is byte-identical.",
+                "stat": "14",
+                "stat_label": "requests scored · 4 sent to the rejection zoo",
+                "verdict": "rejection zoo · first law wins",
+            },
+            {
+                "kicker": "The finding",
+                "headline": "Degradation hides<br>in the buckets.",
+                "body": "Rank-quartile prefix buckets turn a slow tail into a named law: last-bucket mean below first-bucket mean. Prefix degradation: true.",
+                "stat": "17/18",
+                "stat_label": "fleet SLOs attained — CS 31, same SLO frame",
+                "verdict": "prefix_degraded · true",
+                "bars": [
+                    ("ttft p95", "640 ms", 100, "alarm"),
+                    ("ttft SLO", "500 ms", 78, "accent"),
+                    ("tpot p95", "61.3 ms", 100, "alarm"),
+                    ("tpot SLO", "50 ms", 82, "accent"),
                 ],
             },
         ],
