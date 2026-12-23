@@ -59,6 +59,44 @@ vertical-align:-1px}
 border-radius:8px;padding:6px 10px;font-size:13px;background:var(--panel)}
 .am-dl:hover,.am-dl:focus-visible{text-decoration:underline;outline:2px solid var(--accent);
 outline-offset:1px}
+/* mm2 wave 89: per-tool H3 hook count badge rows. The diagram paints only
+   the 4 H3-corridor hooks, so the rows carry the on-disk truth (9 clips) and
+   each row opens a clip-preview card. WCAG 1.4.13: the card is a CHILD of the
+   row, so the pointer can travel into it (hoverable), it never auto-times
+   out (persistent) and Escape closes it (dismissible). */
+#am-hooks{margin:16px 0 0}
+.am-hkrows{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.am-hkrow{position:relative}
+.am-hkbtn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;
+min-height:44px;padding:8px 12px;font:inherit;color:var(--txt);text-align:left;cursor:pointer;
+background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.am-hkbtn:hover{border-color:var(--accent)}
+.am-hkbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;
+border-color:var(--accent)}
+.am-hkname{font-weight:600}
+.am-hkmeta{display:flex;align-items:center;gap:10px;margin-left:auto}
+.am-badge{padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;
+background:#1c1626;border:1px solid #5b3a6e;color:#f5e8ff;white-space:nowrap}
+.am-badge[data-empty="1"]{background:var(--panel);border-style:dashed;
+border-color:var(--line);color:var(--sub);font-weight:600}
+.am-drawn{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.am-hkcard{display:none;position:absolute;z-index:20;left:0;top:calc(100% + 6px);
+width:min(640px,100%);gap:12px;padding:12px;background:#0f141d;
+border:1px solid var(--accent);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.am-hkrow.am-open>.am-hkcard{display:flex;flex-wrap:wrap}
+.am-clip{margin:0;padding:0;border:0;background:none;flex:1 1 240px;min-width:0}
+.am-clip img{display:block;width:100%;max-width:300px;height:auto;border-radius:8px;
+background:#000;border:1px solid var(--line)}
+.am-clip figcaption{display:grid;gap:4px;margin-top:6px;font-size:13px}
+.am-cplink{color:var(--accent);text-decoration:none;word-break:break-all}
+.am-cplink:hover,.am-cplink:focus-visible{text-decoration:underline}
+.am-cpmeta{color:var(--sub);font-size:12.5px}
+.am-cardplay{justify-self:start;min-height:44px;padding:6px 12px;font:inherit;font-size:13px;
+color:#0b0d12;background:var(--accent);border:1px solid var(--accent);border-radius:8px;
+cursor:pointer;font-weight:600}
+.am-cardplay:hover,.am-cardplay:focus-visible{background:#7df3e0}
+.am-cardplaylink{display:inline-block;text-decoration:none;line-height:1.35}
+.am-cardplay:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* mm2 wave 85: the page ships no style.css, so the three breadcrumb
    anchors (Portfolio / OSS hub / H3 showcase) fell through to the UA
    `outline:auto 1px` ring — measured invisible against the dark palette.
@@ -66,7 +104,10 @@ outline-offset:1px}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:640px){.am-title{font-size:16px}.am-sub{font-size:12px}
-.am-isl,.am-hk{font-size:14px}.am-head{font-size:17px}}
+.am-isl,.am-hk{font-size:14px}.am-head{font-size:17px}
+.am-hkmeta{margin-left:0}
+.am-hkcard{position:static;width:100%;margin-top:6px;box-shadow:none}
+.am-clip img{max-width:100%}}
 </style>
 </head>
 <body>
@@ -94,6 +135,15 @@ highlight exactly its islands and hooks; click a hook to play the file from
 <g class="am-tool" data-tool="agent-zombie-trace" transform="translate(40,96)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool agent-zombie-trace, Tracing category, 93 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#38bdf8"/><text class="am-title" x="30" y="22">agent-zombie-trace</text><text class="am-sub" x="12" y="40">Tracing v0.1.0 &middot; 93/93 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/agent-zombie-trace &middot; MIT</text></g><g class="am-tool" data-tool="cua-ruler-bench" transform="translate(40,192)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool cua-ruler-bench, Grounding category, 51 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#a78bfa"/><text class="am-title" x="30" y="22">cua-ruler-bench</text><text class="am-sub" x="12" y="40">Grounding v0.1.0 &middot; 51/51 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/cua-ruler-bench &middot; MIT</text></g><g class="am-tool" data-tool="h3-video-eval" transform="translate(40,288)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool h3-video-eval, Video category, 72 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#fb7185"/><text class="am-title" x="30" y="22">h3-video-eval</text><text class="am-sub" x="12" y="40">Video v0.1.0 &middot; 72/72 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/h3-video-eval &middot; MIT</text></g><g class="am-tool" data-tool="jepa-occlusion-probe" transform="translate(40,384)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool jepa-occlusion-probe, World model category, 79 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#22d3ee"/><text class="am-title" x="30" y="22">jepa-occlusion-probe</text><text class="am-sub" x="12" y="40">World model v0.1.0 &middot; 79/79 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/jepa-occlusion-probe &middot; MIT</text></g><g class="am-tool" data-tool="judge-drift-check" transform="translate(40,480)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool judge-drift-check, Judge category, 91 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#34d399"/><text class="am-title" x="30" y="22">judge-drift-check</text><text class="am-sub" x="12" y="40">Judge v0.3.0 &middot; 91/91 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/judge-drift-check &middot; MIT</text></g><g class="am-tool" data-tool="kv-slo-bench" transform="translate(40,576)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool kv-slo-bench, Performance category, 51 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#f97316"/><text class="am-title" x="30" y="22">kv-slo-bench</text><text class="am-sub" x="12" y="40">Performance v0.1.0 &middot; 51/51 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/kv-slo-bench &middot; MIT</text></g><g class="am-tool" data-tool="mcp-firewall-scan" transform="translate(40,672)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool mcp-firewall-scan, Security category, 23 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#f59e0b"/><text class="am-title" x="30" y="22">mcp-firewall-scan</text><text class="am-sub" x="12" y="40">Security v0.1.0 &middot; 23/23 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/mcp-firewall-scan &middot; MIT</text></g><g class="am-tool" data-tool="rag-injection-fuzz" transform="translate(40,768)" tabindex="0" role="button" aria-pressed="false" aria-label="Tool rag-injection-fuzz, Security category, 60 tests passing. Toggle to highlight its islands and hooks."><rect class="am-node" rx="10" width="250" height="58"/><rect class="am-chip" rx="4" x="12" y="12" width="10" height="10" fill="#f59e0b"/><text class="am-title" x="30" y="22">rag-injection-fuzz</text><text class="am-sub" x="12" y="40">Security v0.1.0 &middot; 60/60 checks pass</text><text class="am-sub" x="12" y="52">oss-tools/rag-injection-fuzz &middot; MIT</text></g>
 </svg>
 </figure>
+<section id="am-hooks" aria-label="Per-tool H3 hook inventory">
+<h2 style="font-size:18px;margin:0 0 4px">H3 hook inventory by tool</h2>
+<p class="am-lede" style="margin:0">The diagram paints the 4 hooks on the H3
+corridor; the 9 clips below are every rendered hook measured on disk under
+<code>site/media/hooks/</code>. Hover, focus or tap a row to open its clip-preview card.</p>
+<ul class="am-hkrows">
+<li class="am-hkrow" data-tool="agent-zombie-trace" data-count="1" data-drawn="1"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-agent-zombie-trace"><span class="am-hkname"><span class="am-swatch" style="background:#38bdf8"></span>agent-zombie-trace</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">1 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-agent-zombie-trace" role="group" aria-label="Rendered H3 hook previews for agent-zombie-trace"><figure class="am-clip"><img src="media/hooks/agent-zombie-trace-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip agent-zombie-trace-hook-12s"><figcaption><a class="am-cplink" href="otel-genai-trace-silent-zombie.html">agent-zombie-trace-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 235 KiB clip, 31 KiB poster</span><button type="button" class="am-cardplay" data-slug="agent-zombie-trace-hook-12s">Play in the diagram player</button></figcaption></figure></div></li><li class="am-hkrow" data-tool="cua-ruler-bench" data-count="1" data-drawn="0"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-cua-ruler-bench"><span class="am-hkname"><span class="am-swatch" style="background:#a78bfa"></span>cua-ruler-bench</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">0 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-cua-ruler-bench" role="group" aria-label="Rendered H3 hook previews for cua-ruler-bench"><figure class="am-clip"><img src="media/hooks/cua-ruler-bench-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip cua-ruler-bench-hook-12s"><figcaption><a class="am-cplink" href="coordinate-ruler-perceptual-gate.html">cua-ruler-bench-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 233 KiB clip, 36 KiB poster</span><a class="am-cardplay am-cardplaylink" href="h3-clip-showcase.html">Play in the clip showcase</a></figcaption></figure></div></li><li class="am-hkrow" data-tool="h3-video-eval" data-count="2" data-drawn="2"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-h3-video-eval"><span class="am-hkname"><span class="am-swatch" style="background:#fb7185"></span>h3-video-eval</span><span class="am-hkmeta"><span class="am-badge">2 clips</span><span class="am-drawn">2 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-h3-video-eval" role="group" aria-label="Rendered H3 hook previews for h3-video-eval"><figure class="am-clip"><img src="media/hooks/h3-promo-w351-preview-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip h3-promo-w351-preview-12s"><figcaption><a class="am-cplink" href="oss-tools-hub.html">h3-promo-w351-preview-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 1331 KiB clip, 28 KiB poster</span><button type="button" class="am-cardplay" data-slug="h3-promo-w351-preview-12s">Play in the diagram player</button></figcaption></figure><figure class="am-clip"><img src="media/hooks/h3-video-eval-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip h3-video-eval-hook-12s"><figcaption><a class="am-cplink" href="h3-clip-showcase.html">h3-video-eval-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 271 KiB clip, 46 KiB poster</span><button type="button" class="am-cardplay" data-slug="h3-video-eval-hook-12s">Play in the diagram player</button></figcaption></figure></div></li><li class="am-hkrow" data-tool="jepa-occlusion-probe" data-count="1" data-drawn="0"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-jepa-occlusion-probe"><span class="am-hkname"><span class="am-swatch" style="background:#22d3ee"></span>jepa-occlusion-probe</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">0 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-jepa-occlusion-probe" role="group" aria-label="Rendered H3 hook previews for jepa-occlusion-probe"><figure class="am-clip"><img src="media/hooks/jepa-occlusion-probe-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip jepa-occlusion-probe-hook-12s"><figcaption><a class="am-cplink" href="jepa-collapse-curve-demo.html">jepa-occlusion-probe-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 273 KiB clip, 38 KiB poster</span><a class="am-cardplay am-cardplaylink" href="h3-clip-showcase.html">Play in the clip showcase</a></figcaption></figure></div></li><li class="am-hkrow" data-tool="judge-drift-check" data-count="1" data-drawn="0"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-judge-drift-check"><span class="am-hkname"><span class="am-swatch" style="background:#34d399"></span>judge-drift-check</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">0 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-judge-drift-check" role="group" aria-label="Rendered H3 hook previews for judge-drift-check"><figure class="am-clip"><img src="media/hooks/judge-drift-check-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip judge-drift-check-hook-12s"><figcaption><a class="am-cplink" href="judge-drift-kappa-demo.html">judge-drift-check-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 284 KiB clip, 42 KiB poster</span><a class="am-cardplay am-cardplaylink" href="h3-clip-showcase.html">Play in the clip showcase</a></figcaption></figure></div></li><li class="am-hkrow" data-tool="kv-slo-bench" data-count="1" data-drawn="0"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-kv-slo-bench"><span class="am-hkname"><span class="am-swatch" style="background:#f97316"></span>kv-slo-bench</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">0 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-kv-slo-bench" role="group" aria-label="Rendered H3 hook previews for kv-slo-bench"><figure class="am-clip"><img src="media/hooks/kv-slo-bench-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip kv-slo-bench-hook-12s"><figcaption><a class="am-cplink" href="kv-slo-simulator.html">kv-slo-bench-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 231 KiB clip, 29 KiB poster</span><a class="am-cardplay am-cardplaylink" href="h3-clip-showcase.html">Play in the clip showcase</a></figcaption></figure></div></li><li class="am-hkrow" data-tool="mcp-firewall-scan" data-count="1" data-drawn="1"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-mcp-firewall-scan"><span class="am-hkname"><span class="am-swatch" style="background:#f59e0b"></span>mcp-firewall-scan</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">1 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-mcp-firewall-scan" role="group" aria-label="Rendered H3 hook previews for mcp-firewall-scan"><figure class="am-clip"><img src="media/hooks/mcp-firewall-scan-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip mcp-firewall-scan-hook-12s"><figcaption><a class="am-cplink" href="oss-tools-hub.html">mcp-firewall-scan-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 237 KiB clip, 26 KiB poster</span><button type="button" class="am-cardplay" data-slug="mcp-firewall-scan-hook-12s">Play in the diagram player</button></figcaption></figure></div></li><li class="am-hkrow" data-tool="rag-injection-fuzz" data-count="1" data-drawn="0"><button type="button" class="am-hkbtn" aria-expanded="false" aria-controls="am-hkcard-rag-injection-fuzz"><span class="am-hkname"><span class="am-swatch" style="background:#f59e0b"></span>rag-injection-fuzz</span><span class="am-hkmeta"><span class="am-badge">1 clip</span><span class="am-drawn">0 in diagram</span></span></button><div class="am-hkcard" id="am-hkcard-rag-injection-fuzz" role="group" aria-label="Rendered H3 hook previews for rag-injection-fuzz"><figure class="am-clip"><img src="media/hooks/rag-injection-fuzz-hook-12s.webp" width="1280" height="720" loading="lazy" decoding="async" alt="Poster frame of the rendered H3 hook clip rag-injection-fuzz-hook-12s"><figcaption><a class="am-cplink" href="rag-attack-matrix.html">rag-injection-fuzz-hook-12s</a><span class="am-cpmeta">12s &middot; 1280x720 &middot; 265 KiB clip, 44 KiB poster</span><a class="am-cardplay am-cardplaylink" href="h3-clip-showcase.html">Play in the clip showcase</a></figcaption></figure></div></li>
+</ul>
+</section>
 <section id="am-player" aria-label="H3 hook video player">
 <h2 style="font-size:18px;margin:0 0 6px">Rendered H3 hook player</h2>
 <p class="am-lede" style="margin:0 0 8px">Select a hook node in the diagram
@@ -183,6 +233,87 @@ air-gap, zero off-policy references.</p>
     n.addEventListener('click', play);
     n.addEventListener('keydown', function(ev){
       if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play();}
+    });
+  });
+  /* wave89: badge rows -> clip-preview cards. Pointer users get the card on
+     hover (WCAG 1.4.13: dismiss delay, the card is a child of the row so the
+     pointer can travel into it, Escape dismisses and STAYS dismissed until
+     the pointer leaves). Keyboard/touch users open the same card by
+     activating the button — Enter/Space/tap toggle it. */
+  var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+  var rows = [].slice.call(document.querySelectorAll('.am-hkrow'));
+  var cardTimer = null;
+  function closeRow(r){
+    r.classList.remove('am-open');
+    var b = r.querySelector('.am-hkbtn');
+    if(b){b.setAttribute('aria-expanded','false');}
+  }
+  function openRow(r){
+    if(cardTimer){clearTimeout(cardTimer);cardTimer=null;}
+    rows.forEach(function(o){ if(o!==r){closeRow(o);} });
+    r.classList.add('am-open');
+    var b = r.querySelector('.am-hkbtn');
+    if(b){b.setAttribute('aria-expanded','true');}
+    status.textContent = r.getAttribute('data-tool') + ': ' +
+      r.getAttribute('data-count') + ' rendered clip(s), ' +
+      r.getAttribute('data-drawn') + ' painted in the diagram.';
+  }
+  function hideSoon(r){
+    if(cardTimer){clearTimeout(cardTimer);}
+    cardTimer = setTimeout(function(){ closeRow(r); cardTimer = null; }, 180);
+  }
+  function playClip(slug){
+    var v = document.getElementById('am-vid-'+slug);
+    vids.forEach(function(x){x.pause();x.classList.remove('am-playing');});
+    if(!v){status.textContent = slug + ' plays on the clip showcase page.';return;}
+    v.classList.add('am-playing');
+    var p = v.play();
+    if(p&&p.catch){p.catch(function(){degrade(v,slug);});}
+    clearTimeout(v._amto);
+    if(!v._amtu){v._amtu=1;v.addEventListener('timeupdate',function(){
+      if(v.currentTime>0){clearTimeout(v._amto);}
+    });}
+    v._amto = setTimeout(function(){ if(v.currentTime===0){degrade(v,slug);} }, 3500);
+    document.getElementById('am-player').scrollIntoView({block:'nearest'});
+  }
+  rows.forEach(function(r){
+    var btn = r.querySelector('.am-hkbtn');
+    var card = r.querySelector('.am-hkcard');
+    if(!btn || !card){return;}
+    if(card.children.length===0){
+      btn.setAttribute('aria-disabled','true');
+      return;
+    }
+    btn.addEventListener('click', function(){
+      if(r.classList.contains('am-open')){closeRow(r);}
+      else{r._dismissed=false;openRow(r);}
+    });
+    r.addEventListener('mouseenter', function(){
+      if(canHover && !r._dismissed){openRow(r);}
+    });
+    r.addEventListener('mouseleave', function(){
+      if(canHover){r._dismissed=false;hideSoon(r);}
+    });
+    /* closing on blur keeps the disclosure honest once focus leaves the row;
+       the card is a child of the row, so tabbing button -> card link stays */
+    r.addEventListener('focusout', function(){ setTimeout(function(){
+      if(!r.contains(document.activeElement) && !r.matches(':hover')){closeRow(r);}
+    }, 0); });
+    [].slice.call(card.querySelectorAll('.am-cardplay')).forEach(function(b){
+      var s = b.getAttribute('data-slug');
+      if(s){b.addEventListener('click', function(){ playClip(s); });}
+    });
+  });
+  /* WCAG 1.4.13 dismissible: Escape anywhere closes whatever is open and
+     keeps it closed while the pointer stays parked on that row. */
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Escape'){return;}
+    rows.forEach(function(o){
+      if(!o.classList.contains('am-open')){return;}
+      var hadFocus = o.contains(document.activeElement);
+      o._dismissed = true;
+      closeRow(o);
+      if(hadFocus){var b=o.querySelector('.am-hkbtn'); if(b){b.focus();}}
     });
   });
 })();

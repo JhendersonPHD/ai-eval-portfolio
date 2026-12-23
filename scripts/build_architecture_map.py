@@ -96,6 +96,48 @@ def hook_specs() -> dict:
     return specs
 
 
+def hook_inventory(names) -> dict:
+    """tool id -> every rendered 12s hook clip it owns, MEASURED ON DISK.
+
+    Sources: site/media/hooks/hooks.json (one clip per tool) plus the
+    showcase promo preview (site/h3-clip-showcase-data.js) whose owner comes
+    from H3_HOOKS. Byte sizes are read from the files, never from the
+    manifest, so a stale manifest cannot inflate a badge. Clips whose mp4 or
+    poster is missing are dropped rather than counted."""
+    inv = {n: [] for n in names}
+    rows = json.loads((SITE / "media/hooks/hooks.json").read_text(encoding="utf-8"))
+    clips = [(r["slug"], r.get("title"), r.get("deep_dive"),
+              r.get("duration_s", 12.0), r.get("width", 1280),
+              r.get("height", 720)) for r in rows]
+    known = {c[0] for c in clips}
+    for c in load_showcase():
+        mp4 = c.get("mp4") or ""
+        if mp4.startswith("media/hooks/") and mp4.endswith(".mp4"):
+            slug = Path(mp4).stem
+            if slug in H3_HOOKS and slug not in known:
+                clips.append((slug, H3_HOOKS[slug][0], c.get("deep_dive"),
+                              c.get("duration_s", 12.0), c.get("width", 1280),
+                              c.get("height", 720)))
+                known.add(slug)
+    for slug, owner, deep, dur, w, h in sorted(clips):
+        if owner not in inv:
+            continue
+        mp4 = SITE / "media/hooks" / f"{slug}.mp4"
+        poster = SITE / "media/hooks" / f"{slug}.webp"
+        if not mp4.exists() or not poster.exists():
+            continue
+        inv[owner].append({
+            "slug": slug,
+            "bytes": mp4.stat().st_size,
+            "poster_bytes": poster.stat().st_size,
+            "duration_s": float(dur),
+            "width": int(w),
+            "height": int(h),
+            "deep": (deep or "").replace("../", "", 1) or "h3-clip-showcase.html",
+        })
+    return inv
+
+
 def island_target(href: str) -> str:
     return ("oss-tools-hub.html" + href) if href.startswith("#") else href
 
@@ -170,6 +212,12 @@ def build() -> str:
     assert len(h3) == 4, f"expected 4 rendered H3 hooks on disk, got {len(h3)}"
     for v in h3.values():
         assert v[0] in names, f"hook owner {v[0]} not an OSS tool"
+    inventory = hook_inventory(names)
+    n_clips = sum(len(v) for v in inventory.values())
+    drawn = {cl["slug"] for v in inventory.values() for cl in v}
+    assert set(h3) <= drawn, (
+        f"diagram hook layer names clips the inventory does not hold: "
+        f"{sorted(set(h3) - drawn)}")
 
     # ---- deterministic layout ----
     NW, NH = 250, 58
@@ -281,6 +329,53 @@ def build() -> str:
     deep_links = "".join(
         f'<a class="am-dl" href="oss-tools/{t["id"]}/">oss-tools/{esc(t["id"])}</a>' for t in tools)
 
+    # ---- wave89: per-tool H3 hook count badge rows + clip-preview cards ----
+    drawn_by_tool: dict[str, list] = {}
+    for slug, (tid, _note) in h3.items():
+        drawn_by_tool.setdefault(tid, []).append(slug)
+    hook_rows = []
+    for t in tools:
+        tid = t["id"]
+        clips = inventory[tid]
+        nd = len(drawn_by_tool.get(tid, []))
+        swatch = cat_color.get(t["cat"], "#94a3b8")
+        cards = []
+        for cl in clips:
+            meta = (f'{cl["duration_s"]:g}s &middot; {cl["width"]}x{cl["height"]} '
+                    f'&middot; {cl["bytes"] / 1024:.0f} KiB clip, '
+                    f'{cl["poster_bytes"] / 1024:.0f} KiB poster')
+            if cl["slug"] in hook_keys:
+                foot = (f'<button type="button" class="am-cardplay" '
+                        f'data-slug="{esc(cl["slug"])}">'
+                        f'Play in the diagram player</button>')
+            else:
+                foot = (f'<a class="am-cardplay am-cardplaylink" '
+                        f'href="h3-clip-showcase.html">Play in the clip showcase</a>')
+            cards.append(
+                f'<figure class="am-clip">'
+                f'<img src="media/hooks/{esc(cl["slug"])}.webp" width="1280" height="720" '
+                f'loading="lazy" decoding="async" '
+                f'alt="Poster frame of the rendered H3 hook clip {esc(cl["slug"])}">'
+                f'<figcaption>'
+                f'<a class="am-cplink" href="{esc(cl["deep"])}">{esc(cl["slug"])}</a>'
+                f'<span class="am-cpmeta">{meta}</span>'
+                f'{foot}</figcaption></figure>')
+        n = len(clips)
+        badge = f'{n} clip' + ('s' if n != 1 else '') if n else 'no clip yet'
+        empty = ' data-empty="1"' if not n else ''
+        hook_rows.append(
+            f'<li class="am-hkrow" data-tool="{esc(tid)}" data-count="{n}" '
+            f'data-drawn="{nd}">'
+            f'<button type="button" class="am-hkbtn" aria-expanded="false" '
+            f'aria-controls="am-hkcard-{esc(tid)}">'
+            f'<span class="am-hkname"><span class="am-swatch" '
+            f'style="background:{swatch}"></span>{esc(tid)}</span>'
+            f'<span class="am-hkmeta"><span class="am-badge"{empty}>{badge}</span>'
+            f'<span class="am-drawn">{nd} in diagram</span></span></button>'
+            f'<div class="am-hkcard" id="am-hkcard-{esc(tid)}" role="group" '
+            f'aria-label="Rendered H3 hook previews for {esc(tid)}">'
+            f'{"".join(cards)}</div></li>')
+    hook_rows_html = "".join(hook_rows)
     js = """
 (function(){
   var tools = [].slice.call(document.querySelectorAll('.am-tool'));
@@ -353,6 +448,87 @@ def build() -> str:
       if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play();}
     });
   });
+  /* wave89: badge rows -> clip-preview cards. Pointer users get the card on
+     hover (WCAG 1.4.13: dismiss delay, the card is a child of the row so the
+     pointer can travel into it, Escape dismisses and STAYS dismissed until
+     the pointer leaves). Keyboard/touch users open the same card by
+     activating the button — Enter/Space/tap toggle it. */
+  var canHover = !!(window.matchMedia && window.matchMedia('(hover: hover)').matches);
+  var rows = [].slice.call(document.querySelectorAll('.am-hkrow'));
+  var cardTimer = null;
+  function closeRow(r){
+    r.classList.remove('am-open');
+    var b = r.querySelector('.am-hkbtn');
+    if(b){b.setAttribute('aria-expanded','false');}
+  }
+  function openRow(r){
+    if(cardTimer){clearTimeout(cardTimer);cardTimer=null;}
+    rows.forEach(function(o){ if(o!==r){closeRow(o);} });
+    r.classList.add('am-open');
+    var b = r.querySelector('.am-hkbtn');
+    if(b){b.setAttribute('aria-expanded','true');}
+    status.textContent = r.getAttribute('data-tool') + ': ' +
+      r.getAttribute('data-count') + ' rendered clip(s), ' +
+      r.getAttribute('data-drawn') + ' painted in the diagram.';
+  }
+  function hideSoon(r){
+    if(cardTimer){clearTimeout(cardTimer);}
+    cardTimer = setTimeout(function(){ closeRow(r); cardTimer = null; }, 180);
+  }
+  function playClip(slug){
+    var v = document.getElementById('am-vid-'+slug);
+    vids.forEach(function(x){x.pause();x.classList.remove('am-playing');});
+    if(!v){status.textContent = slug + ' plays on the clip showcase page.';return;}
+    v.classList.add('am-playing');
+    var p = v.play();
+    if(p&&p.catch){p.catch(function(){degrade(v,slug);});}
+    clearTimeout(v._amto);
+    if(!v._amtu){v._amtu=1;v.addEventListener('timeupdate',function(){
+      if(v.currentTime>0){clearTimeout(v._amto);}
+    });}
+    v._amto = setTimeout(function(){ if(v.currentTime===0){degrade(v,slug);} }, 3500);
+    document.getElementById('am-player').scrollIntoView({block:'nearest'});
+  }
+  rows.forEach(function(r){
+    var btn = r.querySelector('.am-hkbtn');
+    var card = r.querySelector('.am-hkcard');
+    if(!btn || !card){return;}
+    if(card.children.length===0){
+      btn.setAttribute('aria-disabled','true');
+      return;
+    }
+    btn.addEventListener('click', function(){
+      if(r.classList.contains('am-open')){closeRow(r);}
+      else{r._dismissed=false;openRow(r);}
+    });
+    r.addEventListener('mouseenter', function(){
+      if(canHover && !r._dismissed){openRow(r);}
+    });
+    r.addEventListener('mouseleave', function(){
+      if(canHover){r._dismissed=false;hideSoon(r);}
+    });
+    /* closing on blur keeps the disclosure honest once focus leaves the row;
+       the card is a child of the row, so tabbing button -> card link stays */
+    r.addEventListener('focusout', function(){ setTimeout(function(){
+      if(!r.contains(document.activeElement) && !r.matches(':hover')){closeRow(r);}
+    }, 0); });
+    [].slice.call(card.querySelectorAll('.am-cardplay')).forEach(function(b){
+      var s = b.getAttribute('data-slug');
+      if(s){b.addEventListener('click', function(){ playClip(s); });}
+    });
+  });
+  /* WCAG 1.4.13 dismissible: Escape anywhere closes whatever is open and
+     keeps it closed while the pointer stays parked on that row. */
+  document.addEventListener('keydown', function(ev){
+    if(ev.key !== 'Escape'){return;}
+    rows.forEach(function(o){
+      if(!o.classList.contains('am-open')){return;}
+      var hadFocus = o.contains(document.activeElement);
+      o._dismissed = true;
+      closeRow(o);
+      if(hadFocus){var b=o.querySelector('.am-hkbtn'); if(b){b.focus();}}
+    });
+  });
 })();
 """
 
@@ -403,6 +579,44 @@ vertical-align:-1px}
 border-radius:8px;padding:6px 10px;font-size:13px;background:var(--panel)}
 .am-dl:hover,.am-dl:focus-visible{text-decoration:underline;outline:2px solid var(--accent);
 outline-offset:1px}
+/* mm2 wave 89: per-tool H3 hook count badge rows. The diagram paints only
+   the 4 H3-corridor hooks, so the rows carry the on-disk truth (9 clips) and
+   each row opens a clip-preview card. WCAG 1.4.13: the card is a CHILD of the
+   row, so the pointer can travel into it (hoverable), it never auto-times
+   out (persistent) and Escape closes it (dismissible). */
+#am-hooks{margin:16px 0 0}
+.am-hkrows{list-style:none;margin:8px 0 0;padding:0;display:grid;gap:8px}
+.am-hkrow{position:relative}
+.am-hkbtn{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;width:100%;
+min-height:44px;padding:8px 12px;font:inherit;color:var(--txt);text-align:left;cursor:pointer;
+background:var(--panel);border:1px solid var(--line);border-radius:10px}
+.am-hkbtn:hover{border-color:var(--accent)}
+.am-hkbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px;
+border-color:var(--accent)}
+.am-hkname{font-weight:600}
+.am-hkmeta{display:flex;align-items:center;gap:10px;margin-left:auto}
+.am-badge{padding:2px 10px;border-radius:999px;font-size:13px;font-weight:700;
+background:#1c1626;border:1px solid #5b3a6e;color:#f5e8ff;white-space:nowrap}
+.am-badge[data-empty="1"]{background:var(--panel);border-style:dashed;
+border-color:var(--line);color:var(--sub);font-weight:600}
+.am-drawn{font-size:12.5px;color:var(--sub);white-space:nowrap}
+.am-hkcard{display:none;position:absolute;z-index:20;left:0;top:calc(100% + 6px);
+width:min(640px,100%);gap:12px;padding:12px;background:#0f141d;
+border:1px solid var(--accent);border-radius:12px;box-shadow:0 10px 26px rgba(0,0,0,.6)}
+.am-hkrow.am-open>.am-hkcard{display:flex;flex-wrap:wrap}
+.am-clip{margin:0;padding:0;border:0;background:none;flex:1 1 240px;min-width:0}
+.am-clip img{display:block;width:100%;max-width:300px;height:auto;border-radius:8px;
+background:#000;border:1px solid var(--line)}
+.am-clip figcaption{display:grid;gap:4px;margin-top:6px;font-size:13px}
+.am-cplink{color:var(--accent);text-decoration:none;word-break:break-all}
+.am-cplink:hover,.am-cplink:focus-visible{text-decoration:underline}
+.am-cpmeta{color:var(--sub);font-size:12.5px}
+.am-cardplay{justify-self:start;min-height:44px;padding:6px 12px;font:inherit;font-size:13px;
+color:#0b0d12;background:var(--accent);border:1px solid var(--accent);border-radius:8px;
+cursor:pointer;font-weight:600}
+.am-cardplay:hover,.am-cardplay:focus-visible{background:#7df3e0}
+.am-cardplaylink{display:inline-block;text-decoration:none;line-height:1.35}
+.am-cardplay:focus-visible,a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* mm2 wave 85: the page ships no style.css, so the three breadcrumb
    anchors (Portfolio / OSS hub / H3 showcase) fell through to the UA
    `outline:auto 1px` ring — measured invisible against the dark palette.
@@ -410,7 +624,10 @@ outline-offset:1px}
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 @media (max-width:640px){.am-title{font-size:16px}.am-sub{font-size:12px}
-.am-isl,.am-hk{font-size:14px}.am-head{font-size:17px}}
+.am-isl,.am-hk{font-size:14px}.am-head{font-size:17px}
+.am-hkmeta{margin-left:0}
+.am-hkcard{position:static;width:100%;margin-top:6px;box-shadow:none}
+.am-clip img{max-width:100%}}
 """
 
     n_isles = sum(len(t["explorers"]) for t in tools)  # wave85: was hardcoded
@@ -461,6 +678,15 @@ highlight exactly its islands and hooks; click a hook to play the file from
 {''.join(tool_nodes)}
 </svg>
 </figure>
+<section id="am-hooks" aria-label="Per-tool H3 hook inventory">
+<h2 style="font-size:18px;margin:0 0 4px">H3 hook inventory by tool</h2>
+<p class="am-lede" style="margin:0">The diagram paints the {len(h3)} hooks on the H3
+corridor; the {n_clips} clips below are every rendered hook measured on disk under
+<code>site/media/hooks/</code>. Hover, focus or tap a row to open its clip-preview card.</p>
+<ul class="am-hkrows">
+{hook_rows_html}
+</ul>
+</section>
 <section id="am-player" aria-label="H3 hook video player">
 <h2 style="font-size:18px;margin:0 0 6px">Rendered H3 hook player</h2>
 <p class="am-lede" style="margin:0 0 8px">Select a hook node in the diagram
