@@ -65,16 +65,29 @@ CLI:
     --input PATH   diff JSON (required)
     --out PATH     write HTML here (atomic mkstemp+rename; default stdout)
     --title TEXT   override the page title
-    --json         compact one-line {"sha256","bytes","rows"} payload
+    --csv-out PATH write the round-trip CSV export here (atomic; header =
+                   EXPORT_COLUMNS; missing values -> empty cell)
+    --json-out PATH write the round-trip JSON export document here (atomic;
+                   {"schema", "columns", "rows"} compact, no clock)
+    --json         compact one-line {"sha256","bytes","rows"[,"export_rows"]}
+
+Round-trip export law (wave 448): the CSV and JSON exports carry the SAME
+rows under the SAME worst-status-first sort law as the HTML table; an empty
+CSV cell == a JSON ``null``; re-parsing either export yields identical
+rows; both serializers are byte-deterministic (no clock, no network).
 
 Importable API: ``build_html(payload, title=None)`` returns
-``(html_text, violations)``.
+``(html_text, violations)``; ``build_export(payload)`` returns
+``(export_items, violations)``; ``rows_to_csv`` / ``export_json_doc`` are
+the two serializers.
 """
 from __future__ import annotations
 
 import argparse
+import csv
 import hashlib
 import html
+import io
 import json
 import sys
 import tempfile
@@ -82,6 +95,11 @@ from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
 SCHEMA = "l3-portfolio/oss-benchmark-diff/v1"
+EXPORT_SCHEMA = "l3-portfolio/oss-benchmark-diff-export/v1"
+# Round-trip column law (wave 448) — order is pinned by the CSV header.
+EXPORT_COLUMNS = ("baseline_label", "candidate_label", "tool", "key",
+                  "label", "baseline_value", "candidate_value", "delta",
+                  "status")
 
 # w80 dark palette (shared with oss_benchmark_compare_svg.py).
 BG = "#0f1319"
@@ -150,8 +168,8 @@ def _fmt_delta(delta: float) -> str:
     return f"{delta:+g}"
 
 
-def _atomic_write(path: Path, text: str) -> None:
-    fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=".html.tmp")
+def _atomic_write(path: Path, text: str, suffix: str = ".html.tmp") -> None:
+    fd, tmp = tempfile.mkstemp(dir=str(path.parent), suffix=suffix)
     try:
         with open(fd, "w", encoding="utf-8") as fh:
             fh.write(text)
@@ -264,15 +282,17 @@ def _tool_display(name: str, b_ver: Optional[str], c_ver: Optional[str]) -> str:
     return out
 
 
-def build_html(
-    payload: Any, title: Optional[str] = None
-) -> Tuple[str, List[Dict[str, Any]]]:
-    """Render the diff-table HTML. Returns (html, violations)."""
+def _parse_payload(
+    payload: Any,
+) -> Tuple[Optional[Dict[str, Any]], Optional[Dict[str, Any]],
+           List[str], List[Dict[str, Any]]]:
+    """Schema + snapshot parse law. Returns ``(base, cand, tool_order,
+    violations)``; ``base``/``cand`` are None when the payload is unusable."""
     violations: List[Dict[str, Any]] = []
     if not isinstance(payload, dict) or payload.get("schema") != SCHEMA:
         violations.append(_violation(-1, "bad_schema",
                                      f"schema must be '{SCHEMA}'"))
-        return "", violations
+        return None, None, [], violations
 
     snaps: List[Optional[Dict[str, Any]]] = []
     for idx, name in enumerate(SNAP_NAMES):
@@ -284,7 +304,7 @@ def build_html(
         else:
             snaps.append(_parse_snapshot(snap, idx, violations))
     if any(s is None for s in snaps):
-        return "", violations
+        return None, None, [], violations
 
     base, cand = snaps[0], snaps[1]
 
@@ -293,7 +313,15 @@ def build_html(
     for name in cand["order"]:
         if name not in tool_order:
             tool_order.append(name)
+    return base, cand, tool_order, violations
 
+
+def _build_rows(
+    base: Dict[str, Any], cand: Dict[str, Any], tool_order: List[str]
+) -> List[Dict[str, Any]]:
+    """Diff-row law — one row per (tool, metric key), sorted worst-status-
+    first. Rows carry BOTH display text (HTML) and raw values (CSV/JSON
+    export round-trip, wave 448)."""
     rows: List[Dict[str, Any]] = []
     for t_i, name in enumerate(tool_order):
         b_tool = base["tools"].get(name)
@@ -325,7 +353,11 @@ def build_html(
                 delta = None
                 status = "removed"
             rows.append({
-                "tool_idx": t_i, "key": key, "label": label, "status": status,
+                "tool_idx": t_i, "tool": name,
+                "key": key, "label": label, "status": status,
+                "base_val": bm["value"] if bm else None,
+                "cand_val": cm["value"] if cm else None,
+                "delta_val": delta,
                 "base_text": _fmt_val(bm["value"]) if bm else "\u2014",
                 "cand_text": _fmt_val(cm["value"]) if cm else "\u2014",
                 "delta_text": _fmt_delta(delta) if delta is not None else "\u2014",
@@ -337,6 +369,17 @@ def build_html(
             })
 
     rows.sort(key=lambda r: (STATUS_RANK[r["status"]], r["tool_idx"], r["key"]))
+    return rows
+
+
+def build_html(
+    payload: Any, title: Optional[str] = None
+) -> Tuple[str, List[Dict[str, Any]]]:
+    """Render the diff-table HTML. Returns (html, violations)."""
+    base, cand, tool_order, violations = _parse_payload(payload)
+    if violations:
+        return "", violations
+    rows = _build_rows(base, cand, tool_order)
 
     page_title = title or (payload.get("title") if isinstance(payload.get("title"), str)
                            and payload["title"].strip() else None) \
@@ -390,12 +433,71 @@ def build_html(
     return doc, violations
 
 
+def _project_export(
+    rows: List[Dict[str, Any]], base_label: str, cand_label: str
+) -> List[Dict[str, Any]]:
+    """Export projection: one dict per row, EXPORT_COLUMNS order. Missing
+    values are ``None`` (CSV: empty cell; JSON: null)."""
+    items: List[Dict[str, Any]] = []
+    for r in rows:
+        items.append({
+            "baseline_label": base_label,
+            "candidate_label": cand_label,
+            "tool": r["tool"],
+            "key": r["key"],
+            "label": r["label"],
+            "baseline_value": r["base_val"],
+            "candidate_value": r["cand_val"],
+            "delta": r["delta_val"],
+            "status": r["status"],
+        })
+    return items
+
+
+def rows_to_csv(items: List[Dict[str, Any]]) -> str:
+    """Round-trip CSV serializer: QUOTE_MINIMAL, ``\\n`` line terminator,
+    missing value -> empty cell. Byte-deterministic (no clock)."""
+    buf = io.StringIO(newline="")
+    w = csv.writer(buf, lineterminator="\n")
+    w.writerow(list(EXPORT_COLUMNS))
+    for it in items:
+        w.writerow(["" if it[c] is None else it[c] for c in EXPORT_COLUMNS])
+    return buf.getvalue()
+
+
+def export_json_doc(items: List[Dict[str, Any]]) -> str:
+    """Round-trip JSON serializer: compact ``{"schema","columns","rows"}``
+    document with ``null`` for missing values. Byte-deterministic."""
+    return json.dumps(
+        {"schema": EXPORT_SCHEMA, "columns": list(EXPORT_COLUMNS),
+         "rows": items},
+        separators=(",", ":"),
+    ) + "\n"
+
+
+def build_export(
+    payload: Any,
+) -> Tuple[List[Dict[str, Any]], List[Dict[str, Any]]]:
+    """``(export_items, violations)`` — same parse + worst-status-first
+    sort laws as ``build_html`` (wave 448 round-trip law)."""
+    base, cand, tool_order, violations = _parse_payload(payload)
+    if violations:
+        return [], violations
+    return _project_export(_build_rows(base, cand, tool_order),
+                           base["label"], cand["label"]), []
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     ap.add_argument("--input", required=True,
                     help=f"diff JSON (schema {SCHEMA})")
-    ap.add_argument("--out", default="", help="write HTML here (atomic); default stdout")
+    ap.add_argument("--out", default="",
+                    help="write HTML here (atomic); default stdout")
     ap.add_argument("--title", default="", help="override the page title")
+    ap.add_argument("--csv-out", default="",
+                    help="write the round-trip CSV export here (atomic)")
+    ap.add_argument("--json-out", default="",
+                    help="write the round-trip JSON export doc here (atomic)")
     ap.add_argument("--json", action="store_true",
                     help="compact sha256/bytes/rows payload on stdout")
     args = ap.parse_args(argv)
@@ -419,20 +521,36 @@ def main(argv: Optional[List[str]] = None) -> int:
                   file=sys.stderr)
         return 2
 
+    exp_items: Optional[List[Dict[str, Any]]] = None
+    if args.csv_out or args.json_out:
+        exp_items, _ = build_export(payload)
+
     if args.out:
         out_path = Path(args.out)
         out_path.parent.mkdir(parents=True, exist_ok=True)
         _atomic_write(out_path, doc)
-    elif not args.json:
+    if args.csv_out:
+        csv_path = Path(args.csv_out)
+        csv_path.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(csv_path, rows_to_csv(exp_items or []),
+                      suffix=".csv.tmp")
+    if args.json_out:
+        json_path = Path(args.json_out)
+        json_path.parent.mkdir(parents=True, exist_ok=True)
+        _atomic_write(json_path, export_json_doc(exp_items or []),
+                      suffix=".json.tmp")
+    if not (args.out or args.csv_out or args.json_out or args.json):
         sys.stdout.write(doc)
 
     if args.json:
-        print(json.dumps(
-            {"sha256": hashlib.sha256(doc.encode("utf-8")).hexdigest(),
-             "bytes": len(doc.encode("utf-8")),
-             "rows": doc.count("<tr><th scope=\"row\">")},
-            separators=(",", ":"),
-        ))
+        summary: Dict[str, Any] = {
+            "sha256": hashlib.sha256(doc.encode("utf-8")).hexdigest(),
+            "bytes": len(doc.encode("utf-8")),
+            "rows": doc.count("<tr><th scope=\"row\">"),
+        }
+        if exp_items is not None:
+            summary["export_rows"] = len(exp_items)
+        print(json.dumps(summary, separators=(",", ":")))
     return 0
 
 

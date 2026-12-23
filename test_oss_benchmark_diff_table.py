@@ -224,3 +224,108 @@ def test_dogfood_byte_equality():
     r = _run(["--input", str(EXAMPLE)])
     assert r.returncode == 0, r.stderr
     assert r.stdout == DOGFOOD.read_text(encoding="utf-8")
+
+
+# ---- wave 448: CSV/JSON round-trip export ----
+
+EXPORT_SCHEMA = "l3-portfolio/oss-benchmark-diff-export/v1"
+COLUMNS = ["baseline_label", "candidate_label", "tool", "key", "label",
+           "baseline_value", "candidate_value", "delta", "status"]
+NUMERIC = ("baseline_value", "candidate_value", "delta")
+
+
+def _csv_rows(text):
+    import csv
+    import io
+    rd = csv.DictReader(io.StringIO(text))
+    assert rd.fieldnames == COLUMNS
+    out = []
+    for r in rd:
+        row = {}
+        for c in COLUMNS:
+            v = r[c]
+            if c in NUMERIC:
+                row[c] = float(v) if v != "" else None
+            else:
+                row[c] = v
+        out.append(row)
+    return out
+
+
+def test_csv_json_export_flags_and_roundtrip(tmp_path):
+    csv_path = tmp_path / "diff.csv"
+    json_path = tmp_path / "diff.json"
+    r = _run(["--input", str(EXAMPLE),
+              "--csv-out", str(csv_path), "--json-out", str(json_path)])
+    assert r.returncode == 0, r.stderr
+    # stdout law: any explicit output flag suppresses the HTML dump
+    assert r.stdout == ""
+    csv_text = csv_path.read_text(encoding="utf-8")
+    doc = json.loads(json_path.read_text(encoding="utf-8"))
+    assert doc["schema"] == EXPORT_SCHEMA
+    assert doc["columns"] == COLUMNS
+    assert csv_text.startswith(",".join(COLUMNS) + "\n")
+    # round-trip identity: re-parsed CSV == JSON export rows, exactly
+    assert _csv_rows(csv_text) == doc["rows"]
+    assert len(doc["rows"]) > 0
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_export_missing_value_null_law(tmp_path):
+    m = _mod()
+    payload = _doc([_tool("a", [_metric("m", "M", 5.0)])],
+                   [_tool("a", [_metric("m", "M", 5.0)]),
+                    _tool("b", [_metric("m", "M", 1.0)])])
+    items, viols = m.build_export(payload)
+    assert viols == []
+    added = [it for it in items if it["status"] == "added"]
+    assert len(added) == 1
+    assert added[0]["baseline_value"] is None and added[0]["delta"] is None
+    # empty CSV cell == JSON null (round-trip law)
+    row = [r for r in _csv_rows(m.rows_to_csv(items))
+           if r["status"] == "added"][0]
+    assert row["baseline_value"] is None and row["delta"] is None
+    assert row["tool"] == "b"
+
+
+def test_export_determinism(tmp_path):
+    for flag, name in (("--csv-out", "d.csv"), ("--json-out", "d.json")):
+        a, b = tmp_path / (name + "a"), tmp_path / (name + "b")
+        r1 = _run(["--input", str(EXAMPLE), flag, str(a)])
+        r2 = _run(["--input", str(EXAMPLE), flag, str(b)])
+        assert r1.returncode == r2.returncode == 0
+        assert a.read_bytes() == b.read_bytes()
+    assert not list(tmp_path.glob("*.tmp"))
+
+
+def test_export_sort_worst_first_and_table_parity():
+    m = _mod()
+    payload = _example()
+    items, viols = m.build_export(payload)
+    assert viols == []
+    ranks = [m.STATUS_RANK[it["status"]] for it in items]
+    assert ranks == sorted(ranks)  # worst status first
+    doc, _ = m.build_html(payload)
+    # parity law: one export row per HTML table row
+    assert len(items) == doc.count('<tr><th scope="row">')
+
+
+def test_export_violations_rc2_no_files(tmp_path):
+    bad = tmp_path / "bad.json"
+    bad.write_text('{"schema": "nope"}', encoding="utf-8")
+    csv_path = tmp_path / "x.csv"
+    json_path = tmp_path / "x.json"
+    r = _run(["--input", str(bad),
+              "--csv-out", str(csv_path), "--json-out", str(json_path)])
+    assert r.returncode == 2 and "bad_schema" in r.stderr
+    assert not csv_path.exists() and not json_path.exists()
+
+
+def test_json_summary_export_rows(tmp_path):
+    r = _run(["--input", str(EXAMPLE), "--json",
+              "--json-out", str(tmp_path / "d.json")])
+    assert r.returncode == 0, r.stderr
+    summary = json.loads(r.stdout)
+    assert summary["export_rows"] == summary["rows"]
+    assert summary["rows"] > 0
+    assert "sha256" in summary and "bytes" in summary
