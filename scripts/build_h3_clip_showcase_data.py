@@ -14,6 +14,26 @@ ROOT = Path(__file__).resolve().parent.parent
 SITE = ROOT / "site"
 OUT = SITE / "h3-clip-showcase-data.js"
 HOOKS = json.loads((SITE / "media/hooks/hooks.json").read_text(encoding="utf-8"))
+# Wave 79 (mm2): the rendered H3 promo preview. Not in hooks.json (that file
+# is owned by the social-hook renderer, 723cdd1); declared here so the shelf
+# stays a single generated artefact. Bytes are read from disk, never hardcoded.
+PROMO = {
+    "tool_id": "h3-promo-w351",
+    "kind": "promo-preview",
+    "mp4": "media/hooks/h3-promo-w351-preview-12s.mp4",
+    "poster": "media/hooks/h3-promo-w351-preview-12s.webp",
+    "title": "H3 Promo Preview (w351)",
+    "description": "Rendered MiniMax H3 promo preview: circuit-board calculator bot assembles from schematic shards under an amber laser-grid scan.",
+    "duration_s": 12.0,
+    "backend": "minimax_h3_ref2v_turbo_4step",
+    "deep_dive": "oss-tools-hub.html",
+    "beats": [
+        ("0.0-3.0", "hook", "A glowing circuit-board calculator bot assembles itself from floating schematic shards over a dark glass UI", "single-subject motion · slow push-in"),
+        ("3.0-6.0", "mechanism", "An amber laser-grid scan sweeps across the holographic panel while the keypad tiles settle into place", "teal + amber accent lighting"),
+        ("6.0-9.0", "metric", "High-contrast studio lighting holds the assembled bot against the dark glass console", "no on-screen text"),
+        ("9.0-12.0", "decision", "The camera push-in resolves on the finished bot as the scan completes", "12s preview · 1280x720 · 24 fps"),
+    ],
+}
 MANIFEST = {d["slug"]: d for d in json.loads((SITE / "media/videos/manifest.json").read_text(encoding="utf-8"))}
 
 
@@ -143,15 +163,35 @@ def build() -> dict:
                 assert p.is_file(), f"missing {p}"
                 assert p.stat().st_size > 0
         clips.append(clip)
+
+    # Wave 79: the rendered H3 promo preview shelf card (bytes measured on disk).
+    promo_mp4 = SITE / PROMO["mp4"]
+    promo_poster = SITE / PROMO["poster"]
+    assert promo_mp4.is_file() and promo_mp4.stat().st_size > 0
+    assert promo_poster.is_file() and promo_poster.stat().st_size > 0
+    clips.append({
+        "tool_id": PROMO["tool_id"], "title": PROMO["title"], "description": PROMO["description"],
+        "kind": PROMO["kind"], "mp4": PROMO["mp4"], "poster": PROMO["poster"],
+        "duration_s": PROMO["duration_s"], "backend": PROMO["backend"],
+        "mp4_bytes": promo_mp4.stat().st_size, "poster_bytes": promo_poster.stat().st_size,
+        "deep_dive": PROMO["deep_dive"],
+        "storyboard": {
+            "slug": PROMO["tool_id"] + "-12s",
+            "title": PROMO["title"] + " — 12s storyboard",
+            "source": "shelf-authored (h3-clips/specs/h3_promo_w351.spec.json)",
+            "shots": custom_beats(PROMO["beats"]),
+        },
+    })
     return {
         "schema": "l3-portfolio/h3-clip-showcase-data/v1",
-        "generated_from": "site/media/hooks/hooks.json + site/media/videos/manifest.json + notes/video-storyboards*.json",
+        "generated_from": "site/media/hooks/hooks.json + site/media/videos/manifest.json + notes/video-storyboards*.json + h3_promo_w351 preview",
         "air_gap": "strict L3 SFW: base + minimax_h3_ref2v_turbo_4step only; zero off-policy references; abstract tech visuals",
         "counts": {
             "tools": len(clips),
             "h3_12s": sum(c["kind"] == "h3-12s" for c in clips),
             "explainer_30s": sum(c["kind"] == "explainer-30s" for c in clips),
             "storyboard_only": sum(c["kind"] == "storyboard-only" for c in clips),
+            "promo_preview": sum(c["kind"] == "promo-preview" for c in clips),
             "storyboard_shots": sum(len(c["storyboard"]["shots"]) for c in clips),
         },
         "clips": clips,

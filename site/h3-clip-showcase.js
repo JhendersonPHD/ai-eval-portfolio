@@ -21,7 +21,7 @@
   var metaEl = document.getElementById("hs-player-meta");
   var kindEl = document.getElementById("hs-player-kind");
   var state = { filter: "all", query: "", tool: null, beat: 0, playing: false, timer: null };
-  var KIND_LABEL = { "h3-12s": "12s H3 hook", "explainer-30s": "30s explainer MP4", "storyboard-only": "Storyboard only" };
+  var KIND_LABEL = { "h3-12s": "12s H3 hook", "explainer-30s": "30s explainer MP4", "storyboard-only": "Storyboard only", "promo-preview": "12s H3 promo preview" };
 
   function esc(s) {
     return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) {
@@ -48,12 +48,39 @@
     card.setAttribute("data-fallback", "poster");
     var fb = card.querySelector(".hs-fallback");
     var v = card.querySelector("video");
+    var b = card.querySelector("[data-play]");
     if (fb) {
       fb.hidden = false;
       var note = fb.querySelector(".hs-fb-note");
       if (note) note.textContent = "Poster failed to load — fallback card shown.";
     }
     if (v) v.hidden = true;
+    if (b) b.hidden = true;
+  }
+  function syncPlayBtn(v, b) {
+    var playing = !v.paused && !v.ended;
+    var title = b.getAttribute("data-title") || "clip";
+    b.setAttribute("aria-pressed", playing ? "true" : "false");
+    b.setAttribute("aria-label", (playing ? "Pause " : "Play ") + title + " clip");
+    var glyph = b.querySelector("span");
+    if (glyph) glyph.textContent = playing ? "⏸" : "▶";
+  }
+  function wirePlay(card) {
+    var v = card.querySelector("video");
+    var b = card.querySelector("[data-play]");
+    if (!v || !b || b.getAttribute("data-wired")) return;
+    b.setAttribute("data-wired", "1");
+    b.addEventListener("click", function () {
+      if (v.paused || v.ended) {
+        var p = v.play();
+        if (p && typeof p.catch === "function") p.catch(function () { syncPlayBtn(v, b); });
+      } else {
+        v.pause();
+      }
+    });
+    ["play", "pause", "ended"].forEach(function (ev) {
+      v.addEventListener(ev, function () { syncPlayBtn(v, b); });
+    });
   }
   function probeCard(card) {
     var c = clipFor(card.getAttribute("data-tool"));
@@ -68,17 +95,21 @@
   }
 
   function cardHtml(c) {
-    var kindCls = c.kind === "h3-12s" ? "is-h3" : (c.kind === "storyboard-only" ? "is-slot" : "");
+    var kindCls = c.kind === "h3-12s" ? "is-h3" : (c.kind === "storyboard-only" ? "is-slot" : (c.kind === "promo-preview" ? "is-promo" : ""));
     var hasSlot = !!(c.mp4 && c.poster);
     var fallback = '<div class="hs-fallback"' + (hasSlot ? " hidden" : "") + '>' +
       '<span class="hs-fallback-mark" aria-hidden="true">▶</span>' +
       '<b>' + esc(c.title) + '</b>' +
       '<span class="hs-fb-note">' + (hasSlot ? 'Poster fallback ready.' : 'MP4 slot pending — storyboard player ready.') + '</span>' +
       '<small>Strict L3 SFW · local asset only</small></div>';
+    var playBtn = hasSlot
+      ? '<button type="button" class="hs-play-btn" data-play data-title="' + esc(c.title) + '" aria-pressed="false" aria-label="Play ' + esc(c.title) + ' clip">' +
+        '<span aria-hidden="true">▶</span></button>'
+      : "";
     var media = hasSlot
       ? '<video controls preload="none" playsinline width="1280" height="720" poster="' + esc(c.poster) + '" aria-label="' + esc(c.title) + ' clip">' +
         '<source src="' + esc(c.mp4) + '" type="video/mp4">' +
-        'Your browser cannot play this clip. <a href="' + esc(c.mp4) + '">Download MP4</a></video>' + fallback
+        'Your browser cannot play this clip. <a href="' + esc(c.mp4) + '">Download MP4</a></video>' + playBtn + fallback
       : '<video controls preload="none" playsinline width="1280" height="720" hidden aria-label="' + esc(c.title) + ' clip (slot pending)"></video>' + fallback;
     var links = '<button type="button" class="hs-sb-btn" data-sb="' + esc(c.tool_id) + '">Storyboard</button>';
     if (c.mp4) links += '<a class="hs-link" href="' + esc(c.mp4) + '" download>MP4</a>';
@@ -108,6 +139,7 @@
     Array.prototype.forEach.call(grid.querySelectorAll(".hs-card"), function (card) {
       var btn = card.querySelector("[data-sb]");
       if (btn) btn.addEventListener("click", function () { showStoryboard(btn.getAttribute("data-sb")); });
+      wirePlay(card);
       if (!card.hasAttribute("data-fallback")) probeCard(card);
     });
   }
@@ -193,6 +225,8 @@
   document.getElementById("hs-count-tools").textContent = String(D.counts.tools);
   document.getElementById("hs-count-h3").textContent = String(D.counts.h3_12s);
   document.getElementById("hs-count-mp4").textContent = String(D.clips.filter(function (c) { return !!c.mp4; }).length);
+  var promoBadge = document.getElementById("hs-count-promo");
+  if (promoBadge) promoBadge.textContent = String(D.counts.promo_preview || 0);
   render();
   if (D.clips.length) showStoryboard(D.clips[0].tool_id, false);
 

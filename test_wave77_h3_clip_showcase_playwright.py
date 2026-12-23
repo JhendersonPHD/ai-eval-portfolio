@@ -35,7 +35,8 @@ DATA = SITE / "h3-clip-showcase-data.js"
 BUILDER = REPO / "scripts" / "build_h3_clip_showcase_data.py"
 HUB = SITE / "oss-tools-hub.html"
 TOOLS = ["mcp-firewall-scan", "agent-zombie-trace", "rag-injection-fuzz", "kv-slo-bench",
-         "cua-ruler-bench", "judge-drift-check", "jepa-occlusion-probe", "h3-video-eval"]
+         "cua-ruler-bench", "judge-drift-check", "jepa-occlusion-probe", "h3-video-eval",
+         "h3-promo-w351"]
 
 
 def _data() -> dict:
@@ -51,8 +52,8 @@ def test_builder_data_assets_and_airgap():
     d = _data()
     assert d["schema"] == "l3-portfolio/h3-clip-showcase-data/v1"
     assert [c["tool_id"] for c in d["clips"]] == TOOLS
-    assert d["counts"] == {"tools": 8, "h3_12s": 2, "explainer_30s": 5,
-                           "storyboard_only": 1, "storyboard_shots": 32}
+    assert d["counts"] == {"tools": 9, "h3_12s": 2, "explainer_30s": 5,
+                           "storyboard_only": 1, "promo_preview": 1, "storyboard_shots": 36}
     for c in d["clips"]:
         assert len(c["storyboard"]["shots"]) == 4, c["tool_id"]
         for rel, size in ((c["mp4"], c["mp4_bytes"]), (c["poster"], c["poster_bytes"])):
@@ -114,16 +115,49 @@ def test_playwright_h3_showcase(viewport, tmp_path):
         def txt(sel):
             return page.locator(sel).inner_text().strip()
 
-        # L3a — shelf renders all 8 tools + badges
-        assert page.locator("#hs-grid .hs-card").count() == 8
-        assert txt("#hs-count") == "Showing 8 of 8 tools"
-        assert txt("#hs-count-tools") == "8"
+        # L3a — shelf renders all 9 cards + badges
+        assert page.locator("#hs-grid .hs-card").count() == 9
+        assert txt("#hs-count") == "Showing 9 of 9 tools"
+        assert txt("#hs-count-tools") == "9"
         assert txt("#hs-count-h3") == "2"
-        assert txt("#hs-count-mp4") == "7"
+        assert txt("#hs-count-mp4") == "8"
+        assert txt("#hs-count-promo") == "1"
         mcp = page.locator('.hs-card[data-tool="mcp-firewall-scan"]')
         assert mcp.locator("video source").get_attribute("src") == "media/hooks/mcp-firewall-scan-hook-12s.mp4"
         assert mcp.locator("video").get_attribute("poster") == "media/hooks/mcp-firewall-scan-hook-12s.webp"
         assert mcp.locator(".hs-fallback").is_hidden()
+        # wave 79 — the two 12s social hooks from 723cdd1 + the promo preview are
+        # embedded with poster frames and a click-to-play control.
+        zombie = page.locator('.hs-card[data-tool="agent-zombie-trace"]')
+        assert zombie.locator("video source").get_attribute("src") == "media/hooks/agent-zombie-trace-hook-12s.mp4"
+        assert zombie.locator("video").get_attribute("poster") == "media/hooks/agent-zombie-trace-hook-12s.webp"
+        promo = page.locator('.hs-card[data-tool="h3-promo-w351"]')
+        assert promo.locator("video source").get_attribute("src") == "media/hooks/h3-promo-w351-preview-12s.mp4"
+        assert promo.locator("video").get_attribute("poster") == "media/hooks/h3-promo-w351-preview-12s.webp"
+        for card in (mcp, zombie, promo):
+            v = card.locator("video")
+            assert v.get_attribute("controls") is not None
+            assert v.get_attribute("preload") == "none"
+            assert v.get_attribute("playsinline") is not None
+            assert card.locator("[data-play]").count() == 1
+            assert card.locator("[data-play]").get_attribute("aria-pressed") == "false"
+        assert page.locator("#hs-grid [data-play]").count() == 8
+        # poster frames actually decode at the declared 1280x720 (not just attributes)
+        posters = page.evaluate("""async () => {
+          const out = {};
+          for (const t of ['mcp-firewall-scan','agent-zombie-trace','h3-promo-w351']) {
+            const v = document.querySelector('.hs-card[data-tool="' + t + '"] video');
+            const img = new Image();
+            img.src = v.getAttribute('poster');
+            try { await img.decode(); out[t] = [img.naturalWidth, img.naturalHeight]; }
+            catch (e) { out[t] = String(e); }
+          }
+          return out;
+        }""")
+        assert posters == {"mcp-firewall-scan": [1280, 720],
+                           "agent-zombie-trace": [1280, 720],
+                           "h3-promo-w351": [1280, 720]}, posters
+        assert page.locator('.hs-card[data-tool="judge-drift-check"] [data-play]').count() == 0
         judge = page.locator('.hs-card[data-tool="judge-drift-check"]')
         assert judge.get_attribute("data-fallback") == "slot"
         assert judge.locator(".hs-fallback").is_visible()
@@ -133,24 +167,27 @@ def test_playwright_h3_showcase(viewport, tmp_path):
         # L3b — kind filter chips
         page.locator('.hs-chip[data-filter="h3-12s"]').click()
         assert page.locator("#hs-grid .hs-card").count() == 2
-        assert txt("#hs-count") == "Showing 2 of 8 tools"
+        assert txt("#hs-count") == "Showing 2 of 9 tools"
+        page.locator('.hs-chip[data-filter="promo-preview"]').click()
+        assert page.locator("#hs-grid .hs-card").count() == 1
+        assert page.locator("#hs-grid .hs-card").get_attribute("data-tool") == "h3-promo-w351"
         page.locator('.hs-chip[data-filter="explainer-30s"]').click()
         assert page.locator("#hs-grid .hs-card").count() == 5
         page.locator('.hs-chip[data-filter="storyboard-only"]').click()
         assert page.locator("#hs-grid .hs-card").count() == 1
         assert page.locator("#hs-grid .hs-card").get_attribute("data-tool") == "judge-drift-check"
         page.locator('.hs-chip[data-filter="all"]').click()
-        assert page.locator("#hs-grid .hs-card").count() == 8
+        assert page.locator("#hs-grid .hs-card").count() == 9
 
         # L3c — search filter
         page.locator("#hs-search").fill("judge")
         assert page.locator("#hs-grid .hs-card").count() == 1
-        assert txt("#hs-count") == "Showing 1 of 8 tools"
+        assert txt("#hs-count") == "Showing 1 of 9 tools"
         page.locator("#hs-search").fill("no-such-tool-xyz")
         assert page.locator("#hs-grid .hs-card").count() == 0
         assert "No tool matches" in txt("#hs-grid")
         page.locator("#hs-search").fill("")
-        assert page.locator("#hs-grid .hs-card").count() == 8
+        assert page.locator("#hs-grid .hs-card").count() == 9
 
         # L3d — default storyboard player (mcp) + beat click
         assert "MCP Firewall Scan" in txt("#hs-player-title")
@@ -178,6 +215,20 @@ def test_playwright_h3_showcase(viewport, tmp_path):
         page.locator("#hs-restart").click()
         assert page.evaluate("() => window.H3_SHOWCASE.state.beat") == 0
         assert page.evaluate("() => window.H3_SHOWCASE.state.playing") is False
+
+        # L3f0 — click-to-play control toggles playback state (wave 79)
+        pbtn = promo.locator("[data-play]")
+        pbtn.scroll_into_view_if_needed()
+        assert pbtn.get_attribute("aria-label") == "Play H3 Promo Preview (w351) clip"
+        pbtn.click()
+        page.wait_for_function(
+            "() => document.querySelector('.hs-card[data-tool=\"h3-promo-w351\"] video').paused === false")
+        assert pbtn.get_attribute("aria-pressed") == "true"
+        assert pbtn.get_attribute("aria-label") == "Pause H3 Promo Preview (w351) clip"
+        pbtn.click()
+        page.wait_for_function(
+            "() => document.querySelector('.hs-card[data-tool=\"h3-promo-w351\"] video').paused === true")
+        assert pbtn.get_attribute("aria-pressed") == "false"
 
         # L3f — forced poster failure -> graceful inline fallback
         page.evaluate("""() => {
