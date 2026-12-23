@@ -9,6 +9,12 @@ Every beat below is REAL, never invented:
 * The 96.7s intro carries **eight** embedded chapters, read from the file with
   ``ffprobe`` at build time so a re-cut video cannot silently desync the bar.
 
+A ``VIDEOS_SPEC`` entry whose MP4 is **not on disk** emits NO key: the chapter
+registry must stay in parity with ``site/media/videos/manifest.json`` (see
+``scripts/check_vtt_registry_parity.py``), so a spec entry written ahead of its
+render is reported on stderr and skipped rather than shipped as an orphan key
+for a video no page can play. The skip is loud, never silent.
+
 The output is a plain JS file (no fetch, no deps) so it works from ``file://``.
 
 Usage:  python3 scripts/build_video_chapters.py [--check]
@@ -73,10 +79,15 @@ def intro_chapters() -> list[dict]:
 
 def build() -> dict:
     videos: dict[str, list[dict]] = {}
+    skipped: list[str] = []
     for spec in load_specs():
+        slug = spec["slug"]
+        if not (SITE / f"media/videos/{slug}.mp4").is_file():
+            skipped.append(slug)
+            continue
         scenes = spec["scenes"]
         beat = round(30.0 / len(scenes), 3)
-        videos[f"media/videos/{spec['slug']}.mp4"] = [
+        videos[f"media/videos/{slug}.mp4"] = [
             {
                 "t": round(i * beat, 3),
                 "end": round(i * beat + beat, 3),
@@ -84,6 +95,9 @@ def build() -> dict:
             }
             for i, sc in enumerate(scenes)
         ]
+    if skipped:
+        print("spec entries with no shipped MP4 (no chapter key emitted): "
+              + ", ".join(sorted(skipped)), file=sys.stderr)
     return {"videos": videos, "intro": intro_chapters()}
 
 

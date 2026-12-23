@@ -96,18 +96,44 @@ def test_intro_beats_equal_ffprobe_chapters():
 
 
 def test_explainer_beats_are_the_renderers_scenes():
-    """Each explainer's beats equal VIDEOS_SPEC at idx*7.5 — never invented."""
+    """Each explainer's beats equal VIDEOS_SPEC at idx*(30/n_scenes) — never invented.
+
+    Two derivations replace two literals that every wave rendering a new video
+    used to have to re-pin:
+
+    * the registry is gated on the MP4 existing on disk
+      (``scripts/build_video_chapters.py``), so the law is
+      ``registry == {specs whose MP4 ships}``, not ``registry == VIDEOS_SPEC``;
+    * the beat length is ``30 / n_scenes`` per spec — the builder's OWN formula
+      — not a frozen ``BEAT``. A 5-scene explainer beats at 6.0 s, so a single
+      literal silently mis-pins every spec that is not 4 scenes.
+
+    The tiling law is pinned independently of both: beats start at 0.0, each
+    beat ends exactly where the next begins, and the last ends at 30.0 s within
+    a 0.01 s rounding tolerance (``30/n`` is not exact for every n).
+    """
     data = _data()["videos"]
     specs = _specs()
-    assert len(data) == len(specs) == 14
-    for spec in specs:
+    shipped = [s for s in specs if (SITE / f"media/videos/{s['slug']}.mp4").is_file()]
+    assert len(data) == len(shipped), (len(data), len(shipped))
+    for spec in shipped:
         key = f"media/videos/{spec['slug']}.mp4"
         assert key in data, key
-        want = [{"t": round(i * BEAT, 3),
-                 "end": round(i * BEAT + BEAT, 3),
+        beat = round(30.0 / len(spec["scenes"]), 3)
+        want = [{"t": round(i * beat, 3),
+                 "end": round(i * beat + beat, 3),
                  "label": sc["kicker"]}
                 for i, sc in enumerate(spec["scenes"])]
         assert data[key] == want, key
+        got = data[key]
+        assert got[0]["t"] == 0.0, key
+        assert all(got[i]["end"] == got[i + 1]["t"] for i in range(len(got) - 1)), key
+        assert abs(got[-1]["end"] - 30.0) <= 0.01, (key, got[-1]["end"])
+        assert len(got) == len(spec["scenes"]), key
+    # the gate is load-bearing: a spec with no MP4 on disk has no key
+    for spec in specs:
+        if not (SITE / f"media/videos/{spec['slug']}.mp4").is_file():
+            assert f"media/videos/{spec['slug']}.mp4" not in data, spec["slug"]
 
 
 # -------------------------------------------------------- law 2: SC 1.4.13 AA

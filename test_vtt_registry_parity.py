@@ -6,9 +6,11 @@ site plus tmp_path negative controls (house pattern: importlib-loaded
 checker module, ROOT-anchored, cwd-independent, offline, stdlib-only).
 
 Laws pinned:
-  P1 live site is CLEAN (0 findings) with the measured shape: 14 manifest
-     entries == 14 registry tracks, >=20 chaptered cards, >=1 out-of-scope
-     montage (the index reel), >=3 indexed VTT tracks.
+  P1 live site is CLEAN (0 findings) with the measured shape: manifest
+     entries == registry tracks (both DERIVED from the manifest, never a
+     literal — every wave that renders a video would otherwise have to
+     re-pin it), >=20 chaptered cards, >=1 out-of-scope montage (the index
+     reel), >=3 indexed VTT tracks.
   P2 registry<->manifest set parity: every __VIDEO_CHAPTERS__ key basename
      is a manifest mp4 and vice versa; all keys live under media/videos/.
   P3 negative control: a broken mini site fires V1-V6 exactly once each
@@ -75,7 +77,9 @@ def test_p1_live_site_clean() -> None:
     report = MOD.audit(ROOT)
     assert report["findings"] == [], report["findings"]
     c = report["counts"]
-    assert c["manifest_entries"] == 14 and c["registry_tracks"] == 14
+    manifest = MOD.load_manifest(ROOT / "site")
+    assert c["manifest_entries"] == len(manifest), (c["manifest_entries"], len(manifest))
+    assert c["registry_tracks"] == len(manifest), (c["registry_tracks"], len(manifest))
     assert c["chaptered_cards"] >= 20
     assert c["out_of_scope_cards"] >= 1  # the index highlight reel
     assert c["vtt_tracks"] >= 3

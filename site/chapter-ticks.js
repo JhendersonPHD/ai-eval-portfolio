@@ -159,8 +159,17 @@
     });
 
     // Leaving by pointer only closes when focus is not still inside.
+    //
+    // SC 1.4.13 Hoverable: a layout shift under a STATIONARY pointer (font
+    // swap, media metadata, a sibling card reflow) can fire mouseleave on the
+    // wrapper while the cursor is still over the panel. Measured 2026-12-23:
+    // mouseenter@5770 -> mouseleave@7385 with no scroll and no resize, which
+    // closed the preview 1.6 s after it opened and failed the hover law 2 runs
+    // in 3. ``:hover`` is the ground truth for "the pointer is still here", so
+    // defer the hide when it says otherwise; a true pointer-out still closes.
     wrap.addEventListener("mouseleave", function () {
       if (document.activeElement && wrap.contains(document.activeElement)) return;
+      if (wrap.matches(":hover")) return;
       hide();
     });
 
