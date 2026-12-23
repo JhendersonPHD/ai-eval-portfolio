@@ -138,6 +138,10 @@ tests/test_cua_ruler_bench.py           # laws: scoring, margins, order, report,
 
 The package itself fetches nothing at evaluation time.
 
+## License
+
+MIT — see [LICENSE](LICENSE).
+
 ## Notes
 
 - MIT licensed. Python >= 3.9, standard library only.

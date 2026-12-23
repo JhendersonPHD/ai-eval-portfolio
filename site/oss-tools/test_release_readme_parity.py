@@ -1,5 +1,5 @@
 """Wave 481 (sub2_owner_launchpad): Offline README, badge & draft GitHub release parity tests
-for `mcp-firewall-scan` (v0.1.0) and `judge-drift-check` (v0.2.0).
+for `mcp-firewall-scan` (v0.1.0) and `judge-drift-check` (v0.4.0).
 
 Verifies live CLI `--fixture` / `--version` outputs match README.md & docs/RELEASE-*.md
 receipts verbatim, pyproject.toml versions match module `__version__` and badges, and zero
@@ -77,13 +77,13 @@ def test_judge_drift_check_readme_and_release_parity(tmp_path: Path) -> None:
     pkg = OSS_DIR / "judge-drift-check"
     pyp = tomllib.loads((pkg / "pyproject.toml").read_text(encoding="utf-8"))
     ver = pyp["project"]["version"]
-    assert ver == "0.2.0"
+    assert ver == "0.4.0"
 
     readme = (pkg / "README.md").read_text(encoding="utf-8")
     rel = (pkg / "docs" / f"RELEASE-v{ver}.md").read_text(encoding="utf-8")
     assert f"version-v{ver}" in readme
     assert "license-MIT" in readme
-    assert "42%20passing" in readme
+    assert "91%20passing" in readme
     assert "TUTORIAL.md" in readme
     assert f"docs/RELEASE-v{ver}.md" in readme
 

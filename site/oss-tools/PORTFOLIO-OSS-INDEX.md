@@ -1,25 +1,25 @@
 # PORTFOLIO-OSS-INDEX — 8 OSS Tools × Interactive Cards × H3 MP4 Hooks
 
-**Generated (UTC):** 2026-12-23T18:22Z · **Wave:** 830 (`et1_career_prep_sourcing`) ·
+**Generated (UTC):** 2026-12-23T22:16Z · **Wave:** 832 (`et1_career_prep_sourcing`) ·
 **Scope:** `l3-portfolio/oss-tools/` (8 packages) + `l3-portfolio/ai-eval-portfolio/site/` (interactive cards) + rendered H3 MP4 hooks.
 **Boundary:** strict L3 SFW air-gap; zero external posts; owner-gated publish steps only listed, never executed here.
-**Sources of truth:** `LAUNCH-READINESS.md` (audit 2026-12-23T12:32Z), live `pyproject.toml` versions, live targeted pytest runs (this wave), `ai-eval-portfolio/site/oss-tools-hub.html` (`window.OSS_TOOLS`), `ai-eval-portfolio/site/media/hooks/hooks.json`, `ai-eval-portfolio/site/h3-clip-showcase-data.js`.
+**Sources of truth:** `LAUNCH-READINESS.md` (audit 2026-12-23T22:16:39Z), live `pyproject.toml` versions, live targeted pytest runs (this wave), `ai-eval-portfolio/site/oss-tools-hub.html` (`window.OSS_TOOLS`), `ai-eval-portfolio/site/media/hooks/hooks.json`, `ai-eval-portfolio/site/h3-clip-showcase-data.js`.
 
 ## Master table — 8 packages
 
-| # | Package | Version | Live pytest (W830) | LAUNCH-READINESS verdict | CLI entry | Zero-CDN report |
+| # | Package | Version | Live pytest (W832) | LAUNCH-READINESS verdict | CLI entry | Zero-CDN report |
 |---|---------|---------|--------------------|--------------------------|-----------|-----------------|
 | 1 | `agent-zombie-trace` | 0.1.0 | **93 passed** | ✓ LAUNCH READY | `agent-zombie-trace` | span-waterfall HTML |
 | 2 | `cua-ruler-bench` | 0.1.0 | **51 passed** | ✓ LAUNCH READY | `cua-ruler-bench` | click-miss heatmap HTML |
-| 3 | `mcp-firewall-scan` | 0.1.0 | **23 passed** | ✓ LAUNCH READY | `mcp-firewall-scan` | severity findings HTML |
-| 4 | `h3-video-eval` | 0.1.0 | **85 passed** | ✖ BLOCKED — hygiene (4 L2/NSFW refs in `docs/COMFYUI-WORKFLOW-SPEC.md`) | `h3-video-eval` | annotated filmstrip HTML |
-| 5 | `jepa-occlusion-probe` | 0.1.0 | **46 passed** | ▲ CODE READY — docs/H3 gap | `jepa-occlusion-probe` | collapse-curve HTML |
-| 6 | `judge-drift-check` | **0.4.0** | **91 passed** | ▲ CODE READY — docs gap (audit stale: TUTORIAL.md + H3 storyboard now exist) | `judge-drift-check` | drift report + `--summary-out` forest plot |
-| 7 | `kv-slo-bench` | 0.1.0 | **47 passed, 4 failed** | ▲ CODE READY — docs/H3 gap | `kv-slo-bench` | SLO dashboard HTML |
-| 8 | `rag-injection-fuzz` | 0.1.0 | **83 passed** | ◆ SCAFFOLD (audit stale: rc=1 → now all green) | `rag-injection-fuzz` | Pareto recall/FPR HTML |
+| 3 | `mcp-firewall-scan` | 0.1.0 | **66 passed** | ✖ BLOCKED — HYGIENE (private path 1) | `mcp-firewall-scan` | severity findings HTML |
+| 4 | `h3-video-eval` | 0.1.0 | **85 passed** | ✓ LAUNCH READY | `h3-video-eval` | annotated filmstrip HTML |
+| 5 | `jepa-occlusion-probe` | 0.1.0 | **79 passed** | ✓ LAUNCH READY | `jepa-occlusion-probe` | collapse-curve HTML |
+| 6 | `judge-drift-check` | **0.4.0** | **91 passed** | ✓ LAUNCH READY | `judge-drift-check` | drift report + `--summary-out` forest plot |
+| 7 | `kv-slo-bench` | 0.1.0 | **75 passed** | ✓ LAUNCH READY | `kv-slo-bench` | SLO dashboard HTML |
+| 8 | `rag-injection-fuzz` | 0.1.0 | **98 passed** | ✓ LAUNCH READY | `rag-injection-fuzz` | Pareto recall/FPR HTML |
 
-**Live totals (W830): 519 passed / 4 failed across 8 packages** (audit-time totals were 305 passed / 3 failed; packages grew since).
-Failures to chase next wave: `kv-slo-bench` 4 red tests.
+**Live totals (W832 audit 2026-12-23T22:16:39Z): 638 passed / 0 failed across 8 test-bearing packages** (the W830 snapshot 519/4 was stale: kv greened by sibling `d6aeac262` (W257 SSE law) since; jepa 46→79, mcp 23→66, rag 83→98 grew in waves since; the 9th dir `runs` has no pyproject/tests — audit BLOCKED).
+No red tests to chase; remaining gaps are hygiene: `mcp-firewall-scan` private path (1) + `runs` package skeleton (pyproject/LICENSE/TUTORIAL/tests).
 
 ## Interactive portfolio cards (jonathonhendersonphd.com)
 
@@ -52,18 +52,18 @@ Additionally rendered (not H3-backend): 6 more 12s hooks in `hooks.json` (cua-ru
 
 **Known data drift:** `hooks.json` contains a rendered `judge-drift-check-hook-12s.mp4` (290,640 B) but `h3-clip-showcase-data.js` lists judge-drift-check as `storyboard-only` (`mp4: null`). Regenerate showcase data (next-wave follow-up) or reconcile.
 
-## Verification receipts (W830, live runs)
+## Verification receipts (W832, audit 2026-12-23T22:16:39Z + live re-runs)
 
 ```text
 $ cd l3-portfolio/oss-tools && for d in <8 pkgs>; do (cd $d && PYTHONPATH=src python3 -m pytest -q tests | tail -1); done
-agent-zombie-trace: 93 passed in 0.09s
-cua-ruler-bench:    51 passed in 0.05s
+agent-zombie-trace: 93 passed in 0.45s
+cua-ruler-bench:    51 passed in 0.06s
 h3-video-eval:      85 passed in 1.38s
-jepa-occlusion-probe: 46 passed in 0.06s
-judge-drift-check:  91 passed in 0.12s
-kv-slo-bench:       4 failed, 47 passed in 0.18s
-mcp-firewall-scan:  23 passed in 0.04s
-rag-injection-fuzz: 83 passed in 0.26s
+jepa-occlusion-probe: 79 passed in 0.09s
+judge-drift-check:  91 passed in 0.26s
+kv-slo-bench:       75 passed in 0.24s
+mcp-firewall-scan:  66 passed in 0.26s
+rag-injection-fuzz: 98 passed in 0.13s
 ```
 
 ## External positioning context (searched 2026-12-23, search_hub tier-1)

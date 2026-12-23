@@ -4,7 +4,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
-[![Tests: 75 passing](https://img.shields.io/badge/tests-75%20passing-10b981.svg)](tests/)
+[![Tests: 91 passing](https://img.shields.io/badge/tests-91%20passing-10b981.svg)](tests/)
 
 Measure whether your LLM-judge panel actually agrees with itself. Six
 metrics, one command, one self-contained HTML report:
@@ -46,7 +46,7 @@ From a local checkout (works today, zero external dependencies):
 
 ```bash
 pip install .                          # or: pip install -e .
-python3 -m pytest -q                   # 75 passed
+python3 -m pytest -q                   # 91 passed
 ```
 
 Or run directly from the checkout without installing:
@@ -199,14 +199,15 @@ src/judge_drift_check/
   cli.py                            # argparse entry point
   fixtures/judgments.json           # demo: 6 items, 3 raters, 4 flips, negative alpha
   fixtures/tutor_panel.json         # demo: 6 kids-tutor items, 3 raters, 2 flips, low alpha
-tests/test_metrics.py               # 44 tests: schema, every metric, drift, report, CLI
-tests/test_agreement.py             # 25 tests: kappa, pairwise, bootstrap CI pins, rubrics
+tests/test_metrics.py               # 55 tests: schema, every metric, drift, report, CLI
+tests/test_agreement.py             # 30 tests: kappa, pairwise, bootstrap CI pins, rubrics
 tests/test_summary_chart.py         # 6 tests: zero-CDN summary chart + CLI --summary-out
 TUTORIAL.md                         # end-to-end walkthrough & checkpoint drift guide
 docs/H3_CLIP_STORYBOARD.md          # 10-15s SFW courtroom scale-swap clip concept
 docs/CI.md                          # GitHub Actions CI guide (rc contract, workflow, drift watch)
 docs/RELEASE-v0.2.0.md              # draft GitHub release notes (owner-gated publish)
 docs/RELEASE-v0.3.0.md              # draft GitHub release notes for v0.3.0 (owner-gated publish)
+docs/RELEASE-v0.4.0.md              # draft GitHub release notes for v0.4.0 (owner-gated publish)
 ```
 
 ## Where the metrics come from
