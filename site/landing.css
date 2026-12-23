@@ -1554,3 +1554,142 @@ body.landing-page .explainer-meta .ex-chip{
    under 4.5:1 on the light surfaces, so the chip ink is stepped down to
    --l-fg-2, which is the darkest ink the sheet declares for small text. */
 [data-theme=light] body.landing-page .explainer-meta .ex-chip{color:var(--l-fg-2)}
+
+/* ── Interactive Visual Systems Lab (#visual-lab) ── */
+body.landing-page .vlab-wrap{margin:28px 0 34px;scroll-margin-top:88px}
+body.landing-page .vlab-head{
+  display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:14px;margin-bottom:18px;
+}
+body.landing-page .vlab-head h3{
+  margin:4px 0 6px;font-family:var(--l-display);font-size:clamp(1.35rem,2.4vw,1.9rem);
+  letter-spacing:-0.02em;color:var(--l-fg);
+}
+body.landing-page .vlab-pill{
+  font-family:var(--l-mono);font-size:11px;padding:6px 12px;border-radius:999px;
+  border:1px solid var(--l-line-2);background:var(--l-panel-2);color:var(--l-em);
+}
+body.landing-page .vlab-grid{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;
+}
+body.landing-page .vlab-card{
+  background:var(--l-panel);border:1px solid var(--l-line-2);border-radius:var(--l-r);
+  padding:18px;display:flex;flex-direction:column;gap:12px;min-width:0;
+}
+body.landing-page .vlab-card-top{
+  display:flex;flex-wrap:wrap;align-items:flex-start;justify-content:space-between;gap:10px;
+}
+body.landing-page .vlab-card h4{margin:4px 0 0;font-size:1.05rem;color:var(--l-fg)}
+body.landing-page .vlab-seg,
+body.landing-page .vlab-pills{display:flex;flex-wrap:wrap;gap:6px}
+body.landing-page .vlab-btn{
+  min-height:44px;padding:0 12px;border-radius:var(--l-r-sm);cursor:pointer;
+  border:1px solid var(--l-line-2);background:var(--l-panel-2);color:var(--l-fg-2);
+  font-family:var(--l-mono);font-size:11px;font-weight:600;
+  transition:transform 140ms var(--l-ease),opacity 140ms var(--l-ease),border-color 140ms var(--l-ease);
+}
+body.landing-page .vlab-btn:hover{transform:translateY(-1px);border-color:var(--l-line-3);color:var(--l-fg)}
+body.landing-page .vlab-btn.active{
+  border-color:var(--l-em);background:var(--l-em-soft);color:var(--l-fg);
+}
+body.landing-page .vlab-cua-stage{
+  position:relative;border-radius:var(--l-r-sm);overflow:hidden;border:1px solid var(--l-line-2);background:#090d14;
+}
+body.landing-page .vlab-cua-svg,
+body.landing-page .vlab-fleet-svg,
+body.landing-page .vlab-jepa-svg{display:block;width:100%;height:auto}
+body.landing-page .vlab-ruler-x,
+body.landing-page .vlab-ruler-y{
+  position:absolute;z-index:2;pointer-events:none;font-family:var(--l-mono);font-size:9px;color:var(--l-cy);
+  opacity:0;transition:opacity 200ms var(--l-ease);
+}
+body.landing-page .vlab-ruler-x{left:0;right:0;top:2px;display:flex;justify-content:space-between;padding:0 10px}
+body.landing-page .vlab-ruler-y{left:4px;top:36px;bottom:8px;display:flex;flex-direction:column;justify-content:space-between}
+body.landing-page .vlab-grid-lines{opacity:0;transition:opacity 200ms var(--l-ease)}
+body.landing-page .vlab-cua-stage.is-som .vlab-ruler-x,
+body.landing-page .vlab-cua-stage.is-som .vlab-ruler-y,
+body.landing-page .vlab-cua-stage.is-som .vlab-grid-lines{opacity:1}
+body.landing-page .vlab-scanline{
+  position:absolute;inset:0 auto auto 0;width:100%;height:2px;background:var(--l-cy);opacity:0;pointer-events:none;
+}
+body.landing-page .vlab-targets{position:absolute;inset:0;pointer-events:none}
+body.landing-page .vlab-hit{
+  position:absolute;transform:translate(-50%,-50%);pointer-events:auto;cursor:pointer;
+  min-height:44px;min-width:44px;padding:0 10px;border-radius:8px;
+  border:1px solid rgba(58,214,242,.45);background:rgba(14,19,28,.86);color:#eef2f8;
+  font-family:var(--l-mono);font-size:10px;font-weight:600;
+  transition:transform 140ms var(--l-ease),border-color 140ms var(--l-ease);
+}
+body.landing-page .vlab-hit.is-selected{
+  border-color:var(--l-em);background:rgba(12,32,27,.92);color:#eef2f8;
+}
+body.landing-page .vlab-cua-stage:not(.is-som) .vlab-hit.is-selected{border-color:var(--l-ro)}
+body.landing-page .vlab-fleet-stage{display:flex;flex-direction:column;gap:10px}
+body.landing-page .vlab-slider-lbl{font-family:var(--l-mono);font-size:11px;color:var(--l-fg-2);font-variant-numeric:tabular-nums}
+body.landing-page .vlab-range{width:100%;min-height:44px;accent-color:var(--l-em);cursor:pointer}
+body.landing-page .vlab-mtp-strip{display:flex;flex-wrap:wrap;gap:5px;min-height:24px}
+body.landing-page .vlab-tok{
+  font-family:var(--l-mono);font-size:10px;padding:3px 7px;border-radius:6px;
+  border:1px solid var(--l-line-2);background:var(--l-panel-2);color:var(--l-fg);
+}
+body.landing-page .vlab-tok.is-acc{border-color:var(--l-em);color:var(--l-em)}
+body.landing-page .vlab-tok.is-dft{border-color:var(--l-am);color:var(--l-am)}
+body.landing-page .vlab-verdict{
+  font-family:var(--l-mono);font-size:11px;font-weight:700;padding:5px 10px;border-radius:999px;border:1px solid var(--l-line-2);
+}
+body.landing-page .vlab-verdict.is-block{color:var(--l-ro);border-color:rgba(255,122,138,.55);background:rgba(255,122,138,.12)}
+body.landing-page .vlab-verdict.is-allow{color:var(--l-em);border-color:rgba(62,224,168,.55);background:var(--l-em-soft)}
+body.landing-page .vlab-fw-pipeline{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+body.landing-page .vlab-stage{
+  background:var(--l-panel-2);border:1px solid var(--l-line-2);border-radius:var(--l-r-sm);
+  padding:10px 8px;display:flex;flex-direction:column;gap:4px;font-family:var(--l-mono);font-size:10px;color:var(--l-fg-2);
+}
+body.landing-page .vlab-stage strong{font-family:var(--l-sans);font-size:12px;color:var(--l-fg)}
+body.landing-page .vlab-stage.is-pass{border-color:rgba(62,224,168,.55)}
+body.landing-page .vlab-stage.is-hit{border-color:rgba(255,122,138,.7);background:rgba(255,122,138,.12)}
+body.landing-page .vlab-stage.is-skip{opacity:.55}
+body.landing-page .vlab-st-lbl{font-style:normal;font-weight:700;color:var(--l-em)}
+body.landing-page .vlab-stage.is-hit .vlab-st-lbl{color:var(--l-ro)}
+body.landing-page .vlab-stage.is-skip .vlab-st-lbl{color:var(--l-muted)}
+body.landing-page .vlab-payload{
+  background:var(--l-bg-2);border:1px solid var(--l-line-2);border-radius:var(--l-r-sm);padding:10px 12px;
+}
+body.landing-page .vlab-payload p{margin:4px 0 0;font-family:var(--l-mono);font-size:12px;color:var(--l-fg);line-height:1.5}
+body.landing-page .vlab-payload mark{background:rgba(255,122,138,.28);color:#ffd5dc;border-radius:4px;padding:1px 4px}
+body.landing-page .vlab-jepa-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+body.landing-page .vlab-jepa-pane{display:flex;flex-direction:column;gap:6px}
+body.landing-page .vlab-jepa-lbl{display:flex;justify-content:space-between;align-items:baseline;gap:6px;font-family:var(--l-mono);font-size:10px;color:var(--l-fg-2);font-variant-numeric:tabular-nums}
+body.landing-page .vlab-jepa-lbl strong{white-space:nowrap}
+body.landing-page .vlab-tile-grid{
+  display:grid;grid-template-columns:repeat(6,1fr);gap:3px;background:#090d14;border:1px solid var(--l-line-2);border-radius:8px;padding:6px;aspect-ratio:220/120;
+}
+body.landing-page .vlab-tile{border-radius:3px;background:#24485c;transition:opacity 180ms var(--l-ease)}
+body.landing-page .vlab-tile.is-masked{opacity:.14;background:#1a1e26}
+body.landing-page .vlab-metrics{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding-top:8px;border-top:1px solid var(--l-line);
+}
+body.landing-page .vlab-kpi{display:flex;flex-direction:column;gap:2px}
+body.landing-page .vlab-k{font-family:var(--l-mono);font-size:10px;color:var(--l-muted);text-transform:uppercase;letter-spacing:.04em}
+body.landing-page .vlab-kpi strong{font-family:var(--l-mono);font-size:14px;color:var(--l-fg);font-variant-numeric:tabular-nums}
+body.landing-page .vlab-note{margin:0;font-size:13px;line-height:1.45;color:var(--l-fg-2)}
+[data-theme=light] body.landing-page .vlab-payload mark{background:#fee2e2;color:#7f1d1d}
+@media (prefers-reduced-motion: no-preference){
+  body.landing-page .vlab-flow{stroke-dasharray:8 6;animation:vlabDash 2.2s linear infinite}
+  body.landing-page .vlab-cua-stage.is-som .vlab-scanline{opacity:.65;animation:vlabScan 3.2s ease-in-out infinite}
+  @keyframes vlabDash{to{stroke-dashoffset:-28}}
+  @keyframes vlabScan{0%,100%{transform:translateY(34px)}50%{transform:translateY(228px)}}
+}
+@media (prefers-reduced-motion: reduce){
+  body.landing-page .vlab-flow,
+  body.landing-page .vlab-scanline{animation:none!important}
+}
+@media (max-width:960px){
+  body.landing-page .vlab-grid{grid-template-columns:1fr}
+}
+@media (max-width:520px){
+  body.landing-page .vlab-fw-pipeline,
+  body.landing-page .vlab-jepa-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.landing-page .vlab-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  body.landing-page .vlab-cua-stage{min-height:164px}
+  body.landing-page .vlab-cua-svg{min-height:164px;object-fit:cover}
+  body.landing-page .vlab-hit{font-size:9px;padding:0 6px}
+}
