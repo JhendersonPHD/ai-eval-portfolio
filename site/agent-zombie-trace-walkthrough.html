@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-zombie-trace Walkthrough — Catching Silent-Zombie Token Burn in OTel Agent Traces: Jonathon Henderson</title>
+<meta name="description" content="A five-step interactive walkthrough of agent-zombie-trace: the HTTP-200 lie of silent-zombie loops, the detection laws (sibling runs, silent-zombie, retry, wasted tokens, verdict ladder) with real exit codes, the fixture receipts (8/8 injected faults caught, recall 1.0; correlation audit 1.0 over 296 wave spans), and the zero-CDN span-waterfall proof. Stdlib-only MIT tool, Python 3.9+, deterministic.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/agent-zombie-trace-walkthrough.html">
+<meta property="og:title" content="agent-zombie-trace Walkthrough — Catching Silent-Zombie Token Burn in OTel Agent Traces: Jonathon Henderson">
+<meta property="og:description" content="A five-step interactive walkthrough of agent-zombie-trace: the HTTP-200 lie, the detection laws with real exit codes, fixture receipts (8/8 faults caught, recall 1.0; correlation audit 1.0 over 296 spans), and the zero-CDN span-waterfall proof. Stdlib-only MIT, deterministic.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/agent-zombie-trace-walkthrough.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp">
+<meta property="og:image:alt" content="OTel GenAI trace silent zombie &mdash; 30-second SFW explainer">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "agent-zombie-trace",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (Python 3.9+, stdlib-only)",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://jonathonhendersonphd.com/agent-zombie-trace-walkthrough.html",
+      "description": "Reads an OpenTelemetry spans JSONL export and flags silent-zombie loops that burn tokens without producing output: same tool retried until it succeeds, stale tool outputs re-fetched forever, zero-delta state stalls. Verdict ladder zombie > retry > clean; exit codes 0/1/2/64. Fixture: 8/8 injected faults caught, recall 1.0."
+    }
+  ]
+}
+</script>
+<style>
+.wt-wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.wt-back{display:inline-block;min-height:44px;line-height:44px;text-decoration:none;font-weight:600}
+.wt-head{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:12px 0 24px}
+.wt-head h1{margin:0 0 8px;font-size:1.5rem;line-height:1.3}
+.wt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.wt-chip{border:1px solid var(--line2,#2a2f3a);border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:30px;display:inline-flex;align-items:center}
+.wt-chip[data-v="ok"]{border-color:#2e7d4f;color:#7fd6a5}
+.wt-step{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:0 0 20px}
+.wt-step h2{margin:0 0 6px;font-size:1.15rem;line-height:1.35}
+.wt-stepnum{display:inline-block;border:1px solid var(--line2,#2a2f3a);border-radius:6px;padding:2px 8px;font-size:.75rem;margin-right:8px;color:#9aa4b2}
+.wt-step p{margin:8px 0;line-height:1.55}
+.wt-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#0b0d12;border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:10px 0}
+.wt-fam{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-fambtn{min-height:44px;min-width:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-fambtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-panel{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0}
+.wt-panel[hidden]{display:none}
+.wt-panel h3{margin:0 0 8px;font-size:.98rem}
+.wt-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.wt-tbl th,.wt-tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--line2,#2a2f3a);vertical-align:top}
+.wt-tbl th{color:#9aa4b2;font-weight:600}
+.wt-sev{border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.wt-sev[data-s="zombie"]{background:#3a1220;color:#ff8fa8}
+.wt-sev[data-s="retry"]{background:#3a2412;color:#ffb26e}
+.wt-sev[data-s="clean"]{background:#12241a;color:#7fd6a5}
+.wt-scan{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-scanbtn{min-height:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-scanbtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-out{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0;background:#0b0d12}
+.wt-out .wt-code{border:none;margin:0;padding:0;background:transparent}
+.wt-svg{width:100%;height:auto;margin:10px 0}
+.wt-links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.wt-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;text-decoration:none;font-weight:600}
+.wt-prov{color:#9aa4b2;font-size:.8rem;margin-top:16px;line-height:1.5}
+@media (max-width:430px){
+  .wt-head h1{font-size:1.25rem}
+  .wt-tbl{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wt-wrap">
+<a class="wt-back" href="oss-tools-hub.html">&larr; OSS Tools Hub</a>
+
+<header class="wt-head">
+  <h1>agent-zombie-trace — walkthrough</h1>
+  <p>Agent runs return HTTP 200 and burn thousands of tokens inside loops that never produce anything. Every span looks healthy. <strong>agent-zombie-trace</strong> reads an OpenTelemetry spans JSONL export, flags the loops that cost tokens without producing output, and renders a zero-CDN interactive span waterfall you can open from disk with the network unplugged. Stdlib-only, MIT, Python 3.9+, deterministic.</p>
+  <ul class="wt-chips">
+    <li class="wt-chip" data-v="ok">stdlib-only &middot; MIT</li>
+    <li class="wt-chip">Python &ge; 3.9 &middot; deterministic</li>
+    <li class="wt-chip">verdict ladder: zombie &gt; retry &gt; clean</li>
+    <li class="wt-chip">zero-CDN waterfall report</li>
+  </ul>
+</header>
+
+<section class="wt-step" id="step-1">
+  <h2><span class="wt-stepnum">STEP 1</span>The HTTP-200 lie</h2>
+  <p>Three archetypes of silent burn, all invisible to a status-code dashboard: the <strong>same tool retried until it &ldquo;succeeds&rdquo;</strong>, <strong>stale tool outputs re-fetched forever</strong>, and <strong>zero-delta state stalls</strong>. Every span reports <code>OK</code>; the token bill climbs; no state ever changes. The fuzzer&rsquo;s audit answers one question per trace: did any run of siblings burn tokens without producing output?</p>
+  <div class="wt-code">$ agent-zombie-trace otel.jsonl --out report.html
+# or without installing:
+uvx agent-zombie-trace otel.jsonl --out report.html</div>
+</section>
+
+<section class="wt-step" id="step-2">
+  <h2><span class="wt-stepnum">STEP 2</span>The detection laws — click one</h2>
+  <p>Five deterministic laws, in audit order. Pick one to read it:</p>
+  <div class="wt-fam" role="group" aria-label="Detection laws">
+    <button class="wt-fambtn" type="button" data-fam="sib" aria-pressed="true">1 &middot; siblings &amp; runs</button>
+    <button class="wt-fambtn" type="button" data-fam="zom" aria-pressed="false">2 &middot; silent zombie</button>
+    <button class="wt-fambtn" type="button" data-fam="ret" aria-pressed="false">3 &middot; retry</button>
+    <button class="wt-fambtn" type="button" data-fam="wst" aria-pressed="false">4 &middot; wasted tokens</button>
+    <button class="wt-fambtn" type="button" data-fam="ver" aria-pressed="false">5 &middot; verdict ladder</button>
+  </div>
+  <div class="wt-panel" data-panel="sib">
+    <h3>Law 1 — siblings &amp; runs</h3>
+    <p><strong>Siblings</strong> = spans sharing the same <code>parent_span_id</code> within one trace (<code>null</code> parents form the root sibling group), sorted by <code>(start_ms, span_id)</code> &mdash; deterministic under any input order. A <strong>run</strong> = a maximal consecutive same-name sibling group. Runs shorter than <code>RETRY_MIN_SPANS</code> (3) never fire.</p>
+  </div>
+  <div class="wt-panel" data-panel="zom" hidden>
+    <h3>Law 2 — silent zombie</h3>
+    <p>A run of &ge; 3 where <strong>every span is <code>status == "OK"</code></strong> and <strong>every span has <code>output_tokens == 0</code></strong>. The HTTP-200 lie in one sentence: healthy-looking spans, zero state change, full token bill.</p>
+  </div>
+  <div class="wt-panel" data-panel="ret" hidden>
+    <h3>Law 3 — retry</h3>
+    <p>A run of &ge; 3 that is <em>not</em> silent: mixed status, or at least one span with output. One outputting span &ldquo;breaks the loop&rdquo; &mdash; its tokens count as value; the zero-output predecessors still count as waste.</p>
+  </div>
+  <div class="wt-panel" data-panel="wst" hidden>
+    <h3>Law 4 — wasted tokens</h3>
+    <p>Inside every run, <strong>only the zero-output spans&rsquo; full token bills</strong> (<code>input_tokens + output_tokens</code>) count as waste. Partial credit is the whole point: a retry that finally emits output is not a pure loss.</p>
+  </div>
+  <div class="wt-panel" data-panel="ver" hidden>
+    <h3>Law 5 — verdict ladder</h3>
+    <p>Verdict = <strong>worst across traces</strong>: <span class="wt-sev" data-s="zombie">zombie</span> &gt; <span class="wt-sev" data-s="retry">retry</span> &gt; <span class="wt-sev" data-s="clean">clean</span>. Mirrored in the exit code: <code>0</code> clean, <code>1</code> retry, <code>2</code> zombie, <code>64</code> usage.</p>
+    <table class="wt-tbl"><thead><tr><th>rc</th><th>Verdict</th><th>Meaning</th></tr></thead><tbody>
+      <tr><td><code>0</code></td><td><span class="wt-sev" data-s="clean">clean</span></td><td>no loop runs &mdash; every sibling set is distinct or below the loop floor</td></tr>
+      <tr><td><code>1</code></td><td><span class="wt-sev" data-s="retry">retry</span></td><td>visible retry loops (&ge; 3 consecutive same-name siblings, some span errored or produced output)</td></tr>
+      <tr><td><code>2</code></td><td><span class="wt-sev" data-s="zombie">zombie</span></td><td>at least one silent-zombie loop (&ge; 3 consecutive same-name siblings, all OK, all <code>output_tokens == 0</code>)</td></tr>
+      <tr><td><code>64</code></td><td>usage</td><td>bad/missing arguments, unreadable or malformed input</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="wt-step" id="step-3">
+  <h2><span class="wt-stepnum">STEP 3</span>The fixture receipts</h2>
+  <p>Verified numbers from the shipped fixture runs &mdash; the five-rule stall detector and the audit that cross-checked it against a real wave:</p>
+  <div class="wt-scan" role="group" aria-label="Receipt view">
+    <button class="wt-scanbtn" type="button" data-scan="fixture" aria-pressed="true">Injected-fault fixture</button>
+    <button class="wt-scanbtn" type="button" data-scan="wave" aria-pressed="false">Wave-span audit (CS 32)</button>
+  </div>
+  <div class="wt-out" data-out="fixture">
+    <div class="wt-code">Five-rule stall detector: 8/8 injected faults caught, recall 1.0</div>
+    <p>Every planted zombie, retry and stall archetype was found; nothing healthy was flagged as a loop.</p>
+  </div>
+  <div class="wt-out" data-out="wave" hidden>
+    <div class="wt-code">Correlation audit rate 1.0 over 296 wave spans (CS 32)</div>
+    <p>The detector&rsquo;s flags correlate 1:1 with the human-reviewed wave audit &mdash; no phantom zombies, no missed burns across 296 spans.</p>
+  </div>
+  <div class="wt-code">$ agent-zombie-trace --fixture --out report.html
+# audit your own export:
+agent-zombie-trace otel.jsonl --out report.html --json-out summary.json
+# or pipe spans on stdin:
+cat otel.jsonl | agent-zombie-trace - --out report.html</div>
+</section>
+
+<section class="wt-step" id="step-4">
+  <h2><span class="wt-stepnum">STEP 4</span>The waterfall diagram + zero-CDN proof</h2>
+  <p>A zombie loop is <em>visible</em> once you render siblings as a waterfall &mdash; the same span name stacked over and over, every bar healthy, every bar producing nothing. Zombie trace vs clean trace, same law applied:</p>
+  <svg class="wt-svg" viewBox="0 0 640 300" role="img" aria-label="Span waterfall comparison. Left: zombie trace — five consecutive same-name fetch_result siblings, all OK, zero output tokens, rising token bill. Right: clean trace — four distinct sibling spans, each producing output.">
+    <text x="30" y="26" fill="#ff8fa8" font-size="13" font-weight="600">zombie trace — rc=2</text>
+    <text x="360" y="26" fill="#7fd6a5" font-size="13" font-weight="600">clean trace — rc=0</text>
+    <g>
+      <rect x="30" y="44" width="240" height="26" rx="4" fill="#3a1220" stroke="#2a2f3a"/>
+      <text x="38" y="61" fill="#ff8fa8" font-size="11" class="wt-mono">fetch_result #1 · OK · 0 out</text>
+      <rect x="42" y="76" width="240" height="26" rx="4" fill="#3a1220" stroke="#2a2f3a"/>
+      <text x="50" y="93" fill="#ff8fa8" font-size="11">fetch_result #2 · OK · 0 out</text>
+      <rect x="54" y="108" width="240" height="26" rx="4" fill="#3a1220" stroke="#2a2f3a"/>
+      <text x="62" y="125" fill="#ff8fa8" font-size="11">fetch_result #3 · OK · 0 out</text>
+      <rect x="66" y="140" width="240" height="26" rx="4" fill="#3a1220" stroke="#2a2f3a"/>
+      <text x="74" y="157" fill="#ff8fa8" font-size="11">fetch_result #4 · OK · 0 out</text>
+      <rect x="78" y="172" width="240" height="26" rx="4" fill="#3a1220" stroke="#2a2f3a"/>
+      <text x="86" y="189" fill="#ff8fa8" font-size="11">fetch_result #5 · OK · 0 out</text>
+      <text x="30" y="222" fill="#9aa4b2" font-size="11">run of 5 &ge; floor 3 &middot; all OK &middot; all output_tokens==0</text>
+      <text x="30" y="240" fill="#9aa4b2" font-size="11">&rarr; silent zombie: full token bill, zero state change</text>
+    </g>
+    <g>
+      <rect x="360" y="44" width="230" height="26" rx="4" fill="#12241a" stroke="#2a2f3a"/>
+      <text x="368" y="61" fill="#7fd6a5" font-size="11">retrieve · OK · output</text>
+      <rect x="372" y="76" width="218" height="26" rx="4" fill="#12241a" stroke="#2a2f3a"/>
+      <text x="380" y="93" fill="#7fd6a5" font-size="11">rank · OK · output</text>
+      <rect x="384" y="108" width="206" height="26" rx="4" fill="#12241a" stroke="#2a2f3a"/>
+      <text x="392" y="125" fill="#7fd6a5" font-size="11">compose · OK · output</text>
+      <rect x="396" y="140" width="194" height="26" rx="4" fill="#12241a" stroke="#2a2f3a"/>
+      <text x="404" y="157" fill="#7fd6a5" font-size="11">respond · OK · output</text>
+      <text x="360" y="222" fill="#9aa4b2" font-size="11">distinct names &rarr; no run reaches the floor</text>
+      <text x="360" y="240" fill="#9aa4b2" font-size="11">&rarr; clean: every span&rsquo;s tokens produced state change</text>
+    </g>
+    <text x="30" y="280" fill="#9aa4b2" font-size="11">Siblings sorted by (start_ms, span_id); null parent = root group; the interactive version ships in the generated report.</text>
+  </svg>
+  <p>The generated <code>report.html</code> carries no external references at all:</p>
+  <div class="wt-code">grep -c 'http'      report.html   &rarr; 0
+grep -c '&lt;link'     report.html   &rarr; 0
+grep -c 'script src' report.html  &rarr; 0</div>
+</section>
+
+<section class="wt-step" id="step-5">
+  <h2><span class="wt-stepnum">STEP 5</span>Ship it — install and where to go next</h2>
+  <p>Zero dependencies (stdlib only) &middot; MIT &middot; Python &ge; 3.9 &middot; deterministic. One JSON spans export in, one self-contained HTML report + optional JSON summary out.</p>
+  <div class="wt-code">pip install -e .          # from a checkout
+# or run without installing:
+uvx agent-zombie-trace otel.jsonl --out report.html</div>
+  <ul class="wt-links">
+    <li><a href="oss-tools-hub.html">OSS Tools Hub &rarr;</a></li>
+    <li><a href="agent-zombie-trace-waterfall-demo.html">Interactive span waterfall &rarr;</a></li>
+    <li><a href="otel-genai-trace-silent-zombie.html">Silent-zombie study &rarr;</a></li>
+    <li><a href="index.html">Portfolio index &rarr;</a></li>
+    <li><a href="oss-tools/agent-zombie-trace/README.md">Source README &rarr;</a></li>
+  </ul>
+  <p class="wt-prov">Provenance: detection laws + exit-code table transcribed from the package README (&sect;Exit codes, &sect;Detection laws) and <code>agent_zombie_trace/model.py</code> (<code>FAMILY_ZOMBIE</code>/<code>FAMILY_RETRY</code>/<code>FAMILY_OK</code>, verdict rank 0/1/2); fixture receipts (8/8 injected faults, recall 1.0; correlation audit 1.0 over 296 wave spans, CS 32) from the hub card laws, re-verified 2026-12-23. Source of truth: <code>oss-tools/agent-zombie-trace/</code> (stdlib-only, MIT).</p>
+</section>
+</div>
+<script>
+(function(){
+  var famBtns = document.querySelectorAll(".wt-fambtn");
+  var famPanels = document.querySelectorAll(".wt-panel[data-panel]");
+  function selectFam(fam){
+    famBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-fam")===fam ? "true":"false"); });
+    famPanels.forEach(function(p){ p.hidden = p.getAttribute("data-panel")!==fam; });
+  }
+  famBtns.forEach(function(b){ b.addEventListener("click", function(){ selectFam(b.getAttribute("data-fam")); }); });
+  var scanBtns = document.querySelectorAll(".wt-scanbtn");
+  var scanOuts = document.querySelectorAll(".wt-out[data-out]");
+  function selectScan(s){
+    scanBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scan")===s ? "true":"false"); });
+    scanOuts.forEach(function(o){ o.hidden = o.getAttribute("data-out")!==s; });
+  }
+  scanBtns.forEach(function(b){ b.addEventListener("click", function(){ selectScan(b.getAttribute("data-scan")); }); });
+})();
+</script>
+</body>
+</html>
