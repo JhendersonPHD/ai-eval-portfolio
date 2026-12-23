@@ -334,10 +334,6 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     return 0 if report["summary"]["clean"] else 1
 
 
-if __name__ == "__main__":
-    raise SystemExit(main())
-
-
 # --- prompt-cache gate provenance API (verify_prompt_cache_repro.py) -----
 # HARNESS_API: SEED, SEED_POLICY, ARTIFACT_METADATA_FIELDS,
 # benchmark_config(), config_sha256().
@@ -384,3 +380,8 @@ def config_sha256() -> str:
     import hashlib
     return hashlib.sha256(
         _canonical_json(benchmark_config()).encode("utf-8")).hexdigest()
+
+if __name__ == "__main__":
+    raise SystemExit(main())
+
+

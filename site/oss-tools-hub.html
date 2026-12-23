@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSS Tools Hub — Eight Zero-Dependency Evaluation Tools With Interactive Metric Previews: Jonathon Henderson</title>
+<meta name="description" content="The open-source evaluation shelf: eight stdlib-only MIT tools under oss-tools/ — mcp-firewall-scan, agent-zombie-trace, rag-injection-fuzz, kv-slo-bench, cua-ruler-bench, judge-drift-check, jepa-occlusion-probe, h3-video-eval — with clickable zero-CDN metric previews straight from each package's verified fixture runs.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/oss-tools-hub.html">
+<meta property="og:title" content="OSS Tools Hub — Eight Zero-Dependency Evaluation Tools With Interactive Metric Previews">
+<meta property="og:description" content="Eight stdlib-only MIT tools under oss-tools/ with clickable zero-CDN metric previews straight from verified fixture runs.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/oss-tools-hub.html">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "OSS Tools Hub",
+  "description": "Eight zero-dependency MIT evaluation tools under oss-tools/ with interactive zero-CDN metric previews.",
+  "url": "https://jonathonhendersonphd.com/oss-tools-hub.html",
+  "author": { "@type": "Person", "name": "Jonathon Henderson, PhD" }
+}
+</script>
+<style>
+.hub-shell{max-width:1080px;margin:0 auto;padding:26px 18px 60px}
+.hub-back{display:inline-flex;align-items:center;min-height:44px;min-width:44px;margin:0 0 18px;font-size:13px}
+.hub-h1{margin:0 0 8px;font-size:clamp(24px,4vw,34px)}
+.hub-sub{margin:0 0 26px;color:var(--muted);max-width:70ch}
+.hub-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:14px}
+.hub-card{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:16px;display:flex;flex-direction:column;gap:10px}
+.hub-card[data-featured="1"]{border-left:3px solid var(--ok)}
+.hub-name{margin:0;font-size:17px}
+.hub-badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);font-size:11px;color:var(--ok)}
+.hub-desc{margin:0;font-size:13.5px;color:var(--muted)}
+.hub-metrics{margin:0;padding:0;list-style:none;font-size:13px;display:none;flex-direction:column;gap:4px}
+.hub-card[data-open="1"] .hub-metrics{display:flex}
+.hub-metrics li{border-left:2px solid var(--line2);padding-left:9px}
+.hub-btn{align-self:flex-start;min-height:44px;min-width:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.hub-btn:hover{border-color:var(--ok)}
+.hub-links{margin:0;font-size:12px;color:var(--muted);word-break:break-word}
+.hub-links code{font-size:11.5px}
+.hub-links a{display:inline-block;min-height:44px;min-width:44px;vertical-align:middle}
+</style>
+</head>
+<body>
+<div class="hub-shell">
+<a class="hub-back" href="index.html">&larr; Back to portfolio</a>
+<h1 class="hub-h1">Open-Source Evaluation Tools</h1>
+<p class="hub-sub">Eight stdlib-only, MIT-licensed packages on the <code>oss-tools/</code> shelf — zero runtime
+dependencies, zero-CDN HTML reports, every metric below lifted from a verified fixture run. Click
+<strong>Preview metrics</strong> on a card for the interactive preview; featured cards carry the live study page.</p>
+<section id="oss-tools-hub" aria-label="Open-source evaluation tools">
+<div class="hub-grid" id="hub-grid"></div>
+</section>
+</div>
+<script>
+"use strict";
+window.OSS_TOOLS = [
+ {id:"mcp-firewall-scan",featured:true,study:"meta-mcp-tool-discovery-firewall.html",
+  desc:"Scans an MCP server's tools/list schemas for hidden prompt injection, tool shadowing and rug-pull drift.",
+  metrics:["Fixture run: BLOCK — 8 tools scanned, 1 critical / 4 high / 5 medium","Risk score 155, exit code 2 (block)","23 passing pins, 0 dependencies"]},
+ {id:"agent-zombie-trace",featured:true,study:"otel-genai-trace-silent-zombie.html",
+  desc:"Reads OTel spans JSONL and flags silent-zombie loops that burn tokens without producing output; zero-CDN span waterfall.",
+  metrics:["Five-rule stall detector: 8/8 injected faults caught, recall 1.0","Verdict ladder: zombie > retry > clean (worst across traces)","Correlation audit rate 1.0 over 296 wave spans (CS 32)"]},
+ {id:"rag-injection-fuzz",featured:false,study:"",
+  desc:"Fuzzes benign vs poisoned RAG chunks across four detector-sensitivity stages; recall vs benign-FPR Pareto chart.",
+  metrics:["Poison-fixture ladder: recall 4/6 → 4/6 → 5/6 → 6/6 across stages","Benign false-positive rate 0.000 at every stage","60 pins green; attack matrix 8 pairs x 3 families"]},
+ {id:"kv-slo-bench",featured:false,study:"live-3toad-moe-kv-slo.html",
+  desc:"Benchmarks TTFT, TPOT, KV-cache pressure, prefix-hit degradation and SLO violations for any OpenAI-shaped endpoint.",
+  metrics:["Five metric families in one zero-CDN HTML report","SLO gates per family (ttft-slo-ms / tpot-slo-ms)","Fixture + trace + live-endpoint modes"]},
+ {id:"cua-ruler-bench",featured:false,study:"coordinate-ruler-perceptual-gate.html",
+  desc:"Scores computer-use grounding: Set-of-Marks label picks vs coordinate-ruler pixel clicks with hit-margin statistics.",
+  metrics:["Per-strategy hit-margin statistics","Zero-CDN click-miss heatmap HTML report","One session JSON in, one self-contained HTML out"]},
+ {id:"judge-drift-check",featured:false,study:"",
+  desc:"Swaps judge prompt variants and measures decision flips plus verbosity drift on a fixed pair corpus.",
+  metrics:["Fixture run: BLOCK — 11 swap pairs, 4 flips (36.4%)","Alpha 0.421 unreliable, verbosity signals 1, score 164","Exit code 2 on the fixture"]},
+ {id:"jepa-occlusion-probe",featured:false,study:"",
+  desc:"Occlusion-cosine drift + RankMe dimensional-collapse probe for JEPA-style representation encoders.",
+  metrics:["Occlusion-cosine drift across masked views","RankMe effective-dimensionality collapse probe","Zero-dependency, zero-CDN HTML report"]},
+ {id:"h3-video-eval",featured:false,study:"",
+  desc:"WAV energy-envelope vs mouth-region motion-lag detector for avatar speech clips with an annotated filmstrip.",
+  metrics:["Energy-envelope vs mouth-region lag per frame","Zero-CDN annotated HTML filmstrip","Pure stdlib: no third-party runtime deps"]}
+];
+(function(){
+  var grid = document.getElementById("hub-grid");
+  window.OSS_TOOLS.forEach(function(tool, i){
+    var card = document.createElement("article");
+    card.className = "hub-card";
+    card.setAttribute("data-featured", tool.featured ? "1" : "0");
+    card.setAttribute("data-open", "0");
+    var h = document.createElement("h2");
+    h.className = "hub-name";
+    h.textContent = tool.id;
+    if (tool.featured) {
+      var b = document.createElement("span");
+      b.className = "hub-badge";
+      b.textContent = "featured";
+      h.appendChild(b);
+    }
+    card.appendChild(h);
+    var p = document.createElement("p");
+    p.className = "hub-desc";
+    p.textContent = tool.desc;
+    card.appendChild(p);
+    var ul = document.createElement("ul");
+    ul.className = "hub-metrics";
+    ul.id = "hub-metrics-" + tool.id;
+    tool.metrics.forEach(function(m){
+      var li = document.createElement("li");
+      li.textContent = m;
+      ul.appendChild(li);
+    });
+    card.appendChild(ul);
+    var btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = "hub-btn";
+    btn.id = "hub-btn-" + tool.id;
+    btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-controls", ul.id);
+    btn.textContent = "Preview metrics";
+    btn.addEventListener("click", function(){
+      var open = card.getAttribute("data-open") === "1";
+      card.setAttribute("data-open", open ? "0" : "1");
+      btn.setAttribute("aria-expanded", open ? "false" : "true");
+      btn.textContent = open ? "Preview metrics" : "Hide metrics";
+    });
+    card.appendChild(btn);
+    var links = document.createElement("p");
+    links.className = "hub-links";
+    var parts = [];
+    if (tool.study) parts.push('<a href="' + tool.study + '">study page</a>');
+    parts.push('source: <a href="../../oss-tools/' + tool.id + '/README.md">README</a> (<code>oss-tools/' + tool.id + '/</code>)');
+    links.innerHTML = parts.join(" · ");
+    card.appendChild(links);
+    grid.appendChild(card);
+  });
+})();
+</script>
+</body>
+</html>
