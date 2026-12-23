@@ -228,6 +228,64 @@ class SelectorCoverageTests(unittest.TestCase):
         self.assertTrue(crm.selector_covers(".A   .B", ".a .b"))
 
 
+class CascadePrecedenceTests(unittest.TestCase):
+    """Importance outranks specificity and source order within one origin.
+
+    A fallback that LOSES the cascade guards nothing, so counting it as
+    coverage would be a false negative. Specificity is deliberately not
+    modelled: ``selector_covers`` matches exactly per compound, which is
+    conservative — a narrower fallback leaves the base state reported.
+    """
+
+    def test_an_important_motion_beats_a_plain_fallback(self):
+        findings, _, _ = audit_text(
+            ".a { animation: spin 1s linear !important }\n"
+            "@media (prefers-reduced-motion: reduce) { .a { animation: none } }")
+        self.assertIn("M1 animation_unreduced", kinds(findings))
+
+    def test_an_important_fallback_guards_an_important_motion(self):
+        findings, _, _ = audit_text(
+            ".a { animation: spin 1s linear !important }\n"
+            "@media (prefers-reduced-motion: reduce) {"
+            " .a { animation: none !important } }")
+        self.assertNotIn("M1 animation_unreduced", kinds(findings))
+
+    def test_a_plain_fallback_guards_a_plain_motion(self):
+        findings, _, _ = audit_text(
+            ".a { animation: spin 1s linear }\n"
+            "@media (prefers-reduced-motion: reduce) { .a { animation: none } }")
+        self.assertNotIn("M1 animation_unreduced", kinds(findings))
+
+    def test_a_global_important_fallback_guards_an_important_motion(self):
+        findings, _, _ = audit_text(
+            ".a { animation: spin 1s linear !important }\n"
+            "@media (prefers-reduced-motion: reduce) {"
+            " * { animation: none !important } }")
+        self.assertNotIn("M1 animation_unreduced", kinds(findings))
+
+    def test_a_longhand_duration_zero_is_a_neutraliser(self):
+        findings, _, _ = audit_text(
+            ".a { animation-name: spin; animation-duration: 1s }\n"
+            "@media (prefers-reduced-motion: reduce) {"
+            " .a { animation-duration: 0s } }")
+        self.assertNotIn("M1 animation_unreduced", kinds(findings))
+
+    def test_a_descendant_fallback_does_not_claim_a_base_motion(self):
+        findings, _, _ = audit_text(
+            ".a { animation: spin 1s linear }\n"
+            "@media (prefers-reduced-motion: reduce) {"
+            " .wrap .a { animation: none } }")
+        self.assertIn("M1 animation_unreduced", kinds(findings))
+
+    def test_a_state_selector_fallback_does_not_claim_the_base_motion(self):
+        # `.a:hover` neutralises the enter transition but not the leave one.
+        findings, _, _ = audit_text(
+            ".a { transition: transform .4s ease }\n"
+            "@media (prefers-reduced-motion: reduce) {"
+            " .a:hover { transition: none } }")
+        self.assertIn("M2 transition_unreduced", kinds(findings))
+
+
 # --------------------------------------------------------------------------
 # media-query plane law
 # --------------------------------------------------------------------------
@@ -566,6 +624,29 @@ class RenderTests(unittest.TestCase):
         payload = crm.audit([str(FIXTURES / "clean.css")])
         text = crm.render_md(payload)
         self.assertIn("`spin 900ms linear infinite`", text)
+
+    def test_markdown_collapses_a_multiline_value_into_one_row(self):
+        # A wrapped `transition:` list spans source lines. A raw newline inside
+        # a table cell splits that row in two and corrupts the report, so the
+        # Markdown surface collapses whitespace while the JSON surface keeps the
+        # value verbatim.
+        with tempfile.TemporaryDirectory() as tmp:
+            path = os.path.join(tmp, "wrap.css")
+            with open(path, "w") as f:
+                f.write(".card {\n"
+                        "  transition: transform .3s ease,\n"
+                        "              color .3s ease;\n"
+                        "}\n")
+            payload = crm.audit([path])
+            self.assertIn("\n", payload["motions"][0]["value"])
+            text = crm.render_md(payload)
+            section = text.split("## Motion declarations", 1)[1]
+            rows = [line for line in section.splitlines()
+                    if line.startswith("| `")]
+            self.assertEqual(len(rows), 1, rows)
+            for row in rows:
+                self.assertEqual(len(re.split(r"(?<!\\)\|", row)), 8, row)
+            self.assertIn("transform .3s ease, color .3s ease", text)
 
     def test_markdown_renders_an_empty_corpus(self):
         text = crm.render_md(crm.audit([str(FIXTURES / "scopes.css")]))

@@ -56,6 +56,20 @@ fallback plane a declaration neutralises its family when it is one of:
 * ``transition: none`` / ``transition-property: none`` /
   ``transition-duration: 0s``.
 
+A neutraliser counts as coverage only when all three agree:
+
+* **same family** — an animation fallback never neutralises a transition and
+  vice versa;
+* **same selector** — ``selector_covers`` matches exactly per compound, with
+  ``*`` covering everything and a comma list matching per compound. Matching is
+  deliberately conservative: ``.card:hover`` covers ``.card:hover`` but not
+  ``.card``, and ``.wrap .card`` covers ``.wrap .card`` but not ``.card``, so a
+  narrower fallback leaves the base state reported rather than silently assumed
+  guarded;
+* **the neutraliser must win the cascade** — importance outranks specificity
+  and source order within one origin, so an ``!important`` motion beats a plain
+  fallback and is still reported as unguarded.
+
 ``animation-duration: 0.01ms`` counts as zero for neutralisation, but Chrome's
 Modern Web Guidance warns against applying it *globally* because it can make an
 animation feel **more** jarring — that spelling raises advisory ``A7``.
@@ -704,6 +718,7 @@ def collect(sheet: dict, max_duration_ms: float) -> dict:
                         "family": fam, "plane": plane,
                         "selector": prelude[:80],
                         "collapse": _is_collapse_idiom(bare_value),
+                        "important": _important(value),
                     })
             if node["children"]:
                 walk(node["children"], planes)
@@ -761,9 +776,18 @@ def apply_laws(path: str, data: dict) -> tuple[list, list]:
     fallbacks = [n for n in neutralisers if n["plane"] == "fallback"]
 
     def guarded(motion: dict) -> bool:
-        """True when a reduce-plane rule neutralises this motion's family."""
+        """True when a reduce-plane rule neutralises this motion's family.
+
+        The neutraliser must also WIN the cascade. An ``!important`` motion
+        declaration outranks a plain fallback whatever the specificity or source
+        order, so a fallback that loses the importance contest guards nothing —
+        reporting it as guarded would be a false negative (CSS Cascade:
+        importance outranks specificity and order within one origin).
+        """
         return any(n["family"] == motion["family"]
                    and selector_covers(n["selector"], motion["selector"])
+                   and not (motion.get("important")
+                            and not n.get("important"))
                    for n in fallbacks)
 
     # M1 / M2 / M5 / A4: motion that runs for every visitor.
@@ -983,6 +1007,18 @@ def audit(paths: list[str],
     }
 
 
+def _md_cell(text: object) -> str:
+    """Render one Markdown table cell: collapse whitespace, then escape pipes.
+
+    A CSS declaration may span several source lines — wrapped ``transition:``
+    lists are common — and a raw newline inside a table cell splits that row in
+    two, silently corrupting the report. Every whitespace run therefore
+    collapses to a single space before the pipe is escaped. The JSON payload
+    keeps the value verbatim; only the Markdown surface is normalised.
+    """
+    return " ".join(str(text).split()).replace("|", chr(92) + "|")
+
+
 def render_md(payload: dict) -> str:
     c = payload["counts"]
     out = [
@@ -1000,7 +1036,7 @@ def render_md(payload: dict) -> str:
         if rows:
             out += ["| file | line | kind | detail |", "|---|---|---|---|"]
             out += [f"| `{r['file']}` | {r['line']} | {r['kind']} | "
-                    f"{r['detail'].replace('|', chr(92) + '|')} |"
+                    f"{_md_cell(r['detail'])} |"
                     for r in rows]
         else:
             out.append("_none_")
@@ -1012,7 +1048,7 @@ def render_md(payload: dict) -> str:
             "|---|---|---|---|---|---|"]
     if payload["motions"]:
         for m in payload["motions"]:
-            value = m["value"].replace("|", chr(92) + "|")
+            value = _md_cell(m["value"])
             out.append(f"| `{m['file']}` | {m['line']} | `{m['prop']}` | "
                        f"`{value}` | {m['plane']} | "
                        f"{'yes' if m.get('spatial', True) else 'no'} |")
