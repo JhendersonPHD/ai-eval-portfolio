@@ -101,6 +101,44 @@
     </div>
   </section>
 
+  <section id="ems-tour" class="ems-tour" aria-labelledby="ems-tour-title">
+    <header class="ems-tour-head">
+      <div>
+        <span class="ems-kicker">Visual Tour &middot; 3 stops &middot; live state</span>
+        <h2 id="ems-tour-title">Pipeline Explorer &mdash; follow one eval run end to end</h2>
+        <p class="ems-tour-lede">
+          Stop 1 previews every visual skin, stop 2 animates all nine eval gates straight out of the active scenario snapshot, stop 3 opens any span from the trace stream. Nothing here is a static picture: every bar, swatch and span reads the same JSON as the deck below.
+        </p>
+      </div>
+      <nav class="ems-tour-steps" aria-label="Tour stops">
+        <a class="ems-tour-step" href="#ems-tour-skins">1 &middot; Skin preview</a>
+        <a class="ems-tour-step" href="#ems-tour-stages">2 &middot; Stage bars</a>
+        <a class="ems-tour-step" href="#ems-tour-traces">3 &middot; Trace inspector</a>
+      </nav>
+    </header>
+
+    <div id="ems-tour-skins" class="ems-tour-block">
+      <h3 class="ems-tour-h3">Stop 1 &mdash; Live theme preview switcher</h3>
+      <p class="ems-tour-note">Each swatch row is the real palette of that skin. Selecting one re-skins the whole studio and re-renders every panel from the unchanged telemetry.</p>
+      <div class="ems-skin-grid" id="ems-skin-grid"></div>
+    </div>
+
+    <div id="ems-tour-stages" class="ems-tour-block">
+      <h3 class="ems-tour-h3">Stop 2 &mdash; Animated metric stage bars</h3>
+      <p class="ems-tour-note">Bar length is each gate&rsquo;s derived health percentage (0&ndash;100) for the active scenario; the footer carries the SLA target and the delta vs baseline, and the colour is the gate status.</p>
+      <div class="ems-tour-stage-grid" id="ems-tour-stage-grid"></div>
+    </div>
+
+    <div id="ems-tour-traces" class="ems-tour-block">
+      <h3 class="ems-tour-h3">Stop 3 &mdash; Trace inspection panel</h3>
+      <p class="ems-tour-note">Pick a span to inspect the same event the deck narrates, in the voice of the active skin.</p>
+      <div class="ems-tour-traces">
+        <ul class="ems-tour-trace-list" id="ems-tour-trace-list"></ul>
+        <div class="ems-tour-trace-detail" id="ems-tour-trace-detail" tabindex="-1" aria-live="polite"></div>
+      </div>
+    </div>
+  </section>
+
   <div id="ems-announce" class="ems-sr-only" role="status" aria-live="polite"></div>
 
   <section id="ems-stage" class="ems-stage" role="tabpanel" aria-labelledby="tab-theme-exec" aria-live="off">

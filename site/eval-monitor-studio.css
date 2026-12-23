@@ -1100,6 +1100,169 @@ html[data-studio-theme="memeops"] .ems-hero h1 {
   }
 }
 
+/* ---------- Visual Tour Card ---------- */
+.ems-tour {
+  margin: 22px 0 6px;
+  padding: 22px;
+  background: var(--s-panel);
+  border: var(--s-card-border-w) solid var(--s-border);
+  border-radius: calc(var(--s-radius) + 4px);
+  box-shadow: var(--s-shadow);
+  display: grid;
+  gap: 20px;
+}
+
+.ems-tour-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.ems-tour-head > div { flex: 1 1 460px; min-width: 0; }
+.ems-tour h2 { margin: 6px 0 8px; font: 700 24px/1.2 var(--s-display); color: var(--s-fg); }
+.ems-tour-lede { margin: 0; max-width: 72ch; color: var(--s-fg-2); font-size: 15px; }
+.ems-tour-note { margin: 0 0 12px; max-width: 72ch; color: var(--s-muted); font-size: 13.5px; }
+.ems-tour-h3 { margin: 0 0 6px; font: 700 16px/1.3 var(--s-display); color: var(--s-fg); }
+
+.ems-tour-steps { display: flex; flex-wrap: wrap; gap: 8px; }
+.ems-tour-step {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 14px;
+  border: 1px solid var(--s-border);
+  border-radius: 999px;
+  color: var(--s-fg-2);
+  background: var(--s-panel-inset);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  white-space: nowrap;
+}
+.ems-tour-step:hover { border-color: var(--s-border-strong); color: var(--s-fg); }
+
+.ems-tour-block { scroll-margin-top: 78px; }
+
+.ems-skin-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ems-skin-card {
+  display: grid;
+  gap: 10px;
+  min-height: 44px;
+  padding: 14px;
+  text-align: left;
+  background: var(--s-panel-2);
+  border: var(--s-card-border-w) solid var(--s-border);
+  border-radius: var(--s-radius);
+  color: var(--s-fg);
+  cursor: pointer;
+  font: inherit;
+}
+.ems-skin-card:hover { border-color: var(--s-border-strong); }
+.ems-skin-card.active { border-color: var(--s-accent); box-shadow: inset 0 0 0 1px var(--s-accent); }
+.ems-skin-name { font: 700 15px/1.2 var(--s-display); }
+.ems-skin-swatches { display: flex; gap: 6px; }
+.ems-skin-chip {
+  width: 22px;
+  height: 22px;
+  border-radius: 6px;
+  border: 1px solid rgba(255, 255, 255, 0.28);
+}
+.ems-skin-blurb { color: var(--s-muted); font-size: 13px; }
+.ems-skin-state { font: 700 11.5px/1 var(--ems-font-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--s-accent); }
+
+.ems-tour-stage-grid { display: grid; gap: 10px; }
+.ems-stage-row {
+  padding: 10px 12px;
+  background: var(--s-panel-inset);
+  border: 1px solid var(--s-border);
+  border-radius: var(--s-radius);
+}
+.ems-stage-top,
+.ems-stage-foot { display: flex; justify-content: space-between; gap: 12px; }
+.ems-stage-name { font-weight: 600; font-size: 14px; }
+.ems-stage-val { font: 700 13.5px/1.2 var(--ems-font-mono); color: var(--s-fg-2); }
+.ems-stage-foot { margin-top: 6px; color: var(--s-muted); font-size: 12px; font-family: var(--ems-font-mono); }
+.ems-stage-track {
+  position: relative;
+  height: 12px;
+  margin-top: 8px;
+  border-radius: 999px;
+  background: var(--s-panel-2);
+  overflow: hidden;
+}
+.ems-stage-fill {
+  display: block;
+  width: var(--ems-stage-w, 0%);
+  height: 100%;
+  border-radius: inherit;
+  background: var(--s-ok);
+  transform-origin: left center;
+  animation: ems-stage-grow 900ms var(--ems-ease) both;
+  animation-delay: var(--ems-stage-delay, 0ms);
+}
+.ems-stage-row.warn .ems-stage-fill { background: var(--s-warn); }
+.ems-stage-row.crit .ems-stage-fill { background: var(--s-crit); }
+
+@keyframes ems-stage-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+.ems-tour-traces {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+  gap: 14px;
+  align-items: start;
+}
+.ems-tour-trace-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.ems-tour-trace-btn {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  min-height: 44px;
+  padding: 8px 12px;
+  text-align: left;
+  background: var(--s-panel-inset);
+  border: var(--s-card-border-w) solid var(--s-border);
+  border-radius: var(--s-radius);
+  color: var(--s-fg-2);
+  cursor: pointer;
+  font: inherit;
+}
+.ems-tour-trace-btn:hover { border-color: var(--s-border-strong); }
+.ems-tour-trace-btn.active { border-color: var(--s-accent); color: var(--s-fg); }
+.ems-tour-trace-id { font: 700 12px/1.2 var(--ems-font-mono); color: var(--s-accent); }
+.ems-tour-trace-span { font: 13px/1.3 var(--ems-font-mono); overflow-wrap: anywhere; }
+.ems-tour-trace-lat { font: 12px/1.2 var(--ems-font-mono); color: var(--s-muted); white-space: nowrap; }
+
+.ems-tour-trace-detail {
+  padding: 14px;
+  background: var(--s-panel-2);
+  border: var(--s-card-border-w) solid var(--s-border);
+  border-radius: var(--s-radius);
+  min-width: 0;
+}
+.ems-tour-trace-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.ems-tour-trace-head code { font: 700 13px/1.2 var(--ems-font-mono); color: var(--s-accent); }
+.ems-tour-trace-dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 10px;
+  margin: 12px 0;
+}
+.ems-tour-trace-dl dt { color: var(--s-muted); font: 11.5px/1.2 var(--ems-font-mono); text-transform: uppercase; letter-spacing: 0.05em; }
+.ems-tour-trace-dl dd { margin: 3px 0 0; font: 13.5px/1.35 var(--ems-font-mono); overflow-wrap: anywhere; }
+.ems-tour-trace-msg { margin: 0; color: var(--s-fg); font-size: 14.5px; }
+
 /* ---------- Responsive Breakpoints ---------- */
 @media (max-width: 1120px) {
   .ems-state-strip { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -1132,6 +1295,12 @@ html[data-studio-theme="memeops"] .ems-hero h1 {
   .ems-tavern-altar { grid-template-columns: 1fr; }
   .ems-bounty-card { grid-template-columns: 1fr; }
   .ems-ctrl-faults { flex: 1 1 100%; }
+  .ems-tour { padding: 16px; }
+  .ems-tour-block { scroll-margin-top: 124px; }
+  .ems-skin-grid { grid-template-columns: 1fr; }
+  .ems-tour-traces { grid-template-columns: 1fr; }
+  .ems-tour-trace-dl { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ems-stage-foot { flex-direction: column; gap: 2px; }
 }
 
 @media (max-width: 440px) {

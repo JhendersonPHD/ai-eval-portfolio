@@ -671,6 +671,103 @@
     );
   }
 
+  /* ---------- Visual Tour: skin preview / stage bars / trace inspector ---------- */
+  var TOUR_SKINS = [
+    { id: "exec", label: "Executive NOC", blurb: "Obsidian command deck, cyan signal line.",
+      swatches: ["#070a10", "#0e141f", "#38c9e8", "#38d9a3", "#f2b24c", "#f06575"] },
+    { id: "tavern", label: "RPG Tavern Quest", blurb: "Dark oak and brass guildhall, serif display.",
+      swatches: ["#120e0a", "#1d1610", "#e0b052", "#4cc98f", "#e89a41", "#e85d68"] },
+    { id: "memeops", label: "MemeOps Command Wall", blurb: "Broadcast satire wall, hard offset shadow.",
+      swatches: ["#0b0d12", "#141923", "#f5c842", "#3be095", "#f29d38", "#f25f6d"] }
+  ];
+
+  function traceVoice(t, theme) {
+    if (theme === "tavern") return t.tavern_chronicle;
+    if (theme === "memeops") return t.meme_caption;
+    return t.exec_msg;
+  }
+
+  function renderTourSkins() {
+    var grid = document.getElementById("ems-skin-grid");
+    if (!grid) return;
+    grid.innerHTML = TOUR_SKINS.map(function (sk) {
+      var active = sk.id === state.theme;
+      var sw = sk.swatches.map(function (c, i) {
+        return '<span class="ems-skin-chip" style="background:' + c + '" title="' + esc(sk.label + " swatch " + (i + 1) + " " + c) + '"></span>';
+      }).join("");
+      return (
+        '<button type="button" class="ems-skin-card' + (active ? " active" : "") + '"' +
+        ' data-tour-skin="' + esc(sk.id) + '" aria-pressed="' + (active ? "true" : "false") + '">' +
+        '<span class="ems-skin-name">' + esc(sk.label) + "</span>" +
+        '<span class="ems-skin-swatches" aria-hidden="true">' + sw + "</span>" +
+        '<span class="ems-skin-blurb">' + esc(sk.blurb) + "</span>" +
+        '<span class="ems-skin-state">' + (active ? "Live now" : "Preview this skin") + "</span>" +
+        "</button>"
+      );
+    }).join("");
+  }
+
+  function renderTourStages(sc) {
+    var grid = document.getElementById("ems-tour-stage-grid");
+    if (!grid) return;
+    grid.innerHTML = sc.metrics.map(function (m, i) {
+      var hp = Math.max(0, Math.min(100, Number(m.health_pct)));
+      return (
+        '<div class="ems-stage-row ' + esc(m.status) + '">' +
+        '<div class="ems-stage-top"><span class="ems-stage-name">' + esc(m.exec_label) + "</span>" +
+        '<span class="ems-stage-val">' + esc(formatMetricValue(m)) + "</span></div>" +
+        '<div class="ems-stage-track" role="img" aria-label="' + esc(m.exec_label + " health " + hp.toFixed(0) + " percent, SLA " + m.sla_label + ", status " + m.status) + '">' +
+        '<span class="ems-stage-fill" style="--ems-stage-delay:' + (i * 60) + "ms;--ems-stage-w:" + hp.toFixed(1) + '%"></span>' +
+        "</div>" +
+        '<div class="ems-stage-foot"><span>SLA ' + esc(m.sla_label) + "</span><span>" + esc(formatDelta(m)) + " vs baseline</span></div>" +
+        "</div>"
+      );
+    }).join("");
+  }
+
+  function renderTourTraceDetail(sc, idx) {
+    var detail = document.getElementById("ems-tour-trace-detail");
+    var t = sc.trace_stream[idx] || sc.trace_stream[0];
+    if (!detail || !t) return;
+    detail.innerHTML =
+      '<div class="ems-tour-trace-head"><code>' + esc(t.trace_id) + "</code><span class=\"ems-pill " + esc(t.status) + '">' + esc(t.status.toUpperCase()) + "</span></div>" +
+      '<dl class="ems-tour-trace-dl">' +
+      "<div><dt>Span</dt><dd>" + esc(t.span) + "</dd></div>" +
+      "<div><dt>Agent</dt><dd>" + esc(t.agent) + "</dd></div>" +
+      "<div><dt>Latency</dt><dd>" + esc(t.latency_ms) + " ms</dd></div>" +
+      "<div><dt>Tokens</dt><dd>" + esc(t.tokens) + "</dd></div>" +
+      "<div><dt>Offset</dt><dd>" + esc(t.ts_offset) + "</dd></div>" +
+      "<div><dt>Skin voice</dt><dd>" + esc(state.theme) + "</dd></div>" +
+      "</dl>" +
+      '<p class="ems-tour-trace-msg">' + esc(traceVoice(t, state.theme)) + "</p>";
+  }
+
+  function renderTourTraces(sc) {
+    var list = document.getElementById("ems-tour-trace-list");
+    if (!list) return;
+    var keep = state.tourTrace;
+    if (keep === undefined || keep === null || keep >= sc.trace_stream.length) keep = 0;
+    state.tourTrace = keep;
+    list.innerHTML = sc.trace_stream.map(function (t, i) {
+      var sel = i === keep;
+      return (
+        '<li><button type="button" class="ems-tour-trace-btn' + (sel ? " active" : "") + '"' +
+        ' data-tour-trace="' + i + '" aria-pressed="' + (sel ? "true" : "false") + '">' +
+        '<span class="ems-tour-trace-id">' + esc(t.trace_id) + "</span>" +
+        '<span class="ems-tour-trace-span">' + esc(t.span) + "</span>" +
+        '<span class="ems-tour-trace-lat">' + esc(t.latency_ms) + " ms</span>" +
+        "</button></li>"
+      );
+    }).join("");
+    renderTourTraceDetail(sc, keep);
+  }
+
+  function renderTour(sc) {
+    renderTourSkins();
+    renderTourStages(sc);
+    renderTourTraces(sc);
+  }
+
   /* ---------- Render Orchestration ---------- */
   function updateControls(sc) {
     document.documentElement.setAttribute("data-studio-theme", state.theme);
@@ -726,6 +823,7 @@
     } else {
       stageEl.innerHTML = renderExecView(sc);
     }
+    renderTour(sc);
 
     if (announce) {
       var ann = document.getElementById("ems-announce");
@@ -767,6 +865,46 @@
       syncUrl();
       render(true);
     });
+  });
+
+  document.addEventListener("click", function (ev) {
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    var skinBtn = target.closest("[data-tour-skin]");
+    if (skinBtn) {
+      var nextTheme = skinBtn.getAttribute("data-tour-skin");
+      if (VALID_THEMES.indexOf(nextTheme) !== -1 && nextTheme !== state.theme) {
+        state.theme = nextTheme;
+        writeStorage("ems_theme", state.theme);
+        syncUrl();
+        render(true);
+      }
+      return;
+    }
+    var traceBtn = target.closest("[data-tour-trace]");
+    if (traceBtn) {
+      state.tourTrace = Number(traceBtn.getAttribute("data-tour-trace")) || 0;
+      renderTourTraces(DATA.scenarios[state.fault] || DATA.scenarios.healthy);
+    }
+  });
+
+  document.addEventListener("keydown", function (ev) {
+    var target = ev.target;
+    if (!target || !target.closest) return;
+    var btn = target.closest("[data-tour-trace]");
+    if (!btn) return;
+    if (ev.key !== "ArrowDown" && ev.key !== "ArrowUp" && ev.key !== "Home" && ev.key !== "End") return;
+    var sc = DATA.scenarios[state.fault] || DATA.scenarios.healthy;
+    var n = sc.trace_stream.length;
+    var cur = Number(btn.getAttribute("data-tour-trace")) || 0;
+    var next = ev.key === "ArrowDown" ? (cur + 1) % n
+      : ev.key === "ArrowUp" ? (cur - 1 + n) % n
+      : ev.key === "Home" ? 0 : n - 1;
+    ev.preventDefault();
+    state.tourTrace = next;
+    renderTourTraces(sc);
+    var moved = document.querySelector('[data-tour-trace="' + next + '"]');
+    if (moved) moved.focus();
   });
 
   render(false);
