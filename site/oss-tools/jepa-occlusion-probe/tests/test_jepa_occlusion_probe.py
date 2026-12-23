@@ -212,7 +212,7 @@ def test_report_is_zero_cdn_and_escapes():
     assert doc.count("<circle") == 18
     assert '<b>block</b>' in doc
     assert "jepa-occlusion-demo" in doc
-    assert "arXiv 2303.07276" in doc
+    assert "arXiv 2210.02885" in doc
     raw = {"suite": "A & B <c>", "probes": [
         {"probe_id": "x & y", "model_label": "M <1>", "occlusion": 0, "cosine": 0.9},
     ]}

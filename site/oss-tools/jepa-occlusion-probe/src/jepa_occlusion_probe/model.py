@@ -64,7 +64,7 @@ def _text(value: Any, where: str) -> str:
 
 def rankme(spectrum: List[float]) -> float:
     """RankMe effective rank: exp(shannon entropy) of the normalized
-    squared spectrum (Garrido et al. 2023, arXiv 2303.07276).
+    squared spectrum (Garrido et al. 2023, arXiv 2210.02885).
 
     A uniform spectrum of length n returns n; a collapsed spectrum
     (one dominant value) approaches 1.

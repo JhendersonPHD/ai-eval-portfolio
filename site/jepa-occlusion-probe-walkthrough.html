@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jepa-occlusion-probe v0.1.0 &mdash; walkthrough</title>
+<meta name="description" content="Occlusion-cosine drift plus RankMe effective-rank collapse probe for JEPA-style representation encoders. This page walks the verified 18-probe fixture end to end: the two laws, the rank-ratio arithmetic, the sneaky-collapse catch, and the zero-CDN receipts. Every number is real CLI output.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/jepa-occlusion-probe-walkthrough.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="jepa-occlusion-probe v0.1.0 &mdash; walkthrough">
+<meta property="og:description" content="Occlusion-cosine drift plus RankMe effective-rank collapse probe for JEPA-style representation encoders. This page walks the verified 18-probe fixture end to end: the two laws, the rank-ratio arithmetic, the sneaky-collapse catch, and the zero-CDN receipts. Every number is real CLI output.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/jepa-occlusion-probe-walkthrough.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/jepa-world-model-latent-prediction-eval-30s.webp">
+<meta property="og:image:alt" content="JEPA world-model latent-prediction eval — 30-second SFW explainer">
+<meta property="og:site_name" content="jonathonhendersonphd.com">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="jepa-occlusion-probe v0.1.0 &mdash; walkthrough">
+<meta name="twitter:description" content="Two laws decide a JEPA encoder under occlusion: drift = 1 &minus; cosine, and RankMe effective-rank retention. This page walks the verified fixture end to end.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="media/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "jepa-occlusion-probe",
+  "applicationCategory": "World model",
+  "operatingSystem": "Any",
+  "version": "0.1.0",
+  "description": "Occlusion-cosine drift plus RankMe effective-rank collapse probe for JEPA-style representation encoders. Stdlib-only, MIT, deterministic.",
+  "url": "https://jonathonhendersonphd.com/jepa-occlusion-probe-walkthrough.html",
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "OSS Tools Hub", "item": "https://jonathonhendersonphd.com/oss-tools-hub.html"},
+    {"@type": "ListItem", "position": 2, "name": "jepa-occlusion-probe walkthrough", "item": "https://jonathonhendersonphd.com/jepa-occlusion-probe-walkthrough.html"}
+  ]
+}
+</script>
+<style>
+.wt-wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.wt-back{display:inline-block;min-height:44px;line-height:44px;text-decoration:none;font-weight:600}
+.wt-head{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:12px 0 24px}
+.wt-head h1{margin:0 0 8px;font-size:1.5rem;line-height:1.3}
+.wt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.wt-chip{border:1px solid var(--line2,#2a2f3a);border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:30px;display:inline-flex;align-items:center}
+.wt-chip[data-v="ok"]{border-color:#2e7d4f;color:#7fd6a5}
+.wt-step{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:0 0 20px}
+.wt-step h2{margin:0 0 6px;font-size:1.15rem;line-height:1.35}
+.wt-stepnum{display:inline-block;border:1px solid var(--line2,#2a2f3a);border-radius:6px;padding:2px 8px;font-size:.75rem;margin-right:8px;color:#9aa4b2}
+.wt-step p{margin:8px 0;line-height:1.55}
+.wt-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#0b0d12;border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:10px 0}
+.wt-fam{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-fambtn{min-height:44px;min-width:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-fambtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-panel{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0}
+.wt-panel[hidden]{display:none}
+.wt-panel h3{margin:0 0 8px;font-size:.98rem}
+.wt-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.wt-tbl th,.wt-tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--line2,#2a2f3a);vertical-align:top}
+.wt-tbl th{color:#9aa4b2;font-weight:600}
+.wt-sev{border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.wt-sev[data-s="critical"]{background:#3a1220;color:#ff8fa8}
+.wt-sev[data-s="high"]{background:#3a2412;color:#ffb26e}
+.wt-sev[data-s="medium"]{background:#33301a;color:#e8d982}
+.wt-sev[data-s="low"]{background:#1a2c33;color:#8fd4e8}
+.wt-sev[data-s="info"]{background:#22262e;color:#9aa4b2}
+.wt-sev[data-s="pass"]{background:#12241a;color:#7fd6a5}
+.wt-sev[data-s="block"]{background:#3a1220;color:#ff8fa8}
+.wt-scan{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-scanbtn{min-height:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-scanbtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-out{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0;background:#0b0d12}
+.wt-out .wt-code{border:none;margin:0;padding:0;background:transparent}
+.wt-links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.wt-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;text-decoration:none;font-weight:600}
+.wt-prov{color:#9aa4b2;font-size:.8rem;margin-top:16px;line-height:1.5}
+@media (max-width:430px){
+  .wt-head h1{font-size:1.25rem}
+  .wt-tbl{display:block;overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div class="wt-wrap">
+<a class="wt-back" href="oss-tools-hub.html">&larr; OSS Tools Hub</a>
+
+<header class="wt-head">
+  <h1>jepa-occlusion-probe v0.1.0 &mdash; walkthrough</h1>
+  <p>Quantifies occlusion-cosine drift <em>and</em> RankMe effective-rank collapse for JEPA-style representation encoders. Stdlib-only, MIT, deterministic. This page walks the verified 18-probe fixture end to end: every number below is real CLI output, not marketing.</p>
+  <ul class="wt-chips">
+    <li class="wt-chip" data-v="ok">launch_ready</li>
+    <li class="wt-chip">79 passed / 0 failed</li>
+    <li class="wt-chip">0 L2 refs &middot; 0 secrets &middot; 0 RFC1918</li>
+    <li class="wt-chip">stdlib-only &middot; MIT &middot; deterministic</li>
+  </ul>
+</header>
+
+<section class="wt-step" id="step-1">
+  <h2><span class="wt-stepnum">STEP 1</span>Why cosine alone lies</h2>
+  <p>JEPA-style encoders predict masked targets in <em>latent representation space</em> instead of reconstructing pixels, so occlusion is the honest stress test: sweep the frame through 0&ndash;80% occlusion and ask whether the embedding stays aligned. But directional drift is only half the story. An encoder can hold <code>cosine = 0.92</code> under heavy occlusion while collapsing every representation onto one constant direction &mdash; cosine cannot see that. This probe checks <strong>two independent failure modes</strong> and blocks unless both hold at the worst observed occlusion rate.</p>
+  <div class="wt-code">$ jepa-occlusion-probe --fixture --out report.html --json-out summary.json
+BLOCK: jepa-occlusion-demo | 2 models, 18 probes | jepa-base cos@80=0.86 drift=0.14 rank-ratio=0.93 [pass]; jepa-weak cos@80=0.41 drift=0.59 rank-ratio=0.65 [block]
+rc=2</div>
+  <p>The fixture is deterministic: 2 models &times; 9 occlusion rates (0, 10, &hellip;, 80%), 18 probes, zero wall-clock calls, zero randomness. Byte-identical across runs.</p>
+</section>
+
+<section class="wt-step" id="step-2">
+  <h2><span class="wt-stepnum">STEP 2</span>The two laws &mdash; click a model</h2>
+  <p><strong>Law 1, drift:</strong> <code>drift = 1 &minus; cosine</code>, quantized with <code>Decimal</code> <code>ROUND_HALF_UP</code> at 0.01. <strong>Law 2, RankMe:</strong> <code>exp(H(p))</code> over the normalized <em>squared</em> singular-value spectrum <code>p</code> (Garrido et al. 2023, arXiv:2210.02885). A uniform spectrum of length <em>n</em> scores <em>n</em>; a collapsed spectrum approaches 1. <code>rank_ratio = eff_rank(worst occlusion) / eff_rank(0)</code>, <code>None</code> when either spectrum is missing.</p>
+  <div class="wt-fam" role="group" aria-label="Fixture models">
+    <button class="wt-fambtn" type="button" data-fam="base" aria-pressed="true">jepa-base &middot; pass</button>
+    <button class="wt-fambtn" type="button" data-fam="weak" aria-pressed="false">jepa-weak &middot; block</button>
+  </div>
+  <div class="wt-panel" data-panel="base">
+    <h3>jepa-base &mdash; stable under occlusion</h3>
+    <table class="wt-tbl"><thead><tr><th>Metric</th><th>Value</th><th>Reading</th></tr></thead><tbody>
+      <tr><td><code>cos@80</code></td><td>0.86</td><td>embeddings stay aligned at 80% occlusion</td></tr>
+      <tr><td><code>drift</code> (worst)</td><td>0.14</td><td>1 &minus; cosine, half-up at 0.01</td></tr>
+      <tr><td><code>eff_rank</code> base &rarr; end</td><td>5.09 &rarr; 4.71</td><td>effective rank held across 0&ndash;70% occlusion</td></tr>
+      <tr><td><code>rank_ratio</code></td><td>0.93</td><td><span class="wt-sev" data-s="pass">pass</span> &mdash; &ge; <code>--pass-ratio 0.60</code></td></tr>
+    </tbody></table>
+  </div>
+  <div class="wt-panel" data-panel="weak" hidden>
+    <h3>jepa-weak &mdash; directional drift AND rank loss</h3>
+    <table class="wt-tbl"><thead><tr><th>Metric</th><th>Value</th><th>Reading</th></tr></thead><tbody>
+      <tr><td><code>cos@80</code></td><td>0.41</td><td>embeddings drift far from the unoccluded reference</td></tr>
+      <tr><td><code>drift</code> (worst)</td><td>0.59</td><td>below <code>--pass-cos 0.80</code> &rarr; cosine law fails</td></tr>
+      <tr><td><code>rank_ratio</code></td><td>0.65</td><td><span class="wt-sev" data-s="block">block</span> &mdash; worst model governs the session exit code</td></tr>
+    </tbody></table>
+  </div>
+</section>
+
+<section class="wt-step" id="step-3">
+  <h2><span class="wt-stepnum">STEP 3</span>The sneaky-collapse catch &mdash; and the decision ladder</h2>
+  <p>The case cosine alone misses: a model that keeps <code>cos@80 = 0.92</code> (easily clearing <code>--pass-cos 0.80</code>) while its feature spectrum collapses onto one dominant singular value. Pipe a 2-probe synthetic session through stdin:</p>
+  <div class="wt-code">printf '{"suite":"rank-collapse-demo","probes":[...sneaky-collapse spectrum 1.0&hellip;0.65 &rarr; 1.0,0.05,0.01&hellip;]}' \
+  | jepa-occlusion-probe -
+BLOCK: rank-collapse-demo | 1 models, 2 probes | sneaky-collapse cos@80=0.92 drift=0.08 rank-ratio=0.13 [block]
+rc=2</div>
+  <p><code>rank_ratio = 0.13</code> falls below <code>--warn-ratio 0.35</code>: the RankMe law catches what the cosine law would wave through. Now toggle the threshold ladder &mdash; same fixture, three verdicts:</p>
+  <div class="wt-scan" role="group" aria-label="Threshold ladder">
+    <button class="wt-scanbtn" type="button" data-scan="block" aria-pressed="true">BLOCK (defaults) &middot; rc=2</button>
+    <button class="wt-scanbtn" type="button" data-scan="warn" aria-pressed="false">WARN &middot; rc=1</button>
+    <button class="wt-scanbtn" type="button" data-scan="pass" aria-pressed="false">PASS &middot; rc=0</button>
+  </div>
+  <div class="wt-out" data-out="block">
+    <div class="wt-code">jepa-occlusion-probe --fixture
+BLOCK: jepa-occlusion-demo | 2 models, 18 probes | jepa-base cos@80=0.86 drift=0.14 rank-ratio=0.93 [pass]; jepa-weak cos@80=0.41 drift=0.59 rank-ratio=0.65 [block]
+rc=2</div>
+    <p>Defaults <code>--pass-cos 0.80 --warn-cos 0.60 --pass-ratio 0.60 --warn-ratio 0.35</code>: jepa-weak (0.41) fails both laws.</p>
+  </div>
+  <div class="wt-out" data-out="warn" hidden>
+    <div class="wt-code">jepa-occlusion-probe --fixture --pass-cos 0.42 --warn-cos 0.35 --pass-ratio 0.2 --warn-ratio 0.2
+WARN: jepa-occlusion-demo | 2 models, 18 probes | jepa-base cos@80=0.86 drift=0.14 rank-ratio=0.93 [pass]; jepa-weak cos@80=0.41 drift=0.59 rank-ratio=0.65 [warn]
+rc=1</div>
+    <p>jepa-weak (0.41) now sits between <code>warn_cos=0.35</code> and <code>pass_cos=0.42</code> &rarr; WARN.</p>
+  </div>
+  <div class="wt-out" data-out="pass" hidden>
+    <div class="wt-code">jepa-occlusion-probe --fixture --pass-cos 0.40 --warn-cos 0.35 --pass-ratio 0.2 --warn-ratio 0.2
+PASS: jepa-occlusion-demo | 2 models, 18 probes | jepa-base cos@80=0.86 drift=0.14 rank-ratio=0.93 [pass]; jepa-weak cos@80=0.41 drift=0.59 rank-ratio=0.65 [pass]
+rc=0</div>
+    <p>Both models clear <code>pass_cos=0.40</code> and <code>pass_ratio=0.20</code> &rarr; PASS. Usage/schema errors exit 64 (fail-closed validation).</p>
+  </div>
+</section>
+
+<section class="wt-step" id="step-4">
+  <h2><span class="wt-stepnum">STEP 4</span>Deterministic artifacts, zero-CDN proof</h2>
+  <p>Exact byte sizes, identical across runs (zero wall-clock calls, zero randomness):</p>
+  <div class="wt-code">report.html   9,587 bytes   inline CSS + inline SVG drift curves + RankMe bars + threshold annotations
+                              zero JavaScript, zero external fonts, zero analytics
+summary.json  3,546 bytes   sorted keys, trailing newline, safe for git diff drift watches</div>
+  <div class="wt-code">grep -c 'http'       report.html   &rarr; 0
+grep -c '&lt;link'      report.html   &rarr; 0
+grep -c 'script src' report.html   &rarr; 0</div>
+  <p>Open the report offline, on a plane, behind a firewall: identical rendering, zero network requests. Stdin parity holds too &mdash; <code>cat src/jepa_occlusion_probe/fixtures/demo_session.json | jepa-occlusion-probe -</code> produces identical output and the same exit code.</p>
+</section>
+
+<section class="wt-step" id="step-5">
+  <h2><span class="wt-stepnum">STEP 5</span>Ship it &mdash; verdict and where to go next</h2>
+  <p>Verdict <strong>launch_ready</strong>: 79 passed / 0 failed, hygiene gate clean (0 L2 refs, 0 secrets, 0 RFC1918), pure stdlib (<code>argparse</code>, <code>json</code>, <code>decimal</code>, <code>math</code>, <code>importlib.resources</code>, <code>dataclasses</code>) &mdash; no numpy, no torch, no network at runtime.</p>
+  <ul class="wt-links">
+    <li><a href="oss-tools-hub.html">OSS Tools Hub &rarr;</a></li>
+    <li><a href="index.html">Portfolio index &rarr;</a></li>
+    <li><a href="oss-tools/jepa-occlusion-probe/README.md">Source README &rarr;</a></li>
+    <li><a href="oss-tools/jepa-occlusion-probe/TUTORIAL.md">Tutorial (md) &rarr;</a></li>
+    <li><a href="oss-tools/jepa-occlusion-probe/docs/H3-PROMO-STORYBOARD.md">H3 promo storyboard (md) &rarr;</a></li>
+  </ul>
+  <p class="wt-prov">Provenance: fixture CLI receipts re-verified 2026-12-23 (BLOCK line byte-identical to TUTORIAL &sect;2; main rc=2; report.html 9,587 B / summary.json 3,546 B; zero-CDN greps 0/0/0; suite 79 passed in 0.25s). Laws and receipts transcribed from <code>TUTORIAL.md</code> &sect;&sect;1&ndash;4. Source of truth: <code>oss-tools/jepa-occlusion-probe/</code> (stdlib-only, MIT).</p>
+</section>
+</div>
+<script>
+(function(){
+  var famBtns = document.querySelectorAll(".wt-fambtn");
+  var famPanels = document.querySelectorAll(".wt-panel[data-panel]");
+  function selectFam(fam){
+    famBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-fam")===fam ? "true":"false"); });
+    famPanels.forEach(function(p){ p.hidden = p.getAttribute("data-panel")!==fam; });
+  }
+  famBtns.forEach(function(b){ b.addEventListener("click", function(){ selectFam(b.getAttribute("data-fam")); }); });
+  var scanBtns = document.querySelectorAll(".wt-scanbtn");
+  var scanOuts = document.querySelectorAll(".wt-out[data-out]");
+  function selectScan(s){
+    scanBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scan")===s ? "true":"false"); });
+    scanOuts.forEach(function(o){ o.hidden = o.getAttribute("data-out")!==s; });
+  }
+  scanBtns.forEach(function(b){ b.addEventListener("click", function(){ selectScan(b.getAttribute("data-scan")); }); });
+})();
+</script>
+</body>
+</html>

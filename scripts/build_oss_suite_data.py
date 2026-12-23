@@ -105,6 +105,7 @@ TOOL_META = {
         "desc": "Occlusion-cosine drift plus RankMe effective-rank collapse probe for JEPA-style representation encoders.",
         "explorers": [
             {"label": "Occlusion & latent-collapse explorer", "href": "#g-joc"},
+            {"label": "Interactive occlusion walkthrough", "href": "jepa-occlusion-probe-walkthrough.html"},
         ],
     },
     "rag-injection-fuzz": {
@@ -184,7 +185,7 @@ def build() -> dict:
 
     # L1–L4 matrix laws
     assert len(tools) == 8, len(tools)
-    assert total_passed == 459, total_passed
+    assert total_passed == 492, total_passed
     assert total_failed == 0, total_failed
     assert all(r["rc"] == 0 for r in rows.values())
     assert launch_ready == 8 and blocked == 0, (launch_ready, blocked)

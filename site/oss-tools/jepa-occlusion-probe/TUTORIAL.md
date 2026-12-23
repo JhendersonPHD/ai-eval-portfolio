@@ -13,7 +13,7 @@ Joint-Embedding Predictive Architectures (JEPA / V-JEPA) predict masked targets 
 Evaluating a JEPA-style encoder under occlusion requires checking **two independent failure modes**:
 
 1. **Directional Embedding Drift (`1 − cosine`):** As occlusion climbs from `0%` to `80%`, does the encoder's embedding stay aligned with its unoccluded reference? `jepa-occlusion-probe` quantizes `drift = 1 - cosine` using `Decimal` `ROUND_HALF_UP` to 2 decimals.
-2. **Spectral / Dimensional Collapse (`RankMe` effective rank):** An encoder can trivially score `cosine = 0.92` under heavy occlusion by collapsing its representations onto a single constant direction. Following **RankMe** (Garrido et al., 2023, `arXiv:2303.07276`)—used in 2026 continuous world-model collapse audits ([ODEWorld, arXiv:2607.27924v1](https://arxiv.org/html/2607.27924v1); [Label-Free Monitoring in SSL, arXiv:2610.35766v1](https://arxiv.org/html/2610.35766v1); [Diagnosing Collapse in Graph-JEPA, arXiv:2608.20516v1](https://arxiv.org/html/2608.20516v1))—`jepa-occlusion-probe` computes `exp(H(p))` over the normalized squared singular-value spectrum `p`, and checks `rank_ratio = eff_rank(worst occlusion) / eff_rank(0)`.
+2. **Spectral / Dimensional Collapse (`RankMe` effective rank):** An encoder can trivially score `cosine = 0.92` under heavy occlusion by collapsing its representations onto a single constant direction. Following **RankMe** (Garrido et al., 2023, `arXiv:2210.02885`)—used in 2026 continuous world-model collapse audits ([ODEWorld, arXiv:2607.27924v1](https://arxiv.org/html/2607.27924v1); [Label-Free Monitoring in SSL, arXiv:2610.35766v1](https://arxiv.org/html/2610.35766v1); [Diagnosing Collapse in Graph-JEPA, arXiv:2608.20516v1](https://arxiv.org/html/2608.20516v1))—`jepa-occlusion-probe` computes `exp(H(p))` over the normalized squared singular-value spectrum `p`, and checks `rank_ratio = eff_rank(worst occlusion) / eff_rank(0)`.
 
 A model passes **only** when both cosine stability and RankMe retention hold at its worst observed occlusion rate.
 
@@ -100,7 +100,7 @@ The two laws that decide everything:
 
 - **drift** `= 1 - cosine`, `Decimal`-quantized half-up at 0.01.
 - **RankMe** `= exp(H(p))` where `p` is the normalized *squared* spectrum
-  (Garrido et al. 2023, arXiv:2303.07276). A uniform spectrum of length *n*
+(Garrido et al. 2023, arXiv:2210.02885). A uniform spectrum of length *n*
   scores *n*; a collapsed spectrum (one dominant value) approaches 1.
   `rank_ratio = eff_rank(worst occlusion) / eff_rank(0)`, `None` when either
   spectrum is missing.
@@ -249,7 +249,7 @@ predictor architecture, e.g. the V-JEPA results and the 4-year JEPA
 retrospectives collected on Zhihu), the question is whether the *predictor
 space* survives missing input. Cosine drift alone can hide a failure mode:
 embeddings can stay directionally similar while their feature spectrum
-collapses onto a few dimensions. RankMe (Garrido et al. 2023, arXiv:2303.07276)
+collapses onto a few dimensions. RankMe (Garrido et al. 2023, arXiv:2210.02885)
 quantifies exactly that collapse — effective rank of the normalized squared
 spectrum — which is why this probe scores **both** and judges each model at
 its worst observed occlusion.
@@ -257,7 +257,7 @@ its worst observed occlusion.
 Live references found this wave (search hub, tier-1):
 - *World Models & JEPA: Yann LeCun's* — https://talentme.airsota.com/resources/p/RL/world-models-jepa
 - *盘点｜4年JEPA进化之路，12篇核心突破* — https://zhuanlan.zhihu.com/p/1994180751378367474
-- RankMe: arXiv:2303.07276 (cited in `model.py`).
+- RankMe: arXiv:2210.02885 (cited in `model.py`).
 
 ---
 

@@ -164,7 +164,7 @@ def render_html(report: BenchReport) -> str:
         "<h2>Per-model summary</h2>" + _model_table(report) +
         "<h2>All probes</h2>" + _probe_table(report) +
         "<footer>jepa-occlusion-probe 0.1.0 — zero-CDN, deterministic, no clock. "
-        "RankMe: Garrido et al. 2023 (arXiv 2303.07276).</footer>"
+        "RankMe: Garrido et al. 2023 (arXiv 2210.02885).</footer>"
         "</body></html>"
     )
 

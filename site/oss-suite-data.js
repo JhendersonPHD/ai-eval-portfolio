@@ -119,11 +119,15 @@ window.__OSS_SUITE__={
     {
      "href": "#g-joc",
      "label": "Occlusion & latent-collapse explorer"
+    },
+    {
+     "href": "jepa-occlusion-probe-walkthrough.html",
+     "label": "Interactive occlusion walkthrough"
     }
    ],
    "failed": 0,
    "id": "jepa-occlusion-probe",
-   "passed": 46,
+   "passed": 79,
    "verdict": "launch_ready",
    "version": "0.1.0"
   },
@@ -153,7 +157,7 @@ window.__OSS_SUITE__={
   "failed": 0,
   "launch_ready": 8,
   "packages": 8,
-  "passed": 459
+  "passed": 492
  },
  "wave": null
 };

@@ -12,7 +12,7 @@
 | agent-zombie-trace | 0.1.0 | ✓ LAUNCH READY | 93 | 0 | 0 | +12 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `docs/TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | cua-ruler-bench | 0.1.0 | ✓ LAUNCH READY | 51 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | h3-video-eval | 0.1.0 | ✓ LAUNCH READY | 72 | 0 | 0 | +40 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
-| jepa-occlusion-probe | 0.1.0 | ✓ LAUNCH READY | 46 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
+| jepa-occlusion-probe | 0.1.0 | ✓ LAUNCH READY | 79 | 0 | 0 | +33 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | judge-drift-check | 0.3.0 | ✓ LAUNCH READY | 63 | 0 | 0 | +21 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | kv-slo-bench | 0.1.0 | ✓ LAUNCH READY | 51 | 0 | 0 | +10 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 7 |
 | mcp-firewall-scan | 0.1.0 | ✓ LAUNCH READY | 23 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `docs/TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
@@ -23,7 +23,7 @@
 - `agent-zombie-trace` — `93 passed` (rc=0) · test files=4 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `cua-ruler-bench` — `51 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `h3-video-eval` — `72 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
-- `jepa-occlusion-probe` — `46 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
+- `jepa-occlusion-probe` — `79 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `judge-drift-check` — `63 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `kv-slo-bench` — `51 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `mcp-firewall-scan` — `23 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)

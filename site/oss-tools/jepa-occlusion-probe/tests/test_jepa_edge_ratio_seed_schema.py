@@ -305,7 +305,7 @@ def test_html_document_skeleton_schema():
     assert f"<title>{rep.suite} — jepa-occlusion-probe</title>" in doc
     assert doc.endswith("</html>")
     assert "jepa-occlusion-probe 0.1.0" in doc
-    assert "arXiv 2303.07276" in doc
+    assert "arXiv 2210.02885" in doc
     assert doc.count("<svg") == 1 and doc.count("</svg>") == 1
 
 
