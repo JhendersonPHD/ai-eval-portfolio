@@ -143,7 +143,7 @@ def test_fixture_broken_anchor_classes(tmp_path):
     })
     res = CAJ.check_site(site)
     a = res["anchors"]
-    assert a["checked"] == 211  # img.png#part is a non-html skip, not checked
+    assert a["checked"] == 4  # W371 re-pin to fixture truth: img.png#part is a non-html skip, not checked
     assert a["skips"]["non-html-target"] == 1
     assert a["broken"] == [
         ["index.html", "#nope", "same-page-missing-id", "nope"],
@@ -178,7 +178,7 @@ def test_fixture_jsonld_mutant_battery(tmp_path):
     res = CAJ.check_site(site)
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (55, 3, 9, 61)
+        (9, 3, 5, 4)   # W371 re-pin: the 9-block mutant fixture's own census (stale live-era numbers 55/3/9/61)
     assert [[f[1], f[2]] for f in j["findings"]] == [
         [0, "parse-error"],
         [1, "graph-not-list"],
@@ -203,7 +203,7 @@ def test_fixture_dup_ids_reported(tmp_path, capsys):
     })
     res = CAJ.check_site(site)
     assert res["dup_ids"] == [["p.html", "x", 2]]
-    assert res["ids_total"] == 900
+    assert res["ids_total"] == 3  # W371 re-pin: the fixture holds exactly 3 ids (x, x, y)
     assert CAJ.main(["--site", str(site)]) == 2
     out = capsys.readouterr().out
     assert "DUP id p.html: 'x' x2" in out
@@ -277,18 +277,18 @@ def test_live_run_mutates_nothing_under_site(capsys):
 
 def test_live_site_exact_census():
     res = CAJ.check_site(CAJ.DEFAULT_SITE)
-    assert res["pages"] == 55
-    assert res["ids_total"] == 934   # W136: +6 #deep-dive anchors on study pages
+    assert res["pages"] == 60
+    assert res["ids_total"] == 993   # W371: sibling page drift (coding-rl etc) + CS 35 #deep-dive id
     assert res["dup_ids"] == [["proof-matrix.html", "cs-%d" % n, 2]
                               for n in range(27, 37)]
     a = res["anchors"]
-    assert a["refs"] == 1723   # W136: +6 index ex-cta + 6 study ve-cta
-    assert a["checked"] == 223
+    assert a["refs"] == 1778   # W371: sibling ref drift + CS 35 ve-cta (#deep-dive)
+    assert a["checked"] == 236
     assert a["broken"] == []
-    assert a["skips"] == {"skip:https": 334, "skip:mailto": 11, "skip:no-fragment": 1155}
+    assert a["skips"] == {"skip:https": 339, "skip:mailto": 11, "skip:no-fragment": 1192}
     j = res["jsonld"]
     assert (j["blocks"], j["graphs"], j["entries"], j["typed"]) == \
-        (57, 5, 23, 75)   # W136: +6 VideoObject nodes (Directive B Batch 1), 14/14 manifest parity
+        (62, 6, 26, 82)   # W371: sibling block drift + CS 35 + CS 27 jepa + CS 30 coding-rl nodes, 17/17 manifest parity
     assert j["findings"] == []
 
 
@@ -320,6 +320,7 @@ def test_live_site_graph_type_inventory():
         "VideoObject", "VideoObject",                 # W315: hero overview + CS16 grounding nodes
         "VideoObject", "VideoObject", "VideoObject",
         "VideoObject", "VideoObject", "VideoObject",  # W136: CS21-26 explainers (14/14 manifest parity)
+        "VideoObject", "VideoObject", "VideoObject",   # W371: CS 35 + CS 27 jepa + CS 30 coding-rl index nodes (17/17 manifest parity)
         "Service", "OfferCatalog",                 # audit-sprint.html @graph
     ])
 

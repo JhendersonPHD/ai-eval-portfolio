@@ -81,7 +81,7 @@ def _fps(value: str) -> float:
 
 def test_manifest_disk_parity_both_directions():
     entries = _manifest()
-    assert len(entries) == 14, f"manifest must hold 14 videos, got {len(entries)}"
+    assert len(entries) == 17, f"manifest must hold 17 videos, got {len(entries)}"   # W371: CS 35 + sibling W210 (CS 27 jepa) + sibling CS 30 coding-rl
     disk_mp4 = {p.name for p in VIDEOS.glob("*.mp4")}
     disk_webp = {p.name for p in VIDEOS.glob("*.webp")}
     man_mp4 = {e["mp4"] for e in entries}
