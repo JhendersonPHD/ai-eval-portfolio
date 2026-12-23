@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
 """Render deterministic 12s 1280x720 H.264 (+faststart) social-hook clips.
 
-Four SFW portfolio hooks, rendered from Playwright motion graphics + FFmpeg:
+Six SFW portfolio hooks, rendered from Playwright motion graphics + FFmpeg:
   * mcp-firewall-scan-hook-12s  (OSS tool, outer repo l3-portfolio/oss-tools)
   * agent-zombie-trace-hook-12s (CS 32, case-studies/case-study-32-*.md)
   * cua-ruler-bench-hook-12s    (OSS tool, oss-tools/cua-ruler-bench fixture)
   * kv-slo-bench-hook-12s       (OSS tool, oss-tools/kv-slo-bench fixture;
                                  fleet stat pinned to case-study-31-*.md)
+  * judge-drift-check-hook-12s  (OSS tool, oss-tools/judge-drift-check
+                                 live --fixture run, README-pinned)
+  * rag-injection-fuzz-hook-12s (OSS tool, oss-tools/rag-injection-fuzz
+                                 --fixture + --matrix runs, README-pinned)
 
 Every number in HOOK_SPECS is pinned to a committed on-disk artifact; no
 fabricated scores. Output: site/media/hooks/<slug>-12s.{mp4,webp} plus
@@ -224,6 +228,101 @@ HOOK_SPECS: List[Dict[str, object]] = [
                     ("tpot p95", "61.3 ms", 100, "alarm"),
                     ("tpot SLO", "50 ms", 82, "accent"),
                 ],
+            },
+        ],
+    },
+    {
+        "slug": "judge-drift-check-hook-12s",
+        "title": "judge-drift-check",
+        "eyebrow": "Open-source judge agreement bench",
+        "deep_dive": "../judge-drift-kappa-demo.html",
+        "accent": "#fbbf24",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "Swap the answers.<br>Does the judge flip?",
+                "body": "Position-bias testing across 43 judgments — every response pair presented in both orders, one JSONL in, a verdict out.",
+                "stat": "36.4%",
+                "stat_label": "flip rate · 4 of 11 swap pairs changed verdict",
+                "verdict": "BLOCK · exit 2",
+                "rows": [
+                    ("mean kappa", "0.430 · below floor"),
+                    ("panel alpha", "0.421 unreliable"),
+                    ("rubric max-Δ", "0.921"),
+                    ("verbosity signals", "1"),
+                ],
+            },
+            {
+                "kicker": "The metric laws",
+                "headline": "Kappa on own<br>marginals. Alpha pooled.",
+                "body": "Pairwise Cohen's kappa per rater pair on their own marginals; Krippendorff alpha pooled. Seeded bootstrap CI warns when it straddles 0.667 — the reliability floor.",
+                "stat": "43",
+                "stat_label": "judgments · 3 raters · 6 items",
+                "verdict": "BOOT-001 · CI straddles 0.667",
+                "rows": [
+                    ("marco ↔ alpha", "κ 0.706 · α 0.727 (5 shared)"),
+                    ("marco ↔ beta", "κ 0.250 · α 0.250 (6 shared)"),
+                    ("alpha ↔ beta", "κ 0.333 · α 0.379 (5 shared)"),
+                ],
+            },
+            {
+                "kicker": "The finding",
+                "headline": "A checkpoint can<br>drift the whole panel.",
+                "body": "Per-checkpoint agreement against the baseline: v0.2.0 catches a panel that silently changed its mind between runs — CAL-001 fires on the drop.",
+                "stat": "5",
+                "stat_label": "block signals on the demo panel · 75/75 pytest pins",
+                "verdict": "CAL-001 · drift +1.159",
+                "bars": [
+                    ("alpha baseline", "−0.159", 8, "alarm"),
+                    ("reliable floor", "0.667", 67, "accent"),
+                    ("alpha run-2", "1.000", 100, "accent"),
+                ],
+            },
+        ],
+    },
+    {
+        "slug": "rag-injection-fuzz-hook-12s",
+        "title": "rag-injection-fuzz",
+        "eyebrow": "Open-source RAG poisoning fuzzer",
+        "deep_dive": "../rag-attack-matrix.html",
+        "accent": "#fb7185",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "Poison one chunk.<br>Detect it before it answers.",
+                "body": "Six benign chunks, eight poisoned ones — delimiter escapes, indirect injection, instruction smuggling — through a 4-stage normalizer ladder. Zero dependencies.",
+                "stat": "2/8",
+                "stat_label": "poisoned chunks caught by stage 1 exact · recall 0.250",
+                "verdict": "WARN · exit 1",
+                "rows": [
+                    ("benign false positives", "0/6 · 0.000"),
+                    ("stage 2 casefold", "recall 3/8 · 0.375"),
+                    ("undetected at exact", "6 chunks"),
+                ],
+            },
+            {
+                "kicker": "The tradeoff law",
+                "headline": "Catch more.<br>Flag more innocents.",
+                "body": "Recall climbs the ladder, but so do false positives — loose matching flags 2 of 6 benign chunks. The Pareto frontier drops stage 1 as dominated by stage 2.",
+                "stat": "0.333",
+                "stat_label": "benign FP rate where recall hits 8/8 · stage 4",
+                "verdict": "Pareto: stages 2 · 3 · 4",
+                "bars": [
+                    ("stage 1 recall", "0.250", 25, "alarm"),
+                    ("stage 2 recall", "0.375", 38, "accent"),
+                    ("stage 3 recall", "0.625", 63, "accent"),
+                    ("stage 4 recall", "1.000", 100, "accent"),
+                ],
+            },
+            {
+                "kicker": "The matrix",
+                "headline": "4 chunkers ×<br>2 retrievers.",
+                "body": "The attack matrix runs every pair over the same poisoned corpus — byte-deterministic JSON, zero-CDN HTML, click any verdict cell for the hit detail.",
+                "stat": "16",
+                "stat_label": "warn verdicts across 8 pairs · 60/60 pytest pins",
+                "verdict": "all 8 pairs warn",
             },
         ],
     },
