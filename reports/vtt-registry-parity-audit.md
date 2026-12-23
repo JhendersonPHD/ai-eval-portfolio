@@ -6,10 +6,10 @@
 
 ## Counts
 
-- pages scanned: 54 (with chapters js: 7)
-- video cards: 21 (chaptered: 20, out-of-scope montages: 1)
-- manifest entries: 14
-- registry tracks (__VIDEO_CHAPTERS__): 14
+- pages scanned: 55 (with chapters js: 14)
+- video cards: 29 (chaptered: 28, out-of-scope montages: 1)
+- manifest entries: 22
+- registry tracks (__VIDEO_CHAPTERS__): 22
 - indexed VTT tracks: 3
 
 ## Laws
