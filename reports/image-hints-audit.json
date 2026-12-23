@@ -1,0 +1,42 @@
+{
+  "schema": "l3-portfolio/image-hints/v1",
+  "census": {
+    "images_seen": 4,
+    "fold_images": 3,
+    "decoding_async_declared": 2,
+    "fetchpriority_high_declared": 1
+  },
+  "findings": [
+    {
+      "law": "fold_image_missing_decoding_async",
+      "line": 16,
+      "detail": "<img src=\"/img/card-b.webp\"> is below the fold and has no decoding=\"async\"; decode work can block the main thread while scrolling"
+    },
+    {
+      "law": "hero_fetchpriority_missing",
+      "line": 13,
+      "detail": "<img src=\"/img/hero-observatory.webp\"> is the hero (first <img> in document order) but has no fetchpriority=\"high\"; browsers default every image to Low priority, so the LCP image starts late"
+    },
+    {
+      "law": "hero_lazy_loaded",
+      "line": 13,
+      "detail": "<img src=\"/img/hero-observatory.webp\"> is the hero (first <img> in document order) but declares loading=\"lazy\"; never lazy-load the LCP image"
+    }
+  ],
+  "advisories": [
+    {
+      "law": "lazy_with_fetchpriority_high",
+      "line": 17,
+      "detail": "<img src=\"/img/card-c.webp\"> declares both loading=\"lazy\" and fetchpriority=\"high\"; contradictory signal - keep fetchpriority=\"high\" on at most 1-2 critical (hero) images"
+    }
+  ],
+  "by_law": {
+    "fold_image_missing_decoding_async": 1,
+    "hero_fetchpriority_missing": 1,
+    "hero_lazy_loaded": 1
+  },
+  "by_code": {
+    "lazy_with_fetchpriority_high": 1
+  },
+  "rc": 1
+}
