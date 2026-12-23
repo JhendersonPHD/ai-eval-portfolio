@@ -93,13 +93,16 @@ def test_v64_case_study_corpus_is_present():
 
 def test_v64_exactly_one_jsonld_block_per_case_study():
     """V64-2: per case-study page, exactly ONE TechArticle JSON-LD block, plus
-    AT MOST ONE SoftwareSourceCode block (the W252 SEO addition) and nothing
-    else. The original one-block law is generalized, not weakened: block
-    count, type multiplicity, and the no-unknown-types law are all still
-    pinned (2026-12-21, W253)."""
+    AT MOST ONE SoftwareSourceCode block (the W252 SEO addition), AT MOST ONE
+    VideoObject block (the W228 social-hook addition — name + contentUrl
+    required, head-side per the zero-CDN law) and nothing else. The original
+    one-block law is generalized, not weakened: block count, type
+    multiplicity, and the no-unknown-types law are all still pinned
+    (2026-12-21, W253; 2026-12-23, W228)."""
     for page, _title in _case_study_pages_with_titles():
         text = page.read_text(encoding="utf-8")
-        blocks = [json.loads(b) for b in _LD_RE.findall(text)]
+        raw_blocks = [m.group(1) for m in _LD_RE.finditer(text)]
+        blocks = [json.loads(b) for b in raw_blocks]
         types = [b.get("@type") if isinstance(b, dict) else type(b).__name__ for b in blocks]
         tech = [t for t in types if t == "TechArticle"]
         ssc = [t for t in types if t == "SoftwareSourceCode"]
@@ -109,7 +112,21 @@ def test_v64_exactly_one_jsonld_block_per_case_study():
         assert len(ssc) <= 1, (
             f"{page.name}: expected <=1 SoftwareSourceCode JSON-LD block, got {len(ssc)} (types: {types})"
         )
-        assert len(tech) + len(ssc) == len(blocks), (
+        vo = [t for t in types if t == "VideoObject"]
+        assert len(vo) <= 1, (
+            f"{page.name}: expected <=1 VideoObject JSON-LD block, got {len(vo)} (types: {types})"
+        )
+        if vo:
+            for idx, b in enumerate(blocks):
+                if not (isinstance(b, dict) and b.get("@type") == "VideoObject"):
+                    continue
+                for req in ("name", "contentUrl", "thumbnailUrl", "uploadDate", "duration"):
+                    assert b.get(req), f"{page.name}: VideoObject missing {req}"
+                pos = text.find(raw_blocks[idx])
+                assert 0 <= pos < text.find("</head>"), (
+                    f"{page.name}: VideoObject JSON-LD must sit in <head> (zero-CDN law)"
+                )
+        assert len(tech) + len(ssc) + len(vo) == len(blocks), (
             f"{page.name}: unexpected JSON-LD block types {types}"
         )
 
