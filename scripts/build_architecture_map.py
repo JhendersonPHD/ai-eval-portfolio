@@ -100,6 +100,66 @@ def island_target(href: str) -> str:
     return ("oss-tools-hub.html" + href) if href.startswith("#") else href
 
 
+def count_crossings(pairs) -> int:
+    """Edge crossings inside one layer gap.
+
+    `pairs` holds (y_left, y_right) per edge spanning that gap; two edges
+    cross iff their order on the left side disagrees with their order on the
+    right side. Edges sharing an endpoint (equal y on either side) do not
+    cross. O(n^2) -- n is 14 islands / 4 hooks here."""
+    p = list(pairs)
+    return sum(1 for i in range(len(p)) for j in range(i + 1, len(p))
+               if (p[i][0] - p[j][0]) * (p[i][1] - p[j][1]) < 0)
+
+
+def order_crossings(anchor: dict, order) -> int:
+    """Crossings produced by placing `order` in the free column, given the
+    fixed-side y per key in `anchor`."""
+    rank = {k: i for i, k in enumerate(order)}
+    return count_crossings((anchor[k], rank[k]) for k in order)
+
+
+def minimize_order(anchor: dict, order):
+    """Reorder one free column to cut crossings against a fixed column.
+
+    Returns (best_order, crossings_before, crossings_after). Median heuristic
+    (sort by anchor y, ties by key -- provably crossing-free when anchors are
+    distinct) followed by adjacent-swap sweeps. Every accepted move strictly
+    lowers the count, so the loop terminates; ties never move, so the result
+    is a pure function of (anchor, order) and stays deterministic."""
+    best = list(order)
+    before = after = order_crossings(anchor, best)
+    while after > 0:
+        cand = sorted(best, key=lambda k: (anchor[k], k))
+        c = order_crossings(anchor, cand)
+        if c < after:
+            best, after = cand, c
+            continue
+        for i in range(len(best) - 1):
+            trial = best[:i] + [best[i + 1], best[i]] + best[i + 2:]
+            c = order_crossings(anchor, trial)
+            if c < after:
+                best, after = trial, c
+                break
+        else:
+            break
+    return best, before, after
+
+
+def island_slots(order, tool_y, pitch):
+    """y per island key for a reordered island column: each island sits at its
+    tool's row unless the island above it needs the room, so nodes never
+    overlap and the emitted order is the order the edges actually cross."""
+    ys, prev = {}, None
+    for key in order:
+        y = tool_y[key[0]]
+        if prev is not None:
+            y = max(y, prev + pitch)
+        ys[key] = y
+        prev = y
+    return ys
+
+
 def build() -> str:
     suite = load_suite()
     hooks = hook_specs()
@@ -115,17 +175,28 @@ def build() -> str:
     NW, NH = 250, 58
     COLS = (40, 495, 950)          # x of tools | islands | hooks
     ROW0, ROWGAP = 96, 96          # tool row pitch
+    ISLAND_PITCH = NH + 16         # island rows never overlap (wave88)
     tool_y = {t["id"]: ROW0 + i * ROWGAP for i, t in enumerate(tools)}
-    # islands sit at their tool's row, fanned down for multi-island tools
-    island_pos = {}
-    for t in tools:
-        for k, ex in enumerate(t["explorers"]):
-            island_pos[(t["id"], ex["href"])] = (
-                COLS[1], tool_y[t["id"]] + k * 74 - (32 if k else 0))
-    hook_keys = sorted(h3)
+    # island column: order minimized against the tool column, then packed
+    # at ISLAND_PITCH so no two island nodes overlap (pre-wave88 the fan
+    # formula overlapped 11 of 14 nodes by up to 16px)
+    island_keys = [(t["id"], ex["href"]) for t in tools for ex in t["explorers"]]
+    island_order, x_before, x_after = minimize_order(
+        {k: tool_y[k[0]] for k in island_keys}, island_keys)
+    island_y = island_slots(island_order, tool_y, ISLAND_PITCH)
+    island_pos = {k: (COLS[1], island_y[k]) for k in island_order}
+    # hook edges leave the island column from the owner's topmost island, so
+    # the crossing count and the painted geometry use the same anchor
+    owner_y = {}
+    for tid, href in island_order:
+        owner_y.setdefault(tid, island_y[(tid, href)])
+    hook_anchor = {s: owner_y[h3[s][0]] for s in h3}
+    hook_keys, h_before, h_after = minimize_order(hook_anchor, sorted(h3))
     hook_y = {s: ROW0 + i * (ROWGAP * 8 / 4) for i, s in enumerate(hook_keys)}
 
-    H = ROW0 + 7 * ROWGAP + NH + 40
+    H = max([y + NH for y in island_y.values()]
+            + [y + NH for y in tool_y.values()]
+            + [y + NH for y in hook_y.values()]) + 40
     W = COLS[2] + NW + 40
 
     cat_color = {"security": "#f59e0b", "tracing": "#38bdf8", "grounding": "#a78bfa",
@@ -144,9 +215,9 @@ def build() -> str:
             edges.append(
                 f'<path class="am-edge" data-from="{t["id"]}" data-to="{esc(href)}" '
                 f'd="M{x1:.0f} {y1:.0f} C{mx:.0f} {y1:.0f} {mx:.0f} {y2:.0f} {x2:.0f} {y2:.0f}"/>')
-    # tool -> hook edges
+    # tool -> hook edges (leave the island column at the owner's island)
     for slug, (tid, _note) in h3.items():
-        x1, y1 = COLS[1] + NW, tool_y[tid] + NH / 2
+        x1, y1 = COLS[1] + NW, owner_y[tid] + NH / 2
         x2, y2 = COLS[2], hook_y[slug] + NH / 2
         mx = (x1 + x2) / 2
         edges.append(
@@ -169,17 +240,18 @@ def build() -> str:
             f'<text class="am-sub" x="12" y="52">oss-tools/{esc(t["id"])} &middot; MIT</text></g>')
 
     island_nodes = []
-    for t in tools:
-        for ex in t["explorers"]:
-            ix, iy = island_pos[(t["id"], ex["href"])]
-            href = island_target(ex["href"])
-            island_nodes.append(
-                f'<g class="am-island" data-owner="{t["id"]}" transform="translate({ix},{iy})">'
-                f'<a href="{esc(href)}" aria-label="Explorer island: {esc(ex["label"])} for {t["id"]}">'
-                f'<rect class="am-node am-islandrect" rx="10" width="{NW}" height="{NH}"/>'
-                f'<text class="am-isl" x="12" y="24">{esc(ex["label"])}</text>'
-                f'<text class="am-sub" x="12" y="42">{esc(href.split("#")[0] or "oss-tools-hub.html")}</text>'
-                f'<text class="am-sub" x="12" y="54">{esc("#" + href.split("#")[1] if "#" in href else "page")}</text></a></g>')
+    for tid, ex_href in island_order:   # DOM order == painted order
+        ix, iy = island_pos[(tid, ex_href)]
+        ex = next(e for t in tools if t["id"] == tid
+                  for e in t["explorers"] if e["href"] == ex_href)
+        href = island_target(ex["href"])
+        island_nodes.append(
+            f'<g class="am-island" data-owner="{tid}" transform="translate({ix},{iy})">'
+            f'<a href="{esc(href)}" aria-label="Explorer island: {esc(ex["label"])} for {tid}">'
+            f'<rect class="am-node am-islandrect" rx="10" width="{NW}" height="{NH}"/>'
+            f'<text class="am-isl" x="12" y="24">{esc(ex["label"])}</text>'
+            f'<text class="am-sub" x="12" y="42">{esc(href.split("#")[0] or "oss-tools-hub.html")}</text>'
+            f'<text class="am-sub" x="12" y="54">{esc("#" + href.split("#")[1] if "#" in href else "page")}</text></a></g>')
 
     hook_nodes = []
     for slug in hook_keys:
@@ -381,7 +453,7 @@ highlight exactly its islands and hooks; click a hook to play the file from
 &mdash; no hand-maintained numbers, no CDN, fully offline.</p>
 <div id="am-status" role="status" aria-live="polite"></div>
 <figure>
-<svg viewBox="0 0 {W} {H}" role="group" aria-label="Architecture diagram: eight OSS tools linked to twelve explorer islands and four rendered H3 hooks">
+<svg viewBox="0 0 {W} {H}" role="group" data-crossings-before="{x_before + h_before}" data-crossings-after="{x_after + h_after}" aria-label="Architecture diagram: {len(tools)} OSS tools linked to {len(island_pos)} explorer islands and {len(h3)} rendered H3 hooks">
 {col_heads}
 {''.join(edges)}
 {''.join(island_nodes)}
