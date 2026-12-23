@@ -108,7 +108,10 @@ def test_rerender_sha_matches():
 def test_sitemap_registered():
     sm = (REPO / "site" / "sitemap.xml").read_text()
     locs = sm.count("<loc>")
-    htmls = len(list((REPO / "site").rglob("*.html")))  # top-level + case-studies
+    # site/page.html is the disclosed 80-byte CSS fixture (see the note in
+    # scripts/check_robots_canonical.py); it is not a real page, so it is not in the sitemap.
+    htmls = len([p for p in (REPO / "site").rglob("*.html")
+                 if p.name != "page.html"])  # top-level + case-studies
     assert "viewport-hitbox-margin-card.html" in sm
     assert locs == htmls
 
