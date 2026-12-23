@@ -1,0 +1,40 @@
+{
+  "schema": "l3-portfolio/keyframe-bitrate-budget/v1",
+  "_comment": "W193 fixture: all six advisories fire and NO law fires, so rc must be 0. This is the rc-neutrality pin — an advisory is evidence, never a gate.",
+  "videos": [
+    {
+      "id": "adv-a",
+      "path": "media/adv-a.mp4",
+      "profile": "showcase-90s",
+      "duration_s": 90.0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97,
+      "video_bitrate_bps": 5072000,
+      "audio_bitrate_bps": 2200000,
+      "keyframe_interval_s": 1.9,
+      "keyframe_count": 47,
+      "bytes": 81810000,
+      "faststart": true,
+      "hero_frame_bytes": 24543000,
+      "_note": "A1 (1.9 s is 95% of the 2 s cap), A2 (7.272 Mbps is 90.9% of the 8.0 ceiling), A3 (1.9 x 29.97 = 56.943 frames, not whole), A4 (audio is 30.3% of the bitrate), A5 (the poster is 30% of the file). keyframe_count 47 = 90 // 1.9, so K2 is silent; bytes x 8 / duration reproduces 7.272 Mbps exactly, so K5 is silent."
+    },
+    {
+      "id": "adv-a",
+      "path": "media/adv-a-alt.mp4",
+      "profile": "explainer-30s",
+      "duration_s": 30.0,
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "video_bitrate_bps": 3372000,
+      "audio_bitrate_bps": 128000,
+      "keyframe_interval_s": 1.0,
+      "keyframe_count": 30,
+      "bytes": 13125000,
+      "faststart": true,
+      "hero_frame_bytes": 100000,
+      "_note": "A6 — the same clip id 'adv-a' declared under a second profile, so one of the two budgets is not the one being applied. This row is otherwise silent on every law and every advisory."
+    }
+  ]
+}
