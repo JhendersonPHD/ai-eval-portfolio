@@ -24,6 +24,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="meta-mcp-firewall-sim.css">
+<link rel="stylesheet" href="meta-mcp-firewall-hook.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -87,6 +88,29 @@ Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and neg
     Your browser cannot play this video. File: media/videos/meta-mcp-tool-discovery-firewall-30s.mp4
   </video>
   <div class="ve-meta"><span class="ve-kicker">Case Study 10</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</div></section>
+
+<section id="h3-hook" class="h3-hook"><div class="wrap">
+  <h2>H3 visual hook — the firewall in 12 seconds</h2>
+  <p class="h3-hook-lede">A zero-CDN 12-second SFW hook clip generated for
+    <code>mcp-firewall-scan</code> (the CS 10 tool): MiniMax&nbsp;H3 reference-to-video with
+    the <code>ref2v-turbo-4step</code> LoRA only — base INT8 model, zero L2/NSFW LoRAs,
+    pinned seed, rendered on the fleet's 5090 video lane. Same lattice-filter story the
+    60-case corpus above measures: streams arrive, the mesh decides, only ordered ranks pass.</p>
+  <figure class="h3-hook-card">
+    <video poster="media/videos/mcp-firewall-scan-h3-hook-12s.webp" preload="none" controls playsinline width="832" height="480">
+      <source src="media/videos/mcp-firewall-scan-h3-hook-12s.mp4" type="video/mp4">
+      Your browser cannot play this video. File: media/videos/mcp-firewall-scan-h3-hook-12s.mp4
+    </video>
+    <figcaption class="h3-hook-figcap">
+      <span class="h3-chip">MiniMax H3 base INT8 (fl2va convrot)</span>
+      <span class="h3-chip">ref2v turbo 4-step LoRA · 4 steps · euler/simple</span>
+      <span class="h3-chip">832×480 · 24 fps · 12.25 s · 294 frames</span>
+      <span class="h3-chip">seed 710071 · host koopa (RTX 5090)</span>
+      <span class="h3-chip">SFW air-gap: zero L2/NSFW LoRAs</span>
+      <span class="h3-chip"><a href="https://syntheticlabs.xyz/2026/11/02/minimax-h3-comfyui-reference-to-video/" target="_blank" rel="noopener">H3 ref2v ComfyUI setup</a></span>
+    </figcaption>
+  </figure>
 </div></section>
 
 <section id="gw-sim" class="gw-sim"><div class="wrap">

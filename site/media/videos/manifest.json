@@ -504,5 +504,43 @@
       "model": "minimax_h3_fl2va_pruned_int8_convrot.safetensors",
       "note": "H3 hook ready when COMFY_HOST is set to an idle video worker."
     }
+  },
+  {
+    "slug": "mcp-firewall-scan-h3-hook-12s",
+    "title": "mcp-firewall-scan \u2014 12s MiniMax H3 Visual Hook (SFW)",
+    "description": "The CS 10 firewall tool in 12 seconds: a zero-CDN SFW MiniMax H3 reference-to-video hook clip generated on the fleet 5090 video lane (koopa) with the base INT8 fl2va model and the ref2v-turbo-4step LoRA ONLY \u2014 zero L2/NSFW LoRAs, strict L3 SFW air-gap, pinned seed 710071. Obsidian lattice firewall filtering emerald/cyan data streams into ordered ranks: the same wall-the-corpus-hits story the 60-case adversarial corpus measures (hardened 60/60 vs naive 24/60).",
+    "mp4": "mcp-firewall-scan-h3-hook-12s.mp4",
+    "mp4_bytes": 4806356,
+    "poster": "mcp-firewall-scan-h3-hook-12s.webp",
+    "poster_bytes": 37040,
+    "duration_s": 12.25,
+    "deep_dive": "meta-mcp-tool-discovery-firewall.html",
+    "backend_used": "minimax-h3-ref2v-turbo-4step",
+    "h3_generation": {
+      "host": "koopa",
+      "gpu": "RTX 5090",
+      "prompt_id": "512b1035-36d5-4bd5-899f-9d9422c857b6",
+      "unet": "MiniMax H3/base model/minimax_h3_fl2va_pruned_int8_convrot.safetensors",
+      "lora": "MiniMax H3/tool/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors (strength 1.0)",
+      "loras_dropped_for_sfw": [
+        "HMNSFW-AIO-V2.5",
+        "MysticXXX_MMH3-V4"
+      ],
+      "steps": 4,
+      "sampler": "euler",
+      "scheduler": "simple",
+      "seed": 710071,
+      "width": 832,
+      "height": 480,
+      "fps": 24.0,
+      "frames": 294,
+      "prompt_text": "Abstract dark obsidian technology visualization: glowing emerald and cyan optical data streams flowing toward a shield-like geometric lattice firewall, packets filtering through the mesh in ordered ranks, subtle depth of field, zero people, zero text, ultra-clean cinematic lighting, slow dolly-in",
+      "air_gap": "base + minimax_h3_ref2v_turbo_4step only; zero L2/NSFW LoRAs; zero people; zero text",
+      "provenance": [
+        "https://syntheticlabs.xyz/2026/11/02/minimax-h3-comfyui-reference-to-video/",
+        "https://www.runcomfy.com/comfyui-workflows/minimax-h3-comfyui-i2v-4-step-turbo-stereo-audio",
+        "https://stuubzzz.studio/blog/fasth3-vs-turbo-lora-minimax-h3-speed-test/"
+      ]
+    }
   }
 ]

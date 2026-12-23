@@ -37,7 +37,14 @@
     if (!path) return null;
     // ../media/videos/x.mp4 on case-study pages -> media/videos/x.mp4
     var norm = path.replace(/^(\.\.\/)+/, "");
-    if (DATA.videos[norm]) return { beats: DATA.videos[norm], total: 30 };
+    var reg = DATA.videos[norm];
+    if (reg) {
+      // W71: duration family law — total comes from the registry's own last beat
+      // end, NOT a hardcoded 30. Byte-identical for the 30s family (its beats
+      // end at 30.0); correct for any other duration (e.g. the 12s H3 hook).
+      var lastBeat = reg.length ? reg[reg.length - 1].end : 30;
+      return { beats: reg, total: lastBeat };
+    }
     return null;
   }
 

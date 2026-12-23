@@ -77,6 +77,22 @@ def intro_chapters() -> list[dict]:
     ]
 
 
+# W71 (wave 71, mm2_visual_media_qa): short-family clips whose beats come from
+# their OWN duration, not the 30s law. Each spec: slug (under media/videos/),
+# duration_s, scenes with kicker labels. Same emission shape as VIDEOS_SPEC.
+HOOK_SPECS: list[dict] = [
+    {
+        "slug": "mcp-firewall-scan-h3-hook-12s",
+        "duration_s": 12.25,
+        "scenes": [
+            {"kicker": "01 · THE WALL"},
+            {"kicker": "02 · THE FILTER"},
+            {"kicker": "03 · ORDERED PASS"},
+        ],
+    },
+]
+
+
 def build() -> dict:
     videos: dict[str, list[dict]] = {}
     skipped: list[str] = []
@@ -87,6 +103,21 @@ def build() -> dict:
             continue
         scenes = spec["scenes"]
         beat = round(30.0 / len(scenes), 3)
+        videos[f"media/videos/{slug}.mp4"] = [
+            {
+                "t": round(i * beat, 3),
+                "end": round(i * beat + beat, 3),
+                "label": sc["kicker"],
+            }
+            for i, sc in enumerate(scenes)
+        ]
+    for spec in HOOK_SPECS:
+        slug = spec["slug"]
+        if not (SITE / f"media/videos/{slug}.mp4").is_file():
+            skipped.append(slug)
+            continue
+        scenes = spec["scenes"]
+        beat = round(float(spec["duration_s"]) / len(scenes), 3)
         videos[f"media/videos/{slug}.mp4"] = [
             {
                 "t": round(i * beat, 3),
