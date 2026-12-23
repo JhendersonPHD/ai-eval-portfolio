@@ -1288,7 +1288,7 @@ feed the mouth-seam spike detector (strict <code>&gt; mean + sigma&middot;std</c
 @media (max-width:720px){.kvsl-grid{grid-template-columns:1fr}.kvsl-bar{grid-template-columns:88px 1fr 66px}}
 </style>
 <section id="kv-slo-cliff" aria-label="kv-slo-bench latency cliff explorer">
-<div class="kvsl" data-i-card>
+<div class="kvsl" data-kvs-card>
 <p class="kvsl-h">KV latency cliff explorer — three-toad MoE concurrency sweep</p>
 <p class="kvsl-sub">Six requests at each of five concurrency levels (c01&#8230;c16) on the local
 Qwen3.8-27B pool, measured through the real <b>kv-slo-bench</b> percentile, TPOT and KV-pressure
@@ -1297,27 +1297,27 @@ the decode-latency cliff crosses the budget — pressure warnings (inclusive <co
 fire a whole level before the first strict violation (<code>&gt;</code>).</p>
 <div class="kvsl-grid">
 <div class="kvsl-ctl">
-<fieldset class="kvsl-grp"><legend>Concurrency level</legend><div class="kvsl-lv"><label><input type="radio" name="i-lvl" value="1"> c01</label><label><input type="radio" name="i-lvl" value="2"> c02</label><label><input type="radio" name="i-lvl" value="4"> c04</label><label><input type="radio" name="i-lvl" value="8"> c08</label><label><input type="radio" name="i-lvl" value="16" checked> c16</label></div></fieldset>
-<fieldset class="kvsl-grp"><legend>Percentile (nearest rank)</legend><div class="kvsl-lv"><label><input type="radio" name="i-stat" value="p50"> p50</label><label><input type="radio" name="i-stat" value="p95" checked> p95</label><label><input type="radio" name="i-stat" value="p99"> p99</label></div></fieldset>
+<fieldset class="kvsl-grp"><legend>Concurrency level</legend><div class="kvsl-lv"><label><input type="radio" name="kvs-lvl" value="1"> c01</label><label><input type="radio" name="kvs-lvl" value="2"> c02</label><label><input type="radio" name="kvs-lvl" value="4"> c04</label><label><input type="radio" name="kvs-lvl" value="8"> c08</label><label><input type="radio" name="kvs-lvl" value="16" checked> c16</label></div></fieldset>
+<fieldset class="kvsl-grp"><legend>Percentile (nearest rank)</legend><div class="kvsl-lv"><label><input type="radio" name="kvs-stat" value="p50"> p50</label><label><input type="radio" name="kvs-stat" value="p95" checked> p95</label><label><input type="radio" name="kvs-stat" value="p99"> p99</label></div></fieldset>
 <fieldset class="kvsl-grp"><legend>SLO thresholds</legend>
-<div class="kvsl-slab"><span>TTFT budget</span><b data-i-v-ttft>500 ms</b></div>
-<input type="range" min="50" max="600" step="5" value="500" data-i-ttft aria-label="TTFT SLO milliseconds">
-<div class="kvsl-slab"><span>TPOT budget</span><b data-i-v-tpot>50 ms</b></div>
-<input type="range" min="10" max="70" step="1" value="50" data-i-tpot aria-label="TPOT SLO milliseconds">
-<div class="kvsl-slab"><span>Pressure warn</span><b data-i-v-press>80%</b></div>
-<input type="range" min="50" max="100" step="1" value="80" data-i-warn aria-label="KV pressure warning percent">
+<div class="kvsl-slab"><span>TTFT budget</span><b data-kvs-v-ttft>500 ms</b></div>
+<input type="range" min="50" max="600" step="5" value="500" data-kvs-ttft aria-label="TTFT SLO milliseconds">
+<div class="kvsl-slab"><span>TPOT budget</span><b data-kvs-v-tpot>50 ms</b></div>
+<input type="range" min="10" max="70" step="1" value="50" data-kvs-tpot aria-label="TPOT SLO milliseconds">
+<div class="kvsl-slab"><span>Pressure warn</span><b data-kvs-v-press>80%</b></div>
+<input type="range" min="50" max="100" step="1" value="80" data-kvs-warn aria-label="KV pressure warning percent">
 </fieldset>
 </div>
 <div class="kvsl-out">
-<div class="kvsl-top"><span class="kvsl-verdict" data-i-verdict>VIOLATED</span><span data-i-chips></span></div>
-<ul class="kvsl-stats" data-i-stats></ul>
-<div class="kvsl-chart" data-i-chart></div>
+<div class="kvsl-top"><span class="kvsl-verdict" data-kvs-verdict>VIOLATED</span><span data-kvs-chips></span></div>
+<ul class="kvsl-stats" data-kvs-stats></ul>
+<div class="kvsl-chart" data-kvs-chart></div>
 <div class="kvsl-legend"><span><i class="kvsw"></i>TPOT percentile</span><span><i class="kvsw ttft"></i>TTFT percentile</span>
 <span><i class="kvsw slo"></i>TPOT budget</span><span>shaded = above budget</span><span>dot colour = level verdict</span></div>
 <div class="kvsl-bars">
-<div class="kvsl-g"><h4>TTFT per request (vs budget)</h4><div data-i-g-ttft><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div></div></div>
-<div class="kvsl-g"><h4>TPOT per output token (null = single-token request)</h4><div data-i-g-tpot><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div></div></div>
-<div class="kvsl-g"><h4>KV-cache pressure (inclusive warn)</h4><div data-i-g-press><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div></div></div>
+<div class="kvsl-g"><h4>TTFT per request (vs budget)</h4><div data-kvs-g-ttft><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div></div></div>
+<div class="kvsl-g"><h4>TPOT per output token (null = single-token request)</h4><div data-kvs-g-tpot><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div></div></div>
+<div class="kvsl-g"><h4>KV-cache pressure (inclusive warn)</h4><div data-kvs-g-press><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div></div></div>
 </div>
 </div>
 </div>
@@ -1328,7 +1328,7 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
   var M = JSON.parse(root.querySelector(".kvsl-data").textContent);
   var S = M.slo;
   var st = { level: 16, stat: "p95", ttft: S.ttft, tpot: S.tpot, warn: S.warn };
-  function q(n) { return root.querySelector("[data-i-" + n + "]"); }
+  function q(n) { return root.querySelector("[data-kvs-" + n + "]"); }
   function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
   function lvl() {
     for (var i = 0; i < M.levels.length; i++) if (M.levels[i].level === st.level) return M.levels[i];
@@ -1367,7 +1367,7 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
     M.levels.forEach(function (lp, i) {
       var vv = verdict(lp);
       var col = vv.v === "VIOLATED" ? "bad" : vv.v === "DEGRADED" ? "warn" : "ok";
-      s.push('<circle class="kvsl-pt' + (lp.level === st.level ? " sel" : "") + '" cx="' + px(lp.level).toFixed(1) + '" cy="' + py(stats[i]) + '" r="' + (lp.level === st.level ? 7 : 5) + '" fill="var(--' + col + ')" data-i-click="' + lp.level + '" tabindex="0" role="img" aria-label="concurrency ' + lp.level + ', ' + st.stat + ' TPOT ' + stats[i] + ' ms, verdict ' + vv.v + '"/>');
+      s.push('<circle class="kvsl-pt' + (lp.level === st.level ? " sel" : "") + '" cx="' + px(lp.level).toFixed(1) + '" cy="' + py(stats[i]) + '" r="' + (lp.level === st.level ? 7 : 5) + '" fill="var(--' + col + ')" data-kvs-click="' + lp.level + '" tabindex="0" role="img" aria-label="concurrency ' + lp.level + ', ' + st.stat + ' TPOT ' + stats[i] + ' ms, verdict ' + vv.v + '"/>');
     });
     M.levels.forEach(function (lp) {
       s.push('<text x="' + px(lp.level).toFixed(1) + '" y="' + (H - MB + 18) + '" text-anchor="middle">c' + (lp.level < 10 ? "0" + lp.level : lp.level) + '</text>');
@@ -1381,8 +1381,8 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
     s.push('</svg>');
     var holder = q("chart");
     holder.innerHTML = s.join("");
-    holder.querySelectorAll("[data-i-click]").forEach(function (c) {
-      function pick() { st.level = parseInt(c.getAttribute("data-i-click"), 10); sync(); render(); }
+    holder.querySelectorAll("[data-kvs-click]").forEach(function (c) {
+      function pick() { st.level = parseInt(c.getAttribute("data-kvs-click"), 10); sync(); render(); }
       c.addEventListener("click", pick);
       c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
     });
@@ -1407,12 +1407,12 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
     var L = lvl();
     var vv = verdict(L);
     var sel = L.tpot[st.stat];
-    root.setAttribute("data-i-verdict", vv.v);
-    root.setAttribute("data-i-level", String(st.level));
-    root.setAttribute("data-i-viol", String(vv.tvc + vv.pvc));
-    root.setAttribute("data-i-warns", String(vv.pwc));
-    root.setAttribute("data-i-deg", L.deg ? "1" : "0");
-    root.setAttribute("data-i-p95", String(sel));
+    root.setAttribute("data-kvs-verdict", vv.v);
+    root.setAttribute("data-kvs-level", String(st.level));
+    root.setAttribute("data-kvs-viol", String(vv.tvc + vv.pvc));
+    root.setAttribute("data-kvs-warns", String(vv.pwc));
+    root.setAttribute("data-kvs-deg", L.deg ? "1" : "0");
+    root.setAttribute("data-kvs-p95", String(sel));
     var chips = q("chips"); chips.textContent = "";
     function chip(txt, cls) { var e = document.createElement("span"); e.className = "kvsl-chip" + (cls ? " " + cls : ""); e.textContent = txt; chips.appendChild(e); return e; }
     chip((vv.tvc + vv.pvc) + " strict SLO breaches", vv.tvc + vv.pvc ? "bad" : "");
@@ -1439,19 +1439,19 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
     q("v-press").textContent = st.warn + "%";
   }
   function sync() {
-    var radio = root.querySelector("input[name=i-lvl][value='" + st.level + "']");
+    var radio = root.querySelector("input[name=kvs-lvl][value='" + st.level + "']");
     if (radio) radio.checked = true;
   }
-  root.querySelectorAll("input[name=i-lvl]").forEach(function (inp) {
+  root.querySelectorAll("input[name=kvs-lvl]").forEach(function (inp) {
     inp.addEventListener("change", function () { st.level = parseInt(inp.value, 10); render(); });
   });
-  root.querySelectorAll("input[name=i-stat]").forEach(function (inp) {
+  root.querySelectorAll("input[name=kvs-stat]").forEach(function (inp) {
     inp.addEventListener("change", function () { st.stat = inp.value; render(); });
   });
   [["ttft", function (v) { st.ttft = clamp(Math.round(v), 50, 600); }],
    ["tpot", function (v) { st.tpot = clamp(Math.round(v), 10, 70); }],
    ["warn", function (v) { st.warn = clamp(Math.round(v), 50, 100); }]].forEach(function (pair) {
-    var inp = root.querySelector("[data-i-" + pair[0] + "]");
+    var inp = root.querySelector("[data-kvs-" + pair[0] + "]");
     inp.addEventListener("input", function () { pair[1](parseFloat(inp.value)); render(); });
   });
   sync();
