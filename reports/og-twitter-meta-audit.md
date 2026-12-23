@@ -1,7 +1,7 @@
 # Open Graph & Twitter card meta audit
 
 - schema: `l3-portfolio/og-twitter-meta/v1`
-- site root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site root: `site`
 - pages scanned: 60 (skipped fragments: 1)
 - findings: 0 | advisories: 2 (fallback/relative-image, never rc)
 

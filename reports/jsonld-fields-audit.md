@@ -1,7 +1,7 @@
 # JSON-LD required-field audit — portfolio (W346)
 
 - schema: `l3-portfolio/jsonld-fields/v1`
-- site root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site root: `site`
 - pages scanned: 59 (fragments skipped: 1)
 - ld+json blocks: 61 · nodes checked: 79 · pages without ld+json: 0
 - **J1 jsonld_field_missing: 35**

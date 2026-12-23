@@ -1,6 +1,6 @@
 # Meta-description bounds & duplicate audit
 
-- site: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site: `site`
 - pages audited: 60
 - bounds: title 15–60 chars · description 50–160 chars · near-dup Jaccard >= 0.85
 - longest title seen: 212 chars · longest description seen: 661 chars

@@ -1,6 +1,6 @@
 # Asset byte-budget & lazy-load audit
 
-- site: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site: `site`
 - pages audited: 60
 - images audited: 39
 - videos audited: 27

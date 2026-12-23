@@ -1,4 +1,4 @@
-# Benchmark citation coverage — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/case-studies
+# Benchmark citation coverage — case-studies
 
 - Schema: l3-portfolio/benchmark-citation-coverage/v1
 - Result: CLEAN

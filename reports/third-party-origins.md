@@ -1,7 +1,7 @@
 # Third-party script / font / stylesheet origin audit
 
 Schema: `l3-portfolio/third-party-origins/v1`
-Root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+Root: `site`
 Self-origin allowlist: `jonathonhendersonphd.com`, `www.jonathonhendersonphd.com`
 Pages scanned: 53 | skipped fragments: 1 | findings: 0
 

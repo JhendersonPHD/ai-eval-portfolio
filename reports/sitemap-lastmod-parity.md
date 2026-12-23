@@ -1,7 +1,7 @@
 # Sitemap lastmod & URL parity audit
 
-- sitemap: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/sitemap.xml`
-- site root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- sitemap: `site/sitemap.xml`
+- site root: `site`
 - root element: `urlset`
 - reference date: 2026-12-22 (epoch floor 2000-01-01)
 - urls: 59 · pages on disk: 60 · pages covered: 59 · noindex pages: 0

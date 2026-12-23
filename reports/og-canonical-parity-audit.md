@@ -1,22 +1,25 @@
 # OG & Canonical Parity Audit (HTML -> MD)
 
 schema: l3-portfolio/og-canonical-parity/v1
-site_root: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site
-sitemap: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/sitemap.xml
-pages_audited: 60
-sitemap_locs: 59
-findings: 63 (clean: false)
+site_root: site
+sitemap: site/sitemap.xml
+pages_audited: 78
+sitemap_locs: 70
+findings: 93 (clean: false)
 
 ## Findings by kind
 
 | kind | law | count |
 |---|---|---|
-| canonical_missing | P3 | 1 |
-| og_description_missing | P2 | 1 |
-| og_description_parity_mismatch | P2 | 15 |
-| og_image_missing | P5 | 1 |
-| og_title_missing | P1 | 1 |
-| og_title_parity_mismatch | P1 | 44 |
+| canonical_missing | P3 | 6 |
+| canonical_not_in_sitemap | P4 | 3 |
+| canonical_path_mismatch | P3 | 1 |
+| og_description_missing | P2 | 6 |
+| og_description_parity_mismatch | P2 | 20 |
+| og_image_file_missing | P5 | 1 |
+| og_image_missing | P5 | 9 |
+| og_title_missing | P1 | 6 |
+| og_title_parity_mismatch | P1 | 41 |
 
 ## Findings
 
@@ -25,6 +28,10 @@ findings: 63 (clean: false)
 | adversarial-guardrail-rag-eval.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe' != <title> 'CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment &amp; Bounded Live Probe — Jonathon Henderson' |
 | adversarial-prompt-multimodal-injection-guardrail-precision-recall.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 33 — Adversarial Prompt &amp; Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives' != <title> 'CS 33 — Adversarial Prompt &amp; Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives — Jonathon Henderson' |
 | agent-index.html | P2 | og_description_parity_mismatch | 10 | og:description 'Single-page machine-readable index of the portfolio: person, works, measurements, proof artifacts, and non-claims.' != meta description 'Single-page machine-readable index of the portfolio: person, works, measurements, proof artifacts, non-claims. Written for hiring agents and citation crawlers; humans can read it too.' |
+| architecture-map.html | P1 | og_title_parity_mismatch | 9 | og:title 'Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks' != <title> 'Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks — Jonathon Henderson' |
+| architecture-map.html | P2 | og_description_parity_mismatch | 10 | og:description 'Interactive dark-theme SVG diagram: eight OSS eval tools, twelve explorer islands, four rendered 12s H3 hook clips, one air-gapped graph.' != meta description 'Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools (mcp-firewall-scan, agent-zombie-trace, cua-ruler-bench, h3-video-eval, judge-drift-check, kv-slo-bench, jepa-occlusion-probe, rag-injection-fuzz) through their interactive explorer islands to the four rendered 12s MiniMax-H3 MP4 hook clips. Click a tool to highlight its islands and hooks; click a hook to play it. Zero-CDN, fully offline.' |
+| architecture-map.html | P4 | canonical_not_in_sitemap | 8 | canonical 'https://jonathonhendersonphd.com/architecture-map.html' absent from the sitemap loc set |
+| architecture-map.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | architecture.html | P1 | og_title_parity_mismatch | 1 | og:title 'Production Architecture Tour — Eight AI Systems &amp; Live Benchmarks' != <title> 'Production Architecture Tour — Eight AI Systems & Live Benchmarks — Jonathon Henderson' |
 | architecture.html | P2 | og_description_parity_mismatch | 1 | og:description 'Click any component for its measured latency, accuracy and safety numbers. Every figure comes from a committed, re-runnable artifact.' != meta description 'Interactive tour of eight production AI evaluation and inference systems: Meta-MCP firewall, event-sourced falsification gates, multimodal judge calibration, CUA grounding, 9-pool routing, 3-node RDNA4 fleet (1,234.9 tok/s), and real-time viseme avatar.' |
 | audit-sample-deliverable.html | P2 | og_description_parity_mismatch | 10 | og:description 'Anonymized interactive sample Day-5 deliverable: Executive Scorecard, Top-5 Falsified Silent Failure Modes with offline pytest repros, Before/After Waterfall, and 3 Copy-Paste CI Gates.' != meta description 'Anonymized interactive sample Day-5 deliverable from the $4,500 5-Day AI Eval & Reliability Audit: Executive Scorecard, Top-5 Falsified Silent Failure Modes with offline pytest repros, Before/After Latency & Token Waterfall, and 3 Copy-Paste CI Gates.' |
@@ -33,17 +40,17 @@ findings: 63 (clean: false)
 | audit-sprint.html | P2 | og_description_parity_mismatch | 10 | og:description 'Fixed-scope 72-hour red-team sprint for AI agents, MCP tool surfaces and guardrails. Offline-first, NDA-safe, reproducible pytest suite, executive brief.' != meta description '72-hour, NDA-safe, offline AI agent, MCP and guardrail red-team audit sprint. Fixed-scope $2,500 starter, $5,500 production agent/MCP audit, and $1,500/mo continuous eval retainer with a reproducible pytest suite.' |
 | audit.html | P1 | og_title_parity_mismatch | 9 | og:title '5-Day AI Eval &amp; Silent-Failure Architecture Audit ($4,500)' != <title> '5-Day AI Eval &amp; Silent-Failure Architecture Audit ($4,500) — Jonathon Henderson' |
 | audit.html | P2 | og_description_parity_mismatch | 10 | og:description 'Fixed-scope 5-day engineering audit eliminating silent HTTP-200 gateway rot, memory split-brain, CUA grounding errors, and unverified LLM judges.' != meta description 'Fixed-scope $4,500 5-Day AI Evaluation and Silent-Failure Architecture Audit backed by 20 reproducible case studies.' |
-| case-studies/qwen4-3toad-mtp-cache-agent914.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate' != <title> 'CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate — Jonathon Henderson' |
-| case-studies/rdna4-moe-speculative-inference-failover.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM' != <title> 'CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM — Jonathon Henderson' |
-| case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration' != <title> 'CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration — Jonathon Henderson' |
-| case-studies/streaming-voice-vision-taint-a11y-verification.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 24 — Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification' != <title> 'CS 24 — Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification — Jonathon Henderson' |
-| case-studies/unified-kv-vulkan-inference-recovery.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM' != <title> 'CS 21 — Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM — Jonathon Henderson' |
-| case-studies/zero-flicker-viseme-motion-graph-avatar.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return' != <title> 'CS 23 — Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return — Jonathon Henderson' |
 | citation-entailment-pareto.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto' != <title> 'CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto — Jonathon Henderson' |
 | coding-rl-verifiable-rewards-eval.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3' != <title> 'CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3 — Jonathon Henderson' |
 | coordinate-ruler-perceptual-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate' != <title> 'CS 16 — Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate — Jonathon Henderson' |
+| cua-dpr-sticky-explorer.html | P1 | og_title_missing | 0 | no og:title meta tag |
+| cua-dpr-sticky-explorer.html | P2 | og_description_missing | 0 | no og:description meta tag |
+| cua-dpr-sticky-explorer.html | P3 | canonical_missing | 0 | no link rel=canonical tag |
+| cua-dpr-sticky-explorer.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | decoy-roster-identity-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges' != <title> 'CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters &amp; Attribute-Grounded VLM Judges — Jonathon Henderson' |
 | eval-benchmark-reproducibility.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 01 — Reproducing Public Eval Benchmarks on a Held-Out Sample' != <title> 'CS 01 — Reproducing Public Eval Benchmarks on a Held-Out Sample — Jonathon Henderson' |
+| eval-drift-judge-bias-explorer.html | P1 | og_title_parity_mismatch | 9 | og:title 'Eval-Drift &amp; Judge-Bias Explorer — Calibration Drift, Position Bias, Rubric Sensitivity' != <title> 'Eval-Drift &amp; Judge-Bias Explorer — Calibration Drift, Position Bias, Rubric Sensitivity — Jonathon Henderson' |
+| eval-drift-judge-bias-explorer.html | P2 | og_description_parity_mismatch | 10 | og:description 'Interactive zero-CDN explorer: reliability-diagram drift, an A/B swap matrix with slot-bias laws, and live rubric weight sliders that re-rank five models. Every number tied to committed run artifacts.' != meta description 'Zero-CDN interactive explorer: calibration drift between two judge snapshots, A/B swap position bias with a clickable swap matrix, and live rubric weight sensitivity with rank bump charts. Every number re-derived from committed runs JSON by a pin test.' |
 | eval-monitor-studio.html | P1 | og_title_parity_mismatch | 9 | og:title 'Eval Monitor Studio — 3-Theme AI Evaluation Deck' != <title> 'Eval Monitor Studio — 3-Theme AI Evaluation Deck — Jonathon Henderson' |
 | eval-pipeline-production.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 05 — Auditing a Production Eval Gate Against Negatives' != <title> 'CS 05 — Auditing a Production Eval Gate Against Negatives — Jonathon Henderson' |
 | eval-reproduction-guide.html | P1 | og_title_parity_mismatch | 9 | og:title 'Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline' != <title> 'Reproduction Guide — How to Re-Run Every AI-Eval Harness Offline — Jonathon Henderson' |
@@ -52,12 +59,22 @@ findings: 63 (clean: false)
 | golden-set-construction.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 06 — Building a Negative-Enriched Golden Set and Wiring It Into a Runnable Gate' != <title> 'CS 06 — Building a Negative-Enriched Golden Set and Wiring It Into a Runnable Gate — Jonathon Henderson' |
 | index.html | P2 | og_description_parity_mismatch | 10 | og:description '36 case studies, 14/14 byte-exact repro harnesses, 498 offline checks. Judge κ calibration, 9-pool quota routing, live CUA grounding and frontier 2026 systems — every number traces to a committed artifact.' != meta description 'AI evaluation and agentic-systems engineer. 36 case studies, 14/14 byte-exact offline repro harnesses, 498 offline checks — judge κ calibration, 9-pool quota routing, live CUA grounding, frontier 2026 systems (JEPA, RLVR, MoE SLOs, OTel stalls).' |
 | interview-mode.html | P2 | og_description_parity_mismatch | 1 | og:description 'Five 3-minute system-design walkthrough cards and the principal panel trade-off Q&amp;A.' != meta description 'A distraction-free screen-share walkthrough: five 3-minute structured system-design cards and the principal panel trade-off Q&amp;A, every number extracted from the committed run artifacts.' |
+| jepa-collapse-curve-demo.html | P2 | og_description_parity_mismatch | 10 | og:description 'Toggle the verdict gates and collapse-ratio thresholds; the curve reproduces the CLI fixture verdict.' != meta description 'Interactive zero-CDN latent-collapse curve: RankMe rank retention versus occlusion for the jepa-occlusion-probe fixture, with toggleable cosine-drift and collapse gates.' |
+| jepa-collapse-curve-demo.html | P3 | canonical_path_mismatch | 8 | canonical 'https://jonathonhendersonphd.com/ai-eval-portfolio/jepa-collapse-curve-demo.html' != expected 'https://jonathonhendersonphd.com/jepa-collapse-curve-demo.html' |
+| jepa-collapse-curve-demo.html | P4 | canonical_not_in_sitemap | 8 | canonical 'https://jonathonhendersonphd.com/ai-eval-portfolio/jepa-collapse-curve-demo.html' absent from the sitemap loc set |
+| jepa-collapse-curve-demo.html | P5 | og_image_missing | 0 | no og:image meta tag |
+| jepa-occlusion-probe-walkthrough.html | P5 | og_image_file_missing | 13 | og:image file missing on disk under the site root: media/brand/jonathon-henderson-phd-avatar.jpg |
 | jepa-world-model-latent-prediction-eval.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 27 — JEPA World Models &amp; Latent-Space Prediction Eval' != <title> 'CS 27 — JEPA World Models &amp; Latent-Space Prediction Eval — Jonathon Henderson' |
 | judge-inter-run-consistency.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)' != <title> 'CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One) — Jonathon Henderson' |
 | judge-prompt-variant-comparison.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?' != <title> 'CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment? — Jonathon Henderson' |
 | judge-prompt-variant-matrix.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 09 — Does the Prompt Rule Generalize? A 2x2 Prompt x Model Matrix' != <title> 'CS 09 — Does the Prompt Rule Generalize? A 2x2 Prompt x Model Matrix — Jonathon Henderson' |
+| kv-slo-envelope-demo.html | P1 | og_title_missing | 0 | no og:title meta tag |
+| kv-slo-envelope-demo.html | P2 | og_description_missing | 0 | no og:description meta tag |
+| kv-slo-envelope-demo.html | P3 | canonical_missing | 0 | no link rel=canonical tag |
+| kv-slo-envelope-demo.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | live-3toad-moe-kv-slo.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof' != <title> 'CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof — Jonathon Henderson' |
 | lora-eval-on-domain-corpus.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora' != <title> 'CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora — Jonathon Henderson' |
+| mcp-firewall-scan-walkthrough.html | P2 | og_description_parity_mismatch | 10 | og:description 'Five interactive steps through the verified fixture scan: rule families INJ/SHD/CAP/RUG, risk arithmetic 155 → 251 under rug-pull drift, and a zero-CDN report proof.' != meta description 'A five-step interactive walkthrough of mcp-firewall-scan v0.1.0: the tools/list attack surface, the INJ/SHD/CAP/RUG rule families with real fixture findings, the severity-weighted risk arithmetic (155 base, 251 drift), and the zero-CDN report proof. Stdlib-only MIT tool, 23 tests, launch_ready.' |
 | memory-split-brain-and-fact-drift-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate' != <title> 'CS 17 — Multi-Agent Memory Split-Brain &amp; Cross-Lane Fact-Drift Gate — Jonathon Henderson' |
 | meta-mcp-tool-discovery-firewall.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation' != <title> 'CS 10 — Meta-MCP Tool Discovery &amp; Context-Integrity Firewall Evaluation — Jonathon Henderson' |
 | multi-agent-falsification-gates.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations' != <title> 'CS 11 — Multi-Agent Verification Gates &amp; Falsification Protocol vs Silent Hallucinations — Jonathon Henderson' |
@@ -65,6 +82,14 @@ findings: 63 (clean: false)
 | multimodal-judge-comparison.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 03 — Multimodal Judge Comparison' != <title> 'CS 03 — Multimodal Judge Comparison — Jonathon Henderson' |
 | multimodal-reference-purity-and-node-parity-gate.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 18 — Multimodal Reference-Sheet Purity &amp; Distributed Node-Parity Gate' != <title> 'CS 18 — Multimodal Reference-Sheet Purity &amp; Distributed Node-Parity Gate — Jonathon Henderson' |
 | multimodal-temporal-qa-calibration.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines' != <title> 'CS 12 — Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines — Jonathon Henderson' |
+| oss-tools/rag-injection-fuzz/rag-attack-matrix.html | P1 | og_title_missing | 0 | no og:title meta tag |
+| oss-tools/rag-injection-fuzz/rag-attack-matrix.html | P2 | og_description_missing | 0 | no og:description meta tag |
+| oss-tools/rag-injection-fuzz/rag-attack-matrix.html | P3 | canonical_missing | 0 | no link rel=canonical tag |
+| oss-tools/rag-injection-fuzz/rag-attack-matrix.html | P5 | og_image_missing | 0 | no og:image meta tag |
+| oss-tools/status.html | P1 | og_title_missing | 0 | no og:title meta tag |
+| oss-tools/status.html | P2 | og_description_missing | 0 | no og:description meta tag |
+| oss-tools/status.html | P3 | canonical_missing | 0 | no link rel=canonical tag |
+| oss-tools/status.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | otel-genai-trace-silent-zombie.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector' != <title> 'CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector — Jonathon Henderson' |
 | page.html | P1 | og_title_missing | 0 | no og:title meta tag |
 | page.html | P2 | og_description_missing | 0 | no og:description meta tag |
@@ -76,6 +101,10 @@ findings: 63 (clean: false)
 | playground.html | P2 | og_description_parity_mismatch | 1 | og:description 'Eleven real evaluation harnesses, live in the browser. No backend, no API, no data leaves the page.' != meta description 'An interactive, zero-backend playground over three real evaluation harnesses: toggle a strict vs loose judge rubric and read its cluster-bootstrap confidence intervals, run the shipped context-integrity firewall rules against a payload, and sweep the multimodal identity threshold to watch recall and false-accept move.' |
 | proof-matrix.html | P2 | og_description_parity_mismatch | 1 | og:description 'Five Staff+ AI-evaluation interview pillars mapped to the case studies that answer them, with the measured delta and a 1-click link to the runnable script.' != meta description 'Five Staff+ AI-evaluation interview pillars mapped to the case studies that answer them, with the measured delta, a 1-click link to the runnable script, and a 1-click link to the interactive playground panel.' |
 | publication-impact-timeline.html | P2 | og_description_parity_mismatch | 10 | og:description 'Recruiter-ready timeline: Ph.D. research training, NSF-funded faculty years, 8 years of grant compliance under statutory audit, and audit-grade AI evaluation systems — each era linked to the artifacts that prove it.' != meta description 'Recruiter-ready publication & impact timeline: Ph.D. research training (University of Oregon), 2 NSF-funded faculty years, 8 years of federal/state grant compliance under statutory audit (2017–2025), and audit-grade AI evaluation systems (2026) — each era linked to the live vault artifacts that prove it.' |
+| rag-fuzz-multiturn-demo.html | P1 | og_title_parity_mismatch | 9 | og:title 'RAG Injection Multi-Turn Payload vs Guardrail Demo' != <title> 'RAG Injection Multi-Turn Payload vs Guardrail Demo — Interactive Zero-CDN Preview: Jonathon Henderson' |
+| rag-fuzz-multiturn-demo.html | P2 | og_description_parity_mismatch | 10 | og:description 'Toggle payload families vs sanitizer rules across 4 evasion turns; all-rules-on reproduces the rag-injection-fuzz CLI sweep exactly. Zero-CDN.' != meta description 'Interactive preview of the rag-injection-fuzz fixture as a 4-turn payload-vs-guardrail conversation: toggle payload families against sanitizer normalization rules and watch caught / bypassed / false-block pills recompute to the CLI sweep numbers. Zero-CDN, stdlib-only data.' |
+| rag-fuzz-multiturn-demo.html | P4 | canonical_not_in_sitemap | 8 | canonical 'https://jonathonhendersonphd.com/rag-fuzz-multiturn-demo.html' absent from the sitemap loc set |
+| rag-fuzz-multiturn-demo.html | P5 | og_image_missing | 0 | no og:image meta tag |
 | recruiter-pack.html | P1 | og_title_parity_mismatch | 1 | og:title 'Executive Recruiter Pack — Key Flagship Projects to 2026 Hiring Rubric' != <title> 'Executive Recruiter Pack — Key Flagship Projects to 2026 Hiring Rubric — Jonathon Henderson' |
 | safety-eval-pipeline.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal' != <title> 'CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal — Jonathon Henderson' |
 | silent-gateway-quota-rot-and-canary-failover.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover' != <title> 'CS 19 — Silent HTTP 200 Gateway Quota-Rot &amp; Synthetic Tool-Call Canary Failover — Jonathon Henderson' |
@@ -85,6 +114,10 @@ findings: 63 (clean: false)
 | tradeoff-calculator.html | P1 | og_title_parity_mismatch | 9 | og:title 'Measured Throughput &amp; Guardrail Precision Tradeoffs — Interactive Calculator' != <title> 'Measured Throughput &amp; Guardrail Precision Tradeoffs — Interactive Calculator — Jonathon Henderson' |
 | tradeoff-calculator.html | P2 | og_description_parity_mismatch | 10 | og:description 'Explore measured 3-toad inference throughput vs latency and guardrail precision vs false-block tradeoffs. Zero dependencies, offline, data tied to committed runs JSON.' != meta description 'Zero-dependency interactive calculator: explore measured 3-toad inference throughput vs latency and guardrail precision vs false-block tradeoffs, every number tied to committed runs JSON.' |
 | vlm-computer-use-grounding.html | P1 | og_title_parity_mismatch | 9 | og:title 'CS 13 — VLM Computer-Use Grounding: Coordinate Accuracy, Drift, and Refusal' != <title> 'CS 13 — VLM Computer-Use Grounding: Coordinate Accuracy, Drift, and Refusal — Jonathon Henderson' |
+| ztb-flame.html | P1 | og_title_missing | 0 | no og:title meta tag |
+| ztb-flame.html | P2 | og_description_missing | 0 | no og:description meta tag |
+| ztb-flame.html | P3 | canonical_missing | 0 | no link rel=canonical tag |
+| ztb-flame.html | P5 | og_image_missing | 0 | no og:image meta tag |
 
 ## Laws
 

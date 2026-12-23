@@ -1,7 +1,7 @@
 # Social card parity (OpenGraph vs Twitter/X)
 
 Schema: `l3-portfolio/social-card-parity/v1`
-Root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+Root: `site`
 Pages scanned: 53 | skipped fragments: 1 | findings: 9
 
 ## Laws

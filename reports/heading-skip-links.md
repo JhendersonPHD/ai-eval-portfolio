@@ -1,7 +1,7 @@
 # Heading hierarchy & skip-link audit
 
 Schema: `l3-portfolio/heading-skip-links/v1`
-Root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+Root: `site`
 Pages scanned: 53 | skipped fragments: 1 | findings: 10
 
 ## Laws

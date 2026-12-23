@@ -1,6 +1,6 @@
 # Webfont hints audit
 
-- Source: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/tools/check_webfont_hints_example.html
+- Source: tools/check_webfont_hints_example.html
 - Schema: l3-portfolio/webfont-hints/v1
 - Census: font_preloads_seen=2, fontface_blocks_seen=3, fontface_display_declared=2
 

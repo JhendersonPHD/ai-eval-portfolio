@@ -1,6 +1,6 @@
 # Alt-text quality & image path audit
 
-- site: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site: `site`
 - pages audited: 60
 - images audited: 39 (38 non-decorative, 1 decorative)
 - bounds: alt 15–125 chars · dimension tolerance 2px · upscale 1.5x

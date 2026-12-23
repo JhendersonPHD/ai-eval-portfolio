@@ -1,7 +1,7 @@
 # Markdown link rel & scheme audit
 
 - schema: `l3-portfolio/md-link-rel/v1`
-- root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio`
+- root: `.`
 - files_scanned: 201
 - markdown_links: 1518
 - html_anchors: 39

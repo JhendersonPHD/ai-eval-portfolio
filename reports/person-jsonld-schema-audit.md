@@ -1,7 +1,7 @@
 # Person/Organization JSON-LD schema audit
 
 - schema: `l3-portfolio/person-jsonld-schema/v1`
-- root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio`
+- root: `.`
 - canonical Person name: `Jonathon Henderson`
 - canonical Person url: `https://jonathonhendersonphd.com/`
 - name variants: 3

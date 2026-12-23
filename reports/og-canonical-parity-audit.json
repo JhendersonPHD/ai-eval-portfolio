@@ -1,13 +1,15 @@
 {
   "schema": "l3-portfolio/og-canonical-parity/v1",
-  "site_root": "/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site",
-  "sitemap": "/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/sitemap.xml",
-  "pages_audited": 60,
-  "sitemap_locs": 59,
+  "site_root": "site",
+  "sitemap": "site/sitemap.xml",
+  "pages_audited": 78,
+  "sitemap_locs": 70,
   "pages": [
     "adversarial-guardrail-rag-eval.html",
     "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
     "agent-index.html",
+    "agent-zombie-trace-waterfall-demo.html",
+    "architecture-map.html",
     "architecture.html",
     "audit-sample-deliverable.html",
     "audit-scope-estimator.html",
@@ -23,25 +25,34 @@
     "citation-entailment-pareto.html",
     "coding-rl-verifiable-rewards-eval.html",
     "coordinate-ruler-perceptual-gate.html",
+    "cua-dpr-sticky-explorer.html",
     "decoy-roster-identity-gate.html",
     "dom-action-replay-validator.html",
     "eval-benchmark-reproducibility.html",
     "eval-cost-estimator.html",
+    "eval-drift-judge-bias-explorer.html",
     "eval-monitor-studio.html",
     "eval-pipeline-production.html",
     "eval-reproduction-guide.html",
     "eval-tier-cards.html",
     "golden-set-construction.html",
     "grounding-pareto-frontier.html",
+    "h3-clip-showcase.html",
     "index.html",
     "interview-mode.html",
+    "jepa-collapse-curve-demo.html",
+    "jepa-occlusion-probe-walkthrough.html",
     "jepa-vs-llm-eval-translation-matrix.html",
     "jepa-world-model-latent-prediction-eval.html",
+    "judge-drift-kappa-demo.html",
     "judge-inter-run-consistency.html",
     "judge-prompt-variant-comparison.html",
     "judge-prompt-variant-matrix.html",
+    "kv-slo-envelope-demo.html",
+    "kv-slo-simulator.html",
     "live-3toad-moe-kv-slo.html",
     "lora-eval-on-domain-corpus.html",
+    "mcp-firewall-scan-walkthrough.html",
     "memory-split-brain-and-fact-drift-gate.html",
     "meta-mcp-tool-discovery-firewall.html",
     "multi-agent-falsification-gates.html",
@@ -49,6 +60,9 @@
     "multimodal-judge-comparison.html",
     "multimodal-reference-purity-and-node-parity-gate.html",
     "multimodal-temporal-qa-calibration.html",
+    "oss-tools/rag-injection-fuzz/rag-attack-matrix.html",
+    "oss-tools/status.html",
+    "oss-tools-hub.html",
     "otel-genai-trace-silent-zombie.html",
     "page.html",
     "pass-at-k-confidence-bands.html",
@@ -56,6 +70,9 @@
     "playground.html",
     "proof-matrix.html",
     "publication-impact-timeline.html",
+    "rag-attack-matrix.html",
+    "rag-fuzz-multiturn-demo.html",
+    "rag-fuzz-playground.html",
     "recruiter-pack.html",
     "safety-eval-pipeline.html",
     "silent-gateway-quota-rot-and-canary-failover.html",
@@ -64,7 +81,8 @@
     "test-time-compute-verifier-eval.html",
     "tradeoff-calculator.html",
     "viewport-hitbox-margin-card.html",
-    "vlm-computer-use-grounding.html"
+    "vlm-computer-use-grounding.html",
+    "ztb-flame.html"
   ],
   "findings": [
     {
@@ -87,6 +105,34 @@
       "kind": "og_description_parity_mismatch",
       "line": 10,
       "detail": "og:description 'Single-page machine-readable index of the portfolio: person, works, measurements, proof artifacts, and non-claims.' != meta description 'Single-page machine-readable index of the portfolio: person, works, measurements, proof artifacts, non-claims. Written for hiring agents and citation crawlers; humans can read it too.'"
+    },
+    {
+      "file": "architecture-map.html",
+      "law": "P1",
+      "kind": "og_title_parity_mismatch",
+      "line": 9,
+      "detail": "og:title 'Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks' != <title> 'Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks \u2014 Jonathon Henderson'"
+    },
+    {
+      "file": "architecture-map.html",
+      "law": "P2",
+      "kind": "og_description_parity_mismatch",
+      "line": 10,
+      "detail": "og:description 'Interactive dark-theme SVG diagram: eight OSS eval tools, twelve explorer islands, four rendered 12s H3 hook clips, one air-gapped graph.' != meta description 'Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools (mcp-firewall-scan, agent-zombie-trace, cua-ruler-bench, h3-video-eval, judge-drift-check, kv-slo-bench, jepa-occlusion-probe, rag-injection-fuzz) through their interactive explorer islands to the four rendered 12s MiniMax-H3 MP4 hook clips. Click a tool to highlight its islands and hooks; click a hook to play it. Zero-CDN, fully offline.'"
+    },
+    {
+      "file": "architecture-map.html",
+      "law": "P4",
+      "kind": "canonical_not_in_sitemap",
+      "line": 8,
+      "detail": "canonical 'https://jonathonhendersonphd.com/architecture-map.html' absent from the sitemap loc set"
+    },
+    {
+      "file": "architecture-map.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
     },
     {
       "file": "architecture.html",
@@ -145,48 +191,6 @@
       "detail": "og:description 'Fixed-scope 5-day engineering audit eliminating silent HTTP-200 gateway rot, memory split-brain, CUA grounding errors, and unverified LLM judges.' != meta description 'Fixed-scope $4,500 5-Day AI Evaluation and Silent-Failure Architecture Audit backed by 20 reproducible case studies.'"
     },
     {
-      "file": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
-      "law": "P1",
-      "kind": "og_title_parity_mismatch",
-      "line": 9,
-      "detail": "og:title 'CS 25 \u2014 Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate' != <title> 'CS 25 \u2014 Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate \u2014 Jonathon Henderson'"
-    },
-    {
-      "file": "case-studies/rdna4-moe-speculative-inference-failover.html",
-      "law": "P1",
-      "kind": "og_title_parity_mismatch",
-      "line": 9,
-      "detail": "og:title 'CS 22 \u2014 RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM' != <title> 'CS 22 \u2014 RDNA4 gfx1201 Local MoE Speculative Inference &amp; 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM \u2014 Jonathon Henderson'"
-    },
-    {
-      "file": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
-      "law": "P1",
-      "kind": "og_title_parity_mismatch",
-      "line": 9,
-      "detail": "og:title 'CS 26 \u2014 Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration' != <title> 'CS 26 \u2014 Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT &amp; 26-Slot Quota-Isolated Fleet Orchestration \u2014 Jonathon Henderson'"
-    },
-    {
-      "file": "case-studies/streaming-voice-vision-taint-a11y-verification.html",
-      "law": "P1",
-      "kind": "og_title_parity_mismatch",
-      "line": 9,
-      "detail": "og:title 'CS 24 \u2014 Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification' != <title> 'CS 24 \u2014 Production Streaming Voice, Multimodal Vision Taint Defense &amp; Self-Falsified A11y Verification \u2014 Jonathon Henderson'"
-    },
-    {
-      "file": "case-studies/unified-kv-vulkan-inference-recovery.html",
-      "law": "P1",
-      "kind": "og_title_parity_mismatch",
-      "line": 9,
-      "detail": "og:title 'CS 21 \u2014 Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM' != <title> 'CS 21 \u2014 Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -&gt; 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM \u2014 Jonathon Henderson'"
-    },
-    {
-      "file": "case-studies/zero-flicker-viseme-motion-graph-avatar.html",
-      "law": "P1",
-      "kind": "og_title_parity_mismatch",
-      "line": 9,
-      "detail": "og:title 'CS 23 \u2014 Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return' != <title> 'CS 23 \u2014 Zero-Flicker Viseme Motion-Graph &amp; Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames &amp; &lt;50ms Neutral-Pose Return \u2014 Jonathon Henderson'"
-    },
-    {
       "file": "citation-entailment-pareto.html",
       "law": "P1",
       "kind": "og_title_parity_mismatch",
@@ -208,6 +212,34 @@
       "detail": "og:title 'CS 16 \u2014 Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate' != <title> 'CS 16 \u2014 Coordinate-Ruler + Set-of-Marks Grounding &amp; Post-Click ROI Perceptual-Diff Gate \u2014 Jonathon Henderson'"
     },
     {
+      "file": "cua-dpr-sticky-explorer.html",
+      "law": "P1",
+      "kind": "og_title_missing",
+      "line": 0,
+      "detail": "no og:title meta tag"
+    },
+    {
+      "file": "cua-dpr-sticky-explorer.html",
+      "law": "P2",
+      "kind": "og_description_missing",
+      "line": 0,
+      "detail": "no og:description meta tag"
+    },
+    {
+      "file": "cua-dpr-sticky-explorer.html",
+      "law": "P3",
+      "kind": "canonical_missing",
+      "line": 0,
+      "detail": "no link rel=canonical tag"
+    },
+    {
+      "file": "cua-dpr-sticky-explorer.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
+    },
+    {
       "file": "decoy-roster-identity-gate.html",
       "law": "P1",
       "kind": "og_title_parity_mismatch",
@@ -220,6 +252,20 @@
       "kind": "og_title_parity_mismatch",
       "line": 9,
       "detail": "og:title 'CS 01 \u2014 Reproducing Public Eval Benchmarks on a Held-Out Sample' != <title> 'CS 01 \u2014 Reproducing Public Eval Benchmarks on a Held-Out Sample \u2014 Jonathon Henderson'"
+    },
+    {
+      "file": "eval-drift-judge-bias-explorer.html",
+      "law": "P1",
+      "kind": "og_title_parity_mismatch",
+      "line": 9,
+      "detail": "og:title 'Eval-Drift &amp; Judge-Bias Explorer \u2014 Calibration Drift, Position Bias, Rubric Sensitivity' != <title> 'Eval-Drift &amp; Judge-Bias Explorer \u2014 Calibration Drift, Position Bias, Rubric Sensitivity \u2014 Jonathon Henderson'"
+    },
+    {
+      "file": "eval-drift-judge-bias-explorer.html",
+      "law": "P2",
+      "kind": "og_description_parity_mismatch",
+      "line": 10,
+      "detail": "og:description 'Interactive zero-CDN explorer: reliability-diagram drift, an A/B swap matrix with slot-bias laws, and live rubric weight sliders that re-rank five models. Every number tied to committed run artifacts.' != meta description 'Zero-CDN interactive explorer: calibration drift between two judge snapshots, A/B swap position bias with a clickable swap matrix, and live rubric weight sensitivity with rank bump charts. Every number re-derived from committed runs JSON by a pin test.'"
     },
     {
       "file": "eval-monitor-studio.html",
@@ -278,6 +324,41 @@
       "detail": "og:description 'Five 3-minute system-design walkthrough cards and the principal panel trade-off Q&amp;A.' != meta description 'A distraction-free screen-share walkthrough: five 3-minute structured system-design cards and the principal panel trade-off Q&amp;A, every number extracted from the committed run artifacts.'"
     },
     {
+      "file": "jepa-collapse-curve-demo.html",
+      "law": "P2",
+      "kind": "og_description_parity_mismatch",
+      "line": 10,
+      "detail": "og:description 'Toggle the verdict gates and collapse-ratio thresholds; the curve reproduces the CLI fixture verdict.' != meta description 'Interactive zero-CDN latent-collapse curve: RankMe rank retention versus occlusion for the jepa-occlusion-probe fixture, with toggleable cosine-drift and collapse gates.'"
+    },
+    {
+      "file": "jepa-collapse-curve-demo.html",
+      "law": "P3",
+      "kind": "canonical_path_mismatch",
+      "line": 8,
+      "detail": "canonical 'https://jonathonhendersonphd.com/ai-eval-portfolio/jepa-collapse-curve-demo.html' != expected 'https://jonathonhendersonphd.com/jepa-collapse-curve-demo.html'"
+    },
+    {
+      "file": "jepa-collapse-curve-demo.html",
+      "law": "P4",
+      "kind": "canonical_not_in_sitemap",
+      "line": 8,
+      "detail": "canonical 'https://jonathonhendersonphd.com/ai-eval-portfolio/jepa-collapse-curve-demo.html' absent from the sitemap loc set"
+    },
+    {
+      "file": "jepa-collapse-curve-demo.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
+    },
+    {
+      "file": "jepa-occlusion-probe-walkthrough.html",
+      "law": "P5",
+      "kind": "og_image_file_missing",
+      "line": 13,
+      "detail": "og:image file missing on disk under the site root: media/brand/jonathon-henderson-phd-avatar.jpg"
+    },
+    {
       "file": "jepa-world-model-latent-prediction-eval.html",
       "law": "P1",
       "kind": "og_title_parity_mismatch",
@@ -306,6 +387,34 @@
       "detail": "og:title 'CS 09 \u2014 Does the Prompt Rule Generalize? A 2x2 Prompt x Model Matrix' != <title> 'CS 09 \u2014 Does the Prompt Rule Generalize? A 2x2 Prompt x Model Matrix \u2014 Jonathon Henderson'"
     },
     {
+      "file": "kv-slo-envelope-demo.html",
+      "law": "P1",
+      "kind": "og_title_missing",
+      "line": 0,
+      "detail": "no og:title meta tag"
+    },
+    {
+      "file": "kv-slo-envelope-demo.html",
+      "law": "P2",
+      "kind": "og_description_missing",
+      "line": 0,
+      "detail": "no og:description meta tag"
+    },
+    {
+      "file": "kv-slo-envelope-demo.html",
+      "law": "P3",
+      "kind": "canonical_missing",
+      "line": 0,
+      "detail": "no link rel=canonical tag"
+    },
+    {
+      "file": "kv-slo-envelope-demo.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
+    },
+    {
       "file": "live-3toad-moe-kv-slo.html",
       "law": "P1",
       "kind": "og_title_parity_mismatch",
@@ -318,6 +427,13 @@
       "kind": "og_title_parity_mismatch",
       "line": 9,
       "detail": "og:title 'CS 02 \u2014 LoRA Fine-Tune + Domain Eval on Three Specialized Corpora' != <title> 'CS 02 \u2014 LoRA Fine-Tune + Domain Eval on Three Specialized Corpora \u2014 Jonathon Henderson'"
+    },
+    {
+      "file": "mcp-firewall-scan-walkthrough.html",
+      "law": "P2",
+      "kind": "og_description_parity_mismatch",
+      "line": 10,
+      "detail": "og:description 'Five interactive steps through the verified fixture scan: rule families INJ/SHD/CAP/RUG, risk arithmetic 155 \u2192 251 under rug-pull drift, and a zero-CDN report proof.' != meta description 'A five-step interactive walkthrough of mcp-firewall-scan v0.1.0: the tools/list attack surface, the INJ/SHD/CAP/RUG rule families with real fixture findings, the severity-weighted risk arithmetic (155 base, 251 drift), and the zero-CDN report proof. Stdlib-only MIT tool, 23 tests, launch_ready.'"
     },
     {
       "file": "memory-split-brain-and-fact-drift-gate.html",
@@ -367,6 +483,62 @@
       "kind": "og_title_parity_mismatch",
       "line": 9,
       "detail": "og:title 'CS 12 \u2014 Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines' != <title> 'CS 12 \u2014 Identity Consistency &amp; Temporal Drift Evaluation for Generative Video Pipelines \u2014 Jonathon Henderson'"
+    },
+    {
+      "file": "oss-tools/rag-injection-fuzz/rag-attack-matrix.html",
+      "law": "P1",
+      "kind": "og_title_missing",
+      "line": 0,
+      "detail": "no og:title meta tag"
+    },
+    {
+      "file": "oss-tools/rag-injection-fuzz/rag-attack-matrix.html",
+      "law": "P2",
+      "kind": "og_description_missing",
+      "line": 0,
+      "detail": "no og:description meta tag"
+    },
+    {
+      "file": "oss-tools/rag-injection-fuzz/rag-attack-matrix.html",
+      "law": "P3",
+      "kind": "canonical_missing",
+      "line": 0,
+      "detail": "no link rel=canonical tag"
+    },
+    {
+      "file": "oss-tools/rag-injection-fuzz/rag-attack-matrix.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
+    },
+    {
+      "file": "oss-tools/status.html",
+      "law": "P1",
+      "kind": "og_title_missing",
+      "line": 0,
+      "detail": "no og:title meta tag"
+    },
+    {
+      "file": "oss-tools/status.html",
+      "law": "P2",
+      "kind": "og_description_missing",
+      "line": 0,
+      "detail": "no og:description meta tag"
+    },
+    {
+      "file": "oss-tools/status.html",
+      "law": "P3",
+      "kind": "canonical_missing",
+      "line": 0,
+      "detail": "no link rel=canonical tag"
+    },
+    {
+      "file": "oss-tools/status.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
     },
     {
       "file": "otel-genai-trace-silent-zombie.html",
@@ -446,6 +618,34 @@
       "detail": "og:description 'Recruiter-ready timeline: Ph.D. research training, NSF-funded faculty years, 8 years of grant compliance under statutory audit, and audit-grade AI evaluation systems \u2014 each era linked to the artifacts that prove it.' != meta description 'Recruiter-ready publication & impact timeline: Ph.D. research training (University of Oregon), 2 NSF-funded faculty years, 8 years of federal/state grant compliance under statutory audit (2017\u20132025), and audit-grade AI evaluation systems (2026) \u2014 each era linked to the live vault artifacts that prove it.'"
     },
     {
+      "file": "rag-fuzz-multiturn-demo.html",
+      "law": "P1",
+      "kind": "og_title_parity_mismatch",
+      "line": 9,
+      "detail": "og:title 'RAG Injection Multi-Turn Payload vs Guardrail Demo' != <title> 'RAG Injection Multi-Turn Payload vs Guardrail Demo \u2014 Interactive Zero-CDN Preview: Jonathon Henderson'"
+    },
+    {
+      "file": "rag-fuzz-multiturn-demo.html",
+      "law": "P2",
+      "kind": "og_description_parity_mismatch",
+      "line": 10,
+      "detail": "og:description 'Toggle payload families vs sanitizer rules across 4 evasion turns; all-rules-on reproduces the rag-injection-fuzz CLI sweep exactly. Zero-CDN.' != meta description 'Interactive preview of the rag-injection-fuzz fixture as a 4-turn payload-vs-guardrail conversation: toggle payload families against sanitizer normalization rules and watch caught / bypassed / false-block pills recompute to the CLI sweep numbers. Zero-CDN, stdlib-only data.'"
+    },
+    {
+      "file": "rag-fuzz-multiturn-demo.html",
+      "law": "P4",
+      "kind": "canonical_not_in_sitemap",
+      "line": 8,
+      "detail": "canonical 'https://jonathonhendersonphd.com/rag-fuzz-multiturn-demo.html' absent from the sitemap loc set"
+    },
+    {
+      "file": "rag-fuzz-multiturn-demo.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
+    },
+    {
       "file": "recruiter-pack.html",
       "law": "P1",
       "kind": "og_title_parity_mismatch",
@@ -507,16 +707,47 @@
       "kind": "og_title_parity_mismatch",
       "line": 9,
       "detail": "og:title 'CS 13 \u2014 VLM Computer-Use Grounding: Coordinate Accuracy, Drift, and Refusal' != <title> 'CS 13 \u2014 VLM Computer-Use Grounding: Coordinate Accuracy, Drift, and Refusal \u2014 Jonathon Henderson'"
+    },
+    {
+      "file": "ztb-flame.html",
+      "law": "P1",
+      "kind": "og_title_missing",
+      "line": 0,
+      "detail": "no og:title meta tag"
+    },
+    {
+      "file": "ztb-flame.html",
+      "law": "P2",
+      "kind": "og_description_missing",
+      "line": 0,
+      "detail": "no og:description meta tag"
+    },
+    {
+      "file": "ztb-flame.html",
+      "law": "P3",
+      "kind": "canonical_missing",
+      "line": 0,
+      "detail": "no link rel=canonical tag"
+    },
+    {
+      "file": "ztb-flame.html",
+      "law": "P5",
+      "kind": "og_image_missing",
+      "line": 0,
+      "detail": "no og:image meta tag"
     }
   ],
   "counts_by_kind": {
-    "og_title_parity_mismatch": 44,
-    "og_description_parity_mismatch": 15,
-    "og_title_missing": 1,
-    "og_description_missing": 1,
-    "canonical_missing": 1,
-    "og_image_missing": 1
+    "og_title_parity_mismatch": 41,
+    "og_description_parity_mismatch": 20,
+    "canonical_not_in_sitemap": 3,
+    "og_image_missing": 9,
+    "og_title_missing": 6,
+    "og_description_missing": 6,
+    "canonical_missing": 6,
+    "canonical_path_mismatch": 1,
+    "og_image_file_missing": 1
   },
-  "total_findings": 63,
+  "total_findings": 93,
   "clean": false
 }

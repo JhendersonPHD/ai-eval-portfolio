@@ -1,7 +1,7 @@
 # Image lazy-loading & CLS audit
 
 - schema: `l3-portfolio/img-lazy-cls/v1`
-- site: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site: `site`
 - pages scanned: 60
 - fragments skipped: 1
 - images seen: 39
