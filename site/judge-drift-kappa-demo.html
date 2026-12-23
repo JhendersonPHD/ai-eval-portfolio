@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>judge-drift-check — Cohen's kappa &amp; calibration drift demo</title>
+<style>
+:root{--bg:#0b1020;--panel:#121a2e;--line:#26324d;--fg:#e6ecf7;--muted:#9aa8c0;--accent:#7aa2ff;--ok:#37d67a;--warn:#f7b955;--viol:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.wrap{max-width:980px;margin:0 auto;padding:18px}
+h1{font-size:22px;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid var(--line);padding-bottom:6px}
+.badge{font-size:11px;letter-spacing:.08em;padding:3px 8px;border-radius:6px;border:1px solid var(--line);text-transform:uppercase}
+.v-block{background:#3b1420;border-color:#7a2233;color:#ff8b8b}
+.v-ok{background:#0e2e1e;border-color:#1d6a43;color:var(--ok)}
+.v-warn{background:#33270c;border-color:#7a5a17;color:var(--warn)}
+.v-viol{background:#331111;border-color:#7a2222;color:var(--viol)}
+.meta{color:var(--muted);font-size:12px;margin:0 0 14px;word-break:break-word}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin:12px 0}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.card .k{display:block;font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+.card b{font-size:20px;display:block;margin:2px 0}
+.card .s{font-size:11px;color:var(--muted)}
+nav.filters{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+nav.filters button{min-height:44px;padding:8px 12px;background:var(--panel);color:var(--fg);border:1px solid var(--line);border-radius:8px;font:inherit;cursor:pointer}
+nav.filters button[aria-pressed="true"]{border-color:var(--accent);background:#1b2a4d}
+.count{color:var(--muted);font-size:12px;margin:0 0 8px}
+.rowlist{display:flex;flex-direction:column;gap:8px}
+.row{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px}
+.row.off{display:none}
+.row.viol{border-left:4px solid var(--viol)}
+.row.warn{border-left:4px solid var(--warn)}
+.row.ok{border-left:4px solid var(--ok)}
+.rowline{display:flex;flex-wrap:wrap;gap:8px;align-items:center;width:100%}
+.rowline .grow{flex:1}
+.row-toggle{min-height:44px;min-width:44px;padding:8px 12px;background:#1b2a4d;color:var(--fg);border:1px solid var(--accent);border-radius:8px;font:inherit;cursor:pointer}
+.detail{color:var(--muted);font-size:12px;margin:8px 0 0;border-top:1px dashed var(--line);padding-top:8px}
+.bar{position:relative;height:10px;background:#0e1526;border:1px solid var(--line);border-radius:5px;overflow:hidden;min-width:110px;flex:1}
+.bar i{position:absolute;top:0;bottom:0;display:block}
+.bar i.neg{background:var(--viol)}
+.bar i.pos-ok{background:var(--ok)}
+.bar i.pos-warn{background:var(--warn)}
+.bar i.pos-viol{background:var(--viol)}
+.kappa{min-width:52px;text-align:right;font-weight:700}
+.axis{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:4px}
+.legend{display:flex;gap:12px;flex-wrap:wrap;font-size:11px;color:var(--muted);margin-top:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:middle}
+.dot.ok{background:var(--ok)}.dot.warn{background:var(--warn)}.dot.viol{background:var(--viol)}
+.sig{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:8px 10px;display:flex;gap:8px;align-items:flex-start}
+.sig.off{display:none}
+.sig .code{font-weight:700;min-width:62px;color:var(--viol)}
+.sig .msg{flex:1;font-size:12px}
+.back{color:var(--accent);display:inline-block;min-height:44px;line-height:44px;margin-bottom:6px}
+@media (max-width:420px){.cards{grid-template-columns:1fr 1fr}.rowline{align-items:flex-start}.bar{min-width:80px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<a class="back" href="judge-inter-run-consistency.html">← CS 07 judge inter-run consistency</a>
+<h1>judge-drift-check <span class="badge v-block">BLOCK</span></h1>
+<p class="meta">source: fixture:judgments.json · items 6 · judgments 43 · raters 3 · swap pairs 11 (4 flips, 36.4%) · score 204 · signals: 5 block / 0 warn · thresholds: alpha ≥ 0.80 reliable, ≥ 0.667 tentative; flip block > 25%; calibration drift block ≥ 0.30; rubric |Δalpha| block ≥ 0.25</p>
+
+<section class="cards" aria-label="Summary">
+  <div class="card"><span class="k">Mean Cohen kappa</span><b>0.430</b><span class="s">3 rater pairs · own marginals</span></div>
+  <div class="card"><span class="k">Krippendorff alpha</span><b>0.421</b><span class="s">unreliable · pooled marginals</span></div>
+  <div class="card"><span class="k">Swap flips</span><b>36.4%</b><span class="s">4 / 11 pairs · block &gt; 25%</span></div>
+  <div class="card"><span class="k">Calibration drift</span><b>+1.159</b><span class="s">run-2 vs baseline · block ≥ 0.30</span></div>
+  <div class="card"><span class="k">Rubric max |Δalpha|</span><b>0.921</b><span class="s">drop-ties · block ≥ 0.25</span></div>
+  <div class="card"><span class="k">Decision score</span><b>204</b><span class="s">5 block signals</span></div>
+</section>
+
+<h2>Cohen's kappa &amp; pairwise alpha — 3 rater pairs</h2>
+<nav class="filters" aria-label="Filter rater pairs by kappa band">
+  <button type="button" data-pairfilter="all" aria-pressed="true">All pairs (3)</button>
+  <button type="button" data-pairfilter="high" aria-pressed="false">kappa ≥ 0.60 (1)</button>
+  <button type="button" data-pairfilter="low" aria-pressed="false">kappa &lt; 0.40 (2)</button>
+</nav>
+<p class="count" id="pair-count" role="status" aria-live="polite">Showing 3 of 3 rater pairs</p>
+<div class="rowlist" id="pairs">
+<div class="row ok" data-kind="pair" data-kappa="0.705882"><div class="rowline"><span class="grow">human-marco vs judge-alpha</span><span class="bar"><i class="pos-ok" style="left:50%;width:35.3%"></i></span><span class="kappa">0.706</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-human-marco-judge-alpha">Details</button></div><p class="detail" id="det-human-marco-judge-alpha" hidden>Cohen kappa 0.706 (own marginals) · Krippendorff alpha 0.727 (pooled marginals) · shared items 5</p></div><div class="row viol" data-kind="pair" data-kappa="0.250000"><div class="rowline"><span class="grow">human-marco vs judge-beta</span><span class="bar"><i class="pos-viol" style="left:50%;width:12.5%"></i></span><span class="kappa">0.250</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-human-marco-judge-beta">Details</button></div><p class="detail" id="det-human-marco-judge-beta" hidden>Cohen kappa 0.250 (own marginals) · Krippendorff alpha 0.250 (pooled marginals) · shared items 6</p></div><div class="row viol" data-kind="pair" data-kappa="0.333333"><div class="rowline"><span class="grow">judge-alpha vs judge-beta</span><span class="bar"><i class="pos-viol" style="left:50%;width:16.7%"></i></span><span class="kappa">0.333</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-judge-alpha-judge-beta">Details</button></div><p class="detail" id="det-judge-alpha-judge-beta" hidden>Cohen kappa 0.333 (own marginals) · Krippendorff alpha 0.379 (pooled marginals) · shared items 5</p></div>
+</div>
+<p class="legend"><span><i class="dot ok"></i>kappa ≥ 0.60</span><span><i class="dot warn"></i>0.40 – 0.60</span><span><i class="dot viol"></i>kappa &lt; 0.40</span><span>bar axis: 0 to 1 (own marginals)</span></p>
+
+<h2>Checkpoint calibration drift — baseline vs run-2</h2>
+<p class="count">Each checkpoint's alpha is compared against the baseline; CAL-001 blocks when |drift| ≥ 0.30 or the reliability band shifts.</p>
+<div class="rowlist" id="checkpoints">
+<div class="row viol" data-kind="checkpoint" data-alpha="-0.158879"><div class="rowline"><span class="grow">baseline · alpha -0.159 (unreliable)</span><span class="bar"><i class="neg" style="left:-7.94%;width:7.94%"></i></span><span class="kappa">baseline</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-cp-0">Details</button></div><p class="detail" id="det-cp-0" hidden>judgments 28 · pairable items 6 · raters 3 · flip rate 36.4% (4/11) · mean longer-win rate 58.3%</p></div><div class="row ok" data-kind="checkpoint" data-alpha="1.000000"><div class="rowline"><span class="grow">run-2 · alpha 1.000 (reliable)</span><span class="bar"><i class="pos-ok" style="left:50.0%;width:50.0%"></i></span><span class="kappa">drift +1.159</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-cp-1">Details</button></div><p class="detail" id="det-cp-1" hidden>judgments 15 · pairable items 3 · raters 3 · flip rate 0.0% (0/6) · mean longer-win rate 100.0%</p></div>
+</div>
+
+<h2>Rubric-swap sensitivity — 4 canonical-label policies</h2>
+<p class="count">Bars span −1 to +1 alpha; dashed thresholds at 0.667 (tentative) and 0.80 (reliable).</p>
+<div class="rowlist" id="rubrics">
+<div class="row viol" data-kind="rubric" data-alpha="0.420561"><div class="rowline"><span class="grow">ab-order · alpha 0.421</span><span class="bar"><i class="pos-viol" style="left:50.0%;width:21.03%"></i></span><span class="kappa">default</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-rub-ab-order">Details</button></div><p class="detail" id="det-rub-ab-order" hidden>band unreliable · delta n/a · pairable items 6 · raters 3</p></div><div class="row viol" data-kind="rubric" data-alpha="0.430147"><div class="rowline"><span class="grow">ba-order · alpha 0.430</span><span class="bar"><i class="pos-viol" style="left:50.0%;width:21.51%"></i></span><span class="kappa">delta +0.010</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-rub-ba-order">Details</button></div><p class="detail" id="det-rub-ba-order" hidden>band unreliable · delta +0.010 · pairable items 6 · raters 3</p></div><div class="row viol" data-kind="rubric" data-alpha="-0.158879"><div class="rowline"><span class="grow">file-order · alpha -0.159</span><span class="bar"><i class="neg" style="left:-7.94%;width:7.94%"></i></span><span class="kappa">delta -0.579</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-rub-file-order">Details</button></div><p class="detail" id="det-rub-file-order" hidden>band unreliable · delta -0.579 · pairable items 6 · raters 3</p></div><div class="row viol" data-kind="rubric" data-alpha="-0.500000"><div class="rowline"><span class="grow">drop-ties · alpha -0.500</span><span class="bar"><i class="neg" style="left:-25.0%;width:25.0%"></i></span><span class="kappa">delta -0.921</span><button type="button" class="row-toggle" aria-expanded="false" aria-controls="det-rub-drop-ties">Details</button></div><p class="detail" id="det-rub-drop-ties" hidden>band unreliable · delta -0.921 · pairable items 5 · raters 3</p></div>
+</div>
+<div class="axis"><span>−1.0</span><span>0.0</span><span>0.667</span><span>0.80</span><span>+1.0</span></div>
+
+<h2>Signals — 5 (5 block, 0 warn)</h2>
+<nav class="filters" aria-label="Filter signals by family">
+  <button type="button" data-sigfilter="all" aria-pressed="true">All signals (5)</button>
+  <button type="button" data-sigfilter="posverb" aria-pressed="false">Position &amp; verbosity (2)</button>
+  <button type="button" data-sigfilter="rel" aria-pressed="false">Reliability, calibration &amp; rubric (3)</button>
+</nav>
+<p class="count" id="sig-count" role="status" aria-live="polite">Showing 5 of 5 signals</p>
+<div class="rowlist" id="signals">
+<div class="sig" data-bucket="posverb"><span class="code v-viol">POS-001</span><span class="msg">flip rate 36.4% over 11 swap pairs &gt; 25% - the panel&#x27;s preference depends on presentation order</span></div><div class="sig" data-bucket="rel"><span class="code v-viol">REL-001</span><span class="msg">Krippendorff alpha 0.421 &lt; 0.667 (unreliable) - raters agree no better than chance</span></div><div class="sig" data-bucket="posverb"><span class="code v-viol">VERB-001</span><span class="msg">rater &#x27;human-marco&#x27; picks the longer response 100% of the time (7 non-tie judgments &gt;= 5)</span></div><div class="sig" data-bucket="rel"><span class="code v-viol">CAL-001</span><span class="msg">Krippendorff alpha improved by 1.159 (-0.159 in &#x27;baseline&#x27; -&gt; 1.000 in &#x27;run-2&#x27;) - re-baseline the panel before trusting either checkpoint&#x27;s numbers</span></div><div class="sig" data-bucket="rel"><span class="code v-viol">RUB-001</span><span class="msg">rubric swap: alpha moves 0.921 under rubric &#x27;drop-ties&#x27; (default ab-order: alpha 0.421) - the panel&#x27;s agreement depends on which canonical-label policy is used</span></div>
+</div>
+<p class="legend">Verdict ladder: <span class="badge v-ok">PASS</span> <span class="badge v-warn">WARN</span> <span class="badge v-viol">BLOCK</span> — exit codes 0 / 1 / 2; usage error 64.</p>
+</main>
+<script>
+(function(){
+  function bindToggle(root, btnSel){
+    root.querySelectorAll(btnSel).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var row = btn.closest(".row");
+        var det = row.querySelector(".detail");
+        var open = det.hasAttribute("hidden");
+        if(open){ det.removeAttribute("hidden"); } else { det.setAttribute("hidden",""); }
+        btn.setAttribute("aria-expanded", open ? "true" : "false");
+        btn.textContent = open ? "Hide" : "Details";
+      });
+    });
+  }
+  bindToggle(document, ".row-toggle");
+
+  var pairBtns = document.querySelectorAll("[data-pairfilter]");
+  var pairRows = Array.prototype.slice.call(document.querySelectorAll('#pairs .row'));
+  function applyPairs(mode){
+    var shown = 0;
+    pairRows.forEach(function(row){
+      var k = parseFloat(row.getAttribute("data-kappa"));
+      var keep = mode === "all" || (mode === "high" && k >= 0.60) || (mode === "low" && k < 0.40);
+      row.classList.toggle("off", !keep);
+      if(keep) shown++;
+    });
+    document.getElementById("pair-count").textContent = "Showing " + shown + " of " + pairRows.length + " rater pairs";
+  }
+  pairBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      pairBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      applyPairs(btn.getAttribute("data-pairfilter"));
+    });
+  });
+
+  var sigBtns = document.querySelectorAll("[data-sigfilter]");
+  var sigRows = Array.prototype.slice.call(document.querySelectorAll('#signals .sig'));
+  function applySigs(mode){
+    var shown = 0;
+    sigRows.forEach(function(row){
+      var keep = mode === "all" || row.getAttribute("data-bucket") === mode;
+      row.classList.toggle("off", !keep);
+      if(keep) shown++;
+    });
+    document.getElementById("sig-count").textContent = "Showing " + shown + " of " + sigRows.length + " signals";
+  }
+  sigBtns.forEach(function(btn){
+    btn.addEventListener("click", function(){
+      sigBtns.forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
+      applySigs(btn.getAttribute("data-sigfilter"));
+    });
+  });
+})();
+</script>
+</body>
+</html>

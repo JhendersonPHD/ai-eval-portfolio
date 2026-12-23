@@ -189,7 +189,7 @@ window.OSS_TOOLS = [
  {id:"cua-ruler-bench",featured:false,study:"coordinate-ruler-perceptual-gate.html",
   desc:"Scores computer-use grounding: Set-of-Marks label picks vs coordinate-ruler pixel clicks with hit-margin statistics.",
   metrics:["Per-strategy hit-margin statistics","Zero-CDN click-miss heatmap HTML report","One session JSON in, one self-contained HTML out"]},
- {id:"judge-drift-check",featured:false,study:"",
+ {id:"judge-drift-check",featured:false,study:"",kappa:"judge-drift-kappa-demo.html",
   desc:"Swaps judge prompt variants and measures decision flips plus verbosity drift on a fixed pair corpus.",
   metrics:["Fixture run: BLOCK — 11 swap pairs, 4 flips (36.4%)","Alpha 0.421 unreliable, verbosity signals 1, score 164","Exit code 2 on the fixture"]},
  {id:"jepa-occlusion-probe",featured:false,study:"",
@@ -249,6 +249,7 @@ window.OSS_TOOLS = [
     if (tool.study) parts.push('<a href="' + tool.study + '">study page</a>');
     if (tool.demo) parts.push('<a href="' + tool.demo + '">waterfall demo</a>');
     if (tool.envelope) parts.push('<a href="' + tool.envelope + '">latency envelope demo</a>');
+    if (tool.kappa) parts.push('<a href="' + tool.kappa + '">kappa & calibration demo</a>');
     if (tool.sim) parts.push('<a href="' + tool.sim + '">KV pressure simulator</a>');
     if (tool.matrix) parts.push('<a href="' + tool.matrix + '">attack matrix</a>');
     parts.push('source: <a href="../../oss-tools/' + tool.id + '/README.md">README</a> (<code>oss-tools/' + tool.id + '/</code>)');

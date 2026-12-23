@@ -18,6 +18,7 @@
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="jdc-card.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -179,6 +180,32 @@ useful thing to hand an eval team than a single agreement percentage — because
 next: <strong>do not gate on the descriptive fields, and do not trust the binary field until a judge is
 run against pairs it should reject.</strong></p>
 <hr>
+<section id="jdc-kappa-preview" class="jdc-preview" aria-labelledby="jdc-kappa-h">
+    <h2 id="jdc-kappa-h">judge-drift-check — Cohen's kappa and calibration drift preview (zero-CDN)</h2>
+    <p>The <code>judge-drift-check</code> CLI scores a frozen judge panel for A/B swap flips, verbosity bias, Krippendorff alpha, pairwise Cohen's kappa and checkpoint calibration drift. This card previews the bundled <code>judgments.json</code> fixture (6 items, 43 judgments, 3 raters) through a self-contained interactive demo built from the CLI's JSON report.</p>
+    <div class="jdc-card">
+      <div class="jdc-card-head">
+        <span class="jdc-badge jdc-badge-block">BLOCK</span>
+        <span class="jdc-card-title">judge-drift-check — Cohen's kappa &amp; calibration drift</span>
+      </div>
+      <ul class="jdc-stats">
+        <li><b>0.430</b><span>mean Cohen kappa</span></li>
+        <li><b>0.421</b><span>Krippendorff alpha (unreliable)</span></li>
+        <li><b>+1.159</b><span>calibration drift (block)</span></li>
+        <li><b>204</b><span>score · 5 block signals</span></li>
+      </ul>
+      <div class="jdc-mini" role="img" aria-label="3 rater-pair Cohen kappa bars: human-marco vs judge-alpha 0.706 (at or above 0.60), human-marco vs judge-beta 0.250 and judge-alpha vs judge-beta 0.333 (below 0.40).">
+        <i class="jdc-o"></i><i class="jdc-v"></i><i class="jdc-v"></i>
+      </div>
+      <p class="jdc-mini-legend"><span><i class="jdc-o"></i>kappa ≥ 0.60 (1 pair)</span><span><i class="jdc-v"></i>kappa &lt; 0.40 (2 pairs)</span></p>
+      <p class="jdc-actions">
+        <a class="jdc-btn" href="judge-drift-kappa-demo.html">Open the interactive kappa &amp; calibration demo →</a>
+        <a class="jdc-link" href="oss-tools-hub.html">judge-drift-check in the OSS Tools Hub →</a>
+      </p>
+      <p class="jdc-note">Filter the 3 rater pairs (<code>All</code> / <code>kappa ≥ 0.60</code> / <code>kappa &lt; 0.40</code>), expand any pair, checkpoint or rubric row for its judgments, flip rate, shared items and Δalpha, and filter the 5 block signals (<code>Position &amp; verbosity</code> / <code>Reliability, calibration &amp; rubric</code>). The demo is a single 15.4 KB HTML file — zero external requests.</p>
+    </div>
+    <noscript><p class="jdc-note">The demo needs JavaScript for the filter chips and click-to-expand detail rows; the fixture verdicts above (BLOCK, score 204, 3 rater pairs with mean kappa 0.430, alpha 0.421 unreliable, 4 swap flips of 11 pairs = 36.4%, calibration drift +1.159 baseline alpha −0.159 → run-2 1.000, rubric max |Δalpha| 0.921, 5 block signals) are rendered without it.</p></noscript>
+</section>
     <h2>Artifacts — every number traces here</h2>
     
     
