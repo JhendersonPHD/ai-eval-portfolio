@@ -2,7 +2,7 @@
 """test_check_css_custom_properties.py — W207 pins for the CSS custom-property
 usage ledger CLI (tools/check_css_custom_properties.py).
 
-33 stdlib pytest pins. tmp_path fixtures only, no dogfood paths, no network,
+34 stdlib pytest pins. tmp_path fixtures only, no dogfood paths, no network,
 no clock. Every pin asserts behavior the module docstring promises: the D1-D3
 finding laws, the A1-A2 advisories, the measurement laws (comments, strings,
 case sensitivity, nesting, per-reference fallbacks, cross-file set semantics),
@@ -116,6 +116,15 @@ def test_comma_inside_string_does_not_fake_fallback(tmp_path):
                      '.a { content: var(--x, "a,b"); color: var(--y); }\n')
     assert verdict(env, "--x") == "undefined-rescued"
     assert verdict(env, "--y") == "undefined"
+
+
+def test_empty_fallback_is_not_a_rescue(tmp_path):
+    # MDN: var(--a,) is valid but provides NO value — it resolves to
+    # guaranteed-invalid when --a is missing, exactly like an omitted fallback.
+    env = audit_text(tmp_path, ".a { color: var(--ghost,); }\n")
+    assert verdict(env, "--ghost") == "undefined"
+    assert len(by_law(env, "D2_undefined_reference_no_fallback")) == 1
+    assert by_law(env, "A1_undefined_reference_with_fallback") == []
 
 
 def test_unterminated_var_counts_as_reference_no_crash(tmp_path):

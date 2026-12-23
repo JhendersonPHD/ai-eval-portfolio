@@ -40,14 +40,18 @@ Measurement laws (stated because they are observable)
     commented-out ``--x: v`` is NOT a declaration.
   * Quoted strings are blanked (same length, newlines kept) before scanning:
     ``content: "--x"`` is neither declaration nor reference, and a comma inside
-    a string cannot fake a fallback. Approximation, stated.
+    a string cannot fake a fallback. Each string keeps its OPENING QUOTE as a
+    non-whitespace marker so a string-only fallback (``var(--x, "a,b")``) stays
+    distinguishable from an empty one (``var(--x,)``). Approximation, stated.
   * Token names are ``--[A-Za-z0-9_-]+`` and CASE-SENSITIVE: ``--Brand`` and
     ``--brand`` are different tokens.
   * A ``var()`` reference counts its first argument; a NESTED ``var()`` inside a
     fallback counts too (``var(--a, var(--b))`` references both a and b).
-  * "has fallback" means the ``var()`` call contains a top-level comma before
-    its matching close paren (nesting-aware), tracked PER REFERENCE — two
-    ``var()`` calls on one line are judged independently.
+  * "has fallback" means the ``var()`` call contains a top-level comma WITH
+    non-whitespace content before its matching close paren (nesting-aware),
+    tracked PER REFERENCE — two ``var()`` calls on one line are judged
+    independently. MDN: an EMPTY fallback (``var(--a,)``) does not rescue;
+    it resolves to guaranteed-invalid exactly like an omitted one.
   * A token is judged across the WHOLE audited set, not per file: a token
     declared in one stylesheet and referenced in another is ``ok`` (custom
     properties cascade across stylesheets of one document). Per-file placement
@@ -121,20 +125,29 @@ def strip_comments(text: str) -> str:
 
 
 def blank_strings(text: str) -> str:
-    """Blank quoted strings, preserving length and newlines."""
-    return _STRING_RE.sub(lambda m: " " * len(m.group(0)), text)
+    """Blank quoted strings, preserving length and newlines.
+
+    Each string keeps its opening quote as a non-whitespace marker so a
+    string-only fallback (var(--x, "a,b")) stays distinguishable from an
+    empty one (var(--x,)).
+    """
+    return _STRING_RE.sub(
+        lambda m: m.group(0)[0] + " " * (len(m.group(0)) - 1), text)
 
 
 def _scan_var(text: str, paren_idx: int):
     """paren_idx = index of the '(' of var(.
 
-    Returns (has_fallback, closed): has_fallback is True when a top-level comma
-    appears before the matching ')'; closed is False for an unterminated var(.
+    Returns (has_fallback, closed). has_fallback is True only when a
+    top-level comma AND non-whitespace content follow it before the matching
+    ')': MDN says ``var(--a,)`` (empty fallback) is valid but resolves to
+    guaranteed-invalid when --a is missing, exactly like an omitted fallback.
+    closed is False for an unterminated var(.
     """
     depth = 0
     i = paren_idx
     n = len(text)
-    comma = False
+    comma_at = -1
     while i < n:
         c = text[i]
         if c == "(":
@@ -142,11 +155,13 @@ def _scan_var(text: str, paren_idx: int):
         elif c == ")":
             depth -= 1
             if depth == 0:
-                return comma, True
-        elif c == "," and depth == 1:
-            comma = True
+                fb = comma_at >= 0 and text[comma_at + 1:i].strip() != ""
+                return fb, True
+        elif c == "," and depth == 1 and comma_at < 0:
+            comma_at = i
         i += 1
-    return comma, False
+    tail = text[comma_at + 1:].strip() if comma_at >= 0 else ""
+    return tail != "", False
 
 
 def _inside_var(css: str, idx: int) -> bool:
