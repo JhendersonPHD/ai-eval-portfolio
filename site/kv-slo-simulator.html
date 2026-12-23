@@ -1,0 +1,92 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kv-slo-bench — Live KV-Cache Pressure &amp; Tail-Latency Simulator</title>
+<meta name="description" content="Interactive zero-CDN simulator for kv-slo-bench: drag concurrency, context, KV-cache capacity, prefix-hit, headroom floor and TTFT/TPOT SLO sliders to re-derive P50/P95/P99 latency and the KV-headroom curve.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="kv-slo-sim.css">
+</head>
+<body>
+<main class="kvs-shell">
+<nav class="kvs-nav" aria-label="Breadcrumb">
+<a href="index.html">&larr; Portfolio</a>
+<a href="oss-tools-hub.html">OSS Tools Hub</a>
+<a href="live-3toad-moe-kv-slo.html">CS 31 KV-SLO study</a>
+</nav>
+<header>
+<p class="kvs-kicker">kv-slo-bench &middot; Live Simulator</p>
+<h1 class="kvs-h1">Live KV-Cache Pressure &amp; Tail-Latency Simulator</h1>
+<p class="kvs-lede">Drag concurrency, context length, KV-cache capacity, prefix-hit rate, headroom floor and SLO sliders to re-derive client-side P50/P95/P99 latency and the KV-headroom curve. Anchored to the committed 12-request <code>toad_moe_prefix_hit_trace.jsonl</code> fixture (TTFT p50 63.1 ms / p95 612.4 ms; TPOT p50 21.5 / p95 61.8; mean prefix hit 44.91%) from <code>oss-tools/kv-slo-bench</code>. Fully offline, zero-CDN.</p>
+</header>
+<article class="kvs-card" aria-labelledby="kvs-sim-title">
+<div class="kvs-cardhead">
+<h2 id="kvs-sim-title">Simulator &mdash; KV headroom &amp; tail latency</h2>
+<span class="kvs-badge kvs-badge-ok" id="kvs-verdict" role="status" aria-live="polite">OK</span>
+</div>
+<div class="kvs-controls" id="kvs-controls">
+<div class="kvs-slider">
+<label for="kvs-conc">Active concurrency</label>
+<input type="range" id="kvs-conc" min="1" max="48" step="1" value="8">
+<output id="kvs-conc-out" for="kvs-conc">8</output>
+</div>
+<div class="kvs-slider">
+<label for="kvs-ctx">Context tokens</label>
+<input type="range" id="kvs-ctx" min="1024" max="16384" step="512" value="4096">
+<output id="kvs-ctx-out" for="kvs-ctx">4096</output>
+</div>
+<div class="kvs-slider">
+<label for="kvs-cap">KV-cache capacity (GiB)</label>
+<input type="range" id="kvs-cap" min="4" max="64" step="1" value="32">
+<output id="kvs-cap-out" for="kvs-cap">32</output>
+</div>
+<div class="kvs-slider">
+<label for="kvs-hit">Prefix-hit rate</label>
+<input type="range" id="kvs-hit" min="0" max="100" step="1" value="45">
+<output id="kvs-hit-out" for="kvs-hit">45%</output>
+</div>
+<div class="kvs-slider">
+<label for="kvs-floor">KV-headroom floor</label>
+<input type="range" id="kvs-floor" min="5" max="40" step="1" value="20">
+<output id="kvs-floor-out" for="kvs-floor">20%</output>
+</div>
+<div class="kvs-slider">
+<label for="kvs-ttft">TTFT SLO (ms)</label>
+<input type="range" id="kvs-ttft" min="200" max="1200" step="10" value="500">
+<output id="kvs-ttft-out" for="kvs-ttft">500</output>
+</div>
+<div class="kvs-slider">
+<label for="kvs-tpot">TPOT SLO (ms)</label>
+<input type="range" id="kvs-tpot" min="15" max="90" step="1" value="50">
+<output id="kvs-tpot-out" for="kvs-tpot">50</output>
+</div>
+</div>
+<p class="kvs-reason" id="kvs-reason" aria-live="polite"></p>
+<div class="kvs-kpis" id="kvs-kpis" aria-label="Simulated latency percentiles and KV headroom">
+<div class="kvs-kpi"><span class="k">P50 latency</span><b id="kvs-p50">&mdash;</b><span class="s" id="kvs-p50-s">end-to-end &middot; ms</span></div>
+<div class="kvs-kpi"><span class="k">P95 latency</span><b id="kvs-p95">&mdash;</b><span class="s" id="kvs-p95-s">end-to-end &middot; ms</span></div>
+<div class="kvs-kpi"><span class="k">P99 latency</span><b id="kvs-p99">&mdash;</b><span class="s" id="kvs-p99-s">end-to-end &middot; ms</span></div>
+<div class="kvs-kpi"><span class="k">KV headroom</span><b id="kvs-head">&mdash;</b><span class="s" id="kvs-head-s">used &mdash; GiB</span></div>
+</div>
+<div class="kvs-charts">
+<figure class="kvs-chartfig">
+<figcaption>KV-headroom curve across concurrency (1&ndash;48 active requests)</figcaption>
+<div class="kvs-chart" id="kvs-head-chart" data-chart="head"></div>
+<p class="kvs-hint">Click a chart point to set concurrency. Dashed line = headroom floor; the curve clips at 0% when KV is oversubscribed.</p>
+</figure>
+<figure class="kvs-chartfig">
+<figcaption>Tail-latency fan across concurrency: P50 / P95 / P99 end-to-end latency (ms)</figcaption>
+<div class="kvs-chart" id="kvs-lat-chart" data-chart="lat"></div>
+<div class="kvs-legend"><span><i class="kvs-sw kvs-sw-p50"></i>P50</span><span><i class="kvs-sw kvs-sw-p95"></i>P95</span><span><i class="kvs-sw kvs-sw-p99"></i>P99</span><span>vertical dashed = current concurrency</span></div>
+</figure>
+</div>
+<p class="kvs-detail" id="kvs-detail"></p>
+<p class="kvs-prov">Provenance: <code>oss-tools/kv-slo-bench/src/kv_slo_bench/fixtures/toad_moe_prefix_hit_trace.jsonl</code>, 12 requests, sha256-pinned; calibration anchors read from <code>site/kv-slo-cliff-data.js</code> (schema <code>l3-portfolio/kv-slo-cliff/v1</code>). Model is a deterministic client-side approximation for interactive exploration; verdict laws mirror kv-slo-bench (strict <code>&gt;</code> TTFT/TPOT SLO violations = VIOLATED; headroom below floor or KV pressure &ge;80% = DEGRADED).</p>
+</article>
+<noscript><p class="kvs-noscript">JavaScript is off. At the fixture defaults (TTFT SLO 500 ms, TPOT SLO 50 ms, pressure warning 80%), the committed 12-request trace is VIOLATED: TTFT p95/p99 612.4 ms, TPOT p95/p99 61.8 ms, KV pressure warnings on m09&ndash;m12 (85.9&ndash;100.0%).</p></noscript>
+</main>
+<script src="kv-slo-cliff-data.js"></script>
+<script src="kv-slo-sim.js"></script>
+</body>
+</html>

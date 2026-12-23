@@ -183,7 +183,7 @@ window.OSS_TOOLS = [
  {id:"rag-injection-fuzz",featured:false,study:"",matrix:"rag-attack-matrix.html",
   desc:"Fuzzes benign vs poisoned RAG chunks across four detector-sensitivity stages; recall vs benign-FPR Pareto chart.",
   metrics:["Poison-fixture ladder: recall 4/6 → 4/6 → 5/6 → 6/6 across stages","Benign false-positive rate 0.000 at every stage","60 pins green; attack matrix 8 pairs x 3 families"]},
- {id:"kv-slo-bench",featured:false,study:"live-3toad-moe-kv-slo.html",envelope:"kv-slo-envelope-demo.html",
+ {id:"kv-slo-bench",featured:false,study:"live-3toad-moe-kv-slo.html",envelope:"kv-slo-envelope-demo.html",sim:"kv-slo-simulator.html",
   desc:"Benchmarks TTFT, TPOT, KV-cache pressure, prefix-hit degradation and SLO violations for any OpenAI-shaped endpoint.",
   metrics:["Five metric families in one zero-CDN HTML report","SLO gates per family (ttft-slo-ms / tpot-slo-ms)","Fixture + trace + live-endpoint modes"]},
  {id:"cua-ruler-bench",featured:false,study:"coordinate-ruler-perceptual-gate.html",
@@ -249,6 +249,7 @@ window.OSS_TOOLS = [
     if (tool.study) parts.push('<a href="' + tool.study + '">study page</a>');
     if (tool.demo) parts.push('<a href="' + tool.demo + '">waterfall demo</a>');
     if (tool.envelope) parts.push('<a href="' + tool.envelope + '">latency envelope demo</a>');
+    if (tool.sim) parts.push('<a href="' + tool.sim + '">KV pressure simulator</a>');
     if (tool.matrix) parts.push('<a href="' + tool.matrix + '">attack matrix</a>');
     parts.push('source: <a href="../../oss-tools/' + tool.id + '/README.md">README</a> (<code>oss-tools/' + tool.id + '/</code>)');
     links.innerHTML = parts.join(" · ");
