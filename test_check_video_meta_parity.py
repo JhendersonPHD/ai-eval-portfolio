@@ -419,3 +419,98 @@ def test_inject_reports_unfixed_description(tmp_path):
     kinds = {v["kind"] for v in MOD.scan(site)["violations"]}
     assert "manifest_description_missing" in kinds
     assert "sitemap_description_empty" in kinds
+# --- multi-video deep-dive pages (all-group iteration) -------------------------
+
+def _shared_dd_entries():
+    """Two manifest entries on the SAME deep-dive page (d.html)."""
+    return [
+        _entry("aaa-30s", "Alpha Explainer", "d.html"),
+        _entry("bbb-30s", "Beta Explainer", "d.html"),
+    ]
+
+
+def _multi_page(entries, *, group_slugs=None, bad_second_type=False):
+    """d.html declaring one og:video group per entry in `group_slugs`."""
+    urls = {str(e["slug"]): MOD.SITE_BASE + "/media/videos/" + str(e["mp4"])
+            for e in entries}
+    posters = {str(e["slug"]): MOD.SITE_BASE + "/media/videos/" + str(e["poster"])
+               for e in entries}
+    slugs = group_slugs if group_slugs is not None else list(urls)
+    groups = []
+    for i, s in enumerate(slugs):
+        vtype = "video/webm" if (bad_second_type and i == 1) else "video/mp4"
+        groups.append(_ogv_block(urls[s], vtype=vtype))
+    embed = "".join(_EMBED.format(p=posters[s], s=urls[s]) for s in slugs)
+    return _page(url=MOD.SITE_BASE + "/d.html", og_image=posters[slugs[0]],
+                 ogv="\n".join(groups), embed=embed)
+
+
+def _multi_sitemap(entries, *, second_dur=None, second_desc=None):
+    ns = (' xmlns:video="http://www.google.com/schemas/sitemap-video/1.1"')
+    parts = ['<?xml version="1.0" encoding="UTF-8"?>',
+             f'<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"{ns}>',
+             "  <url>", f"    <loc>{MOD.SITE_BASE}/d.html</loc>"]
+    for i, e in enumerate(entries):
+        kw = {}
+        if i == 1 and second_dur is not None:
+            kw["dur"] = second_dur
+        if i == 1 and second_desc is not None:
+            kw["desc"] = second_desc
+        parts.append(_video_xml(e, **kw))
+    parts.append("  </url>")
+    parts.append("</urlset>")
+    return "\n".join(parts) + "\n"
+
+
+def _multi_site(tmp_path, *, group_slugs=None, bad_second_type=False,
+                second_dur=None, second_desc=None):
+    entries = _shared_dd_entries()
+    return _site(tmp_path, entries,
+                 pages={"d.html": _multi_page(
+                     entries, group_slugs=group_slugs,
+                     bad_second_type=bad_second_type)},
+                 sitemap=_multi_sitemap(entries, second_dur=second_dur,
+                                        second_desc=second_desc))
+
+
+def test_multi_video_page_is_clean(tmp_path):
+    """Both groups declared on one page: zero violations. Pre-fix, the
+    first-match og:video + vids[0] sitemap indexing flagged the second
+    entry as coverage_missing and its block as a field mismatch."""
+    site = _multi_site(tmp_path)
+    assert MOD.scan(site)["violations"] == []
+
+
+def test_multi_video_page_second_undeclared(tmp_path):
+    """Page declares only Alpha's group; Beta's coverage_missing fires."""
+    site = _multi_site(tmp_path, group_slugs=["aaa-30s"])
+    violations = [v for v in MOD.scan(site)["violations"]
+                  if v["kind"] == "coverage_missing"]
+    assert len(violations) == 1
+    assert "bbb-30s" in violations[0]["detail"]
+
+
+def test_multi_video_second_group_type_mismatch(tmp_path):
+    """Wrong og:video:type on the SECOND group is detected (pre-fix, only
+    the first occurrence was read, so the bad second tag was invisible)."""
+    site = _multi_site(tmp_path, bad_second_type=True)
+    violations = [v for v in MOD.scan(site)["violations"]
+                  if v["kind"] == "og_video_type_mismatch"]
+    assert len(violations) == 1
+    assert "video/webm" in violations[0]["detail"]
+
+
+def test_multi_video_sitemap_second_block_mismatch(tmp_path):
+    """Bad duration on the SECOND block under the shared <loc> is detected
+    and reported against Beta (pre-fix, both entries compared against
+    blocks[0]: Alpha passed, Beta got a bogus content_loc mismatch and the
+    real duration defect stayed hidden)."""
+    site = _multi_site(tmp_path, second_dur="99")
+    violations = [v for v in MOD.scan(site)["violations"]
+                  if v["kind"] == "sitemap_field_mismatch"]
+    assert len(violations) == 1
+    assert violations[0]["detail"].startswith("bbb-30s")
+    assert "duration" in violations[0]["detail"]
+    assert "content_loc" not in violations[0]["detail"]
+    kinds = {v["kind"] for v in MOD.scan(site)["violations"]}
+    assert kinds == {"sitemap_field_mismatch"}

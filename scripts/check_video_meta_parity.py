@@ -19,14 +19,18 @@ in sitemap.xml.
 
 Laws (violation kinds)
 ----------------------
-L1 og-video-manifest — every ``og:video`` / ``og:video:secure_url`` on any page
-   matches a manifest mp4 URL exactly; ``og:video:type`` == ``video/mp4``;
-   ``og:video:width``/``og:video:height`` == 1280/720 (ffprobe-pinned);
-   legacy ``og:video`` must equal ``og:video:secure_url``.
+L1 og-video-manifest — every ``og:video`` / ``og:video:secure_url`` GROUP on any
+   page matches a manifest mp4 URL exactly (pages hosting several videos —
+   multi-video deep dives — declare one group each; Wave 231 indexes ALL
+   occurrences, not just the first); the Nth group's ``og:video:type`` ==
+   ``video/mp4`` and ``og:video:width``/``og:video:height`` == that entry's
+   declared dimensions (ffprobe-pinned 1280x720 default); legacy ``og:video``
+   must equal its ``og:video:secure_url``.
    kinds: og_video_orphan, og_video_secure_missing, og_video_legacy_mismatch,
           og_video_type_mismatch, og_video_dim_mismatch
-L2 coverage — every manifest entry is declared (og:video:secure_url) on its
-   ``deep_dive`` page.                              kind: coverage_missing
+L2 coverage — every manifest entry's mp4 URL appears among the
+   ``og:video:secure_url`` groups on its ``deep_dive`` page.
+   kind: coverage_missing
 L3 image-parity — a page declaring og:video for V has
    ``og:image`` == ``twitter:image`` == SITE/media/videos/V.poster and
    ``twitter:card`` == ``summary_large_image``.
@@ -37,8 +41,9 @@ L5 manifest-desc — every manifest entry carries a non-empty ``description``
    (the sitemap ``video:description`` source).  kind: manifest_description_missing
 L6 sitemap-video — sitemap.xml declares the video namespace
    (``http://www.google.com/schemas/sitemap-video/1.1``) and every manifest
-   video has a ``<video:video>`` under its deep_dive ``<loc>`` with
-   thumbnail_loc/title/content_loc == manifest values, duration ==
+   video has its OWN ``<video:video>`` block under its deep_dive ``<loc>``
+   (matched by ``content_loc``, so several videos may share one ``<url>``),
+   with thumbnail_loc/title/content_loc == manifest values, duration ==
    int(duration_s) and description == manifest description (Google Search
    Central video-sitemap reference: thumbnail_loc + title + description
    required, content_loc recommended, duration 1-28800 s).
@@ -123,6 +128,23 @@ def _find_meta(text: str, key: str, value: str) -> Tuple[Optional[str], int]:
     return None, 0
 
 
+def _find_all_meta(text: str, key: str, value: str) -> List[Tuple[str, int]]:
+    """Every occurrence of the meta tag in document order, both attribute
+    orders. A multi-video deep-dive page declares og:video /
+    og:video:secure_url once per manifest entry, so first-match-only indexing
+    hides everything after the first group."""
+    hits: List[Tuple[str, int]] = []
+    seen = set()
+    for pat in _META_PATTERNS[(key, value)]:
+        for m in pat.finditer(text):
+            hit = (m.group(1), text.count("\n", 0, m.start()) + 1)
+            if hit not in seen:
+                seen.add(hit)
+                hits.append(hit)
+    hits.sort(key=lambda h: h[1])
+    return hits
+
+
 def extract_page_facts(text: str) -> Dict[str, Any]:
     """Per-page social/embed facts. Keys are the meta tag values; values are
     ``(content, line)`` tuples (``(None, 0)`` when absent) plus an ``embeds``
@@ -139,6 +161,17 @@ def extract_page_facts(text: str) -> Dict[str, Any]:
         ("name", "twitter:card"),
     ):
         facts[value] = _find_meta(text, key, value)
+    # All occurrences, not just the first: multi-video deep-dive pages
+    # repeat the og:video group once per manifest entry.
+    facts["og:video_all"] = _find_all_meta(text, "property", "og:video")
+    facts["og:video:secure_url_all"] = _find_all_meta(
+        text, "property", "og:video:secure_url")
+    facts["og:video:type_all"] = _find_all_meta(text, "property",
+                                                "og:video:type")
+    facts["og:video:width_all"] = _find_all_meta(text, "property",
+                                                 "og:video:width")
+    facts["og:video:height_all"] = _find_all_meta(text, "property",
+                                                  "og:video:height")
     facts["embeds"] = [
         (m.group(1), text.count("\n", 0, m.start()) + 1)
         for m in _EMBED_RE.finditer(text)
@@ -283,61 +316,85 @@ def scan(site: Path) -> Dict[str, Any]:
         rel = str(page.relative_to(site))
         text = page.read_text(encoding="utf-8")
         facts = extract_page_facts(text)
-        og_video, ogv_line = facts["og:video"]
-        secure, sec_line = facts["og:video:secure_url"]
-        vtype, vtype_line = facts["og:video:type"]
-        vwidth, vw_line = facts["og:video:width"]
-        vheight, vh_line = facts["og:video:height"]
         og_image, ogi_line = facts["og:image"]
         tw_image, twi_line = facts["twitter:image"]
         tw_card, twc_line = facts["twitter:card"]
-
-        declared = [(u, ln) for u, ln in ((og_video, ogv_line),
-                                          (secure, sec_line)) if u is not None]
-        entry: Optional[Dict[str, Any]] = None
-        for url, line in declared:
-            if url not in by_url:
-                add(rel, line, "og_video_orphan",
-                    f"{url} matches no manifest mp4")
-            elif entry is None:
-                entry = by_url[url]
-        if og_video is not None and secure is None:
-            add(rel, ogv_line, "og_video_secure_missing",
-                "og:video declared without og:video:secure_url")
-        if og_video is not None and secure is not None and og_video != secure:
-            add(rel, ogv_line, "og_video_legacy_mismatch",
-                f"og:video {og_video!r} != og:video:secure_url {secure!r}")
-        if secure is not None:
+        og_all = facts["og:video_all"]
+        secure_all = facts["og:video:secure_url_all"]
+        vtype_all = facts["og:video:type_all"]
+        vwidth_all = facts["og:video:width_all"]
+        vheight_all = facts["og:video:height_all"]
+        # Pair the Nth og:video group with the Nth secure_url/type/dims
+        # occurrence; multi-video pages declare one group per entry.
+        n_groups = max(len(og_all), len(secure_all))
+        if n_groups:
             pages_with_og += 1
+        page_slugs: set = set()
+        primary_entry: Optional[Dict[str, Any]] = None
+        for gi in range(n_groups):
+            og_video, ogv_line = (og_all[gi] if gi < len(og_all)
+                                  else (None, 0))
+            secure, sec_line = (secure_all[gi] if gi < len(secure_all)
+                                else (None, 0))
+            line_ref = ogv_line or sec_line
+            entry = None
+            for url, ln in ((og_video, ogv_line), (secure, sec_line)):
+                if url is None:
+                    continue
+                if url not in by_url:
+                    add(rel, ln, "og_video_orphan",
+                        f"{url} matches no manifest mp4")
+                else:
+                    page_slugs.add(str(by_url[url]["slug"]))
+                    if entry is None:
+                        entry = by_url[url]
+            if og_video is not None and secure is None:
+                add(rel, ogv_line, "og_video_secure_missing",
+                    "og:video declared without og:video:secure_url")
+            if og_video is not None and secure is not None and og_video != secure:
+                add(rel, ogv_line, "og_video_legacy_mismatch",
+                    f"og:video {og_video!r} != og:video:secure_url {secure!r}")
+            if secure is None:
+                continue
+            if primary_entry is None and entry is not None:
+                primary_entry = entry
+            vtype, vtype_line = (vtype_all[gi] if gi < len(vtype_all)
+                                 else (None, 0))
             if vtype is None or vtype != VIDEO_TYPE:
-                add(rel, vtype_line or sec_line, "og_video_type_mismatch",
+                add(rel, vtype_line or line_ref, "og_video_type_mismatch",
                     f"og:video:type expected {VIDEO_TYPE!r}, got {vtype!r}")
+            vwidth, vw_line = (vwidth_all[gi] if gi < len(vwidth_all)
+                               else (None, 0))
+            vheight, vh_line = (vheight_all[gi] if gi < len(vheight_all)
+                                else (None, 0))
             exp_w, exp_h = _expected_dims(entry)
             if (vwidth is None or vwidth != exp_w
                     or vheight is None or vheight != exp_h):
-                add(rel, vw_line or vh_line or sec_line,
+                add(rel, vw_line or vh_line or line_ref,
                     "og_video_dim_mismatch",
                     f"og:video dimensions expected {exp_w}x{exp_h}"
                     f", got {vwidth!r}x{vheight!r}")
-            if entry is not None:
-                poster = SITE_BASE + "/media/videos/" + str(entry["poster"])
-                if og_image != poster:
-                    add(rel, ogi_line, "og_image_mismatch",
-                        f"og:image {og_image!r} != video poster {poster}")
-                if tw_image != poster:
-                    add(rel, twi_line, "twitter_image_mismatch",
-                        f"twitter:image {tw_image!r} != video poster {poster}")
-                if tw_card != TWITTER_CARD_OK:
-                    add(rel, twc_line, "twitter_card_missing",
-                        f"twitter:card expected {TWITTER_CARD_OK!r}, "
-                        f"got {tw_card!r}")
+        # L3 image/card parity is a page-level law: og:image is one tag, so
+        # it is checked once against the primary entry (first declared group
+        # with a secure_url), not per group.
+        if primary_entry is not None:
+            poster = SITE_BASE + "/media/videos/" + str(
+                primary_entry["poster"])
+            if og_image != poster:
+                add(rel, ogi_line, "og_image_mismatch",
+                    f"og:image {og_image!r} != video poster {poster}")
+            if tw_image != poster:
+                add(rel, twi_line, "twitter_image_mismatch",
+                    f"twitter:image {tw_image!r} != video poster {poster}")
+            if tw_card != TWITTER_CARD_OK:
+                add(rel, twc_line, "twitter_card_missing",
+                    f"twitter:card expected {TWITTER_CARD_OK!r}, "
+                    f"got {tw_card!r}")
         embedded = _embed_slugs(facts["embeds"], manifest_slugs)
         if embedded:
-            declared_slugs = {by_url[u]["slug"] for u, _ in declared
-                              if u in by_url}
             embedded_slugs = {src.rsplit("media/videos/", 1)[-1][:-4]
                               for src, _ in embedded}
-            if not (embedded_slugs & declared_slugs):
+            if not (embedded_slugs & page_slugs):
                 add(rel, embedded[0][1], "embed_without_ogvideo",
                     f"page embeds {sorted(embedded_slugs)} but declares no "
                     "og:video for any of them")
@@ -353,11 +410,12 @@ def scan(site: Path) -> Dict[str, Any]:
                 f"{slug}: deep_dive page {dd!r} missing")
             continue
         facts = extract_page_facts(page.read_text(encoding="utf-8"))
-        secure = facts["og:video:secure_url"][0]
-        if secure != url:
+        secure_all = {u for u, _ in facts["og:video:secure_url_all"]}
+        if url not in secure_all:
+            first = sorted(secure_all)
             add(dd, 0, "coverage_missing",
                 f"{slug}: deep_dive page declares og:video:secure_url "
-                f"{secure!r}, expected {url}")
+                f"{first!r}, expected {url}")
 
     # L5 manifest descriptions.
     for e in manifest:
@@ -375,17 +433,28 @@ def scan(site: Path) -> Dict[str, Any]:
     blocks_by_loc: Dict[str, List[Dict[str, Any]]] = {}
     for v in sm["videos"]:
         blocks_by_loc.setdefault(str(v["loc"]), []).append(v)
+    remaining: Dict[str, List[Dict[str, Any]]] = {
+        loc: list(blocks) for loc, blocks in blocks_by_loc.items()}
     for e in manifest:
         loc = SITE_BASE + "/" + str(e.get("deep_dive", ""))
-        vids = blocks_by_loc.get(loc, [])
-        if not vids:
-            add("sitemap.xml", 0, "sitemap_video_missing",
-                f"{e['slug']}: no <video:video> under <loc>{loc}</loc>")
-            continue
-        v = vids[0]
-        f = v["fields"]
         poster = SITE_BASE + "/media/videos/" + str(e["poster"])
         mp4 = SITE_BASE + "/media/videos/" + str(e["mp4"])
+        blocks = remaining.get(loc, [])
+        # Match the entry to its own block by content_loc; multi-video
+        # deep dives have one <video:video> per manifest entry under the
+        # same <loc>. Fall back to the next unconsumed block so a wrong
+        # content_loc still surfaces as a field mismatch.
+        v = next((b for b in blocks
+                  if str(b["fields"].get("content_loc")) == mp4), None)
+        if v is None:
+            if not blocks:
+                add("sitemap.xml", 0, "sitemap_video_missing",
+                    f"{e['slug']}: no <video:video> under <loc>{loc}</loc>")
+                continue
+            v = blocks.pop(0)
+        else:
+            blocks.remove(v)
+        f = v["fields"]
         expected = {
             "thumbnail_loc": poster,
             "title": str(e["title"]),
