@@ -23,6 +23,7 @@
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="gf-atk.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -88,6 +89,20 @@
     </figure>
   </section>
 
+  <section id="gfa-explorer" aria-labelledby="gfa-h">
+    <h2 id="gfa-h">Guardrail-Fuzzing &amp; Prompt-Injection Attack-Tree Explorer</h2>
+    <p class="gfa-note">Interactive zero-CDN widget over four committed run artifacts: the
+    coverage matrix (five fuzz corpora × four defense layers), the barrier matrix (six barriers,
+    18-case browser corpus), the defense scorecard (five suites + benign false-positive rate) and
+    the detector ROC census. Filter nodes by channel, band or name; untick a mitigation toggle to
+    retire a defense layer and watch every channel's sequential-gate stack rate recompute.</p>
+    <div id="gfa-root"></div>
+    <p class="gfa-prov">Provenance: <a href="https://www.augmentcode.com/guides/prompt-injection-detection">prompt-injection detection tools &amp; techniques</a> ·
+    <a href="https://secprove.com/domain/cybersecurity-of-ai-systems/ai-red-teaming">AI red-teaming practice</a> ·
+    <a href="https://github.com/Flygerianman/llm-red-teaming-framework">red-teaming framework</a>.
+    Data: <code>runs/prompt-injection-{coverage-matrix,barrier-matrix,defense-scorecard,roc}</code>.</p>
+  </section>
+
   <section aria-labelledby="crosslinks">
     <h2 id="crosslinks">Cross-Links &amp; Reproducibility</h2>
     <p>Reproduce locally with <code>python3 runs/adversarial-guardrail-rag-eval/guardrail_rag_bench.py</code> and <code>pytest runs/adversarial-guardrail-rag-eval/test_guardrail_rag_bench.py</code> (20 offline tests).</p>
@@ -112,5 +127,7 @@
   </div>
 </footer>
 <script src="app.js" defer></script>
+<script src="gf-atk-sim-data.js" defer></script>
+<script src="gf-atk.js" defer></script>
 </body>
 </html>
