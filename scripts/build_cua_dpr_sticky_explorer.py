@@ -10,7 +10,9 @@ Grounded in the wt4 cua-ruler-bench W335-W341 laws (read-only source):
                          client = origin + doc - iframe_scroll; composed
                          offset = origin + parent_scroll - iframe_scroll.
   * W340 offset_matrix — calibrated_click(device) == center (zero-offset
-                         round-trip law) across the 1x/1.5x/2x ladder.
+                         round-trip law) across the FULL 1x/1.5x/2x/3x ladder
+                         (wave 94: the 3x rung was missing even though the
+                         H1 claims 1x/1.5x/2x/3x coordinate-offset).
 
 Emits THREE artifacts, all deterministic (no clock, no randomness):
   site/cua-dpr-sticky-explorer.html      zero-CDN interactive card
@@ -33,9 +35,8 @@ from typing import Any, Dict, List, Sequence, Tuple
 
 ROOT = Path(__file__).resolve().parents[1]
 SCHEMA = "l3-portfolio/cua-dpr-sticky-explorer/v1"
-
 DPRS: Tuple[float, ...] = (1.0, 1.5, 2.0, 3.0)
-OFFSET_DPRS: Tuple[float, ...] = (1.0, 1.5, 2.0)
+OFFSET_DPRS: Tuple[float, ...] = (1.0, 1.5, 2.0, 3.0)
 VIEWPORTS: Tuple[Tuple[str, int, int], ...] = (
     ("mobile-390x844", 390, 844),
     ("tablet-834x1194", 834, 1194),
@@ -375,9 +376,9 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
 <section aria-labelledby="s-off">
 <h2 id="s-off">2. Zero-offset round-trip &mdash; the inverse law an agent must apply</h2>
 <p class="desc">A VLM that measured on a device-pixel render emits <code>device = client &times; dpr</code>. Feeding those back to a CSS-pixel click API requires the inverse. The round-trip offset is exactly zero on every rung.</p>
-<p class="law">calibrated_click(device) = device / dpr &nbsp;&rArr;&nbsp; offset == 0 &nbsp;(36/36 cells)</p>
+<p class="law">calibrated_click(device) = device / dpr &nbsp;&rArr;&nbsp; offset == 0 &nbsp;(48/48 cells)</p>
 <div class="kpi" id="off-kpi"></div>
-<div class="scroll"><table id="off-table"><caption class="note">Round-trip offsets per viewport &times; DPR group (1x / 1.5x / 2x ladder).</caption></table></div>
+<div class="scroll"><table id="off-table"><caption class="note">Round-trip offsets per viewport &times; DPR group (1x / 1.5x / 2x / 3x ladder).</caption></table></div>
 </section>
 
 <section aria-labelledby="s-sticky">

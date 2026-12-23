@@ -5,19 +5,20 @@ Playwright visual QA at 1280x720 and 375x812.
 
 Laws:
   L1  builder is deterministic and green: --check rc 0, 48 DPR cells,
-      36 offset cells, zero_offset_law true, source sha stable.
+      48 offset cells (wave 94: full 1x/1.5x/2x/3x rung), zero_offset_law
+      true, source sha stable.
   L2  W336 ladder laws: delta_vs_baseline == center * (dpr - 1) EXACT for
       every cell; device centers monotone per viewport ladder; containment
       census (el-help is oob on phone+tablet, visible on laptop).
   L3  W340 inverse law: device / dpr == center exactly; every offset
-      group all_zero with max_abs_offset 0.0.
+      group all_zero with max_abs_offset 0.0, on all four DPR rungs.
   L4  W335 sticky laws: composed_offset == origin + parent_scroll -
       iframe_scroll; first_clickable_y == header_px; half-open occlusion
       band [0, header_px); el-banner occluded, el-top scrolled off-screen.
   L5  zero-CDN + strict L3 SFW air-gap: no http in html/js/json, no
       external script/link refs, no off-policy tokens, no LAN IPs.
   L6  Playwright: chips toggle aria-pressed and re-render the cell table,
-      4 rows per cell, 9 offset groups, 5 sticky rows, tap targets >=44px,
+      4 rows per cell, 12 offset groups, 5 sticky rows, tap targets >=44px,
       zero horizontal overflow, zero console/page errors, viewport-width
       PNG screenshots.
 """
@@ -52,7 +53,7 @@ def test_builder_check_green_and_deterministic():
         capture_output=True, text=True, cwd=REPO,
     )
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "cells=48" in r.stdout and "offset_cells=36" in r.stdout
+    assert "cells=48" in r.stdout and "offset_cells=48" in r.stdout
     assert "zero_offset=True" in r.stdout
     # determinism: a second check must report the same source digest
     r2 = subprocess.run(
@@ -66,15 +67,15 @@ def test_payload_shape_and_schema():
     p = _payload()
     assert p["schema"] == "l3-portfolio/cua-dpr-sticky-explorer/v1"
     assert p["dprs"] == [1.0, 1.5, 2.0, 3.0]
-    assert p["offset_dprs"] == [1.0, 1.5, 2.0]
+    assert p["offset_dprs"] == [1.0, 1.5, 2.0, 3.0]
     assert [v["name"] for v in p["viewports"]] == [
         "mobile-390x844", "tablet-834x1194", "laptop-1280x800",
     ]
     assert len(p["elements"]) == 4
     assert len(p["dpr_matrix"]["rows"]) == 48
-    assert len(p["offset_matrix"]["rows"]) == 36
+    assert len(p["offset_matrix"]["rows"]) == 48
     assert p["dpr_matrix"]["regression"]["cells_total"] == 48
-    assert p["offset_matrix"]["regression"]["cells"] == 36
+    assert p["offset_matrix"]["regression"]["cells"] == 48
     assert re.fullmatch(r"[0-9a-f]{12}", p["source_sha256"])
 
 
@@ -125,7 +126,14 @@ def test_zero_offset_round_trip_law():
         assert r["offset"] == [0.0, 0.0]
     reg = p["offset_matrix"]["regression"]
     assert reg["zero_offset_law"] is True
-    assert len(reg["summary"]) == 9
+    assert len(reg["summary"]) == 12
+    # wave 94: the 3x rung must be present in the coordinate-offset census
+    assert {s["dpr"] for s in reg["summary"]} == {1.0, 1.5, 2.0, 3.0}
+    assert sum(1 for s in reg["summary"] if s["dpr"] == 3.0) == 3
+    for r in rows:
+        if r["dpr"] == 3.0:
+            assert r["offset"] == [0.0, 0.0]
+            assert r["center_device"] == [c * 3.0 for c in r["center"]]
     for s in reg["summary"]:
         assert s["all_zero"] is True
         assert s["max_abs_offset"] == 0.0
@@ -247,9 +255,9 @@ def test_playwright_card_renders_and_interacts(vw, vh, tmp_path):
         assert pg.locator("#dpr-table tr[data-oob='1']").count() >= 1
         assert pg.locator("#dpr-chips .chip[aria-pressed='true']").inner_text() == "3x"
 
-        # offset table: 9 groups, all zero
-        assert body_rows("#off-table tr") == 9
-        assert pg.locator("#off-table").inner_text().count("yes") == 9
+        # offset table: 12 groups (wave 94 added the 3x rung), all zero
+        assert body_rows("#off-table tr") == 12
+        assert pg.locator("#off-table").inner_text().count("yes") == 12
         assert pg.locator("#off-kpi .c").count() == 4
 
         # sticky table: 5 rows, one occluded, one off-screen
