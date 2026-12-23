@@ -56,11 +56,17 @@ scan = _af.scan
 audit = _la.audit
 
 FROZEN_DIR_INDEX_MISSING = 8
-FROZEN_ORPHAN_PAGES = 16
+FROZEN_ORPHAN_PAGES = 12
 # W390 drift disclosure: +2 orphan pages (cua-ruler-bench-walkthrough,
 # h3-video-eval-walkthrough) — reachable only through the hub's DOM-built
 # walk: JS field, invisible to the literal <a href> audit (the
 # W389-ORPHAN-DOM-AWARENESS lead). 14 -> 16; the law stays frozen + honest.
+# W392 drift disclosure: 16 -> 12. The new literal #oss-compare-matrix table
+# on the hub gives four JS-only pages real <a href> in-degree:
+# agent-zombie-trace-walkthrough, cua-ruler-bench-walkthrough,
+# h3-video-eval-walkthrough, rag-injection-fuzz-walkthrough (HEAD-vs-wave
+# orphan-set diff; zero new orphans). W390-ORPHAN-DOM-AWARENESS still open
+# for the remaining 12.
 
 
 def test_p1_site_wide_scan_clean_and_rc0():

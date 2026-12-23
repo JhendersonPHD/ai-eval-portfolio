@@ -58,6 +58,25 @@
 .hub-hook-k{font-weight:700;color:var(--accent,#5b9dff)}
 .hub-hook-m{color:var(--dim,#8c9ab0)}
 input[type="checkbox"]{min-width:44px;min-height:44px}
+.ocm-h2{margin:36px 0 6px;font-size:clamp(20px,3.4vw,27px)}
+.ocm-subline{margin:0 0 14px;color:var(--muted);max-width:80ch;font-size:13.5px}
+.ocm-wrap{overflow-x:auto;border:1px solid var(--line2);border-radius:12px;background:var(--panel)}
+.ocm-wrap:focus-visible{outline:2px solid var(--ok);outline-offset:2px}
+.ocm-t{border-collapse:collapse;width:100%;min-width:820px;font-size:13px}
+.ocm-t caption{caption-side:top;text-align:left;padding:12px 14px 4px;font:500 12px/1.4 var(--mono,ui-monospace,monospace);color:var(--muted)}
+.ocm-t th,.ocm-t td{padding:10px 14px;border-bottom:1px solid var(--line2);text-align:left;vertical-align:top}
+.ocm-t thead th{font:600 11.5px/1.3 var(--mono,ui-monospace,monospace);color:var(--muted);text-transform:uppercase;letter-spacing:.05em;white-space:nowrap}
+.ocm-t tbody tr:last-child th,.ocm-t tbody tr:last-child td{border-bottom:none}
+.ocm-t a{display:inline-flex;align-items:center;flex-wrap:wrap;min-height:44px;min-width:44px;color:var(--accent,#5b9dff);text-decoration:none}
+.ocm-t a:hover{text-decoration:underline}
+.ocm-name{font-weight:700}
+.ocm-cli{display:block;font:500 11px/1.5 var(--mono,ui-monospace,monospace);color:var(--dim,#8c9ab0)}
+.ocm-badge{display:inline-block;margin-left:8px;padding:1px 8px;border-radius:999px;border:1px solid var(--line2);font:600 10.5px/1.6 var(--mono,ui-monospace,monospace);color:var(--ok)}
+.ocm-ver{white-space:nowrap;font:500 12px/1.7 var(--mono,ui-monospace,monospace);color:var(--muted)}
+.ocm-vok{color:var(--ok);font-weight:700}
+.ocm-vwarn{color:#e8b34b;font-weight:700}
+.ocm-prov{margin:10px 0 0;font-size:12px;color:var(--muted)}
+.ocm-prov a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 </style>
 <link rel="stylesheet" href="hook12.css">
 <script type="application/ld+json">
@@ -181,6 +200,77 @@ Your browser cannot play this video. File: media/hooks/mcp-firewall-scan-hook-12
 </section>
 <section id="oss-tools-hub" aria-label="Open-source evaluation tools">
 <div class="hub-grid" id="hub-grid"></div>
+</section>
+<section id="oss-compare-matrix" aria-labelledby="ocm-h2">
+<h2 class="ocm-h2" id="ocm-h2">Comparison matrix &mdash; eight tools at a glance</h2>
+<p class="ocm-subline">Every OSS evaluation tool on this hub in one responsive table: package README, live version + verified pytest count + launch verdict (source <code>oss-tools/LAUNCH-READINESS.md</code>, audited 2026-12-23), tutorial, 12-second hook clip, and the interactive deep-dive. Dark theme, zero-CDN, no scripts &mdash; the table scrolls inside its panel on narrow screens.</p>
+<div class="ocm-wrap" tabindex="0" role="region" aria-labelledby="ocm-h2">
+<table class="ocm-t">
+<caption>Eight OSS evaluation tools compared: version, verified tests, launch verdict, tutorial, 12s clip, interactive deep-dive (every link resolves in-tree)</caption>
+<thead>
+<tr><th scope="col">Tool</th><th scope="col">Verified</th><th scope="col">Tutorial</th><th scope="col">12s clip</th><th scope="col">Deep-dive</th></tr>
+</thead>
+<tbody id="ocm-body">
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/mcp-firewall-scan/README.md">mcp-firewall-scan<span class="ocm-badge">featured</span></a><span class="ocm-cli">CLI: mcp-firewall-scan</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 66 tests &middot; <span class="ocm-vwarn">BLOCKED &mdash; HYGIENE</span></td>
+<td><a href="oss-tools/mcp-firewall-scan/docs/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/mcp-firewall-scan-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="mcp-firewall-scan-walkthrough.html">walkthrough</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/agent-zombie-trace/README.md">agent-zombie-trace<span class="ocm-badge">featured</span></a><span class="ocm-cli">CLI: agent-zombie-trace</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 93 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/agent-zombie-trace/docs/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/agent-zombie-trace-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="agent-zombie-trace-walkthrough.html">walkthrough</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/rag-injection-fuzz/README.md">rag-injection-fuzz</a><span class="ocm-cli">CLI: rag-injection-fuzz</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 98 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/rag-injection-fuzz/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/rag-injection-fuzz-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="rag-injection-fuzz-walkthrough.html">walkthrough</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/kv-slo-bench/README.md">kv-slo-bench</a><span class="ocm-cli">CLI: kv-slo-bench</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 75 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/kv-slo-bench/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/kv-slo-bench-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="kv-slo-simulator.html">KV-SLO simulator</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/cua-ruler-bench/README.md">cua-ruler-bench</a><span class="ocm-cli">CLI: cua-ruler-bench</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 51 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/cua-ruler-bench/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/cua-ruler-bench-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="cua-ruler-bench-walkthrough.html">walkthrough</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/judge-drift-check/README.md">judge-drift-check</a><span class="ocm-cli">CLI: judge-drift-check</span></th>
+<td class="ocm-ver">v0.4.0 &middot; 91 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/judge-drift-check/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/judge-drift-check-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="judge-drift-check-walkthrough.html">walkthrough</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/jepa-occlusion-probe/README.md">jepa-occlusion-probe</a><span class="ocm-cli">CLI: jepa-occlusion-probe</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 79 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/jepa-occlusion-probe/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/jepa-occlusion-probe-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="jepa-occlusion-probe-walkthrough.html">walkthrough</a></td>
+</tr>
+<tr>
+<th scope="row"><a class="ocm-name" href="oss-tools/h3-video-eval/README.md">h3-video-eval</a><span class="ocm-cli">CLI: h3-video-eval</span></th>
+<td class="ocm-ver">v0.1.0 &middot; 85 tests &middot; <span class="ocm-vok">LAUNCH READY</span></td>
+<td><a href="oss-tools/h3-video-eval/TUTORIAL.md">TUTORIAL.md</a></td>
+<td><a href="media/hooks/h3-video-eval-hook-12s.mp4">12s MP4 &middot; 1280&times;720</a></td>
+<td><a href="h3-video-eval-walkthrough.html">walkthrough</a></td>
+</tr>
+</tbody>
+</table>
+</div>
+<p class="ocm-prov">Source: <code>oss-tools/LAUNCH-READINESS.md</code> (audit 2026-12-23) &middot; clips per <code>site/media/hooks/hooks.json</code> (all 8 pass their 6 gates) &middot; shelf-wide player: <a href="h3-clip-showcase.html">H3 Clip Showcase</a> &middot; W392, pinned by <code>test_wave392_hub_compare_matrix_playwright.py</code>.</p>
 </section>
 <section id="g-ztb" class="ztb-section" aria-labelledby="ztb-h2">
 <h2 class="ztb-h2" id="ztb-h2">agent-zombie-trace &mdash; OTel token-burn comparison</h2>
