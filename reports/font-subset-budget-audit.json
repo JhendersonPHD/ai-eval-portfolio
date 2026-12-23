@@ -1,0 +1,268 @@
+{
+  "schema": "l3-portfolio/font-subset-budget/v1",
+  "tool": "font_subset_budget.py",
+  "rc": 1,
+  "thresholds": {
+    "max_file_bytes": 100000,
+    "max_page_bytes": 300000,
+    "max_weights": 4,
+    "max_unicode_ranges": 3
+  },
+  "census": {
+    "rows": 12,
+    "pages": 3,
+    "families": 4,
+    "family_names": [
+      "Example Mono",
+      "Example Sans",
+      "Example Serif",
+      "example sans"
+    ],
+    "formats": [
+      "otf",
+      "ttf",
+      "woff",
+      "woff2"
+    ],
+    "total_bytes": 968700,
+    "woff2_bytes": 232200,
+    "woff2_share": 0.2397,
+    "largest_file_bytes": 151000,
+    "per_page_bytes": {
+      "blog": 101900,
+      "home": 838800,
+      "pricing": 28000
+    }
+  },
+  "severity_counts": {
+    "high": 7,
+    "medium": 11,
+    "low": 1
+  },
+  "findings": [
+    {
+      "severity": "high",
+      "law": "F1",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 300,
+      "detail": "Example Serif 300 normal ttf is 146000 B, 46000 B over the 100000 B per-file budget",
+      "line": 9,
+      "bytes": 146000,
+      "budget": 100000
+    },
+    {
+      "severity": "high",
+      "law": "F1",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 400,
+      "detail": "Example Serif 400 normal ttf is 148000 B, 48000 B over the 100000 B per-file budget",
+      "line": 5,
+      "bytes": 148000,
+      "budget": 100000
+    },
+    {
+      "severity": "high",
+      "law": "F1",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 500,
+      "detail": "Example Serif 500 normal otf is 149500 B, 49500 B over the 100000 B per-file budget",
+      "line": 7,
+      "bytes": 149500,
+      "budget": 100000
+    },
+    {
+      "severity": "high",
+      "law": "F1",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 600,
+      "detail": "Example Serif 600 normal woff is 142000 B, 42000 B over the 100000 B per-file budget",
+      "line": 8,
+      "bytes": 142000,
+      "budget": 100000
+    },
+    {
+      "severity": "high",
+      "law": "F1",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 700,
+      "detail": "Example Serif 700 normal ttf is 151000 B, 51000 B over the 100000 B per-file budget",
+      "line": 6,
+      "bytes": 151000,
+      "budget": 100000
+    },
+    {
+      "severity": "high",
+      "law": "F2",
+      "page": "home",
+      "font_family": "(page total)",
+      "weight": 0,
+      "detail": "home ships 838800 font bytes, 538800 B over the 300000 B per-page budget (= four unsubsetted static weights)",
+      "line": 0,
+      "bytes": 838800,
+      "budget": 300000
+    },
+    {
+      "severity": "high",
+      "law": "F3",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 300,
+      "detail": "Example Serif on home ships 5 static weights (300, 400, 500, 600, 700); budget is 4 \u2014 a variable WOFF2 replaces the stack",
+      "line": 5,
+      "count": 5,
+      "budget": 4
+    },
+    {
+      "severity": "medium",
+      "law": "F4",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 300,
+      "detail": "Example Serif 300 normal on home is served only as ttf \u2014 no woff2 sibling; woff2 is the 2026 primary format",
+      "line": 9,
+      "formats": [
+        "ttf"
+      ]
+    },
+    {
+      "severity": "medium",
+      "law": "F4",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 400,
+      "detail": "Example Serif 400 normal on home is served only as ttf \u2014 no woff2 sibling; woff2 is the 2026 primary format",
+      "line": 5,
+      "formats": [
+        "ttf"
+      ]
+    },
+    {
+      "severity": "medium",
+      "law": "F4",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 500,
+      "detail": "Example Serif 500 normal on home is served only as otf \u2014 no woff2 sibling; woff2 is the 2026 primary format",
+      "line": 7,
+      "formats": [
+        "otf"
+      ]
+    },
+    {
+      "severity": "medium",
+      "law": "F4",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 600,
+      "detail": "Example Serif 600 normal on home is served only as woff \u2014 no woff2 sibling; woff2 is the 2026 primary format",
+      "line": 8,
+      "formats": [
+        "woff"
+      ]
+    },
+    {
+      "severity": "medium",
+      "law": "F4",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 700,
+      "detail": "Example Serif 700 normal on home is served only as ttf \u2014 no woff2 sibling; woff2 is the 2026 primary format",
+      "line": 6,
+      "formats": [
+        "ttf"
+      ]
+    },
+    {
+      "severity": "medium",
+      "law": "F5",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 300,
+      "detail": "Example Serif is 146000 B with no unicode_ranges declared \u2014 the whole font is shipped for glyphs the page may never render",
+      "line": 9,
+      "count": 0,
+      "budget": 3
+    },
+    {
+      "severity": "medium",
+      "law": "F5",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 400,
+      "detail": "Example Serif declares 5 unicode ranges (cyrillic;greek;latin;latin-ext;vietnamese); budget is 3 \u2014 ship one file per script and select it with the CSS unicode-range descriptor",
+      "line": 5,
+      "count": 5,
+      "budget": 3
+    },
+    {
+      "severity": "medium",
+      "law": "F5",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 500,
+      "detail": "Example Serif is 149500 B with no unicode_ranges declared \u2014 the whole font is shipped for glyphs the page may never render",
+      "line": 7,
+      "count": 0,
+      "budget": 3
+    },
+    {
+      "severity": "medium",
+      "law": "F5",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 600,
+      "detail": "Example Serif is 142000 B with no unicode_ranges declared \u2014 the whole font is shipped for glyphs the page may never render",
+      "line": 8,
+      "count": 0,
+      "budget": 3
+    },
+    {
+      "severity": "medium",
+      "law": "F5",
+      "page": "home",
+      "font_family": "Example Serif",
+      "weight": 700,
+      "detail": "Example Serif declares 5 unicode ranges (cyrillic;greek;latin;latin-ext;vietnamese); budget is 3 \u2014 ship one file per script and select it with the CSS unicode-range descriptor",
+      "line": 6,
+      "count": 5,
+      "budget": 3
+    },
+    {
+      "severity": "medium",
+      "law": "F6",
+      "page": "blog",
+      "font_family": "Example Sans",
+      "weight": 400,
+      "detail": "Example Sans 400 normal woff2 at 34000 B is listed twice (rows 11 and 12) \u2014 the budget double-counts it",
+      "line": 12,
+      "first_line": 11
+    },
+    {
+      "severity": "low",
+      "law": "F7",
+      "page": "home",
+      "font_family": "Example Sans",
+      "weight": 400,
+      "detail": "Example Sans on home is variable but lists 2 weight rows (400, 700) \u2014 the wght axis already lives inside the file",
+      "line": 2,
+      "count": 2
+    }
+  ],
+  "advisories": [
+    {
+      "law": "A1",
+      "page": "blog",
+      "font_family": "Example Sans",
+      "detail": "family names Example Sans/example sans normalise to 'example sans' \u2014 hygiene, but it splits the per-family weight census F3 counts",
+      "names": [
+        "Example Sans",
+        "example sans"
+      ]
+    }
+  ]
+}
