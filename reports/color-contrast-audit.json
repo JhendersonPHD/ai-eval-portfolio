@@ -1,0 +1,43 @@
+{
+  "schema": "l3-portfolio/color-contrast/v1",
+  "census": {
+    "tokens_seen": 6,
+    "pairs_seen": 4,
+    "pairs_computed": 3,
+    "aa_pass": 2,
+    "aaa_pass": 1
+  },
+  "findings": [
+    {
+      "law": "pair_below_aa",
+      "line": 24,
+      "detail": ".footer: var(--fg-dim) on var(--bg-page) => 3.91:1, below AA (4.5:1) for normal text"
+    },
+    {
+      "law": "pair_below_aaa",
+      "line": 19,
+      "detail": ".card: var(--fg-muted) on var(--bg-surface) => 6.86:1, passes AA but is below AAA (7.0:1) for normal text"
+    },
+    {
+      "law": "pair_undefined_var",
+      "line": 28,
+      "detail": ".badge: color var(--fg-ghost) references --fg-ghost; the contrast ratio cannot be computed"
+    }
+  ],
+  "advisories": [
+    {
+      "law": "pair_passes_aaa",
+      "line": 14,
+      "detail": ".page: var(--fg-primary) on var(--bg-page) => 16.02:1, passes AAA (>= 7.0:1) for normal text"
+    }
+  ],
+  "by_law": {
+    "pair_below_aa": 1,
+    "pair_below_aaa": 1,
+    "pair_undefined_var": 1
+  },
+  "by_code": {
+    "pair_passes_aaa": 1
+  },
+  "rc": 1
+}
