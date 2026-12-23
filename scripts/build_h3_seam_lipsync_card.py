@@ -55,7 +55,9 @@ from h3_video_eval import core  # noqa: E402
 
 BEGIN = "<!-- HSL-ISLAND:BEGIN -->"
 END = "<!-- HSL-ISLAND:END -->"
-FIELD_ANCHOR = ' {id:"h3-video-eval",featured:false,study:"",\n'
+# W390 rewrote the hub card line to carry hook:/walk: fields; anchor on the
+# still-stable prefix so wiring stays idempotent across sibling edits.
+FIELD_ANCHOR = ' {id:"h3-video-eval",featured:false,study:"",'
 FIELD_LINE = '  seamlips:"h3-seam-lipsync-explorer.html",\n'
 PUSH_ANCHOR = ("    if (tool.collapse) parts.push('<a href=\"' + tool.collapse "
                "+ '\">latent-collapse curve demo</a>');")
@@ -281,7 +283,16 @@ CSS = """
 """
 
 
-def markup(model: dict, p: str) -> str:
+def markup(model: dict, p: str, scheme_free: bool = False) -> str:
+    # scheme_free: hub-island mode. The wave374 hub zero-CDN law forbids the
+    # substring "http" anywhere in the hub body (except relative href="*.html"),
+    # so provenance renders as visible scheme-free citations and the embedded
+    # JSON carries descheme'd urls (the JS never reads them). Full clickable
+    # anchor hrefs live on the standalone demo page instead.
+    if scheme_free:
+        model = {**model, "provenance": [
+            {**u, "url": re.sub(r"^https?://", "", u["url"])}
+            for u in model["provenance"]]}
     body = json.dumps(model, ensure_ascii=False).replace("</", "<\\/")
     rows = "".join(
         f'<tr data-{p}-drift="{d}"><td>{d:+d}</td><td>{r["lag"]:+d}</td>'
@@ -319,7 +330,9 @@ feed the mouth-seam spike detector (strict <code>&gt; mean + sigma&middot;std</c
 <div class="h3sl-curve" data-{p}-curve aria-label="cross-correlation score per candidate lag"></div>
 <p class="h3sl-prov">Package: <code>{model["package"]}</code> &middot; laws:
  lag sign &amp; tie-break per core.best_lag docstrings &middot;{" ".join(
-    f'<a href="{u["url"]}">{t}</a>' for u, t in zip(
+    (f'<span class="h3sl-cite" title="cite, see the standalone explorer: '
+     f'{u["url"]}"><b>{t}</b> {u["url"]}</span>' if scheme_free else
+     f'<a href="{u["url"]}">{t}</a>') for u, t in zip(
         model["provenance"], ("SyncNet", "lip-sync data", "xcorr sign", "flicker")))}</p>
 </div>
 </div>
@@ -468,7 +481,7 @@ def render_island(model: dict) -> str:
             f'<style id="h3sl-card-css">{CSS}</style>\n'
             '<section id="h3-seam-lipsync" class="sl-island" '
             'aria-label="h3-video-eval seam flicker and lip-sync phase explorer">\n'
-            f'{markup(model, "i")}\n'
+            f'{markup(model, "i", scheme_free=True)}\n'
             '<p class="h3sl-prov" style="max-width:980px"><a '
             'href="h3-seam-lipsync-explorer.html">standalone seam &amp; lip-sync '
             'phase explorer</a></p>\n'
