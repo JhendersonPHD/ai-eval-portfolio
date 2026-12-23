@@ -52,7 +52,7 @@
     for (i = 0; i <= 4; i++) {
       var gv = yMax * i / 4;
       out.push('<line x1="' + L + '" y1="' + py(gv) + '" x2="' + (W - R) +
-        '" y2="' + py(gv) + '" stroke="#eee" stroke-width="1"/>');
+        '" y2="' + py(gv) + '" class="joc-grid" stroke="#eee" stroke-width="1"/>');
       out.push('<text x="' + (L - 4) + '" y="' + (py(gv) + 3) +
         '" text-anchor="end">' + yFmt(gv) + "</text>");
     }
@@ -68,7 +68,7 @@
   function draw() {
     var s = SESS[cur];
     var labels = s.models.map(function (m) { return m.label; });
-    var COLORS = ["#2563eb", "#dc2626", "#059669", "#7c3aed"];
+    var COLORS = ["#60a5fa", "#f87171", "#34d399", "#c084fc"];
 
     $("joc-stats").innerHTML =
       "<li>suite <b>" + s.suite + "</b></li>" +
@@ -109,13 +109,13 @@
     /* cosine curve */
     var c = chart("joc-cos", [0, 80], [0, 1], 1, function (v) { return v.toFixed(2); });
     c.out.push('<line x1="' + c.L + '" y1="' + c.py(s.t.pc) + '" x2="' + (c.W - c.R) +
-      '" y2="' + c.py(s.t.pc) + '" stroke="#16a34a" stroke-dasharray="5 4" stroke-width="1.5"/>');
+      '" y2="' + c.py(s.t.pc) + '" stroke="#34d399" stroke-dasharray="5 4" stroke-width="1.5"/>');
     c.out.push('<text x="' + (c.W - c.R - 2) + '" y="' + (c.py(s.t.pc) - 3) +
-      '" text-anchor="end" fill="#16a34a">pass ' + s.t.pc.toFixed(2) + "</text>");
+      '" text-anchor="end" fill="#34d399">pass ' + s.t.pc.toFixed(2) + "</text>");
     c.out.push('<line x1="' + c.L + '" y1="' + c.py(s.t.wc) + '" x2="' + (c.W - c.R) +
-      '" y2="' + c.py(s.t.wc) + '" stroke="#d97706" stroke-dasharray="5 4" stroke-width="1.5"/>');
+      '" y2="' + c.py(s.t.wc) + '" stroke="#fbbf24" stroke-dasharray="5 4" stroke-width="1.5"/>');
     c.out.push('<text x="' + (c.W - c.R - 2) + '" y="' + (c.py(s.t.wc) - 3) +
-      '" text-anchor="end" fill="#d97706">warn ' + s.t.wc.toFixed(2) + "</text>");
+      '" text-anchor="end" fill="#fbbf24">warn ' + s.t.wc.toFixed(2) + "</text>");
     labels.forEach(function (lab, i) {
       var pts = s.probes.filter(function (p) { return p.m === lab; });
       c.out.push('<g id="joc-cos-g-' + i + '">');

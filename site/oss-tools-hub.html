@@ -16,6 +16,7 @@
 <link rel="stylesheet" href="hglt.css">
 <link rel="stylesheet" href="joc.css">
 <link rel="stylesheet" href="oss-suite-launcher.css">
+<link rel="stylesheet" href="ztb.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -146,6 +147,15 @@ dependencies, zero-CDN HTML reports, every metric below lifted from a verified f
 <section id="oss-tools-hub" aria-label="Open-source evaluation tools">
 <div class="hub-grid" id="hub-grid"></div>
 </section>
+<section id="g-ztb" class="ztb-section" aria-labelledby="ztb-h2">
+<h2 class="ztb-h2" id="ztb-h2">agent-zombie-trace &mdash; OTel token-burn comparison</h2>
+<p class="ztb-sub">The same three fixture traces the
+<a href="agent-zombie-trace-waterfall-demo.html">span waterfall</a> renders, re-accounted as token
+burn: every span inside a detected loop run whose <code>output_tokens</code> is zero. Toggle the
+comparison pair and switch between absolute tokens and each trace's own share &mdash; a zombie loop
+that returns nothing is invisible on a status code and obvious on this bar.</p>
+<div id="ztb-root"></div>
+</section>
 <section id="g-hglt" aria-label="Frame-glitch and lip-sync timeline explorer">
 <div id="hglt-root"></div>
 </section>
@@ -261,6 +271,8 @@ window.OSS_TOOLS = [
   });
 })();
 </script>
+<script src="ztb-data.js"></script>
+<script src="ztb.js"></script>
 <script src="hglt-sim-data.js"></script>
 <script src="hglt.js"></script>
 <script src="joc-sim-data.js"></script>
