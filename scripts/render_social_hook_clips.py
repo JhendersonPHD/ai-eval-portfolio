@@ -326,6 +326,88 @@ HOOK_SPECS: List[Dict[str, object]] = [
             },
         ],
     },
+    {
+        "slug": "h3-video-eval-hook-12s",
+        "title": "h3-video-eval",
+        "eyebrow": "Open-source H3 lip-sync + artifact detector",
+        "deep_dive": "../h3-clip-showcase.html",
+        "accent": "#3ad6f2",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "The mouth lags<br>the audio. By 2 frames.",
+                "body": "RMS audio energy vs mouth-region pixel motion, cross-correlated over ±12 frames — no models, no network, pure stdlib on a P6 PPM dump.",
+                "stat": "0.250s",
+                "stat_label": "demo lag 2 frames @ 8 fps · score 0.610",
+                "verdict": "freeze_runs 3 · flicker 0 · seam 0",
+                "rows": [
+                    ("lip_sync_lag", "argmax xcorr ±12"),
+                    ("temporal_flicker", "mean + 3.0·σ spike"),
+                    ("frame_freeze", "runs of identical frames"),
+                    ("mouth_seam", "mouth-box motion outliers"),
+                ],
+            },
+            {
+                "kicker": "Threshold explorer",
+                "headline": "Move σ.<br>Watch verdicts flip.",
+                "body": "Five pinned clip fixtures in h3t-data.js — canonical, lag-zero, freeze-stall, flicker-burst, seam-jump — each re-scored live as sigma / freeze_eps / max_lag move.",
+                "stat": "5",
+                "stat_label": "fixture clips · defaults σ 3.0 · eps 0.0 · ±12",
+                "verdict": "zero-CDN annotated filmstrip",
+            },
+            {
+                "kicker": "The shelf",
+                "headline": "8 tools + 1 promo.<br>One interactive shelf.",
+                "body": "The clip showcase carries 9 shelf cards, 8 rendered MP4 slots and the 12s h3_promo preview — base + minimax_h3_ref2v_turbo_4step only, every card SFW, offline, poster-first.",
+                "stat": "85",
+                "stat_label": "pytest pins on the package · MIT · stdlib-only",
+                "verdict": "9 shelf cards · 2 H3 hooks",
+            },
+        ],
+    },
+    {
+        "slug": "jepa-occlusion-probe-hook-12s",
+        "title": "jepa-occlusion-probe",
+        "eyebrow": "Open-source JEPA collapse probe",
+        "deep_dive": "../jepa-collapse-curve-demo.html",
+        "accent": "#f7b955",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "Occlude 80%.<br>Does the embedding hold?",
+                "body": "Cosine(unoccluded, occluded) swept 0–80 % in steps of 10. jepa-weak slides 0.98 → 0.41 while jepa-base holds at 0.86.",
+                "stat": "0.59",
+                "stat_label": "worst drift on jepa-weak · pass floor cos 0.80",
+                "verdict": "BLOCK · exit 2",
+                "bars": [
+                    ("jepa-base cos", "0.86", 86, "accent"),
+                    ("jepa-weak cos", "0.41", 41, "alarm"),
+                ],
+            },
+            {
+                "kicker": "The second law",
+                "headline": "Cosine says fine.<br>RankMe says collapse.",
+                "body": "Effective rank exp(H(p)) of the representation covariance stays 5.09 flat — then drops only past the last occlusion step: 4.71 base, 3.29 weak. A model passes only when BOTH laws hold.",
+                "stat": "0.65",
+                "stat_label": "jepa-weak rank ratio 3.29/5.09 · pass floor 0.60",
+                "verdict": "rank-ratio law · Garrido 2023",
+                "bars": [
+                    ("base ratio", "0.93", 93, "accent"),
+                    ("weak ratio", "0.65", 65, "alarm"),
+                ],
+            },
+            {
+                "kicker": "The probe",
+                "headline": "9 occlusion steps.<br>Two models. One verdict.",
+                "body": "No numpy, no network at runtime: 18 probes, quantized drift, zero-CDN HTML report that opens offline — and the collapse-curve demo replays it in the browser.",
+                "stat": "46",
+                "stat_label": "pytest pins on the package · MIT · stdlib-only",
+                "verdict": "suite jepa-occlusion-demo",
+            },
+        ],
+    },
 ]
 
 
