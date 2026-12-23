@@ -1,0 +1,47 @@
+{
+  "schema": "l3-portfolio/srcset-audit/v1",
+  "file": "l3-portfolio/ai-eval-portfolio/tools/check_srcset_example.html",
+  "images_seen": 6,
+  "srcset_images": 5,
+  "by_law": {
+    "S1": 1,
+    "S2": 1,
+    "S3": 1
+  },
+  "advisory_by_law": {
+    "A1": 1
+  },
+  "findings": [
+    {
+      "file": "l3-portfolio/ai-eval-portfolio/tools/check_srcset_example.html",
+      "line": 16,
+      "law": "S1",
+      "kind": "srcset_widths_not_ascending",
+      "detail": "srcset widths [1280, 640] not strictly ascending"
+    },
+    {
+      "file": "l3-portfolio/ai-eval-portfolio/tools/check_srcset_example.html",
+      "line": 17,
+      "law": "S2",
+      "kind": "sizes_invalid",
+      "detail": "sizes: media condition '(min-width 60em)' is not a parenthesized (feature: value) query"
+    },
+    {
+      "file": "l3-portfolio/ai-eval-portfolio/tools/check_srcset_example.html",
+      "line": 18,
+      "law": "S3",
+      "kind": "srcset_without_sizes",
+      "detail": "srcset with 2 candidate(s) and no sizes — browser can only use the first candidate"
+    }
+  ],
+  "advisories": [
+    {
+      "file": "l3-portfolio/ai-eval-portfolio/tools/check_srcset_example.html",
+      "line": 19,
+      "law": "A1",
+      "kind": "sizes_without_srcset",
+      "detail": "sizes=\"100vw\" declared with no srcset — dead declaration"
+    }
+  ],
+  "error": null
+}
