@@ -41,7 +41,7 @@ BEGIN = "<!-- JCC-ISLAND:BEGIN -->"
 END = "<!-- JCC-ISLAND:END -->"
 FIELD_LINE = " {id:\"jepa-occlusion-probe\",featured:false,study:\"\","
 MT_ANCHOR = "    if (tool.multiturn) parts.push('<a href=\"' + tool.multiturn + '\">multi-turn payload vs guardrail demo</a>');"
-README_ANCHOR = "    parts.push('source: <a href=\"../../oss-tools/'"
+README_ANCHOR = "    parts.push('source: <a href=\"oss-tools/'"
 COLLAPSE_FIELD = '  collapse:"jepa-collapse-curve-demo.html",'
 PUSH_LINE = "    if (tool.collapse) parts.push('<a href=\"' + tool.collapse + '\">latent-collapse curve demo</a>');"
 
