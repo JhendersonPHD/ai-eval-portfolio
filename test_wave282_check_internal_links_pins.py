@@ -178,13 +178,20 @@ def test_cli_json_flag_parseable(tmp_path, capsys):
 # 7. live-site census anchors (measured 2026-12-22, post W274 grounding-pareto-frontier card; 60 = 59 tracked + untracked site/page.html scratch)
 # --------------------------------------------------------------------------
 
-def test_live_site_exact_census():
+def test_live_site_census_invariants():
+    """Live-site census as derived invariants, not frozen counts (W225).
+
+    Exact page/ref counts re-pin on every unrelated page edit; the
+    anti-under-collection intent is preserved by the accounting law:
+    every collected ref is either resolved or lands in a known skip class.
+    """
     res = CIL.check_site(CIL.DEFAULT_SITE)
-    assert res["pages"] == 60
-    assert res["refs_total"] == 1923
-    assert res["refs_checked"] == 1460
     assert res["broken"] == []
-    assert res["skips"] == {"fragment": 108, "skip:data": 5, "skip:https": 339, "skip:mailto": 11}
+    assert res["pages"] == len(list(Path(CIL.DEFAULT_SITE).rglob("*.html")))
+    skips = res["skips"]
+    assert set(skips) <= {"fragment", "skip:data", "skip:https",
+                          "skip:js-expression", "skip:mailto"}
+    assert res["refs_checked"] + sum(skips.values()) == res["refs_total"]
 
 
 def test_live_site_census_floor():
