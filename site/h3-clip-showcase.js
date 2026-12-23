@@ -9,7 +9,9 @@
   var grid = document.getElementById("hs-grid");
   var search = document.getElementById("hs-search");
   var count = document.getElementById("hs-count");
-  var chips = Array.prototype.slice.call(document.querySelectorAll(".hs-chip"));
+  var chips = Array.prototype.slice.call(document.querySelectorAll(".hs-chip[data-filter]"));
+  var durChips = Array.prototype.slice.call(document.querySelectorAll(".hs-chip[data-dur]"));
+  var state = { filter: "all", dur: "all", query: "", tool: null, beat: 0, playing: false, timer: null };
   var player = document.getElementById("hs-player");
   var beatsEl = document.getElementById("hs-beats");
   var detailEl = document.getElementById("hs-beat-detail");
@@ -20,7 +22,6 @@
   var titleEl = document.getElementById("hs-player-title");
   var metaEl = document.getElementById("hs-player-meta");
   var kindEl = document.getElementById("hs-player-kind");
-  var state = { filter: "all", query: "", tool: null, beat: 0, playing: false, timer: null };
   var KIND_LABEL = { "h3-12s": "12s H3 hook", "explainer-30s": "30s explainer MP4", "storyboard-only": "Storyboard only", "promo-preview": "12s H3 promo preview" };
 
   function esc(s) {
@@ -36,8 +37,13 @@
     for (var i = 0; i < D.clips.length; i++) if (D.clips[i].tool_id === tool) return D.clips[i];
     return null;
   }
+  function durBucket(c) {
+    if (c.duration_s == null) return "slot";
+    return Math.round(c.duration_s) === 12 ? "12s" : "30s";
+  }
   function matches(c) {
     if (state.filter !== "all" && c.kind !== state.filter) return false;
+    if (state.dur !== "all" && durBucket(c) !== state.dur) return false;
     var q = state.query.trim().toLowerCase();
     if (!q) return true;
     return (c.tool_id + " " + c.title + " " + c.description + " " + c.storyboard.title + " " + c.kind).toLowerCase().indexOf(q) !== -1;
@@ -211,6 +217,17 @@
     chip.addEventListener("click", function () {
       state.filter = chip.getAttribute("data-filter");
       chips.forEach(function (x) {
+        var on = x === chip;
+        x.classList.toggle("is-active", on);
+        x.setAttribute("aria-pressed", on ? "true" : "false");
+      });
+      render();
+    });
+  });
+  durChips.forEach(function (chip) {
+    chip.addEventListener("click", function () {
+      state.dur = chip.getAttribute("data-dur");
+      durChips.forEach(function (x) {
         var on = x === chip;
         x.classList.toggle("is-active", on);
         x.setAttribute("aria-pressed", on ? "true" : "false");

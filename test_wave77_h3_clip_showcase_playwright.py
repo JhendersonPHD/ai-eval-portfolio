@@ -52,8 +52,18 @@ def test_builder_data_assets_and_airgap():
     d = _data()
     assert d["schema"] == "l3-portfolio/h3-clip-showcase-data/v1"
     assert [c["tool_id"] for c in d["clips"]] == TOOLS
-    assert d["counts"] == {"tools": 9, "h3_12s": 2, "explainer_30s": 5,
-                           "storyboard_only": 1, "promo_preview": 1, "storyboard_shots": 36}
+    # wave 93: counts are pinned as an invariant against the clip list, not as
+    # frozen literals — render waves (W837 judge-drift-check h3-12s) legitimately
+    # move these numbers, and a stale literal silently falsifies the law.
+    KIND_KEY = {"h3_12s": "h3-12s", "explainer_30s": "explainer-30s",
+                "storyboard_only": "storyboard-only", "promo_preview": "promo-preview"}
+    kinds: dict[str, int] = {}
+    for c in d["clips"]:
+        kinds[c["kind"]] = kinds.get(c["kind"], 0) + 1
+    assert d["counts"]["tools"] == len(d["clips"]) == len(TOOLS)
+    assert d["counts"]["storyboard_shots"] == sum(len(c["storyboard"]["shots"]) for c in d["clips"])
+    for key, kind in KIND_KEY.items():
+        assert d["counts"][key] == kinds.get(kind, 0), (key, kinds)
     for c in d["clips"]:
         assert len(c["storyboard"]["shots"]) == 4, c["tool_id"]
         for rel, size in ((c["mp4"], c["mp4_bytes"]), (c["poster"], c["poster_bytes"])):
@@ -66,7 +76,7 @@ def test_builder_data_assets_and_airgap():
         else:
             assert c["mp4"].startswith("media/") and c["poster"].startswith("media/")
     h3 = [c for c in d["clips"] if c["kind"] == "h3-12s"]
-    assert {c["tool_id"] for c in h3} == {"mcp-firewall-scan", "agent-zombie-trace"}
+    assert h3 and all(c["tool_id"] in TOOLS for c in h3)
     assert all(c["duration_s"] == 12.0 and c["backend"] == "minimax_h3_ref2v_turbo_4step" for c in h3)
 
 
@@ -101,6 +111,14 @@ def _png_dims(path: Path) -> tuple[int, int]:
 @pytest.mark.parametrize("viewport", [(1280, 720), (375, 812)])
 def test_playwright_h3_showcase(viewport, tmp_path):
     from playwright.sync_api import sync_playwright
+    d = _data()
+    by_tool = {c["tool_id"]: c for c in d["clips"]}
+    n_mp4 = sum(1 for c in d["clips"] if c["mp4"])
+    slot_tools = sorted(t for t, c in by_tool.items() if not c["mp4"])
+    kind_tools: dict[str, list[str]] = {}
+    for c in d["clips"]:
+        kind_tools.setdefault(c["kind"], []).append(c["tool_id"])
+    n_all = len(d["clips"])
 
     with sync_playwright() as pw:
         browser = pw.chromium.launch()
@@ -116,12 +134,14 @@ def test_playwright_h3_showcase(viewport, tmp_path):
             return page.locator(sel).inner_text().strip()
 
         # L3a — shelf renders all 9 cards + badges
-        assert page.locator("#hs-grid .hs-card").count() == 9
-        assert txt("#hs-count") == "Showing 9 of 9 tools"
-        assert txt("#hs-count-tools") == "9"
-        assert txt("#hs-count-h3") == "2"
-        assert txt("#hs-count-mp4") == "8"
-        assert txt("#hs-count-promo") == "1"
+        # wave 93: badges derived from the generated data (W837 moved
+        # judge-drift-check to h3-12s; frozen literals silently falsified)
+        assert page.locator("#hs-grid .hs-card").count() == n_all
+        assert txt("#hs-count") == f"Showing {n_all} of {n_all} tools"
+        assert txt("#hs-count-tools") == str(d["counts"]["tools"])
+        assert txt("#hs-count-h3") == str(d["counts"]["h3_12s"])
+        assert txt("#hs-count-mp4") == str(n_mp4)
+        assert txt("#hs-count-promo") == str(d["counts"]["promo_preview"])
         mcp = page.locator('.hs-card[data-tool="mcp-firewall-scan"]')
         assert mcp.locator("video source").get_attribute("src") == "media/hooks/mcp-firewall-scan-hook-12s.mp4"
         assert mcp.locator("video").get_attribute("poster") == "media/hooks/mcp-firewall-scan-hook-12s.webp"
@@ -141,7 +161,7 @@ def test_playwright_h3_showcase(viewport, tmp_path):
             assert v.get_attribute("playsinline") is not None
             assert card.locator("[data-play]").count() == 1
             assert card.locator("[data-play]").get_attribute("aria-pressed") == "false"
-        assert page.locator("#hs-grid [data-play]").count() == 8
+        assert page.locator("#hs-grid [data-play]").count() == n_mp4
         # poster frames actually decode at the declared 1280x720 (not just attributes)
         posters = page.evaluate("""async () => {
           const out = {};
@@ -157,27 +177,28 @@ def test_playwright_h3_showcase(viewport, tmp_path):
         assert posters == {"mcp-firewall-scan": [1280, 720],
                            "agent-zombie-trace": [1280, 720],
                            "h3-promo-w351": [1280, 720]}, posters
-        assert page.locator('.hs-card[data-tool="judge-drift-check"] [data-play]').count() == 0
-        judge = page.locator('.hs-card[data-tool="judge-drift-check"]')
-        assert judge.get_attribute("data-fallback") == "slot"
-        assert judge.locator(".hs-fallback").is_visible()
-        assert "MP4 slot pending" in judge.locator(".hs-fallback").inner_text()
-        assert judge.locator("video").is_hidden()
+        if slot_tools:
+            judge = page.locator(f'.hs-card[data-tool="{slot_tools[0]}"]')
+            assert judge.get_attribute("data-fallback") == "slot"
+            assert judge.locator(".hs-fallback").is_visible()
+            assert "MP4 slot pending" in judge.locator(".hs-fallback").inner_text()
+            assert judge.locator("video").is_hidden()
+            assert judge.locator("[data-play]").count() == 0
+        else:
+            jd = page.locator('.hs-card[data-tool="judge-drift-check"]')
+            assert jd.locator("[data-play]").count() == 1
+            assert jd.locator("video").count() == 1
 
-        # L3b — kind filter chips
-        page.locator('.hs-chip[data-filter="h3-12s"]').click()
-        assert page.locator("#hs-grid .hs-card").count() == 2
-        assert txt("#hs-count") == "Showing 2 of 9 tools"
-        page.locator('.hs-chip[data-filter="promo-preview"]').click()
-        assert page.locator("#hs-grid .hs-card").count() == 1
-        assert page.locator("#hs-grid .hs-card").get_attribute("data-tool") == "h3-promo-w351"
-        page.locator('.hs-chip[data-filter="explainer-30s"]').click()
-        assert page.locator("#hs-grid .hs-card").count() == 5
-        page.locator('.hs-chip[data-filter="storyboard-only"]').click()
-        assert page.locator("#hs-grid .hs-card").count() == 1
-        assert page.locator("#hs-grid .hs-card").get_attribute("data-tool") == "judge-drift-check"
+        # L3b — kind filter chips (wave 93: expected sets derived from data)
+        for kind in ("h3-12s", "promo-preview", "explainer-30s", "storyboard-only"):
+            page.locator(f'.hs-chip[data-filter="{kind}"]').click()
+            want = sorted(kind_tools.get(kind, []))
+            got = sorted(str(c.get_attribute("data-tool"))
+                         for c in page.locator("#hs-grid .hs-card").all())
+            assert got == want, kind
+            assert txt("#hs-count") == f"Showing {len(want)} of {n_all} tools", kind
         page.locator('.hs-chip[data-filter="all"]').click()
-        assert page.locator("#hs-grid .hs-card").count() == 9
+        assert page.locator("#hs-grid .hs-card").count() == n_all
 
         # L3c — search filter
         page.locator("#hs-search").fill("judge")

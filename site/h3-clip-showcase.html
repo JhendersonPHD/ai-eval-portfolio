@@ -34,12 +34,24 @@
   </header>
 
   <section class="hs-controls" aria-label="Filter showcase">
-    <div class="hs-filter-row" role="group" aria-label="Clip kind filter">
-      <button type="button" class="hs-chip is-active" data-filter="all" aria-pressed="true">All 9</button>
-      <button type="button" class="hs-chip" data-filter="h3-12s" aria-pressed="false">12s H3 hooks</button>
-      <button type="button" class="hs-chip" data-filter="promo-preview" aria-pressed="false">Promo preview</button>
-      <button type="button" class="hs-chip" data-filter="explainer-30s" aria-pressed="false">30s explainer MP4s</button>
-      <button type="button" class="hs-chip" data-filter="storyboard-only" aria-pressed="false">Storyboard slots</button>
+    <div class="hs-filter-group">
+      <span class="hs-group-label" id="hs-cat-label">Category</span>
+      <div class="hs-filter-row" role="group" aria-labelledby="hs-cat-label">
+        <button type="button" class="hs-chip is-active" data-filter="all" aria-pressed="true">All 9</button>
+        <button type="button" class="hs-chip" data-filter="h3-12s" aria-pressed="false">12s H3 hooks</button>
+        <button type="button" class="hs-chip" data-filter="promo-preview" aria-pressed="false">Promo preview</button>
+        <button type="button" class="hs-chip" data-filter="explainer-30s" aria-pressed="false">30s explainer MP4s</button>
+        <button type="button" class="hs-chip" data-filter="storyboard-only" aria-pressed="false">Storyboard slots</button>
+      </div>
+    </div>
+    <div class="hs-filter-group">
+      <span class="hs-group-label" id="hs-dur-label">Clip length</span>
+      <div class="hs-filter-row" role="group" aria-labelledby="hs-dur-label">
+        <button type="button" class="hs-chip is-active" data-dur="all" aria-pressed="true">Any length</button>
+        <button type="button" class="hs-chip" data-dur="12s" aria-pressed="false">12s clips</button>
+        <button type="button" class="hs-chip" data-dur="30s" aria-pressed="false">30s clips</button>
+        <button type="button" class="hs-chip" data-dur="slot" aria-pressed="false">Slot pending</button>
+      </div>
     </div>
     <label class="hs-search-label" for="hs-search">Filter tools</label>
     <input id="hs-search" class="hs-search" type="search" placeholder="e.g. judge, rag, mcp, jepa" autocomplete="off" spellcheck="false">
