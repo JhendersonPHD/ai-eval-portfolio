@@ -18,6 +18,7 @@
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kv-slo-cliff.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -157,6 +158,32 @@ pre{max-width:100%;overflow-x:auto}
 </table></div>
 <p>Two masking layers: the proxy absorbs affinity misses by spillover (rate 0.717 — never reaching a node's error counter), and the engine absorbs long contexts via chunked prefill and prefix-window seeding. Lane 24×7 stats agree: 13 errors / 39,341 inspections (0.033%), 97.23% cross-node agreement, 386 unanimous passes.</p>
 
+<section aria-labelledby="ksl-h" id="kv-slo-cliff-preview">
+<h2 id="ksl-h">Interactive Preview — kv-slo-bench SLO Cliff: TTFT / TPOT / Prefix-Hit</h2>
+<p>A live preview of the <code>kv-slo-bench</code> CLI verdict laws over the committed 12-request MoE prefix-hit trace fixture (<code>oss-tools/kv-slo-bench/src/kv_slo_bench/fixtures/toad_moe_prefix_hit_trace.jsonl</code>, sha256-pinned). Drag the TTFT / TPOT SLO sliders to re-run the verdict — strict <code>&gt;</code> breaches are <strong>VIOLATED</strong>, inclusive <code>&ge;80%</code> KV-pressure warnings or rank-quartile prefix degradation are <strong>DEGRADED</strong>, else <strong>OK</strong> — and click a request id (or a chart dot) to inspect its numbers. Fully offline; data is derived by <code>scripts/build_kv_slo_cliff_data.py</code>.</p>
+<div class="ksl-root" id="ksl-root">
+<div class="ksl-controls">
+<div class="ksl-slider">
+<label for="ksl-ttft-slo">TTFT SLO (ms)</label>
+<input type="range" id="ksl-ttft-slo" min="100" max="1000" step="10" value="500">
+<output id="ksl-ttft-slo-val" for="ksl-ttft-slo">500</output>
+</div>
+<div class="ksl-slider">
+<label for="ksl-tpot-slo">TPOT SLO (ms)</label>
+<input type="range" id="ksl-tpot-slo" min="10" max="120" step="1" value="50">
+<output id="ksl-tpot-slo-val" for="ksl-tpot-slo">50</output>
+</div>
+<p class="ksl-verdict" id="ksl-verdict" role="status" aria-live="polite"></p>
+</div>
+<div id="ksl-chart" class="ksl-chart"></div>
+<div class="tw" id="ksl-table-wrap"></div>
+<div class="ksl-panel" id="ksl-detail" hidden></div>
+<p class="ksl-status" id="ksl-status"></p>
+<p class="ksl-note" id="ksl-zoo"></p>
+</div>
+<noscript><p class="ksl-note">JavaScript is off — the fixture verdicts at the kv-slo-bench defaults (TTFT SLO 500 ms, TPOT SLO 50 ms, pressure warning 80%): <strong>VIOLATED</strong> (m09: TTFT 612.4 ms &gt; 500 ms and TPOT 61.81 ms &gt; 50 ms); prefix-hit DEGRADED across rank-quartile bucket means 92.97% &rarr; 60.00% &rarr; 23.33% &rarr; 3.33%; KV pressure warnings on m09–m12 (85.9 / 90.6 / 95.3 / 100.0%); m11 TPOT n/a (output_tokens = 1); rejection zoo 2 lines (bad_json, bad_cached) + 1 blank line skipped.</p></noscript>
+</section>
+
 <h2>Reproducibility</h2>
 <pre><code>cd runs/moe-kv-slo-eval
 /usr/bin/python3 capture_live_telemetry.py 2026-12-18   # network step: 3-node /metrics scrape
@@ -176,6 +203,8 @@ pre{max-width:100%;overflow-x:auto}
     </nav>
   </div>
 </footer>
+<script src="kv-slo-cliff-data.js" defer></script>
+<script src="kv-slo-cliff.js" defer></script>
 <script src="app.js" defer></script>
 </body>
 </html>
