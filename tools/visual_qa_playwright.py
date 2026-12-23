@@ -21,9 +21,15 @@ Drives headless Chromium over ``site/index.html`` plus every
 * ``media``           - images/videos that fail to decode AFTER forcing
   every ``loading="lazy"`` image to eager.  Lazy images that are simply
   off-screen at load time are NOT defects; this harness forces them and
-  then measures ``naturalWidth``.
+  then measures ``naturalWidth``.  A video ``error 3`` on an engine with
+  NO H.264 decoder (Playwright's bundled Chromium ships without the
+  proprietary codec — playwright#7942) is recorded as a
+  ``media_advisories`` INFORMATION entry, never a defect;
+  ``--browser-executable`` points the audit at a codec-capable Chromium.
 * ``console_errors`` / ``request_failures`` - browser console errors,
-  uncaught page errors and failed subresource requests.
+  uncaught page errors and failed subresource requests.  ``net::ERR_ABORTED``
+  on a media URL is NOT a failure: a forced ``load()`` leaves mp4 range
+  fetches pending when the cell closes (W381: 19 bundled / 16 system).
 
 CLI::
 
@@ -38,13 +44,26 @@ from __future__ import annotations
 
 import argparse
 import json
+import shutil
 import sys
+import tempfile
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 SITE = REPO / "site"
 
 VIEWPORTS = {"desktop": (1440, 900), "mobile": (390, 844)}
+
+# Media range fetches still pending at cell close arrive as
+# net::ERR_ABORTED — normal for forced video load(), never a defect.
+MEDIA_EXTS = (".mp4", ".webm", ".mov", ".m4v", ".webp", ".png", ".jpg",
+              ".jpeg", ".svg")
+
+
+def _media_abort(req) -> bool:
+    """True for an ERR_ABORTED whose URL is a media extension."""
+    return (str(req.failure) == "net::ERR_ABORTED"
+            and req.url.lower().endswith(MEDIA_EXTS))
 
 # Executed in the page.  Returns raw measurements only; classification
 # (defect vs information) happens in Python so the law is testable.
@@ -215,21 +234,51 @@ PROBE_JS = r"""
                     src: tail(v.getAttribute('src') || v.currentSrc, '/site/'),
                     error: err});
   }
+  // H.264 capability of THIS engine. The bundled Playwright Chromium has
+  // no proprietary codec (playwright#7942), so every H.264 mp4 that
+  // attempts decode reports error 3 there no matter how healthy the file
+  // is; classify() uses this to demote those to advisories.
+  out.h264 = document.createElement('video')
+      .canPlayType('video/mp4; codecs="avc1.42E01E"');
   return out;
 }
 """
 
-# Runs before PROBE_JS: force lazy images eager and wait for decode.
+# Runs before PROBE_JS: force lazy images eager + every video to load(),
+# and wait for decode/settle.
 FORCE_EAGER_JS = r"""
 async () => {
   const imgs = Array.from(document.querySelectorAll('img[loading="lazy"]'));
   imgs.forEach(i => { i.loading = 'eager'; });
-  const deadline = Date.now() + 6000;
-  while (Date.now() < deadline) {
-    if (imgs.every(i => i.complete)) break;
+  // Determinism: preload="none" videos may never start a decode
+  // attempt at all — with a <source> child, load() alone is a NO-OP
+  // (resource selection fetches nothing while preload="none"), so
+  // the error/loaded events below never fired and the H.264
+  // advisories went dark in the bundled browser. Force
+  // preload="auto" BEFORE load(): selection + fetch then run, every
+  // video reaches a deterministic terminal state (error -> advisory
+  // in the bundled H.264-less browser; loadeddata in snap chromium),
+  // and we AWAIT each one's error/loaded event (bounded 8s) instead
+  // of polling against a fixed deadline — the old poll raced the
+  // slowest video's error event and flipped advisories 14 vs 15
+  // between runs (W381: rdna4 mobile cell).
+  const vids = Array.from(document.querySelectorAll('video'));
+  vids.forEach(v => { try { v.preload = 'auto'; v.load(); } catch (e) { /* no source */ } });
+  const settled = v => v.error !== null || v.readyState >= 1
+    || v.networkState === 3;
+  await Promise.all(vids.map(v => new Promise(r => {
+    if (settled(v)) return r();
+    const done = () => r();
+    v.addEventListener('error', done, {once: true});
+    v.addEventListener('loadeddata', done, {once: true});
+    v.addEventListener('loadedmetadata', done, {once: true});
+    setTimeout(done, 8000);
+  })));
+  const deadline = Date.now() + 2000;
+  while (Date.now() < deadline && !imgs.every(i => i.complete)) {
     await new Promise(r => setTimeout(r, 100));
   }
-  return imgs.length;
+  return {imgs: imgs.length, vids: vids.length};
 }
 """
 
@@ -253,12 +302,20 @@ def classify(raw: dict) -> dict:
         seen.add(key)
         (scrollable if e["ctx"] in ("auto", "scroll") else uncontained).append(e)
 
-    media = []
+    media, advisories = [], []
+    h264 = raw.get("h264", "probably")
     for m in raw["media"]:
         if m["kind"] == "img" and (not m["complete"] or m["nw"] == 0):
             media.append(m)
         elif m["kind"] == "video" and m["error"] is not None:
-            media.append(m)
+            if h264 == "":
+                # The engine has no H.264 decoder AT ALL: every mp4
+                # "fails". Record the reason, not a defect.
+                a = dict(m)
+                a["reason"] = "engine-no-h264-codec"
+                advisories.append(a)
+            else:
+                media.append(m)
 
     return {
         "viewport_width": raw["vw"],
@@ -269,45 +326,60 @@ def classify(raw: dict) -> dict:
         "contrast": raw["text"],
         "unresolved_contrast": raw.get("unresolved", []),
         "media": media,
+        "media_advisories": advisories,
     }
 
 
-def audit(site: Path = SITE, shots_dir: Path | None = None) -> dict:
+def audit(site: Path = SITE, shots_dir: Path | None = None,
+          executable: str | None = None) -> dict:
     from playwright.sync_api import sync_playwright
 
     pages = page_list(site)
     results: dict[str, dict] = {}
+    # Fresh persistent-context profile PER VIEWPORT: playwright's
+    # default /dev/shm profile name can carry a stale SingletonLock
+    # (recycled pid) and abort the launch with ProcessSingleton;
+    # launch() accepts neither user_data_dir nor --user-data-dir in
+    # args, so persistent context — the API the playwright error names
+    # — is the deterministic path.
     with sync_playwright() as p:
-        browser = p.chromium.launch()
         for vp_name, (w, h) in VIEWPORTS.items():
-            ctx = browser.new_context(viewport={"width": w, "height": h})
-            for rel in pages:
-                pg = ctx.new_page()
-                console_errors: list[str] = []
-                request_failures: list[dict] = []
-                pg.on("console", lambda m, sink=console_errors:
-                      sink.append(m.text) if m.type == "error" else None)
-                pg.on("pageerror", lambda ex, sink=console_errors:
-                      sink.append(str(ex)))
-                pg.on("requestfailed", lambda r, sink=request_failures:
-                      sink.append({"url": r.url.split("/site/")[-1],
-                                   "error": str(r.failure)}))
-                pg.goto((site / rel).as_uri(), wait_until="load")
-                pg.wait_for_timeout(400)
-                pg.evaluate(FORCE_EAGER_JS)
-                rec = classify(pg.evaluate(PROBE_JS))
-                rec["console_errors"] = console_errors
-                rec["request_failures"] = request_failures
-                if shots_dir is not None:
-                    shots_dir.mkdir(parents=True, exist_ok=True)
-                    shot = shots_dir / f"{vp_name}-{rel.replace('/', '_')}.png"
-                    pg.screenshot(path=str(shot), full_page=False)
-                    rec["screenshot"] = shot.name
-                results[f"{vp_name}:{rel}"] = rec
-                pg.close()
-            ctx.close()
-        browser.close()
-
+            # dir=/tmp ALWAYS: some shells export TMPDIR=/dev/shm, and
+            # snap chromium gets EACCES (13) creating SingletonLock in a
+            # /dev/shm profile dir (repro'd both ways); /tmp never does.
+            profile = tempfile.mkdtemp(prefix="vqa-profile-", dir="/tmp")
+            try:
+                ctx = p.chromium.launch_persistent_context(
+                    profile, executable_path=executable, headless=True,
+                    viewport={"width": w, "height": h})
+                for rel in pages:
+                    pg = ctx.new_page()
+                    console_errors: list[str] = []
+                    request_failures: list[dict] = []
+                    pg.on("console", lambda m, sink=console_errors:
+                          sink.append(m.text) if m.type == "error" else None)
+                    pg.on("pageerror", lambda ex, sink=console_errors:
+                          sink.append(str(ex)))
+                    pg.on("requestfailed", lambda r, sink=request_failures:
+                          sink.append({"url": r.url.split("/site/")[-1],
+                                       "error": str(r.failure)})
+                          if not _media_abort(r) else None)
+                    pg.goto((site / rel).as_uri(), wait_until="load")
+                    pg.wait_for_timeout(400)
+                    pg.evaluate(FORCE_EAGER_JS)
+                    rec = classify(pg.evaluate(PROBE_JS))
+                    rec["console_errors"] = console_errors
+                    rec["request_failures"] = request_failures
+                    if shots_dir is not None:
+                        shots_dir.mkdir(parents=True, exist_ok=True)
+                        shot = shots_dir / f"{vp_name}-{rel.replace('/', '_')}.png"
+                        pg.screenshot(path=str(shot), full_page=False)
+                        rec["screenshot"] = shot.name
+                    results[f"{vp_name}:{rel}"] = rec
+                    pg.close()
+                ctx.close()
+            finally:
+                shutil.rmtree(profile, ignore_errors=True)
     return {
         "schema": "mm2.visual_qa/1",
         "site": "site",
@@ -326,16 +398,20 @@ def summarize(report: dict) -> dict:
             "contrast": len(rec["contrast"]),
             "unresolved_contrast": len(rec.get("unresolved_contrast") or []),
             "media": len(rec["media"]),
+            "media_advisories": len(rec.get("media_advisories") or []),
             "console_errors": len(rec["console_errors"]),
             "request_failures": len(rec["request_failures"]),
             "scrollable_info": len(rec["scrollable"]),
         }
     totals = {k: sum(v[k] for v in per.values())
               for k in ("uncontained", "contrast", "unresolved_contrast",
-                        "media", "console_errors", "request_failures")}
+                        "media", "media_advisories", "console_errors",
+                        "request_failures")}
     totals["page_overflow"] = sum(1 for v in per.values() if v["page_overflow"])
-    # `unresolved_contrast` is INFORMATION (a human must look), never a
-    # defect: it does not gate `clean`.
+    # `unresolved_contrast` and `media_advisories` are INFORMATION, never
+    # defects: they do not gate `clean`. An advisory is a video decode
+    # error the engine cannot be expected to fix (no H.264 decoder —
+    # playwright#7942); the page and the file are correct.
     defect_keys = ("page_overflow", "uncontained", "contrast", "media",
                    "console_errors", "request_failures")
     return {"per_page": per, "totals": totals,
@@ -384,11 +460,16 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--json", action="store_true", help="print the full report")
     ap.add_argument("--site", default=str(SITE),
                     help="site root to audit (default: repo site/)")
+    ap.add_argument("--browser-executable", default=None,
+                    help="chromium executable WITH proprietary codecs "
+                         "(e.g. /snap/bin/chromium); default: the Playwright "
+                         "bundled Chromium, which has no H.264 decoder")
     args = ap.parse_args(argv)
 
     try:
         report = audit(Path(args.site).resolve(),
-                       Path(args.shots_dir) if args.shots_dir else None)
+                       Path(args.shots_dir) if args.shots_dir else None,
+                       executable=args.browser_executable)
     except ImportError as exc:  # pragma: no cover - environment guard
         print(f"ERROR: playwright unavailable: {exc}", file=sys.stderr)
         return 2
@@ -421,7 +502,7 @@ def main(argv: list[str] | None = None) -> int:
     print(f"cells={len(summary['per_page'])} clean={summary['clean']} "
           f"overflow={t['page_overflow']} uncontained={t['uncontained']} "
           f"contrast={t['contrast']} unresolved={t['unresolved_contrast']} "
-          f"media={t['media']} "
+          f"media={t['media']} advisories={t['media_advisories']} "
           f"console={t['console_errors']} reqfail={t['request_failures']}")
     return 0 if summary["clean"] else 1
 

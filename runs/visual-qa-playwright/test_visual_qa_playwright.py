@@ -18,6 +18,7 @@ from __future__ import annotations
 import json
 import subprocess
 import sys
+import time
 from pathlib import Path
 
 import pytest
@@ -304,15 +305,26 @@ def test_cli_check_reproduces_committed_results(tmp_path):
 # --- live census anchor -------------------------------------------------
 
 def test_live_site_is_clean_at_both_viewports():
-    """The measured claim: 14 cells, zero defects, zero console errors."""
+    """The measured claim: 14 cells, zero defects, zero console errors.
+
+    H.264 decode failures on the codec-less bundled Chromium are
+    ``media_advisories`` (an engine fact — playwright#7942), never
+    defects; the codec-capable proof lives in
+    ``test_live_h264_decodes_under_system_browser`` below."""
     report = vqa.audit(vqa.SITE)
     s = vqa.summarize(report)
     assert len(s["per_page"]) == 14
     assert s["clean"] is True, s["totals"]
-    assert s["totals"] == {"page_overflow": 0, "uncontained": 0, "contrast": 0,
-                           "unresolved_contrast": 0,
-                           "media": 0, "console_errors": 0,
-                           "request_failures": 0}
+    t = s["totals"]
+    assert t["page_overflow"] == 0 and t["uncontained"] == 0
+    assert t["contrast"] == 0 and t["unresolved_contrast"] == 0
+    assert t["media"] == 0, t
+    assert t["console_errors"] == 0 and t["request_failures"] == 0
+    assert isinstance(t["media_advisories"], int)
+    # every advisory must carry its reason — no silent demotions
+    for rec in report["results"].values():
+        for a in rec.get("media_advisories") or []:
+            assert a.get("reason") == "engine-no-h264-codec", a
 
 
 def test_live_mobile_figures_are_scrollable_not_clipped():
@@ -323,6 +335,68 @@ def test_live_mobile_figures_are_scrollable_not_clipped():
     assert r["uncontained"] == []
     assert r["scrollable"], "expected scrollable figures on mobile"
     assert r["viewport_width"] == 390
+
+
+# --- law: H.264 codec capability (playwright#7942) ----------------------
+
+def _raw_with(video_error, h264):
+    return {"vw": 1440, "docW": 1440, "elements": [], "text": [],
+            "unresolved": [], "h264": h264,
+            "media": [{"kind": "video", "src": "media/videos/x-30s.mp4",
+                       "error": video_error}]}
+
+
+def test_classify_demotes_decode_errors_when_engine_lacks_h264():
+    """error 3 + canPlayType('') == '' -> advisory, never a defect."""
+    rec = vqa.classify(_raw_with(3, ""))
+    assert rec["media"] == []
+    assert rec["media_advisories"] == [
+        {"kind": "video", "src": "media/videos/x-30s.mp4", "error": 3,
+         "reason": "engine-no-h264-codec"}]
+
+
+def test_classify_keeps_decode_errors_when_engine_has_h264():
+    """error 3 + canPlayType('probably') -> real defect (corrupt file)."""
+    rec = vqa.classify(_raw_with(3, "probably"))
+    assert [m["src"] for m in rec["media"]] == ["media/videos/x-30s.mp4"]
+    assert rec["media_advisories"] == []
+
+
+def test_classify_h264_missing_key_defaults_to_capable():
+    """Old probe output (no h264 key) must not silently demote."""
+    raw = _raw_with(3, "probably")
+    del raw["h264"]
+    rec = vqa.classify(raw)
+    assert len(rec["media"]) == 1 and rec["media_advisories"] == []
+
+
+SYSTEM_CHROMIUM = "/snap/bin/chromium"
+
+
+def test_live_h264_decodes_under_system_browser():
+    """The system Chromium (snap build, own codec bundle) MUST decode
+    the live site's H.264 media without advisories — the bundled
+    Playwright build lacks H.264 (W381 law). Retries on ProcessSingleton:
+    a concurrent suite session can transiently hold the snap profile."""
+    last: Exception | None = None
+    for _ in range(4):
+        try:
+            report = vqa.audit(vqa.SITE, executable=SYSTEM_CHROMIUM)
+            break
+        except Exception as e:  # launch race, not an audit failure
+            if "ProcessSingleton" not in str(e):
+                raise
+            last = e
+            time.sleep(3)
+    else:
+        raise last
+    media = sum(len(rec["media"]) for rec in report["results"].values())
+    assert media == 0, f"system browser lost media: {media}"
+    no_codec = [a for rec in report["results"].values()
+                for a in rec.get("media_advisories") or []
+                if a.get("reason") == "engine-no-h264-codec"]
+    assert not no_codec, (
+        f"H.264 advisories under system chromium: {no_codec[:4]}")
 
 
 @pytest.fixture(scope="module")

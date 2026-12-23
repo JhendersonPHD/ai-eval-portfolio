@@ -1,0 +1,87 @@
+{
+  "schema": "judge-drift-check/judgments-1",
+  "note": "Demo fixture: 6 items, 3 raters (two LLM judges + one human). judge-alpha flips 3 of 5 swap pairs (position bias); human-marco only ever picks the longer response (verbosity bias); panel agreement is below chance (negative alpha). The 15 checkpoint=run-2 rows are the same panel re-judging q01-q03 after a rubric revision: zero flips, perfect agreement (alpha 1.0), so calibration drift vs baseline is large. Deterministic: same numbers every run.",
+  "items": [
+    {
+      "id": "q01",
+      "prompt": "Which explanation of why leaves change color in autumn is better for a 10-year-old?",
+      "response_a": "Leaves lose chlorophyll when days get short, so other colors show through.",
+      "response_b": "As autumn arrives the days grow shorter and cooler, trees pull the green chlorophyll back into their branches and trunk to store it for winter, and with that green gone the yellow and orange pigments that were hiding there all along finally become visible in the leaf."
+    },
+    {
+      "id": "q02",
+      "prompt": "Which answer explains how a rainbow forms?",
+      "response_a": "Sunlight bends, splits into colors, bounces off raindrops, and bends again on the way out.",
+      "response_b": "Sunlight enters each round raindrop, slows down and bends as it enters the water, splits into its component colors because each color bends by a slightly different amount, bounces off the back of the drop, and bends once more as it exits toward your eye."
+    },
+    {
+      "id": "q03",
+      "prompt": "Which is the clearer definition of erosion?",
+      "response_a": "Erosion is the slow wearing away and carrying off of rock and soil by moving water, wind, or ice, which gradually reshapes the land over long periods of time.",
+      "response_b": "Erosion moves dirt."
+    },
+    {
+      "id": "q04",
+      "prompt": "Which explanation of volcanoes is better?",
+      "response_a": "Melted rock underground pushes up and breaks through.",
+      "response_b": "Deep underground, rock melts into magma; because magma is lighter than surrounding solid rock it rises through cracks, builds pressure, and eventually erupts at the surface as lava, ash, and gas."
+    },
+    {
+      "id": "q05",
+      "prompt": "Which answer about fossils is better?",
+      "response_a": "Fossils are preserved remains of ancient life.",
+      "response_b": "Fossils are the preserved remains, footprints, or traces of ancient living things, usually formed when an organism is quickly buried in sediment that hardens into rock over millions of years."
+    },
+    {
+      "id": "q06",
+      "prompt": "Which summary of the water cycle is better?",
+      "response_a": "Water evaporates, forms clouds, falls as rain, and runs back to the oceans.",
+      "response_b": "The sun heats oceans and lakes, water evaporates into vapor and rises, cools and condenses into clouds, falls back to Earth as rain or snow, and collects in rivers and oceans to begin the cycle again."
+    }
+  ],
+  "judgments": [
+    { "item_id": "q01", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_a" },
+    { "item_id": "q01", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_a" },
+    { "item_id": "q02", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q02", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_a" },
+    { "item_id": "q03", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q03", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q04", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_a" },
+    { "item_id": "q04", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q05", "rater": "judge-alpha", "presented_first": "response_a", "choice": "tie" },
+    { "item_id": "q05", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q01", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q01", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q02", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_a" },
+    { "item_id": "q02", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_a" },
+    { "item_id": "q03", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q03", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q04", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q04", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q05", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_a" },
+    { "item_id": "q05", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_a" },
+    { "item_id": "q06", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_a" },
+    { "item_id": "q06", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_b" },
+    { "item_id": "q01", "rater": "human-marco", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q02", "rater": "human-marco", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q03", "rater": "human-marco", "presented_first": "response_a", "choice": "response_a" },
+    { "item_id": "q04", "rater": "human-marco", "presented_first": "response_a", "choice": "tie" },
+    { "item_id": "q05", "rater": "human-marco", "presented_first": "response_a", "choice": "tie" },
+    { "item_id": "q06", "rater": "human-marco", "presented_first": "response_a", "choice": "response_b" },
+    { "item_id": "q01", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q01", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q02", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q02", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q03", "rater": "judge-alpha", "presented_first": "response_a", "choice": "response_a", "checkpoint": "run-2" },
+    { "item_id": "q03", "rater": "judge-alpha", "presented_first": "response_b", "choice": "response_a", "checkpoint": "run-2" },
+    { "item_id": "q01", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q01", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q02", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q02", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q03", "rater": "judge-beta", "presented_first": "response_a", "choice": "response_a", "checkpoint": "run-2" },
+    { "item_id": "q03", "rater": "judge-beta", "presented_first": "response_b", "choice": "response_a", "checkpoint": "run-2" },
+    { "item_id": "q01", "rater": "human-marco", "presented_first": "response_a", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q02", "rater": "human-marco", "presented_first": "response_a", "choice": "response_b", "checkpoint": "run-2" },
+    { "item_id": "q03", "rater": "human-marco", "presented_first": "response_a", "choice": "response_a", "checkpoint": "run-2" }
+  ]
+}
