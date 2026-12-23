@@ -98,7 +98,7 @@ SPECS = [
     {"tool_id": "cua-ruler-bench", "kind": "explainer-30s",
      "video_slug": "cs16-cua-grounding-30s", "custom": ("cua-ruler-bench-12s", CUSTOM_CUA),
      "deep_dive": "coordinate-ruler-perceptual-gate.html"},
-    {"tool_id": "judge-drift-check", "kind": "storyboard-only",
+    {"tool_id": "judge-drift-check", "kind": "h3-12s", "hook": "judge-drift-check-hook-12s",
      "custom": ("judge-drift-check-12s", CUSTOM_JUDGE), "deep_dive": "judge-drift-kappa-demo.html"},
     {"tool_id": "jepa-occlusion-probe", "kind": "explainer-30s",
      "video_slug": "jepa-world-model-latent-prediction-eval-30s", "storyboard_slug": "cs27-jepa-world-models-30s",
