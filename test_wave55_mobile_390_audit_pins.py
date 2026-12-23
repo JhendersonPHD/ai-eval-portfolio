@@ -220,7 +220,7 @@ def test_tap_floor_height_and_width():
         f'<html><head>{VIEWPORT_HTML}<style>'
         "button,.ok{display:inline-flex;min-height:46px;min-width:46px;padding:0 8px}"
         ".small{min-height:30px;min-width:46px}"
-        ".narrow{min-height:46px;min-width:30px}"
+        ".narrow{min-height:46px;min-width:30px;padding:0}"
         ".fluid{min-height:46px;width:100%}"
         "</style></head><body>"
         "<button>ok</button>"
@@ -273,12 +273,13 @@ def test_hidden_disabled_and_closed_details_skipped():
 def test_padding_line_box_height_estimate():
     html = (
         f'<html><head>{VIEWPORT_HTML}<style>'
-        "a{display:inline-flex;padding:12px 14px;font-size:16px;line-height:20px;min-width:20px}"
+        "a{display:inline-flex;padding:12px 14px;font-size:16px;line-height:20px;min-width:10px}"
         "</style></head><body><a href='#'>go</a></body></html>")
     rep = CM.audit_html(html, "p.html", REPO)
     # height = 12+12+20 = 44 -> passes floor
     assert _rules(rep["violations"], "tap_target_height") == []
-    # width declared 20px -> fails
+    # width declared 10px + 14+14 padding = 38px -> fails (wave 385 law:
+    # content-box declared width adds padding+border)
     assert len(_rules(rep["violations"], "tap_target_width")) == 1
 
 

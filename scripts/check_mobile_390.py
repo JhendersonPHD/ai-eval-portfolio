@@ -274,6 +274,23 @@ def _expand_decl(prop: str, value: str) -> List[Tuple[str, str]]:
         if prop == "padding-block":
             return [("padding-top", a), ("padding-bottom", b)]
         return [("padding-left", a), ("padding-right", b)]
+    if prop == "border" or prop in (
+            "border-top", "border-right", "border-bottom", "border-left"):
+        width = None
+        for part in value.split():
+            low = part.lower()
+            if low in ("thin", "medium", "thick"):
+                width = {"thin": "1px", "medium": "3px", "thick": "5px"}[low]
+                break
+            if re.fullmatch(r"\d*\.?\d+(?:px|rem|em)?", low):
+                width = low
+                break
+        if width is None:
+            return [(prop, value)]
+        if prop == "border":
+            return [("border-" + s + "-width", width) for s in
+                    ("top", "right", "bottom", "left")]
+        return [(prop + "-width", width)]
     if prop == "overflow":
         parts = value.split()
         if not parts:
@@ -980,6 +997,74 @@ def _pad(style: Dict[str, str], side: str) -> float:
     return v if v is not None else 0.0
 
 
+
+def _border_px(style: Dict[str, str], side: str) -> float:
+    v = length_px(style.get("border-{side}-width".format(side=side)))
+    return v if v is not None else 0.0
+
+
+def _border_box_h(style: Dict[str, str]) -> float:
+    return _border_px(style, "top") + _border_px(style, "bottom")
+
+
+def _border_box_w(style: Dict[str, str]) -> float:
+    return _border_px(style, "left") + _border_px(style, "right")
+
+
+def _declared_is_border_box(style: Dict[str, str]) -> bool:
+    """True when box-sizing:border-box already folds padding+border into the
+    declared height/width, so adding them again would double-count."""
+    return (style.get("box-sizing") or "").strip().lower() == "border-box"
+
+
+def _ancestor_box_px(node: Node, style_of: Dict[int, Dict[str, str]]) -> float:
+    """Padding+border of every ancestor up to body: the box the child svg
+    actually lays out inside."""
+    total = 0.0
+    p = node.parent
+    while p is not None and p.tag not in ("body", "html", "#document"):
+        st = style_of.get(id(p), {})
+        total += _pad(st, "top") + _pad(st, "bottom")
+        total += _border_box_h(st)
+        p = p.parent
+    return total
+
+
+def _svg_aspect_height(node: Node, style_of: Dict[int, Dict[str, str]],
+                       viewport: float) -> Optional[float]:
+    """Rendered height of the first visible viewBox svg descendant whose CSS
+    width is fluid or min-width floored: ``height:auto`` follows the viewBox
+    aspect (W3C SVG sizing / MDN viewBox), so Playwright's bounding box is
+    content-driven while a declared min-height is only a floor."""
+    for ch in _iter_nodes(node):
+        if ch.tag != "svg" or ch is node:
+            continue
+        vb = ch.attrs.get("viewbox") or ch.attrs.get("viewBox")
+        if not vb:
+            continue
+        parts = vb.replace(",", " ").split()
+        if len(parts) != 4:
+            continue
+        try:
+            vbw, vbh = float(parts[2]), float(parts[3])
+        except ValueError:
+            continue
+        if vbw <= 0:
+            continue
+        st = style_of.get(id(ch), {})
+        raw_w = st.get("width")
+        if raw_w is None or _is_fluid_width(raw_w):
+            avail = viewport - _ancestor_box_px(node, style_of)
+            width = avail if avail > 0 else viewport
+        else:
+            width = length_px(raw_w) or viewport
+        mw = length_px(st.get("min-width"))
+        if mw is not None:
+            width = max(width, mw)
+        return width * vbh / vbw
+    return None
+
+
 def _font_px(style: Dict[str, str]) -> float:
     return length_px(style.get("font-size")) or ROOT_FONT_PX
 
@@ -1003,14 +1088,23 @@ def estimate_height(style: Dict[str, str], tag: str) -> Tuple[float, str]:
     mh = length_px(style.get("min-height"))
     if h is not None or mh is not None:
         vals = [x for x in (h, mh) if x is not None]
-        return max(vals), "declared"
+        base = max(vals)
+        if _declared_is_border_box(style):
+            return base, "declared"
+        # Playwright's bounding box is the BORDER box: content-box declared
+        # sizing plus padding plus border (W385: the static estimator read a
+        # bare declared min-height while the rendered box carried padding and
+        # border on top of it).
+        add = _pad(style, "top") + _pad(style, "bottom") + _border_box_h(style)
+        return base + add, "declared+box"
     pad = _pad(style, "top") + _pad(style, "bottom")
     if pad > 0:
-        return pad + _line_height_px(style), "padding+line"
+        return (pad + _line_height_px(style) + _border_box_h(style),
+                "padding+line")
     # bare UA default control / inline link: no sizing declared anywhere
     fs = 13.33 if tag in ("button", "input", "select", "summary") else _font_px(style)
     extra = 6.0 if tag in ("button", "input", "select", "textarea", "summary") else 0.0
-    return fs * 1.2 + extra, "ua-default"
+    return fs * 1.2 + extra + _border_box_h(style), "ua-default"
 
 
 def estimate_width(style: Dict[str, str], node: Node, text: str
@@ -1029,13 +1123,17 @@ def estimate_width(style: Dict[str, str], node: Node, text: str
         fluid_mw = False
     if w is not None or mw is not None:
         vals = [x for x in (w, mw) if x is not None]
-        return max(vals), "declared"
+        base = max(vals)
+        if _declared_is_border_box(style):
+            return base, "declared"
+        return (base + _pad(style, "left") + _pad(style, "right")
+                + _border_box_w(style)), "declared+box"
     if fluid_mw:
         return float("inf"), "fluid"
     pad = _pad(style, "left") + _pad(style, "right")
     fs = _font_px(style)
     txt = (text or "").strip()
-    return pad + len(txt) * 0.55 * fs, "estimated"
+    return (pad + len(txt) * 0.55 * fs + _border_box_w(style)), "estimated"
 
 
 def _overflow_container_ancestor(node: Node, style_of: Dict[int, Dict[str, str]]) -> bool:
@@ -1163,6 +1261,12 @@ def audit_html(html: str, page: str, page_dir: Path,
         checked += 1
         text = text_content(node) or node.attrs.get("placeholder", "")
         h, h_src = estimate_height(style, node.tag)
+        asp = _svg_aspect_height(node, style_of, viewport)
+        if asp is not None:
+            content = (asp + _pad(style, "top") + _pad(style, "bottom")
+                       + _border_box_h(style))
+            if content > h:
+                h, h_src = content, "aspect-svg"
         w, w_src = estimate_width(style, node, text)
         heights.append(h)
         if w != float("inf"):
