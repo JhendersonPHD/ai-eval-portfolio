@@ -1,0 +1,16 @@
+<button id="open-deep" aria-controls="deep-drawer">Open deep dive</button>
+<div class="drawer-scrim" id="drawer-scrim" hidden></div>
+<aside class="deep-drawer" id="deep-drawer" role="dialog" aria-modal="true" aria-labelledby="deep-title" hidden>
+  <button type="button" class="drawer-close" id="deep-close" aria-label="Close deep dive">&times;</button>
+  <div class="drawer-inner">
+    <h2 id="deep-title">Deep dive</h2>
+    <a href="#evidence">Evidence</a>
+    <video controls></video>
+  </div>
+</aside>
+<script>
+  const lastFocus = document.activeElement;
+  drawer.addEventListener('focusin', (e) => trap(e));
+  drawer.addEventListener('keydown', (e) => { if (e.key === 'Tab') cycle(e); });
+  close.addEventListener('click', () => { drawer.hidden = true; lastFocus.focus(); });
+</script>
