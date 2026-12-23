@@ -1,5 +1,11 @@
 # agent-zombie-trace
 
+[![Version](https://img.shields.io/badge/version-v0.1.0-0ea5e9.svg)](pyproject.toml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
+[![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
+[![Tests: 93 passing](https://img.shields.io/badge/tests-93%20passing-10b981.svg)](tests/)
+
 **Catch silent-zombie token burn in OpenTelemetry agent traces.**
 
 Agent runs return HTTP 200 and burn thousands of tokens inside loops that

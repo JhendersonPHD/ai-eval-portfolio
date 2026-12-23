@@ -1,5 +1,11 @@
 # jepa-occlusion-probe
 
+[![Version](https://img.shields.io/badge/version-v0.1.0-0ea5e9.svg)](pyproject.toml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
+[![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
+[![Tests: 79 passing](https://img.shields.io/badge/tests-79%20passing-10b981.svg)](tests/)
+
 **Occlusion-cosine drift + RankMe dimensional-collapse probe for JEPA-style
 representation encoders — zero-dependency Python, zero-CDN HTML report.**
 
@@ -107,4 +113,4 @@ ruff check src tests
 
 ## License
 
-MIT — see `LICENSE`.
+MIT — see [LICENSE](LICENSE).

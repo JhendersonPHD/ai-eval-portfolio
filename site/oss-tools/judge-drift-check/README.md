@@ -240,3 +240,7 @@ Verified against live sources on 2026-12-23:
 - No hostnames, credentials, or internal paths in the package: it is air-gap
   clean and can be extracted to `github.com/JhendersonPHD/judge-drift-check`
   as-is.
+
+## License
+
+MIT — see [LICENSE](LICENSE).

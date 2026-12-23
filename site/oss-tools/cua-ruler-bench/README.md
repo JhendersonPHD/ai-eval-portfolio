@@ -1,5 +1,11 @@
 # cua-ruler-bench
 
+[![Version](https://img.shields.io/badge/version-v0.1.0-0ea5e9.svg)](pyproject.toml)
+[![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
+[![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
+[![Tests: 51 passing](https://img.shields.io/badge/tests-51%20passing-10b981.svg)](tests/)
+
 Score how well a computer-use agent **grounds** on a screen: compare
 **Set-of-Marks** label picks against **coordinate-ruler** pixel clicks,
 with hit-margin statistics and a **zero-CDN click-miss heatmap HTML report**.

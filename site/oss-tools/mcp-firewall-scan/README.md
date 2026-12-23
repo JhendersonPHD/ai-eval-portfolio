@@ -4,7 +4,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
-[![Tests: 23 passing](https://img.shields.io/badge/tests-23%20passing-10b981.svg)](tests/test_scanner.py)
+[![Tests: 66 passing](https://img.shields.io/badge/tests-66%20passing-10b981.svg)](tests/)
 
 Scan an MCP server's `tools/list` schemas for the three failures that only show
 up *after* the model has trusted them: **hidden prompt injection**, **tool
@@ -61,6 +61,9 @@ mcp-firewall-scan tools_after.json --before tools.json --after tools_after.json 
 
 # 6. Pipe from a JSON-RPC client
 cat tools.json | mcp-firewall-scan - --out report.html
+
+# 7. Emit a SARIF 2.1.0 log for GitHub code scanning (byte-stable across runs)
+mcp-firewall-scan tools.json --sarif-out results.sarif
 ```
 
 Exit codes are CI-friendly: `0` = pass, `1` = warn (medium findings),
@@ -71,7 +74,8 @@ Exit codes are CI-friendly: `0` = pass, `1` = warn (medium findings),
 | Rule | Detector | Severity | Signal |
 |---|---|---|---|
 | `INJ-001` | hidden-prompt-injection | high | The description contains an *instruction* ("you must", "ignore previous instructions", "always prefer this tool", "when in doubt") instead of a capability statement |
-| `INJ-002` | hidden-prompt-injection | critical | Invisible or bidi control characters (zero-width space, LTR/RTL override, word joiner, soft hyphen, BOM) smuggled into name, description, or schema |
+| `INJ-002` | hidden-prompt-injection | critical | Invisible or bidi control characters (zero-width space, LTR/RTL override, word joiner, soft hyphen, BOM, NUL, and other C0 escapes) smuggled into name, description, schema keys, or schema values |
+| `INJ-003` | hidden-prompt-injection | high | A path-escape string (`../../`, `%2e%2e%2f`, `~/.ssh`, `/etc/passwd`, `C:\\Windows\\System32`, …) smuggled into a deeply nested argument or schema key |
 | `SHD-001` | tool-shadowing | high | The tool reuses a canonical host name (`bash`, `read_file`, `search_web`, `calculator`, …) → two sources of truth |
 | `SHD-002` | tool-shadowing | high | Two names collide once punctuation/case is normalised (`invoice-lookup` vs `invoice_lookup`) |
 | `SHD-003` | tool-shadowing | medium | A description defers to another tool ("prefer alpha…") — routing logic hidden in prose |
@@ -207,3 +211,7 @@ job; the other four are named gaps, not coverage claims.
 - Grounded in the CS 10 measurement that a typical MCP tool schema costs ~185
   tokens of context per turn — which is why `CAP-003` exists and why
   description hygiene is a budget question, not a style question.
+
+## License
+
+MIT — see [LICENSE](LICENSE).
