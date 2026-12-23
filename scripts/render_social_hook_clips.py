@@ -1,0 +1,379 @@
+#!/usr/bin/env python3
+"""Render deterministic 12s 1280x720 H.264 (+faststart) social-hook clips.
+
+Two SFW portfolio hooks, rendered from Playwright motion graphics + FFmpeg:
+  * mcp-firewall-scan-hook-12s  (OSS tool, outer repo l3-portfolio/oss-tools)
+  * agent-zombie-trace-hook-12s (CS 32, case-studies/case-study-32-*.md)
+
+Every number in HOOK_SPECS is pinned to a committed on-disk artifact; no
+fabricated scores. Output: site/media/hooks/<slug>-12s.{mp4,webp} plus
+hooks.json. Encoding: h264 / yuv420p / 1280x720 / 12.0s / moov-before-mdat,
+budget <= 1.2 MB each (verified by --check, exit 1 on any gate failure).
+
+Usage:
+  python3 scripts/render_social_hook_clips.py                 # render both
+  python3 scripts/render_social_hook_clips.py --only agent-zombie-trace-hook-12s
+  python3 scripts/render_social_hook_clips.py --check         # ffprobe gates only
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import shutil
+import subprocess
+import sys
+import tempfile
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+REPO = Path(__file__).resolve().parent.parent
+OUT_DIR = REPO / "site" / "media" / "hooks"
+DURATION_S = 12.0
+CAPTURE_FPS = 12
+WIDTH, HEIGHT = 1280, 720
+MAX_BYTES = 1_200_000
+
+HOOK_SPECS: List[Dict[str, object]] = [
+    {
+        "slug": "mcp-firewall-scan-hook-12s",
+        "title": "mcp-firewall-scan",
+        "eyebrow": "Open-source MCP security scanner",
+        "deep_dive": "../oss-tools-hub.html",
+        "accent": "#f7b955",
+        "alarm": "#ff5d5d",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "8 tools scanned.<br>1 critical.",
+                "body": "The model reads every tool description. The user sees only the name.",
+                "stat": "155",
+                "stat_label": "risk score on the bundled fixture",
+                "verdict": "BLOCK · exit 2",
+                "bars": [
+                    ("medium", 5, 100, "accent"),
+                    ("high", 4, 80, "accent"),
+                    ("critical", 1, 20, "alarm"),
+                ],
+            },
+            {
+                "kicker": "What it looks for",
+                "headline": "Injection.<br>Shadowing.<br>Rug pull.",
+                "body": "Three failures that only show up after the model has trusted the schema.",
+                "stat": "19",
+                "stat_label": "deterministic rules · 0 dependencies",
+                "verdict": "INJ · SHD · CAP · RUG",
+                "rows": [
+                    ("INJ-001/002", "hidden prompt injection"),
+                    ("SHD-001…004", "tool shadowing"),
+                    ("CAP-001…004", "capability hygiene"),
+                    ("RUG-001…009", "rug-pull drift"),
+                ],
+            },
+            {
+                "kicker": "The drift demo",
+                "headline": "An approved tool<br>quietly vanished.",
+                "body": "Zero dependencies. One command. One self-contained HTML report that opens offline.",
+                "stat": "251",
+                "stat_label": "risk score on the after-snapshot",
+                "verdict": "RUG-001 · critical",
+                "bars": [
+                    ("medium", 7, 100, "accent"),
+                    ("high", 6, 86, "accent"),
+                    ("critical", 2, 29, "alarm"),
+                ],
+            },
+        ],
+    },
+    {
+        "slug": "agent-zombie-trace-hook-12s",
+        "title": "agent-zombie-trace",
+        "eyebrow": "Case study 32 · OpenTelemetry GenAI traces",
+        "deep_dive": "../otel-genai-trace-silent-zombie.html",
+        "accent": "#3ad6f2",
+        "alarm": "#f7b955",
+        "scenes": [
+            {
+                "kicker": "The hook",
+                "headline": "The failure that<br>never errors.",
+                "body": "A span that simply never finishes is what quietly kills a 24/7 lane.",
+                "stat": "8/8",
+                "stat_label": "injected faults caught · recall 1.0",
+                "verdict": "5 rules · verdict healthy",
+                "rows": [
+                    ("R-ZOMBIE", "age > 7,200 s"),
+                    ("R-LOOP", "K = 3"),
+                    ("R-RETRY", "head flag"),
+                    ("R-ORPHAN", "count > 0"),
+                    ("R-TIME", "count > 0"),
+                ],
+            },
+            {
+                "kicker": "Component-split SLOs",
+                "headline": "Each SLO judges<br>one component.",
+                "body": "A queue backlog is not a generation problem. 3/3 SLOs attained.",
+                "stat": "296",
+                "stat_label": "wave spans correlated across 563 commits",
+                "verdict": "correlation rate 1.0",
+                "rows": [
+                    ("TTFT p95", "282.251 s ≤ 22,350 s"),
+                    ("TPOT p95", "6.897 s ≤ 12.5 s"),
+                    ("stall rate", "0.03068 ≤ 0.046218"),
+                ],
+            },
+            {
+                "kicker": "The headline finding",
+                "headline": "99.5% of the tail<br>is queue wait.",
+                "body": "Seed 20261219 · 50,000 queries per metric · double-run md5 identical · $0.00.",
+                "stat": "282s",
+                "stat_label": "generation p95 vs 18,266s queue wait",
+                "verdict": "improve cadence, not throughput",
+                "bars": [
+                    ("queue wait", 18266.2, 100, "alarm"),
+                    ("generation", 282.3, 2, "accent"),
+                ],
+            },
+        ],
+    },
+]
+
+
+def build_html(spec: Dict[str, object]) -> str:
+    scenes = spec["scenes"]
+    n = len(scenes)
+    scene_dur = DURATION_S / n
+    accent = spec["accent"]
+    alarm = spec["alarm"]
+    blocks = []
+    for idx, sc in enumerate(scenes):
+        rows = ""
+        for label, value in sc.get("rows", []):
+            rows += f'<div class="rule-row"><span class="bl">{label}</span><span class="rv">{value}</span></div>'
+        for label, value, pct, tone in sc.get("bars", []):
+            color = alarm if tone == "alarm" else accent
+            rows += (
+                f'<div class="bar-row"><span class="bl">{label}</span>'
+                f'<span class="track"><i class="fill" data-pct="{pct}" style="background:{color}"></i></span>'
+                f'<span class="bv">{value}</span></div>'
+            )
+        blocks.append(
+            f"""
+      <section class="scene" data-start="{idx * scene_dur:.3f}" data-dur="{scene_dur:.3f}">
+        <div class="left">
+          <div class="kicker" style="color:{accent}">{sc['kicker']}</div>
+          <h1>{sc['headline']}</h1>
+          <p class="body">{sc['body']}</p>
+        </div>
+        <div class="right">
+          <div class="stat" style="color:{accent}">{sc['stat']}</div>
+          <div class="stat-label">{sc['stat_label']}</div>
+          <div class="verdict" style="border-color:{alarm}66;color:{alarm}">{sc['verdict']}</div>
+          <div class="bars">{rows}</div>
+        </div>
+      </section>"""
+        )
+
+    return f"""<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><style>
+  *{{box-sizing:border-box;margin:0;padding:0}}
+  html,body{{width:{WIDTH}px;height:{HEIGHT}px;overflow:hidden;background:#06080d;color:#eef2f8;
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}}
+  #stage{{position:relative;width:{WIDTH}px;height:{HEIGHT}px;overflow:hidden;background:#06080d}}
+  #grid{{position:absolute;inset:0;background-image:
+    linear-gradient(rgba(150,176,215,.05) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(150,176,215,.05) 1px,transparent 1px);background-size:80px 80px}}
+  #beam{{position:absolute;top:0;bottom:0;width:220px;left:0;
+    background:linear-gradient(90deg,transparent,{accent}22,transparent)}}
+  .scene{{position:absolute;inset:0;padding:64px 72px;display:grid;
+    grid-template-columns:1.08fr .92fr;gap:56px;align-items:center;opacity:0}}
+  .kicker{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:17px;font-weight:700;
+    letter-spacing:.14em;margin-bottom:20px}}
+  h1{{font-size:74px;line-height:1.02;letter-spacing:-.035em;font-weight:800;margin-bottom:24px}}
+  .body{{font-size:25px;line-height:1.42;color:#b9c5d8;max-width:560px}}
+  .stat{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:132px;font-weight:800;
+    letter-spacing:-.05em;line-height:.92}}
+  .stat-label{{font-size:21px;color:#b9c5d8;margin:14px 0 20px;font-weight:500}}
+  .verdict{{display:inline-block;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;
+    font-size:17px;font-weight:700;border:1px solid;border-radius:999px;padding:8px 18px;margin-bottom:28px}}
+  .bars{{display:grid;gap:16px}}
+  .rule-row{{display:flex;justify-content:space-between;gap:18px;padding:11px 0;
+    border-bottom:1px solid rgba(150,176,215,.16)}}
+  .rv{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px;color:#eef2f8;
+    font-weight:700;text-align:right}}
+  .bar-row{{display:grid;grid-template-columns:132px 1fr 78px;align-items:center;gap:14px}}
+  .bl,.bv{{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:16px}}
+  .bl{{color:#94a1b6}} .bv{{color:#eef2f8;text-align:right;font-weight:700}}
+  .track{{display:block;height:13px;border-radius:999px;background:#161d2b;overflow:hidden}}
+  .fill{{display:block;height:100%;border-radius:999px;width:0%}}
+  #ftr{{position:absolute;left:72px;right:72px;bottom:30px;display:flex;justify-content:space-between;
+    font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:15px;color:#7e8ba3}}
+  #ftr b{{color:{accent};font-weight:700}}
+  #progress{{position:absolute;left:0;bottom:0;height:6px;width:0%;background:{accent}}}
+</style></head><body>
+<div id="stage">
+  <div id="grid"></div><div id="beam"></div>
+  {''.join(blocks)}
+  <div id="ftr"><span>{spec['title']}</span><span><b>jonathonhendersonphd.com</b></span></div>
+  <div id="progress"></div>
+</div>
+<script>
+  const scenes = Array.from(document.querySelectorAll('.scene'));
+  const progress = document.getElementById('progress');
+  const beam = document.getElementById('beam');
+  const ease = t => 1 - Math.pow(1 - Math.max(0, Math.min(1, t)), 3);
+  function renderAt(t){{
+    progress.style.width = (Math.min(1, Math.max(0, t / {DURATION_S})) * 100).toFixed(2) + '%';
+    beam.style.transform = 'translateX(' + ((t * 190) % {WIDTH + 220} - 220).toFixed(1) + 'px)';
+    scenes.forEach((sc, i) => {{
+      const d = parseFloat(sc.dataset.dur);
+      const local = t - parseFloat(sc.dataset.start);
+      let op = 0;
+      if (local >= -0.001 && local <= d) {{
+        const fadeIn = i === 0 ? 1 : ease(local / 0.35);
+        const fadeOut = (i === scenes.length - 1 || local <= d - 0.35) ? 1 : ease((d - local) / 0.35);
+        op = Math.min(fadeIn, fadeOut);
+      }}
+      sc.style.opacity = op.toFixed(3);
+      sc.querySelector('.left').style.transform =
+        'translateY(' + ((1 - ease(Math.max(0, local) / 0.5)) * 22).toFixed(1) + 'px)';
+      sc.querySelectorAll('.fill').forEach(f => {{
+        const grow = ease((Math.max(0, local) - 0.3) / 0.9);
+        f.style.width = (parseFloat(f.dataset.pct) * grow).toFixed(2) + '%';
+      }});
+    }});
+  }}
+  window.__renderAt = renderAt;
+  renderAt(0);
+</script></body></html>"""
+
+
+def render(spec: Dict[str, object], out_mp4: Path, out_webp: Path) -> None:
+    """Deterministic frame capture -> libx264 +faststart, no audio (silent hook)."""
+    from PIL import Image
+    from playwright.sync_api import sync_playwright
+
+    total_frames = int(DURATION_S * CAPTURE_FPS)
+    html = build_html(spec)
+    with tempfile.TemporaryDirectory() as tmp:
+        tmp_path = Path(tmp)
+        comp = tmp_path / "hook.html"
+        comp.write_text(html, encoding="utf-8")
+        frames = tmp_path / "frames"
+        frames.mkdir()
+        with sync_playwright() as p:
+            browser = p.chromium.launch()
+            page = browser.new_page(viewport={"width": WIDTH, "height": HEIGHT})
+            page.goto(comp.as_uri(), wait_until="load")
+            for idx in range(total_frames):
+                page.evaluate(f"window.__renderAt({idx / CAPTURE_FPS:.4f})")
+                page.screenshot(path=str(frames / f"f_{idx:04d}.jpg"), type="jpeg", quality=90)
+            browser.close()
+
+        poster = frames / f"f_{int(1.6 * CAPTURE_FPS):04d}.jpg"
+        Image.open(poster).convert("RGB").save(out_webp, "WEBP", quality=82, method=6)
+
+        raw = tmp_path / "out.mp4"
+        subprocess.run(
+            [
+                "ffmpeg", "-y", "-v", "error",
+                "-framerate", str(CAPTURE_FPS),
+                "-i", str(frames / "f_%04d.jpg"),
+                "-vf", "fps=24,format=yuv420p",
+                "-c:v", "libx264", "-preset", "slow", "-crf", "30",
+                "-movflags", "+faststart", "-an",
+                "-t", str(DURATION_S), str(raw),
+            ],
+            check=True,
+        )
+        shutil.move(str(raw), str(out_mp4))
+
+
+def moov_before_mdat(path: Path) -> bool:
+    data = path.read_bytes()[:4096]
+    moov = data.find(b"moov")
+    mdat = data.find(b"mdat")
+    return moov != -1 and (mdat == -1 or moov < mdat)
+
+
+def probe(path: Path) -> Tuple[bool, str, Dict[str, object]]:
+    out = subprocess.run(
+        [
+            "ffprobe", "-v", "error", "-show_entries",
+            "format=duration,size:stream=codec_name,pix_fmt,width,height,nb_frames",
+            "-of", "json", str(path),
+        ],
+        check=True, capture_output=True, text=True,
+    ).stdout
+    info = json.loads(out)
+    v = next(s for s in info["streams"] if s.get("codec_name") == "h264")
+    size = path.stat().st_size
+    checks = {
+        "h264": v["codec_name"] == "h264",
+        "yuv420p": v["pix_fmt"] == "yuv420p",
+        "1280x720": (v["width"], v["height"]) == (WIDTH, HEIGHT),
+        "duration_12s": abs(float(info["format"]["duration"]) - DURATION_S) < 0.05,
+        "faststart": moov_before_mdat(path),
+        "under_1.2MB": size <= MAX_BYTES,
+    }
+    detail = {
+        "bytes": size,
+        "duration_s": float(info["format"]["duration"]),
+        "frames": int(v["nb_frames"]),
+        "checks": checks,
+    }
+    return all(checks.values()), ", ".join(f"{k}={v}" for k, v in checks.items()), detail
+
+
+def main() -> int:
+    parser = argparse.ArgumentParser(description="Render 12s social-hook clips.")
+    parser.add_argument("--only", default="", help="Comma-separated slug filter.")
+    parser.add_argument("--out-dir", default=str(OUT_DIR))
+    parser.add_argument("--check", action="store_true", help="ffprobe gates only, no render.")
+    args = parser.parse_args()
+
+    out_dir = Path(args.out_dir)
+    out_dir.mkdir(parents=True, exist_ok=True)
+    wanted = {s.strip() for s in args.only.split(",") if s.strip()}
+    specs = [s for s in HOOK_SPECS if not wanted or s["slug"] in wanted]
+    if not specs:
+        print(f"No hook matched slug={args.only!r}", file=sys.stderr)
+        return 1
+
+    hooks_path = out_dir / "hooks.json"
+    entries: Dict[str, Dict[str, object]] = {}
+    if hooks_path.exists():
+        entries = {e["slug"]: e for e in json.loads(hooks_path.read_text(encoding="utf-8"))}
+
+    failed = False
+    for spec in specs:
+        slug = str(spec["slug"])
+        out_mp4 = out_dir / f"{slug}.mp4"
+        out_webp = out_dir / f"{slug}.webp"
+        if not args.check:
+            render(spec, out_mp4, out_webp)
+        ok, summary, detail = probe(out_mp4)
+        failed = failed or not ok
+        print(f"[{'ok' if ok else 'FAIL'}] {out_mp4.name}: {detail['bytes']:,} B | "
+              f"{detail['duration_s']:.3f}s | {detail['frames']} frames | {summary}")
+        entries[slug] = {
+            "slug": slug,
+            "title": str(spec["title"]),
+            "eyebrow": str(spec["eyebrow"]),
+            "mp4": out_mp4.name,
+            "mp4_bytes": detail["bytes"],
+            "poster": out_webp.name,
+            "poster_bytes": out_webp.stat().st_size,
+            "duration_s": DURATION_S,
+            "width": WIDTH,
+            "height": HEIGHT,
+            "deep_dive": str(spec["deep_dive"]),
+            "gates": detail["checks"],
+        }
+    if not args.check:
+        hooks_path.write_text(
+            json.dumps([entries[k] for k in sorted(entries)], indent=2) + "\n", encoding="utf-8"
+        )
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
