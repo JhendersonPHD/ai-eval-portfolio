@@ -151,6 +151,19 @@ def load_manifest(site: Path) -> List[Dict[str, Any]]:
         encoding="utf-8"))
 
 
+def _expected_dims(entry: Optional[Dict[str, Any]]) -> Tuple[str, str]:
+    """Expected og:video dimensions for a manifest entry: the entry's declared
+    width/height (h3_generation for H3 hook clips) when present, else the
+    ffprobe-pinned 1280x720 default every explainer video uses."""
+    if entry is not None:
+        for src in (entry.get("h3_generation"), entry):
+            if isinstance(src, dict):
+                w, h = src.get("width"), src.get("height")
+                if w and h:
+                    return str(w), str(h)
+    return VIDEO_WIDTH, VIDEO_HEIGHT
+
+
 def videoobject_descriptions(index_html: str) -> Dict[str, str]:
     """name -> description map from every VideoObject in the page's JSON-LD."""
     out: Dict[str, str] = {}
@@ -299,11 +312,12 @@ def scan(site: Path) -> Dict[str, Any]:
             if vtype is None or vtype != VIDEO_TYPE:
                 add(rel, vtype_line or sec_line, "og_video_type_mismatch",
                     f"og:video:type expected {VIDEO_TYPE!r}, got {vtype!r}")
-            if (vwidth is None or vwidth != VIDEO_WIDTH
-                    or vheight is None or vheight != VIDEO_HEIGHT):
+            exp_w, exp_h = _expected_dims(entry)
+            if (vwidth is None or vwidth != exp_w
+                    or vheight is None or vheight != exp_h):
                 add(rel, vw_line or vh_line or sec_line,
                     "og_video_dim_mismatch",
-                    f"og:video dimensions expected {VIDEO_WIDTH}x{VIDEO_HEIGHT}"
+                    f"og:video dimensions expected {exp_w}x{exp_h}"
                     f", got {vwidth!r}x{vheight!r}")
             if entry is not None:
                 poster = SITE_BASE + "/media/videos/" + str(entry["poster"])

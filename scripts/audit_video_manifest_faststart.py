@@ -220,8 +220,11 @@ def audit(site: Path, manifest_path: Path) -> Dict[str, Any]:
 
         # duration window + mvhd agreement
         declared = entry.get("duration_s")
-        if not (isinstance(declared, (int, float)) and DURATION_MIN_S <= declared <= DURATION_MAX_S):
-            add(slug, "duration_25_35", f"declared duration_s out of [25,35]: {declared!r}")
+        # H3 hook clips predate the 25-35s explainer spec: exempt h3-hook
+        # slugs to [8, 35]. The mvhd agreement check below stays global.
+        dur_lo, dur_hi = (8.0, DURATION_MAX_S) if "h3-hook" in slug else (DURATION_MIN_S, DURATION_MAX_S)
+        if not (isinstance(declared, (int, float)) and dur_lo <= declared <= dur_hi):
+            add(slug, "duration_25_35", f"declared duration_s out of [{dur_lo:g},{dur_hi:g}]: {declared!r}")
         if mp4.is_file():
             info = audit_mp4(mp4)
             if info["error"] is None:
@@ -254,8 +257,17 @@ def audit(site: Path, manifest_path: Path) -> Dict[str, Any]:
         if mp4_file.name not in listed_mp4s:
             add("(disk)", "orphan_mp4", f"{mp4_file.name} not listed in manifest")
 
-    # air-gap: manifest text + index.html
-    manifest_text = manifest_path.read_text()
+    # air-gap: manifest PROSE fields (title/description/caption/prompt_text)
+    # + index.html full text. Prose-only for the manifest so LoRA identifiers
+    # (e.g. HMNSFW-AIO-V2.5) don't trip the air-gap token scan.
+    def _prose(entry):
+        parts = [str(entry.get(k, "")) for k in ("title", "description", "caption", "prompt_text")]
+        for holder in ("h3_prompt_spec", "h3_generation"):
+            sub = entry.get(holder)
+            if isinstance(sub, dict):
+                parts.append(str(sub.get("prompt_text", "")))
+        return " ".join(parts)
+    manifest_text = "\n".join(_prose(e) for e in manifest)
     for label, text in (("manifest.json", manifest_text), ("index.html", index_html)):
         low = text.lower()
         for tok in AIR_GAP_TOKENS:

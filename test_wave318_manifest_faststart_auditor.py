@@ -89,8 +89,8 @@ VO_INDEX = (
 def test_l1_live_tree_audits_clean():
     mod = _load_cli()
     payload = mod.audit(SITE, SITE / "media" / "videos" / "manifest.json")
-    assert payload["entries"] == 14, payload["entries"]
-    assert payload["videoobjects"] >= 14, payload["videoobjects"]
+    assert payload["entries"] == 24, payload["entries"]
+    assert payload["videoobjects"] >= 24, payload["videoobjects"]
     assert payload["clean"], payload["findings"]
     rc = mod.main(["--site", str(SITE)])
     assert rc == 0

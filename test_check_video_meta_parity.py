@@ -225,7 +225,7 @@ def test_live_site_is_clean():
 
 def test_live_site_relations():
     payload = MOD.scan(_SITE)
-    assert payload["manifest_entries"] == 14
+    assert payload["manifest_entries"] == 24
     assert payload["sitemap_video_blocks"] == payload["manifest_entries"]
     assert payload["pages_with_og_video"] >= payload["manifest_entries"]
     assert MOD.INDEX_VIDEO_SLUG + ".mp4" in (

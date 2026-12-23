@@ -156,9 +156,9 @@ def test_l6_real_dogfood_and_cwd_independence(tmp_path: Path) -> None:
     p = run_cli("--json")
     assert p.returncode == 0, p.stdout
     r = json.loads(p.stdout)
-    assert r["video_entries"] == 14
-    assert r["manifest_entries"] == 14
-    assert r["coverage"] == "14/14"
+    assert r["video_entries"] == 24
+    assert r["manifest_entries"] == 24
+    assert r["coverage"] == "24/24"
     assert r["findings"] == []
     # cwd independence: absolute args from an unrelated cwd -> identical bytes
     q = run_cli(*fixture_args(), cwd=tmp_path)
