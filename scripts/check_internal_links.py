@@ -71,6 +71,12 @@ def classify(value: str) -> str:
     for prefix, label in _SKIP_PREFIXES:
         if low.startswith(prefix):
             return "skip:" + label
+    # W222: inline-script string concatenations ("' + tool.study + '") are JS
+    # expressions, not markup — they cannot be resolved statically and were
+    # reported as broken links on oss-tools-hub.html. Browser DOM is ground
+    # truth for those (tools/…playwright audits).
+    if "'" in v and "+" in v:
+        return "skip:js-expression"
     return "file"
 
 
