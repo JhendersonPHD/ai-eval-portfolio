@@ -56,7 +56,11 @@ scan = _af.scan
 audit = _la.audit
 
 FROZEN_DIR_INDEX_MISSING = 8
-FROZEN_ORPHAN_PAGES = 14
+FROZEN_ORPHAN_PAGES = 16
+# W390 drift disclosure: +2 orphan pages (cua-ruler-bench-walkthrough,
+# h3-video-eval-walkthrough) — reachable only through the hub's DOM-built
+# walk: JS field, invisible to the literal <a href> audit (the
+# W389-ORPHAN-DOM-AWARENESS lead). 14 -> 16; the law stays frozen + honest.
 
 
 def test_p1_site_wide_scan_clean_and_rc0():

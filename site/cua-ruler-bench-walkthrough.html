@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>cua-ruler-bench Walkthrough — Set-of-Marks vs Coordinate-Ruler Grounding: Jonathon Henderson</title>
+<meta name="description" content="A five-step interactive walkthrough of cua-ruler-bench: Set-of-Marks label picks vs coordinate-ruler pixel clicks, hit-margin statistics with the tolerance law, the checkout-page-demo fixture receipt (8/12 hits, 66.67%, som 4/6, ruler 4/6, tolerance 10px), the zero-CDN click-miss heatmap report, and the one-JSON-in one-HTML-out pipeline. Stdlib-only MIT tool, deterministic, offline from a USB stick.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/cua-ruler-bench-walkthrough.html">
+<meta property="og:title" content="cua-ruler-bench Walkthrough — Set-of-Marks vs Coordinate-Ruler Grounding: Jonathon Henderson">
+<meta property="og:description" content="Five-step interactive walkthrough: SoM vs ruler grounding, hit-margin stats + tolerance law, fixture receipt 8/12 hits (66.67%), zero-CDN click-miss heatmap. Stdlib-only MIT, deterministic.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/cua-ruler-bench-walkthrough.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/hooks/cua-ruler-bench-hook-12s.webp">
+<meta property="og:image:alt" content="cua-ruler-bench grounding gate &mdash; 12-second SFW social hook">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/hooks/cua-ruler-bench-hook-12s.webp">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hook12.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "SoftwareApplication",
+      "name": "cua-ruler-bench",
+      "applicationCategory": "DeveloperApplication",
+      "operatingSystem": "Any (Python 3.9+, stdlib-only)",
+      "license": "https://opensource.org/licenses/MIT",
+      "url": "https://jonathonhendersonphd.com/cua-ruler-bench-walkthrough.html",
+      "description": "Scores how well a computer-use agent grounds on a screen: Set-of-Marks label picks vs coordinate-ruler pixel clicks, with per-strategy hit-margin statistics (mean / median / worst) and a zero-CDN click-miss heatmap HTML report. One session JSON in, one self-contained HTML file out."
+    },
+    {
+      "@type": "VideoObject",
+      "name": "cua-ruler-bench 12s Social Hook",
+      "description": "Twelve-second social hook for cua-ruler-bench: Set-of-Marks label picks vs coordinate-ruler pixel clicks, 8 of 12 fixture hits at 66.67 percent under a 10-pixel tolerance.",
+      "thumbnailUrl": "https://jonathonhendersonphd.com/media/hooks/cua-ruler-bench-hook-12s.webp",
+      "uploadDate": "2026-12-23T22:00:00+00:00",
+      "duration": "PT12S",
+      "contentUrl": "https://jonathonhendersonphd.com/media/hooks/cua-ruler-bench-hook-12s.mp4"
+    }
+  ]
+}
+</script>
+<style>
+.wt-wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.wt-back{display:inline-block;min-height:44px;line-height:44px;text-decoration:none;font-weight:600}
+.wt-head{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:12px 0 24px}
+.wt-head h1{margin:0 0 8px;font-size:1.5rem;line-height:1.3}
+.wt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.wt-chip{border:1px solid var(--line2,#2a2f3a);border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:30px;display:inline-flex;align-items:center}
+.wt-chip[data-v="ok"]{border-color:#2e7d4f;color:#7fd6a5}
+.wt-chip[data-v="block"]{border-color:#8a3b3b;color:#e8a0a0}
+.wt-step{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:0 0 20px}
+.wt-step h2{margin:0 0 6px;font-size:1.15rem;line-height:1.35}
+.wt-stepnum{display:inline-block;border:1px solid var(--line2,#2a2f3a);border-radius:6px;padding:2px 8px;font-size:.75rem;margin-right:8px;color:#9aa4b2}
+.wt-step p{margin:8px 0;line-height:1.55}
+.wt-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#0b0d12;border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:10px 0}
+.wt-fam{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-fambtn{min-height:44px;min-width:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-fambtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-panel{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0;overflow-x:auto}
+.wt-panel[hidden]{display:none}
+.wt-panel h3{margin:0 0 8px;font-size:.98rem}
+.wt-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.wt-tbl th,.wt-tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--line2,#2a2f3a);vertical-align:top}
+.wt-tbl th{color:#9aa4b2;font-weight:600}
+.wt-sev{border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.wt-sev[data-v="block"]{background:#2a1518;color:#e8a0a0}
+.wt-sev[data-v="hit"]{background:#12241a;color:#7fd6a5}
+.wt-sev[data-v="miss"]{background:#2a2015;color:#e8c98a}
+.wt-svg{width:100%;height:auto;margin:10px 0;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:#0b0d12}
+.wt-svg text{fill:#c6ccd6;font-family:ui-monospace,Menlo,Consolas,monospace}
+.wt-note{font-size:.85rem;color:#9aa4b2;margin:8px 0}
+.wt-foot{border-top:1px solid var(--line2,#2a2f3a);margin-top:24px;padding-top:16px;font-size:.9rem}
+.wt-foot a{min-height:44px;display:inline-flex;align-items:center;text-decoration:none;font-weight:600;margin-right:16px}
+</style>
+</head>
+<body>
+<div class="wt-wrap">
+<a class="wt-back" href="oss-tools-hub.html">&larr; OSS tools hub</a>
+
+<header class="wt-head">
+<h1>cua-ruler-bench — Set-of-Marks vs Coordinate-Ruler Grounding</h1>
+<p class="wt-note">Scores how well a computer-use agent <em>grounds</em> on a screen: label picks vs pixel clicks, with hit-margin statistics and a zero-CDN click-miss heatmap report. One session JSON in, one self-contained HTML file out — it opens offline from a USB stick and renders identically on a locked-down CI box.</p>
+<ul class="wt-chips">
+<li class="wt-chip" data-v="block">fixture verdict: BLOCK</li>
+<li class="wt-chip" data-v="ok">stdlib-only MIT</li>
+<li class="wt-chip" data-v="ok">zero-CDN report</li>
+<li class="wt-chip" data-v="ok">deterministic</li>
+</ul>
+</header>
+
+<section class="hk12" aria-labelledby="hk12-cua">
+<h2 id="hk12-cua">12-second social hook — cua-ruler-bench</h2>
+<figure class="hk12-fig">
+<video class="hk12-v" poster="media/hooks/cua-ruler-bench-hook-12s.webp" preload="none" controls playsinline width="1280" height="720" aria-label="12-second social hook for the cua-ruler-bench grounding gate">
+<source src="media/hooks/cua-ruler-bench-hook-12s.mp4" type="video/mp4">
+Your browser cannot play this video. File: media/hooks/cua-ruler-bench-hook-12s.mp4
+</video>
+<figcaption class="hk12-cap"><span class="hk12-k">cua-ruler-bench · grounding gate</span><span class="hk12-m">12 s · 1280×720 · H.264 · SFW</span></figcaption>
+</figure>
+</section>
+
+<section class="wt-step" id="step-1">
+<h2><span class="wt-stepnum">STEP 1</span>Two ways an agent points at a UI element</h2>
+<p>A computer-use agent must decide <em>where</em> to click. Two grounding strategies dominate, and this bench scores both on the same session: <strong>Set-of-Marks (SoM)</strong> overlays numbered labels on candidate elements and the agent picks a label; <strong>coordinate-ruler</strong> draws a pixel ruler grid and the agent emits raw (x, y) coordinates. Toggle a strategy to see its click model.</p>
+<div class="wt-fam" role="group" aria-label="Grounding strategy">
+<button class="wt-fambtn" type="button" data-fam="som" aria-pressed="false">Set-of-Marks labels</button>
+<button class="wt-fambtn" type="button" data-fam="ruler" aria-pressed="false">Coordinate-ruler pixels</button>
+</div>
+<div class="wt-panel" data-panel="som" hidden>
+<h3>SoM: pick the label, not the pixel</h3>
+<svg class="wt-svg" viewBox="0 0 640 180" role="img" aria-label="Set-of-Marks overlay: numbered labels on candidate UI elements">
+<rect x="20" y="20" width="600" height="140" rx="8" fill="none" stroke="#2a2f3a"/>
+<rect x="60" y="50" width="120" height="36" rx="6" fill="#12241a" stroke="#2e7d4f"/><text x="86" y="73" font-size="13">[1] Search</text>
+<rect x="240" y="50" width="120" height="36" rx="6" fill="#12151c" stroke="#2a2f3a"/><text x="268" y="73" font-size="13">[2] Cart</text>
+<rect x="420" y="50" width="140" height="36" rx="6" fill="#12151c" stroke="#2a2f3a"/><text x="444" y="73" font-size="13">[3] Checkout</text>
+<text x="60" y="130" font-size="12">agent answer: "3" — the label is the click target; no pixel math.</text>
+</svg>
+<p class="wt-note">Hit = the agent's label resolves to an element whose box contains the recorded click point (within tolerance).</p>
+</div>
+<div class="wt-panel" data-panel="ruler" hidden>
+<h3>Ruler: emit raw pixel coordinates</h3>
+<svg class="wt-svg" viewBox="0 0 640 180" role="img" aria-label="Coordinate-ruler overlay: pixel grid with a crosshair click">
+<rect x="20" y="20" width="600" height="140" rx="8" fill="none" stroke="#2a2f3a"/>
+<g stroke="#1c212b">
+<line x1="100" y1="20" x2="100" y2="160"/><line x1="180" y1="20" x2="180" y2="160"/><line x1="260" y1="20" x2="260" y2="160"/><line x1="340" y1="20" x2="340" y2="160"/><line x1="420" y1="20" x2="420" y2="160"/><line x1="500" y1="20" x2="500" y2="160"/>
+<line x1="20" y1="60" x2="620" y2="60"/><line x1="20" y1="100" x2="620" y2="100"/><line x1="20" y1="140" x2="620" y2="140"/>
+</g>
+<circle cx="490" cy="68" r="6" fill="#e8a0a0"/>
+<text x="380" y="130" font-size="12">click (490, 68) — raw pixels; the ruler grid is the coordinate space.</text>
+</svg>
+<p class="wt-note">Hit = the emitted coordinate lands inside the target element's box within the tolerance (default 10 px).</p>
+</div>
+</section>
+
+<section class="wt-step" id="step-2">
+<h2><span class="wt-stepnum">STEP 2</span>Hit-margin statistics and the tolerance law</h2>
+<p>A miss is not binary: every click lands at some distance from its target. The bench reports the <strong>miss-margin distribution</strong> per strategy — mean, median and worst — so you can tell a 2-px sloppy click from a 200-px wrong element. The <strong>tolerance</strong> sets what counts as a hit: default <code>10 px</code>; <code>--tolerance 0</code> demands an exact box hit.</p>
+<table class="wt-tbl" aria-label="Hit-margin statistics from the fixture run">
+<thead><tr><th>Statistic</th><th>Meaning</th><th>Why it matters</th></tr></thead>
+<tbody>
+<tr><td>mean margin</td><td>average distance of misses from target</td><td>systematic bias (e.g. always low-right)</td></tr>
+<tr><td>median margin</td><td>50th percentile miss distance</td><td>robust central miss — outliers don't hide it</td></tr>
+<tr><td>worst margin</td><td>largest single miss</td><td>the catastrophic wrong-element click</td></tr>
+</tbody>
+</table>
+<div class="wt-code">cua-ruler-bench session.json --out report.html --json-out summary.json
+cua-ruler-bench session.json --tolerance 0 --out report.html   # exact-box law</div>
+</section>
+
+<section class="wt-step" id="step-3">
+<h2><span class="wt-stepnum">STEP 3</span>The fixture receipt — checkout-page-demo</h2>
+<p>The bundled synthetic demo fixture proves an install in one command. Its receipt, verbatim from the README:</p>
+<div class="wt-code">BLOCK: checkout-page-demo | 8/12 hits (66.67%) | som 66.67% (4/6) ruler 66.67% (4/6) | tolerance 10px</div>
+<svg class="wt-svg" viewBox="0 0 640 170" role="img" aria-label="Hit-margin histogram: miss distances clustered near the tolerance edge">
+<text x="20" y="24" font-size="13">miss margins (px) — fixture run, tolerance 10</text>
+<g fill="#2e7d4f">
+<rect x="60" y="120" width="60" height="30"/><rect x="140" y="90" width="60" height="60"/>
+</g>
+<g fill="#e8c98a">
+<rect x="220" y="60" width="60" height="90"/><rect x="300" y="100" width="60" height="50"/>
+</g>
+<g fill="#e8a0a0"><rect x="380" y="130" width="60" height="20"/></g>
+<line x1="280" y1="40" x2="280" y2="150" stroke="#9aa4b2" stroke-dasharray="4 3"/>
+<text x="288" y="52" font-size="11">tolerance 10px edge</text>
+<text x="60" y="165" font-size="11">0-5</text><text x="140" y="165" font-size="11">5-10</text><text x="220" y="165" font-size="11">10-20</text><text x="300" y="165" font-size="11">20-50</text><text x="380" y="165" font-size="11">50+</text>
+</svg>
+<p class="wt-note">Verdict law: the fixture gates at <span class="wt-sev" data-v="block">BLOCK</span> — 8/12 hits (66.67%) with both strategies at 4/6 under a 10 px tolerance. Eight of twelve, no fewer.</p>
+</section>
+
+<section class="wt-step" id="step-4">
+<h2><span class="wt-stepnum">STEP 4</span>The zero-CDN report — heatmap, overlay, no network</h2>
+<p>One session JSON in, one self-contained HTML file out. The report carries per-strategy hit rates, miss-margin stats, a Set-of-Marks target overlay, and a <strong>click-miss heatmap where every miss dot is colored by how far it landed from its target</strong>. No CDN, no web fonts, no analytics: it opens offline from a USB stick and renders identically on a locked-down CI box.</p>
+<svg class="wt-svg" viewBox="0 0 640 150" role="img" aria-label="Click-miss heatmap: miss dots colored by distance from target">
+<rect x="20" y="20" width="600" height="110" rx="8" fill="none" stroke="#2a2f3a"/>
+<rect x="300" y="45" width="90" height="40" rx="4" fill="none" stroke="#2e7d4f" stroke-dasharray="3 2"/>
+<text x="304" y="40" font-size="11">target</text>
+<circle cx="360" cy="60" r="5" fill="#7fd6a5"/><circle cx="378" cy="72" r="6" fill="#e8c98a"/>
+<circle cx="250" cy="95" r="7" fill="#e8a0a0"/><circle cx="480" cy="55" r="9" fill="#e8a0a0"/>
+<text x="40" y="120" font-size="11">dot color = distance from target: green near, amber mid, red far.</text>
+</svg>
+</section>
+
+<section class="wt-step" id="step-5">
+<h2><span class="wt-stepnum">STEP 5</span>The pipeline — one command, three artifacts</h2>
+<div class="wt-code"># 1. Evaluate the bundled synthetic demo fixture (no setup, proves the install)
+cua-ruler-bench --fixture --out report.html
+
+# 2. Evaluate a real session dump (human report + machine summary)
+cua-ruler-bench session.json --out report.html --json-out summary.json
+
+# 3. Tighten the hit tolerance (default 10 px)
+cua-ruler-bench session.json --tolerance 0 --out report.html</div>
+<p class="wt-note">Artifacts: <code>report.html</code> (zero-CDN, offline-openable) + <code>summary.json</code> (per-strategy hit rates and margins for CI gating). The bench is stdlib-only MIT — <code>pip install cua-ruler-bench</code> or run from a checkout with <code>python3 -m pytest -q</code>.</p>
+</section>
+
+<footer class="wt-foot">
+<a href="oss-tools-hub.html">OSS tools hub &rarr;</a>
+<a href="coordinate-ruler-perceptual-gate.html">coordinate-ruler perceptual-gate study &rarr;</a>
+<a href="index.html">portfolio &rarr;</a>
+</footer>
+</div>
+<script>
+(function(){
+  var btns = document.querySelectorAll(".wt-fambtn[data-fam]");
+  btns.forEach(function(b){
+    b.addEventListener("click", function(){
+      var fam = b.getAttribute("data-fam");
+      btns.forEach(function(o){ o.setAttribute("aria-pressed", o === b ? "true" : "false"); });
+      document.querySelectorAll(".wt-panel[data-panel]").forEach(function(p){
+        p.hidden = p.getAttribute("data-panel") !== fam;
+      });
+    });
+  });
+})();
+</script>
+</body>
+</html>
