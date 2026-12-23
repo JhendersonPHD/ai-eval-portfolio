@@ -13,7 +13,7 @@
 | cua-ruler-bench | 0.1.0 | ✓ LAUNCH READY | 51 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | h3-video-eval | 0.1.0 | ✓ LAUNCH READY | 72 | 0 | 0 | +40 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | jepa-occlusion-probe | 0.1.0 | ✓ LAUNCH READY | 79 | 0 | 0 | +33 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
-| judge-drift-check | 0.3.0 | ✓ LAUNCH READY | 63 | 0 | 0 | +21 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
+| judge-drift-check | 0.3.0 | ✓ LAUNCH READY | 91 | 0 | 0 | +28 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | kv-slo-bench | 0.1.0 | ✓ LAUNCH READY | 51 | 0 | 0 | +10 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 7 |
 | mcp-firewall-scan | 0.1.0 | ✓ LAUNCH READY | 23 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `docs/TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | rag-injection-fuzz | 0.1.0 | ✓ LAUNCH READY | 60 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
@@ -24,7 +24,7 @@
 - `cua-ruler-bench` — `51 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `h3-video-eval` — `72 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `jepa-occlusion-probe` — `79 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
-- `judge-drift-check` — `63 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
+- `judge-drift-check` — `91 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `kv-slo-bench` — `51 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `mcp-firewall-scan` — `23 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `rag-injection-fuzz` — `60 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
@@ -37,7 +37,7 @@ Prior matrix parsed from `SUITE-VERIFICATION-MATRIX.md` (header-driven; Δ = now
 - `cua-ruler-bench`: prior 51p → now 51p (Δ+0)
 - `h3-video-eval`: prior 32p → now 72p (Δ+40)
 - `jepa-occlusion-probe`: prior 46p → now 46p (Δ+0)
-- `judge-drift-check`: prior 42p → now 63p (Δ+21)
+- `judge-drift-check`: prior 63p → now 91p (Δ+28)
 - `kv-slo-bench`: prior 41p → now 51p (Δ+10)
 - `mcp-firewall-scan`: prior 23p → now 23p (Δ+0)
 - `rag-injection-fuzz`: prior 60p → now 60p (Δ+0)

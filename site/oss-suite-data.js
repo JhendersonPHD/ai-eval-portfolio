@@ -87,11 +87,15 @@ window.__OSS_SUITE__={
     {
      "href": "eval-drift-judge-bias-explorer.html",
      "label": "Judge-bias explorer"
+    },
+    {
+     "href": "judge-drift-check-walkthrough.html",
+     "label": "Interactive drift walkthrough"
     }
    ],
    "failed": 0,
    "id": "judge-drift-check",
-   "passed": 63,
+   "passed": 91,
    "verdict": "launch_ready",
    "version": "0.3.0"
   },
@@ -157,7 +161,7 @@ window.__OSS_SUITE__={
   "failed": 0,
   "launch_ready": 8,
   "packages": 8,
-  "passed": 492
+  "passed": 520
  },
  "wave": null
 };

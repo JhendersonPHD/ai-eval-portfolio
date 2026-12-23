@@ -13,7 +13,7 @@ indent=1, ensure_ascii). ``--check`` re-emits and compares bytes.
 
 Laws asserted in ``build()``:
   L1  every package in the matrix table is present, 8 total.
-  L2  totals: passed == 459, failed == 0, 8/8 rc 0 (et6-r1319z matrix).
+  L2  totals: passed == 520, failed == 0, 8/8 rc 0 (judge-drift-check 63->91 rebase, W383).
   L3  all 8 packages launch_ready, blocked_hygiene == 0 (et6-r1319z
       promoted h3-video-eval; matrix audit verdicts are the truth).
   L4  every tool has metadata: category, desc, >=1 explorer href.
@@ -89,6 +89,7 @@ TOOL_META = {
         "desc": "Swaps judge prompt variants and measures decision flips plus verbosity drift on a fixed pair corpus.",
         "explorers": [
             {"label": "Judge-bias explorer", "href": "eval-drift-judge-bias-explorer.html"},
+            {"label": "Interactive drift walkthrough", "href": "judge-drift-check-walkthrough.html"},
         ],
     },
     "kv-slo-bench": {
@@ -185,7 +186,7 @@ def build() -> dict:
 
     # L1–L4 matrix laws
     assert len(tools) == 8, len(tools)
-    assert total_passed == 492, total_passed
+    assert total_passed == 520, total_passed
     assert total_failed == 0, total_failed
     assert all(r["rc"] == 0 for r in rows.values())
     assert launch_ready == 8 and blocked == 0, (launch_ready, blocked)

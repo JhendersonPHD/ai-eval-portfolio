@@ -154,7 +154,7 @@ to matter.
 
 ```bash
 PYTHONPATH=src python3 -m judge_drift_check.cli --version  # judge-drift-check 0.3.0, rc 0
-PYTHONPATH=src python3 -m pytest -q                        # 63 passed
+PYTHONPATH=src python3 -m pytest -q                        # 91 passed
 ```
 
 Usage errors print `judge-drift-check: error: ...` on stderr and exit 64.
