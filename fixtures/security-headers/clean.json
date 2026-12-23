@@ -1,0 +1,26 @@
+{
+  "schema": "l3-portfolio/security-headers-config/v1",
+  "note": "Synthetic fixture for tools/check_security_headers.py. Not a description of any deployed host.",
+  "sites": [
+    {
+      "name": "portfolio-clean",
+      "url": "https://example.test/",
+      "headers": {
+        "Content-Security-Policy": "default-src 'self'; script-src 'self'; style-src 'self'; img-src 'self' data:; frame-ancestors 'none'; base-uri 'self'; form-action 'self'",
+        "Strict-Transport-Security": "max-age=31536000; includeSubDomains",
+        "Referrer-Policy": "strict-origin-when-cross-origin",
+        "X-Content-Type-Options": "nosniff"
+      }
+    },
+    {
+      "name": "explainer-clean",
+      "url": "https://example.test/explainers/",
+      "headers": {
+        "content-security-policy": "default-src 'self'; script-src 'self' 'nonce-r4nd0m'; frame-ancestors 'self'",
+        "strict-transport-security": "max-age=63072000; includeSubDomains; preload",
+        "referrer-policy": "no-referrer",
+        "x-content-type-options": "nosniff"
+      }
+    }
+  ]
+}
