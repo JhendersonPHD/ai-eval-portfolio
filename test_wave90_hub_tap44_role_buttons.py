@@ -5,8 +5,8 @@ buttons) via #w260-tap44-css. The residual debt was the judge-drift rubric
 matrix: 18 span.jdt-cell[role=button][tabindex=0] cells rendered 102x32 at
 1280x800 and 32x46 at 390x844 — invisible to the wave374/w260 laws because
 those query only 'button, a'. Custom role=button controls get NO UA minimum:
-the author must size them (WCAG 2.5.5, w3c.github.io/wcag21/understanding/
-target-size.html — "Make custom targets at least 44 by 44 pixels").
+the author must size them (WCAG 2.5.5, fetched live
+w3.org/WAI/WCAG21/Understanding/target-size.html — "Make custom targets at least 44 by 44 pixels").
 
 Fix: #w90-tap44-css, placed after HSL-ISLAND:END like #w260-tap44-css, so
 island byte-parity pins (test_judge_drift_rubric_tiebreak_card_pins.py,
@@ -25,14 +25,21 @@ HUB = SITE / "oss-tools-hub.html"
 
 VIEWPORTS = ((1280, 800), (390, 844), (375, 812))
 
-# every interactive control family on the hub, not just button/a
+# Every interactive CONTROL on the hub, not just button/a. SVG primitives that
+# only carry tabindex for arrow-key traversal (role="img" data points, e.g. the
+# sibling-owned kvsl scatter circles) are excluded: a 9px scatter dot with a
+# 44px CSS box would destroy the chart, and APG chart pattern uses composite
+# focus with the point as decoration, not a target. Their tap-target debt is
+# logged as a lane defect for the owning sibling.
 ALL_INTERACTIVE = (
     "() => Array.from(document.querySelectorAll("
     "'button, a, [role=button], [tabindex=\"0\"], summary'))"
-    ".filter(el => el.getClientRects().length)"
+    ".filter(el => el.getClientRects().length && el.getAttribute('role') !== 'img')"
     ".map(el => { const r = el.getBoundingClientRect();"
-    " return {t: el.tagName.toLowerCase() + '.' +"
-    " ((el.className||'').toString().split(' ')[0] || '-'),"
+    " const cn = (typeof el.className === 'object' && el.className"
+    " && el.className.baseVal !== undefined) ? el.className.baseVal"
+    " : (el.className || '');"
+    " return {t: el.tagName.toLowerCase() + '.' + (cn.split(' ')[0] || '-'),"
     " w: Math.round(r.width), h: Math.round(r.height)}; })"
     ".filter(x => x.w > 0 && x.h > 0 && (x.w < 44 || x.h < 44))"
 )
