@@ -2,8 +2,8 @@
  *
  * Beat data comes from window.__VIDEO_CHAPTERS__ (site/video-chapters.js, built
  * by scripts/build_video_chapters.py). Every beat is real: the 30s explainers
- * carry no embedded MP4 chapters, so their beats are the renderer's own 7.5s
- * scenes; the intro's are the eight chapters ffprobe reads out of the file.
+ * carry no embedded MP4 chapters, so their beats are the renderer's own
+ * scenes (30 s / n_scenes); the intro's are the eight chapters ffprobe reads out of the file.
  *
  * Accessibility contract — WCAG 2.2 SC 1.4.13 Content on Hover or Focus (AA):
  *   Dismissible  Esc closes the preview without moving hover or focus.

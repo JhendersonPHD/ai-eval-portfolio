@@ -668,6 +668,60 @@ VIDEOS_SPEC: List[Dict[str, object]] = [
             },
         ],
     },
+    {
+        "slug": "jepa-world-model-latent-prediction-eval-30s",
+        "deep_dive": "jepa-world-model-latent-prediction-eval.html",
+        "eyebrow": "CASE STUDY 27 · WORLD MODELS & REPRESENTATION DIAGNOSTICS",
+        "title": "Does Predicting in Latent Space Beat Pixels?",
+        "subtitle": "JEPA vs pixel reconstruction · collapse guards · EMA ablation",
+        "scenes": [
+            {
+                "kicker": "01 · THE QUESTION",
+                "headline": "Predict latents — or chase pixels?",
+                "body": "A matched-capacity 64→32→16 encoder, five self-supervised world-model objectives, n=720 train / n=360 test transitions — pure NumPy, finite-difference gradient-checked, seed 20261218.",
+                "stat": "13",
+                "stat_label": "Verified 2021–2026 arXiv citations backing the eval",
+                "accent": "#3ad6f2",
+                "bars": [("Objectives tested", 100), ("Train transitions", 72), ("Test transitions", 36)],
+            },
+            {
+                "kicker": "02 · SILENT COLLAPSE",
+                "headline": "Naive JEPA collapses — and the probe still lies.",
+                "body": "Drop VICReg and EMA: var_std_mean falls 1.0917 → 0.0155 at σ=1.0 and RankMe 15.83 → 5.88 — yet a z-scored linear probe still reports 52.5% at σ=0.5.",
+                "stat": "0.0155",
+                "stat_label": "Collapsed embedding std (from 1.0917)",
+                "accent": "#f7b955",
+                "bars": [("Healthy std", 100), ("Collapsed std", 2), ("Probe illusion", 53)],
+            },
+            {
+                "kicker": "03 · EMA UNDER OCCLUSION",
+                "headline": "+28.33 pp — the EMA target encoder holds.",
+                "body": "At 55% context-block masking (σ=1.0), JEPA+VICReg+EMA holds 55.83% linear-probe accuracy versus 27.50% without EMA.",
+                "stat": "55.83%",
+                "stat_label": "Occlusion accuracy with EMA (vs 27.50% without)",
+                "accent": "#3ee0a8",
+                "bars": [("With EMA", 56), ("Without EMA", 28), ("Gain +28.33 pp", 28)],
+            },
+            {
+                "kicker": "04 · THE HONEST SPLIT",
+                "headline": "Pixels win on IID noise. Latents win on clutter.",
+                "body": "Under i.i.d. noise pixel reconstruction matches or beats JEPA (79.4% vs 74.7% at σ=1.0). Under correlated clutter (ρ=0.90, σ=1.5) pixels collapse to 23.33% (causal R²=0.06) vs 33.06% (+9.73 pp) for JEPA+VICReg+EMA and 47.50% (+24.17 pp) for JEPA+VICReg.",
+                "stat": "+24.17 pp",
+                "stat_label": "Best JEPA variant over pixels under clutter",
+                "accent": "#3ad6f2",
+                "bars": [("Pixel IID", 79), ("JEPA IID", 75), ("Pixel clutter", 23), ("JEPA clutter best", 48)],
+            },
+            {
+                "kicker": "05 · THE DISCLOSURE",
+                "headline": "Head FLOPs 0.4× — total FLOPs +20%.",
+                "body": "The latent predictor head costs 2,048 vs 5,120 forward FLOPs (0.4000×), but total forward FLOPs including the EMA target encoder are 12,288 vs 10,240 (+20.0%). Disclose both — that is the audit-grade habit.",
+                "stat": "0.4000×",
+                "stat_label": "Head FLOPs ratio (total incl. EMA: +20.0%)",
+                "accent": "#3ee0a8",
+                "bars": [("Head FLOPs", 40), ("Total FLOPs", 100), ("Disclosed", 100)],
+            },
+        ],
+    },
 ]
 
 
@@ -726,10 +780,12 @@ def build_h3_background_prompt(slug: str) -> Dict[str, object]:
 
 def _build_hyperframes_html(spec: Dict[str, object]) -> str:
     scenes = spec["scenes"]
+    n_scenes = len(scenes)
+    scene_dur = 30.0 / n_scenes
     scenes_html = []
     for idx, sc in enumerate(scenes):
-        start = idx * 7.5
-        dur = 7.5
+        start = idx * scene_dur
+        dur = scene_dur
         bars_html = ""
         for label, pct in sc["bars"]:
             bars_html += f"""
@@ -746,7 +802,7 @@ def _build_hyperframes_html(spec: Dict[str, object]) -> str:
           <header class="hdr">
             <span class="brand-dot"></span>
             <span class="eyebrow">{spec['eyebrow']}</span>
-            <span class="chip">0{idx+1} / 04</span>
+            <span class="chip">0{idx+1} / 0{n_scenes}</span>
           </header>
           <div class="content">
             <div class="left">
