@@ -23,6 +23,7 @@
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="maf-gates.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -86,6 +87,69 @@ Replaced prose-only LLM supervision (which rejected completed work 23x in a row)
     Your browser cannot play this video. File: media/videos/multi-agent-falsification-gates-30s.mp4
   </video>
   <div class="ve-meta"><span class="ve-kicker">Case Study 11</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</div></section>
+
+<section id="mf-gates"><div class="wrap">
+  <div class="mf-sim" id="mf-sim-root">
+    <h3>Interactive &mdash; the claim-vs-verifier evidence graph</h3>
+    <p class="mf-lede">Each of the <b>48</b> verification cases is a claim a worker made and a verifier&rsquo;s answer to it.
+    Pick a falsification scenario, pick a case, then switch between the <b>prose-only supervisor</b> and the
+    <b>mechanical disk verifier</b> and watch the verdict flip. Nothing below is a picture: the graph, the scores,
+    the ledger fault suite and the drills are generated from <code>runs/multi-agent-falsification/</code>.</p>
+    <div class="mf-chips" id="mf-chips"></div>
+    <div class="mf-controls" id="mf-controls"></div>
+    <p class="mf-note" id="mf-status" role="status" aria-live="polite"></p>
+    <div class="mf-body">
+      <div class="mf-panel">
+        <h4>Evidence graph</h4>
+        <div class="mf-graph" id="mf-graph"></div>
+        <h4 style="margin-top:.75rem">Cases <span class="mf-chip-n">(click to inspect)</span></h4>
+        <div class="mf-cases" id="mf-cases"></div>
+      </div>
+      <div class="mf-panel mf-inspect">
+        <h4>Case inspector</h4>
+        <div id="mf-inspect"></div>
+        <h4 style="margin-top:.75rem">Ledger fault suite</h4>
+        <div class="mf-ledger" id="mf-ledger"></div>
+        <div id="mf-ledger-detail"></div>
+      </div>
+    </div>
+    <div class="mf-panel" style="margin-top:1rem">
+      <h4>Verifier showdown &amp; per-scenario ledger</h4>
+      <div id="mf-score"></div>
+    </div>
+    <div class="mf-body" style="margin-top:1rem">
+      <div class="mf-panel">
+        <h4>Starvation benchmark &mdash; legacy sort vs aging</h4>
+        <div id="mf-starve"></div>
+      </div>
+      <div class="mf-panel">
+        <h4>Quota rollover drill</h4>
+        <div id="mf-drill"></div>
+      </div>
+    </div>
+    <noscript>
+      <div class="mf-law">
+        <b>Without JavaScript, the measured result:</b> 48 verification cases. The prose-only supervisor scored
+        <b>6/48 (12.5%)</b>; the mechanical disk verifier scored <b>48/48 (100%)</b>, Wilson 95% [92.59&ndash;100%].
+        On the 22 bad-work cases the prose verifier caught <b>0</b> and the mechanical verifier caught <b>22</b>
+        (Wilson 95% [85.13&ndash;100%]). On the 20 genuinely valid cases the prose verifier falsely rejected
+        <b>20/20</b> and the mechanical verifier <b>0/20</b>. All <b>5/5</b> ledger fault controls passed
+        (canonical replay, reordered delivery, duplicate delivery, mid-flight crash, silent mutation).
+        The starvation benchmark: L4&rsquo;s 36 items over 20 simulated days &mdash; legacy alphabetical sort completed
+        <b>5</b> (first pick on day 20, median wait 20 days); anti-starvation aging completed <b>36</b>
+        (first pick day 1, median wait 2 days). Quota rollover: tier-1 and tier-2 both returned 429, the drill
+        selected <b>tier-3-overflow</b> after 2 failovers.
+      </div>
+    </noscript>
+    <p class="mf-note">Provenance: generated data global <code>site/maf-sim-data.js</code>
+    (schema <code>l3-portfolio/maf-sim/v1</code>, seed 42) joined by case id from
+    <code>runs/multi-agent-falsification/raw/verification_cases.jsonl</code>,
+    <code>results.json</code> and <code>eval_orchestrator.py</code> &mdash; the builder re-derives every claim text and
+    re-runs <code>prose_only_supervisor()</code>, and pins the harness content hash
+    <code>3a0c6cb5e837dc2d&hellip;</code> to <code>results.json</code>. Zero CDN, no fetch: this section runs from
+    <code>file://</code>. Rebuild with <code>python3 scripts/build_maf_sim_data.py [--check]</code>.</p>
+  </div>
 </div></section>
 
 <section id="deep-dive"><div class="wrap">
@@ -165,5 +229,7 @@ Replaced prose-only LLM supervision (which rejected completed work 23x in a row)
 <script>(function(){var u='app.js',t=location.pathname.indexOf('/api/raw/')===0&&window._rp&&_rp(u);if(t){var s=document.createElement('script');s.textContent=t;document.body.appendChild(s);return}document.write('<scr'+'ipt src=\''+u+'\' defer><\/scr'+'ipt>')})();</script>
 <script src="video-chapters.js" defer></script>
 <script src="chapter-ticks.js" defer></script>
+<script src="maf-sim-data.js" defer></script>
+<script src="maf-gates.js" defer></script>
 </body>
 </html>
