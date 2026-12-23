@@ -14,6 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="hglt.css">
+<link rel="stylesheet" href="h3t.css">
 <link rel="stylesheet" href="joc.css">
 <link rel="stylesheet" href="oss-suite-launcher.css">
 <link rel="stylesheet" href="ztb.css">
@@ -159,6 +160,18 @@ that returns nothing is invisible on a status code and obvious on this bar.</p>
 <section id="g-hglt" aria-label="Frame-glitch and lip-sync timeline explorer">
 <div id="hglt-root"></div>
 </section>
+<section id="g-h3t" class="h3t-section" aria-labelledby="h3t-h2">
+<h2 class="h3t-h2" id="h3t-h2">h3-video-eval &mdash; frame-flicker and lip-sync threshold explorer</h2>
+<p class="h3t-sub">The timeline above shows what the detectors said at their package defaults.
+This card shows <em>why</em>: all four detections are pure functions of the per-frame series and of
+three parameters &mdash; <code>sigma</code> for the flicker and mouth-seam outlier cut,
+<code>freeze_eps</code> for the frame-freeze run test, <code>max_lag</code> for the lip-sync search
+window. Drag them and every verdict is recomputed in the page by the same arithmetic
+<code>core.py</code> uses; the table marks each detector that now disagrees with the package
+default. No rubric, no hand-typed verdicts &mdash; the clip series are the real
+<code>analyze()</code> output.</p>
+<div id="h3t-root"></div>
+</section>
 <section id="g-joc" aria-label="Occlusion-curve and latent-collapse explorer">
 <div class="joc-panel">
 <ul class="joc-stats" id="joc-stats"></ul>
@@ -275,6 +288,8 @@ window.OSS_TOOLS = [
 <script src="ztb.js"></script>
 <script src="hglt-sim-data.js"></script>
 <script src="hglt.js"></script>
+<script src="h3t-data.js"></script>
+<script src="h3t.js"></script>
 <script src="joc-sim-data.js"></script>
 <script src="joc.js"></script>
 <script src="oss-suite-data.js"></script>
