@@ -88,7 +88,7 @@ window.OSS_TOOLS = [
  {id:"mcp-firewall-scan",featured:true,study:"meta-mcp-tool-discovery-firewall.html",
   desc:"Scans an MCP server's tools/list schemas for hidden prompt injection, tool shadowing and rug-pull drift.",
   metrics:["Fixture run: BLOCK — 8 tools scanned, 1 critical / 4 high / 5 medium","Risk score 155, exit code 2 (block)","23 passing pins, 0 dependencies"]},
- {id:"agent-zombie-trace",featured:true,study:"otel-genai-trace-silent-zombie.html",
+ {id:"agent-zombie-trace",featured:true,study:"otel-genai-trace-silent-zombie.html",demo:"agent-zombie-trace-waterfall-demo.html",
   desc:"Reads OTel spans JSONL and flags silent-zombie loops that burn tokens without producing output; zero-CDN span waterfall.",
   metrics:["Five-rule stall detector: 8/8 injected faults caught, recall 1.0","Verdict ladder: zombie > retry > clean (worst across traces)","Correlation audit rate 1.0 over 296 wave spans (CS 32)"]},
  {id:"rag-injection-fuzz",featured:false,study:"",matrix:"rag-attack-matrix.html",
@@ -158,6 +158,7 @@ window.OSS_TOOLS = [
     links.className = "hub-links";
     var parts = [];
     if (tool.study) parts.push('<a href="' + tool.study + '">study page</a>');
+    if (tool.demo) parts.push('<a href="' + tool.demo + '">waterfall demo</a>');
     if (tool.matrix) parts.push('<a href="' + tool.matrix + '">attack matrix</a>');
     parts.push('source: <a href="../../oss-tools/' + tool.id + '/README.md">README</a> (<code>oss-tools/' + tool.id + '/</code>)');
     links.innerHTML = parts.join(" · ");

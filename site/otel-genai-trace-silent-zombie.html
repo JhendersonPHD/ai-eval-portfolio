@@ -24,6 +24,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="ot-span.css">
+<link rel="stylesheet" href="azt-card.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -174,6 +175,41 @@ table at the bottom of the panel compares the live artifact against the publishe
 <noscript><p style="color:var(--muted);font-size:12.5px">The explorer needs JavaScript. Without it the tables above carry
 the same numbers: 303 roots / 317 children, audit rate 1.0, SLOs 3/3, stall rate 0.03002 ≤ 0.04533, detector precision
 0.4, and a live-vs-published reconciliation of 24 committed fields.</p></noscript>
+
+<section id="azt-demo-preview" class="azt-preview" aria-labelledby="azt-demo-h">
+<h2 id="azt-demo-h">The same stall pattern in a 14-span OTel waterfall — interactive, zero CDN</h2>
+<p>The <code>agent-zombie-trace</code> CLI reads OTel GenAI span JSONL, classifies each run as
+<code>clean</code> / <code>retry</code> / <code>silent zombie</code> from consecutive identical calls, and emits
+one self-contained HTML span waterfall (inline CSS/JS, no CDN, no <code>fetch</code>). This card previews its
+bundled fixture rendered verbatim by the CLI.</p>
+<div class="azt-card">
+  <div class="azt-card-head">
+    <span class="azt-badge azt-badge-zombie">ZOMBIE</span>
+    <span class="azt-card-title">agent-zombie-trace — interactive span waterfall</span>
+  </div>
+  <ul class="azt-stats">
+    <li><b>14</b><span>spans</span></li>
+    <li><b>1</b><span>silent-zombie run</span></li>
+    <li><b>1</b><span>retry run</span></li>
+    <li><b>3,400</b><span>wasted tokens</span></li>
+  </ul>
+  <div class="azt-mini" role="img" aria-label="Three traces: t-clean clean with 4 spans; t-zombie silent zombie loop of tool.fetch_page times 4 over 6 spans; t-retry retry loop of tool.http_call times 3 over 4 spans.">
+    <div class="azt-mini-row"><span class="azt-mini-id">t-clean</span><span class="azt-mini-verdict azt-v-clean">clean</span><span class="azt-mini-bar"><i class="azt-c"></i><i class="azt-c"></i><i class="azt-c"></i><i class="azt-c"></i></span></div>
+    <div class="azt-mini-row"><span class="azt-mini-id">t-zombie</span><span class="azt-mini-verdict azt-v-zombie">zombie</span><span class="azt-mini-bar"><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i></span></div>
+    <div class="azt-mini-row"><span class="azt-mini-id">t-retry</span><span class="azt-mini-verdict azt-v-retry">retry</span><span class="azt-mini-bar"><i class="azt-r"></i><i class="azt-r"></i><i class="azt-r"></i><i class="azt-r"></i></span></div>
+  </div>
+  <p class="azt-actions">
+    <a class="azt-btn" href="agent-zombie-trace-waterfall-demo.html">Open the interactive waterfall demo →</a>
+    <a class="azt-link" href="oss-tools-hub.html">agent-zombie-trace in the OSS Tools Hub →</a>
+  </p>
+  <p class="azt-note">Filter chips <code>all</code> / <code>zombie</code> / <code>retry</code>, click any span to expand its
+detail row, and the exit-code ladder <code>0</code> clean · <code>1</code> retry · <code>2</code> zombie. The demo is a
+single 15.5 KB HTML file — zero external requests.</p>
+</div>
+<noscript><p class="azt-note">The demo page needs JavaScript for the filter chips and click-to-expand span detail
+rows; the fixture verdicts above (t-clean clean, t-zombie silent zombie, t-retry retry; 14 spans, 3,400 wasted
+tokens) are rendered without it.</p></noscript>
+</section>
 
 <h2>Reproducibility</h2>
 <pre><code>cd runs/otel-genai-trace-eval
