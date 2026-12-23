@@ -14,6 +14,7 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <link rel="stylesheet" href="style.css">
 <link rel="stylesheet" href="hglt.css">
+<link rel="stylesheet" href="joc.css">
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
@@ -57,6 +58,27 @@ dependencies, zero-CDN HTML reports, every metric below lifted from a verified f
 </section>
 <section id="g-hglt" aria-label="Frame-glitch and lip-sync timeline explorer">
 <div id="hglt-root"></div>
+</section>
+<section id="g-joc" aria-label="Occlusion-curve and latent-collapse explorer">
+<div class="joc-panel">
+<ul class="joc-stats" id="joc-stats"></ul>
+<div class="joc-sess" id="joc-sess"></div>
+<div class="joc-models" id="joc-models"></div>
+<svg id="joc-cos" class="joc-chart" role="img" aria-label="Cosine similarity versus occlusion per model"></svg>
+<svg id="joc-rank" class="joc-chart" role="img" aria-label="RankMe effective rank versus occlusion per model"></svg>
+<div class="joc-sliders">
+<label>pass_cos <input type="range" id="joc-pc" min="0" max="1" step="0.01"> <output id="joc-pc-out"></output></label>
+<label>warn_cos <input type="range" id="joc-wc" min="0" max="1" step="0.01"> <output id="joc-wc-out"></output></label>
+</div>
+<ul class="joc-verdict" id="joc-verdict"></ul>
+<div class="joc-specwrap">
+<div class="joc-spec" id="joc-spec"></div>
+<ul class="joc-specinfo" id="joc-specinfo"></ul>
+</div>
+<p class="hub-sub">Occlusion curves, RankMe effective-rank curves and the latent-collapse spectrum of three
+jepa-occlusion-probe sessions. Click a curve point to inspect the probe spectrum; drag the cosine
+thresholds to re-derive the pass/warn/block verdict from the occlusion-end cosine and the RankMe ratio.</p>
+</div>
 </section>
 
 </div>
@@ -146,5 +168,7 @@ window.OSS_TOOLS = [
 </script>
 <script src="hglt-sim-data.js"></script>
 <script src="hglt.js"></script>
+<script src="joc-sim-data.js"></script>
+<script src="joc.js"></script>
 </body>
 </html>
