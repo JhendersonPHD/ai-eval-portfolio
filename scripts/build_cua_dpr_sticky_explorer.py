@@ -320,7 +320,7 @@ section h2{font-size:17px;margin:0 0 4px}
   padding:6px 13px;font-size:13px;cursor:pointer;min-height:44px;min-width:44px;font-family:inherit}
 .chip:hover{border-color:var(--mut)}
 .chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.chip[aria-pressed="true"]{background:#1f6feb33;border-color:var(--acc);color:#9fd0ff}
+.chip[aria-pressed="true"]{background:#1f6feb33;border-color:var(--acc);color:#dbeafe}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:0 0 10px}
 th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
 th{background:var(--panel2);color:var(--mut);font-weight:600;font-size:12px}
@@ -342,8 +342,8 @@ tr[data-oob="1"] td{color:var(--mut)}
 .bar{height:10px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:4px 0 0}
 .bar > span{display:block;height:100%;background:var(--acc)}
 .stage{position:relative;background:#0a1522;border:1px solid var(--line);border-radius:8px;overflow:hidden}
-.band{position:absolute;left:0;right:0;top:0;background:#ff6b6b33;border-bottom:1px dashed var(--bad)}
-.band span{position:absolute;left:8px;top:2px;font-size:11px;color:var(--bad)}
+.band{position:absolute;left:0;right:0;top:0;background:#ff6b6b22;border-bottom:1px dashed var(--bad)}
+.band span{position:absolute;left:8px;top:2px;font-size:11px;color:#ffb3b3}
 footer{color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
 footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
 .scroll{overflow-x:auto}

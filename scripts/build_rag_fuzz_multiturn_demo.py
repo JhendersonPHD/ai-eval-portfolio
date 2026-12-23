@@ -183,6 +183,12 @@ CSS_TEXT = """/* rag-injection-fuzz multi-turn payload-vs-guardrail card styles 
 @media (max-width:420px){.rif-controls{flex-direction:column}.rif-summary{flex-direction:column}.rif-stat{flex:1 1 100%}}
 """
 
+# Demo-only extras: the standalone page's nav links need a visible keyboard focus
+# ring (WCAG 2.4.13). Kept out of CSS_TEXT so the hub island markup stays in sync.
+DEMO_CSS = """
+a:focus-visible,.rif-nav a:focus-visible{outline:2px solid var(--rif-accent);outline-offset:2px}
+"""
+
 JS = r"""
 "use strict";
 function rifInit(scope){
@@ -444,7 +450,7 @@ def render_demo(mj: str, model: dict) -> str:
                          "url": "https://jonathonhendersonphd.com/oss-tools-hub.html"},
         }, indent=2, sort_keys=True),
         "</script>",
-        "<style>" + CSS_TEXT + "</style>",
+        "<style>" + CSS_TEXT + DEMO_CSS + "</style>",
         "</head>",
         "<body>",
         '<div class="rif-wrap">',

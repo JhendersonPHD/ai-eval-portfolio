@@ -133,6 +133,7 @@
   fCase.appendChild(el("span", null, "Case from the 60-case trace"));
   var sel = el("select", "gw-select");
   sel.id = "gw-case";
+  sel.setAttribute("aria-label", "Case from the 60-case trace");
   fCase.appendChild(sel);
   var fQuery = el("div", "gw-field");
   fQuery.appendChild(el("span", null, "User query"));

@@ -171,6 +171,7 @@ nav.filters button[aria-pressed="true"]{{background:#e9e9f2;color:#0b0d12;font-w
 .row.warn{{border-color:#b26a00}}
 .row-toggle{{display:grid;grid-template-columns:64px 84px minmax(0,1fr) 56px minmax(0,1fr) 56px 88px;gap:8px;align-items:center;width:100%;min-height:44px;padding:8px 10px;border:0;border-radius:10px;background:transparent;color:inherit;font:inherit;font-size:.82rem;text-align:left;cursor:pointer}}
 .row-toggle:hover,.row-toggle:focus-visible{{background:#1a2030}}
+nav.filters button:focus-visible,.row-toggle:focus-visible{{outline:2px solid #9cc2ff;outline-offset:2px}}
 .rid{{font-family:ui-monospace,monospace;font-weight:700}}
 .rhost{{font-size:.78rem;color:#a8aec2;overflow-wrap:anywhere}}
 .track{{position:relative;height:12px;border-radius:4px;background:#1c2230;overflow:hidden}}
