@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>H3 Clip Showcase &amp; Storyboard Player — AI Eval Portfolio</title>
+<meta name="description" content="Interactive 10–15s SFW H3 clip showcase shelf for the eight OSS eval tools: rendered MP4 slots, poster fallbacks and a four-beat storyboard player. Zero-CDN, strict L3 SFW air-gap.">
+<link rel="stylesheet" href="h3-clip-showcase.css">
+</head>
+<body>
+<a class="hs-skip" href="#hs-main">Skip to showcase</a>
+<main id="hs-main" class="hs-shell">
+  <header class="hs-head">
+    <p class="hs-eyebrow">Portfolio · SFW air-gap · zero-CDN</p>
+    <h1>10–15s SFW H3 Clip Showcase &amp; Storyboard Player</h1>
+    <p class="hs-lede">Eight OSS eval tools, one interactive shelf. Two rendered 12s MiniMax H3 hooks, four rendered explainer MP4s, and two storyboard-only slots with graceful poster fallbacks. Every card opens a four-beat storyboard player with a runnable timeline.</p>
+    <ul class="hs-badges" aria-label="Grounded facts">
+      <li><b id="hs-count-tools">8</b> tools</li>
+      <li><b id="hs-count-h3">2</b> 12s H3 clips</li>
+      <li><b id="hs-count-mp4">7</b> rendered MP4 slots</li>
+      <li>base + <code>minimax_h3_ref2v_turbo_4step</code> only</li>
+    </ul>
+  </header>
+
+  <section class="hs-controls" aria-label="Filter showcase">
+    <div class="hs-filter-row" role="group" aria-label="Clip kind filter">
+      <button type="button" class="hs-chip is-active" data-filter="all" aria-pressed="true">All 8</button>
+      <button type="button" class="hs-chip" data-filter="h3-12s" aria-pressed="false">12s H3 hooks</button>
+      <button type="button" class="hs-chip" data-filter="explainer-30s" aria-pressed="false">30s explainer MP4s</button>
+      <button type="button" class="hs-chip" data-filter="storyboard-only" aria-pressed="false">Storyboard slots</button>
+    </div>
+    <label class="hs-search-label" for="hs-search">Filter tools</label>
+    <input id="hs-search" class="hs-search" type="search" placeholder="e.g. judge, rag, mcp, jepa" autocomplete="off" spellcheck="false">
+    <p class="hs-count" id="hs-count" role="status" aria-live="polite">Showing 8 of 8 tools</p>
+  </section>
+
+  <section id="hs-grid" class="hs-grid" aria-label="OSS eval tool clip shelf"></section>
+
+  <section id="hs-player" class="hs-player" aria-label="Storyboard player" hidden>
+    <div class="hs-player-head">
+      <div>
+        <p class="hs-eyebrow" id="hs-player-kind">Storyboard player</p>
+        <h2 id="hs-player-title">Select a tool storyboard</h2>
+        <p class="hs-player-meta" id="hs-player-meta"></p>
+      </div>
+      <div class="hs-player-actions">
+        <button type="button" id="hs-play" class="hs-btn hs-btn-primary" aria-pressed="false">▶ Play storyboard</button>
+        <button type="button" id="hs-restart" class="hs-btn">↺ Restart</button>
+      </div>
+    </div>
+    <div class="hs-timeline" role="tablist" aria-label="Storyboard beats" id="hs-beats"></div>
+    <div class="hs-progress" aria-hidden="true"><div class="hs-progress-bar" id="hs-progress"></div></div>
+    <div class="hs-detail" id="hs-beat-detail" aria-live="polite"></div>
+    <p class="hs-source" id="hs-source"></p>
+  </section>
+
+  <noscript><p class="hs-noscript">JavaScript is off. The shelf data lives in <code>h3-clip-showcase-data.js</code>; rendered MP4s are under <code>media/hooks/</code> and <code>media/videos/</code>.</p></noscript>
+  <footer class="hs-foot"><p>Strict L3 SFW air-gap: abstract technology visuals only, zero off-policy references. Every asset is local — zero CDN, zero network calls.</p></footer>
+</main>
+<script src="h3-clip-showcase-data.js"></script>
+<script src="h3-clip-showcase.js"></script>
+</body>
+</html>
