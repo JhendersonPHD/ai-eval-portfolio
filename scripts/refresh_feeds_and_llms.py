@@ -307,8 +307,69 @@ def build_registry(root: Path) -> list[Study]:
     return studies
 
 
-def render_llms_txt(studies: list[Study]) -> str:
-    """L2: ascending CS list inside the frozen prose template."""
+def load_oss_tools(root: Path) -> list[dict[str, str]]:
+    """Derive the open-source eval-tool roster from ``site/oss-suite-data.js``.
+
+    Returns ``[{"id", "desc", "page"}]`` with ``page`` = the tool's first
+    on-site explorer page (site-root-relative, fragment stripped). Read-only,
+    deterministic; a missing/malformed island yields ``[]`` so the case-study
+    surface still generates (the roster parity gate reports the absence).
+    """
+    island = root / "site" / "oss-suite-data.js"
+    if not island.is_file():
+        return []
+    text = _read(island)
+    match = re.search(r"window\.__OSS_SUITE__\s*=\s*", text)
+    if not match:
+        return []
+    body = text[match.end():].strip()
+    while body.endswith(";"):
+        body = body[:-1].strip()
+    try:
+        data = json.loads(body)
+    except json.JSONDecodeError:
+        return []
+    tools = data.get("tools")
+    if not isinstance(tools, list):
+        return []
+    out: list[dict[str, str]] = []
+    for tool in tools:
+        if not isinstance(tool, dict):
+            continue
+        tid = tool.get("id")
+        if not isinstance(tid, str) or not tid:
+            continue
+        page = ""
+        for explorer in tool.get("explorers") or []:
+            href = str((explorer or {}).get("href", "")).split("#", 1)[0].strip()
+            if href and not href.startswith(("http://", "https://")):
+                page = href.lstrip("./").lstrip("/")
+                break
+        if not page:
+            continue
+        desc = re.sub(r"\s+", " ", str(tool.get("desc", ""))).strip()
+        out.append({"id": tid, "desc": desc, "page": page})
+    return out
+
+
+def render_oss_tools_block(tools: list[dict[str, str]]) -> str:
+    """llms.txt H2 file-list for the OSS eval tools (empty string when none)."""
+    if not tools:
+        return ""
+    lines = [f"## Open-Source AI Eval Tools ({len(tools)} tools)"]
+    for tool in tools:
+        lines.append(
+            f"- [{tool['id']}]({PUBLIC_BASE}/{tool['page']}): {tool['desc']}"
+        )
+    return "\n".join(lines) + "\n"
+
+
+def render_llms_txt(studies: list[Study], root: Path | None = None) -> str:
+    """L2: ascending CS list inside the frozen prose template.
+
+    When ``root`` is supplied the OSS eval-tool roster from
+    ``site/oss-suite-data.js`` is appended as a derived H2 section.
+    """
     max_cs = max(s.number for s in studies)
     cs_block = "\n".join(
         f"- [CS {s.number:02d} — {s.title}]({s.canonical}): {s.description}"
@@ -319,6 +380,8 @@ def render_llms_txt(studies: list[Study]) -> str:
         .replace("__MAXCS__", f"{max_cs:02d}")
         .replace("__CS_BLOCK__", cs_block)
     )
+    if root is not None:
+        text += render_oss_tools_block(load_oss_tools(root))
     return text
 
 
@@ -361,7 +424,7 @@ def render_feed_xml(studies: list[Study]) -> str:
 def generate(root: Path) -> tuple[str, str]:
     """Return (feed_xml, llms_txt) for the committed tree under ``root``."""
     studies = build_registry(root)
-    return render_feed_xml(studies), render_llms_txt(studies)
+    return render_feed_xml(studies), render_llms_txt(studies, root)
 
 
 def main(argv: list[str] | None = None) -> int:
@@ -385,6 +448,12 @@ def main(argv: list[str] | None = None) -> int:
         action="store_true",
         help="rc 0 when the committed files match generation, 1 on drift",
     )
+    parser.add_argument(
+        "--llms-only",
+        action="store_true",
+        help="write/check site/llms.txt only; site/feed.xml is owned by "
+             "scripts/build_feed.py (W408) and is left untouched",
+    )
     args = parser.parse_args(argv)
     root: Path = args.root.resolve()
     try:
@@ -404,7 +473,9 @@ def main(argv: list[str] | None = None) -> int:
 
     if args.check:
         drift = []
-        if not feed_path.is_file() or _read(feed_path) != feed_text:
+        if not args.llms_only and (
+            not feed_path.is_file() or _read(feed_path) != feed_text
+        ):
             drift.append(feed_path.relative_to(root).as_posix())
         if not llms_path.is_file() or _read(llms_path) != llms_text:
             drift.append(llms_path.relative_to(root).as_posix())
@@ -414,12 +485,14 @@ def main(argv: list[str] | None = None) -> int:
         print("refresh_feeds_and_llms: in sync (feed.xml + llms.txt)")
         return 0
 
-    feed_path.write_text(feed_text, encoding="utf-8")
+    if not args.llms_only:
+        feed_path.write_text(feed_text, encoding="utf-8")
     llms_path.write_text(llms_text, encoding="utf-8")
     studies = build_registry(root)
     print(
-        f"refresh_feeds_and_llms: wrote site/feed.xml ({len(studies)} entries) "
-        f"and site/llms.txt ({len(studies)} studies)"
+        f"refresh_feeds_and_llms: wrote site/llms.txt ({len(studies)} studies, "
+        f"{len(load_oss_tools(root))} OSS tools)"
+        + ("" if args.llms_only else f" and site/feed.xml ({len(studies)} entries)")
     )
     return 0
 
