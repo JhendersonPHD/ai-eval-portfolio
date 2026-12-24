@@ -110,10 +110,18 @@ def test_dangling_split_no_fallback_fallback_case(tmp_path):
 .b{color: var(--miss2, red)}
 .c{color: var(--foo)}
 .d{outline-color: var(--Foo)}
+.e{font-family: var(--serif, "Times, serif")}
+.f{background: var(--bg, url(texture.png))}
+.g{color: var(--blank,)}
+.h{color: var(--cmt, /* x */)}
+.i{color: var(--cmt2, /* multi
+       line */)}
 """})
     rep = W269.build(tmp_path)
-    assert names(rep["findings"], "L2 dangling_no_fallback") == ["--miss"]
-    assert names(rep["advisories"], "A1 dangling_with_fallback") == ["--miss2"]
+    assert names(rep["findings"], "L2 dangling_no_fallback") == [
+        "--blank", "--cmt", "--cmt2", "--miss"]
+    a1 = names(rep["advisories"], "A1 dangling_with_fallback")
+    assert a1 == ["--bg", "--miss2", "--serif"]
     mismatch = rep["findings"]
     assert names(mismatch, "L4 case_mismatch_reference") == ["--foo"]
     row = [r for r in mismatch if r["name"] == "--foo"][0]
@@ -121,7 +129,7 @@ def test_dangling_split_no_fallback_fallback_case(tmp_path):
     assert "case-sensitive" in row["detail"]
     # --Foo is genuinely used, so it is not an unused declaration
     assert "--Foo" in rep["tokens"]["live"]
-    assert rep["rule_counts"]["advisory"]["A1 dangling_with_fallback"] == 1
+    assert rep["rule_counts"]["advisory"]["A1 dangling_with_fallback"] == 3
 
 
 def test_js_and_inline_surfaces(tmp_path):

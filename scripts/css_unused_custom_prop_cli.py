@@ -166,7 +166,9 @@ RULE_NOTES = {
 def blank(text: str, pattern: re.Pattern) -> Tuple[str, int, int]:
     """Blank every match of ``pattern``, keeping newlines and total length.
 
-    Offsets and line numbers survive masking, which ``sub("")`` destroys.
+    Offsets and line numbers survive masking, which ``sub("")`` destroys — that is
+    also why a fallback can be re-read from a DIFFERENT mask of the same body at the
+    same offsets (see ``var_fallback``).
     Returns (masked_text, matches, multi_line_matches).
     """
     out = list(text)
@@ -181,6 +183,50 @@ def blank(text: str, pattern: re.Pattern) -> Tuple[str, int, int]:
             if ch != "\n":
                 out[m.start() + i] = " "
     return "".join(out), hits, multi
+
+
+def var_fallback(call_text: str) -> Optional[str]:
+    """The fallback bytes of a whole ``var(--x, fb)`` call, or ``None``.
+
+    ``call_text`` starts at ``var(`` and ends one past the matching close paren, so
+    the split point is the first comma at paren-depth 1, outside quotes and comments.
+    Read this from a COMMENT-ONLY mask, never the full mask: a comment can never
+    become a substituted value, while a string (``var(--x, "Times, serif")``) or a
+    ``url()`` (``var(--x, url(a.png))``) can, so masking them before the split turns
+    a real rescue into a false ``L2`` gate finding — the exact trap the W176
+    predecessor hit in commit ``54aaf99``.
+    """
+    depth = 0
+    quote = ""
+    comma = -1
+    i = 0
+    n = len(call_text)
+    while i < n:
+        ch = call_text[i]
+        if quote:
+            if ch == "\\":
+                i += 2
+                continue
+            if ch == quote:
+                quote = ""
+        elif ch in "\"'":
+            quote = ch
+        elif call_text[i:i + 2] == "/*":
+            j = call_text.find("*/", i + 2)
+            i = n if j < 0 else j + 2
+            continue
+        elif ch == "(":
+            depth += 1
+        elif ch == ")":
+            depth -= 1
+            if depth == 0:
+                return None if comma < 0 else call_text[comma + 1:i]
+        elif ch == "," and depth == 1 and comma < 0:
+            comma = i
+        i += 1
+    if comma < 0:
+        return None
+    return call_text[comma + 1:] if n else None
 
 
 def line_of(text: str, pos: int) -> int:
@@ -319,6 +365,10 @@ class Collector:
     def scan_css_surface(self, source: str, body: str, offset: int,
                          default_kind: str, surface: str) -> None:
         text = self.masked_css(body)
+        # Reference DETECTION reads the full mask (strings/url() must not look like
+        # code); fallback TRUTHINESS reads a comment-only mask of the same body, at
+        # the same offsets, because both masks preserve length and newlines.
+        cmask, _c, _m = blank(body, BLOCK_COMMENT_RE)
         spans = custom_decl_spans(text)
         owners = normal_decl_spans(text)
         owner_bounds = [(vs, ve, p) for p, _ds, vs, ve, _cur in owners]
@@ -328,7 +378,7 @@ class Collector:
         # custom values nested inside a normal declaration: `color: var(--a)`
         # is a consumer site, `--b: var(--a)` is value-only.
         spans_at = [(vs, ve, name) for name, vs, ve, _v in spans]
-        for name, fallback, start, _end in read_var_calls(text):
+        for name, _fallback, start, end in read_var_calls(text):
             via = None
             for lo, hi, custom in sorted(spans_at, key=lambda b: b[0]):
                 if lo <= start < hi:
@@ -339,7 +389,7 @@ class Collector:
                     prop = p
             context = "value" if via else ("consumer" if prop else "detached")
             self.add_ref(name, source, offset + line_of(text, start), context,
-                         fallback, via, prop)
+                         var_fallback(cmask[start:end]), via, prop)
         for m in PROPERTY_RE.finditer(text):
             iv = INITIAL_VALUE_RE.search(m.group(2))
             self.add_decl(m.group(1), source, offset + line_of(text, m.start()),
