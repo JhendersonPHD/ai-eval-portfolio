@@ -426,7 +426,8 @@ def test_cli_json_shape(tmp_path, capsys):
     assert set(payload["budgets"]) == {
         "max_transfer_kb", "max_page_transfer_kb", "min_compressible_kb",
         "max_compression_ratio", "max_inline_script_kb", "max_inline_style_kb",
-        "max_inline_page_kb", "dup_min_kb", "dup_max_pages"}
+        "max_inline_page_kb", "dup_min_kb", "dup_max_pages",
+        "max_data_uri_attr_kb", "max_data_uri_page_kb"}
     assert set(payload) >= {"findings", "by_law", "counts", "totals", "method",
                             "files_report", "pages_report"}
 
@@ -512,3 +513,260 @@ def test_live_d1_threshold_is_armed_on_the_real_tree(live):
     """The 8 KB / >3-page pair was chosen because a real 23.6 KB block is pasted
     on 7 pages; if that class of finding ever goes to zero the law is dead."""
     assert any(f["rule"] == "duplicate_inline_block" for f in live["findings"])
+
+
+# --------------------------------------------------------------------------
+# baseline ratchet (wave 240)
+# --------------------------------------------------------------------------
+def _finding(rule, file, detail):
+    return {"rule": rule, "file": file, "detail": detail}
+
+
+def _report(findings, **totals):
+    base = {"schema": MOD.SCHEMA,
+            "findings": findings,
+            "budgets": {"dup_min_kb": 8},
+            "totals": {"js_css_raw_kb": 100.0}}
+    base["totals"].update(totals)
+    return base
+
+
+def test_diff_key_ignores_detail_so_size_drift_is_not_a_regression():
+    """A one-byte edit changes a finding's measured detail; that must not read
+    as a new violation, or the ratchet fails on every unrelated edit."""
+    base = _report([_finding("inline_block_oversized", "a.html", "block 64.0 KB")])
+    now = _report([_finding("inline_block_oversized", "a.html", "block 64.4 KB")])
+    diff = MOD.diff_reports(now, base)
+    assert diff["regressed"] is False
+    assert diff["counts"] == {"new": 0, "resolved": 0, "changed": 1}
+    assert diff["changed_findings"][0]["baseline_detail"] == "block 64.0 KB"
+
+
+def test_diff_flags_only_findings_absent_from_baseline():
+    base = _report([_finding("duplicate_inline_block", "a.html", "x")])
+    now = _report([_finding("duplicate_inline_block", "a.html", "x"),
+                   _finding("file_transfer_over_budget", "big.js", "y")])
+    diff = MOD.diff_reports(now, base)
+    assert diff["regressed"] is True
+    assert [f["file"] for f in diff["new_findings"]] == ["big.js"]
+    assert diff["resolved_findings"] == []
+
+
+def test_diff_reports_resolution_without_failing():
+    base = _report([_finding("duplicate_inline_block", "a.html", "x")])
+    now = _report([])
+    diff = MOD.diff_reports(now, base)
+    assert diff["regressed"] is False
+    assert [f["file"] for f in diff["resolved_findings"]] == ["a.html"]
+
+
+def test_diff_warns_when_budgets_differ_from_baseline():
+    """Same law, different threshold: findings may be artifacts, not tree
+    changes. The diff must say so rather than let them read as regressions."""
+    base = _report([], **{})
+    base["budgets"] = {"dup_min_kb": 8}
+    now = _report([])
+    now["budgets"] = {"dup_min_kb": 4}
+    diff = MOD.diff_reports(now, base)
+    assert diff["budgets_changed"] == ["dup_min_kb"]
+    assert "budgets differ" in MOD.render_diff(diff)
+
+
+def test_diff_totals_delta_is_numeric_only():
+    """Every numeric total the two reports share is reported, zero deltas
+    included: the table is the drift record, so an unchanged total must be
+    visible as unchanged rather than absent."""
+    base = _report([], js_css_raw_kb=100.0, ratio=0.25)
+    now = _report([], js_css_raw_kb=110.0, ratio=0.25)
+    diff = MOD.diff_reports(now, base)
+    assert diff["totals_delta"]["js_css_raw_kb"] == \
+        {"baseline": 100.0, "current": 110.0, "delta": 10.0}
+    assert diff["totals_delta"]["ratio"]["delta"] == 0.0
+    assert "new" not in diff["totals_delta"]         # non-numeric total skipped
+
+
+def test_cli_baseline_exit_code_ignores_known_findings(tmp_path, capsys):
+    """The point of the mode: a tree carrying the baseline's own findings is
+    clean, so CI can gate on regressions without first fixing the backlog."""
+    d = _bare(tmp_path)
+    _paste(d, "script", ["d1.html", "d2.html", "d3.html", "d4.html"])
+    base = tmp_path / "base.json"
+    argv = ["--site", str(d), "--dup-min-kb", "1"]
+    # --write-baseline keeps the plain exit code (1: the tree has findings);
+    # the ratchet verdict only exists once --baseline is supplied.
+    assert MOD.main(argv + ["--write-baseline", str(base)]) == 1
+    capsys.readouterr()
+    assert MOD.main(argv + ["--baseline", str(base)]) == 0
+    assert "ratchet holds" in capsys.readouterr().out
+
+
+def test_cli_baseline_exit_code_1_on_new_finding(tmp_path, capsys):
+    d = _bare(tmp_path)
+    base = tmp_path / "base.json"
+    argv = ["--site", str(d), "--dup-min-kb", "1"]
+    assert MOD.main(argv + ["--write-baseline", str(base)]) == 0
+    _paste(d, "script", ["n1.html", "n2.html", "n3.html", "n4.html"])
+    assert MOD.main(argv + ["--baseline", str(base)]) == 1
+    out = capsys.readouterr().out
+    assert "+ NEW" in out and "duplicate_inline_block" in out
+
+
+def test_cli_baseline_json_is_the_diff_schema(tmp_path, capsys):
+    d = _bare(tmp_path)
+    base = tmp_path / "base.json"
+    argv = ["--site", str(d), "--write-baseline", str(base)]
+    MOD.main(argv)
+    capsys.readouterr()
+    assert MOD.main(argv + ["--baseline", str(base), "--json"]) == 0
+    diff = json.loads(capsys.readouterr().out)
+    assert diff["schema"] == MOD.DIFF_SCHEMA
+    assert diff["baseline_schema"] == MOD.SCHEMA
+    assert diff["regressed"] is False
+
+
+def test_cli_baseline_rejects_unusable_files(tmp_path, capsys):
+    d = _bare(tmp_path)
+    missing = tmp_path / "nope.json"
+    assert MOD.main(["--site", str(d), "--baseline", str(missing)]) == 2
+    assert "not readable" in capsys.readouterr().err
+
+    garbage = tmp_path / "bad.json"
+    garbage.write_text("{not json", encoding="utf-8")
+    assert MOD.main(["--site", str(d), "--baseline", str(garbage)]) == 2
+    assert "not valid JSON" in capsys.readouterr().err
+
+    wrong = tmp_path / "wrong.json"
+    wrong.write_text(json.dumps({"schema": "something/else"}), encoding="utf-8")
+    assert MOD.main(["--site", str(d), "--baseline", str(wrong)]) == 2
+    assert "no 'findings' key" in capsys.readouterr().err
+
+
+def test_cli_write_baseline_is_byte_stable(tmp_path):
+    """Two runs on an unchanged tree must produce the same baseline file, or
+    every run would diff against noise."""
+    d = _bare(tmp_path)
+    a, b = tmp_path / "a.json", tmp_path / "b.json"
+    MOD.main(["--site", str(d), "--write-baseline", str(a)])
+    MOD.main(["--site", str(d), "--write-baseline", str(b)])
+    assert a.read_bytes() == b.read_bytes()
+
+
+# --------------------------------------------------------------------------
+# A1 data-URI attribute payloads (wave 240)
+# --------------------------------------------------------------------------
+def _b64(n: int) -> str:
+    """``n`` chars of base64-shaped filler: real payload size, decodes to
+    nothing in particular, and never contains a quote or space."""
+    alphabet = "ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+    return "".join(alphabet[i % 64] for i in range(n))
+
+
+def _data_uri(n: int, mime: str = "image/jpeg") -> str:
+    return f"data:{mime};base64,{_b64(n)}"
+
+
+def test_a1_attribute_payload_over_budget(clean):
+    _write(clean / "a1.html",
+           '<html><body><img src="' + _data_uri(20000) + '" alt="x"></body></html>')
+    rep = _audit(clean, max_data_uri_attr_kb=8)
+    hits = [f for f in rep["findings"] if f["rule"] == "data_uri_attribute_oversized"]
+    assert len(hits) == 1
+    assert hits[0]["file"] == "a1.html"
+    assert "image/jpeg" in hits[0]["detail"]
+    assert _page(rep, "a1.html")["data_uri_attrs"] == 1
+
+
+def test_a1_page_total_trips_without_any_single_payload_breaching(clean):
+    """Same shape as I2: several payloads each under the per-attribute ceiling
+    whose sum exceeds the page ceiling. Proves A1's page law is not a re-slice
+    of the per-attribute law."""
+    body = "".join('<img src="' + _data_uri(9000) + '">' for _ in range(4))
+    _write(clean / "a1p.html", "<html><body>" + body + "</body></html>")
+    rep = _audit(clean, max_data_uri_attr_kb=32, max_data_uri_page_kb=16)
+    hits = [f for f in rep["findings"] if f["rule"] == "data_uri_attribute_oversized"]
+    assert len(hits) == 1
+    assert "4 data-URI attribute payload(s)" in hits[0]["detail"]
+    assert _page(rep, "a1p.html")["data_uri_kb"] > 16
+
+
+def test_a1_does_not_double_bill_data_uris_inside_inline_bodies(clean):
+    """A base64 blob inside a <script> body is I1/I2's byte; A1 must report it
+    as zero attribute payloads or the same bytes get billed under two laws."""
+    _write(clean / "a1s.html",
+           "<html><body><script>var img='" + _data_uri(20000) + "';</script>"
+           "</body></html>")
+    rep = _audit(clean, max_data_uri_attr_kb=1)
+    assert _page(rep, "a1s.html")["data_uri_attrs"] == 0
+    assert "data_uri_attribute_oversized" not in _rules(rep)
+
+
+def test_a1_does_not_bill_external_or_relative_image_refs(clean):
+    """A1 measures INLINED payload only. A CDN/local <img src> is W257's or
+    W234's surface; the sibling boundary must hold."""
+    _write(clean / "a1x.html",
+           '<html><body><img src="https://example.com/a.jpg">'
+           '<img src="media/b.png"><img src=""></body></html>')
+    rep = _audit(clean, max_data_uri_attr_kb=1)
+    assert rep["counts"]["data_uri_attrs"] == 0
+    assert "data_uri_attribute_oversized" not in _rules(rep)
+
+
+def test_a1_counts_both_quote_styles_and_any_attribute_name(clean):
+    _write(clean / "a1q.html",
+           "<html><body><img src='" + _data_uri(12000) + "'>"
+           '<div style="background:url(' + _data_uri(9000, "image/png") + ')">'
+           "</div></body></html>")
+    rep = _audit(clean, max_data_uri_attr_kb=1)
+    assert _page(rep, "a1q.html")["data_uri_attrs"] == 2
+    names = {f["detail"].split("=")[0] for f in rep["findings"]
+             if f["rule"] == "data_uri_attribute_oversized"}
+    assert names == {"src", "style"}
+
+
+def test_a1_tiny_svg_data_uri_is_below_every_ceiling(clean):
+    """The live tree carries a 32-byte SVG icon in index.html; a decorative
+    inline icon must never register as a finding at sane thresholds."""
+    _write(clean / "a1i.html",
+           '<html><body><img src="data:image/svg+xml,%3Csvg%3E%3C/svg%3E">'
+           "</body></html>")
+    rep = _audit(clean)
+    assert rep["counts"]["data_uri_attrs"] == 1
+    assert "data_uri_attribute_oversized" not in _rules(rep)
+
+
+def test_a1_is_not_folded_into_t2_page_transfer(clean):
+    """T2 models code transfer and excludes media by charter. A 200 KB
+    inlined JPEG must not push T2 over budget; only A1 may speak."""
+    _write(clean / "a1t.html",
+           '<html><body><img src="' + _data_uri(200000) + '"></body></html>')
+    rep = _audit(clean, max_page_transfer_kb=8)
+    assert "page_transfer_over_budget" not in _rules(rep)
+    assert "data_uri_attribute_oversized" in _rules(rep)
+
+
+def test_a1_cli_flags_reach_the_budgets(tmp_path, capsys):
+    d = _bare(tmp_path)
+    _write(d / "a1.html",
+           '<html><body><img src="' + _data_uri(20000) + '"></body></html>')
+    argv = ["--site", str(d), "--max-data-uri-attr-kb", "1"]
+    assert MOD.main(argv) == 1
+    assert "A1" in capsys.readouterr().out
+    assert MOD.main(argv + ["--max-data-uri-attr-kb", "64"]) == 0
+
+
+def test_live_a1_thresholds_sit_above_the_measured_payloads(live):
+    """Calibrated above the live max (23.0 KB single payload, 58.6 KB page) and below
+    the next cliff, per the module's stated rule. If a page ever inlines a
+    bigger blob this fails before the budget silently stops meaning anything."""
+    assert live["totals"]["worst_data_uri_payload_kb"] < \
+        live["budgets"]["max_data_uri_attr_kb"]
+    assert live["totals"]["worst_data_uri_attr_kb"] < \
+        live["budgets"]["max_data_uri_page_kb"]
+
+
+def test_live_a1_payloads_are_reported_even_when_under_budget(live):
+    """The census itself is the deliverable: the 5 live payloads must be
+    visible in the report whether or not they breach a ceiling."""
+    assert live["counts"]["data_uri_attrs"] > 0
+    assert live["totals"]["data_uri_attr_kb"] > 0
+    assert all(p["data_uri_attrs"] >= 0 for p in live["pages_report"])

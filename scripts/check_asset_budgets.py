@@ -141,6 +141,8 @@ DEFAULT_MAX_INLINE_STYLE_KB = 24       # I1 (live max block: 18.3 KB)
 DEFAULT_MAX_INLINE_PAGE_KB = 128       # I2 (live max page: 76.2 KB)
 DEFAULT_DUP_MIN_KB = 8                 # D1 (the 23.6 KB / 7-page block trips)
 DEFAULT_DUP_MAX_PAGES = 3              # D1
+DEFAULT_MAX_DATA_URI_ATTR_KB = 32      # A1 (live max payload: 23.5 KB jpeg)
+DEFAULT_MAX_DATA_URI_PAGE_KB = 96      # A1 (live max page: 58.6 KB over 4 payloads)
 
 LAW_DESCRIPTIONS = {
     "file_transfer_over_budget": "T1 local .js/.css estimated transfer over budget",
@@ -149,6 +151,7 @@ LAW_DESCRIPTIONS = {
     "inline_block_oversized": "I1 one inline script/style block over its budget",
     "inline_page_oversized": "I2 total inline text on one page over budget",
     "duplicate_inline_block": "D1 identical inline block pasted across too many pages",
+    "data_uri_attribute_oversized": "A1 base64 data-URI payload pasted into a tag attribute",
 }
 
 # ``<script>`` bodies and ``<style>`` bodies are extracted separately because a
@@ -164,6 +167,49 @@ _BUNDLE_REF_RE = re.compile(
     re.I,
 )
 _EXTERNAL_PREFIXES = ("http:", "https:", "//", "data:", "mailto:", "tel:", "blob:")
+
+# ---- A1: data-URI payloads pasted into TAG ATTRIBUTES -------------------
+# W257 counts image FILES, W239 I1/I2 count inline <script>/<style> BODIES;
+# neither sees a base64 blob living in an attribute value, which is why the
+# live tree could carry 60 KB of inlined JPEG that every sibling reported as
+# zero. Attributes are read with both quote styles; unquoted attribute values
+# are out of scope by design (an unquoted value cannot contain the ``,`` or
+# ``;`` a data URI needs without breaking the attribute anyway).
+_ATTR_RE = re.compile(r"""([A-Za-z_:][-\w:.]*)\s*=\s*(?:"([^"]*)"|'([^']*)')""")
+# A data URI inside an attribute value ends at the first whitespace, quote or
+# ``)`` — the delimiters ``url(...)`` and inline CSS impose. Unencoded SVG
+# data URIs containing literal spaces are therefore under-counted; that is a
+# documented floor, never an over-count.
+_DATA_URI_RUN_RE = re.compile(r"data:([A-Za-z0-9.+-]+/[A-Za-z0-9.+-]+)?[^,\s\"')]*,[^\s\"')]*")
+
+
+def strip_inline_bodies(html: str) -> str:
+    """Blank out ``<script>``/``<style>`` bodies, keeping the tags.
+
+    A1 measures attribute payloads only. A data URI inside an inline body is
+    already counted by I1/I2, so scanning bodies here would double-bill the
+    same bytes under two laws.
+    """
+    html = _SCRIPT_RE.sub(lambda m: "<script%s></script>" % m.group(1), html)
+    return _STYLE_RE.sub("<style></style>", html)
+
+
+def extract_data_uri_attrs(html: str) -> List[Tuple[str, str, int]]:
+    """Return ``[(attribute, mime, payload_bytes), ...]`` for attribute values.
+
+    ``payload_bytes`` is the length of the whole ``data:`` run as it sits in
+    the markup — what the browser must download, not the decoded image.
+    """
+    found: List[Tuple[str, str, int]] = []
+    for name, dquoted, squoted in _ATTR_RE.findall(strip_inline_bodies(html)):
+        value = dquoted or squoted
+        if "data:" not in value.lower():
+            continue
+        for match in _DATA_URI_RUN_RE.finditer(value):
+            found.append((name.lower(), match.group(1) or "unknown",
+                          len(match.group(0))))
+    return found
+
 
 
 def transfer_bytes(data: bytes) -> int:
@@ -250,7 +296,9 @@ def audit_site(site: Path,
                max_inline_style_kb: int = DEFAULT_MAX_INLINE_STYLE_KB,
                max_inline_page_kb: int = DEFAULT_MAX_INLINE_PAGE_KB,
                dup_min_kb: int = DEFAULT_DUP_MIN_KB,
-               dup_max_pages: int = DEFAULT_DUP_MAX_PAGES) -> Dict[str, Any]:
+               dup_max_pages: int = DEFAULT_DUP_MAX_PAGES,
+               max_data_uri_attr_kb: int = DEFAULT_MAX_DATA_URI_ATTR_KB,
+               max_data_uri_page_kb: int = DEFAULT_MAX_DATA_URI_PAGE_KB) -> Dict[str, Any]:
     """Measure every budget law over ``site`` and return the JSON-ready report.
 
     Read-only. All collections are sorted before they reach the output so two
@@ -266,6 +314,7 @@ def audit_site(site: Path,
 
     unresolved = 0
     external_skipped = 0
+    worst_data_uri_payload = 0
 
     # ---- per-file transfer + ratio (T1, T3) ------------------------------
     sizes: Dict[Path, Tuple[int, int]] = {}
@@ -351,6 +400,30 @@ def audit_site(site: Path,
                                 else transfer_bytes(target.read_bytes()))
 
         page_transfer = transfer_bytes(page.read_bytes()) + inline_transfer + bundle_transfer
+
+        # A1: data-URI payloads in attributes. Counted separately from T2 on
+        # purpose — T2 models the code a navigation downloads and excludes
+        # media, and a base64 JPEG in an attribute IS media; folding it into
+        # T2 would double-bill it against the image exclusion this module
+        # promises W257.
+        data_uris = extract_data_uri_attrs(html)
+        data_uri_bytes = sum(size for _name, _mime, size in data_uris)
+        if data_uris:
+            worst_data_uri_payload = max(worst_data_uri_payload,
+                                         max(size for _n, _m, size in data_uris))
+        for attr_name, mime, size in data_uris:
+            if size > max_data_uri_attr_kb * 1024:
+                findings.append(Finding(
+                    "data_uri_attribute_oversized", rel_page,
+                    f"{attr_name}= data URI ({mime}) {_kb(size)} KB > "
+                    f"{max_data_uri_attr_kb} KB (extract to an image file)"))
+        if data_uri_bytes > max_data_uri_page_kb * 1024:
+            findings.append(Finding(
+                "data_uri_attribute_oversized", rel_page,
+                f"{len(data_uris)} data-URI attribute payload(s) total "
+                f"{_kb(data_uri_bytes)} KB > {max_data_uri_page_kb} KB "
+                f"(uncacheable: re-downloaded on every navigation)"))
+
         pages_report.append({
             "page": rel_page,
             "inline_script_kb": _kb(script_bytes),
@@ -358,6 +431,8 @@ def audit_site(site: Path,
             "inline_blocks": len(blocks),
             "bundle_refs": bundle_refs,
             "page_transfer_kb": _kb(page_transfer),
+            "data_uri_attrs": len(data_uris),
+            "data_uri_kb": _kb(data_uri_bytes),
         })
         if page_transfer > max_page_transfer_kb * 1024:
             findings.append(Finding(
@@ -420,6 +495,8 @@ def audit_site(site: Path,
             "max_inline_page_kb": max_inline_page_kb,
             "dup_min_kb": dup_min_kb,
             "dup_max_pages": dup_max_pages,
+            "max_data_uri_attr_kb": max_data_uri_attr_kb,
+            "max_data_uri_page_kb": max_data_uri_page_kb,
         },
         "counts": {
             "html_pages": len(html_files),
@@ -427,6 +504,7 @@ def audit_site(site: Path,
             "duplicate_candidate_blocks": len(dup_index),
             "unresolved_bundle_refs": unresolved,
             "external_refs_skipped": external_skipped,
+            "data_uri_attrs": sum(p["data_uri_attrs"] for p in pages_report),
         },
         "totals": {
             "js_css_raw_kb": _kb(tot_raw),
@@ -434,6 +512,10 @@ def audit_site(site: Path,
             "ratio": round(tot_tr / tot_raw, 3) if tot_raw else 0.0,
             "inline_raw_kb": _kb(sum(p["inline_script_kb"] + p["inline_style_kb"]
                                      for p in pages_report) * 1024),
+            "data_uri_attr_kb": _kb(sum(p["data_uri_kb"] for p in pages_report) * 1024),
+            "worst_data_uri_attr_kb": max((p["data_uri_kb"] for p in pages_report),
+                                          default=0.0),
+            "worst_data_uri_payload_kb": _kb(worst_data_uri_payload),
             "worst_file_transfer_kb": max((f["transfer_kb"] for f in files_report), default=0.0),
             "worst_page_transfer_kb": max((p["page_transfer_kb"] for p in pages_report), default=0.0),
         },
@@ -463,6 +545,9 @@ def render(report: Dict[str, Any]) -> str:
         f"  unresolved bundle refs {report['counts']['unresolved_bundle_refs']} · "
         f"external refs skipped {report['counts']['external_refs_skipped']} "
         f"(W234 B1/B4 own those)",
+        f"  data-URI attribute payloads {report['counts']['data_uri_attrs']} · "
+        f"{report['totals']['data_uri_attr_kb']} KB total · "
+        f"worst page {report['totals']['worst_data_uri_attr_kb']} KB (A1)",
     ]
     if not report["findings"]:
         lines.append("  OK — every transfer, inline and duplicate budget holds.")
@@ -471,6 +556,117 @@ def render(report: Dict[str, Any]) -> str:
         for f in report["findings"]:
             lines.append(f"    [{LAW_DESCRIPTIONS.get(f['rule'], f['rule'])}] "
                          f"{f['file']}: {f['detail']}")
+    return "\n".join(lines)
+
+
+DIFF_SCHEMA = "l3-portfolio/asset-budget-diff/v1"
+
+
+def _finding_key(f: Dict[str, Any]) -> Tuple[str, str]:
+    """Stable identity of a finding: (law, file).
+
+    ``detail`` is deliberately NOT part of the key. It embeds measured sizes
+    and the page list, so a one-byte edit to a duplicated block would otherwise
+    re-report every finding on that page as brand new and make the ratchet
+    useless. Drift inside a known finding is reported separately, as
+    ``changed_findings``.
+    """
+    return (str(f.get("rule", "")), str(f.get("file", "")))
+
+
+def _group(findings: List[Dict[str, Any]]) -> Dict[Tuple[str, str], List[str]]:
+    out: Dict[Tuple[str, str], List[str]] = {}
+    for f in findings:
+        out.setdefault(_finding_key(f), []).append(str(f.get("detail", "")))
+    for details in out.values():
+        details.sort()
+    return out
+
+
+def diff_reports(current: Dict[str, Any], baseline: Dict[str, Any]) -> Dict[str, Any]:
+    """Compare a fresh audit against a stored ``--json`` report.
+
+    Set semantics on (law, file): a finding absent from the baseline is a
+    regression, one absent from the current run is an improvement, and one
+    present in both whose detail text moved is an advisory only — a size that
+    drifts by a few bytes is not a new law violation, and the totals deltas
+    below make the drift visible without failing the gate.
+    """
+    cur = _group(current.get("findings", []))
+    base = _group(baseline.get("findings", []))
+
+    def _rows(group: Dict[Tuple[str, str], List[str]],
+              keys) -> List[Dict[str, str]]:
+        rows = []
+        for key in keys:
+            for detail in group[key]:
+                rows.append({"rule": key[0], "file": key[1], "detail": detail})
+        return rows
+
+    new_keys = sorted(cur.keys() - base.keys())
+    resolved_keys = sorted(base.keys() - cur.keys())
+    shared = sorted(cur.keys() & base.keys())
+
+    changed = [
+        {"rule": key[0], "file": key[1],
+         "baseline_detail": base[key][0], "detail": cur[key][0]}
+        for key in shared if base[key] != cur[key]
+    ]
+
+    totals_delta: Dict[str, Dict[str, Any]] = {}
+    cur_totals = current.get("totals", {})
+    base_totals = baseline.get("totals", {})
+    for name in sorted(set(cur_totals) & set(base_totals)):
+        now, was = cur_totals[name], base_totals[name]
+        if isinstance(now, (int, float)) and isinstance(was, (int, float)):
+            totals_delta[name] = {"baseline": was, "current": now,
+                                  "delta": round(now - was, 3)}
+
+    cur_budgets = current.get("budgets", {})
+    base_budgets = baseline.get("budgets", {})
+    budgets_changed = sorted(
+        k for k in set(cur_budgets) | set(base_budgets)
+        if cur_budgets.get(k) != base_budgets.get(k))
+
+    return {
+        "schema": DIFF_SCHEMA,
+        "baseline_schema": baseline.get("schema"),
+        "new_findings": _rows(cur, new_keys),
+        "resolved_findings": _rows(base, resolved_keys),
+        "changed_findings": changed,
+        "counts": {
+            "new": sum(len(cur[k]) for k in new_keys),
+            "resolved": sum(len(base[k]) for k in resolved_keys),
+            "changed": len(changed),
+        },
+        "totals_delta": totals_delta,
+        "budgets_changed": budgets_changed,
+        "regressed": bool(new_keys),
+    }
+
+
+def render_diff(diff: Dict[str, Any]) -> str:
+    lines = [
+        f"baseline diff — {diff['counts']['new']} new · "
+        f"{diff['counts']['resolved']} resolved · "
+        f"{diff['counts']['changed']} changed",
+    ]
+    if diff["budgets_changed"]:
+        lines.append("  WARNING budgets differ from baseline: "
+                     + ", ".join(diff["budgets_changed"])
+                     + " — findings may be threshold artifacts, not tree changes")
+    for f in diff["new_findings"]:
+        lines.append(f"  + NEW      [{f['rule']}] {f['file']}: {f['detail']}")
+    for f in diff["resolved_findings"]:
+        lines.append(f"  - RESOLVED [{f['rule']}] {f['file']}: {f['detail']}")
+    for f in diff["changed_findings"]:
+        lines.append(f"  ~ CHANGED  [{f['rule']}] {f['file']}: {f['detail']}")
+    for name, row in diff["totals_delta"].items():
+        if row["delta"]:
+            lines.append(f"  = {name}: {row['baseline']} -> {row['current']} "
+                         f"({row['delta']:+})")
+    if not diff["new_findings"]:
+        lines.append("  ratchet holds — no finding absent from the baseline.")
     return "\n".join(lines)
 
 
@@ -488,7 +684,17 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--max-inline-page-kb", type=int, default=DEFAULT_MAX_INLINE_PAGE_KB)
     ap.add_argument("--dup-min-kb", type=int, default=DEFAULT_DUP_MIN_KB)
     ap.add_argument("--dup-max-pages", type=int, default=DEFAULT_DUP_MAX_PAGES)
+    ap.add_argument("--max-data-uri-attr-kb", type=int, default=DEFAULT_MAX_DATA_URI_ATTR_KB)
+    ap.add_argument("--max-data-uri-page-kb", type=int, default=DEFAULT_MAX_DATA_URI_PAGE_KB)
     ap.add_argument("--json", action="store_true", help="machine report on stdout")
+    ap.add_argument("--baseline", default=None, metavar="REPORT_JSON",
+                    help="diff against a stored --json report (same schema). "
+                         "Exit code then reports REGRESSIONS ONLY: 1 when a "
+                         "finding absent from the baseline appears, 0 when the "
+                         "only findings are ones the baseline already records.")
+    ap.add_argument("--write-baseline", default=None, metavar="REPORT_JSON",
+                    help="write this run's report as JSON to PATH (the file "
+                         "--baseline later compares against)")
     args = ap.parse_args(argv)
 
     site = Path(args.site).expanduser()
@@ -518,12 +724,54 @@ def main(argv: Optional[List[str]] = None) -> int:
             max_inline_page_kb=args.max_inline_page_kb,
             dup_min_kb=args.dup_min_kb,
             dup_max_pages=args.dup_max_pages,
+            max_data_uri_attr_kb=args.max_data_uri_attr_kb,
+            max_data_uri_page_kb=args.max_data_uri_page_kb,
         )
     except OSError as exc:
         print(f"check_asset_budgets: IO error: {exc}", file=sys.stderr)
         return 2
 
     _summarize(report)
+
+    if args.write_baseline:
+        target = Path(args.write_baseline).expanduser()
+        try:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_text(
+                json.dumps(report, indent=2, sort_keys=True) + "\n",
+                encoding="utf-8")
+        except OSError as exc:
+            print(f"check_asset_budgets: cannot write baseline: {exc}",
+                  file=sys.stderr)
+            return 2
+
+    if args.baseline:
+        base_path = Path(args.baseline).expanduser()
+        try:
+            baseline = json.loads(base_path.read_text(encoding="utf-8"))
+        except OSError as exc:
+            print(f"check_asset_budgets: baseline not readable: {exc}",
+                  file=sys.stderr)
+            return 2
+        except json.JSONDecodeError as exc:
+            print(f"check_asset_budgets: baseline is not valid JSON: {exc}",
+                  file=sys.stderr)
+            return 2
+        if not isinstance(baseline, dict) or "findings" not in baseline:
+            print("check_asset_budgets: baseline is not a "
+                  f"{SCHEMA} report (no 'findings' key)", file=sys.stderr)
+            return 2
+        if baseline.get("schema") != SCHEMA:
+            print("check_asset_budgets: WARNING baseline schema "
+                  f"{baseline.get('schema')!r} != {SCHEMA!r}",
+                  file=sys.stderr)
+        diff = diff_reports(report, baseline)
+        if args.json:
+            print(json.dumps(diff, indent=2, sort_keys=True))
+        else:
+            print(render_diff(diff))
+        return 1 if diff["regressed"] else 0
+
     if args.json:
         print(json.dumps(report, indent=2, sort_keys=True))
     else:
