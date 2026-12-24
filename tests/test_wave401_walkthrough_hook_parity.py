@@ -74,19 +74,38 @@ def test_fixture_inject_repairs_and_is_idempotent(tmp_path) -> None:
     kinds = {v["kind"] for v in parity.check_site(root)}
     assert kinds == {"video_missing_or_preload", "videoobject_missing"}
 
+    # Three repairs now: the W401 inject shipped the player + VideoObject but
+    # never the hook12.css link, so an injected page rendered its .hk12-v at
+    # the literal 1280px attribute width (216px overflow @1280, 961px @375).
     changes = parity.inject_site(root)
-    assert len(changes) == 2, changes
+    assert len(changes) == 3, changes
     assert parity.check_site(root) == []
 
     page = (root / "cua-ruler-bench-walkthrough.html").read_text()
     assert 'preload="none"' in page
     assert 'class="hk12-v"' in page
+    assert '<link rel="stylesheet" href="hook12.css">' in page
     assert "PT12S" in page
     assert ("https://jonathonhendersonphd.com/media/hooks/"
             "cua-ruler-bench-hook-12s.webp") in page
 
     # Idempotent: a second inject changes nothing.
     assert parity.inject_site(root) == []
+    assert parity.check_site(root) == []
+
+
+def test_fixture_player_without_css_link_flagged(tmp_path) -> None:
+    """L5: an injected page whose hook12.css link was stripped is caught, and
+    --inject restores exactly that link."""
+    root = _fixture_site(tmp_path)
+    parity.inject_site(root)
+    p = root / "cua-ruler-bench-walkthrough.html"
+    p.write_text(p.read_text().replace(
+        '<link rel="stylesheet" href="hook12.css">', ""), encoding="utf-8")
+    v = parity.check_site(root)
+    assert {x["kind"] for x in v} == {"hook12_css_missing"}, v
+    assert parity.inject_site(root) == [
+        "cua-ruler-bench-walkthrough.html: added hook12.css stylesheet link"]
     assert parity.check_site(root) == []
 
 

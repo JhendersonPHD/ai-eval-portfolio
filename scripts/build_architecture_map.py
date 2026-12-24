@@ -55,6 +55,18 @@ H3_HOOKS = {
 
 HOST = "https://jonathonhendersonphd.com"
 
+# slug -> uploadDate (ISO 8601 with offset). Measured once from each mp4's
+# first commit under site/media/hooks/ and pinned here so the builder stays
+# deterministic (no timestamps, no git calls at build time). Every drawn
+# hook must have an entry; build() asserts that rather than emitting a
+# VideoObject with no uploadDate, which is a Google rich-result violation.
+HOOK_UPLOAD_DATES = {
+    "mcp-firewall-scan-hook-12s": "2026-12-23T07:06:07-08:00",
+    "agent-zombie-trace-hook-12s": "2026-12-23T07:06:07-08:00",
+    "h3-video-eval-hook-12s": "2026-12-23T10:24:33-08:00",
+    "h3-promo-w351-preview-12s": "2026-12-23T08:24:20-08:00",
+}
+
 
 def esc(s: str) -> str:
     return (s.replace("&", "&amp;").replace("<", "&lt;")
@@ -92,8 +104,45 @@ def hook_specs() -> dict:
             slug = Path(mp4).stem
             if slug in H3_HOOKS and slug not in specs:
                 specs[slug] = {"mp4": mp4, "poster": Path(c.get("poster", "")).name,
-                               "duration_s": 12.0, "width": 1280, "height": 720}
+                               "duration_s": 12.0, "width": 1280, "height": 720,
+                               "title": str(c.get("title") or slug),
+                               "eyebrow": str(c.get("description") or "")}
     return specs
+
+
+def hook_jsonld(hook_keys, hooks) -> str:
+    """Head-side schema.org VideoObject @graph for every drawn hook.
+
+    One node per clip the page actually embeds, in painted order, with the
+    five Google rich-result fields (name, description, thumbnailUrl,
+    uploadDate, duration) plus contentUrl. Emitted as ONE ld+json block so
+    the page keeps a single structured-data surface. Fails loudly rather
+    than shipping a node with no uploadDate."""
+    nodes = []
+    for slug in hook_keys:
+        hk = hooks[slug]
+        if slug not in HOOK_UPLOAD_DATES:
+            raise AssertionError(f"no pinned uploadDate for drawn hook {slug}")
+        dur = float(hk.get("duration_s", 12.0))
+        if dur != 12.0:
+            raise AssertionError(f"{slug}: duration_s={dur} is not 12.0")
+        title = str(hk.get("title") or slug)
+        eyebrow = str(hk.get("eyebrow") or "").strip()
+        desc = f"Twelve-second social hook for {title}"
+        desc += f": {eyebrow}" if eyebrow else "."
+        nodes.append({
+            "@type": "VideoObject",
+            "name": f"{title} 12s Social Hook",
+            "description": desc,
+            "thumbnailUrl": f"{HOST}/media/hooks/{hk['poster']}",
+            "uploadDate": HOOK_UPLOAD_DATES[slug],
+            "duration": "PT12S",
+            "contentUrl": f"{HOST}/media/hooks/{slug}.mp4",
+        })
+    doc = {"@context": "https://schema.org", "@graph": nodes}
+    return ('<script type="application/ld+json">\n'
+            + json.dumps(doc, indent=2, ensure_ascii=False)
+            + "\n</script>")
 
 
 def hook_inventory(names) -> dict:
@@ -651,6 +700,7 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 <meta property="og:url" content="{HOST}/architecture-map.html">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
+{hook_jsonld(hook_keys, hooks)}
 <style>{css}</style>
 </head>
 <body>

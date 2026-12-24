@@ -27,6 +27,12 @@ L4 hk12-poster — every ``<video class="hk12-v">`` on the page carries
    ``media/hooks/<mp4>`` (pages without an hk12 player pass vacuously;
    mcp-firewall-scan's own h3-hook player is a different asset).
    kinds: hk12_poster_mismatch, hk12_source_mismatch
+L5 hook12-css — a page carrying an ``<video class="hk12-v">`` must link
+   ``hook12.css``, which owns ``.hk12-v{width:100%;max-width:100%;
+   height:auto}``; without it the player renders at its literal 1280px
+   attribute width and the page overflows on every narrower viewport
+   (measured W401: 216px @1280, 961px @375 on four walkthrough pages).
+   kinds: hook12_css_missing
 
 Surface map (title -> page): kv-slo-bench ships the simulator page and
 mcp-firewall-scan ships its own walkthrough plus the hub card (the hub's
@@ -69,6 +75,11 @@ _LD_JSON_RE = re.compile(
 _VIDEO_RE = re.compile(r"<video\b[^>]*>", re.S)
 _HK12_V_RE = re.compile(r'<video class="hk12-v"[^>]*>', re.S)
 _HK12_SECTION_RE = re.compile(r'<section class="hk12"')
+# hook12.css owns `.hk12-v{width:100%;max-width:100%;height:auto}`. Without
+# that link the player keeps its literal 1280px attribute width and pushes
+# the page into horizontal overflow on every viewport narrower than 1280.
+_HK12_LINK_RE = re.compile(r'<link[^>]+href="hook12\.css"')
+_STYLESHEET_LINK_RE = re.compile(r'<link[^>]+rel="stylesheet"[^>]*>')
 
 
 def _hooks(root: Path) -> list[dict]:
@@ -167,6 +178,12 @@ def _violations_for(root: Path, entry: dict) -> list[dict]:
         if sm and sm.group(1) != f"media/hooks/{mp4}":
             out.append({"title": entry["title"], "kind": "hk12_source_mismatch",
                         "page": page_rel, "got": sm.group(1)})
+    # L5 hook12-css — any page with an hk12 player must link hook12.css, or
+    # the .hk12-v element renders at its intrinsic 1280px width and the page
+    # overflows horizontally (measured W401: 216px at 1280, 961px at 375).
+    if _HK12_V_RE.search(text) and not _HK12_LINK_RE.search(text):
+        out.append({"title": entry["title"], "kind": "hook12_css_missing",
+                    "page": page_rel})
     return out
 
 
@@ -272,6 +289,21 @@ def inject_site(root: Path) -> list[str]:
                           + "\n</script>\n")
                 text = text.replace("</head>", script + "</head>", 1)
             changes.append(f"{page_rel}: added VideoObject JSON-LD")
+
+        # L5: hook12.css link. The player section above is unusable without
+        # it, so repair it after the last existing stylesheet link (the
+        # convention every correct page follows: style.css, then hook12.css).
+        if _HK12_V_RE.search(text) and not _HK12_LINK_RE.search(text):
+            links = list(_STYLESHEET_LINK_RE.finditer(text))
+            if links:
+                at = links[-1].end()
+                text = text[:at] + '\n<link rel="stylesheet" href="hook12.css">' + text[at:]
+            else:
+                text = text.replace(
+                    "</head>", '<link rel="stylesheet" href="hook12.css">\n'
+                    "</head>", 1)
+            changes.append(f"{page_rel}: added hook12.css stylesheet link")
+
 
         if text != original:
             page.write_text(text, encoding="utf-8")

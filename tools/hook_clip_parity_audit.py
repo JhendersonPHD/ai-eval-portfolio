@@ -19,17 +19,25 @@ Laws (all must hold for exit 0):
   H2 disk        mp4 + poster exist under site/media/hooks/, actual byte
                  sizes equal mp4_bytes/poster_bytes, no un-listed media files
                  in that directory (orphan/missing are both findings).
-  H3 embed       every hook is embedded by a site <video>/<source> at most
-                 once site-wide, with preload="none" and poster == own webp;
-                 un-embedded hooks are a REPORTED rendered-not-yet-wired
-                 census (W229 clips render before their wiring wave), not a
-                 failure.
-  H4 jsonld      every embedded hook has exactly one schema.org VideoObject
-                 on each page that embeds it, whose contentUrl == BASE + mp4
-                 and thumbnailUrl == BASE + poster, duration == "PT12S",
-                 inside <head> (wave374/375/76 head-side law). A hook VideoObject
-                 on a page that does NOT embed it is a finding
-                 (stray structured data without a page surface).
+  H3 embed       every hook is embedded by at most one <video>/<source> PER
+                 PAGE, with preload="none" and poster == own webp. The same
+                 clip MAY appear on several pages: a hook is wired into its
+                 walkthrough, its case-study card and the OSS hub by design,
+                 so site-wide single-embed (the W230 law) was wrong once
+                 wiring crossed pages — it read every multi-surface clip as
+                 a duplicate. Un-embedded hooks are a REPORTED
+                 rendered-not-yet-wired census, not a failure.
+  H4 jsonld      every (page, hook) embed site has exactly one schema.org
+                 VideoObject IN THAT PAGE'S <head> (wave374/375/76 head-side
+                 law), whose contentUrl == BASE + mp4, thumbnailUrl ==
+                 BASE + poster, duration == "PT12S", and which carries the
+                 Google-required name + uploadDate
+                 (https://developers.google.com/search/docs/appearance/structured-data/video
+                 — required: name, thumbnailUrl, uploadDate). An embed site
+                 with NO VideoObject is a finding (jsonld_missing) — the gap
+                 a VideoObject-only pass cannot see. A hook VideoObject on a
+                 page that does NOT embed it is a finding (stray structured
+                 data without a page surface).
   H5 sitemap     NO hook file appears in sitemap.xml (hooks are
                  manifest-external until their wiring wave adds a manifest
                  entry + video:video block + wave325 count re-pin together;
@@ -55,6 +63,8 @@ LD_JSON = re.compile(r"<script[^>]*application/ld\+json[^>]*>(.*?)</script>", re
 VIDEO_TAG = re.compile(r"<video\b[^>]*>")
 SOURCE_TAG = re.compile(r"<source\b[^>]*\bsrc=\"([^\"]+)\"")
 POSTER_ATTR = re.compile(r"\bposter=\"([^\"]+)\"")
+HK12_V = re.compile(r"<video class=\"hk12-v\"")
+HK12_LINK = re.compile(r"<link[^>]+href=\"hook12\.css\"")
 PRELOAD_ATTR = re.compile(r"\bpreload=\"([^\"]+)\"")
 
 # Sanctioned media that lives beside the hooks but is deliberately NOT in
@@ -108,6 +118,14 @@ def scan() -> Dict[str, Any]:
 
 
     hook_files = {str(e["mp4"]): e for e in entries}
+    # Allowlisted clips are sanctioned media, not registry entries, so H1/H2
+    # cannot vouch for them — but H3/H4 still apply: they are embedded and
+    # MUST carry a VideoObject like any other hook. Synthesize the fields
+    # those laws read (poster basename) from the allowlist naming rule.
+    for name in sorted(ORPHAN_ALLOWLIST):
+        if name.endswith(".mp4"):
+            hook_files[name] = {"mp4": name,
+                                "poster": name.rsplit(".", 1)[0] + ".webp"}
     pages = [p for p in sorted(SITE.rglob("*.html"))]
     texts: Dict[str, str] = {}
     for p in pages:
@@ -119,6 +137,7 @@ def scan() -> Dict[str, Any]:
     # so a page's own VideoObject is never miscounted as embed-less (the
     # <script> may precede or follow the <video> tag in the source).
     embeds: Dict[str, List[str]] = {}
+    embed_sites: List[tuple] = []
     for rel, text in texts.items():
         for tag in VIDEO_TAG.finditer(text):
             block = text[tag.start():].split("</video>", 1)[0]
@@ -126,6 +145,7 @@ def scan() -> Dict[str, Any]:
                      if s.rsplit("/", 1)[1] in hook_files]
             for name in names:
                 embeds.setdefault(name, []).append(rel)
+                embed_sites.append((rel, name))
                 e = hook_files[name]
                 attrs = tag.group(0)
                 pl = PRELOAD_ATTR.search(attrs)
@@ -135,14 +155,24 @@ def scan() -> Dict[str, Any]:
                 if not pm or pm.group(1) != "media/hooks/" + str(e["poster"]):
                     findings.append(["embed_poster", rel,
                                      f"{name} poster={pm.group(1) if pm else None}"])
+    # H6 hook12-css — an hk12-v player without the hook12.css link renders at
+    # its literal 1280px attribute width (measured: 216px overflow at 1280,
+    # 961px at 375). The embed laws above pass on such a page, so pin the
+    # stylesheet here too.
+    for rel, text in sorted(texts.items()):
+        if HK12_V.search(text) and not HK12_LINK.search(text):
+            findings.append(["hook12_css_missing", rel,
+                             "hk12-v player without hook12.css link"])
     for name, ps in sorted(embeds.items()):
-        if len(ps) != 1:
-            findings.append(["embed_dup", name, "pages=" + ",".join(sorted(set(ps)))])
+        for rel in sorted(set(ps)):
+            if ps.count(rel) > 1:
+                findings.append(["embed_dup", name, f"{rel} x{ps.count(rel)}"])
 
     # H4 jsonld — pass 2 against the completed embed census.
+    vo_by_page: Dict[str, Dict[str, int]] = {}
     for rel, text in texts.items():
         head_end = text.find("</head>")
-        vo_count: Dict[str, int] = {}
+        vo_count: Dict[str, int] = vo_by_page.setdefault(rel, {})
         for m in LD_JSON.finditer(text):
             try:
                 node = json.loads(m.group(1))
@@ -167,6 +197,13 @@ def scan() -> Dict[str, Any]:
                     findings.append(["jsonld_without_embed", rel, name])
                     continue
                 e = hook_files[name]
+                # Google-required trio is name/thumbnailUrl/uploadDate; a
+                # node missing name or uploadDate is ineligible for video
+                # rich results even when the URLs match.
+                missing = [k for k in ("name", "uploadDate") if not str(n.get(k, "")).strip()]
+                if missing:
+                    findings.append(["jsonld_required", rel,
+                                     f"{name} missing {','.join(missing)}"])
                 ok = (str(n.get("thumbnailUrl", "")) == BASE + str(e["poster"])
                       and str(n.get("duration", "")) == "PT12S"
                       and head_end != -1 and m.start() < head_end)
@@ -177,6 +214,13 @@ def scan() -> Dict[str, Any]:
         for name, cnt in sorted(vo_count.items()):
             if cnt != 1:
                 findings.append(["jsonld_dup", rel, f"{name} x{cnt}"])
+
+    # Every embed site needs its own VideoObject. A VideoObject-only pass
+    # cannot see a page that embeds a clip and declares nothing, so this is
+    # the inverse of jsonld_without_embed and the gap it leaves.
+    for rel, name in sorted(set(embed_sites)):
+        if not vo_by_page.get(rel, {}).get(name):
+            findings.append(["jsonld_missing", rel, name])
 
     # H5 sitemap exclusion
     sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
@@ -191,6 +235,8 @@ def scan() -> Dict[str, Any]:
         "slugs": sorted(slugs),
         "embedded": len(embedded),
         "embedded_slugs": sorted(embedded),
+        "embed_sites": len(set(embed_sites)),
+        "embed_site_list": sorted(f"{rel}::{name}" for rel, name in set(embed_sites)),
         "rendered_only": sorted(set(hook_files) - embedded),
         "findings": sorted(findings),
     }
