@@ -550,6 +550,9 @@ rifInit(document.querySelector('#rag-fuzz-multiturn .rif-wrap'));</script>
 .jcc-chart .jcc-ln{stroke-width:2;fill:none}
 .jcc-chart circle.jcc-pt{stroke:#0b1020;stroke-width:1.5;cursor:pointer}
 .jcc-chart circle.jcc-pt:hover{stroke:#e6ecf7}
+.jcc-chart circle.jcc-pt:focus{outline:none}
+.jcc-chart circle.jcc-pt:focus-visible{stroke:#e6ecf7;stroke-width:2.5;outline:2px solid var(--jcc-accent,#7aa2ff);outline-offset:1px}
+.jcc-chart circle.jcc-pt.jcc-sel{stroke:#e6ecf7;stroke-width:2.5}
 .jcc-chart .jcc-lbl{font-weight:600}
 .jcc-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--jcc-muted,#9aa8c0);margin:4px 0 10px}
 .jcc-legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
@@ -576,6 +579,7 @@ rifInit(document.querySelector('#rag-fuzz-multiturn .rif-wrap'));</script>
 </fieldset>
 <button type="button" class="jcc-reset" data-jcc="reset" aria-label="reset gates and thresholds to the CLI defaults">reset</button>
 </div>
+<noscript><div class="jcc-noscript"><p class="jcc-meta">JavaScript is off, so the live gates, sliders and curve are unavailable. This is the static verdict ladder from the same CLI fixture run (<b>BLOCK</b>, rc 2; thresholds cosine 0.80/0.60 · ratio 0.60/0.35):</p><table class="jcc-table"><tr><th scope="col">model</th><th scope="col">cos@max</th><th scope="col">rank ratio</th><th scope="col">verdict</th></tr><tr><td>jepa-base</td><td>0.86</td><td>0.93</td><td><span class="jcc-badge v-pass">pass</span></td></tr><tr><td>jepa-weak</td><td>0.41</td><td>0.65</td><td><span class="jcc-badge v-block">block</span></td></tr></table><p class="jcc-meta">Run the CLI for the full probe table: <code>jepa-occlusion-probe --fixture --json-out report.json</code> (exit code 2 = block).</p></div></noscript>
 <ul class="jcc-summary" data-jcc="stats"></ul>
 <h2 class="jcc-h2">Latent-collapse curve</h2>
 <svg class="jcc-chart" role="img" aria-label="RankMe rank-retention versus occlusion per model" data-jcc="curve"></svg>
@@ -583,7 +587,7 @@ rifInit(document.querySelector('#rag-fuzz-multiturn .rif-wrap'));</script>
 <h2 class="jcc-h2">Verdict ladder (live)</h2>
 <table class="jcc-table" data-jcc="tbl"></table>
 <h2 class="jcc-h2">Probe spectrum</h2>
-<p class="jcc-meta" data-jcc="spec"></p>
+<p class="jcc-meta" data-jcc="spec" aria-live="polite" aria-atomic="true"></p>
 <div class="jcc-bars" data-jcc="bars"></div>
 <p class="jcc-meta" data-jcc="specinfo"></p>
 <p class="jcc-prov">Derived from one live run of the jepa-occlusion-probe fixture CLI (BLOCK, rc 2). RankMe: exp(Shannon entropy of the normalized squared spectrum), Garrido et al. 2023, arXiv 2303.07276. Zero CDN: all CSS/JS/data inline, no external requests. Builder: scripts/build_jepa_collapse_curve_demo.py.</p>
@@ -681,20 +685,44 @@ rifInit(document.querySelector('#rag-fuzz-multiturn .rif-wrap'));</script>
         });
         o.push('<path d="' + dpath + '" class="jcc-ln" stroke="' + c + '"/>');
         pts.forEach(function(p){
-          o.push('<circle class="jcc-pt" cx="' + px(p.occ).toFixed(1) + '" cy="' + py(p.ret).toFixed(1) + '" r="4.5" fill="' + c + '" data-jcc-pt="' + p.id + '"><title>'
+          o.push('<circle class="jcc-pt" cx="' + px(p.occ).toFixed(1) + '" cy="' + py(p.ret).toFixed(1) + '" r="4.5" fill="' + c
+            + '" data-jcc-pt="' + p.id + '" tabindex="0" role="img" aria-label="' + m.label + ' at ' + p.occ
+            + ' percent occlusion, retention ' + p.ret.toFixed(2) + ', RankMe ' + p.er.toFixed(2)
+            + '. Press Enter to inspect this probe."><title>'
             + m.label + " @" + p.occ + "% retention " + p.ret.toFixed(2) + " (RankMe " + p.er.toFixed(2) + ")</title></circle>");
         });
         var last = pts[pts.length - 1];
         o.push('<text class="jcc-lbl" x="' + px(80) + '" y="' + (py(last.ret) - 8).toFixed(1) + '" text-anchor="end" fill="' + c + '">' + m.label + "</text>");
       });
+      /* w268 keyboard law: curve() rebuilds innerHTML on every render, so it
+         must remember the keyboard user's place instead of dropping focus to
+         the top of the page after Enter selects a point. */
+      var keep = document.activeElement;
+      keep = keep && keep.getAttribute ? keep.getAttribute("data-jcc-pt") : null;
       el.curve.setAttribute("viewBox", "0 0 " + W + " " + H);
       el.curve.innerHTML = o.join("");
       el.curve.querySelectorAll("circle.jcc-pt").forEach(function(c){
-        c.addEventListener("click", function(){
-          sel = c.getAttribute("data-jcc-pt");
-          render();
+        var id = c.getAttribute("data-jcc-pt");
+        if (id === sel) c.classList.add("jcc-sel");
+        function pick(){
+          sel = id;
+          el.curve.querySelectorAll("circle.jcc-pt").forEach(function(x){
+            x.classList.toggle("jcc-sel", x.getAttribute("data-jcc-pt") === id);
+          });
+          spec();
+        }
+        c.addEventListener("click", pick);
+        c.addEventListener("keydown", function(e){
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar"){
+            e.preventDefault();
+            pick();
+          }
         });
       });
+      if (keep){
+        var kn = el.curve.querySelector('circle[data-jcc-pt="' + keep + '"]');
+        if (kn) kn.focus({preventScroll: true});
+      }
     }
     function worstRet(){
       var w = 1;
