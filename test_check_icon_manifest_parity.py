@@ -255,6 +255,101 @@ def test_strict_advisories_flips_rc(tmp_path):
     assert run(root).returncode == 0
     assert run(root, "--strict-advisories").returncode == 1
 
+# ------------------------------------------------------- W110 strict gates
+
+def test_require_manifest_flips_rc_when_A2_fires(tmp_path):
+    """No manifest: rc 0 by default, 1 under the gate, A2 promoted."""
+    root = build(tmp_path, {"a.html": '<link rel="icon" href="f.svg">'
+                                       '<link rel="apple-touch-icon" href="t.png" sizes="180x180">'},
+                 {"f.svg": SVG, "t.png": PNG})
+    assert run(root).returncode == 0
+    proc = run(root, "--require-manifest")
+    rep = json.loads(proc.stdout)
+    assert proc.returncode == 1
+    assert rep["strict_gates"]["active"] == ["--require-manifest"]
+    assert rep["strict_gates"]["promoted"] == 1
+    assert rep["strict_gates"]["promoted_codes"] == ["A2"]
+    # A2 stays an advisory in the findings list; only rc is promoted
+    a2 = [f for f in rep["findings"] if f["code"] == "A2"]
+    assert len(a2) == 1 and a2[0]["severity"] == "advisory"
+    assert rep["errors"] == 0
+
+
+def test_require_apple_touch_icon_flips_rc_when_A1_fires(tmp_path):
+    root = build(
+        tmp_path,
+        {"a.html": '<link rel="icon" href="f.svg"><link rel="manifest" href="m.json">'},
+        {"f.svg": SVG,
+         "m.json": json.dumps({"icons": [{"src": "t.png", "sizes": "180x180",
+                                          "type": "image/png"}]}).encode(),
+         "t.png": PNG})
+    assert run(root).returncode == 0
+    proc = run(root, "--require-apple-touch-icon")
+    rep = json.loads(proc.stdout)
+    assert proc.returncode == 1
+    assert rep["strict_gates"]["promoted_codes"] == ["A1"]
+
+
+def test_gates_pass_when_both_present(tmp_path):
+    """Satisfied gates report active-but-zero-promoted and leave rc 0."""
+    root = build(
+        tmp_path,
+        {"a.html": '<link rel="icon" href="f.svg">'
+                   '<link rel="apple-touch-icon" href="t.png" sizes="180x180">'
+                   '<link rel="manifest" href="m.json">'},
+        {"f.svg": SVG, "t.png": PNG,
+         "m.json": json.dumps({"icons": [{"src": "t.png", "sizes": "180x180",
+                                          "type": "image/png"}]}).encode()})
+    proc = run(root, "--require-manifest", "--require-apple-touch-icon")
+    rep = json.loads(proc.stdout)
+    assert proc.returncode == 0
+    assert rep["strict_gates"] == {
+        "active": ["--require-apple-touch-icon", "--require-manifest"],
+        "promoted": 0, "promoted_codes": []}
+    assert {"A1", "A2"}.isdisjoint(codes(rep))
+
+
+def test_both_gates_promote_two_site_advisories(tmp_path):
+    root = build(tmp_path, {"a.html": '<link rel="icon" href="f.svg">'}, {"f.svg": SVG})
+    proc = run(root, "--require-manifest", "--require-apple-touch-icon")
+    rep = json.loads(proc.stdout)
+    assert proc.returncode == 1
+    assert rep["strict_gates"]["promoted"] == 2
+    assert rep["strict_gates"]["promoted_codes"] == ["A1", "A2"]
+
+
+def test_gates_promote_only_A1_A2_not_other_advisories(tmp_path):
+    """A3..A8 stay rc-neutral under the gates (unlike --strict-advisories)."""
+    root = build(
+        tmp_path,
+        {"a.html": '<link rel="icon" href="f.png">'          # A3 raster, no sizes
+                   '<link rel="apple-touch-icon" href="t.png" sizes="180x180">'
+                   '<link rel="manifest" href="m.json">'},
+        {"f.png": PNG, "t.png": PNG,
+         "m.json": json.dumps({"icons": [{"src": "t.png"}]}).encode()})
+    rep = json.loads(run(root).stdout)
+    assert "A3" in codes(rep)
+    assert run(root, "--require-manifest",
+               "--require-apple-touch-icon").returncode == 0
+    assert run(root, "--strict-advisories").returncode == 1
+
+
+def test_gate_shaped_report_without_flags(tmp_path):
+    """Key is always present so JSON consumers never KeyError; defaults no-op."""
+    root = build(tmp_path, {"a.html": '<link rel="icon" href="f.svg">'}, {"f.svg": SVG})
+    rep = json.loads(run(root).stdout)
+    assert rep["strict_gates"] == {"active": [], "promoted": 0, "promoted_codes": []}
+    assert rep["rc"] == 0
+    assert imp.build_report.__defaults__ == (False, False)
+    out = tmp_path / "r.md"
+    subprocess.run([sys.executable, str(CLI), "--root", str(root), "--md-out", str(out)],
+                   capture_output=True, text=True, check=True)
+    text = out.read_text(encoding="utf-8")
+    assert "strict gates" not in text          # line omitted when no gate is active
+    subprocess.run([sys.executable, str(CLI), "--root", str(root), "--md-out", str(out),
+                    "--require-manifest"], capture_output=True, text=True)
+    assert "- strict gates: --require-manifest (1 promoted)" in out.read_text(encoding="utf-8")
+
 
 # ----------------------------------------------------------------- rc law
 

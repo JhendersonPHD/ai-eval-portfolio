@@ -79,13 +79,26 @@ vocabulary; a hit aborts BEFORE any report is produced — rc 3, nothing
 written. base64 payloads are opaque bytes rather than vocabulary, so a
 ``;base64,`` value is not tokenized; percent-encoded ``data:`` URIs still are.
 
-rc law: 0 clean (advisories allowed unless --strict-advisories), 1 errors,
+Strict gates (W110): ``--require-manifest`` promotes the site-level ``A2``
+(no ``<link rel=manifest>``) advisory and ``--require-apple-touch-icon``
+promotes ``A1`` (no ``apple-touch-icon``) from rc-neutral to rc-1. Chrome's
+installability check needs a manifest with icons
+(developer.chrome.com/docs/lighthouse/pwa/manual-icon-audit) and iOS
+Add-to-Home-Screen falls back to a page screenshot without an
+apple-touch-icon (developer.apple.com/design/human-interface-guidelines/icons),
+so in a PWA gate these are failures, not advice. Only A1/A2 are promoted:
+other advisories (A3..A8) stay advisory even under the gates, and under
+``--strict-advisories`` everything is promoted as before. The report carries
+``strict_gates`` with the active flag names and the promoted finding count.
+
+rc law: 0 clean (advisories allowed unless --strict-advisories; gates add
+"no promoted advisory"), 1 errors or promoted gate advisories,
 2 bad invocation, 3 SFW violation.
 
 Usage:
     check_icon_manifest_parity.py [--root DIR] [--exclude GLOB]...
-        [--strict-advisories] [--json]
-        [--md-out FILE] [--json-out FILE]
+        [--strict-advisories] [--require-manifest] [--require-apple-touch-icon]
+        [--json] [--md-out FILE] [--json-out FILE]
 
 Verification (W106):
     python3 scripts/check_icon_manifest_parity.py --root site --json
@@ -125,6 +138,12 @@ LAWS: Dict[str, str] = {
 }
 ERROR_CODES = frozenset(k for k in LAWS if k.startswith("I"))
 ADVISORY_CODES = frozenset(k for k in LAWS if k.startswith("A"))
+
+# W110 strict gates: CLI flag -> advisory code promoted to rc-1.
+GATE_CODES: Dict[str, str] = {
+    "--require-manifest": "A2",
+    "--require-apple-touch-icon": "A1",
+}
 
 ICON_RELS = frozenset({
     "icon", "shortcut icon", "apple-touch-icon",
@@ -445,12 +464,21 @@ class Auditor:
                              "same minority icon set as %s" % pages[0])
 
 
-def build_report(auditor: Auditor, strict: bool) -> Dict[str, Any]:
+def build_report(auditor: Auditor, strict: bool,
+                 require_manifest: bool = False,
+                 require_apple_touch_icon: bool = False) -> Dict[str, Any]:
     errors = [f for f in auditor.findings if f["severity"] == "error"]
     advisories = [f for f in auditor.findings if f["severity"] == "advisory"]
     by_code: Dict[str, int] = {}
     for f in auditor.findings:
         by_code[str(f["law"])] = by_code.get(str(f["law"]), 0) + 1
+    gates = {
+        "--require-manifest": require_manifest,
+        "--require-apple-touch-icon": require_apple_touch_icon,
+    }
+    active = sorted(k for k, on in gates.items() if on)
+    wanted = {GATE_CODES[k] for k in active}
+    promoted = [f for f in advisories if f["code"] in wanted]
     return {
         "schema": SCHEMA,
         "root": auditor.root.as_posix(),
@@ -463,9 +491,14 @@ def build_report(auditor: Auditor, strict: bool) -> Dict[str, Any]:
         ],
         "errors": len(errors),
         "advisories": len(advisories),
+        "strict_gates": {
+            "active": active,
+            "promoted": len(promoted),
+            "promoted_codes": sorted({str(f["code"]) for f in promoted}),
+        },
         "finding_codes": dict(sorted(by_code.items())),
         "findings": auditor.findings,
-        "rc": 1 if errors or (strict and advisories) else 0,
+        "rc": 1 if errors or promoted or (strict and advisories) else 0,
     }
 
 
@@ -476,6 +509,10 @@ def render_md(rep: Dict[str, Any]) -> str:
              "- pages: %d | manifests: %d | manifest icons: %d"
              % (rep["pages"], len(rep["manifests"]), rep["manifest_icons"]),
              "- errors: %d | advisories: %d" % (rep["errors"], rep["advisories"]),
+             ("- strict gates: %s (%d promoted)"
+              % (", ".join(rep["strict_gates"]["active"]) or "none",
+                 rep["strict_gates"]["promoted"]))
+             if rep.get("strict_gates", {}).get("active") else "",
              "", "| code | law | page | ref | detail |", "|---|---|---|---|---|"]
     for f in rep["findings"]:
         lines.append("| %s | %s | `%s` | `%s` | %s |" % (
@@ -493,6 +530,10 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--root", default=DEFAULT_ROOT)
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--strict-advisories", action="store_true")
+    ap.add_argument("--require-manifest", action="store_true",
+                    help="exit 1 when A2 (no manifest link) fires")
+    ap.add_argument("--require-apple-touch-icon", action="store_true",
+                    help="exit 1 when A1 (no apple-touch-icon) fires")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--md-out")
     ap.add_argument("--json-out")
@@ -508,7 +549,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     except SfwViolation as exc:
         print("SFW violation, nothing written: %s" % exc, file=sys.stderr)
         return 3
-    rep = build_report(auditor, args.strict_advisories)
+    rep = build_report(auditor, args.strict_advisories,
+                       require_manifest=args.require_manifest,
+                       require_apple_touch_icon=args.require_apple_touch_icon)
     if args.md_out:
         Path(args.md_out).write_text(render_md(rep), encoding="utf-8")
     if args.json_out:
