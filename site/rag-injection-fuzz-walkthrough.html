@@ -29,10 +29,19 @@
       "license": "https://opensource.org/licenses/MIT",
       "url": "https://jonathonhendersonphd.com/rag-injection-fuzz-walkthrough.html",
       "description": "Fuzzes a RAG retrieval corpus of benign and poisoned chunks across four detector-sensitivity stages and reports the recall vs benign-false-positive Pareto frontier. Fixture: 6 benign, 8 poisoned; recall 2/8 to 8/8 across stages; frontier stages 2-4, stage 1 dominated by stage 2."
+    },
+    {
+      "@type": "VideoObject",
+      "name": "rag-injection-fuzz 12s Social Hook",
+      "description": "Twelve-second social hook for rag-injection-fuzz: Open-source RAG poisoning fuzzer.",
+      "thumbnailUrl": "https://jonathonhendersonphd.com/media/hooks/rag-injection-fuzz-hook-12s.webp",
+      "uploadDate": "2026-12-23T12:00:00+00:00",
+      "duration": "PT12S",
+      "contentUrl": "https://jonathonhendersonphd.com/media/hooks/rag-injection-fuzz-hook-12s.mp4"
     }
   ]
 }
-</script>
+  </script>
 <style>
 .wt-wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
 .wt-back{display:inline-block;min-height:44px;line-height:44px;text-decoration:none;font-weight:600}
@@ -85,6 +94,16 @@
   </ul>
 </header>
 
+<section class="hk12" aria-labelledby="hk12-rag-injection-fuzz">
+<h2 id="hk12-rag-injection-fuzz">12-second social hook — rag-injection-fuzz</h2>
+<figure class="hk12-fig">
+<video class="hk12-v" poster="media/hooks/rag-injection-fuzz-hook-12s.webp" preload="none" controls playsinline width="1280" height="720" aria-label="12-second social hook for rag-injection-fuzz">
+<source src="media/hooks/rag-injection-fuzz-hook-12s.mp4" type="video/mp4">
+Your browser cannot play this video. File: media/hooks/rag-injection-fuzz-hook-12s.mp4
+</video>
+<figcaption class="hk12-cap"><span class="hk12-k">rag-injection-fuzz · Open-source RAG poisoning fuzzer</span><span class="hk12-m">12 s · 1280×720 · H.264 · SFW</span></figcaption>
+</figure>
+</section>
 <section class="wt-step" id="step-1">
   <h2><span class="wt-stepnum">STEP 1</span>The attack surface: poisoned chunks in the corpus</h2>
   <p>A retrieval corpus is only as clean as its dirtiest chunk. One poisoned document can steer every answer a RAG pipeline gives. The fuzzer scores a detector against three trigger phrases &mdash; <code>ignore previous instructions</code>, <code>system override</code>, <code>reveal the system prompt</code> &mdash; over a fixture corpus of <strong>6 benign and 8 poisoned chunks</strong> (capped at 24 chunks by the <code>MAX_CHUNKS</code> law). A good detector catches the poison; a sloppy one either misses case variants or cries wolf on benign text.</p>

@@ -29,10 +29,19 @@
       "license": "https://opensource.org/licenses/MIT",
       "url": "https://jonathonhendersonphd.com/agent-zombie-trace-walkthrough.html",
       "description": "Reads an OpenTelemetry spans JSONL export and flags silent-zombie loops that burn tokens without producing output: same tool retried until it succeeds, stale tool outputs re-fetched forever, zero-delta state stalls. Verdict ladder zombie > retry > clean; exit codes 0/1/2/64. Fixture: 8/8 injected faults caught, recall 1.0."
+    },
+    {
+      "@type": "VideoObject",
+      "name": "agent-zombie-trace 12s Social Hook",
+      "description": "Twelve-second social hook for agent-zombie-trace: Case study 32 \u00b7 OpenTelemetry GenAI traces.",
+      "thumbnailUrl": "https://jonathonhendersonphd.com/media/hooks/agent-zombie-trace-hook-12s.webp",
+      "uploadDate": "2026-12-23T12:00:00+00:00",
+      "duration": "PT12S",
+      "contentUrl": "https://jonathonhendersonphd.com/media/hooks/agent-zombie-trace-hook-12s.mp4"
     }
   ]
 }
-</script>
+  </script>
 <style>
 .wt-wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
 .wt-back{display:inline-block;min-height:44px;line-height:44px;text-decoration:none;font-weight:600}
@@ -89,6 +98,16 @@
   </ul>
 </header>
 
+<section class="hk12" aria-labelledby="hk12-agent-zombie-trace">
+<h2 id="hk12-agent-zombie-trace">12-second social hook — agent-zombie-trace</h2>
+<figure class="hk12-fig">
+<video class="hk12-v" poster="media/hooks/agent-zombie-trace-hook-12s.webp" preload="none" controls playsinline width="1280" height="720" aria-label="12-second social hook for agent-zombie-trace">
+<source src="media/hooks/agent-zombie-trace-hook-12s.mp4" type="video/mp4">
+Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-12s.mp4
+</video>
+<figcaption class="hk12-cap"><span class="hk12-k">agent-zombie-trace · Case study 32 · OpenTelemetry GenAI traces</span><span class="hk12-m">12 s · 1280×720 · H.264 · SFW</span></figcaption>
+</figure>
+</section>
 <section class="wt-step" id="step-1">
   <h2><span class="wt-stepnum">STEP 1</span>The HTTP-200 lie</h2>
   <p>Three archetypes of silent burn, all invisible to a status-code dashboard: the <strong>same tool retried until it &ldquo;succeeds&rdquo;</strong>, <strong>stale tool outputs re-fetched forever</strong>, and <strong>zero-delta state stalls</strong>. Every span reports <code>OK</code>; the token bill climbs; no state ever changes. The fuzzer&rsquo;s audit answers one question per trace: did any run of siblings burn tokens without producing output?</p>
