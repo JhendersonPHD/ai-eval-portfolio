@@ -260,8 +260,9 @@ def matrix_json() -> str:
 _CSS = """
 :root{color-scheme:light dark}
 body{font:14px/1.5 system-ui,sans-serif;margin:1.5rem;max-width:64rem}
-table{border-collapse:collapse;width:100%}
-th,td{border:1px solid #999;padding:.35rem .5rem;text-align:left}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+table{border-collapse:collapse;width:100%;min-width:560px}
+th,td{border:1px solid #999;padding:.35rem .5rem;text-align:left;overflow-wrap:anywhere}
 .pass{background:#e6f4e6}.warn{background:#fdecea}
 button{cursor:pointer}
 #detail{border:1px dashed #999;padding:.6rem;margin-top:.8rem;white-space:pre-wrap}
@@ -301,7 +302,7 @@ def matrix_html() -> str:
         "<body>\n<h1>RAG injection attack matrix</h1>\n"
         "<p>chunker x retriever x family. Click a verdict cell for detail. "
         "Zero CDN, inline CSS+JS.</p>\n"
-        "<table>\n<thead><tr><th>chunker</th><th>retriever</th>%s</tr></thead>\n"
-        "<tbody>\n%s\n</tbody>\n</table>\n<pre id=\"detail\"></pre>\n"
+        "<div class=\"tw\">\n<table>\n<thead><tr><th>chunker</th><th>retriever</th>%s</tr></thead>\n"
+        "<tbody>\n%s\n</tbody>\n</table>\n</div>\n<pre id=\"detail\"></pre>\n"
         "<script>%s</script>\n</body>\n</html>\n"
     ) % (_CSS, header, "\n".join(rows), _JS)

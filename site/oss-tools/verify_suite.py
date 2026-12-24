@@ -77,7 +77,8 @@ _CSS = """
 body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 1200px;
        padding: 0 1rem; line-height: 1.45; color: #1f2328; background: #ffffff; }
 h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.6rem; }
-table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; font-size: 0.85rem; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; margin: 0.8rem 0; font-size: 0.85rem; }
 th, td { border: 1px solid #d0d7de; padding: 0.3rem 0.5rem; text-align: left; }
 th { background: #f6f8fa; }
 .meta { color: #57606a; font-size: 0.85rem; }
@@ -657,12 +658,14 @@ def render_status_html(model: Mapping[str, Any]) -> str:
 {_esc(s['package_count'])}</p>
 <ul class="meta">{totals}</ul>
 <h2>Verification Matrix</h2>
+<div class="table-wrap">
 <table>
 <thead><tr>{head_cells}</tr></thead>
 <tbody>
 {chr(10).join(rows)}
 </tbody>
 </table>
+</div>
 <h2>Pytest Receipts</h2>
 <ul>{receipts}</ul>
 <h2>Cross-Check vs Prior Matrix{_esc(cross_src)}</h2>

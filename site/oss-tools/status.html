@@ -8,7 +8,8 @@
 body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 1200px;
        padding: 0 1rem; line-height: 1.45; color: #1f2328; background: #ffffff; }
 h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.6rem; }
-table { border-collapse: collapse; width: 100%; margin: 0.8rem 0; font-size: 0.85rem; }
+.table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { border-collapse: collapse; width: 100%; min-width: 640px; margin: 0.8rem 0; font-size: 0.85rem; }
 th, td { border: 1px solid #d0d7de; padding: 0.3rem 0.5rem; text-align: left; }
 th { background: #f6f8fa; }
 .meta { color: #57606a; font-size: 0.85rem; }
@@ -26,6 +27,7 @@ footer { margin-top: 2rem; color: #57606a; font-size: 0.8rem;
 8</p>
 <ul class="meta"><li>**Pytest totals:** `638 passed` / `0 failed` · packages green `8/8` · per-package timeout `120s`</li><li>**Presence:** PEP 621 `8/8` · MIT LICENSE `8/8` · README `8/8` · TUTORIAL `8/8` · H3 storyboard `8/8`</li><li>**Hygiene (L3 SFW air-gap):** `0` SFW hard refs · `0` secret hits · `0` private paths · `0` non-public IPs</li></ul>
 <h2>Verification Matrix</h2>
+<div class="table-wrap">
 <table>
 <thead><tr><th>Package</th><th>Version</th><th>Verdict</th><th>pytest passed</th><th>pytest failed</th><th>rc</th><th>Δ passed</th><th>pyproject</th><th>LICENSE</th><th>README</th><th>TUTORIAL</th><th>H3 storyboard</th><th>SFW hard</th><th>Secrets</th><th>Priv paths</th><th>Non-pub IPs</th></tr></thead>
 <tbody>
@@ -39,6 +41,7 @@ footer { margin-top: 2rem; color: #57606a; font-size: 0.8rem;
 <tr><td>rag-injection-fuzz</td><td>0.1.0</td><td class="ok">✓ LAUNCH READY</td><td>98</td><td>0</td><td>0</td><td class="muted">+0</td><td>✓ PEP 621</td><td>✓ MIT</td><td>✓</td><td>✓ `TUTORIAL.md`</td><td>✓ `docs/H3-PROMO-STORYBOARD.md`</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
 </tbody>
 </table>
+</div>
 <h2>Pytest Receipts</h2>
 <ul><li><code>agent-zombie-trace</code> — <code>93 passed</code> (rc=0) · test files=4</li><li><code>cua-ruler-bench</code> — <code>51 passed</code> (rc=0) · test files=1</li><li><code>h3-video-eval</code> — <code>85 passed</code> (rc=0) · test files=5</li><li><code>jepa-occlusion-probe</code> — <code>79 passed</code> (rc=0) · test files=2</li><li><code>judge-drift-check</code> — <code>91 passed</code> (rc=0) · test files=3</li><li><code>kv-slo-bench</code> — <code>75 passed</code> (rc=0) · test files=5</li><li><code>mcp-firewall-scan</code> — <code>66 passed</code> (rc=0) · test files=2</li><li><code>rag-injection-fuzz</code> — <code>98 passed</code> (rc=0) · test files=5</li></ul>
 <h2>Cross-Check vs Prior Matrix (from &lt;code&gt;SUITE-VERIFICATION-MATRIX.md&lt;/code&gt;)</h2>
