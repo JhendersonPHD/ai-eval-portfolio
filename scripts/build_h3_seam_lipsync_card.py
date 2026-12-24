@@ -256,6 +256,7 @@ CSS = """
 .h3sl-grp legend{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mut);padding:0}
 .h3sl-radios label,.h3sl-cliplabel{display:flex;align-items:center;gap:8px;min-height:44px;font-size:12.5px;cursor:pointer}
 .h3sl-range{width:100%;height:44px;touch-action:pan-y;accent-color:var(--ac)}
+.h3sl-range:focus,.h3sl-cliplabel input:focus{outline:2px solid #7dd3fc;outline-offset:2px}
 .h3sl-out{background:#111a33;border:1px solid #26345c;border-radius:10px;padding:10px;min-width:0}
 .h3sl-stats{list-style:none;display:flex;flex-wrap:wrap;gap:6px;margin:0 0 10px;padding:0}
 .h3sl-stats li{background:#182448;border-radius:8px;padding:4px 8px;font-size:12px}
@@ -266,7 +267,7 @@ CSS = """
 .h3sl-cell .h3sl-bar{position:absolute;bottom:0;left:0;right:0;background:#33508f}
 .h3sl-cell.h3sl-seam{outline:2px solid var(--bad)}
 .h3sl-cell.h3sl-spk .h3sl-bar{background:var(--bad)}
-.h3sl-cell .h3sl-num{position:absolute;top:0;left:1px;font-size:8px;color:var(--mut)}
+.h3sl-cell .h3sl-num{position:absolute;top:0;left:1px;font-size:10px;line-height:1;color:var(--mut)}
 .h3sl-curve{margin:8px 0 0}
 .h3sl-row{display:flex;align-items:center;gap:6px;font-size:11px}
 .h3sl-k{width:26px;color:var(--mut);text-align:right}
@@ -278,7 +279,9 @@ CSS = """
 .h3sl-drift th{color:var(--mut);font-weight:600}
 .h3sl-here{background:#22335f}
 .h3sl-prov{font-size:11px;color:var(--mut);margin-top:10px}
+.h3sl-prov code{font-size:11px}
 .h3sl-prov a{color:var(--ac)}
+.h3sl-prov a:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 @media (max-width:640px){.h3sl-grid{grid-template-columns:1fr}}
 """
 
@@ -462,7 +465,9 @@ def render_demo(model: dict) -> str:
 <meta name="description" content="Interactive zero-CDN explorer for the h3-video-eval
 mouth-seam spike detector and the lip-sync xcorr phase solve, rendered from the real
 package detectors over the fixture clips.">
-<style>{CSS}</style>
+<style>{CSS}
+a:focus-visible{{outline:2px solid #7dd3fc;outline-offset:2px}}
+</style>
 </head>
 <body style="margin:0;background:#0b1020">
 {markup(model, "d")}

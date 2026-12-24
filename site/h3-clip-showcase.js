@@ -213,28 +213,42 @@
     }, 1400);
   }
 
-  chips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      state.filter = chip.getAttribute("data-filter");
-      chips.forEach(function (x) {
-        var on = x === chip;
-        x.classList.toggle("is-active", on);
-        x.setAttribute("aria-pressed", on ? "true" : "false");
+  // Roving tabindex: one tab stop per radio-like chip group; Left/Right (and
+  // Up/Down, Home, End) move focus AND activate, so aria-pressed tracks the
+  // arrow key exactly as it tracks a click (W3C APG toolbar/radio pattern).
+  function wireChipGroup(list, key, apply) {
+    if (!list.length) return;
+    function sync() {
+      var stop = list.filter(function (x) { return x.getAttribute("aria-pressed") === "true"; })[0] || list[0];
+      list.forEach(function (x) { x.tabIndex = x === stop ? 0 : -1; });
+    }
+    list.forEach(function (chip) {
+      chip.addEventListener("click", function () {
+        apply(chip.getAttribute(key));
+        list.forEach(function (x) {
+          var on = x === chip;
+          x.classList.toggle("is-active", on);
+          x.setAttribute("aria-pressed", on ? "true" : "false");
+        });
+        sync();
+        render();
       });
-      render();
-    });
-  });
-  durChips.forEach(function (chip) {
-    chip.addEventListener("click", function () {
-      state.dur = chip.getAttribute("data-dur");
-      durChips.forEach(function (x) {
-        var on = x === chip;
-        x.classList.toggle("is-active", on);
-        x.setAttribute("aria-pressed", on ? "true" : "false");
+      chip.addEventListener("keydown", function (ev) {
+        var i = list.indexOf(chip), n = list.length, t = null;
+        if (ev.key === "ArrowRight" || ev.key === "ArrowDown") t = list[(i + 1) % n];
+        else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") t = list[(i - 1 + n) % n];
+        else if (ev.key === "Home") t = list[0];
+        else if (ev.key === "End") t = list[n - 1];
+        if (!t) return;
+        ev.preventDefault();
+        t.focus();
+        t.click();
       });
-      render();
     });
-  });
+    sync();
+  }
+  wireChipGroup(chips, "data-filter", function (v) { state.filter = v; });
+  wireChipGroup(durChips, "data-dur", function (v) { state.dur = v; });
   if (search) search.addEventListener("input", function () { state.query = search.value; render(); });
   if (playBtn) playBtn.addEventListener("click", togglePlay);
   if (restartBtn) restartBtn.addEventListener("click", function () { stopPlay(); paintBeat(0); });
