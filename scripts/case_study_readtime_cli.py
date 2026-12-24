@@ -15,11 +15,22 @@ Why this tool and not another law on a sibling (measured overlap, 2026-12-24):
     page at 230 wpm, Flesch-Kincaid. Never opens the Markdown sources.
   scripts/check_case_study_readability.py (W177) — HTML only, flat 200 wpm,
     nav/footer counted, <pre> charged as words.
-  None of the three pairs a source document to its published page, so none can
+  tools/estimate_reading_time.py (schema l3-portfolio/reading-time-badges/v1)
+    DOES price SOURCE Markdown, one document per invocation: prose words at
+    230 wpm, code words separately, Medium's decaying image curve, FLOOR
+    minutes. It is a per-draft badge estimator, so it takes positional paths
+    and never enumerates ``case-studies/*.md``.
+  None of the four pairs a source document to its published page, so none can
   see that a published companion has no source, or that the published page no
   longer carries the reading weight of the document it was rendered from.
-  This CLI owns the SOURCES and the PAIRING; it re-uses the W252 average-rate
-  convention rather than inventing a fourth band.
+  This CLI owns the ENUMERATION and the PAIRING; it re-uses the W252 average
+  rate and W252's tokenizer/zone priority rather than inventing a fourth band.
+  Known divergence from tools/estimate_reading_time.py on the SAME 33 sources:
+  this CLI counts 50,263 prose words where that tool counts 62,530 (worst
+  43.8% on case-study-27), because this CLI prices inline `` `code` `` spans as
+  code (matching W252's <code> zone) while that tool deliberately keeps inline
+  spans in prose. Both are defensible; the numbers are not interchangeable, so
+  the report names which convention produced them.
 
 Reading-time model (every constant cited, none tuned):
   words / WPM, WPM default 238 — adult silent non-fiction rate, Brysbaert &
@@ -290,6 +301,10 @@ def render_md(rep: Dict) -> str:
            f"- reading model: words / {c['wpm']:g} wpm + "
            f"{c['image_dwell_s']:g}s/image + "
            f"{c['code_block_dwell_s']:g}s/code block",
+           "- word-count convention: inline `code` / <code> spans are CODE "
+           "(W252 zone priority), not prose. tools/estimate_reading_time.py "
+           "keeps inline spans in prose, so its per-source counts run higher "
+           "and are not interchangeable with these.",
            f"- findings: {rep['summary']['errors']} error / "
            f"{rep['summary']['advisories']} advisory", "",
            "## Cards (slowest first)", "",
