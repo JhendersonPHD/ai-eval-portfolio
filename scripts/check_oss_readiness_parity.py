@@ -75,7 +75,7 @@ def hub_matrix_rows(path: Path) -> List[Dict[str, object]]:
     start = src.index('<tbody id="ocm-body">')
     end = src.index("</tbody>", start)
     rows: List[Dict[str, object]] = []
-    for tr in re.findall(r"<tr>.*?</tr>", src[start:end], re.S):
+    for tr in re.findall(r"<tr[^>]*>.*?</tr>", src[start:end], re.S):  # W402: rows may carry data-ocm-* filter attrs
         m = re.search(r'<a class="ocm-name"[^>]*>(.*?)</a>', tr, re.S)
         v = re.search(r'<td class="ocm-ver">(.*?)</td>', tr, re.S)
         if not m or not v:
