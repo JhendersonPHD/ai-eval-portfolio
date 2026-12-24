@@ -18,9 +18,13 @@ renders). For every render it
 
 Then writes a zero-CDN responsive gallery page with duration/size/gate
 badges, a roving-tabindex keyboard grid (arrows/Home/End, Enter plays —
-WAI-ARIA grid keyboard pattern), SEO meta (check_seo_meta R1-R3), and
-one VideoObject JSON-LD node per playable clip (PORTFOLIO-VIDEO-OVERHAUL
-parity law). Idempotent: re-running rewrites identical bytes.
+WAI-ARIA grid keyboard pattern), SEO meta (check_seo_meta R1-R3), one
+VideoObject JSON-LD node per playable clip (PORTFOLIO-VIDEO-OVERHAUL
+parity law), and a W409 print-safe @media print layout: poster cards,
+captions and absolute URLs on paper (print-color-adjust exact,
+break-inside + page-break-inside avoid, one-column grid), while the
+dark screen palette stays untouched. Idempotent: re-running rewrites
+identical bytes.
 
 Usage:
   python3 scripts/build_h3_social_gallery.py           # build + copy
@@ -150,6 +154,10 @@ def build_html(renders: List[Dict[str, Any]]) -> str:
         tab = "0" if i == 0 else "-1"
         mib = _mib(r["mp4_bytes"])
         dur = _dur_badge(r["duration_s"])
+        url = f'{BASE}/media/social/{r["slug"]}' + (
+            ".mp4" if r["mp4_src"] else ".webp"
+        )
+        url_p = f'<p class="sg-print-url">{esc(url)}</p>'
         if r["mp4_src"]:
             law = "social gate ✓ &lt; 3 MiB"
             poster = (
@@ -190,7 +198,7 @@ def build_html(renders: List[Dict[str, Any]]) -> str:
             f'<p class="sg-badges"><span class="sg-badge sg-dur">{dur}</span>'
             f'<span class="sg-badge sg-size">{mib}</span>'
             f'<span class="sg-badge sg-law">{law}</span></p>'
-            f"{play}</div></article></li>"
+            f"{play}{url_p}</div></article></li>"
         )
     return f"""<!DOCTYPE html>
 <html lang="en">
@@ -245,8 +253,34 @@ h1 {{ font-size: 1.6rem; margin: 0 0 10px; line-height: 1.25; }}
   background: #1d4ed8; color: #fff; text-decoration: none; border-radius: 8px;
   padding: 10px 14px; font-size: .85rem; font-weight: 600; }}
 .sg-play:hover, .sg-play:focus-visible {{ background: #2563eb; }}
+.sg-print-url {{ display: none; }}
 .sg-foot {{ margin-top: 28px; color: #64748b; font-size: .78rem; }}
 @media (prefers-reduced-motion: reduce) {{ * {{ transition: none !important; }} }}
+@media print {{
+  @page {{ margin: 14mm; }}
+  :root {{ color-scheme: light; }}
+  * {{ -webkit-print-color-adjust: exact; print-color-adjust: exact; }}
+  body {{ background: #fff; color: #111827; }}
+  .sg-shell {{ max-width: none; padding: 0; }}
+  .sg-skip, .sg-kbd-hint, .sg-play {{ display: none; }}
+  .sg-eyebrow {{ color: #0369a1; }}
+  .sg-lede {{ color: #374151; }}
+  .sg-badges li {{ background: #fff; border-color: #d1d5db; color: #374151; }}
+  .sg-grid {{ grid-template-columns: 1fr; gap: 14px; }}
+  .sg-card {{ background: #fff; border: 1px solid #9ca3af;
+    break-inside: avoid; page-break-inside: avoid; }}
+  .sg-poster img {{ background: #fff; }}
+  .sg-title {{ color: #111827; }}
+  .sg-badge {{ background: #fff; border-color: #9ca3af; color: #374151; }}
+  .sg-dur {{ border-color: #1d4ed8; color: #1e40af; }}
+  .sg-law {{ border-color: #15803d; color: #166534; }}
+  .sg-card[data-playable="0"] .sg-law {{ border-color: #a16207; color: #854d0e; }}
+  .sg-print-url {{ display: block; margin: 0; font-size: .72rem;
+    color: #374151; word-break: break-all; }}
+  .sg-foot {{ color: #4b5563; }}
+  .sg-foot a {{ color: #1d4ed8; }}
+  .sg-foot a::after {{ content: " (" attr(href) ")"; }}
+}}
 </style>
 </head>
 <body>
