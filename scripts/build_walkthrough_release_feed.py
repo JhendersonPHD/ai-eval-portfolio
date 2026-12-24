@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""W404 (2026-12-24) — site/feed.xml superset builder.
+"""W404 (2026-12-24) — site/feed.xml superset builder (W409: --check-sitemap).
 
 Contract (stdlib-only, zero-dependency, deterministic, idempotent):
   Emits the committed ``site/feed.xml`` Atom feed covering
@@ -21,11 +21,17 @@ Contract (stdlib-only, zero-dependency, deterministic, idempotent):
         github blob); no relative, http://, or file:// URLs;
     L4  entries sort newest-first; feed <updated> == newest entry; rebuild
         byte-identical; --check rc 0 on the committed tree;
-    L5  stdlib imports only (AST-checked), no sys-path bind.
+    L5  stdlib imports only (AST-checked), no sys-path bind;
+    L6  (W409 --check-sitemap) every URL the feed emits (feed <id>, feed
+        <link href>, author <uri>, entry <id>/<link href>) resolves to a
+        site page on disk, a sitemap <loc>, or a tracked GitHub blob file.
 
   Usage:
-    build_walkthrough_release_feed.py            # write site/feed.xml
-    build_walkthrough_release_feed.py --check    # rc 0 in sync / rc 1 drift
+    build_walkthrough_release_feed.py                 # write site/feed.xml
+    build_walkthrough_release_feed.py --check         # rc 0 in sync / rc 1 drift
+    build_walkthrough_release_feed.py --check-sitemap # W409 cross-link audit:
+        # rc 0 every feed URL resolves to a site page, a sitemap <loc>, or a
+        # tracked GitHub blob file; rc 1 + the missing list otherwise
 """
 from __future__ import annotations
 
@@ -200,9 +206,79 @@ def build(root: Path = ROOT) -> str:
     return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(feed, encoding="unicode") + "\n"
 
 
+def _feed_urls(feed_text: str) -> list[str]:
+    """Every URL the feed emits, document order, deduped (W409)."""
+    feed = ET.fromstring(feed_text)
+    q = lambda tag: f"{{{ATOM}}}{tag}"  # noqa: E731
+    urls: list[str] = []
+
+    def add(value):
+        if value:
+            v = value.strip()
+            if v and v not in urls:
+                urls.append(v)
+
+    top = feed.find(q("id"))
+    add(top.text if top is not None else None)
+    for link in feed.findall(q("link")):
+        add(link.get("href"))
+    for author in feed.findall(q("author")):
+        uri = author.find(q("uri"))
+        add(uri.text if uri is not None else None)
+    for entry in feed.findall(q("entry")):
+        eid = entry.find(q("id"))
+        add(eid.text if eid is not None else None)
+        for link in entry.findall(q("link")):
+            add(link.get("href"))
+    return urls
+
+
+def _resolves(root: Path, url: str, locs: set[str], base: str) -> bool:
+    """Resolve law: sitemap <loc>, BASE page on disk (root -> index.html),
+    or tracked GitHub blob file. Anything else misses."""
+    if url in locs:
+        return True
+    if base and url.startswith(base + "/"):
+        rel = url[len(base) + 1:]
+        if not rel:
+            return (root / "site" / "index.html").is_file()
+        return (root / "site" / rel).is_file()
+    if base and url == base:
+        return (root / "site" / "index.html").is_file()
+    blob_prefix = GITHUB_BASE + "/blob/main/"
+    if url.startswith(blob_prefix):
+        rel = url[len(blob_prefix):].split("#", 1)[0].split("?", 1)[0]
+        return (root / rel).is_file()
+    return False
+
+
+def check_sitemap(root: Path = ROOT) -> dict:
+    """W409 cross-link audit: every URL in the committed site/feed.xml
+    resolves to an existing site page, a sitemap <loc>, or a tracked
+    GitHub blob file. Returns {check_sitemap, urls, missing}."""
+    feed_text = (root / "site" / "feed.xml").read_text(encoding="utf-8")
+    feed = ET.fromstring(feed_text)
+    feed_id = feed.findtext(f"{{{ATOM}}}id") or ""
+    base = feed_id[: -len("/feed.xml")] if feed_id.endswith("/feed.xml") else ""
+    sm = ET.parse(root / "site" / "sitemap.xml").getroot()
+    locs = {
+        el.text.strip()
+        for el in sm.iter()
+        if el.tag.split("}")[-1] == "loc" and el.text
+    }
+    urls = _feed_urls(feed_text)
+    missing = [u for u in urls if not _resolves(root, u, locs, base)]
+    return {"check_sitemap": True, "urls": len(urls), "missing": missing}
+
+
 def main(argv: list[str] | None = None) -> int:
-    check = "--check" in (argv if argv is not None else sys.argv[1:])
+    args = argv if argv is not None else sys.argv[1:]
+    check = "--check" in args
     root = ROOT
+    if "--check-sitemap" in args:
+        result = check_sitemap(root)
+        print(json.dumps(result))
+        return 0 if not result["missing"] else 1
     text = build(root)
     path = root / "site" / "feed.xml"
     on_disk = path.read_text(encoding="utf-8") if path.is_file() else ""
