@@ -27,6 +27,12 @@ def _load_builder():
 
 B = _load_builder()
 
+# W243 (30aa5b8) made build_html raise on a playable slug missing a pinned
+# uploadDate — the production VideoObject law, untouched for the 10 real clips.
+# This W409 fixture (849edf7) predates that law; register its synthetic clip so
+# collection succeeds without weakening the production check.
+B.UPLOAD_DATES.setdefault("beta_clip", "2026-12-23T12:00:00-08:00")
+
 # One poster-only render (above the 3 MiB gate) and one playable render, so
 # both card branches and both URL extensions are exercised.
 FIXTURE = [
