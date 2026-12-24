@@ -24,8 +24,12 @@ Drives headless Chromium over ``site/index.html`` plus every
   then measures ``naturalWidth``.  A video ``error 3`` on an engine with
   NO H.264 decoder (Playwright's bundled Chromium ships without the
   proprietary codec — playwright#7942) is recorded as a
-  ``media_advisories`` INFORMATION entry, never a defect;
-  ``--browser-executable`` points the audit at a codec-capable Chromium.
+  ``media_advisories`` INFORMATION entry, never a defect.
+  W393: the DEFAULT engine auto-resolves to a codec-capable vendor
+  Chromium (snap/system build) when one exists on the host, so the
+  committed audit decodes H.264 for real; ``--browser-executable``
+  still forces a specific engine; ``report["engine"]`` records
+  requested/resolved/reason.
 * ``console_errors`` / ``request_failures`` - browser console errors,
   uncaught page errors and failed subresource requests.  ``net::ERR_ABORTED``
   on a media URL is NOT a failure: a forced ``load()`` leaves mp4 range
@@ -338,10 +342,53 @@ def classify(raw: dict) -> dict:
     }
 
 
+VENDOR_CHROMIUM_CANDIDATES = (
+    "/snap/bin/chromium",
+    "/usr/bin/chromium-browser",
+    "/usr/bin/google-chrome-stable",
+    "/usr/bin/google-chrome",
+)
+
+
+def vendor_chromium() -> str | None:
+    """First codec-capable vendor Chromium on this host, else None.
+
+    The bundled Playwright Chromium ships without proprietary codecs
+    (playwright#7942), so every H.264 mp4 on the site errors there.
+    Vendor builds (snap/system Chromium, Chrome) carry them; resolving
+    by existence keeps the default engine host-deterministic.
+    """
+    for cand in VENDOR_CHROMIUM_CANDIDATES:
+        if Path(cand).exists():
+            return cand
+    return None
+
+
 def audit(site: Path = SITE, shots_dir: Path | None = None,
           executable: str | None = None) -> dict:
     from playwright.sync_api import sync_playwright
 
+    # W393: snap-constrained vendor Chromium cannot read file:// under
+    # /dev/shm (pytest basetemp lives there: its private /tmp view gives
+    # ERR_FILE_NOT_FOUND, /dev/shm itself ERR_ACCESS_DENIED). A /dev/shm
+    # site therefore audits on the BUNDLED engine — the documented
+    # media_advisories H.264 path — while every other site gets the
+    # codec-capable vendor engine when present.
+    shm_site = site.is_relative_to("/dev/shm")
+    resolved = executable or (None if shm_site else vendor_chromium())
+    engine = {
+        "requested": executable,
+        "resolved": resolved,
+        "reason": (
+            "explicit --browser-executable" if executable else
+            ("bundled engine: snap vendor Chromium cannot read /dev/shm "
+             "file:// URLs" if shm_site else
+             ("default: bundled Playwright Chromium lacks H.264 "
+              "(playwright#7942); vendor build carries proprietary codecs"
+              if resolved else
+              "no codec-capable vendor browser on this host; bundled engine "
+              "-> H.264 decode errors demoted to media_advisories"))),
+    }
     pages = page_list(site)
     results: dict[str, dict] = {}
     # Fresh persistent-context profile PER VIEWPORT: playwright's
@@ -358,7 +405,7 @@ def audit(site: Path = SITE, shots_dir: Path | None = None,
             profile = tempfile.mkdtemp(prefix="vqa-profile-", dir="/tmp")
             try:
                 ctx = p.chromium.launch_persistent_context(
-                    profile, executable_path=executable, headless=True,
+                    profile, executable_path=resolved, headless=True,
                     viewport={"width": w, "height": h})
                 for rel in pages:
                     pg = ctx.new_page()
@@ -393,6 +440,7 @@ def audit(site: Path = SITE, shots_dir: Path | None = None,
         "site": "site",
         "viewports": {k: list(v) for k, v in VIEWPORTS.items()},
         "pages": pages,
+        "engine": engine,
         "results": results,
     }
 
@@ -427,6 +475,7 @@ def summarize(report: dict) -> dict:
          if rec.get("codecs")), None)
     return {"per_page": per, "totals": totals,
             "engine_codecs": engine_codecs,
+            "engine": report.get("engine"),
             "clean": not any(totals[k] for k in defect_keys)}
 
 

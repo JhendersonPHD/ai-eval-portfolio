@@ -24,6 +24,15 @@ Zero page overflow, zero uncontained (clipped) elements, zero WCAG 2.1 AA
 contrast failures, zero unresolved contrast, zero broken media, zero console
 errors, zero failed subresource requests at both viewports.
 
+**Engine (W393):** the default audit engine auto-resolves to a codec-capable
+vendor Chromium (`/snap/bin/chromium` on this host; `report["engine"]` records
+requested/resolved/reason in `results.json`). The bundled Playwright Chromium
+ships without the proprietary H.264 codec (playwright#7942) and would demote
+every H.264 clip to a `media_advisories` entry; under the vendor engine all 14
+cells decode with zero advisories. `--browser-executable` still forces a
+specific engine; hosts without a vendor browser fall back to the bundled
+engine and its advisory law.
+
 Mobile cells additionally report `scrollable_info` (12-15 per page): the wide
 architecture figures and tables sit inside `overflow-x: auto` containers and
 scroll horizontally. That is a layout choice, not a defect, and the harness

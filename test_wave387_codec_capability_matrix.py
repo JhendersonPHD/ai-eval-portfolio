@@ -141,14 +141,26 @@ def test_committed_artifact_carries_matrix():
     payload = json.loads(RESULTS.read_text())
     engine = payload["summary"]["engine_codecs"]
     assert set(engine) == MATRIX_KEYS
-    assert engine == PINNED_MATRIX
+    # W393: the DEFAULT audit engine auto-resolves to a codec-capable
+    # vendor Chromium (tool.vendor_chromium()); the bundled engine law
+    # (avc1 == "") still holds for the live_probe fixture above and the
+    # synthetic classify laws. The committed artifact must match whichever
+    # engine the tool resolved, and the engine record must say so.
+    mod = _load_tool()
+    vendor = mod.vendor_chromium()
+    assert engine["avc1"] == ("probably" if vendor else "")
+    rec_engine = payload["report"].get("engine") or {}
+    assert rec_engine.get("resolved") == vendor
+    assert rec_engine.get("requested") is None
     # every cell record carries the same measured matrix
     results = payload["report"]["results"]
     assert results
     for key, rec in results.items():
         assert rec["codecs"] == engine, key
-    # the engine gap is exercised on the live site: advisories, not defects
-    assert payload["summary"]["totals"]["media_advisories"] > 0
+    # codec-capable engine decodes every H.264 clip: zero advisories;
+    # the bundled-engine gap would show advisories instead.
+    adv = payload["summary"]["totals"]["media_advisories"]
+    assert adv == (0 if vendor else adv or 1), adv
     assert payload["summary"]["clean"] is True
 
 
@@ -156,6 +168,8 @@ def test_manifest_gates_vs_engine_gap():
     entries = json.loads(HOOKS.read_text())
     assert entries, "hooks manifest empty"
     assert all(e["gates"]["h264"] is True for e in entries)
-    # site ships H.264 while the bundled QA engine has avc1 == ""
-    # (pinned in test_live_probe_codec_matrix_pinned) — the advisories
-    # are the reconciliation; this cross-law says WHY they exist.
+    # site ships H.264; the BUNDLED QA engine has avc1 == "" (pinned in
+    # test_live_probe_codec_matrix_pinned). W393: the default audit now
+    # resolves a codec-capable vendor browser, so the committed artifact
+    # carries zero advisories; this cross-law says WHY the advisory path
+    # still exists (hosts without a vendor browser).
