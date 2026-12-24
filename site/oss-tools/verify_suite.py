@@ -3,10 +3,11 @@
 
 Runs each package's bounded pytest suite, checks PEP 621 `pyproject.toml`,
 MIT `LICENSE`, `README.md`, `TUTORIAL.md` and H3 promo storyboard presence,
-scans L3 SFW air-gap / private-path / RFC1918 hygiene, cross-checks deltas
-against a prior SUITE-VERIFICATION-MATRIX.md, and writes a fail-closed
-leak-gated Markdown matrix (`--md-out`) plus a zero-CDN `status.html`
-(`--html-out`).
+scans L3 SFW air-gap / private-path / RFC1918 hygiene, gates hub-matrix <->
+LAUNCH-READINESS.md readiness parity (W398; reuses
+`scripts/check_oss_readiness_parity.py`), cross-checks deltas against a
+prior SUITE-VERIFICATION-MATRIX.md, and writes a fail-closed leak-gated
+Markdown matrix (`--md-out`) plus a zero-CDN `status.html` (`--html-out`).
 
 All heavy lifting reuses `audit_oss_tools_readiness.py` (single convention):
 package discovery, presence checks, bounded per-package pytest
@@ -25,10 +26,11 @@ Usage:
         [--timeout SEC] [--packages a,b,c] [--run-label LABEL]
         [--generated-at ISO8601Z] [--skip-pytest] [--fail-on-hygiene]
 
-Exit codes: 0 = all packages pytest-green (or pytest skipped) and, under
-``--fail-on-hygiene``, every package hygiene-clean, 1 = at least one package
-failed/timed out or (only under ``--fail-on-hygiene``) any hygiene hit,
-2 = bad arguments (unknown package, bad root).
+Exit codes: 0 = all packages pytest-green (or pytest skipped), parity-clean,
+and, under ``--fail-on-hygiene``, every package hygiene-clean; 1 = at least
+one package failed/timed out, any readiness-parity finding (W398 gate), or
+(only under ``--fail-on-hygiene``) any hygiene hit; 2 = bad arguments
+(unknown package, bad root).
 """
 from __future__ import annotations
 
@@ -172,12 +174,19 @@ def parse_prior_matrix(md_text: str) -> dict[str, dict[str, int]]:
     return result
 
 
+_IPV4_ESCAPED_RE = re.compile(
+    r"(?<![\d.])(\d{1,3}(?:\.|\\u002E)\d{1,3}"
+    r"(?:\.|\\u002E)\d{1,3}(?:\.|\\u002E)\d{1,3})(?![\d.])"
+)
+
+
 def scan_non_public_ips(pkg_dir: Path) -> list[dict[str, Any]]:
     """Per-package RFC1918/CGNAT/loopback IPv4 hits (auditor has no such scan).
 
     Walks the same file surface as `_scan_package_hygiene` (skip dirs, text
     extensions, size cap) and reuses the auditor's numeric IP predicates so
-    there are zero raw private IP literals in this source.
+    there are zero raw private IP literals in this source. Separators may be
+    literal dots or the ``\\u002E`` JSON escape; hits report raw matched text.
     """
     hits: list[dict[str, Any]] = []
     for root, dirnames, filenames in os.walk(pkg_dir, followlinks=False):
@@ -203,13 +212,14 @@ def scan_non_public_ips(pkg_dir: Path) -> list[dict[str, Any]]:
                 continue
             rel = str(fpath.relative_to(pkg_dir))
             for line_no, line in enumerate(text.splitlines(), start=1):
-                for match in aotr._IPV4_RE.finditer(line):
+                for match in _IPV4_ESCAPED_RE.finditer(line):
+                    raw = match.group(1)
                     try:
-                        ip_obj = ipaddress.ip_address(match.group(1))
+                        ip_obj = ipaddress.ip_address(raw.replace("\\u002E", "."))
                     except ValueError:
                         continue
                     if aotr._is_non_public_ip(ip_obj):
-                        hits.append({"file": rel, "line": line_no, "ip": str(ip_obj)})
+                        hits.append({"file": rel, "line": line_no, "ip": raw})
     return hits
 
 
@@ -681,6 +691,35 @@ def write_outputs(model: Mapping[str, Any], md_path: Path, html_path: Path) -> N
     aotr._write_atomic(Path(html_path), render_status_html(model))
 
 
+def readiness_parity_gate(
+    hub: Path | None = None,
+    readiness: Path | None = None,
+) -> tuple[int, list[str]]:
+    """W398: hub matrix <-> LAUNCH-READINESS.md parity through the W396 CLI.
+
+    Returns the contract of ``scripts/check_oss_readiness_parity.py`` main():
+    ``(0, [])`` clean, ``(2, findings)`` drift, ``(1, [error])`` import/IO
+    failure (fail-closed). Defaults are the checker's repo-anchored paths, so
+    even a tmp-root e2e run gates against the checkout's real hub.
+    """
+    scripts_dir = OSS_DIR.parent.parent / "scripts"
+    try:
+        if str(scripts_dir) not in sys.path:
+            sys.path.insert(0, str(scripts_dir))
+        import check_oss_readiness_parity as parity  # noqa: E402
+    except ImportError as exc:
+        return 1, [f"parity checker import failed: {exc}"]
+    hub_path = hub if hub is not None else parity.DEFAULT_HUB
+    readiness_path = (
+        readiness if readiness is not None else parity.DEFAULT_READINESS
+    )
+    for p in (hub_path, readiness_path):
+        if not p.is_file():
+            return 1, [f"missing input: {p}"]
+    findings = parity.check(hub_path, readiness_path)
+    return (2, findings) if findings else (0, findings)
+
+
 # ---------------------------------------------------------------------------
 # CLI
 # ---------------------------------------------------------------------------
@@ -782,6 +821,18 @@ def main(argv: Sequence[str] | None = None) -> int:
             all_green = False
         else:
             print("HYGIENE gate: clean")
+
+    # W398: readiness-parity gate — the W396 checker's laws run at the suite
+    # entrypoint so hub matrix vs LAUNCH-READINESS.md drift fails CI cleanly.
+    par_rc, par_lines = readiness_parity_gate()
+    if par_rc == 0:
+        print("READINESS-PARITY gate: clean")
+    else:
+        for _par_line in par_lines:
+            print(f"[PAR  ] {_par_line}")
+        _why = "input error" if par_rc == 1 else f"{len(par_lines)} finding(s)"
+        print(f"READINESS-PARITY gate: FAIL · {_why}")
+        all_green = False
     return 0 if all_green else 1
 
 

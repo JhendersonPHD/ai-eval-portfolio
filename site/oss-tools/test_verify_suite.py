@@ -441,3 +441,63 @@ def test_main_fail_on_hygiene_clean_suite_exits_zero(
     _scaffold_pkg(tmp_path, "pkg-b")
     assert _run_main(tmp_path, "hyg-clean", ("--fail-on-hygiene",)) == 0
     assert "HYGIENE gate: clean" in capsys.readouterr().out
+
+
+# --------------------------------------------------------------------------
+# 6. W398: readiness-parity gate wiring (scripts/check_oss_readiness_parity.py)
+# --------------------------------------------------------------------------
+
+SCRIPTS_DIR = Path(__file__).resolve().parent.parent.parent / "scripts"
+if str(SCRIPTS_DIR) not in sys.path:
+    sys.path.insert(0, str(SCRIPTS_DIR))
+
+import check_oss_readiness_parity as cop  # noqa: E402
+
+
+def test_readiness_parity_gate_clean_on_live_repo() -> None:
+    """The checkout's hub matrix and LAUNCH-READINESS.md are parity-clean."""
+    rc, lines = vs.readiness_parity_gate()
+    assert (rc, lines) == (0, [])
+
+
+def test_readiness_parity_gate_flags_broken_readme_link(tmp_path: Path) -> None:
+    """One mutated href in a hub copy -> rc 2 + the readme-link finding."""
+    hub_text = cop.DEFAULT_HUB.read_text(encoding="utf-8")
+    mutated = hub_text.replace(
+        'href="oss-tools/kv-slo-bench/README.md"',
+        'href="oss-tools/kv-slo-bench/READMEX.md"',
+        1,
+    )
+    assert mutated != hub_text
+    hub = tmp_path / "hub.html"
+    hub.write_text(mutated, encoding="utf-8")
+    rc, findings = vs.readiness_parity_gate(hub=hub)
+    assert rc == 2
+    assert any("readme link" in f for f in findings)
+
+
+def test_main_prints_readiness_parity_gate_clean(
+    tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    """The entrypoint runs the gate every run: clean line in stdout, rc 0 kept."""
+    _scaffold_pkg(tmp_path, "pkg-a")
+    assert _run_main(tmp_path, "par-clean") == 0
+    assert "READINESS-PARITY gate: clean" in capsys.readouterr().out
+
+
+def test_main_exit_one_on_parity_drift(
+    tmp_path: Path,
+    monkeypatch: pytest.MonkeyPatch,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """Parity findings flip the entrypoint exit code even with green packages."""
+    _scaffold_pkg(tmp_path, "pkg-a")
+    monkeypatch.setattr(
+        vs,
+        "readiness_parity_gate",
+        lambda: (2, ["kv-slo-bench: verdict drift 'ready' vs 'gated'"]),
+    )
+    assert _run_main(tmp_path, "par-drift") == 1
+    out = capsys.readouterr().out
+    assert "[PAR  ] kv-slo-bench: verdict drift 'ready' vs 'gated'" in out
+    assert "READINESS-PARITY gate: FAIL · 1 finding(s)" in out
