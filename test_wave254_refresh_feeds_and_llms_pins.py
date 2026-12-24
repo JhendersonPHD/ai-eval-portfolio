@@ -57,7 +57,7 @@ BUILDER = REPO / "scripts" / "build_walkthrough_release_feed.py"
 
 
 def _load_w404_builder():
-    """W404 superset feed builder (owns site/feed.xml since wave 404)."""
+    """W404 superset feed builder (entry-source module; feed.xml owned by scripts/build_feed.py since wave 408)."""
     spec = importlib.util.spec_from_file_location("w404_builder_under_fence", BUILDER)
     module = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(module)

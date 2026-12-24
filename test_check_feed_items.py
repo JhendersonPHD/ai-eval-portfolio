@@ -11,6 +11,7 @@ import importlib.util
 import json
 import subprocess
 import sys
+import xml.etree.ElementTree as ET
 from pathlib import Path
 
 import pytest
@@ -610,15 +611,25 @@ def test_root_relative_paths_are_recorded(tmp_path, capsys):
 # live corpus dogfood
 # --------------------------------------------------------------------------
 def test_live_atom_feed_is_clean():
-    """The shipped site/feed.xml must validate: 36 entries, zero violations."""
+    """The shipped site/feed.xml must validate: every committed entry audited, zero violations."""
     feed = PORTFOLIO / "site" / "feed.xml"
     if not feed.is_file():  # pragma: no cover
         pytest.skip("site/feed.xml absent")
     res = cfi.audit([feed], PORTFOLIO, 240)
     assert res["files"][0]["format"] == "atom"
-    assert res["n_items"] == 36
+    assert res["n_items"] == feed.read_text(encoding="utf-8").count("<entry>"), (
+        "audit must count every <entry> element of the committed feed"
+    )
     assert res["violations"] == []
-    assert res["by_kind"].get("summary_truncated", 0) == 30
+    atom_ns = "{http://www.w3.org/2005/Atom}"
+    long_summaries = sum(
+        1
+        for e in ET.fromstring(feed.read_text(encoding="utf-8")).findall(atom_ns + "entry")
+        if len(e.findtext(atom_ns + "summary") or "") > 240
+    )
+    assert res["by_kind"].get("summary_truncated", 0) == long_summaries, (
+        "truncation flag must match the entries whose summary exceeds the 240-char cap"
+    )
 
 
 def test_live_sitemap_is_not_a_feed():

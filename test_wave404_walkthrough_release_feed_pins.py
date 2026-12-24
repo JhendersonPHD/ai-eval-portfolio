@@ -143,7 +143,14 @@ def test_l4_ordering_and_determinism(feed_root: ET.Element, entries, feed_text: 
     assert stamped == sorted(stamped, reverse=True), "entries must sort newest-first"
     assert feed_root.findtext(ATOM + "updated") == stamped[0], "feed updated = newest entry"
     assert mod.build(REPO) == feed_text, "rebuild must be byte-identical (no clock inputs)"
-    assert mod.main(["--check"]) == 0, "committed feed.xml must be in sync with builder"
+    # W408: feed.xml ownership moved to scripts/build_feed.py (W404 superset
+    # + h3-social-gallery entry); the disk-sync law follows the new owner.
+    _spec = importlib.util.spec_from_file_location(
+        "build_feed_under_w404_pins", REPO / "scripts" / "build_feed.py"
+    )
+    _feed_mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_feed_mod)
+    assert _feed_mod.main(["--check"]) == 0, "committed feed.xml must be in sync with build_feed.py"
 
 
 # --- L5 stdlib-only + no sys.path bind ----------------------------------------
