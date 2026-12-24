@@ -270,7 +270,10 @@ JS = """
     });
     for (var i = 0; i < stats.length; i++) {
       if (stats[i] > st.tpot) {
-        s.push('<text class="kvsl-note" x="' + (px(M.levels[i].level) + 10).toFixed(1) + '" y="' + py(stats[i]) + '" text-anchor="start">cliff: ' + st.stat + ' crosses budget at c' + (M.levels[i].level < 10 ? "0" + M.levels[i].level : M.levels[i].level) + '</text>');
+        var nx = px(M.levels[i].level) + 10;
+        var na = "start";
+        if (nx + 210 > W - MR) { na = "end"; nx = W - MR - 4; }
+        s.push('<text class="kvsl-note" x="' + nx.toFixed(1) + '" y="' + py(stats[i]) + '" text-anchor="' + na + '">cliff: ' + st.stat + ' crosses budget at c' + (M.levels[i].level < 10 ? "0" + M.levels[i].level : M.levels[i].level) + '</text>');
         break;
       }
     }
@@ -417,6 +420,19 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
 
 
 def render_demo(model: dict) -> str:
+    card = markup(model, "d")
+    # W399: the provenance line lives INSIDE the .kvsl card — an
+    # out-of-card prov could not resolve the card-scoped palette and
+    # computed black-on-dark (1.07:1, the only contrast defect the
+    # W399 pageset addition surfaced).
+    prov = ('<p class="kvsl-prov">Rendered by\n'
+            'scripts/build_kv_slo_cliff_explorer_card.py from the\n'
+            'kv-slo-bench fixture trace\n'
+            f'sha256 {model["sha256"][:16]} (30 rows, {model["zoo"]} rejection, '
+            f'{model["blank"]} blank line).\n'
+            'Back to <a href="oss-tools-hub.html">the OSS tools hub</a>.</p>')
+    idx = card.rindex("</div>")  # the card's own closing tag
+    card = card[:idx] + prov + "\n" + card[idx:]
     return f'''<!doctype html>
 <html lang="en">
 <head>
@@ -429,11 +445,7 @@ KV-pressure warnings and the report verdict ladder, driven by the real package l
 <style>{CSS}</style>
 </head>
 <body style="margin:0;background:#070b18;padding:20px 8px">
-{markup(model, "d")}
-<p class="kvsl-prov" style="max-width:980px;margin:14px auto 0">Rendered by
-scripts/build_kv_slo_cliff_explorer_card.py from the kv-slo-bench fixture trace
-sha256 {model["sha256"][:16]} (30 rows, {model["zoo"]} rejection, {model["blank"]} blank line).
-Back to <a href="oss-tools-hub.html">the OSS tools hub</a>.</p>
+{card}
 </body>
 </html>
 '''

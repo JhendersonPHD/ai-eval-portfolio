@@ -305,6 +305,12 @@ def page_list(site: Path) -> list[str]:
     hub = "oss-tools-hub.html"
     if (site / hub).exists():
         pages.append(hub)
+    # W399 (W395-KVSL-EXPLORER-CELL lead): the kv-slo cliff explorer's
+    # chart JS ran outside the audited set; the page joins the roster
+    # (existence-checked, same pattern as the hub).
+    kvsl = "kv-slo-cliff-explorer.html"
+    if (site / kvsl).exists():
+        pages.append(kvsl)
     pages += sorted(p.name for p in site.glob("*-walkthrough.html"))
     return pages
 

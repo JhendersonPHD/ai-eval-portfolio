@@ -425,3 +425,27 @@ def browser():
         b = p.chromium.launch()
         yield b
         b.close()
+
+
+# --- W399: kv-slo cliff explorer roster + note clamp ----------------------
+
+def test_kv_slo_cliff_explorer_is_included_in_the_page_list(tmp_path):
+    """W395-KVSL-EXPLORER-CELL consumed: membership pinned BOTH
+    directions — the explorer's chart JS used to run outside the audit."""
+    site = build_site(tmp_path / "s", "<p>hello there</p>", extra={
+        "kv-slo-cliff-explorer.html": "<p>cliff explorer body</p>",
+    })
+    assert "kv-slo-cliff-explorer.html" in vqa.page_list(site)
+    absent = build_site(tmp_path / "s2", "<p>hello there</p>")
+    assert "kv-slo-cliff-explorer.html" not in vqa.page_list(absent)
+
+
+def test_kv_slo_note_end_anchor_clamp_is_pinned():
+    """W395-SVG-NOTE-REGRESSION-LAW consumed: the cliff note is 11.5px
+    bold text inside a 760-unit viewBox; at 390px a start-anchored note
+    would run past the right margin, so the clamp (end-anchor when the
+    note would overflow) is load-bearing and pinned."""
+    html = (vqa.SITE / "kv-slo-cliff-explorer.html").read_text()
+    assert 'class="kvsl-note"' in html
+    assert 'if (nx + 210 > W - MR) { na = "end"; nx = W - MR - 4; }' in html
+    assert '" text-anchor="' in html and "+ na +" in html
