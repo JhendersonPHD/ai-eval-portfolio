@@ -1,4 +1,5 @@
-"""Wave 51 pins — Playwright visual & contrast QA harness.
+"""Visual & contrast QA harness pins (wave-51 origin; W397 adds the
+README measured-summary law).
 
 Drives the REAL ``tools/visual_qa_playwright.py`` against tiny fixture
 sites in ``tmp_path`` (never the live site, except for the live census
@@ -169,7 +170,7 @@ def test_plain_low_contrast_text_is_reported(tmp_path):
 
 def test_large_bold_text_uses_the_3_to_1_threshold(tmp_path):
     """Ratio 3.4 passes for large bold text and fails for body text."""
-    bg, fg = "rgb(255,255,255)", "rgb(120,120,120)"
+    fg = "rgb(120,120,120)"
     large = (f'<h1 style="color:{fg};font-size:32px;font-weight:700">'
              'Large heading text</h1>')
     body = f'<p style="color:{fg};font-size:14px">Small body text</p>'
@@ -335,6 +336,25 @@ def test_live_mobile_figures_are_scrollable_not_clipped():
     assert r["uncontained"] == []
     assert r["scrollable"], "expected scrollable figures on mobile"
     assert r["viewport_width"] == 390
+
+
+def test_readme_measured_summary_matches_live_runner():
+    """W397 law: the README measured summary is live-derived, never prose.
+
+    The fenced block under "## Measured result" must equal the canonical
+    ``measured_line()`` the CLI prints from a FRESH live audit, and the
+    scrollable-info range claim must equal the live mobile census — a
+    README that drifts from the runner fails here (the wave-51 counts
+    stayed stale through three pageset changes before this pin existed).
+    """
+    readme = (Path(__file__).resolve().parent / "README.md").read_text()
+    block = readme.split("## Measured result", 1)[1].split("```")[1].strip()
+    summary = vqa.summarize(vqa.audit(vqa.SITE))
+    assert block == vqa.measured_line(summary), block
+    mobile = [v["scrollable_info"] for k, v in summary["per_page"].items()
+              if k.startswith("mobile:") and v["scrollable_info"]]
+    lo, hi = min(mobile), max(mobile)
+    assert f"{lo}-{hi} per page" in readme, (lo, hi)
 
 
 # --- law: H.264 codec capability (playwright#7942) ----------------------

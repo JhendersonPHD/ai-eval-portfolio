@@ -518,6 +518,21 @@ def chart_svg(summary: dict) -> str:
         f'Visual QA — {len(keys)} page x viewport cells</text>'
         + "".join(cells) + "</svg>\n")
 
+def measured_line(summary: dict) -> str:
+    """Canonical one-line measured summary.
+
+    The CLI stdout line and the README "Measured result" block both
+    derive from this formatter, so a pin law can compare the README
+    against a FRESH live audit and fail when the README drifts
+    (W397 README-refresh law; the block used to age as prose).
+    """
+    t = summary["totals"]
+    return (f"cells={len(summary['per_page'])} clean={summary['clean']} "
+            f"overflow={t['page_overflow']} uncontained={t['uncontained']} "
+            f"contrast={t['contrast']} unresolved={t['unresolved_contrast']} "
+            f"media={t['media']} advisories={t['media_advisories']} "
+            f"console={t['console_errors']} reqfail={t['request_failures']}")
+
 
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=(__doc__ or "").splitlines()[0])
@@ -566,12 +581,7 @@ def main(argv: list[str] | None = None) -> int:
             json.dumps(payload, indent=1, sort_keys=True) + "\n")
         (out / "visual_qa_matrix.svg").write_text(chart_svg(summary))
 
-    t = summary["totals"]
-    print(f"cells={len(summary['per_page'])} clean={summary['clean']} "
-          f"overflow={t['page_overflow']} uncontained={t['uncontained']} "
-          f"contrast={t['contrast']} unresolved={t['unresolved_contrast']} "
-          f"media={t['media']} advisories={t['media_advisories']} "
-          f"console={t['console_errors']} reqfail={t['request_failures']}")
+    print(measured_line(summary))
     return 0 if summary["clean"] else 1
 
 

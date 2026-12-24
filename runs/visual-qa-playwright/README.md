@@ -1,4 +1,8 @@
-# Visual & contrast QA — Playwright harness (Wave 51)
+# Visual & contrast QA — Playwright harness
+
+Measured summary refreshed live from runner output at Wave 397 (2026-12-23);
+the block under "## Measured result" is machine-pinned to the runner by
+`test_readme_measured_summary_matches_live_runner`.
 
 Headless-Chromium QA over the portfolio site at a desktop (1440x900) and a
 mobile (390x844) viewport. Fifteen pages (W395): `site/index.html`, all
@@ -11,19 +15,23 @@ seven `site/case-studies/*.html`, `site/oss-tools-hub.html` and the seven
 |---|---|
 | `results.json` | Committed measurement: raw per-cell probe output plus a `summary` (`per_page`, `totals`, `clean`, `engine_codecs` — the browser codec capability matrix avc1/vp9/av01). Deterministic — re-derived byte-for-byte by `--check`. |
 | `visual_qa_matrix.svg` | Pass/fail matrix, one cell per page x viewport: defect count, scrollable-figure count and unresolved-contrast count per cell. |
-| `test_visual_qa_playwright.py` | 24 pins over fixture sites in `tmp_path` plus two live-site census anchors. |
+| `test_visual_qa_playwright.py` | 29 pins: 22 over fixture sites in `tmp_path`, two live-site census anchors, one live system-browser H.264 law, three synthetic codec-classify laws, and the W397 README measured-summary law. |
 
 The harness itself lives at `tools/visual_qa_playwright.py`.
 
 ## Measured result
 
 ```
-cells=30 clean=True overflow=0 uncontained=0 contrast=0 unresolved=0 media=0 console=0 reqfail=0
+cells=30 clean=True overflow=0 uncontained=0 contrast=0 unresolved=0 media=0 advisories=0 console=0 reqfail=0
 ```
 
 Zero page overflow, zero uncontained (clipped) elements, zero WCAG 2.1 AA
 contrast failures, zero unresolved contrast, zero broken media, zero console
 errors, zero failed subresource requests at both viewports.
+
+Re-derived live at Wave 397 (2026-12-23) by the runner in ~21 s across all
+30 cells; the block above is pinned byte-for-byte against a fresh live
+audit by `test_readme_measured_summary_matches_live_runner` (W397).
 
 **Engine (W393):** the default audit engine auto-resolves to a codec-capable
 vendor Chromium (`/snap/bin/chromium` on this host; `report["engine"]` records
@@ -34,11 +42,13 @@ cells decode with zero advisories. `--browser-executable` still forces a
 specific engine; hosts without a vendor browser fall back to the bundled
 engine and its advisory law.
 
-Mobile cells additionally report `scrollable_info` (12-35 per page; the
-hub's architecture SVG scrolls the most): the wide architecture figures and
-tables sit inside `overflow-x: auto` containers and
-scroll horizontally. That is a layout choice, not a defect, and the harness
-reports it as information so a future regression to real clipping is visible.
+Mobile content cells additionally report `scrollable_info` (12-35 per page;
+the hub's architecture SVG scrolls the most, 35): the wide architecture
+figures and tables sit inside `overflow-x: auto` containers and scroll
+horizontally. The seven walkthrough player pages report 0. That is a layout
+choice, not a defect, and the harness reports it as information so a future
+regression to real clipping is visible. The 12-35 range is pinned against
+the live mobile census by `test_readme_measured_summary_matches_live_runner`.
 
 ## The three false positives this harness exists to kill
 
