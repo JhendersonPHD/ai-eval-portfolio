@@ -6,7 +6,7 @@
 <title>CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate — Jonathon Henderson</title>
 <meta name="description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
 <link rel="canonical" href="https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html">
-<meta property="og:title" content="CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate — Jonathon Henderson">
+<meta property="og:title" content="CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate">
 <meta property="og:description" content="Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html">
@@ -37,6 +37,19 @@
 .cs25-sim input[type="range"]{width:100%;max-width:340px;min-height:45px;accent-color:var(--accent);cursor:pointer;margin:0}
 .cs25-sim label{display:inline-block;min-height:24px;font-size:13.5px;color:var(--fg2);margin-right:6px}
 @media (max-width:640px){.cs25-sim{padding:14px 12px}}
+/* W412 (2026-12-24): print-friendly one-pager summary polish for CS 25.
+   Page-scoped complement to the style.css W337 print-token base: hides
+   interactive chrome, keeps summary units whole on paper, and stamps the
+   page's own URL (W409 url-law). Laws published on site/print-checklist.html. */
+.print-url{display:none}
+@media print{
+  .cs-pager,.cs-crumb,.play-overlay,.duration-badge,.cs25-sim{display:none!important}
+  .pb-card,.ps-card,.proof-strip,.cs-evidence,.arch-box,.cs25-table{
+    break-inside:avoid;box-shadow:none;border-color:var(--print-line,#94a3b8)}
+  .pb-card,.ps-card,.proof-strip,.cs-evidence,.arch-box,.cs25-table,h1,.lede{
+    background:#fff!important;color:var(--print-ink,#111)!important}
+  .print-url{display:block!important;margin-top:12px;font-family:var(--mono,ui-monospace,monospace);font-size:12px;color:var(--print-ink-soft,#334155)}
+}
 </style>
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate", "description": "Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.", "url": "https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html", "datePublished": "2026-12-14", "dateModified": "2026-12-14", "author": {"@type": "Person", "name": "Jonathon Henderson, PhD"}, "publisher": {"@type": "Organization", "name": "AI Evaluation Portfolio"}, "keywords": "local inference, speculative decoding, MTP, prefix cache, agent architecture, evaluation methodology", "proficiencyLevel": "Expert", "dependencies": "Qwen4-35B-A3B (IQ4R radiance 2.5.0), 3 local RDNA4 nodes, local router"}
@@ -633,6 +646,7 @@ python3 scripts/generate_project_overview_videos.py --only qwen4-3toad-mtp-cache
 <footer><div class="wrap">
   <span>CS 25 &mdash; Local 3-Node Qwen4 Pool, MTP, Prefix Cache &amp; Agent Architecture</span>
   <span><a href="../index.html">&larr; Portfolio Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../audit.html">$4,500 AI Eval Audit</a></span>
+  <div class="print-url">https://jonathonhendersonphd.com/case-studies/qwen4-3toad-mtp-cache-agent914.html</div>
 </div></footer>
 <script>
 (function(){

@@ -38,7 +38,11 @@ HOOKS = json.loads(HOOKS_JSON.read_text(encoding="utf-8"))
 SLUGS = [h["slug"] for h in HOOKS]
 
 # Hooks that exist on disk + in the manifest but render on NO page today.
-ORPHAN_HOOKS = {"jepa-occlusion-probe-hook-12s"}
+# Empty as of W242: jepa-occlusion-probe-hook-12s is now embedded on
+# site/jepa-occlusion-probe-walkthrough.html + site/oss-tools-hub.html (measured
+# via _pages_with_hook), so its stale W235 orphan row is pruned. The pin is
+# exact in both directions, so re-introducing an orphan fails again.
+ORPHAN_HOOKS: set[str] = set()
 
 _VIDEO_RE = re.compile(r"<video\b[^>]*>.*?</video>", re.S | re.I)
 
