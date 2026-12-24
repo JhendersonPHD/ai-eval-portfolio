@@ -1,8 +1,9 @@
 # Visual & contrast QA — Playwright harness (Wave 51)
 
 Headless-Chromium QA over the portfolio site at a desktop (1440x900) and a
-mobile (390x844) viewport. Seven pages: `site/index.html` plus all six
-`site/case-studies/*.html` — 14 page x viewport cells per run.
+mobile (390x844) viewport. Fifteen pages (W395): `site/index.html`, all
+seven `site/case-studies/*.html`, `site/oss-tools-hub.html` and the seven
+`site/*-walkthrough.html` player pages — 30 page x viewport cells per run.
 
 ## Files
 
@@ -17,7 +18,7 @@ The harness itself lives at `tools/visual_qa_playwright.py`.
 ## Measured result
 
 ```
-cells=14 clean=True overflow=0 uncontained=0 contrast=0 unresolved=0 media=0 console=0 reqfail=0
+cells=30 clean=True overflow=0 uncontained=0 contrast=0 unresolved=0 media=0 console=0 reqfail=0
 ```
 
 Zero page overflow, zero uncontained (clipped) elements, zero WCAG 2.1 AA
@@ -28,13 +29,14 @@ errors, zero failed subresource requests at both viewports.
 vendor Chromium (`/snap/bin/chromium` on this host; `report["engine"]` records
 requested/resolved/reason in `results.json`). The bundled Playwright Chromium
 ships without the proprietary H.264 codec (playwright#7942) and would demote
-every H.264 clip to a `media_advisories` entry; under the vendor engine all 14
+every H.264 clip to a `media_advisories` entry; under the vendor engine all 30
 cells decode with zero advisories. `--browser-executable` still forces a
 specific engine; hosts without a vendor browser fall back to the bundled
 engine and its advisory law.
 
-Mobile cells additionally report `scrollable_info` (12-15 per page): the wide
-architecture figures and tables sit inside `overflow-x: auto` containers and
+Mobile cells additionally report `scrollable_info` (12-35 per page; the
+hub's architecture SVG scrolls the most): the wide architecture figures and
+tables sit inside `overflow-x: auto` containers and
 scroll horizontally. That is a layout choice, not a defect, and the harness
 reports it as information so a future regression to real clipping is visible.
 

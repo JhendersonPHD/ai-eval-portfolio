@@ -299,6 +299,13 @@ def page_list(site: Path) -> list[str]:
     cs = site / "case-studies"
     if cs.is_dir():
         pages += sorted(str(p.relative_to(site)) for p in cs.glob("*.html"))
+    # W395 (W393-QA-PAGESET-HUB lead): the OSS hub and every zero-CDN
+    # walkthrough page join the QA set; roster grows with the site, not
+    # with a pinned count.
+    hub = "oss-tools-hub.html"
+    if (site / hub).exists():
+        pages.append(hub)
+    pages += sorted(p.name for p in site.glob("*-walkthrough.html"))
     return pages
 
 

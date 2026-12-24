@@ -153,7 +153,10 @@ fire a whole level before the first strict violation (<code>&gt;</code>).</p>
     });
     for (var i = 0; i < stats.length; i++) {
       if (stats[i] > st.tpot) {
-        s.push('<text class="kvsl-note" x="' + (px(M.levels[i].level) + 10).toFixed(1) + '" y="' + py(stats[i]) + '" text-anchor="start">cliff: ' + st.stat + ' crosses budget at c' + (M.levels[i].level < 10 ? "0" + M.levels[i].level : M.levels[i].level) + '</text>');
+        var nx = px(M.levels[i].level) + 10;
+        var na = "start";
+        if (nx + 210 > W - MR) { na = "end"; nx = W - MR - 4; }
+        s.push('<text class="kvsl-note" x="' + nx.toFixed(1) + '" y="' + py(stats[i]) + '" text-anchor="' + na + '">cliff: ' + st.stat + ' crosses budget at c' + (M.levels[i].level < 10 ? "0" + M.levels[i].level : M.levels[i].level) + '</text>');
         break;
       }
     }

@@ -305,7 +305,7 @@ def test_cli_check_reproduces_committed_results(tmp_path):
 # --- live census anchor -------------------------------------------------
 
 def test_live_site_is_clean_at_both_viewports():
-    """The measured claim: 14 cells, zero defects, zero console errors.
+    """The measured claim: every pageset cell (2 viewports x roster),
 
     H.264 decode failures on the codec-less bundled Chromium are
     ``media_advisories`` (an engine fact — playwright#7942), never
@@ -313,7 +313,7 @@ def test_live_site_is_clean_at_both_viewports():
     ``test_live_h264_decodes_under_system_browser`` below."""
     report = vqa.audit(vqa.SITE)
     s = vqa.summarize(report)
-    assert len(s["per_page"]) == 14
+    assert len(s["per_page"]) == 2 * len(vqa.page_list(vqa.SITE))
     assert s["clean"] is True, s["totals"]
     t = s["totals"]
     assert t["page_overflow"] == 0 and t["uncontained"] == 0
