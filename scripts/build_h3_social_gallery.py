@@ -48,6 +48,21 @@ PAGE = "h3-social-gallery.html"
 BASE = "https://jonathonhendersonphd.com"
 GATE_BYTES = 3 * 1024 * 1024  # 3.00 MiB social gate (w767 law)
 POSTER_SUFFIX = "_poster.webp"
+# W243: Google requires uploadDate on every VideoObject (check_videoobject_jsonld V2
+# BLOCK). Pinned ISO 8601 offsets — same law as build_architecture_map.HOOK_UPLOAD_DATES:
+# never read mtimes at build time (non-deterministic output), raise on an unknown slug.
+UPLOAD_DATES = {
+    "agent_zombie_trace_looping_corridor_hook": "2026-12-23T17:20:31-08:00",
+    "cua_ruler_coord_grounding_hook": "2026-12-23T18:00:22-08:00",
+    "h3_promo_w351": "2026-12-23T18:36:16-08:00",
+    "h3ve_lipsync_seam_flicker_hud": "2026-12-23T18:46:29-08:00",
+    "hallucination_claim_red_highlight_hook": "2026-12-23T17:54:06-08:00",
+    "jepa_occlusion_probe_fog_curtain_trajectory_hook_captions": "2026-12-23T19:34:15-08:00",
+    "jepa_occlusion_probe_fog_curtain_trajectory_hook": "2026-12-23T17:12:41-08:00",
+    "kv_slo_latency_cliff_hook": "2026-12-23T08:02:31-08:00",
+    "mcp_firewall_scan_hook": "2026-12-23T17:20:23-08:00",
+    "rag_injection_fuzz_amber_chunk_hook": "2026-12-23T17:20:28-08:00",
+}
 
 
 def _duration_of(slug: str) -> Optional[float]:
@@ -106,6 +121,9 @@ def _dur_badge(d: Optional[float]) -> str:
 
 
 def _video_object(r: Dict[str, Any]) -> Dict[str, Any]:
+    slug = r["slug"]
+    if slug not in UPLOAD_DATES:
+        raise AssertionError(f"no pinned uploadDate for playable clip {slug}")
     node: Dict[str, Any] = {
         "@type": "VideoObject",
         "name": f"{r['title']} — 12s SFW social hook",
@@ -114,10 +132,11 @@ def _video_object(r: Dict[str, Any]) -> Dict[str, Any]:
             "MiniMax-H3 ref2v corridor lane (l3-portfolio/h3-clips), strict "
             "air-gap, under the 3 MiB social gate."
         ),
-        "thumbnailUrl": f"{BASE}/media/social/{r['slug']}.webp",
-        "contentUrl": f"{BASE}/media/social/{r['slug']}.mp4",
-        "embedUrl": f"{BASE}/{PAGE}#{r['slug']}",
+        "thumbnailUrl": f"{BASE}/media/social/{slug}.webp",
+        "contentUrl": f"{BASE}/media/social/{slug}.mp4",
+        "embedUrl": f"{BASE}/{PAGE}#{slug}",
         "encodingFormat": "video/mp4",
+        "uploadDate": UPLOAD_DATES[slug],
         "isFamilyFriendly": True,
     }
     if r["duration_s"]:
