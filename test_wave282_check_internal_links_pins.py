@@ -210,5 +210,52 @@ def test_determinism_two_runs_identical():
     assert json.dumps(a, sort_keys=True) == json.dumps(b, sort_keys=True)
 
 
+# --------------------------------------------------------------------------
+# 9. wave 400 — cite/srcset/action coverage + extra-root repo-base merge
+# --------------------------------------------------------------------------
+
+def test_w400_widened_attr_coverage(tmp_path):
+    """cite/srcset/action are collected; srcset splits to URL tokens (W400)."""
+    text = ('<blockquote cite="media/a.png">q</blockquote>'
+            '<img src="media/b.png" srcset="media/c.png 1x, media/d.png 2x"'
+            ' poster="media/f.jpg" action="media/e.html">')
+    refs = CIL.extract_refs("p.html", text)
+    by_attr = {}
+    for _rel, attr, value, klass in refs:
+        assert klass == "file", (attr, value, klass)
+        by_attr.setdefault(attr, []).append(value)
+    assert by_attr["cite"] == ["media/a.png"]
+    assert by_attr["src"] == ["media/b.png"]
+    assert by_attr["srcset"] == ["media/c.png", "media/d.png"]
+    assert by_attr["poster"] == ["media/f.jpg"]
+    assert by_attr["action"] == ["media/e.html"]
+
+
+def test_w400_extra_root_repo_base_merge(tmp_path):
+    """Extra roots merge any-of(page-dir, repo-base); repo param wins (W400)."""
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "ok.html").write_text('<a href="asset.txt">a</a>',
+                                  encoding="utf-8")
+    (site / "asset.txt").write_text("ok", encoding="utf-8")
+    (tmp_path / "asset.txt").write_text("ok", encoding="utf-8")
+    runs = tmp_path / "runs"
+    deep = runs / "deep"
+    deep.mkdir(parents=True)
+    (deep / "deep.html").write_text(
+        '<a href="/asset.txt">repo-root</a>'
+        '<a href="deep.txt">page-dir</a>'
+        '<a href="gone.txt">broken</a>', encoding="utf-8")
+    (deep / "deep.txt").write_text("ok", encoding="utf-8")
+    res = CIL.check_site(site, extra_roots=(runs,), repo=tmp_path)
+    assert res["pages"] == 2
+    assert res["refs_checked"] == 4
+    assert [b[:3] for b in res["broken"]] == [
+        ("runs/deep/deep.html", "href", "gone.txt"),
+    ]
+    # tkey falls back to the absolute path (tmp is outside the repo).
+    assert res["broken"][0][3] == str((deep / "gone.txt").resolve())
+
+
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))

@@ -158,7 +158,7 @@ The grader that leaked its own answer key — oracle-audited MTP speculative dec
 
 ## Proof ledger (manifest-derived, never typed)
 
-- Videos: 14 x 30s = 420s total tour time
+- Videos: 24 x 30s = 420s total tour time
 - Deep dives linked: 14 (every one resolves under site/)
 - Proof metrics cited: 40
 - Air-gap: 0 glassthorn / adult / nsfw tokens

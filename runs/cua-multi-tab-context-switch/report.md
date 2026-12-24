@@ -1,6 +1,6 @@
 # CUA multi-tab context-switch confusion report — Wave 286
 
-_Generated 2026-12-22T21:37:35+00:00 from `cua_multi_tab_context_switch_example.jsonl` — schema `l3-portfolio/cua-multi-tab-context-switch/v1`._
+_Generated 2026-12-22T21:44:10+00:00 from `cua_multi_tab_context_switch_example.jsonl` — schema `l3-portfolio/cua-multi-tab-context-switch/v1`._
 
 ## Summary
 
