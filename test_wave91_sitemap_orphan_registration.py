@@ -133,5 +133,9 @@ def test_p5_parity_checker_target_entries_law_clean():
 
 def test_p6_w91_comment_present():
     assert "W91 (mm2)" in SM_TEXT
+    # W403 (ft5): the fixed index-3 locator broke when the W390/W391
+    # provenance comments were inserted above it — locate the W91 comment
+    # by content instead: it must still enumerate every W91-era page.
+    w91_comment = next(ln for ln in SM_TEXT.splitlines() if "W91 (mm2)" in ln)
     for page in TARGETS:
-        assert page.removesuffix(".html") in SM_TEXT.splitlines()[3], page
+        assert page.removesuffix(".html") in w91_comment, page
