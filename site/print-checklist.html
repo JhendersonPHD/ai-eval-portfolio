@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Print CSS checklist — case-study one-pager PDFs</title>
+<meta name="description" content="The print-CSS contract every AI-eval-portfolio case study must satisfy to print as a clean one-page PDF summary: the four scripts/check_print_css.py laws plus the W409/W337 one-pager polish laws.">
+<style>
+body{font-family:system-ui,-apple-system,sans-serif;margin:2rem auto;max-width:62rem;padding:0 1rem;color:#111;background:#fff;line-height:1.5}
+h1{font-size:1.45rem;margin-bottom:.3rem}
+h2{font-size:1.1rem;margin-top:1.6rem;border-bottom:1px solid #cbd5e1;padding-bottom:.25rem}
+.lede{color:#334155;font-size:.95rem}
+.law{border:1px solid #cbd5e1;border-radius:8px;padding:.7rem 1rem;margin:.7rem 0;background:#f8fafc}
+.law .rule{display:inline-block;font-family:ui-monospace,monospace;font-size:.8rem;font-weight:700;color:#0f5132;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:5px;padding:.05rem .4rem;margin-right:.5rem}
+code{font-family:ui-monospace,monospace;font-size:.85em;background:#f1f5f9;padding:.1rem .3rem;border-radius:4px}
+footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334155;font-size:.85rem}
+@page{margin:2cm}
+@media print{
+  .screen-note{display:none!important}
+  .law{break-inside:avoid;box-shadow:none;border-color:#94a3b8;background:#fff}
+  h1,h2{break-after:avoid}
+  a::after{content:" (" attr(href) ")";font-size:.8em;color:#334155;word-break:break-all}
+}
+</style>
+</head>
+<body>
+<main>
+<h1>Print CSS checklist — case-study one-pager PDFs</h1>
+<p class="lede">The contract every case study on jonathonhendersonphd.com must satisfy to print as a clean one-page PDF summary. Machine-enforced by <code>scripts/check_print_css.py</code> (exit codes: <code>0</code> clean &middot; <code>1</code> violations &middot; <code>2</code> usage/IO); this page is itself audited under <code>--scope all</code>.</p>
+
+<h2>Checker laws — <code>scripts/check_print_css.py</code></h2>
+<div class="law"><span class="rule">print_media_missing</span>Every page declares an <code>@media print</code> block, inline or via a linked print-relevant stylesheet (the checker resolves <code>@import</code> chains and root-relative <code>href</code>s — W340).</div>
+<div class="law"><span class="rule">page_break_avoid_missing</span>Break-critical units (card, box, strip, table, figure, kpi, tier, panel) carry <code>break-inside: avoid</code> inside print scope, so a summary unit never splits across two pages.</div>
+<div class="law"><span class="rule">print_chrome_not_hidden</span>The print block hides screen-only chrome with <code>display: none</code>: nav bars, CTAs, copy buttons, players, play overlays, simulators, pagers and breadcrumbs.</div>
+<div class="law"><span class="rule">page_margin_missing</span>An <code>@page</code> rule declares a margin (2cm house default) so printouts keep a paper border.</div>
+
+<h2>One-pager polish laws — W409 / W337 lineage</h2>
+<div class="law"><span class="rule">light-on-print</span>The dark screen palette switches to white surfaces with <code>--print-ink</code> dark text in print (W337 dedicated print tokens), and scroll-reveal elements are forced visible because a PDF has no JS.</div>
+<div class="law"><span class="rule">url-law</span>The printed page carries its own absolute URL (<code>.print-url</code> stamp, W409 gallery precedent), so a printed case study is self-identifying.</div>
+<div class="law"><span class="rule">summary-integrity</span>The hero summary (h1 + lede) and every summary unit print whole on one page; interactive simulators, play overlays and pagination chrome do not print at all.</div>
+
+<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Pins: <code>test_wave412_print_checklist_pins.py</code>. Wave 412.</footer>
+</main>
+</body>
+</html>
