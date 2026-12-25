@@ -1,0 +1,414 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live Case-Study Benchmark Playgrounds — Pass@k, Pareto, Calibration &amp; RAG | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Four zero-CDN, offline interactive SVG benchmark playgrounds derived from committed runs/ and tools/ fixtures: Pass@k Confidence Explorer, Cost-Quality Pareto Frontier, Calibration &amp; Abstention Sweeper, and RAG Chunk-Overlap &amp; Failure Treemap. Honest sample sizes N, synthetic provenance badges, CSV/JSON export, and CLI reproducers.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/benchmark-playgrounds.html">
+<meta property="og:title" content="Live Case-Study Benchmark Playgrounds — Pass@k, Pareto, Calibration &amp; RAG">
+<meta property="og:description" content="Four zero-CDN inline-SVG explorers with interactive sliders, honest N and provenance badges, accessible table twins, offline CSV/JSON export, and copyable local CLI reproducers.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/benchmark-playgrounds.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/benchmark-playgrounds.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AI-Eval Portfolio Benchmark Playgrounds preview showing Pass@k Confidence Bands, Cost-Quality Pareto Frontier, Calibration threshold sweeper, and RAG chunk-overlap plus failure taxonomy treemap.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live Case-Study Benchmark Playgrounds — AI Eval Portfolio">
+<meta name="twitter:description" content="Interactive zero-CDN SVG labs for Pass@k, Pareto frontier dominance, calibration &amp; abstention sweeping, and RAG chunk-overlap + failure taxonomy.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/benchmark-playgrounds.png">
+<meta name="twitter:image:alt" content="AI-Eval Portfolio Benchmark Playgrounds preview showing four interactive zero-CDN SVG evaluation labs.">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="benchmark-playgrounds.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI-Eval Portfolio Live Case-Study Benchmark Playgrounds","url":"https://jonathonhendersonphd.com/benchmark-playgrounds.html","description":"Four zero-CDN, offline interactive inline-SVG benchmark playgrounds derived read-only from committed runs/ and tools/ synthetic fixtures: Pass@k Confidence Explorer, Cost-Quality Pareto Frontier, Calibration & Abstention Sweeper, and RAG Chunk-Overlap & Failure Treemap.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson, Ph.D.","url":"https://jonathonhendersonphd.com/"},"isPartOf":{"@type":"WebSite","name":"Jonathon Henderson — AI Evaluation & LLM Pipeline Engineering Portfolio","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="bp-skip" href="#bp-main">Skip to benchmark playgrounds</a>
+<div class="bp-wrap">
+  <nav class="bp-nav" aria-label="Benchmark Playgrounds navigation">
+    <div class="bp-nav-links">
+      <a href="index.html">&larr; Portfolio</a>
+      <a href="playground.html">14-Harness Playground</a>
+      <a href="benchmark-playgrounds.html" aria-current="page">Benchmark Playgrounds</a>
+      <a href="kappa-calculator.html">&kappa; Calculator</a>
+      <a href="videos.html">Videos</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+    </div>
+    <span class="bp-offline-pill">4 SVG labs &middot; zero CDN &middot; offline</span>
+  </nav>
+
+  <header class="bp-hero">
+    <p class="bp-kicker">Interactive Evaluation Labs &middot; PF-7 / W19-2</p>
+    <h1>Case-Study Benchmark Playgrounds</h1>
+    <p class="bp-lede">Explore four core evaluation mechanics directly in your browser with zero external CDNs, zero backend calls, and full data provenance. Every chart pairs an accessible inline SVG with a sortable-free semantic table twin, exact sample size <strong>N</strong>, an honest <strong>SYNTHETIC</strong> fixture badge, one-click offline CSV/JSON export, and a copyable local CLI reproducer.</p>
+    <ul class="bp-stats" aria-label="Fixture overview">
+      <li class="bp-stat"><strong>4</strong><span>interactive SVG labs</span></li>
+      <li class="bp-stat"><strong>0</strong><span>external network calls</span></li>
+      <li class="bp-stat"><strong>N = 348</strong><span>total fixture records (12+8+240+88)</span></li>
+      <li class="bp-stat"><strong>SYNTHETIC</strong><span>disclosed fixture provenance</span></li>
+    </ul>
+  </header>
+
+  <main id="bp-main">
+    <div class="bp-tabs-bar">
+      <div class="bp-tablist" role="tablist" aria-label="Benchmark playground labs">
+        <button type="button" class="bp-tab" role="tab" id="tab-pass-at-k" aria-selected="true" aria-controls="panel-pass-at-k" tabindex="0" data-tab="pass-at-k">
+          <span class="bp-tab-num">LAB 01</span>
+          <span class="bp-tab-title">Pass@k Confidence Explorer</span>
+        </button>
+        <button type="button" class="bp-tab" role="tab" id="tab-pareto" aria-selected="false" aria-controls="panel-pareto" tabindex="-1" data-tab="pareto">
+          <span class="bp-tab-num">LAB 02</span>
+          <span class="bp-tab-title">Cost-Quality Pareto Frontier</span>
+        </button>
+        <button type="button" class="bp-tab" role="tab" id="tab-calibration" aria-selected="false" aria-controls="panel-calibration" tabindex="-1" data-tab="calibration">
+          <span class="bp-tab-num">LAB 03</span>
+          <span class="bp-tab-title">Calibration &amp; Abstention Sweeper</span>
+        </button>
+        <button type="button" class="bp-tab" role="tab" id="tab-rag-failure" aria-selected="false" aria-controls="panel-rag-failure" tabindex="-1" data-tab="rag-failure">
+          <span class="bp-tab-num">LAB 04</span>
+          <span class="bp-tab-title">RAG Overlap &amp; Failure Treemap</span>
+        </button>
+      </div>
+      <p class="bp-tab-hint">Keyboard: Left/Right arrows move between tabs, Home/End jump to first/last lab.</p>
+    </div>
+
+    <!-- ============ PANEL 1: Pass@k Confidence Explorer ============ -->
+    <section class="bp-panel" id="panel-pass-at-k" role="tabpanel" aria-labelledby="tab-pass-at-k" tabindex="0">
+      <div class="bp-panel-head">
+        <div>
+          <h2>Pass@k Confidence Explorer</h2>
+          <p>Inspect the exact hypergeometric unbiased <code>pass@k = 1 − C(n−c, k) / C(n, k)</code> curve from <code>runs/pass-at-k-curve/pass_at_k_curve.json</code>, then stress-test how Wilson 95% confidence bands tighten as sample budget <code>n</code> scales.</p>
+        </div>
+        <div class="bp-badges">
+          <span class="bp-badge bp-badge--synthetic">SYNTHETIC</span>
+          <span class="bp-badge bp-badge--sample" id="pk-sample-badge">N = 3 problems / 12 trials</span>
+        </div>
+      </div>
+
+      <div class="bp-actions">
+        <button type="button" class="bp-btn bp-btn--primary" data-export="csv" data-lab="pass-at-k">Export CSV</button>
+        <button type="button" class="bp-btn" data-export="json" data-lab="pass-at-k">Export JSON</button>
+        <span class="bp-status-msg" id="pk-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="bp-grid-2">
+        <div class="bp-card">
+          <h3>Pass@k Curve &amp; Wilson 95% Confidence Band</h3>
+          <p class="bp-sub" id="pk-chart-sub">Aggregate fixture curve with per-k contributor count and Wilson 95% CI on pass@k point estimates.</p>
+          <div class="bp-chart-wrap" id="pk-chart"></div>
+          <div class="bp-legend">
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--cy"></i> Active pass@k curve</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--em"></i> Simulated budget curve</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--am"></i> 95% Wilson CI band</span>
+          </div>
+        </div>
+
+        <div class="bp-card">
+          <h3>Explorer Controls</h3>
+          <div class="bp-chips" role="group" aria-label="Select Pass@k dataset">
+            <button type="button" class="bp-chip" data-pk-mode="aggregate" aria-pressed="true">Aggregate (N=3)</button>
+            <button type="button" class="bp-chip" data-pk-mode="arithmetic" aria-pressed="false">arithmetic (3/4)</button>
+            <button type="button" class="bp-chip" data-pk-mode="sorting" aria-pressed="false">sorting (4/6)</button>
+            <button type="button" class="bp-chip" data-pk-mode="regex" aria-pressed="false">regex (1/2)</button>
+          </div>
+
+          <div class="bp-control">
+            <div class="bp-control-row">
+              <label class="bp-label" for="pk-max-k">Max k displayed</label>
+              <span class="bp-val" id="pk-max-k-val">k = 6</span>
+            </div>
+            <input class="bp-range" id="pk-max-k" type="range" min="1" max="16" step="1" value="6">
+            <div class="bp-range-scale"><span>1</span><span>8</span><span>16</span></div>
+          </div>
+
+          <div class="bp-control">
+            <div class="bp-control-row">
+              <label class="bp-label" for="pk-sim-n">Simulated trials per problem (n)</label>
+              <span class="bp-val" id="pk-sim-n-val">n = 20</span>
+            </div>
+            <input class="bp-range" id="pk-sim-n" type="range" min="4" max="200" step="2" value="20">
+            <div class="bp-range-scale"><span>4</span><span>100</span><span>200</span></div>
+          </div>
+
+          <div class="bp-control">
+            <div class="bp-control-row">
+              <label class="bp-label" for="pk-sim-p">Simulated pass@1 rate (p)</label>
+              <span class="bp-val" id="pk-sim-p-val">64%</span>
+            </div>
+            <input class="bp-range" id="pk-sim-p" type="range" min="10" max="95" step="1" value="64">
+            <div class="bp-range-scale"><span>10%</span><span>50%</span><span>95%</span></div>
+          </div>
+
+          <div class="bp-kpis" id="pk-kpis"></div>
+        </div>
+      </div>
+
+      <p class="bp-caveat" id="pk-caveat"></p>
+
+      <div class="bp-repro">
+        <div class="bp-repro-head">
+          <span class="bp-repro-title">Reproduce locally</span>
+          <button type="button" class="bp-btn" data-copy-target="pk-cli">Copy CLI</button>
+        </div>
+        <pre id="pk-cli"></pre>
+      </div>
+
+      <details class="bp-table-details" open>
+        <summary>Accessible Data Table — Pass@k Values &amp; Wilson 95% CIs</summary>
+        <div class="bp-table-scroll" id="pk-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ PANEL 2: Cost-Quality Pareto Frontier ============ -->
+    <section class="bp-panel" id="panel-pareto" role="tabpanel" aria-labelledby="tab-pareto" tabindex="0" hidden>
+      <div class="bp-panel-head">
+        <div>
+          <h2>Cost-Quality Pareto Frontier</h2>
+          <p>Dominance evaluation across the 8 agent configurations in <code>runs/agent-eval-pareto-frontier/result.json</code>. Sweep minimum pass-rate gate and budget ceiling to see which frontier configs remain eligible — tie law preserved for <code>agent-pro</code> and <code>agent-twin</code>.</p>
+        </div>
+        <div class="bp-badges">
+          <span class="bp-badge bp-badge--synthetic">SYNTHETIC</span>
+          <span class="bp-badge bp-badge--sample">N = 8 agent configs</span>
+          <span class="bp-badge bp-badge--pass" id="pa-verdict-badge">PASS</span>
+        </div>
+      </div>
+
+      <div class="bp-actions">
+        <button type="button" class="bp-btn bp-btn--primary" data-export="csv" data-lab="pareto">Export CSV</button>
+        <button type="button" class="bp-btn" data-export="json" data-lab="pareto">Export JSON</button>
+        <span class="bp-status-msg" id="pa-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="bp-grid-2">
+        <div class="bp-card">
+          <h3>Cost (USD) vs Pass Rate Scatter</h3>
+          <p class="bp-sub">Click or focus any plotted config point to inspect its dominators, token footprint, and frontier status.</p>
+          <div class="bp-chart-wrap" id="pa-chart"></div>
+          <div class="bp-legend">
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--em"></i> Frontier (eligible)</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--am"></i> Frontier (outside gate/budget)</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--muted"></i> Dominated</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--cy"></i> Frontier curve</span>
+          </div>
+        </div>
+
+        <div class="bp-card">
+          <h3>Gate &amp; Budget Controls</h3>
+          <div class="bp-control">
+            <div class="bp-control-row">
+              <label class="bp-label" for="pa-min-pass">Minimum pass-rate gate (--min-pass)</label>
+              <span class="bp-val" id="pa-min-pass-val">50%</span>
+            </div>
+            <input class="bp-range" id="pa-min-pass" type="range" min="50" max="95" step="1" value="50">
+            <div class="bp-range-scale"><span>50%</span><span>75%</span><span>95%</span></div>
+          </div>
+
+          <div class="bp-control">
+            <div class="bp-control-row">
+              <label class="bp-label" for="pa-max-cost">Max cost budget (USD)</label>
+              <span class="bp-val" id="pa-max-cost-val">$5.50</span>
+            </div>
+            <input class="bp-range" id="pa-max-cost" type="range" min="0.4" max="5.5" step="0.1" value="5.5">
+            <div class="bp-range-scale"><span>$0.40</span><span>$3.00</span><span>$5.50</span></div>
+          </div>
+
+          <div class="bp-control">
+            <label class="bp-check-label" for="pa-show-dom">
+              <input id="pa-show-dom" type="checkbox" checked>
+              Show dominated configurations (2)
+            </label>
+          </div>
+
+          <div class="bp-kpis" id="pa-kpis"></div>
+          <div class="bp-detail-box" id="pa-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <p class="bp-caveat" id="pa-caveat"></p>
+
+      <div class="bp-repro">
+        <div class="bp-repro-head">
+          <span class="bp-repro-title">Reproduce locally</span>
+          <button type="button" class="bp-btn" data-copy-target="pa-cli">Copy CLI</button>
+        </div>
+        <pre id="pa-cli"></pre>
+      </div>
+
+      <details class="bp-table-details" open>
+        <summary>Accessible Data Table — All 8 Agent Configurations &amp; Dominance</summary>
+        <div class="bp-table-scroll" id="pa-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ PANEL 3: Calibration & Abstention Sweeper ============ -->
+    <section class="bp-panel" id="panel-calibration" role="tabpanel" aria-labelledby="tab-calibration" tabindex="0" hidden>
+      <div class="bp-panel-head">
+        <div>
+          <h2>Calibration &amp; Abstention Sweeper</h2>
+          <p>Sweep the confidence abstention threshold <code>&tau;</code> live over the <code>tools/calibration_abstention_explorer.py</code> synthetic 240-item corpus (or the 48-record Grounding IoU fixture). Items with <code>confidence &lt; &tau;</code> abstain, updating ECE, coverage, and selective accuracy instantaneously.</p>
+        </div>
+        <div class="bp-badges">
+          <span class="bp-badge bp-badge--synthetic">SYNTHETIC</span>
+          <span class="bp-badge bp-badge--sample" id="ca-sample-badge">N = 240 items</span>
+        </div>
+      </div>
+
+      <div class="bp-actions">
+        <button type="button" class="bp-btn bp-btn--primary" data-export="csv" data-lab="calibration">Export CSV</button>
+        <button type="button" class="bp-btn" data-export="json" data-lab="calibration">Export JSON</button>
+        <span class="bp-status-msg" id="ca-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="bp-card" style="margin-bottom:16px">
+        <h3>System Selector &amp; Abstention Threshold (&tau;)</h3>
+        <div class="bp-chips" role="group" aria-label="Select calibration system">
+          <button type="button" class="bp-chip" data-ca-system="calibrated" aria-pressed="true">Calibrated (conf = p)</button>
+          <button type="button" class="bp-chip" data-ca-system="overconfident" aria-pressed="false">Overconfident (0.5 + 0.5p)</button>
+          <button type="button" class="bp-chip" data-ca-system="blind" aria-pressed="false">Confidence-Blind (0.90)</button>
+          <button type="button" class="bp-chip" data-ca-system="grounding_iou" aria-pressed="false">Grounding IoU (N=48)</button>
+        </div>
+
+        <div class="bp-control">
+          <div class="bp-control-row">
+            <label class="bp-label" for="ca-tau">Abstention confidence threshold (&tau; — abstain when conf &lt; &tau;)</label>
+            <span class="bp-val" id="ca-tau-val">&tau; = 0.50</span>
+          </div>
+          <input class="bp-range" id="ca-tau" type="range" min="0" max="1" step="0.05" value="0.50">
+          <div class="bp-range-scale"><span>0.00 (answer all)</span><span>0.50</span><span>1.00 (abstain all)</span></div>
+        </div>
+
+        <div class="bp-kpis" id="ca-kpis"></div>
+        <p class="bp-sub" id="ca-system-desc" style="margin-bottom:0"></p>
+      </div>
+
+      <div class="bp-grid-even">
+        <div class="bp-card">
+          <h3>Reliability Diagram (Active vs Abstained Bins)</h3>
+          <p class="bp-sub">Empirical accuracy vs mean bin confidence. Diagonal line marks perfect calibration; shaded region shows abstained items below &tau;.</p>
+          <div class="bp-chart-wrap" id="ca-reliability-chart"></div>
+          <div class="bp-legend">
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--cy"></i> Active bin (conf &ge; &tau;)</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--muted"></i> Abstained bin (conf &lt; &tau;)</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--em"></i> Perfect calibration</span>
+          </div>
+        </div>
+
+        <div class="bp-card">
+          <h3>Threshold Sweep — Selective Accuracy &amp; Coverage</h3>
+          <p class="bp-sub">Dual curve across &tau; = 0.00..1.00 showing the core abstention trade-off: rising selective accuracy vs falling coverage.</p>
+          <div class="bp-chart-wrap" id="ca-sweep-chart"></div>
+          <div class="bp-legend">
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--em"></i> Selective accuracy</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--am"></i> Coverage</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--cy"></i> Selected &tau;</span>
+          </div>
+        </div>
+      </div>
+
+      <p class="bp-caveat" id="ca-caveat"></p>
+
+      <div class="bp-repro">
+        <div class="bp-repro-head">
+          <span class="bp-repro-title">Reproduce locally</span>
+          <button type="button" class="bp-btn" data-copy-target="ca-cli">Copy CLI</button>
+        </div>
+        <pre id="ca-cli"></pre>
+      </div>
+
+      <details class="bp-table-details" open>
+        <summary>Accessible Data Table — Reliability Bins &amp; Threshold Sweep</summary>
+        <div class="bp-table-scroll" id="ca-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ PANEL 4: RAG Chunk-Overlap & Failure Treemap ============ -->
+    <section class="bp-panel" id="panel-rag-failure" role="tabpanel" aria-labelledby="tab-rag-failure" tabindex="0" hidden>
+      <div class="bp-panel-head">
+        <div>
+          <h2>RAG Chunk-Overlap &amp; Failure Treemap</h2>
+          <p>Side-by-side inspection of retrieval chunking configs (<code>runs/rag-chunk-overlap-recall/curve.html</code>) and proportional failure taxonomy slicing (<code>runs/failure-taxonomy-treemap/failure_taxonomy_treemap.json</code>).</p>
+        </div>
+        <div class="bp-badges">
+          <span class="bp-badge bp-badge--synthetic">SYNTHETIC</span>
+          <span class="bp-badge bp-badge--sample">N = 12 RAG configs &middot; N = 88 failures</span>
+          <span class="bp-badge bp-badge--note">finding: zero_overlap</span>
+        </div>
+      </div>
+
+      <div class="bp-actions">
+        <button type="button" class="bp-btn bp-btn--primary" data-export="csv" data-lab="rag-failure">Export CSV</button>
+        <button type="button" class="bp-btn" data-export="json" data-lab="rag-failure">Export JSON</button>
+        <span class="bp-status-msg" id="rf-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="bp-grid-even">
+        <div class="bp-card">
+          <h3>RAG Chunk-Overlap Recall Curve (top-k = 5)</h3>
+          <p class="bp-sub">Compare Recall@5 against efficiency (Recall per 1k tokens) across chunk sizes 256, 512, and 1024.</p>
+          <div class="bp-chips" role="group" aria-label="RAG metric view">
+            <button type="button" class="bp-chip" data-rf-metric="recall_at_k" aria-pressed="true">Recall@5</button>
+            <button type="button" class="bp-chip" data-rf-metric="recall_per_1k" aria-pressed="false">Recall / 1k tok</button>
+          </div>
+          <div class="bp-chips" role="group" aria-label="Filter chunk size">
+            <button type="button" class="bp-chip" data-rf-chunk="all" aria-pressed="true">All sizes</button>
+            <button type="button" class="bp-chip" data-rf-chunk="256" aria-pressed="false">256</button>
+            <button type="button" class="bp-chip" data-rf-chunk="512" aria-pressed="false">512</button>
+            <button type="button" class="bp-chip" data-rf-chunk="1024" aria-pressed="false">1024</button>
+          </div>
+          <div class="bp-control">
+            <div class="bp-control-row">
+              <label class="bp-label" for="rf-min-recall">Recall@5 gate (--min-recall)</label>
+              <span class="bp-val" id="rf-min-recall-val">0.80</span>
+            </div>
+            <input class="bp-range" id="rf-min-recall" type="range" min="0.60" max="0.90" step="0.01" value="0.80">
+            <div class="bp-range-scale"><span>0.60</span><span>0.80</span><span>0.90</span></div>
+          </div>
+          <div class="bp-chart-wrap" id="rf-rag-chart"></div>
+          <div class="bp-legend">
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--cy"></i> chunk=256</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--am"></i> chunk=512 (best recall)</span>
+            <span class="bp-legend-item"><i class="bp-swatch bp-swatch--em"></i> chunk=1024</span>
+          </div>
+          <div class="bp-kpis" id="rf-kpis" style="margin-top:12px;margin-bottom:0"></div>
+        </div>
+
+        <div class="bp-card">
+          <h3>Proportional Failure Taxonomy Treemap (N = 88)</h3>
+          <p class="bp-sub">Slice-and-dice proportional area layout. Click or focus any category slice to inspect count, share, and remediation gate.</p>
+          <div class="bp-chart-wrap" id="rf-treemap-chart"></div>
+          <div class="bp-chips" id="rf-cat-chips" role="group" aria-label="Select failure category" style="margin-top:12px"></div>
+          <div class="bp-detail-box" id="rf-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <p class="bp-caveat" id="rf-caveat"></p>
+
+      <div class="bp-repro">
+        <div class="bp-repro-head">
+          <span class="bp-repro-title">Reproduce locally</span>
+          <button type="button" class="bp-btn" data-copy-target="rf-cli">Copy CLI</button>
+        </div>
+        <pre id="rf-cli"></pre>
+      </div>
+
+      <details class="bp-table-details" open>
+        <summary>Accessible Data Table — Chunking Configs &amp; Failure Taxonomy</summary>
+        <div class="bp-table-scroll" id="rf-table"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="bp-foot">
+    <span>Jonathon Henderson, Ph.D. &mdash; AI Evaluation &amp; Agentic Reliability Portfolio</span>
+    <span><a href="playground.html">Open 14-Harness Playground &rarr;</a> &middot; <a href="index.html">Portfolio Home</a></span>
+  </footer>
+</div>
+
+<script src="benchmark-playgrounds-data.js"></script>
+<script src="benchmark-playgrounds.js"></script>
+</body>
+</html>
