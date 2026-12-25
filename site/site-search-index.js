@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-63 flagship hubs, interactive evaluation labs (PF-12..PF-29) & reference pages"
+    "Wave 17-69 flagship hubs, interactive evaluation labs (PF-12..PF-32) & reference pages"
   ],
-  "count": 85,
+  "count": 88,
   "entries": [
     {
       "id": "home",
@@ -1420,6 +1420,79 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "seo-route-budget-observatory.html",
+      "category": "Labs"
+    },
+    {
+      "id": "semantic-html-csp-lab",
+      "title": "Table A11y, Heading-Skip, Contrast, CSP & Semantic HTML Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 10 read-only reports/*.json audits (8 site-audit + 2 synthetic, N = 1,197, 181.0 KiB) and 8 copy-only l3-portfolio/scripts/*.py semantic HTML auditors (4,619L): data-table scope/caption matrix, heading-skip & fragment/label integrity, color-token contrast & font/CLS budgets, and CSP hardening simulator.",
+      "tags": [
+        "semantic html",
+        "table a11y",
+        "caption",
+        "scope",
+        "heading skip",
+        "fragment target",
+        "contrast",
+        "font subset",
+        "cls",
+        "csp",
+        "pf-30",
+        "wave 65",
+        "interactive",
+        "svg"
+      ],
+      "href": "semantic-html-csp-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "asset-budget-citation-lab",
+      "title": "Asset Byte-Budget, Srcset, Icon/VideoObject Manifest & Benchmark Citation Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 11 read-only reports/*.json audits (10 site-audit + 1 unpaired snapshot, N = 1,010, 127.3 KiB) and 8 copy-only l3-portfolio/scripts/*.py media/loading auditors (4,310L): asset byte-budget & baseline delta, srcset width & OG dims matrix, icon/VideoObject & preload/defer inspector, and flagship explainer & benchmark citation tracker.",
+      "tags": [
+        "asset budget",
+        "byte budget",
+        "srcset",
+        "og dims",
+        "icon manifest",
+        "videoobject",
+        "preload",
+        "defer",
+        "explainers",
+        "benchmark citations",
+        "pf-31",
+        "wave 67",
+        "interactive",
+        "svg"
+      ],
+      "href": "asset-budget-citation-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "jsonld-social-schema-lab",
+      "title": "JSON-LD Inventory, Social-Card Parity, Anchor rel=noopener & Meta-Bounds Schema Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 13 read-only reports/*.json site-audits (N = 1,231, 320.1 KiB) and 8 copy-only scripts/*.py auditors (4,151L): JSON-LD inventory & Person schema explorer, social-card/OG-canonical & meta-description bounds matrix, anchor rel=noopener/link-graph/feed-sitemap alignment inspector, and case-study metric/readtime & CSS breakpoint runbook deck.",
+      "tags": [
+        "json-ld",
+        "schema.org",
+        "person schema",
+        "social card",
+        "og parity",
+        "canonical",
+        "meta description",
+        "noopener",
+        "link graph",
+        "sitemap",
+        "feed parity",
+        "robots",
+        "readtime",
+        "css breakpoint",
+        "pf-32",
+        "wave 69",
+        "interactive",
+        "svg"
+      ],
+      "href": "jsonld-social-schema-lab.html",
       "category": "Labs"
     }
   ]
