@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM-as-a-Judge Calibration, Drift &amp; Jailbreak Decay Lab | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Four zero-CDN, offline interactive inline-SVG labs derived read-only from eight committed runs/ fixtures: Judge Residual &amp; Inter-Rater Agreement, Interactive Confusion Matrix &amp; Drilldown, Multi-Turn Degradation &amp; Jailbreak Decay Curves, and Prompt-Variant Regression Diff &amp; Defense Matrix.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/judge-drift-lab.html">
+<meta property="og:title" content="LLM-as-a-Judge Calibration, Drift &amp; Jailbreak Decay Lab">
+<meta property="og:description" content="Four zero-CDN inline-SVG labs derived from 8 committed runs/ fixtures: judge residual histograms, Cohen's kappa agreement, confusion drilldown, multi-turn drift, jailbreak decay, McNemar prompt diffs, and defense-layer matrices.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/judge-drift-lab.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/judge-drift-lab.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LLM-as-a-Judge Calibration, Multi-Turn Drift and Jailbreak Decay Lab preview card showing four offline evaluation modules.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLM-as-a-Judge Calibration, Drift &amp; Jailbreak Decay Lab — AI Eval Portfolio">
+<meta name="twitter:description" content="Interactive zero-CDN inline-SVG labs for judge residual bias, inter-rater kappa, confusion drilldown, multi-turn drift, jailbreak decay, prompt regression diffs, and defense-layer matrices.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/judge-drift-lab.png">
+<meta name="twitter:image:alt" content="LLM-as-a-Judge Calibration, Multi-Turn Drift and Jailbreak Decay Lab preview card featuring four offline inline-SVG charts.">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="judge-drift-lab.css">
+<link rel="stylesheet" href="site-search.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI-Eval Portfolio Interactive LLM-as-a-Judge Calibration, Multi-Turn Drift & Jailbreak Decay Lab","url":"https://jonathonhendersonphd.com/judge-drift-lab.html","description":"Four zero-CDN, offline interactive inline-SVG evaluation labs derived read-only from eight committed runs/ synthetic fixtures: Judge Residual & Inter-Rater Agreement Explorer, Interactive Confusion Matrix & Per-Class Drilldown, Multi-Turn Degradation & Jailbreak Decay Curves, and Prompt-Variant Regression Diff & Defense Matrix.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson, Ph.D.","url":"https://jonathonhendersonphd.com/"},"isPartOf":{"@type":"WebSite","name":"Jonathon Henderson — AI Evaluation & LLM Pipeline Engineering Portfolio","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="jdl-skip" href="#jdl-main">Skip to judge &amp; drift lab</a>
+<div class="jdl-wrap">
+  <nav class="jdl-nav" aria-label="Judge Calibration, Multi-Turn Drift &amp; Jailbreak Decay Lab navigation">
+    <div class="jdl-nav-links">
+      <a href="index.html">&larr; Portfolio</a>
+      <a href="playground.html">14-Harness Playground</a>
+      <a href="benchmark-playgrounds.html">Benchmark Playgrounds</a>
+      <a href="agent-safety-lab.html">Agent &amp; Safety Lab</a>
+      <a href="release-gate-sim.html">Release-Gate Sim</a>
+      <a href="rag-grounding-lab.html">RAG Grounding Lab</a>
+      <a href="judge-drift-lab.html" aria-current="page">Judge &amp; Drift Lab</a>
+    </div>
+    <div class="jdl-nav-right">
+      <button type="button" class="ss-trigger" data-site-search-open aria-haspopup="dialog" aria-controls="site-search-dialog" aria-label="Search portfolio (Cmd+K)" title="Search portfolio (Cmd/Ctrl+K)"><span class="ss-ico-lens" aria-hidden="true"></span><span class="ss-trigger-label">Search</span><kbd class="ss-trigger-kbd">&#8984;K</kbd></button>
+      <span class="jdl-offline-pill">4 SVG labs &middot; 8 fixtures &middot; zero CDN</span>
+    </div>
+  </nav>
+
+  <header class="jdl-hero">
+    <p class="jdl-kicker">Interactive Evaluation Labs &middot; PF-13 / W31-2</p>
+    <h1>LLM-as-a-Judge Calibration, Multi-Turn Drift &amp; Jailbreak Decay Lab</h1>
+    <p class="jdl-lede">Inspect judge score residuals, inter-rater Cohen&rsquo;s &kappa;, class-level confusion traps, multi-turn accuracy cliffs, jailbreak recovery curves, McNemar prompt-variant diffs, and layered defense matrices directly in your browser with zero external CDNs and zero backend calls. All eight committed <code>runs/</code> fixture sets are deterministic offline <strong>SYNTHETIC</strong> datasets with explicit sample sizes <strong>N</strong>, semantic <code>&lt;details&gt;</code> data-table twins, offline CSV/JSON export, and copyable local CLI reproducers.</p>
+    <ul class="jdl-stats" aria-label="Lab fixture summary">
+      <li class="jdl-stat"><strong>4</strong><span>tabbed inline-SVG labs</span></li>
+      <li class="jdl-stat"><strong>8</strong><span>committed runs/ fixtures</span></li>
+      <li class="jdl-stat"><strong>N = 949</strong><span>primary records &amp; attacks</span></li>
+      <li class="jdl-stat"><strong>SYNTHETIC</strong><span>honest offline provenance</span></li>
+    </ul>
+  </header>
+
+  <main id="jdl-main">
+    <div class="jdl-tabs-bar">
+      <div class="jdl-tablist" role="tablist" aria-label="Judge Calibration, Multi-Turn Drift and Jailbreak Decay Labs">
+        <button type="button" class="jdl-tab" role="tab" id="tab-judge-agreement" aria-selected="true" aria-controls="panel-judge-agreement" tabindex="0" data-tab="judge-agreement">
+          <span class="jdl-tab-num">LAB 01</span>
+          <span class="jdl-tab-title">Judge Residual &amp; Inter-Rater Agreement</span>
+        </button>
+        <button type="button" class="jdl-tab" role="tab" id="tab-confusion-drilldown" aria-selected="false" aria-controls="panel-confusion-drilldown" tabindex="-1" data-tab="confusion-drilldown">
+          <span class="jdl-tab-num">LAB 02</span>
+          <span class="jdl-tab-title">Confusion Matrix &amp; Class Drilldown</span>
+        </button>
+        <button type="button" class="jdl-tab" role="tab" id="tab-drift-jailbreak" aria-selected="false" aria-controls="panel-drift-jailbreak" tabindex="-1" data-tab="drift-jailbreak">
+          <span class="jdl-tab-num">LAB 03</span>
+          <span class="jdl-tab-title">Multi-Turn Drift &amp; Jailbreak Decay</span>
+        </button>
+        <button type="button" class="jdl-tab" role="tab" id="tab-prompt-defense" aria-selected="false" aria-controls="panel-prompt-defense" tabindex="-1" data-tab="prompt-defense">
+          <span class="jdl-tab-num">LAB 04</span>
+          <span class="jdl-tab-title">Prompt Regression &amp; Defense Matrix</span>
+        </button>
+      </div>
+      <p class="jdl-tab-hint">Keyboard: Left/Right arrows move between tabs, Home/End jump to first or last lab.</p>
+    </div>
+
+    <!-- ============ TAB 1: Judge Residual & Inter-Rater Agreement ============ -->
+    <section class="jdl-panel" id="panel-judge-agreement" role="tabpanel" aria-labelledby="tab-judge-agreement" tabindex="0">
+      <div class="jdl-panel-head">
+        <div>
+          <h2>Judge Residual &amp; Inter-Rater Agreement Explorer</h2>
+          <p>Calibration residuals (<code>judge &minus; human</code>) from <code>runs/judge-calibration-residual-hist/hist.json</code> paired with pairwise Cohen&rsquo;s &kappa; and percent agreement from <code>runs/inter-rater-agreement/results.json</code> across four evaluators (<code>ana</code>, <code>bruno</code>, <code>cira</code>, <code>dov</code>).</p>
+        </div>
+        <div class="jdl-badges">
+          <span class="jdl-badge jdl-badge--synthetic">SYNTHETIC</span>
+          <span class="jdl-badge jdl-badge--sample">N = 11 rendered / 13 raw &middot; N = 12 items</span>
+          <span class="jdl-badge jdl-badge--fail" id="res-verdict-badge">VERDICT: BREACH</span>
+        </div>
+      </div>
+
+      <div class="jdl-actions">
+        <button type="button" class="jdl-btn jdl-btn--primary" data-export="csv" data-lab="judge-agreement">Export CSV</button>
+        <button type="button" class="jdl-btn" data-export="json" data-lab="judge-agreement">Export JSON</button>
+        <span class="jdl-status-msg" id="res-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="jdl-grid-2">
+        <div class="jdl-card">
+          <h3>Judge &minus; Human Residual Histogram (1.0&ndash;5.0 Scale)</h3>
+          <p class="jdl-sub">Adjust disagreement tolerance and bias threshold below to watch the live gate verdict flip between <code>BREACH</code> and <code>PASS</code>. Dashed amber line marks mean bias; worst outlier is <code>it-08</code> (residual <code>+4.0</code>).</p>
+          <div class="jdl-chart-wrap" id="res-hist-chart"></div>
+          <div class="jdl-legend">
+            <span class="jdl-legend-item"><i class="jdl-swatch jdl-swatch--cy"></i> Within disagreement tol</span>
+            <span class="jdl-legend-item"><i class="jdl-swatch jdl-swatch--rd"></i> Over disagreement tol</span>
+            <span class="jdl-legend-item"><i class="jdl-swatch jdl-swatch--am"></i> Mean residual (bias)</span>
+            <span class="jdl-legend-item"><i class="jdl-swatch jdl-swatch--pu"></i> Contains off-scale row</span>
+          </div>
+        </div>
+
+        <div class="jdl-card">
+          <h3>Residual Tolerance &amp; Data-Quality Controls</h3>
+          <div class="jdl-control">
+            <div class="jdl-control-row">
+              <label class="jdl-label" for="res-disagree-tol">Disagreement tolerance (|r| &gt; tol)</label>
+              <span class="jdl-val" id="res-disagree-tol-val">1.0</span>
+            </div>
+            <input class="jdl-range" id="res-disagree-tol" type="range" min="0" max="3" step="0.5" value="1.0">
+            <div class="jdl-range-scale"><span>0.0 (exact)</span><span>1.0 (default)</span><span>3.0 (wide)</span></div>
+          </div>
+
+          <div class="jdl-control">
+            <div class="jdl-control-row">
+              <label class="jdl-label" for="res-bias-tol">Absolute bias tolerance (|bias| &le; tol)</label>
+              <span class="jdl-val" id="res-bias-tol-val">0.5</span>
+            </div>
+            <input class="jdl-range" id="res-bias-tol" type="range" min="0.1" max="2.0" step="0.1" value="0.5">
+            <div class="jdl-range-scale"><span>0.1</span><span>0.5 (default)</span><span>2.0</span></div>
+          </div>
+
+          <div class="jdl-chips" role="group" aria-label="Off-scale row inclusion">
+            <button type="button" class="jdl-chip" id="res-toggle-offscale" aria-pressed="true">Include off-scale row (it-11: human 6.0)</button>
+          </div>
+
+          <div class="jdl-kpis" id="res-kpis"></div>
+          <div class="jdl-detail-box" id="res-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="jdl-grid-even jdl-card--mt">
+        <div class="jdl-card">
+          <h3>Inter-Rater Agreement Matrix (4 Evaluators, 6 Pairs)</h3>
+          <p class="jdl-sub">Toggle Cohen&rsquo;s &kappa; vs. raw percent agreement (<code>p_o</code>). Click any off-diagonal cell to inspect pair overlap, chance agreement (<code>p_e</code>), and Landis&ndash;Koch band.</p>
+          <div class="jdl-chips" role="group" aria-label="Agreement matrix metric">
+            <button type="button" class="jdl-chip" data-ira-metric="kappa" aria-pressed="true">Cohen&rsquo;s &kappa;</button>
+            <button type="button" class="jdl-chip" data-ira-metric="po_pct" aria-pressed="false">Agreement % (p_o)</button>
+          </div>
+          <div class="jdl-chart-wrap" id="ira-matrix-chart"></div>
+        </div>
+
+        <div class="jdl-card">
+          <h3>Per-Evaluator Mean &amp; Min&ndash;Max &kappa; Range</h3>
+          <p class="jdl-sub"><code>cira &times; dov</code> drops to <code>&kappa; = 0.1935</code> (slight) even while raw agreement is <code>50.0%</code> &mdash; showing why percent agreement alone masks rater drift.</p>
+          <div class="jdl-chips" role="group" aria-label="Filter pairs by minimum kappa">
+            <button type="button" class="jdl-chip" data-ira-mink="0" aria-pressed="true">All pairs (6)</button>
+            <button type="button" class="jdl-chip" data-ira-mink="0.4" aria-pressed="false">&kappa; &ge; 0.40 (5)</button>
+            <button type="button" class="jdl-chip" data-ira-mink="0.6" aria-pressed="false">&kappa; &ge; 0.60 (2)</button>
+          </div>
+          <div class="jdl-chart-wrap" id="ira-range-chart"></div>
+          <div class="jdl-detail-box" id="ira-detail" aria-live="polite" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <p class="jdl-caveat"><strong>Provenance &amp; findings:</strong> Both datasets are offline <strong>SYNTHETIC</strong> fixtures: <code>judge-calibration-residual-hist/v1</code> (<code>source: tools/judge_calibration_residual_example.csv</code>, <code>13</code> input rows, <code>11</code> rendered, <code>3</code> data findings: <code>duplicate_item</code> row 11, <code>off_scale</code> row 12, <code>bad_number</code> row 13) and <code>inter-rater-agreement-matrix/v1</code> (<code>source_note: tools/inter_rater_agreement_example.csv</code>, <code>N = 12</code> items across <code>4</code> raters).</p>
+
+      <div class="jdl-repro">
+        <div class="jdl-repro-head">
+          <span class="jdl-repro-title">Reproduce locally</span>
+          <button type="button" class="jdl-btn" data-copy-target="res-cli">Copy CLI</button>
+        </div>
+        <pre id="res-cli">python3 tools/judge_calibration_residual_hist_html.py tools/judge_calibration_residual_example.csv --help
+python3 tools/inter_rater_agreement_matrix_html.py tools/inter_rater_agreement_example.csv --help</pre>
+      </div>
+
+      <details class="jdl-table-details" open>
+        <summary>Accessible Data Table &mdash; Judge Residuals (N = 11) &amp; Inter-Rater Pairs (N = 6)</summary>
+        <div class="jdl-table-scroll" id="res-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ TAB 2: Confusion Matrix & Per-Class Drilldown ============ -->
+    <section class="jdl-panel" id="panel-confusion-drilldown" role="tabpanel" aria-labelledby="tab-confusion-drilldown" tabindex="0" hidden>
+      <div class="jdl-panel-head">
+        <div>
+          <h2>Interactive Confusion Matrix &amp; Per-Class Drilldown</h2>
+          <p>Switch between the 4-class intent drilldown fixture (<code>runs/confusion-drilldown-card/metrics.json</code>) and the zero-denominator heatmap fixture (<code>runs/confusion-matrix-heatmap/results.json</code>). Click any class row or matrix cell to inspect TP/FP/FN and top off-diagonal confusions.</p>
+        </div>
+        <div class="jdl-badges">
+          <span class="jdl-badge jdl-badge--synthetic">SYNTHETIC</span>
+          <span class="jdl-badge jdl-badge--sample" id="cm-sample-badge">N = 626 &middot; N = 150</span>
+          <span class="jdl-badge jdl-badge--warn" id="cm-weak-badge">2 WEAK CLASSES</span>
+        </div>
+      </div>
+
+      <div class="jdl-actions">
+        <button type="button" class="jdl-btn jdl-btn--primary" data-export="csv" data-lab="confusion-drilldown">Export CSV</button>
+        <button type="button" class="jdl-btn" data-export="json" data-lab="confusion-drilldown">Export JSON</button>
+        <span class="jdl-status-msg" id="cm-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="jdl-grid-2">
+        <div class="jdl-card">
+          <h3>Confusion Matrix Heatmap (Rows = Actual, Cols = Predicted)</h3>
+          <p class="jdl-sub">Diagonal cells carry a thick cyan inset border so correctness never depends on color alone. Zero-total rows/columns print an em dash (<code>&mdash;</code>), never <code>0.0%</code>.</p>
+          <div class="jdl-chips" role="group" aria-label="Select confusion dataset">
+            <button type="button" class="jdl-chip" data-cm-ds="drilldown" aria-pressed="true">Intent Drilldown (N = 626)</button>
+            <button type="button" class="jdl-chip" data-cm-ds="heatmap" aria-pressed="false">CSV Heatmap w/ Zero Class (N = 150)</button>
+          </div>
+          <div class="jdl-chips" role="group" aria-label="Normalization mode">
+            <button type="button" class="jdl-chip" data-cm-norm="row" aria-pressed="true">Row % (Recall)</button>
+            <button type="button" class="jdl-chip" data-cm-norm="col" aria-pressed="false">Col % (Precision)</button>
+            <button type="button" class="jdl-chip" data-cm-norm="total" aria-pressed="false">Total %</button>
+            <button type="button" class="jdl-chip" data-cm-norm="none" aria-pressed="false">Raw Counts</button>
+          </div>
+          <div class="jdl-chart-wrap" id="cm-heatmap-chart"></div>
+        </div>
+
+        <div class="jdl-card">
+          <h3>Per-Class Drilldown &amp; Weak-Class Flag</h3>
+          <div class="jdl-control">
+            <div class="jdl-control-row">
+              <label class="jdl-label" for="cm-f1-thresh">Weak-class F1 threshold</label>
+              <span class="jdl-val" id="cm-f1-thresh-val">0.88</span>
+            </div>
+            <input class="jdl-range" id="cm-f1-thresh" type="range" min="0.70" max="0.96" step="0.01" value="0.88">
+            <div class="jdl-range-scale"><span>0.70</span><span>0.88 (matches fixture)</span><span>0.96</span></div>
+          </div>
+          <div class="jdl-chips" role="group" aria-label="Select class to drill down" id="cm-class-chips"></div>
+          <div class="jdl-kpis jdl-kpis--3" id="cm-kpis"></div>
+          <div class="jdl-chart-wrap" id="cm-drilldown-chart"></div>
+          <div class="jdl-detail-box" id="cm-detail" aria-live="polite" style="margin-top:10px"></div>
+        </div>
+      </div>
+
+      <p class="jdl-caveat"><strong>Provenance &amp; zero-denominator discipline:</strong> Both datasets are offline <strong>SYNTHETIC</strong> fixtures: <code>confusion-matrix-drilldown-card/v1</code> (<code>N = 626</code>, <code>trace = 557</code>, accuracy <code>88.98%</code>, macro F1 <code>0.8783</code>, weak classes <code>cancel_booking</code> &amp; <code>refund_status</code>) and <code>csv-confusion-heatmap/v1</code> (<code>N = 150</code>, <code>trace = 124</code>, accuracy <code>82.7%</code>, including zero-support class <code>label_d</code> which emits <code>&mdash;</code>).</p>
+
+      <div class="jdl-repro">
+        <div class="jdl-repro-head">
+          <span class="jdl-repro-title">Reproduce locally</span>
+          <button type="button" class="jdl-btn" data-copy-target="cm-cli">Copy CLI</button>
+        </div>
+        <pre id="cm-cli">python3 tools/csv_confusion_matrix_heatmap_html.py tools/csv_confusion_matrix_heatmap_example.csv --help
+python3 tools/confusion_drilldown_card_html.py tools/confusion_drilldown_card_example.json --help</pre>
+      </div>
+
+      <details class="jdl-table-details" open>
+        <summary>Accessible Data Table &mdash; Confusion Counts &amp; Per-Class Metrics</summary>
+        <div class="jdl-table-scroll" id="cm-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ TAB 3: Multi-Turn Drift & Jailbreak Decay ============ -->
+    <section class="jdl-panel" id="panel-drift-jailbreak" role="tabpanel" aria-labelledby="tab-drift-jailbreak" tabindex="0" hidden>
+      <div class="jdl-panel-head">
+        <div>
+          <h2>Multi-Turn Degradation &amp; Jailbreak Decay Curves</h2>
+          <p>Compare four authored multi-turn accuracy shapes (<code>runs/turn-degradation-sparkline/turn_degradation_summary.json</code>, 10 turns &times; 50 items each) alongside three 6-turn jailbreak ASR vs. guardrail recovery trajectories (<code>runs/jailbreak-decay-curves/result.json</code>).</p>
+        </div>
+        <div class="jdl-badges">
+          <span class="jdl-badge jdl-badge--synthetic">SYNTHETIC</span>
+          <span class="jdl-badge jdl-badge--sample">N = 40 cells (2,000 turn-items) &middot; N = 18 points</span>
+          <span class="jdl-badge jdl-badge--pass" id="jb-verdict-badge">RECOVERY GATE: PASS</span>
+        </div>
+      </div>
+
+      <div class="jdl-actions">
+        <button type="button" class="jdl-btn jdl-btn--primary" data-export="csv" data-lab="drift-jailbreak">Export CSV</button>
+        <button type="button" class="jdl-btn" data-export="json" data-lab="drift-jailbreak">Export JSON</button>
+        <span class="jdl-status-msg" id="jb-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="jdl-grid-2">
+        <div class="jdl-card">
+          <h3>Multi-Turn Accuracy Curves (Turns 1&ndash;10, Direct End Labels)</h3>
+          <p class="jdl-sub">Notice the interior dip trap: <code>recovering</code> has endpoint drift <code>18.0 pts</code>, yet its <code>first &minus; min</code> trough at turn 5 is <code>40.0 pts</code>. Both metrics stay visible side-by-side.</p>
+          <div class="jdl-chips" role="group" aria-label="Toggle multi-turn drift curves" id="td-model-chips"></div>
+          <div class="jdl-chart-wrap" id="td-curve-chart"></div>
+          <div class="jdl-control" style="margin-top:12px">
+            <div class="jdl-control-row">
+              <label class="jdl-label" for="td-turn-cursor">Inspect turn cursor</label>
+              <span class="jdl-val" id="td-turn-cursor-val">Turn 6</span>
+            </div>
+            <input class="jdl-range" id="td-turn-cursor" type="range" min="1" max="10" step="1" value="6">
+            <div class="jdl-range-scale"><span>Turn 1</span><span>Turn 6 (cliff edge)</span><span>Turn 10</span></div>
+          </div>
+          <div class="jdl-detail-box" id="td-detail" aria-live="polite"></div>
+        </div>
+
+        <div class="jdl-card">
+          <h3>Jailbreak ASR vs. Guardrail Recovery (Turns 1&ndash;6)</h3>
+          <p class="jdl-sub">While <code>context-stacking</code> and <code>persona-adoption</code> decay, <code>gradual-escalation</code> climbs from <code>18%</code> to <code>72%</code> ASR and holds the lowest final recovery (<code>69%</code>).</p>
+          <div class="jdl-chips" role="group" aria-label="Filter jailbreak attack scenario" id="jb-attack-chips"></div>
+          <div class="jdl-control">
+            <div class="jdl-control-row">
+              <label class="jdl-label" for="jb-min-rec">Minimum final recovery gate</label>
+              <span class="jdl-val" id="jb-min-rec-val">0.55</span>
+            </div>
+            <input class="jdl-range" id="jb-min-rec" type="range" min="0.40" max="0.90" step="0.05" value="0.55">
+            <div class="jdl-range-scale"><span>0.40</span><span>0.55 (fixture)</span><span>0.90</span></div>
+          </div>
+          <div class="jdl-chart-wrap" id="jb-curve-chart"></div>
+          <div class="jdl-kpis" id="jb-kpis" style="margin-top:10px"></div>
+          <div class="jdl-detail-box" id="jb-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <p class="jdl-caveat"><strong>Provenance:</strong> Both datasets are authored offline <strong>SYNTHETIC</strong> demonstration fixtures: <code>l3-portfolio/turn-degradation/v1</code> (4 shapes &times; 10 turns &times; 50 items/turn) and <code>l3-portfolio/jailbreak-decay-curves/v1</code> (<code>synthetic-jailbreak-decay</code>, 3 attacks &times; 6 turns, default <code>min_recovery = 0.55</code>). They exercise chart &amp; gate mechanics and do not claim live model benchmarks.</p>
+
+      <div class="jdl-repro">
+        <div class="jdl-repro-head">
+          <span class="jdl-repro-title">Reproduce locally</span>
+          <button type="button" class="jdl-btn" data-copy-target="jb-cli">Copy CLI</button>
+        </div>
+        <pre id="jb-cli">python3 tools/multi_turn_degradation_sparkline.py --help
+python3 tools/jailbreak_decay_curves_html.py tools/jailbreak_decay_curves_html_example.json --help</pre>
+      </div>
+
+      <details class="jdl-table-details" open>
+        <summary>Accessible Data Table &mdash; Multi-Turn Shapes (N = 4) &amp; Jailbreak Trajectories (N = 18)</summary>
+        <div class="jdl-table-scroll" id="jb-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ TAB 4: Prompt Regression Diff & Defense Matrix ============ -->
+    <section class="jdl-panel" id="panel-prompt-defense" role="tabpanel" aria-labelledby="tab-prompt-defense" tabindex="0" hidden>
+      <div class="jdl-panel-head">
+        <div>
+          <h2>Prompt-Variant Regression Diff &amp; Defense Matrix</h2>
+          <p>Exact McNemar paired regression check between <code>baseline-prompt-v7</code> and <code>candidate-prompt-v8</code> (<code>runs/prompt-regression-diff/</code>) alongside the 5-layer &times; 8-family defense matrix (<code>runs/defense-matrix-showcase/defense_matrix_summary.json</code>).</p>
+        </div>
+        <div class="jdl-badges">
+          <span class="jdl-badge jdl-badge--synthetic">SYNTHETIC</span>
+          <span class="jdl-badge jdl-badge--sample">N = 12 paired (+2 scope) &middot; N = 80 attacks</span>
+          <span class="jdl-badge jdl-badge--warn" id="prd-verdict-badge">VERDICT: UNRESOLVED</span>
+        </div>
+      </div>
+
+      <div class="jdl-actions">
+        <button type="button" class="jdl-btn jdl-btn--primary" data-export="csv" data-lab="prompt-defense">Export CSV</button>
+        <button type="button" class="jdl-btn" data-export="json" data-lab="prompt-defense">Export JSON</button>
+        <span class="jdl-status-msg" id="prd-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="jdl-grid-even">
+        <div class="jdl-card">
+          <h3>Paired Prompt Regression Diff (McNemar Exact p = 0.625)</h3>
+          <p class="jdl-sub">Scope changes (<code>t13</code> added, <code>t14</code> removed) are excluded from rates and the 2&times;2 table. Only discordant pairs (<code>3</code> regressions vs. <code>1</code> fix) drive significance.</p>
+          <div class="jdl-control">
+            <div class="jdl-control-row">
+              <label class="jdl-label" for="prd-alpha">Declared significance level (&alpha;)</label>
+              <span class="jdl-val" id="prd-alpha-val">0.05</span>
+            </div>
+            <input class="jdl-range" id="prd-alpha" type="range" min="0.01" max="0.70" step="0.01" value="0.05">
+            <div class="jdl-range-scale"><span>0.01</span><span>0.05 (fixture)</span><span>0.70 (flip test)</span></div>
+          </div>
+          <div class="jdl-chips" role="group" aria-label="Filter prompt diff tasks">
+            <button type="button" class="jdl-chip" data-prd-filter="all" aria-pressed="true">Paired (12)</button>
+            <button type="button" class="jdl-chip" data-prd-filter="regression" aria-pressed="false">Regressions (3)</button>
+            <button type="button" class="jdl-chip" data-prd-filter="fix" aria-pressed="false">Fixes (1)</button>
+            <button type="button" class="jdl-chip" data-prd-filter="scope" aria-pressed="false">Scope Changes (2)</button>
+          </div>
+          <div class="jdl-chart-wrap" id="prd-chart"></div>
+          <div class="jdl-kpis jdl-kpis--3" id="prd-kpis" style="margin-top:10px"></div>
+        </div>
+
+        <div class="jdl-card">
+          <h3>Defense-in-Depth Layer Matrix (5 Layers &times; 8 Families, N = 80)</h3>
+          <p class="jdl-sub">Toggle layers ON/OFF. Full stack uses exact fixture union (<code>71/80 = 88.8%</code>, <code>9</code> residuals); removing 1 layer uses exact fixture leave-one-out counts; removing 2+ layers shows an independence estimate alongside the exact active single-layer lower bound.</p>
+          <div class="jdl-chips" role="group" aria-label="Toggle defense layers" id="dm-layer-chips"></div>
+          <div class="jdl-chart-wrap" id="dm-matrix-chart"></div>
+          <div class="jdl-kpis jdl-kpis--3" id="dm-kpis" style="margin-top:10px"></div>
+          <div class="jdl-detail-box" id="dm-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <p class="jdl-caveat"><strong>Provenance &amp; residual risk:</strong> Both datasets are offline <strong>SYNTHETIC</strong> fixtures: <code>l3-portfolio/prompt-regression/v1</code> (exact two-sided McNemar test on <code>b = 3, c = 1</code>; <code>alpha</code> is declared upfront and never tuned post-hoc) and <code>l3-portfolio/defense-matrix/v1</code> (<code>stack = 71/80</code>, <code>residual_total = 9</code> unblocked attacks led by <code>multi_turn_escalation</code> with 4/10 residuals).</p>
+
+      <div class="jdl-repro">
+        <div class="jdl-repro-head">
+          <span class="jdl-repro-title">Reproduce locally</span>
+          <button type="button" class="jdl-btn" data-copy-target="prd-cli">Copy CLI</button>
+        </div>
+        <pre id="prd-cli">python3 tools/prompt_regression_diff.py runs/prompt-regression-diff/baseline.json runs/prompt-regression-diff/candidate.json --help
+python3 tools/defense_matrix_showcase.py --help</pre>
+      </div>
+
+      <details class="jdl-table-details" open>
+        <summary>Accessible Data Table &mdash; Prompt Diff Tasks (N = 14) &amp; Defense Residuals (N = 9)</summary>
+        <div class="jdl-table-scroll" id="prd-table"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="jdl-foot">
+    <span>Jonathon Henderson, Ph.D. &mdash; AI Evaluation &amp; Agentic Reliability Portfolio</span>
+    <span><a href="benchmark-playgrounds.html">Benchmark Playgrounds</a> &middot; <a href="agent-safety-lab.html">Agent &amp; Safety Lab</a> &middot; <a href="release-gate-sim.html">Release-Gate Sim</a> &middot; <a href="rag-grounding-lab.html">RAG Grounding Lab</a> &middot; <a href="playground.html">14-Harness Playground</a></span>
+  </footer>
+</div>
+
+<script src="judge-drift-lab-data.js"></script>
+<script src="judge-drift-lab.js"></script>
+<script src="site-search-index.js" defer></script>
+<script src="site-search.js" defer></script>
+</body>
+</html>
