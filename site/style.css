@@ -1388,3 +1388,48 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .vch-panel-t{font:700 11px/1.2 var(--mono);color:var(--accent);white-space:nowrap}
 .vch-panel-l{font:500 12px/1.35 var(--sans);color:var(--fg)}
 @media (prefers-reduced-motion:reduce){.vch-btn{transition:none}}
+
+/* PF-4: "Verify this number in 60 seconds" trust block (tokens only). */
+.pf4-verify{margin:24px auto 0;max-width:min(1160px,100%);padding:0 20px}
+.pf4-verify-card{border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:12px;
+  background:var(--panel);padding:16px 18px;display:grid;gap:10px;min-width:0}
+.pf4-verify-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px}
+.pf4-verify-kicker{display:block;font-family:var(--mono);font-size:11px;font-weight:700;
+  letter-spacing:.06em;text-transform:uppercase;color:var(--ok);margin-bottom:3px}
+.pf4-verify-title{margin:0;font-size:18px;line-height:1.25;color:var(--fg)}
+.pf4-verify-meta{margin:0;font-size:13px;line-height:1.5;color:var(--fg2);overflow-wrap:anywhere}
+.pf4-verify-meta code{font-family:var(--mono);font-size:12px;color:var(--fg);background:var(--panel2);
+  padding:1px 5px;border-radius:5px;border:1px solid var(--line)}
+.pf4-cmd-row{display:flex;flex-wrap:wrap;gap:10px;align-items:stretch}
+.pf4-cmd{flex:1 1 320px;margin:0;padding:11px 12px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--fg);font-family:var(--mono);font-size:12px;line-height:1.45;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;min-width:0}
+.pf4-cmd code{background:none;padding:0;font-size:inherit;color:inherit}
+.pf4-copy-btn{flex:0 0 auto;min-height:44px;min-width:132px;padding:10px 14px;border-radius:8px;
+  border:1px solid var(--accent);background:var(--panel2);color:var(--fg);
+  font-family:var(--sans);font-size:13px;font-weight:650;cursor:pointer;
+  transition:border-color .15s ease,background-color .15s ease}
+.pf4-copy-btn:hover{border-color:var(--ok);background:var(--panel)}
+.pf4-copy-btn[data-copied="true"]{border-color:var(--ok);color:var(--ok)}
+.pf4-copy-btn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pf4-status{min-height:1.2em;font-size:12px;color:var(--ok);font-family:var(--mono)}
+.pf4-verify-note{margin:0;font-size:12px;line-height:1.45;color:var(--muted);overflow-wrap:anywhere}
+.pf4-verify-note code{font-family:var(--mono);font-size:11.5px;color:var(--fg2)}
+@media (max-width:640px){
+  .pf4-verify{padding:0 14px}
+  .pf4-copy-btn{width:100%}
+}
+@media (prefers-reduced-motion:reduce){
+  .pf4-copy-btn{transition:none!important;animation:none!important}
+}
+@media print{
+  .pf4-verify{padding:0;margin:14px 0}
+  .pf4-verify-card{background:var(--panel)!important;border-color:var(--line2)!important;
+    border-left-color:var(--ok)!important;color:var(--fg)!important;
+    break-inside:avoid;page-break-inside:avoid}
+  .pf4-verify-kicker{color:var(--ok)!important}
+  .pf4-verify-title,.pf4-cmd,.pf4-cmd code,.pf4-verify-meta code{color:var(--fg)!important}
+  .pf4-verify-meta,.pf4-verify-note{color:var(--muted)!important}
+  .pf4-cmd{background:var(--panel2)!important;border-color:var(--line)!important}
+  .pf4-copy-btn,.pf4-status{display:none!important}
+}

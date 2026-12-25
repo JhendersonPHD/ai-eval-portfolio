@@ -453,6 +453,23 @@ python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative
   </section>
 </section>
 <!-- cs-evidence:end -->
+<section class="pf4-verify" id="verify-60s" data-pf4-study="cs22" aria-label="Verify this number in 60 seconds">
+  <div class="pf4-verify-card">
+    <div class="pf4-verify-head">
+      <div>
+        <span class="pf4-verify-kicker">PF-4 &middot; Offline Verification &middot; CS 22</span>
+        <h2 class="pf4-verify-title">Verify this number in 60 seconds</h2>
+      </div>
+    </div>
+    <p class="pf4-verify-meta">Committed artifact: <code>runs/moe-kv-slo-eval/results.json</code> &middot; Expected stdout: <code>1234.9 370.6 80.8</code> (<strong>1,234.9 tok/s</strong> 4-stream fleet aggregate, <strong>370.6 tok/s</strong> Node-A peak 1-stream, <strong>80.8%</strong> fixed DFlash2 accept).</p>
+    <div class="pf4-cmd-row">
+      <pre class="pf4-cmd"><code>python3 -c &quot;import json; d=json.load(open('runs/moe-kv-slo-eval/results.json')); print(d['fleet_rollup']['fleet_four_stream_aggregate_tok_s'], d['mtp_acceptance']['Node-A']['fixed_harness_decode_tok_s'], d['mtp_acceptance']['Node-A']['fixed_harness_pct'])&quot;</code></pre>
+      <button type="button" class="pf4-copy-btn" data-copy-cmd="python3 -c &quot;import json; d=json.load(open('runs/moe-kv-slo-eval/results.json')); print(d['fleet_rollup']['fleet_four_stream_aggregate_tok_s'], d['mtp_acceptance']['Node-A']['fixed_harness_decode_tok_s'], d['mtp_acceptance']['Node-A']['fixed_harness_pct'])&quot;" aria-label="Copy CS 22 verification command">Copy command</button>
+    </div>
+    <span class="pf4-status" role="status" aria-live="polite"></span>
+    <p class="pf4-verify-note">Re-run the profiler test suite with <code>python3 -m pytest -q runs/moe-kv-slo-eval/tests/test_moe_kv_slo_eval.py</code> (10 offline checks, 0 API keys). <code>README.md</code> records the 970 MiB pinned host RAM ceiling and 10.7x prefix-cache speedup.</p>
+  </div>
+</section>
 <nav class="cs-pager" aria-label="Case study pagination"><div class="wrap">
   <a class="cs-pager-prev" rel="prev" href="unified-kv-vulkan-inference-recovery.html"><span class="cs-pager-dir">&larr; Previous</span><span class="cs-pager-title">CS 21 &mdash; Unified-KV Vulkan Inference &amp; Swap-Wedge Auto-Recovery</span></a>
   <a class="cs-pager-next" rel="next" href="zero-flicker-viseme-motion-graph-avatar.html"><span class="cs-pager-dir">Next &rarr;</span><span class="cs-pager-title">CS 23 &mdash; Zero-Flicker Viseme Motion-Graph Avatar</span></a>
@@ -1041,5 +1058,6 @@ python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative
 <script src="../video-keys.js" defer></script>
 <script src="../video-chapters.js" defer></script>
 <script src="../chapter-ticks.js" defer></script>
+<script src="../pf4-verify.js" defer></script>
 </body>
 </html>
