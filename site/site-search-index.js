@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-45 flagship hubs, interactive evaluation labs (PF-12..PF-20) & reference pages"
+    "Wave 17-51 flagship hubs, interactive evaluation labs (PF-12..PF-23) & reference pages"
   ],
-  "count": 76,
+  "count": 79,
   "entries": [
     {
       "id": "home",
@@ -1217,6 +1217,70 @@ window.SITE_SEARCH_INDEX = {
       ],
       "href": "test-time-compute-memory-eval.html",
       "category": "Case Study"
+    },
+    {
+      "id": "grounding-overlay-lab",
+      "title": "CUA Grounding Balance, BBox Overlay Compare & Retry-Funnel Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 12 committed runs/ artifacts (11 synthetic + 1 site-audit): BBox overlay compare with IoU slider, drag-dropzone accuracy, grounding balance, and screenshot-diff latency breakdown.",
+      "tags": [
+        "cua",
+        "grounding",
+        "bbox",
+        "overlay",
+        "iou",
+        "retry funnel",
+        "pf-21",
+        "wave 47",
+        "interactive",
+        "svg"
+      ],
+      "href": "grounding-overlay-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "calibration-pareto-lab",
+      "title": "Pareto Cost-Accuracy, ECE Calibration & Rubric Drift Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 13 committed runs/ artifacts (12 synthetic + 1 site-audit): action-cost Pareto frontier, latency boxplots, ECE/MCE reliability calibration, prompt ablation, rubric diff, and schema drift.",
+      "tags": [
+        "pareto",
+        "calibration",
+        "ece",
+        "mce",
+        "latency",
+        "rubric diff",
+        "safety",
+        "pf-22",
+        "wave 49",
+        "interactive",
+        "svg"
+      ],
+      "href": "calibration-pareto-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "web-governance-eval-lab",
+      "title": "Web Governance, Asset-Budget, A11y/SEO & Grant-Evidence Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 13 committed runs/ artifacts (5 site-audit + 8 synthetic): asset-budget ceilings, HTML-meta/contrast/SVG-a11y & form labels with 4 CLI parity cards, robots/sitemap/JSON-LD & shortcuts, and control-evidence grant timeline.",
+      "tags": [
+        "governance",
+        "asset budget",
+        "html meta",
+        "contrast",
+        "svg a11y",
+        "seo",
+        "robots",
+        "sitemap",
+        "json-ld",
+        "shortcuts",
+        "grant",
+        "control matrix",
+        "pf-23",
+        "wave 51",
+        "interactive",
+        "svg"
+      ],
+      "href": "web-governance-eval-lab.html",
+      "category": "Labs"
     }
   ]
 };

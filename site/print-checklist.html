@@ -28,11 +28,15 @@ h2{font-size:1.1rem;margin-top:1.6rem;border-bottom:1px solid #cbd5e1;padding-bo
 .law{border:1px solid #cbd5e1;border-radius:8px;padding:.7rem 1rem;margin:.7rem 0;background:#f8fafc}
 .law .rule{display:inline-block;font-family:ui-monospace,monospace;font-size:.8rem;font-weight:700;color:#0f5132;background:#ecfdf5;border:1px solid #a7f3d0;border-radius:5px;padding:.05rem .4rem;margin-right:.5rem}
 code{font-family:ui-monospace,monospace;font-size:.85em;background:#f1f5f9;padding:.1rem .3rem;border-radius:4px}
+.lab-table-scroll{width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+table.lab-print-table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.86rem}
+table.lab-print-table th,table.lab-print-table td{border:1px solid #cbd5e1;padding:.45rem .55rem;text-align:left;vertical-align:top}
+table.lab-print-table th{background:#f1f5f9;color:#0f172a}
 footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334155;font-size:.85rem}
 @page{margin:2cm}
 @media print{
   .screen-note{display:none!important}
-  .law{break-inside:avoid;box-shadow:none;border-color:#94a3b8;background:#fff}
+  .law,table.lab-print-table tr{break-inside:avoid;box-shadow:none;border-color:#94a3b8;background:#fff}
   h1,h2{break-after:avoid}
   a::after{content:" (" attr(href) ")";font-size:.8em;color:#334155;word-break:break-all}
 }
@@ -56,7 +60,45 @@ footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334
 <div class="law"><span class="rule">url-law</span>The printed page carries its own absolute URL (<code>.print-url</code> stamp, W409 gallery precedent), so a printed case study is self-identifying.</div>
 <div class="law"><span class="rule">summary-integrity</span>The hero summary (h1 + lede) and every summary unit print whole on one page; interactive simulators, play overlays and pagination chrome do not print at all.</div>
 
-<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Pins: <code>test_wave412_print_checklist_pins.py</code>. Wave 412.</footer>
+<h2>Wave 47&ndash;51 lab print-verification rows (PF-21..PF-23)</h2>
+<div class="lab-table-scroll">
+<table class="lab-print-table">
+  <thead>
+    <tr>
+      <th scope="col">ID / Wave</th>
+      <th scope="col">Lab Page</th>
+      <th scope="col">Datasets &amp; Provenance</th>
+      <th scope="col">Print Budget</th>
+      <th scope="col">Verification Checks</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>PF-21 / W47-2</code></td>
+      <td><a href="grounding-overlay-lab.html">grounding-overlay-lab.html</a></td>
+      <td>12 <code>runs/</code> artifacts (11 synthetic + 1 site-audit)</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> light surfaces, sliders/nav hidden, 4 inline-SVG panels visible, 0 overflow</td>
+    </tr>
+    <tr>
+      <td><code>PF-22 / W49-2</code></td>
+      <td><a href="calibration-pareto-lab.html">calibration-pareto-lab.html</a></td>
+      <td>13 <code>runs/</code> artifacts (12 synthetic + 1 site-audit)</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> light surfaces, <code>break-inside: avoid</code> cards, <code>.cpl-actions</code>/sliders hidden, honest N badges</td>
+    </tr>
+    <tr>
+      <td><code>PF-23 / W51-2</code></td>
+      <td><a href="web-governance-eval-lab.html">web-governance-eval-lab.html</a></td>
+      <td>13 <code>runs/</code> artifacts (5 site-audit + 8 synthetic, <code>N = 601</code>)</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> 2-col Governance Summary, <code>.wgl-print-url</code> stamp, 4 CLI parity cards visible, tables/controls hidden</td>
+    </tr>
+  </tbody>
+</table>
+</div>
+
+<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Wave 47&ndash;51 lab rows added in PF-23 / W51-2.</footer>
 </main>
 </body>
 </html>
