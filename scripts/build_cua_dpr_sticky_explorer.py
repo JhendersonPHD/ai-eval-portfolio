@@ -285,13 +285,28 @@ def build_payload(dpr_fix: Dict[str, Any], sticky_fix: Dict[str, Any]) -> Dict[s
 
 
 # ---------------------------------------------------------------- HTML
-HTML_TEMPLATE = """<!DOCTYPE html>
+HTML_TEMPLATE = r"""<!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>cua-ruler-bench &mdash; Retina DPR 1x/1.5x/2x/3x coordinate-offset &amp; sticky-header explorer</title>
 <meta name="description" content="Interactive explorer for the cua-ruler-bench W335-W341 laws: device = client x DPR across the 1x/1.5x/2x/3x ladder, zero-offset round-trip, and sticky-header / iframe composed offsets. Zero CDN, self-contained.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/cua-dpr-sticky-explorer.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="cua-ruler-bench &mdash; Retina DPR 1x/1.5x/2x/3x coordinate-offset &amp; sticky-header explorer">
+<meta property="og:description" content="Interactive explorer for the cua-ruler-bench W335-W341 laws: device = client x DPR across the 1x/1.5x/2x/3x ladder, zero-offset round-trip, and sticky-header / iframe composed offsets. Zero CDN, self-contained.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/cua-dpr-sticky-explorer.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/cua-dpr-sticky-explorer.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="cua-ruler-bench DPR 1x/1.5x/2x/3x coordinate-offset and sticky-header explorer preview card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="cua-ruler-bench &mdash; Retina DPR 1x/1.5x/2x/3x coordinate-offset &amp; sticky-header explorer">
+<meta name="twitter:description" content="Interactive explorer for the cua-ruler-bench W335-W341 laws: device = client x DPR across the 1x/1.5x/2x/3x ladder, zero-offset round-trip, and sticky-header / iframe composed offsets. Zero CDN, self-contained.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/cua-dpr-sticky-explorer.png">
+<meta name="twitter:image:alt" content="cua-ruler-bench DPR 1x/1.5x/2x/3x coordinate-offset and sticky-header explorer preview card.">
 <style>
 :root{
   --bg:#0d1b2a; --panel:#16283c; --panel2:#1b3149; --line:#2a4763;
@@ -299,57 +314,112 @@ HTML_TEMPLATE = """<!DOCTYPE html>
   --acc:#58a6ff; --acc2:#bc8cff; --dpr1:#8b949e; --dpr15:#58a6ff; --dpr2:#4ad295; --dpr3:#ffb454;
 }
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--fg);overflow-x:hidden;
   font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
 .wrap{max-width:1120px;margin:0 auto;padding:24px 18px 56px}
-h1{font-size:23px;margin:0 0 6px;line-height:1.25}
+h1{font-size:clamp(20px,3vw,24px);margin:0 0 6px;line-height:1.25;overflow-wrap:break-word}
 .sub{color:var(--mut);font-size:13.5px;margin:0 0 14px}
 .badges{margin:0 0 18px}
 .badge{display:inline-block;background:var(--panel);border:1px solid var(--line);border-radius:999px;
   padding:3px 11px;font-size:12px;color:var(--mut);margin:0 6px 6px 0}
 .badge b{color:var(--fg)}
 .badge.ok{border-color:var(--ok)} .badge.ok b{color:var(--ok)}
-section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 18px}
+section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:16px 18px;margin:0 0 18px;min-width:0}
 section h2{font-size:17px;margin:0 0 4px}
 .desc{color:var(--mut);font-size:13px;margin:0 0 12px}
 .law{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12.5px;
-  background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 12px;color:var(--fg);overflow-x:auto}
-.controls{display:flex;flex-wrap:wrap;gap:16px;margin:0 0 12px}
+  background:var(--panel2);border:1px solid var(--line);border-radius:6px;padding:8px 10px;margin:0 0 12px;color:var(--fg);overflow-x:auto;max-width:100%}
+.presets-bar{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;margin:0 0 14px}
+.presets-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:6px 12px;margin:0 0 8px}
+.presets-status{font-size:12px;color:var(--acc);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.controls{display:flex;flex-wrap:wrap;gap:14px 18px;margin:0 0 12px}
+.cg{min-width:0;max-width:100%}
 .cg .cl{font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut);margin:0 0 6px}
-.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:999px;
-  padding:6px 13px;font-size:13px;cursor:pointer;min-height:44px;min-width:44px;font-family:inherit}
-.chip:hover{border-color:var(--mut)}
-.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
-.chip[aria-pressed="true"]{background:#1f6feb33;border-color:var(--acc);color:#dbeafe}
+  padding:8px 14px;font-size:13px;cursor:pointer;min-height:44px;min-width:44px;font-family:inherit;
+  line-height:1.2;transition:border-color .15s ease,background-color .15s ease,color .15s ease}
+.chip:hover{border-color:var(--acc)}
+.chip:focus-visible,a:focus-visible,button:focus-visible,summary:focus-visible,[tabindex]:focus-visible{
+  outline:2px solid var(--acc);outline-offset:2px}
+.chip[aria-pressed="true"]{background:#1f6feb44;border-color:var(--acc);color:#eff6ff;font-weight:650;
+  box-shadow:inset 0 0 0 1px #58a6ff55}
+.hitbox-summary{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 12px}
+.hb-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 0 8px}
+.hb-head h3{font-size:14px;margin:0;color:var(--fg)}
+.hb-pills{display:flex;flex-wrap:wrap;gap:6px}
+.hb-pill{display:inline-flex;align-items:center;gap:5px;border-radius:999px;padding:3px 10px;
+  font-size:12px;font-weight:650;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;border:1px solid var(--line)}
+.hb-pill.pass{color:var(--ok);border-color:var(--ok);background:#4ad2951a}
+.hb-pill.fail{color:var(--bad);border-color:var(--bad);background:#ff6b6b1f}
+.hb-pill.warn{color:var(--warn);border-color:var(--warn);background:#ffb4541f}
+.hb-bar{display:flex;height:14px;border-radius:999px;overflow:hidden;border:1px solid var(--line);background:#0a1522;margin:0 0 10px}
+.hb-seg{height:100%;transition:width .2s ease}
+.hb-seg.pass{background:var(--ok)}
+.hb-seg.fail{background:var(--bad)}
+.hb-seg.warn{background:var(--warn)}
+.hb-rows{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,210px),1fr));gap:8px}
+.hb-item{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 10px;
+  border-radius:6px;background:var(--panel);border:1px solid var(--line);font-size:12.5px}
+.hb-item.is-pass{border-left:3px solid var(--ok)}
+.hb-item.is-fail{border-left:3px solid var(--bad)}
+.hb-item.is-warn{border-left:3px solid var(--warn)}
+.hb-item .hb-lbl{color:var(--fg);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-item .hb-st{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:11.5px;font-weight:700;white-space:nowrap}
+.hb-item.is-pass .hb-st{color:var(--ok)}
+.hb-item.is-fail .hb-st{color:var(--bad)}
+.hb-item.is-warn .hb-st{color:var(--warn)}
 table{border-collapse:collapse;width:100%;font-size:13px;margin:0 0 10px}
 th,td{border:1px solid var(--line);padding:6px 9px;text-align:left}
 th{background:var(--panel2);color:var(--mut);font-weight:600;font-size:12px}
 td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
 tr[data-oob="1"] td{color:var(--mut)}
 .st{font-weight:650}
-.st.visible{color:var(--ok)} .st.oob{color:var(--bad)}
-.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin:0 0 12px}
-.kpi .c{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px}
+.st.visible{color:var(--ok)} .st.oob{color:var(--bad)} .st.offscreen{color:var(--warn)}
+.kpi{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,145px),1fr));gap:10px;margin:0 0 12px}
+.kpi .c{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:10px 12px;min-width:0}
 .kpi .k{font-size:11.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.05em}
-.kpi .v{font-size:21px;font-weight:650;margin-top:2px}
+.kpi .v{font-size:20px;font-weight:650;margin-top:2px;overflow-wrap:break-word}
 .kpi .v.ok{color:var(--ok)} .kpi .v.bad{color:var(--bad)}
-.inspect{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 4px}
+.inspect{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0 0 8px}
 .inspect h3{font-size:14px;margin:0 0 8px}
-.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
-.kv div{font-size:12.5px}
+.kv{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:8px}
+.kv div{font-size:12.5px;min-width:0}
 .kv .k{color:var(--mut);display:block;font-size:11px;text-transform:uppercase;letter-spacing:.04em}
-.kv .v{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+.kv .v{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-wrap:anywhere}
 .bar{height:10px;border-radius:3px;background:var(--panel2);border:1px solid var(--line);overflow:hidden;margin:4px 0 0}
 .bar > span{display:block;height:100%;background:var(--acc)}
-.stage{position:relative;background:#0a1522;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.stage{position:relative;width:100%;max-width:100%;background:#0a1522;border:1px solid var(--line);border-radius:8px;overflow:hidden;margin:0 0 8px}
 .band{position:absolute;left:0;right:0;top:0;background:#ff6b6b22;border-bottom:1px dashed var(--bad)}
-.band span{position:absolute;left:8px;top:2px;font-size:11px;color:#ffb3b3}
+.band span{position:absolute;left:8px;right:8px;top:2px;font-size:11px;color:#ffb3b3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stage-legend{display:flex;flex-wrap:wrap;gap:8px 16px;font-size:12px;color:var(--mut);margin:0 0 10px}
+.stage-legend span{display:inline-flex;align-items:center;gap:6px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:2px;border:1px solid transparent}
+.dot.clear{background:#4ad29533;border-color:var(--ok)}
+.dot.occ{background:#ff6b6b33;border-color:var(--bad)}
+.dot.off{background:#ffb45433;border-color:var(--warn)}
 footer{color:var(--mut);font-size:12.5px;border-top:1px solid var(--line);padding-top:14px;margin-top:8px}
-footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
-.scroll{overflow-x:auto}
+footer code{background:var(--panel2);padding:1px 5px;border-radius:3px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch}
 .note{font-size:12px;color:var(--mut);margin:8px 0 0}
+@media (prefers-reduced-motion: reduce){
+  html{scroll-behavior:auto}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+}
+@media (max-width:640px){
+  .wrap{padding:16px 12px 44px}
+  section{padding:14px 12px}
+  .presets-bar,.hitbox-summary,.inspect{padding:10px 11px}
+  .chip{padding:8px 12px;font-size:12.5px}
+  th,td{padding:5px 7px;font-size:12px}
+  .kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .kpi .v{font-size:17px}
+  .band span{font-size:10px}
+}
 </style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
 <div class="wrap">
@@ -361,13 +431,21 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
 
 <section aria-labelledby="s-dpr">
 <h2 id="s-dpr">1. Responsive DPR ladder &mdash; client CSS px &rarr; device px</h2>
-<p class="desc">The same element bbox expressed in device space across the 1x / 1.5x / 2x / 3x ladder and three responsive viewports. Pick a viewport and a DPR to inspect exact device-space numbers.</p>
+<p class="desc">The same element bbox expressed in device space across the 1x / 1.5x / 2x / 3x ladder (plus a live 1.25x Laptop scaling preset) and three responsive viewports. Pick a quick preset, or toggle viewport and DPR independently to inspect exact device-space numbers.</p>
 <p class="law">bbox_device = bbox &times; dpr &nbsp;&middot;&nbsp; center_device = center &times; dpr &nbsp;&middot;&nbsp; delta_vs_baseline == center &times; (dpr &minus; 1) &nbsp;(exact)</p>
 <div class="kpi" id="dpr-kpi"></div>
+<div class="presets-bar">
+  <div class="presets-head">
+    <div class="cl" style="font-size:11.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mut)">Quick view presets</div>
+    <span class="presets-status" id="preset-status" role="status" aria-live="polite">Active preset: 2x Retina</span>
+  </div>
+  <div class="chips" id="preset-chips" role="group" aria-label="Quick DPR and viewport presets"></div>
+</div>
 <div class="controls">
   <div class="cg"><div class="cl">Viewport</div><div class="chips" id="vp-chips" role="group" aria-label="Viewport"></div></div>
   <div class="cg"><div class="cl">DPR</div><div class="chips" id="dpr-chips" role="group" aria-label="Device pixel ratio"></div></div>
 </div>
+<div class="hitbox-summary" id="hitbox-summary" aria-label="Hitbox pass and fail visual summary"></div>
 <div class="inspect" id="dpr-inspect"></div>
 <div class="scroll"><table id="dpr-table"><caption class="note">Per-element device-space rows for the selected viewport &times; DPR cell.</caption></table></div>
 <p class="note" id="dpr-census"></p>
@@ -386,7 +464,12 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
 <p class="desc">Three offsets a coordinate ruler gets wrong at once: parent scroll, a stuck sticky header band, and an iframe origin with its own inner scroll.</p>
 <p class="law">client = doc &minus; parent_scroll &nbsp;&middot;&nbsp; sticky band [0, header_px) occludes &nbsp;&middot;&nbsp; iframe doc &rarr; parent client = origin + doc &minus; iframe_scroll &nbsp;&middot;&nbsp; composed = origin + parent_scroll &minus; iframe_scroll</p>
 <div class="kpi" id="st-kpi"></div>
-<div class="stage" id="st-stage"></div>
+<div class="stage" id="st-stage" role="img" aria-label="Scaled viewport map showing sticky header occlusion band and five element hitboxes"></div>
+<div class="stage-legend" aria-label="Hitbox status legend">
+  <span><i class="dot clear" aria-hidden="true"></i> PASS: clear clickable hitbox</span>
+  <span><i class="dot occ" aria-hidden="true"></i> FAIL: occluded by sticky header</span>
+  <span><i class="dot off" aria-hidden="true"></i> WARN: scrolled off-screen</span>
+</div>
 <div class="scroll"><table id="st-table"><caption class="note">Per-element composed rows: source doc center, parent client, parent doc, occlusion.</caption></table></div>
 <p class="note" id="st-note"></p>
 </section>
@@ -431,9 +514,32 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
     badges.appendChild(el("span", {cls: "badge" + (b[1] ? " " + b[1] : "")}, [el("b", {text: b[0]})]));
   });
 
-  // ---- DPR section
+  // ---- DPR section + Quick Presets
+  var PRESETS = [
+    { id: "1x-desktop", label: "1x Desktop", vp: "laptop-1280x800", dpr: 1.0, live: false },
+    { id: "1.25x-laptop", label: "1.25x Laptop", vp: "laptop-1280x800", dpr: 1.25, live: true },
+    { id: "2x-retina", label: "2x Retina", vp: "laptop-1280x800", dpr: 2.0, live: false },
+    { id: "mobile-390", label: "Mobile 390px", vp: "mobile-390x844", dpr: 2.0, live: false }
+  ];
   var state = { vp: D.viewports[D.viewports.length - 1].name, dpr: 2.0 };
+  var presetChips = document.getElementById("preset-chips");
+  var presetStatus = document.getElementById("preset-status");
   var vpChips = document.getElementById("vp-chips"), dprChips = document.getElementById("dpr-chips");
+
+  PRESETS.forEach(function(p){
+    var c = el("button", {
+      cls: "chip", type: "button",
+      "data-preset": p.id, "aria-pressed": "false",
+      text: p.label
+    });
+    c.addEventListener("click", function(){
+      state.vp = p.vp;
+      state.dpr = p.dpr;
+      renderDpr();
+    });
+    presetChips.appendChild(c);
+  });
+
   D.viewports.forEach(function(v){
     var c = el("button", {cls: "chip", type: "button", "data-vp": v.name, "aria-pressed": "false", text: v.name});
     c.addEventListener("click", function(){ state.vp = v.name; renderDpr(); });
@@ -446,10 +552,77 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
   });
 
   function cellRows(){
-    return D.dpr_matrix.rows.filter(function(r){ return r.viewport === state.vp && r.dpr === state.dpr; });
+    var exact = D.dpr_matrix.rows.filter(function(r){ return r.viewport === state.vp && r.dpr === state.dpr; });
+    if (exact.length) return exact;
+    // Live law calculation for non-fixture zoom steps (e.g. 1.25x Laptop)
+    var base = D.dpr_matrix.rows.filter(function(r){ return r.viewport === state.vp && r.dpr === 1.0; });
+    return base.map(function(r){
+      return {
+        element_id: r.element_id,
+        label: r.label,
+        mark: r.mark,
+        viewport: r.viewport,
+        dpr: state.dpr,
+        bbox: r.bbox.slice(),
+        bbox_device: r.bbox.map(function(v){ return Math.round(v * state.dpr * 100) / 100; }),
+        center: r.center.slice(),
+        center_device: r.center.map(function(v){ return Math.round(v * state.dpr * 100) / 100; }),
+        delta_vs_baseline: r.center.map(function(v){ return Math.round(v * (state.dpr - 1.0) * 100) / 100; }),
+        status: r.status
+      };
+    });
+  }
+
+  function renderHitboxSummary(rows){
+    var host = document.getElementById("hitbox-summary");
+    host.textContent = "";
+    var total = rows.length || 1;
+    var pass = rows.filter(function(r){ return r.status === "visible"; }).length;
+    var fail = rows.length - pass;
+    var stOcc = st.rows.filter(function(r){ return r.occluded; }).length;
+    var stOff = st.rows.filter(function(r){ return r.offscreen; }).length;
+    var stClr = st.rows.length - stOcc - stOff;
+
+    var head = el("div", {cls: "hb-head"});
+    head.appendChild(el("h3", {text: "Hitbox pass / fail summary — " + state.vp + " @ " + dprName(state.dpr)}));
+    var pills = el("div", {cls: "hb-pills"});
+    pills.appendChild(el("span", {cls: "hb-pill pass", text: "\u2713 " + pass + " pass (in viewport)"}));
+    pills.appendChild(el("span", {cls: "hb-pill fail", text: "\u2717 " + fail + " fail (out of bounds)"}));
+    pills.appendChild(el("span", {cls: "hb-pill warn", text: "Sticky: " + stClr + " clear / " + stOcc + " occluded / " + stOff + " off-screen"}));
+    head.appendChild(pills);
+    host.appendChild(head);
+
+    var bar = el("div", {cls: "hb-bar", role: "img",
+      "aria-label": pass + " of " + rows.length + " element hitboxes pass viewport containment; " + fail + " fail out of bounds."});
+    if (pass > 0) bar.appendChild(el("span", {cls: "hb-seg pass", style: "width:" + ((pass / total) * 100).toFixed(2) + "%"}));
+    if (fail > 0) bar.appendChild(el("span", {cls: "hb-seg fail", style: "width:" + ((fail / total) * 100).toFixed(2) + "%"}));
+    host.appendChild(bar);
+
+    var grid = el("div", {cls: "hb-rows"});
+    rows.forEach(function(r){
+      var ok = r.status === "visible";
+      var item = el("div", {cls: "hb-item " + (ok ? "is-pass" : "is-fail")});
+      item.appendChild(el("span", {cls: "hb-lbl", text: r.mark + " · " + r.label}));
+      item.appendChild(el("span", {cls: "hb-st", text: ok ? "PASS" : "FAIL · OOB"}));
+      grid.appendChild(item);
+    });
+    host.appendChild(grid);
   }
 
   function renderDpr(){
+    var activePreset = null;
+    PRESETS.forEach(function(p){
+      if (p.vp === state.vp && p.dpr === state.dpr) activePreset = p;
+    });
+    Array.prototype.forEach.call(presetChips.children, function(c){
+      var on = activePreset && c.getAttribute("data-preset") === activePreset.id;
+      c.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    if (presetStatus) {
+      presetStatus.textContent = activePreset
+        ? "Active preset: " + activePreset.label + (activePreset.live ? " (live law scaling)" : "")
+        : "Custom cell: " + state.vp + " @ " + dprName(state.dpr);
+    }
     Array.prototype.forEach.call(vpChips.children, function(c){
       c.setAttribute("aria-pressed", c.getAttribute("data-vp") === state.vp ? "true" : "false");
     });
@@ -468,6 +641,8 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
         kpi.appendChild(el("div", {cls: "c"}, [el("div", {cls: "k", text: p[1]}), el("div", {cls: "v", text: p[0]})]));
       });
 
+    renderHitboxSummary(rows);
+
     var ins = document.getElementById("dpr-inspect");
     ins.textContent = "";
     ins.appendChild(el("h3", {text: "Selected cell: " + state.vp + " @ " + dprName(state.dpr)}));
@@ -475,14 +650,12 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
     rows.forEach(function(r){
       var box = el("div");
       box.appendChild(el("span", {cls: "k", text: r.mark + " " + r.label}));
-      box.appendChild(el("span", {cls: "v", text: "bbox " + r.bbox.join(",") + " → " + r.bbox_device.join(",")}));
+      box.appendChild(el("span", {cls: "v", text: "bbox " + r.bbox.join(",") + " \u2192 " + r.bbox_device.join(",")}));
       kv.appendChild(box);
     });
     ins.appendChild(kv);
 
     var t = document.getElementById("dpr-table");
-    // the table ships with only a <caption>, so t.rows starts empty: drop any
-    // previous rows (never the caption) and rebuild the header row each render.
     while (t.rows.length) t.deleteRow(0);
     var hr = t.insertRow(0);
     ["mark","element","status","client center","device center","delta vs 1x"].forEach(function(h, i){
@@ -499,7 +672,7 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
       tr.appendChild(el("td", {cls: "num", text: r.delta_vs_baseline.map(num).join(", ")}));
     });
     document.getElementById("dpr-census").textContent =
-      "Containment census over all " + reg.cells_total + " cells: " +
+      "Containment census over all " + reg.cells_total + " fixture cells: " +
       reg.elements.map(function(e){ return e.mark + " " + e.visible_cells + " visible / " + e.oob_cells + " oob"; }).join(" · ") +
       ". An element is visible iff its client bbox is fully contained in [0,w) x [0,h).";
   }
@@ -548,18 +721,20 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
       });
 
     var stage = document.getElementById("st-stage");
-    var vw = f.viewport[0], vh = f.viewport[1];
+    var vh = f.viewport[1];
     stage.style.height = Math.max(160, Math.round(vh / 4)) + "px";
     var band = el("div", {cls: "band"});
     band.style.height = Math.round(f.header_px / 4) + "px";
-    band.appendChild(el("span", {text: "sticky band [0, " + f.header_px + ") — clicks here hit the header"}));
+    band.appendChild(el("span", {text: "sticky band [0, " + f.header_px + ") \u2014 clicks here hit the header"}));
     stage.appendChild(band);
     rows.forEach(function(r){
       var px = r.parent_client;
+      var borderCol = r.occluded ? "var(--bad)" : (r.offscreen ? "var(--warn)" : "var(--ok)");
+      var bgCol = r.occluded ? "#ff6b6b33" : (r.offscreen ? "#ffb45433" : "#4ad29533");
       var d = el("div");
-      d.style.cssText = "position:absolute;border:1px solid var(--acc);border-radius:3px;background:#58a6ff22;" +
-        "left:" + Math.round(px[0] / 4) + "px;top:" + Math.round(px[1] / 4) + "px;width:8px;height:8px";
-      d.setAttribute("title", r.mark + " " + r.label + " @ client " + px.join(",") + (r.occluded ? " (occluded)" : ""));
+      d.style.cssText = "position:absolute;border:1.5px solid " + borderCol + ";border-radius:3px;background:" + bgCol + ";" +
+        "left:" + Math.round(px[0] / 4) + "px;top:" + Math.max(2, Math.round(px[1] / 4)) + "px;width:10px;height:10px";
+      d.setAttribute("title", r.mark + " " + r.label + " @ client " + px.join(",") + (r.occluded ? " (occluded)" : (r.offscreen ? " (off-screen)" : " (clear)")));
       stage.appendChild(d);
     });
 
@@ -576,7 +751,7 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px}
       tr.appendChild(el("td", {cls: "num", text: r.center_doc_source.join(", ")}));
       tr.appendChild(el("td", {cls: "num", text: r.parent_client.join(", ")}));
       tr.appendChild(el("td", {cls: "num", text: r.parent_doc.join(", ")}));
-      tr.appendChild(el("td", null, [el("span", {cls: "st " + (r.occluded ? "oob" : "visible"), text: r.occluded ? "occluded" : (r.offscreen ? "off-screen" : "clear")})]));
+      tr.appendChild(el("td", null, [el("span", {cls: "st " + (r.occluded ? "oob" : (r.offscreen ? "offscreen" : "visible")), text: r.occluded ? "occluded" : (r.offscreen ? "off-screen" : "clear")})]));
     });
     document.getElementById("st-note").textContent =
       "A ruler that ignores the frame is off by exactly the composed offset (" + st.composed_offset.join(", ") +

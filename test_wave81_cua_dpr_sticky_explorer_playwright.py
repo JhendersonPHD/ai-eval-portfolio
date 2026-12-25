@@ -185,18 +185,38 @@ def test_occlusion_band_is_half_open():
 
 
 # ----------------------------------------------------------------- L5
+FIRST_PARTY_ORIGIN = "https://jonathonhendersonphd.com/"
+
+
 def test_zero_cdn_and_sfw_air_gap():
     for path in (PAGE, DATA_JS, DATA_JSON):
         text = path.read_text(encoding="utf-8")
-        assert "http://" not in text and "https://" not in text, path.name
+        assert "http://" not in text, path.name
+        if path is PAGE:
+            # Allow only first-party canonical/OG metadata URLs; forbid any third-party https:// origin.
+            https_urls = re.findall(r"https://[^\s\"'<>)]+", text)
+            third_party = [u for u in https_urls if not u.startswith(FIRST_PARTY_ORIGIN)]
+            assert third_party == [], f"third-party origins in {path.name}: {third_party}"
+        else:
+            assert "https://" not in text, path.name
         assert not re.search(r"\b(nsfw|l2|glassthorn|adult|explicit)\b", text, re.I), path.name
         assert not re.search(
             r"\b(?:19[2-9]|2[01]\d|22[0-3])\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", text), path.name
     html = PAGE.read_text(encoding="utf-8")
-    # the only src is the local payload; no external stylesheet
+    # the only script src is the local payload; no external stylesheet or third-party <link>
     srcs = re.findall(r'<script[^>]+src="([^"]+)"', html)
     assert srcs == ["cua-dpr-sticky-explorer-data.js"]
-    assert not re.findall(r'<link[^>]+href="(?!#)', html)
+    for link_tag in re.findall(r"<link\b[^>]+>", html, re.I):
+        rel_m = re.search(r'\brel="([^"]+)"', link_tag, re.I)
+        href_m = re.search(r'\bhref="([^"]+)"', link_tag, re.I)
+        rel = (rel_m.group(1).lower() if rel_m else "")
+        href = (href_m.group(1) if href_m else "")
+        if rel == "canonical":
+            assert href.startswith(FIRST_PARTY_ORIGIN), link_tag
+        elif rel == "icon":
+            assert href in ("favicon.ico", "favicon.svg"), link_tag
+        else:
+            pytest.fail(f"unexpected <link> tag in self-contained card: {link_tag}")
     assert not re.search(r"url\(\s*['\"]?http", html)
 
 

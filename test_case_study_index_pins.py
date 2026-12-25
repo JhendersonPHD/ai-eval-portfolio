@@ -13,8 +13,9 @@ no RNG/clock. Hand-computed anchors:
   real repo: 6 case studies, qwen4 title starts
           "Local 3-Node Qwen4-35B-A3B Inference Pool", its second section is
           {"level": 2, "text": "Pillar 1 — MTP Speculative Decoding on a
-          Local 3-Node Pool"} (em dash decoded from &mdash;), 8 sections;
-          census totals words=11792 sections=50.
+          Local 3-Node Pool"} (em dash decoded from &mdash;), 13 sections
+          (12 pre-surge headings + PF-4's "Verify this number in 60 seconds"
+          h2); census totals words=13930 sections=80.
 """
 from __future__ import annotations
 
@@ -230,10 +231,11 @@ def test_real_repo_integration():
         "text": "Pillar 1 — MTP Speculative Decoding on a Local 3-Node Pool",
         "id": q["sections"][1]["id"],
     }
-    assert q["section_count"] == 8
+    # 12 pre-surge headings (1 h1 + 10 h2 + 1 h3) + PF-4's "Verify this number in 60 seconds" h2
+    assert q["section_count"] == 13
     s = csi.build_summary(files)
-    assert s["census"]["total_words"] == 11792
-    assert s["census"]["total_sections"] == 50
+    assert s["census"]["total_words"] == 13930
+    assert s["census"]["total_sections"] == 80
     assert all(e["word_count"] > 0 and e["reading_time_minutes"] >= 1
                for e in entries)
 
