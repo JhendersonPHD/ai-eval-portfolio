@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-93 flagship hubs, interactive evaluation labs (PF-12..PF-44) & reference pages"
+    "Wave 17-99 flagship hubs, interactive evaluation labs (PF-12..PF-47) & reference pages"
   ],
-  "count": 100,
+  "count": 103,
   "entries": [
     {
       "id": "home",
@@ -1790,6 +1790,93 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "eval-schema-transcript-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "svg-picture-zindex-a11y-lab",
+      "title": "SVG <title>/<desc>, <picture> Ladder, Button, z-index & Clip Pipeline Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-45 / W95-2) uniting 5 stdlib A11y/media CLIs (W168, W169, W315-W317), 8 builder/digest/video scripts (6,077L total), and alt-text-quality.json: 200 inline SVGs (0 E1/E2), 128-page <picture> ladder & img decoding, 2,597/2,597 button submit-modifiers, 64-CSS z-index layer budget (dogfooded z-index 900), and 8x12s social-hook clip pipeline.",
+      "tags": [
+        "svg title desc",
+        "picture ladder",
+        "img decoding",
+        "button submit",
+        "z-index",
+        "layer budget",
+        "alt text",
+        "clip pipeline",
+        "w168",
+        "w169",
+        "w315",
+        "w316",
+        "w317",
+        "pf-45",
+        "wave 95",
+        "interactive",
+        "svg"
+      ],
+      "href": "svg-picture-zindex-a11y-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "calibration-pareto-safety-eval-lab",
+      "title": "Calibration, Judge Agreement, Cost-Quality Pareto & Safety Eval Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-46 / W97-2) uniting 18 stdlib evaluation CLIs in tools/ (7,573 lines, 316,511 bytes across >=256 non-test tools): ECE reliability diagram (n=204, ECE=0.1088), seeded Wilson/bootstrap CIs & 3x3 confusion matrix (n=737, 85.75%), H3 judge agreement (kappa=0.711) & n-gram contamination/leakage, cost & latency Pareto frontiers (8/12) & retry-backoff stability, and prompt-injection 5x4 matrix (94.1%), hallucination (15.3%), MCP firewall & refusal FP breakdown.",
+      "tags": [
+        "calibration",
+        "ece",
+        "reliability diagram",
+        "wilson ci",
+        "confusion matrix",
+        "judge agreement",
+        "cohen kappa",
+        "contamination",
+        "prompt leakage",
+        "pareto frontier",
+        "retry backoff",
+        "hallucination",
+        "prompt injection",
+        "mcp firewall",
+        "refusal fp",
+        "pf-46",
+        "wave 97",
+        "interactive",
+        "svg"
+      ],
+      "href": "calibration-pareto-safety-eval-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "cwv-csp-print-hygiene-lab",
+      "title": "Core Web Vitals, CSP/Headers, Print-Media, Contrast/Focus & VTT Hygiene Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-47 / W99-2) uniting 18 stdlib governance & telemetry CLIs in tools/ (8,674 lines, 358,322 bytes across >=256 non-test tools) plus Cmd/Ctrl+K sync (100->103): Core Web Vitals budget, inline-SVG byte envelope & live 130-page preload/font scan (0 err), 12-directive strict CSP builder, security headers & live robots.txt crawl-trap gate (0 traps), print-media, reduced-motion, contrast & focus-outline verifier, and VTT syntax, webmanifest, reading-level, latency tail diff & pass-rate sparkline.",
+      "tags": [
+        "core web vitals",
+        "cwv",
+        "lcp",
+        "cls",
+        "inp",
+        "csp",
+        "security headers",
+        "robots crawl traps",
+        "print media",
+        "reduced motion",
+        "color contrast",
+        "focus order",
+        "focus outline",
+        "inline svg budget",
+        "preload font",
+        "vtt syntax",
+        "webmanifest",
+        "reading level",
+        "latency tail regression",
+        "pass rate sparkline",
+        "pf-47",
+        "wave 99",
+        "interactive",
+        "svg"
+      ],
+      "href": "cwv-csp-print-hygiene-lab.html",
       "category": "Labs"
     }
   ]

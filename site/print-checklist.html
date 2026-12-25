@@ -32,10 +32,13 @@ code{font-family:ui-monospace,monospace;font-size:.85em;background:#f1f5f9;paddi
 table.lab-print-table{width:100%;border-collapse:collapse;margin:.8rem 0;font-size:.86rem}
 table.lab-print-table th,table.lab-print-table td{border:1px solid #cbd5e1;padding:.45rem .55rem;text-align:left;vertical-align:top}
 table.lab-print-table th{background:#f1f5f9;color:#0f172a}
+a{display:inline-flex;align-items:center;min-height:44px;min-width:44px}
 footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334155;font-size:.85rem}
+footer a{display:inline-flex;align-items:center;min-height:44px;min-width:44px;padding:0 4px}
 @page{size:letter;margin:0.8cm}
 @media print{
   body{margin:0;max-width:none;padding:0;font-size:7.2pt;line-height:1.2}
+  a,footer a{display:inline;min-height:0;min-width:0;padding:0}
   h1{font-size:11.5pt;margin:0 0 2pt}
   h2{font-size:8.6pt;margin:6pt 0 2.5pt;padding-bottom:1pt}
   .lede{font-size:7pt;margin:0 0 3pt}
@@ -71,7 +74,7 @@ footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334
 <div class="law"><span class="rule">url-law</span>The printed page carries its own absolute URL (<code>.print-url</code> stamp, W409 gallery precedent), so a printed case study is self-identifying.</div>
 <div class="law"><span class="rule">summary-integrity</span>The hero summary (h1 + lede) and every summary unit print whole on one page; interactive simulators, play overlays and pagination chrome do not print at all.</div>
 
-<h2>Wave 47&ndash;93 lab print-verification rows (PF-21..PF-44)</h2>
+<h2>Wave 47&ndash;99 lab print-verification rows (PF-21..PF-47)</h2>
 <div class="lab-table-scroll">
 <table class="lab-print-table">
   <thead>
@@ -252,11 +255,32 @@ footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334
       <td>&le; 2 pages (letter)</td>
       <td><code>@media print</code> Eval Schema, Transcript &amp; KV-SLO Brief (<code>.est-print-brief</code>), <code>.est-print-url</code> stamp, Cmd+K milestone 100</td>
     </tr>
+    <tr>
+      <td><code>PF-45 / W95-2</code></td>
+      <td><a href="svg-picture-zindex-a11y-lab.html">svg-picture-zindex-a11y-lab.html</a></td>
+      <td>5 A11y CLIs + 8 builder/clip scripts (6,077L) + <code>alt-text-quality.json</code>; 200 SVGs, 2,597 buttons, 64 CSS z-index</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> SVG, Picture &amp; Layer-Budget Brief (<code>.spz-print-brief</code>), <code>.spz-print-url</code> stamp, <code>z-index &le; 1000</code></td>
+    </tr>
+    <tr>
+      <td><code>PF-46 / W97-2</code></td>
+      <td><a href="calibration-pareto-safety-eval-lab.html">calibration-pareto-safety-eval-lab.html</a></td>
+      <td>18 <code>tools/*.py</code> CLIs (7,573L / 316,511B across &ge;256 tools); ECE, Wilson CI, kappa, Pareto &amp; 5&times;4 safety</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> Calibration, Pareto &amp; Safety Brief (<code>.cps-print-brief</code>), <code>.cps-print-url</code> stamp, 8 wired inline SVGs</td>
+    </tr>
+    <tr>
+      <td><code>PF-47 / W99-2</code></td>
+      <td><a href="cwv-csp-print-hygiene-lab.html">cwv-csp-print-hygiene-lab.html</a></td>
+      <td>18 <code>tools/*.py</code> CLIs (8,674L / 358,322B across &ge;256 tools); 130 live preload/font pages, 12 CSP, robots, contrast/focus, VTT &amp; trends</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> CWV, CSP, Print &amp; VTT Hygiene Brief (<code>.ccp-print-brief</code>), <code>.ccp-print-url</code> stamp, Cmd+K 100&rarr;103 sync</td>
+    </tr>
   </tbody>
 </table>
 </div>
 
-<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Wave 47&ndash;93 lab rows synced in PF-44 / W93-2.</footer>
+<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Wave 47&ndash;99 lab rows synced in PF-47 / W99-2. &middot; <a href="index.html">Home</a> &middot; <a href="cwv-csp-print-hygiene-lab.html">PF-47 Hygiene Lab</a></footer>
 </main>
 </body>
 </html>
