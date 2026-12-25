@@ -408,6 +408,7 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
         </div>
         <div class="ase-actions">
           <button type="button" class="ase-btn ase-btn-primary" id="ase-copy">Copy estimate summary</button>
+          <a class="ase-btn" id="ase-mailto" href="mailto:jhendersonphd@gmail.com?subject=Audit%20Scope%20Estimate">Send this scope</a>
           <span class="ase-copy-msg" id="ase-copy-msg" role="status" aria-live="polite"></span>
         </div>
       </div>
@@ -585,6 +586,7 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
   var rationaleEl = document.getElementById('ase-rationale');
   var errorEl = document.getElementById('ase-error');
   var copyBtn = document.getElementById('ase-copy');
+  var mailtoBtn = document.getElementById('ase-mailto');
   var copyMsg = document.getElementById('ase-copy-msg');
   var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.ase-preset-btn'));
 
@@ -663,6 +665,10 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
       includedEl.innerHTML = '';
       rationaleEl.innerHTML = '';
       lastSummary = '';
+      if (mailtoBtn) {
+        mailtoBtn.setAttribute('href', 'mailto:jhendersonphd@gmail.com?subject=' + encodeURIComponent('Audit Scope Estimate'));
+        mailtoBtn.setAttribute('aria-disabled', 'true');
+      }
       errorEl.hidden = false;
       errorEl.textContent = e.message;
       return;
@@ -712,6 +718,35 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
       'Scope: ' + input.pages + ' pages, tracks [' + input.depth.join(', ') + '], cadence ' + input.cadence,
       'Formula: (' + fmtUSD(tier.base) + ' base + ' + billable + ' × ' + fmtUSD(tier.perPage) + ') × ' + depthMult.toFixed(1) + ' = ' + fmtUSD(out.price) + suffix
     ].join('\n');
+
+    if (mailtoBtn) {
+      var mailSubject = 'Audit Scope Inquiry — ' + out.tierLabel + ' (' + fmtUSD(out.price) + suffix + ')';
+      var mailBody = [
+        'Hi Jonathon,',
+        '',
+        'I used the Audit Scope Estimator and would like to discuss a Statement of Work for this scope:',
+        '',
+        'Recommended Tier: ' + out.tierLabel + ' (' + fmtUSD(out.price) + suffix + ')',
+        'Inputs:',
+        '- Pages / screens: ' + input.pages,
+        '- Depth tracks: ' + input.depth.join(', '),
+        '- Cadence: ' + input.cadence,
+        '',
+        'Price Breakdown:',
+        '- Tier base fee: ' + fmtUSD(tier.base),
+        '- Billable pages: ' + billable + ' × ' + fmtUSD(tier.perPage) + ' = ' + fmtUSD(pageCost),
+        '- Depth multiplier: ' + depthMult.toFixed(1) + '× (' + out.depthCount + (out.depthCount === 1 ? ' track)' : ' tracks)'),
+        '- Rounded total: ' + fmtUSD(out.price) + suffix,
+        '',
+        'Included:',
+      ].concat(out.included.map(function (item) { return '- ' + item; }))
+       .concat(['', 'Rationale:'])
+       .concat(out.rationale.map(function (item) { return '- ' + item; }))
+       .concat(['', 'Estimator: https://jonathonhendersonphd.com/audit-scope-estimator.html'])
+       .join('\n');
+      mailtoBtn.setAttribute('href', 'mailto:jhendersonphd@gmail.com?subject=' + encodeURIComponent(mailSubject) + '&body=' + encodeURIComponent(mailBody));
+      mailtoBtn.removeAttribute('aria-disabled');
+    }
   }
 
   pagesRange.addEventListener('input', function () {
