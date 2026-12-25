@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-51 flagship hubs, interactive evaluation labs (PF-12..PF-23) & reference pages"
+    "Wave 17-57 flagship hubs, interactive evaluation labs (PF-12..PF-26) & reference pages"
   ],
-  "count": 79,
+  "count": 82,
   "entries": [
     {
       "id": "home",
@@ -1280,6 +1280,75 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "web-governance-eval-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "cli-mobile-telemetry-lab",
+      "title": "CLI Flag-Parity, Mobile-390 Telemetry, Pareto & VTT Chapter Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 8 committed runs/ artifacts (6 site-audit + 2 synthetic, N = 2,035): CLI flag-parity live diff, mobile 390x844 Playwright tap-height progression, runtime-accuracy Pareto scatter + badges, and VTT intro chapter timeline.",
+      "tags": [
+        "cli",
+        "flag parity",
+        "mobile 390",
+        "playwright",
+        "tap height",
+        "runtime accuracy",
+        "pareto",
+        "vtt",
+        "chapters",
+        "pf-24",
+        "wave 53",
+        "interactive",
+        "svg"
+      ],
+      "href": "cli-mobile-telemetry-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "case-study-taxonomy-lab",
+      "title": "Case-Study Taxonomy, Breadcrumb-Graph, Grant-Evidence & Print-Budget Explorer",
+      "summary": "Four zero-CDN inline-SVG workbenches completing 100% of 231 runs/ JSONs via final 7 runs/ artifacts + 4 reports/ audits (5 site-audit + 6 synthetic, N = 95): CS 01-36 tag/read-time matrix, breadcrumb graph & HTML fixes, grant-evidence & site-audit rollup, and readability/2-page resume print budget.",
+      "tags": [
+        "taxonomy",
+        "case studies",
+        "breadcrumb",
+        "html fixes",
+        "grant",
+        "rollup",
+        "readability",
+        "word budget",
+        "print budget",
+        "pf-25",
+        "wave 55",
+        "interactive",
+        "svg"
+      ],
+      "href": "case-study-taxonomy-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "static-site-observatory",
+      "title": "Static Site Dark-Contrast, CSS, Font, SVG & Security Observatory",
+      "summary": "Four zero-CDN inline-SVG workbenches over 10 live reports/*.json audits (9 site-audit + 1 synthetic fixture, N = 1,218) plus 10 copy-only scripts/*.py auditors (7,088L): dark-token parity & unused CSS custom props, font preload/lazy images/favicons, inline-SVG a11y/viewBox/tables, and security headers & zero third-party origins.",
+      "tags": [
+        "observatory",
+        "dark contrast",
+        "css custom props",
+        "font preload",
+        "lazy image",
+        "favicon",
+        "svg viewbox",
+        "table caption",
+        "security headers",
+        "csp",
+        "hsts",
+        "third-party origins",
+        "pf-26",
+        "wave 57",
+        "interactive",
+        "svg"
+      ],
+      "href": "static-site-observatory.html",
       "category": "Labs"
     }
   ]
