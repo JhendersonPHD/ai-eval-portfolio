@@ -180,7 +180,9 @@ def test_live_corpus_is_deterministic_and_sfw_fails_closed(tmp_path: Path):
     assert first["md_bytes"] == second["md_bytes"]
     assert first["json"]["schema"] == cc.SCHEMA
     c = first["json"]["census"]
-    assert c["css_files"] == 24 and c["html_files"] == 89, c
+    # Lower bounds, not exact sizes: the corpus grows with every case study
+    # (PF-4 took it 24/89 -> 25/90), and this test is about determinism.
+    assert c["css_files"] >= 24 and c["html_files"] >= 89, c
     assert c["declarations_judged"] > 1000
     assert (c["hex_inside_token"] + c["hex_in_var_fallback"]
             + c["hex_outside_token"]) == c["hex_total"]

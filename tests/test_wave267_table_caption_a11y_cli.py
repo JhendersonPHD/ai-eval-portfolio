@@ -189,6 +189,6 @@ def test_recursive_root_and_inputlaw(tmp_path: Path) -> None:
     # the live repo corpus stays green-shaped: it runs, and reports the two
     # real empty headers the corpus is known to ship
     live, lrc = report(REPO / "site")
-    assert live["census"]["pages"] == 89
+    assert live["census"]["pages"] >= 89   # grows with each case study
     assert live["schema"] == "l3-portfolio/table-caption-a11y/v1"
     assert lrc == 1                      # unlabelled tables exist in the corpus
