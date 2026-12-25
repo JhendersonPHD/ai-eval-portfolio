@@ -1,14 +1,14 @@
 /* Static zero-CDN site search index (PF-11 / W27-1).
- * Generated from runs/search-index/search_index.json + CS 01-36 + Wave 17-25 flagship pages.
+ * Generated from runs/search-index/search_index.json + CS 01-36 + Wave 17-33 flagship pages.
  */
 window.SITE_SEARCH_INDEX = {
   "schema": "l3-portfolio/site-search-index/v1",
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-25 flagship hubs & reference pages"
+    "Wave 17-33 flagship hubs, interactive evaluation labs (PF-12..PF-14) & reference pages"
   ],
-  "count": 67,
+  "count": 70,
   "entries": [
     {
       "id": "home",
@@ -92,6 +92,69 @@ window.SITE_SEARCH_INDEX = {
         "wave 25"
       ],
       "href": "release-gate-sim.html",
+      "category": "Labs"
+    },
+    {
+      "id": "rag-grounding-lab",
+      "title": "RAG Grounding, Citation Entailment & Hallucination Abstention Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG labs derived read-only from 7 committed runs/ synthetic fixtures: abstention precision-recall sweeper, chunk-size vs. recall curve, citation entailment & hallucination severity matrix, and OCR-vs-DOM grounding explorer.",
+      "tags": [
+        "rag",
+        "grounding",
+        "citation",
+        "entailment",
+        "abstention",
+        "hallucination",
+        "ocr",
+        "dom",
+        "pf-12",
+        "wave 29",
+        "interactive"
+      ],
+      "href": "rag-grounding-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "judge-drift-lab",
+      "title": "LLM-as-a-Judge Calibration, Multi-Turn Drift & Jailbreak Decay Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG labs derived read-only from 8 committed runs/ synthetic fixtures: judge residual histograms, inter-rater Cohen's kappa, confusion drilldown, multi-turn drift, jailbreak decay, McNemar prompt diffs, and defense-layer matrices.",
+      "tags": [
+        "judge",
+        "calibration",
+        "drift",
+        "jailbreak",
+        "kappa",
+        "confusion matrix",
+        "mcnemar",
+        "defense matrix",
+        "pf-13",
+        "wave 31",
+        "interactive"
+      ],
+      "href": "judge-drift-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "inference-economics-lab",
+      "title": "Inference Economics, KV-Cache SLO & Failure-Cluster Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 8 committed runs/ artifacts: latency-cost Pareto & SLA percentiles, interactive KV-cache monthly USD savings simulator, 8-tool OSS benchmark diff table, and failure-cluster trend explorer.",
+      "tags": [
+        "inference",
+        "economics",
+        "kv cache",
+        "prefix cache",
+        "pareto",
+        "sla",
+        "latency",
+        "cost savings",
+        "oss diff",
+        "failure cluster",
+        "trend",
+        "pf-14",
+        "wave 33",
+        "interactive"
+      ],
+      "href": "inference-economics-lab.html",
       "category": "Labs"
     },
     {
