@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-81 flagship hubs, interactive evaluation labs (PF-12..PF-38) & reference pages"
+    "Wave 17-87 flagship hubs, interactive evaluation labs (PF-12..PF-41) & reference pages"
   ],
-  "count": 94,
+  "count": 97,
   "entries": [
     {
       "id": "home",
@@ -1638,6 +1638,80 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "svg-css-print-a11y-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "video-og-link-aspect-lab",
+      "title": "Video Caption-Lang, OG-URL, External-Rel & Aspect-Ratio Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-39 / W83-2) uniting 15 read-only stdlib CLI auditors (7,486 lines, 315,285 bytes): W163 video caption-lang, faststart and poster parity, W310 og:url canonical identity and social-card assets, W309/W278 external target=_blank rel hygiene and zero third-party origins, and W162 aspect-ratio drift simulator over 30 real media assets.",
+      "tags": [
+        "video",
+        "caption lang",
+        "w163",
+        "og url",
+        "w310",
+        "external rel",
+        "w309",
+        "w278",
+        "aspect ratio",
+        "w162",
+        "pf-39",
+        "wave 83",
+        "interactive",
+        "svg"
+      ],
+      "href": "video-og-link-aspect-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "mobile-cls-weight-a11y-lab",
+      "title": "Mobile-390, Asset Byte-Weight, Lazy-CLS & A11y Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-40 / W85-2) uniting 14 read-only stdlib CLI auditors (6,714 lines, 274,425 bytes): Mobile-390 overflow and 44px tap-target stress matrix (474/474 pass), per-page HTML/CSS/JS/image byte-weight and gzipped transfer budgets (1,286.2 KB JS+CSS), lazy-load/CLS/alt/crop-fit image gates (109 imgs, 6 C3 findings), and inline-SVG, table-scope, contrast-pair, CSS-dupe, video-label and resume print-budget deck.",
+      "tags": [
+        "mobile 390",
+        "tap targets",
+        "asset byte weight",
+        "gzip budget",
+        "lazy cls",
+        "crop fit",
+        "inline svg",
+        "table a11y",
+        "contrast pairs",
+        "css dupes",
+        "resume print",
+        "pf-40",
+        "wave 85",
+        "interactive",
+        "svg"
+      ],
+      "href": "mobile-cls-weight-a11y-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "benchmark-repro-oss-lab",
+      "title": "Benchmark Repro, Metric-Claims, Release-Feed & OSS-Hub Observatory",
+      "summary": "Four zero-CDN inline-SVG observatories (PF-41 / W87-2) uniting 14 read-only stdlib CLI auditors (5,315 lines, 212,641 bytes): 16/16 seeded benchmark, chart-data and notebook repro verifier, 33-study metric-claims, citations (2,851 claims, 0 broken) and skimmability matrix, 8/8 walkthrough hook-parity and Atom release-feed inspector (45 entries, 47/47 sitemap URLs), and OSS-hub roster, demo-links and 124-page internal anchor-graph deck (3,430 refs, 0 L1-L3).",
+      "tags": [
+        "benchmark repro",
+        "seed repro",
+        "chart data",
+        "notebook repro",
+        "citation coverage",
+        "metric claims",
+        "skimmability",
+        "walkthrough hooks",
+        "release feed",
+        "atom",
+        "oss hub",
+        "roster parity",
+        "demo links",
+        "anchor graph",
+        "pf-41",
+        "wave 87",
+        "interactive",
+        "svg"
+      ],
+      "href": "benchmark-repro-oss-lab.html",
       "category": "Labs"
     }
   ]
