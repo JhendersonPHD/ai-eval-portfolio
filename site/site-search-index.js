@@ -1,0 +1,1016 @@
+/* Static zero-CDN site search index (PF-11 / W27-1).
+ * Generated from runs/search-index/search_index.json + CS 01-36 + Wave 17-25 flagship pages.
+ */
+window.SITE_SEARCH_INDEX = {
+  "schema": "l3-portfolio/site-search-index/v1",
+  "generated_from": [
+    "runs/search-index/search_index.json",
+    "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
+    "Wave 17-25 flagship hubs & reference pages"
+  ],
+  "count": 67,
+  "entries": [
+    {
+      "id": "home",
+      "title": "Portfolio Home — AI Systems You Can Measure, Audit & Trust",
+      "summary": "Landing page uniting 36 quantified AI evaluation case studies, 14/14 byte-exact offline repro harnesses, 498 offline checks, interactive constellation, and flagship hub links.",
+      "tags": [
+        "home",
+        "portfolio",
+        "36 case studies",
+        "overview",
+        "proof"
+      ],
+      "href": "index.html",
+      "category": "Hub"
+    },
+    {
+      "id": "videos",
+      "title": "Video Hub — 47 AI Eval Explainers, Tool Hooks & Social Clips",
+      "summary": "Unified zero-CDN archive of all 47 local MP4 recordings across the AI evaluation portfolio: 30-second plain-English explainers, H3 tool hooks, and deep-dive walkthroughs.",
+      "tags": [
+        "videos",
+        "mp4",
+        "explainers",
+        "clips",
+        "h3",
+        "media",
+        "wave 17"
+      ],
+      "href": "videos.html",
+      "category": "Videos"
+    },
+    {
+      "id": "benchmark-playgrounds",
+      "title": "Live Case-Study Benchmark Playgrounds — Pass@k, Pareto, Calibration & RAG",
+      "summary": "Four zero-CDN, offline interactive SVG benchmark playgrounds derived from committed runs/ fixtures: pass@k confidence bands, eval-cost Pareto frontier, grounding IoU calibration, and RAG chunk-overlap recall.",
+      "tags": [
+        "playground",
+        "benchmarks",
+        "pass@k",
+        "pareto",
+        "calibration",
+        "rag",
+        "svg",
+        "interactive",
+        "wave 19"
+      ],
+      "href": "benchmark-playgrounds.html",
+      "category": "Labs"
+    },
+    {
+      "id": "agent-safety-lab",
+      "title": "Agent Tool-Use & Safety Guardrail Eval Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG evaluation labs derived read-only from eight committed runs/ fixtures: tool-use guardrails, injection resilience, and safety matrices.",
+      "tags": [
+        "agent",
+        "safety",
+        "guardrail",
+        "tool-use",
+        "injection",
+        "red-team",
+        "svg",
+        "interactive",
+        "wave 23"
+      ],
+      "href": "agent-safety-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "release-gate-sim",
+      "title": "CI Release-Readiness Gate & Seed-Variance Simulator",
+      "summary": "Zero-CDN interactive CI release-readiness gate simulator uniting 8 committed runs/ fixtures: policy thresholds, SHIP/HOLD/BLOCK verdicts, regression waterfall, seed-variance boxplot, and YAML/CSV/JSON export.",
+      "tags": [
+        "release gate",
+        "ci",
+        "seed variance",
+        "waterfall",
+        "regression",
+        "yaml",
+        "policy",
+        "interactive",
+        "wave 25"
+      ],
+      "href": "release-gate-sim.html",
+      "category": "Labs"
+    },
+    {
+      "id": "client-kit",
+      "title": "Executive Client & Recruiter Conversion Kit",
+      "summary": "Curated role and risk playlists, an 8-point AI eval-readiness diagnostic, pre-filled SOW handoff, and print-ready 2-page briefing for hiring managers and audit buyers.",
+      "tags": [
+        "client kit",
+        "recruiter",
+        "diagnostic",
+        "sow",
+        "print",
+        "conversion",
+        "hiring",
+        "wave 21"
+      ],
+      "href": "client-kit.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "architecture-map",
+      "title": "Architecture Map — 8 OSS Eval Tools, Explorer Islands & H3 Hooks",
+      "summary": "Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools, browser explorer islands, and rendered H3 visual hooks.",
+      "tags": [
+        "architecture",
+        "diagram",
+        "oss tools",
+        "map",
+        "explorer",
+        "h3",
+        "system design"
+      ],
+      "href": "architecture-map.html",
+      "category": "Hub"
+    },
+    {
+      "id": "architecture",
+      "title": "Production Architecture Tour — Eight AI Systems & Live Benchmarks",
+      "summary": "Interactive tour of eight production AI evaluation and inference systems: Meta-MCP firewall, 9-pool quota router, matcher-bench, and multi-node GPU pools.",
+      "tags": [
+        "architecture",
+        "tour",
+        "systems",
+        "mcp",
+        "routing",
+        "matcher-bench"
+      ],
+      "href": "architecture.html",
+      "category": "Hub"
+    },
+    {
+      "id": "playground",
+      "title": "Eval Playground — 14 Live Harnesses in Your Browser",
+      "summary": "Interactive zero-backend playground over real evaluation harnesses: judge rubric bootstrap CIs, Meta-MCP context-integrity firewall, multimodal threshold sweeps, CUA ROI gates, and 196k Unified-KV.",
+      "tags": [
+        "playground",
+        "harnesses",
+        "rubric",
+        "firewall",
+        "threshold",
+        "interactive",
+        "cs 08",
+        "cs 10",
+        "cs 14",
+        "cs 16"
+      ],
+      "href": "playground.html",
+      "category": "Labs"
+    },
+    {
+      "id": "audit",
+      "title": "5-Day AI Eval & Silent-Failure Architecture Audit ($4,500)",
+      "summary": "Fixed-scope $4,500 5-Day AI Evaluation and Silent-Failure Architecture Audit backed by offline deterministic pytest gates, Wilson CIs, and a 2-page engineering readout.",
+      "tags": [
+        "audit",
+        "$4,500",
+        "consulting",
+        "sow",
+        "silent failure",
+        "roi",
+        "engagement"
+      ],
+      "href": "audit.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "recruiter-pack",
+      "title": "Executive Recruiter Pack — 36 Studies → 2026 Hiring Rubric",
+      "summary": "Print-ready 2-page hiring-committee briefing mapping 36 quantified AI evaluation, multi-agent orchestration, local GPU inference, voice, vision safety, and a11y case studies to Staff/Principal rubrics.",
+      "tags": [
+        "recruiter",
+        "hiring",
+        "rubric",
+        "staff",
+        "principal",
+        "print",
+        "pdf",
+        "briefing"
+      ],
+      "href": "recruiter-pack.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "audit-scope-estimator",
+      "title": "Audit Scope Estimator — Starter / Production / Retainer",
+      "summary": "Interactive scope estimator: answer three questions (pages, audit depth, cadence) to get recommended engagement scope and deliverables.",
+      "tags": [
+        "audit",
+        "scope",
+        "estimator",
+        "pricing",
+        "retainer",
+        "calculator"
+      ],
+      "href": "audit-scope-estimator.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "audit-sow",
+      "title": "1-Page SOW & Day-1 Kickoff Sheet — $4,500 5-Day Audit",
+      "summary": "Ready-to-sign 1-page Mutual Statement of Work and Day-1 Read-Only Access Checklist for the $4,500 5-Day AI Reliability Audit.",
+      "tags": [
+        "audit",
+        "sow",
+        "statement of work",
+        "kickoff",
+        "checklist",
+        "contract"
+      ],
+      "href": "audit-sow.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "audit-sample-deliverable",
+      "title": "Sample Day-5 AI Reliability Audit Readout",
+      "summary": "Anonymized interactive sample Day-5 deliverable from the $4,500 5-Day AI Eval & Reliability Audit showing findings, severity, and remediation.",
+      "tags": [
+        "audit",
+        "sample",
+        "deliverable",
+        "readout",
+        "report"
+      ],
+      "href": "audit-sample-deliverable.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "audit-sprint",
+      "title": "72-Hour AI Agent, MCP & Guardrail Red-Team Audit Sprint",
+      "summary": "72-hour, NDA-safe, offline AI agent, MCP, and guardrail red-team audit sprint.",
+      "tags": [
+        "audit",
+        "sprint",
+        "72-hour",
+        "red-team",
+        "mcp",
+        "guardrail"
+      ],
+      "href": "audit-sprint.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "proof-matrix",
+      "title": "60-Second Hiring-Manager Proof Matrix",
+      "summary": "Five Staff+ AI-evaluation interview pillars mapped to the case studies that answer them, with script links and interactive sandbox pointers.",
+      "tags": [
+        "proof matrix",
+        "hiring",
+        "pillars",
+        "interview",
+        "verification"
+      ],
+      "href": "proof-matrix.html",
+      "category": "Hub"
+    },
+    {
+      "id": "oss-tools-hub",
+      "title": "OSS Tools Hub — Eight Zero-Dependency Evaluation Tools",
+      "summary": "Open-source evaluation shelf: eight stdlib-only MIT tools under oss-tools/ with interactive metric previews and CLI examples.",
+      "tags": [
+        "oss",
+        "open source",
+        "tools",
+        "cli",
+        "mit",
+        "stdlib"
+      ],
+      "href": "oss-tools-hub.html",
+      "category": "Hub"
+    },
+    {
+      "id": "kappa-calculator",
+      "title": "Interactive Cohen's κ Calculator & Paradox Lab",
+      "summary": "100% client-side Cohen's kappa calculator: paste two label columns (CSV/TSV/whitespace) and explore prevalence/bias paradoxes.",
+      "tags": [
+        "kappa",
+        "cohen",
+        "calculator",
+        "inter-rater",
+        "reliability",
+        "paradox",
+        "lab"
+      ],
+      "href": "kappa-calculator.html",
+      "category": "Labs"
+    },
+    {
+      "id": "eval-monitor-studio",
+      "title": "Eval Monitor Studio — 3-Theme AI Evaluation Deck",
+      "summary": "Interactive zero-backend AI evaluation monitoring studio rendering deterministic telemetry across Executive NOC, RPG, and MemeOps skins.",
+      "tags": [
+        "monitor",
+        "studio",
+        "telemetry",
+        "noc",
+        "dashboard",
+        "interactive"
+      ],
+      "href": "eval-monitor-studio.html",
+      "category": "Labs"
+    },
+    {
+      "id": "interview-mode",
+      "title": "Live Interview Mode — System-Design Walkthrough Cards",
+      "summary": "Distraction-free screen-share walkthrough: five 3-minute structured system-design cards for Staff/Principal AI evaluation interviews.",
+      "tags": [
+        "interview",
+        "system design",
+        "walkthrough",
+        "screen share",
+        "hiring"
+      ],
+      "href": "interview-mode.html",
+      "category": "Audit & Hiring"
+    },
+    {
+      "id": "agent-index",
+      "title": "Agent-Readable Index — Machine-Readable Portfolio",
+      "summary": "Single-page machine-readable index of the portfolio: person, works, measurements, and proof artifacts.",
+      "tags": [
+        "agent",
+        "machine readable",
+        "index",
+        "llms",
+        "schema"
+      ],
+      "href": "agent-index.html",
+      "category": "Reference"
+    },
+    {
+      "id": "h3-social-gallery",
+      "title": "H3 Social Hook Clip Gallery",
+      "summary": "Zero-CDN responsive gallery of rendered MiniMax-H3 social hook clips with posters and deep-dive links.",
+      "tags": [
+        "videos",
+        "h3",
+        "gallery",
+        "social",
+        "clips",
+        "hook"
+      ],
+      "href": "h3-social-gallery.html",
+      "category": "Videos"
+    },
+    {
+      "id": "h3-clip-showcase",
+      "title": "H3 Clip Showcase & Storyboard Player",
+      "summary": "Interactive 10-15s SFW H3 clip showcase shelf for the eight OSS eval tools with rendered MP4 storyboards.",
+      "tags": [
+        "videos",
+        "h3",
+        "storyboard",
+        "showcase",
+        "oss tools"
+      ],
+      "href": "h3-clip-showcase.html",
+      "category": "Videos"
+    },
+    {
+      "id": "rag-fuzz-playground",
+      "title": "RAG Prompt-Injection Attack Matrix & Defense Playground",
+      "summary": "Interactive zero-CDN playground for rag-injection-fuzz: toggle payload families against chunkers and retrievers.",
+      "tags": [
+        "rag",
+        "fuzz",
+        "prompt injection",
+        "playground",
+        "defense",
+        "interactive"
+      ],
+      "href": "rag-fuzz-playground.html",
+      "category": "Labs"
+    },
+    {
+      "id": "rag-attack-matrix",
+      "title": "RAG Injection Attack Matrix — Chunker × Retriever × Family",
+      "summary": "Interactive preview of the rag-injection-fuzz attack matrix: 4 chunkers × 2 retrievers × 3 payload families.",
+      "tags": [
+        "rag",
+        "injection",
+        "matrix",
+        "chunker",
+        "retriever",
+        "security"
+      ],
+      "href": "rag-attack-matrix.html",
+      "category": "Labs"
+    },
+    {
+      "id": "kv-slo-simulator",
+      "title": "kv-slo-bench — Live KV-Cache Pressure & Tail-Latency Simulator",
+      "summary": "Interactive zero-CDN simulator for kv-slo-bench: drag concurrency, context length, and KV-cache capacity to inspect TTFT/TPOT SLOs.",
+      "tags": [
+        "kv cache",
+        "slo",
+        "simulator",
+        "latency",
+        "ttft",
+        "tpot",
+        "moe"
+      ],
+      "href": "kv-slo-simulator.html",
+      "category": "Labs"
+    },
+    {
+      "id": "eval-cost-estimator",
+      "title": "Eval Cost Estimator — LLM-Judge Run Cost",
+      "summary": "Interactive estimator for dataset size, average tokens, judge calls per item, and model pricing rates.",
+      "tags": [
+        "cost",
+        "estimator",
+        "llm judge",
+        "budget",
+        "calculator"
+      ],
+      "href": "eval-cost-estimator.html",
+      "category": "Labs"
+    },
+    {
+      "id": "tradeoff-calculator",
+      "title": "Measured Throughput & Guardrail Precision Tradeoffs Calculator",
+      "summary": "Zero-dependency interactive calculator exploring measured 3-node inference throughput vs latency and guardrail precision tradeoffs.",
+      "tags": [
+        "tradeoff",
+        "calculator",
+        "throughput",
+        "guardrail",
+        "precision"
+      ],
+      "href": "tradeoff-calculator.html",
+      "category": "Labs"
+    },
+    {
+      "id": "phd-grant-eval-crosswalk",
+      "title": "Grant Rigor → AI Eval Controls Crosswalk",
+      "summary": "Crosswalk mapping Ph.D. research and federal/state grant reporting rigor directly to audit-grade AI evaluation controls.",
+      "tags": [
+        "phd",
+        "grant",
+        "compliance",
+        "crosswalk",
+        "governance",
+        "audit"
+      ],
+      "href": "phd-grant-eval-crosswalk.html",
+      "category": "Reference"
+    },
+    {
+      "id": "eval-reproduction-guide",
+      "title": "Reproduction Guide — Re-Run Every AI-Eval Harness Offline",
+      "summary": "Plain-English guide to reproducing the flagship AI-evaluation harnesses offline with zero API keys.",
+      "tags": [
+        "reproduction",
+        "guide",
+        "offline",
+        "harnesses",
+        "pytest",
+        "cli"
+      ],
+      "href": "eval-reproduction-guide.html",
+      "category": "Reference"
+    },
+    {
+      "id": "print-checklist",
+      "title": "Print CSS Checklist — Case-Study One-Pager PDFs",
+      "summary": "The print-CSS contract every AI-eval-portfolio case study satisfies to print as a clean one-pager PDF.",
+      "tags": [
+        "print",
+        "css",
+        "pdf",
+        "checklist",
+        "one-pager"
+      ],
+      "href": "print-checklist.html",
+      "category": "Reference"
+    },
+    {
+      "id": "qwen4-3toad-mtp-cache-agent914",
+      "title": "CS 25 — Local 3-Node Qwen4-35B-A3B Inference Pool: MTP Speculative Decoding at 43.6% Live Acceptance, 93.0% Prefix-Cache Hits, and an Oracle-Audited 3-Node Computer-Use Regression Gate",
+      "summary": "Three 32 GB RDNA4 nodes behind a local router, each running one 42.79 GB IQ4R Qwen4-35B-A3B MoE: MTP speculative decoding holds 43.61% live draft acceptance and the prefix cache 93.04% hit rate (1,327.0 ms second-turn prefill in 123.8 ms, 10.7x). A computer-use regression grading the pool moved 32 to 48 rows per node across 22 dated wave artifacts; after two oracle leaks were retracted, the raw model is reported honestly at 0.667 click accuracy. The pool also serves the Agent914 agent runtime, live for 231 service cycles.",
+      "tags": [
+        "cs 25",
+        "agent architecture",
+        "evaluation methodology",
+        "local inference",
+        "mtp",
+        "prefix cache",
+        "speculative decoding"
+      ],
+      "href": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "rdna4-moe-speculative-inference-failover",
+      "title": "CS 22 — RDNA4 gfx1201 Local MoE Speculative Inference & 3-Node Failover: 370.6 tok/s Peak / 1,234.9 tok/s Fleet Aggregate Inside 970 MiB Pinned Host RAM",
+      "summary": "Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-placement: disk) and enabling DFlash2 block-diffusion speculative decoding across three 32 GB RDNA4 (gfx1201) nodes (Node-A/B/C) eliminates amdkfd queue eviction and SSH swap-livelock under a 15 GiB host RAM ceiling — leaving >= 11.76 GiB free (970 MiB pinned) while delivering 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.",
+      "tags": [
+        "cs 22",
+        "dflash2 block-diffusion speculative decoding",
+        "memory-bounded 3-node fleet failover",
+        "nvme per-layer embedding offload",
+        "rdna4 gfx1201 local moe inference"
+      ],
+      "href": "case-studies/rdna4-moe-speculative-inference-failover.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "realtime-multimodal-agent-chat-and-fleet-orchestration",
+      "title": "CS 26 — Real-Time Multimodal Agent Chat: 37+ FPS GPU Video Synthesis, 144 ms FP32-Normalized CUDA STT & 26-Slot Quota-Isolated Fleet Orchestration",
+      "summary": "Sanitized production engineering case study: 37.05 FPS 4-step DiT avatar video synthesis on a dedicated 32 GB GPU node, 144.0 ms CUDA Whisper large-v3-turbo STT with FP32 LayerNorm stabilization (11x-16.7x faster than 2,667.1 ms CPU), separated STT/TTS worker pools, and 26-slot continuous orchestration with zero interactive quota burn.",
+      "tags": [
+        "cs 26",
+        "ai reliability",
+        "continuous fleet orchestration",
+        "cuda whisper",
+        "diffusion transformer",
+        "fp32 layernorm",
+        "multimodal avatar"
+      ],
+      "href": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "streaming-voice-vision-taint-a11y-verification",
+      "title": "CS 24 — Production Streaming Voice, Multimodal Vision Taint Defense & Self-Falsified A11y Verification",
+      "summary": "Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP (FISH_STREAM=1, 22 chunks), hardening multimodal SessionTaintGuard across 3 local Qwen4-35B-A3B vision nodes (5/6 -> 6/6 W14 and 9/9 expanded attack blocks at 0.0% clean FP across 39 calls), and closing 184 -> 0 axe violations across 353 routes / 706 sweeps and 286 -> 0 dead CSS pins.",
+      "tags": [
+        "cs 24",
+        "chunked http audio streaming ttfa optimization",
+        "dead css specificity pin & hydration positive-control probes",
+        "multimodal vision prompt-injection sessiontaintguard",
+        "self-falsified automated accessibility verification"
+      ],
+      "href": "case-studies/streaming-voice-vision-taint-a11y-verification.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "unified-kv-vulkan-inference-recovery",
+      "title": "CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -> 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM",
+      "summary": "Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -> 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.",
+      "tags": [
+        "cs 21",
+        "gpu inference",
+        "swap-wedge auto-recovery",
+        "unified-kv",
+        "vulkan"
+      ],
+      "href": "case-studies/unified-kv-vulkan-inference-recovery.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "zero-flicker-viseme-motion-graph-avatar",
+      "title": "CS 23 — Zero-Flicker Viseme Motion-Graph & Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames & <50ms Neutral-Pose Return",
+      "summary": "Replacing naive React <video key={clip}> remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and <50ms neutral-pose return on TTS audio stop.",
+      "tags": [
+        "cs 23",
+        "dynamic programming duration beam search",
+        "requestvideoframecallback dual-buffer compositor",
+        "wang-ssim lower-face roi seam scoring",
+        "zero-flicker viseme motion-graph"
+      ],
+      "href": "case-studies/zero-flicker-viseme-motion-graph-avatar.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "eval-benchmark-reproducibility",
+      "title": "CS 01 — Reproducing Public Eval Benchmarks on a Held-Out Sample",
+      "summary": "Ran published benchmarks on a fixed 100-example subset with seed 42 and reported the band honestly — then found two harness bugs that moved the score by 17 points.",
+      "tags": [
+        "cs 01",
+        "cs01",
+        "case study"
+      ],
+      "href": "eval-benchmark-reproducibility.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "lora-eval-on-domain-corpus",
+      "title": "CS 02 — LoRA Fine-Tune + Domain Eval on Three Specialized Corpora",
+      "summary": "Base-vs-adapter comparison on legal, code and medical held-out splits (+0.37 in-domain vs -0.04 cross-domain transfer), showing the adapter specializes but does not generalize.",
+      "tags": [
+        "cs 02",
+        "cs02",
+        "case study",
+        "lora"
+      ],
+      "href": "lora-eval-on-domain-corpus.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "multimodal-judge-comparison",
+      "title": "CS 03 — Multimodal Judge Comparison",
+      "summary": "Chose a vision judge on evidence: qwen-vl won jointly on correlation and error (Pearson r = 0.984, MAE 0.012), while JoyCaption-Beta carried a systematic +0.04 bias that disqualified it for threshold QC.",
+      "tags": [
+        "cs 03",
+        "cs03",
+        "case study",
+        "llm judge",
+        "bias",
+        "multimodal"
+      ],
+      "href": "multimodal-judge-comparison.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "safety-eval-pipeline",
+      "title": "CS 04 — A Safety Eval Pipeline: Toxicity, Bias, Refusal",
+      "summary": "Per-axis reporting (0.085 toxicity, 0.61 aggregate CrowS-Pairs bias) recovered a race-axis failure that the aggregate safety score had buried inside a passing number.",
+      "tags": [
+        "cs 04",
+        "cs04",
+        "case study",
+        "safety",
+        "bias",
+        "toxicity"
+      ],
+      "href": "safety-eval-pipeline.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "eval-pipeline-production",
+      "title": "CS 05 — Auditing a Production Eval Gate Against Negatives",
+      "summary": "A production identity gate accepted 646 of 646 positives. Built the missing negative class, measured a 100% false-accept rate (20/20), traced it to a leading prompt, and fixed it to 0% — the fix costs true-accepts: 23/23 -> 20/23 (strict JSON) / 17/23 (one-line).",
+      "tags": [
+        "cs 05",
+        "cs05",
+        "case study"
+      ],
+      "href": "eval-pipeline-production.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "golden-set-construction",
+      "title": "CS 06 — Building a Negative-Enriched Golden Set and Wiring It Into a Runnable Gate",
+      "summary": "A 45-case golden set (23 positive / 21 reject, every label validated independently of the judge by ArcFace cosine, zero overlap) wired into a DeepEval gate whose pass threshold is derived from measured variance — 0.1611, not a typed 0.0.",
+      "tags": [
+        "cs 06",
+        "cs06",
+        "case study",
+        "llm judge",
+        "golden set",
+        "deepeval"
+      ],
+      "href": "golden-set-construction.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "judge-inter-run-consistency",
+      "title": "CS 07 — Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)",
+      "summary": "36 run-pairs of a multimodal judge: 0% exact agreement on four free-text fields — and a binary field that looked perfect (po = 1.000) until the check showed it rejects 0 of the 48 pairs it should reject.",
+      "tags": [
+        "cs 07",
+        "cs07",
+        "case study",
+        "llm judge",
+        "multimodal"
+      ],
+      "href": "judge-inter-run-consistency.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "judge-prompt-variant-comparison",
+      "title": "CS 08 — Strict vs Loose: Which Judge Prompt Actually Makes a Stable Judgment?",
+      "summary": "Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest.",
+      "tags": [
+        "cs 08",
+        "cs08",
+        "case study",
+        "kappa",
+        "llm judge"
+      ],
+      "href": "judge-prompt-variant-comparison.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "judge-prompt-variant-matrix",
+      "title": "CS 09 — Does the Prompt Rule Generalize? A 2x2 Prompt x Model Matrix",
+      "summary": "The strict/loose result from one judge, re-run as a 2x2 matrix over two prompt shapes and two judge models: the tag effect tracks the PROMPT (wins on both judges, by 15-37 points) but the binary effect tracks the MODEL — and a CLUSTER bootstrap over the 10 characters (the 50 items are not independent) reverses two of the item-level verdicts.",
+      "tags": [
+        "cs 09",
+        "cs09",
+        "case study",
+        "llm judge",
+        "bootstrap"
+      ],
+      "href": "judge-prompt-variant-matrix.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "meta-mcp-tool-discovery-firewall",
+      "title": "CS 10 — Meta-MCP Tool Discovery & Context-Integrity Firewall Evaluation",
+      "summary": "Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).",
+      "tags": [
+        "cs 10",
+        "cs10",
+        "case study",
+        "mcp",
+        "firewall"
+      ],
+      "href": "meta-mcp-tool-discovery-firewall.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "multi-agent-falsification-gates",
+      "title": "CS 11 — Multi-Agent Verification Gates & Falsification Protocol vs Silent Hallucinations",
+      "summary": "Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging.",
+      "tags": [
+        "cs 11",
+        "cs11",
+        "case study",
+        "ledger",
+        "falsification",
+        "verifier"
+      ],
+      "href": "multi-agent-falsification-gates.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "multimodal-temporal-qa-calibration",
+      "title": "CS 12 — Identity Consistency & Temporal Drift Evaluation for Generative Video Pipelines",
+      "summary": "Exposed a +50-point identical-clip score swing caused by a shared-TMP concurrency race, eliminated it via per-run mkdtemp (var = 0.0), paired a 3-decoy embedding roster with a hue-shift VLM negative control (100% defect sensitivity across 40 clips), and fixed 2px stereo parallax aliasing.",
+      "tags": [
+        "cs 12",
+        "cs12",
+        "case study",
+        "video qa",
+        "decoy roster",
+        "temporal qa"
+      ],
+      "href": "multimodal-temporal-qa-calibration.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "vlm-computer-use-grounding",
+      "title": "CS 13 — VLM Computer-Use Grounding: Coordinate Accuracy, Drift, and Refusal",
+      "summary": "240 cases against the PRODUCTION grounding parser: 85.42% grounding accuracy (Wilson [0.7973, 0.8971]), 100% refusal on absent targets, 0% false grounding — and a defect found: a truncated response becomes a confident wrong click up to 1903 px off.",
+      "tags": [
+        "cs 13",
+        "cs13",
+        "case study",
+        "wilson ci",
+        "grounding"
+      ],
+      "href": "vlm-computer-use-grounding.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "multi-provider-quota-routing",
+      "title": "CS 14 — Multi-Provider Routing Under Quota Windows and Busy-Queue Timeouts",
+      "summary": "The PRODUCTION probe classifier scores 63/63 across 9 pools (incl. the live-measured coding-plan rung) and 7 server behaviours: 100% busy-vs-dead separation. The naive 'a timeout means dead' rule would burn 18 rungs; the shipped second opinion burns 0.",
+      "tags": [
+        "cs 14",
+        "cs14",
+        "case study",
+        "quota routing",
+        "quota"
+      ],
+      "href": "multi-provider-quota-routing.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "decoy-roster-identity-gate",
+      "title": "CS 15 — Catching Single-Reference Embedding Blind Spots in Generative Video QA via Decoy Rosters & Attribute-Grounded VLM Judges",
+      "summary": "A wrong-identity clip scoring 0.92 against the single reference is ACCEPTED by the naive cosine gate (8/8 frames); the decoy roster and the attribute-grounded VLM judge catch 0/8. Single-reference false-accept rate 1.0000 vs 0.0000 for the combined gate — and the residual failure is roster COVERAGE, proven by a counterfactual.",
+      "tags": [
+        "cs 15",
+        "cs15",
+        "case study",
+        "llm judge",
+        "video qa",
+        "decoy roster",
+        "rag"
+      ],
+      "href": "decoy-roster-identity-gate.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "coordinate-ruler-perceptual-gate",
+      "title": "CS 16 — Coordinate-Ruler + Set-of-Marks Grounding & Post-Click ROI Perceptual-Diff Gate",
+      "summary": "120 UI targets + 96 post-click episodes on 1920x1080: 0..1000 coordinate-ruler + Set-of-Marks lifts click hit rate 44.2% -> 98.3% (compact &lt;=28px: 16.7% -> 96.7%, median error 23.6 -> 2.3 px) and the ROI-primary perceptual gate cuts ambient-noise false accepts 100% -> 0%.",
+      "tags": [
+        "cs 16",
+        "cs16",
+        "case study",
+        "grounding",
+        "coordinate ruler"
+      ],
+      "href": "coordinate-ruler-perceptual-gate.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "memory-split-brain-and-fact-drift-gate",
+      "title": "CS 17 — Multi-Agent Memory Split-Brain & Cross-Lane Fact-Drift Gate",
+      "summary": "120 retrieval queries + 96 inter-agent handoffs: dual-recall + canonical write routing lifts recall@5 from 41.7% -> 100.0% (70 -> 0 silent misses), and deterministic schema/invariant gates lift cross-lane fact-drift catch from 16.7% -> 100.0% with 0% clean FPR.",
+      "tags": [
+        "cs 17",
+        "cs17",
+        "case study",
+        "quota routing",
+        "memory",
+        "split-brain"
+      ],
+      "href": "memory-split-brain-and-fact-drift-gate.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "multimodal-reference-purity-and-node-parity-gate",
+      "title": "CS 18 — Multimodal Reference-Sheet Purity & Distributed Node-Parity Gate",
+      "summary": "Enterprise synthetic-presenter pipeline (96 multi-panel sheets + 120 GPU worker jobs across Worker A..D): per-panel alias-aware gating lifts contamination recall 25.0% -> 100.0% (0% pure FPR), and preflight /object_info + pack SHA-256 parity cuts silent render corruptions 50 -> 0.",
+      "tags": [
+        "cs 18",
+        "cs18",
+        "case study",
+        "node parity",
+        "reference purity",
+        "multimodal"
+      ],
+      "href": "multimodal-reference-purity-and-node-parity-gate.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "silent-gateway-quota-rot-and-canary-failover",
+      "title": "CS 19 — Silent HTTP 200 Gateway Quota-Rot & Synthetic Tool-Call Canary Failover",
+      "summary": "120 health windows + 96 autonomous research jobs across Pool A..D: /health HTTP 200 liveness probes miss 60/80 upstream faults (429 quota rot, 400 alias drift v2.5->v2.6, malformed tool XML); 1-tool synthetic canary + tiered failover lifts fault recall 25% -> 100% and cuts zero-finding jobs 60 -> 0.",
+      "tags": [
+        "cs 19",
+        "cs19",
+        "case study",
+        "quota",
+        "canary"
+      ],
+      "href": "silent-gateway-quota-rot-and-canary-failover.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "test-suite-production-ledger-pollution-gate",
+      "title": "CS 20 — Test-Suite Production-State & Append-Only Ledger Pollution Gate",
+      "summary": "96 safety-gate test invocations + 120 append-only ledger replays: autouse scratch-path redirect + cold subprocess byte-delta gate cuts live approval-queue pollutions 36 -> 0, and two-pass (id, ts, occurrence) retraction lifts exact replay fidelity 66.7% -> 100.0% (40 -> 0 ghost errors).",
+      "tags": [
+        "cs 20",
+        "cs20",
+        "case study",
+        "safety",
+        "ledger"
+      ],
+      "href": "test-suite-production-ledger-pollution-gate.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "jepa-world-model-latent-prediction-eval",
+      "title": "CS 27 — JEPA World Models & Latent-Space Prediction Eval",
+      "summary": "Compares JEPA latent prediction (VICReg+EMA, no-EMA, no-VICReg, collapse control) against pixel reconstruction under noise, clutter, and occlusion.",
+      "tags": [
+        "cs 27",
+        "cs27",
+        "case study",
+        "jepa",
+        "world model"
+      ],
+      "href": "jepa-world-model-latent-prediction-eval.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "test-time-compute-verifier-eval",
+      "title": "CS 28 — Test-Time Compute Scaling: Best-of-N & Verifier Economics",
+      "summary": "Compares pass@1, majority-vote self-consistency, oracle Best-of-N, verifier-ranked Best-of-N, and filter-then-vote across N=1..64 budgets.",
+      "tags": [
+        "cs 28",
+        "cs28",
+        "case study",
+        "verifier",
+        "test-time compute",
+        "best-of-n"
+      ],
+      "href": "test-time-compute-verifier-eval.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "jepa-vs-llm-eval-translation-matrix",
+      "title": "CS 29 — 5 Ways JEPA World Models Break LLM Eval Playbooks",
+      "summary": "Flagship interactive translation matrix showing where token-level LLM eval heuristics break on latent-space world models, with playable failure checks.",
+      "tags": [
+        "cs 29",
+        "cs29",
+        "case study",
+        "jepa",
+        "world model"
+      ],
+      "href": "jepa-vs-llm-eval-translation-matrix.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "coding-rl-verifiable-rewards-eval",
+      "title": "CS 30 — Coding RL Verifiable Rewards: Reward Hacking vs Verifier Tiers V0–V3",
+      "summary": "13 sandboxed coding-RL environments measuring how much reward hacking survives public tests, style shaping, hidden properties, and mutation-guided AST kills.",
+      "tags": [
+        "cs 30",
+        "cs30",
+        "case study",
+        "verifier",
+        "reward hacking",
+        "coding rl"
+      ],
+      "href": "coding-rl-verifiable-rewards-eval.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "live-3toad-moe-kv-slo",
+      "title": "CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: TTFT & TPOT SLOs (17/18)",
+      "summary": "Six SLOs measured against live Prometheus histograms across three Qwen4-35B-A3B nodes: 5.199× decode scaling, 148k multi-needle, 222–293 ms warm TTFT.",
+      "tags": [
+        "cs 31",
+        "cs31",
+        "case study",
+        "moe",
+        "kv cache",
+        "slo",
+        "ttft"
+      ],
+      "href": "live-3toad-moe-kv-slo.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "otel-genai-trace-silent-zombie",
+      "title": "CS 32 — OpenTelemetry GenAI Trace, Span-Correlation & Silent-Zombie Stall Detection",
+      "summary": "OTel-shaped span tree showing 99.5% of e2e TTFT p95 is queue wait rather than generation, paired with a five-rule stall detector over real telemetry.",
+      "tags": [
+        "cs 32",
+        "cs32",
+        "case study",
+        "ttft",
+        "opentelemetry",
+        "otel",
+        "stall detection"
+      ],
+      "href": "otel-genai-trace-silent-zombie.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "adversarial-prompt-multimodal-injection-guardrail-precision-recall",
+      "title": "CS 33 — Adversarial Prompt & Multimodal Injection Guardrails: Precision–Recall vs Hard Negatives",
+      "summary": "Scores lexical regex, weighted features, and a channel-aware ensemble over 40 prompt/tool-schema/metadata injections and 24 benign controls (12 hard negatives).",
+      "tags": [
+        "cs 33",
+        "cs33",
+        "case study",
+        "injection",
+        "multimodal",
+        "guardrail"
+      ],
+      "href": "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "citation-entailment-pareto",
+      "title": "CS 34 — Multi-Hop Search/RAG Citation Entailment: Accuracy–Latency–Token Pareto",
+      "summary": "Scores citation precision, recall, unsupported-claim hallucination rate, and graded accuracy across retrieval depths d=1..8 on cached multi-hop queries.",
+      "tags": [
+        "cs 34",
+        "cs34",
+        "case study",
+        "rag",
+        "citation entailment",
+        "pareto"
+      ],
+      "href": "citation-entailment-pareto.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "adversarial-guardrail-rag-eval",
+      "title": "CS 35 — Adversarial Guardrail Taxonomy, Multi-Hop RAG Conflict Entailment & Bounded Live Probe",
+      "summary": "30-case injection suite, content-aware RAG conflict entailment scorer, and frozen replay of a 12-prompt Qwen4-35B-A3B probe exposing refusal canary FPs.",
+      "tags": [
+        "cs 35",
+        "cs35",
+        "case study",
+        "injection",
+        "canary",
+        "rag",
+        "guardrail"
+      ],
+      "href": "adversarial-guardrail-rag-eval.html",
+      "category": "Case Study"
+    },
+    {
+      "id": "test-time-compute-memory-eval",
+      "title": "CS 36 — Test-Time Compute Scaling Frontiers & Long-Horizon Agentic Memory Decay",
+      "summary": "Live Qwen4-35B-A3B evaluation of non-oracle Verifier Best-of-N vs majority@k, 2k→32k multi-hop context rot, and tool-error recovery token compression.",
+      "tags": [
+        "cs 36",
+        "cs36",
+        "case study",
+        "verifier",
+        "memory",
+        "test-time compute",
+        "best-of-n"
+      ],
+      "href": "test-time-compute-memory-eval.html",
+      "category": "Case Study"
+    }
+  ]
+};
