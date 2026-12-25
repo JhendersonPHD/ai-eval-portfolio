@@ -14,6 +14,7 @@
 <meta name="twitter:title" content="Audit Scope Estimator — Starter / Production / Retainer">
 <meta name="twitter:description" content="Three questions in, one recommended audit tier + price + reasoning out. Zero dependencies, offline, deterministic.">
 <link rel="canonical" href="https://jonathonhendersonphd.com/audit-scope-estimator.html">
+<link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">
 {
@@ -35,76 +36,316 @@
 :root{
   --l-bg:#07090e; --l-bg-2:#0a0e15;
   --l-panel:#0e131c; --l-panel-2:#131a25; --l-panel-3:#18202d;
-  --l-fg:#eef2f8; --l-fg-2:#b9c5d8; --l-fg-3:#8494ab;
+  --l-fg:#eef2f8; --l-fg-2:#b9c5d8; --l-fg-3:#95a5bd;
   --l-em:#3ee0a8; --l-em-soft:rgba(62,224,168,.14);
-  --l-cy:#3ad6f2; --l-am:#f7b955;
-  --l-line:#233046; --l-danger:#ff8f8f;
+  --l-cy:#3ad6f2; --l-cy-soft:rgba(58,214,242,.13);
+  --l-am:#f7b955; --l-am-soft:rgba(247,185,85,.14);
+  --l-line:#233046; --l-line-2:#31425e; --l-danger:#ff9494;
+  --l-mono:ui-monospace,SFMono-Regular,Menlo,Monaco,Consolas,monospace;
 }
 *{box-sizing:border-box}
 html{color-scheme:dark}
 body{
-  margin:0; background:var(--l-bg); color:var(--l-fg);
+  margin:0;
+  background:
+    radial-gradient(900px 420px at 14% -8%, rgba(58,214,242,.08), transparent 62%),
+    radial-gradient(760px 380px at 88% 0%, rgba(62,224,168,.07), transparent 60%),
+    var(--l-bg);
+  color:var(--l-fg);
   font:16px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  min-height:100vh;
 }
-.ase-wrap{max-width:960px;margin:0 auto;padding:32px 20px 64px}
-.ase-head h1{font-size:1.7rem;margin:0 0 6px;color:var(--l-fg)}
-.ase-head p{margin:0 0 24px;color:var(--l-fg-2);max-width:70ch}
-.ase-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
-@media (max-width:760px){.ase-grid{grid-template-columns:1fr}}
+.ase-wrap{max-width:1040px;margin:0 auto;padding:24px 20px 64px}
+.ase-nav{
+  display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;
+  margin-bottom:20px;padding-bottom:14px;border-bottom:1px solid var(--l-line);
+}
+.ase-nav-links{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.ase-nav a{
+  color:var(--l-cy);text-decoration:none;font-size:.9rem;font-weight:600;
+  display:inline-flex;align-items:center;min-height:44px;padding:0 6px;border-radius:6px;
+  transition:color 140ms ease,background-color 140ms ease;
+}
+.ase-nav a:hover{color:var(--l-fg);background:var(--l-panel-2)}
+.ase-offline-pill{
+  font-family:var(--l-mono);font-size:.76rem;color:var(--l-em);
+  background:var(--l-em-soft);border:1px solid rgba(62,224,168,.4);
+  border-radius:999px;padding:4px 11px;letter-spacing:.02em;
+}
+
+.ase-head{margin-bottom:22px}
+.ase-kicker{
+  display:inline-block;font-family:var(--l-mono);font-size:.76rem;font-weight:700;
+  letter-spacing:.08em;text-transform:uppercase;color:var(--l-cy);margin:0 0 8px;
+}
+.ase-head h1{
+  font-size:clamp(1.65rem,3vw,2.2rem);line-height:1.18;letter-spacing:-.02em;
+  margin:0 0 10px;color:var(--l-fg);
+}
+.ase-head p{margin:0;color:var(--l-fg-2);max-width:72ch}
+
+/* One-click scenario presets */
+.ase-presets{
+  background:var(--l-panel);border:1px solid var(--l-line);border-radius:14px;
+  padding:14px 16px;margin-bottom:20px;
+}
+.ase-presets-head{
+  display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:8px;
+  margin-bottom:10px;
+}
+.ase-presets-label{
+  font-family:var(--l-mono);font-size:.78rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--l-fg-2);
+}
+.ase-presets-sub{font-size:.82rem;color:var(--l-fg-3)}
+.ase-preset-grid{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;
+}
+.ase-preset-btn{
+  display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;
+  min-height:44px;padding:11px 13px;border-radius:10px;cursor:pointer;
+  background:var(--l-panel-2);border:1px solid var(--l-line);color:var(--l-fg);
+  font:inherit;transition:border-color 140ms ease,background-color 140ms ease,transform 140ms ease;
+}
+.ase-preset-btn:hover{border-color:var(--l-line-2);background:var(--l-panel-3);transform:translateY(-1px)}
+.ase-preset-btn[aria-pressed="true"]{
+  border-color:var(--l-em);background:var(--l-em-soft);
+  box-shadow:inset 0 0 0 1px rgba(62,224,168,.35);
+}
+.ase-preset-btn strong{font-size:.9rem;font-weight:700;color:var(--l-fg);line-height:1.25}
+.ase-preset-btn span{font-family:var(--l-mono);font-size:.75rem;color:var(--l-fg-3);line-height:1.3}
+.ase-preset-btn[aria-pressed="true"] span{color:var(--l-em)}
+
+.ase-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:20px;align-items:start}
 .ase-panel{
-  background:var(--l-panel);border:1px solid var(--l-line);border-radius:12px;
-  padding:20px;
+  background:var(--l-panel);border:1px solid var(--l-line);border-radius:14px;
+  padding:22px;
 }
-.ase-panel h2{font-size:1.05rem;margin:0 0 14px;color:var(--l-cy)}
-fieldset{border:1px solid var(--l-line);border-radius:10px;margin:0 0 16px;padding:12px 14px}
-legend{color:var(--l-fg-2);font-weight:600;padding:0 6px;font-size:.92rem}
+.ase-panel-result{
+  position:sticky;top:18px;
+  background:linear-gradient(180deg, rgba(19,26,37,.95), rgba(14,19,28,.98));
+  border-color:var(--l-line-2);
+}
+.ase-panel h2{
+  font-size:1.05rem;margin:0 0 16px;color:var(--l-cy);
+  display:flex;align-items:center;justify-content:space-between;gap:8px;
+}
+.ase-panel-tag{
+  font-family:var(--l-mono);font-size:.72rem;font-weight:600;color:var(--l-fg-3);
+  border:1px solid var(--l-line);border-radius:999px;padding:2px 9px;
+}
+
+/* Pages input + synced range slider */
+.ase-pages-box{
+  background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:10px;
+  padding:14px;margin-bottom:16px;
+}
+.ase-pages-top{
+  display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.ase-pages-top label{font-weight:600;color:var(--l-fg);font-size:.95rem}
+.ase-pages-top input[type=number]{
+  background:var(--l-bg-2);border:1px solid var(--l-line-2);border-radius:8px;
+  color:var(--l-fg);padding:8px 11px;font:700 1rem/1.2 var(--l-mono);width:104px;
+  min-height:44px;text-align:right;font-variant-numeric:tabular-nums;
+}
+.ase-range-wrap{margin-top:12px}
+.ase-range-wrap input[type=range]{
+  width:100%;height:32px;accent-color:var(--l-em);cursor:pointer;margin:0;
+}
+.ase-range-marks{
+  display:flex;justify-content:space-between;font-family:var(--l-mono);
+  font-size:.72rem;color:var(--l-fg-3);margin-top:2px;font-variant-numeric:tabular-nums;
+}
+
+fieldset{
+  border:1px solid var(--l-line);border-radius:10px;margin:0 0 16px;padding:12px 14px;
+  background:rgba(10,14,21,.45);
+}
+legend{color:var(--l-fg);font-weight:600;padding:0 6px;font-size:.92rem}
 label{display:block;color:var(--l-fg-2);cursor:pointer}
-.ase-row{display:flex;align-items:center;gap:10px;margin:6px 0}
-.ase-row input[type=number]{
-  background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:8px;
-  color:var(--l-fg);padding:8px 10px;font:inherit;width:120px;
+.ase-row{
+  display:flex;align-items:center;gap:10px;margin:6px 0;
+  min-height:44px;padding:6px 10px;border-radius:8px;
+  border:1px solid var(--l-line);background:var(--l-panel-2);
+  transition:border-color 140ms ease,background-color 140ms ease;
 }
-.ase-row input[type=radio],.ase-row input[type=checkbox]{accent-color:var(--l-em);width:18px;height:18px}
-.ase-hint{color:var(--l-fg-3);font-size:.85rem;margin:4px 0 0}
-.ase-result-tier{
-  font-size:1.25rem;font-weight:700;color:var(--l-em);margin:0 0 2px;
+.ase-row:hover{border-color:var(--l-line-2);background:var(--l-panel-3)}
+.ase-row:has(input:checked){
+  border-color:rgba(62,224,168,.55);background:rgba(62,224,168,.09);
 }
-.ase-result-price{font-size:1.9rem;font-weight:800;color:var(--l-fg);margin:0 0 10px}
-.ase-result-price small{font-size:.9rem;font-weight:600;color:var(--l-fg-3)}
-.ase-list{margin:0 0 14px;padding-left:20px;color:var(--l-fg-2)}
-.ase-list li{margin:3px 0}
-.ase-why{border-top:1px solid var(--l-line);padding-top:12px;color:var(--l-fg-3);font-size:.9rem}
-.ase-why ul{margin:6px 0 0;padding-left:18px}
-.ase-err{color:var(--l-danger);font-weight:600;margin:0}
+.ase-row:has(input:checked) label{color:var(--l-fg)}
+.ase-row label{flex:1;line-height:1.3;font-size:.92rem;padding:4px 0}
+.ase-row input[type=radio],.ase-row input[type=checkbox]{
+  accent-color:var(--l-em);width:18px;height:18px;flex:none;margin:0;cursor:pointer;
+}
+.ase-cadence-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:4px}
+.ase-cadence-grid .ase-row{margin:0}
+.ase-hint{color:var(--l-fg-3);font-size:.83rem;margin:6px 0 0;line-height:1.45}
+
+.ase-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
+.ase-btn{
+  appearance:none;border:1px solid var(--l-line-2);background:var(--l-panel-2);color:var(--l-fg);
+  border-radius:9px;padding:9px 15px;font:600 .88rem/1.2 inherit;cursor:pointer;
+  min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:border-color 140ms ease,background-color 140ms ease,color 140ms ease;
+}
+.ase-btn:hover{border-color:var(--l-cy);background:var(--l-panel-3)}
+.ase-btn-primary{
+  border-color:rgba(62,224,168,.6);background:var(--l-em-soft);color:var(--l-em);
+}
+.ase-btn-primary:hover{border-color:var(--l-em);background:rgba(62,224,168,.22);color:var(--l-fg)}
+.ase-copy-msg{font-family:var(--l-mono);font-size:.78rem;color:var(--l-em)}
+
+/* Recommendation panel */
+.ase-tier-row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:8px}
 .ase-badge{
   display:inline-block;background:var(--l-em-soft);color:var(--l-em);
-  border:1px solid var(--l-em);border-radius:999px;padding:2px 12px;
-  font-size:.8rem;font-weight:700;letter-spacing:.02em;margin-bottom:12px;
+  border:1px solid var(--l-em);border-radius:999px;padding:3px 13px;
+  font-size:.8rem;font-weight:700;letter-spacing:.03em;margin:0;
 }
-.ase-foot{margin-top:24px;color:var(--l-fg-3);font-size:.85rem}
+.ase-badge.is-production{background:var(--l-cy-soft);color:var(--l-cy);border-color:var(--l-cy)}
+.ase-badge.is-retainer{background:var(--l-am-soft);color:var(--l-am);border-color:var(--l-am)}
+.ase-scope-pill{
+  font-family:var(--l-mono);font-size:.76rem;color:var(--l-fg-2);font-variant-numeric:tabular-nums;
+}
+.ase-result-price{
+  font-size:clamp(2rem,4vw,2.5rem);font-weight:800;letter-spacing:-.025em;
+  color:var(--l-fg);margin:2px 0 14px;font-variant-numeric:tabular-nums;line-height:1.1;
+}
+.ase-result-price small{font-size:.95rem;font-weight:600;color:var(--l-fg-3);letter-spacing:0}
+
+/* Live estimate breakdown table */
+.ase-breakdown{
+  background:var(--l-bg-2);border:1px solid var(--l-line);border-radius:10px;
+  padding:12px 14px;margin:0 0 16px;
+}
+.ase-breakdown-title{
+  font-family:var(--l-mono);font-size:.72rem;font-weight:700;letter-spacing:.06em;
+  text-transform:uppercase;color:var(--l-fg-3);margin:0 0 8px;
+}
+.ase-bd-row{
+  display:flex;justify-content:space-between;align-items:baseline;gap:10px;
+  padding:4px 0;font-size:.88rem;color:var(--l-fg-2);
+  border-bottom:1px dashed rgba(49,66,94,.65);
+}
+.ase-bd-row:last-child{border-bottom:none;padding-top:8px;margin-top:2px;color:var(--l-fg);font-weight:700}
+.ase-bd-val{font-family:var(--l-mono);font-variant-numeric:tabular-nums;color:var(--l-fg);white-space:nowrap}
+.ase-bd-row:last-child .ase-bd-val{color:var(--l-em)}
+
+/* Envelope progress meters */
+.ase-meters{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 16px}
+.ase-meter{
+  background:var(--l-panel-2);border:1px solid var(--l-line);border-radius:9px;padding:9px 11px;
+}
+.ase-meter-top{
+  display:flex;justify-content:space-between;gap:6px;font-family:var(--l-mono);
+  font-size:.73rem;color:var(--l-fg-2);margin-bottom:6px;font-variant-numeric:tabular-nums;
+}
+.ase-meter-track{height:6px;border-radius:999px;background:var(--l-bg-2);overflow:hidden}
+.ase-meter-fill{height:100%;border-radius:999px;background:var(--l-em);transition:width 180ms ease,background-color 180ms ease}
+.ase-meter-fill.is-over{background:var(--l-cy)}
+.ase-meter-fill.is-retainer{background:var(--l-am)}
+
+.ase-subhead{font-size:.92rem;color:var(--l-fg);margin:0 0 7px;font-weight:700}
+.ase-list{margin:0 0 14px;padding-left:20px;color:var(--l-fg-2);font-size:.92rem}
+.ase-list li{margin:4px 0}
+.ase-why{border-top:1px solid var(--l-line);padding-top:12px;color:var(--l-fg-2);font-size:.88rem}
+.ase-why strong{color:var(--l-fg)}
+.ase-why ul{margin:6px 0 0;padding-left:18px;color:var(--l-fg-3)}
+.ase-why li{margin:3px 0}
+.ase-err{
+  color:var(--l-danger);font-weight:600;margin:10px 0 0;
+  padding:10px 12px;border-radius:8px;border:1px solid rgba(255,148,148,.45);
+  background:rgba(255,148,148,.08);
+}
+
+.ase-foot{
+  margin-top:28px;padding-top:16px;border-top:1px solid var(--l-line);
+  color:var(--l-fg-3);font-size:.85rem;line-height:1.55;
+}
 .ase-foot a{color:var(--l-cy)}
+.ase-foot code{font-family:var(--l-mono);font-size:.82rem;color:var(--l-fg-2)}
+
 a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(--l-cy);outline-offset:2px}
+@media (max-width:860px){
+  .ase-preset-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .ase-grid{grid-template-columns:1fr}
+  .ase-panel-result{position:static}
+}
+@media (max-width:560px){
+  .ase-wrap{padding:16px 14px 48px}
+  .ase-panel{padding:16px}
+  .ase-cadence-grid{grid-template-columns:1fr}
+  .ase-meters{grid-template-columns:1fr}
+  .ase-preset-grid{grid-template-columns:1fr}
+  .ase-actions .ase-btn{flex:1 1 100%}
+}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
 <div class="ase-wrap">
+  <nav class="ase-nav" aria-label="Estimator navigation">
+    <div class="ase-nav-links">
+      <a href="index.html">&larr; Portfolio</a>
+      <a href="audit.html">Audit overview</a>
+      <a href="eval-cost-estimator.html">Eval cost estimator</a>
+    </div>
+    <span class="ase-offline-pill">100% offline &middot; deterministic</span>
+  </nav>
+
   <header class="ase-head">
+    <span class="ase-kicker">Interactive Scope Calculator</span>
     <h1>Audit Scope Estimator</h1>
     <p>Answer three questions and get the audit tier that fits: <strong>Starter</strong>,
-    <strong>Production</strong>, or <strong>Retainer</strong> — with a fixed price, what is
-    included, and the exact reasoning. Everything runs locally in this page; nothing is sent anywhere.</p>
+    <strong>Production</strong>, or <strong>Retainer</strong> &mdash; with a fixed price, live
+    formula breakdown, what is included, and the exact reasoning. Everything runs locally in this
+    page; nothing is sent anywhere.</p>
   </header>
 
-  <div class="ase-grid">
+  <section class="ase-presets" aria-labelledby="ase-presets-h">
+    <div class="ase-presets-head">
+      <span class="ase-presets-label" id="ase-presets-h">Quick presets</span>
+      <span class="ase-presets-sub">One click populates a verified anchor scenario</span>
+    </div>
+    <div class="ase-preset-grid" role="group" aria-label="Preset audit scenarios">
+      <button type="button" class="ase-preset-btn" data-preset="starter" aria-pressed="false">
+        <strong>Starter Walkthrough</strong>
+        <span>6 pages &middot; UX &middot; one-off &rarr; $550</span>
+      </button>
+      <button type="button" class="ase-preset-btn" data-preset="launch" aria-pressed="false">
+        <strong>Launch Checkup</strong>
+        <span>8 pages &middot; UX + Perf &middot; one-off &rarr; $660</span>
+      </button>
+      <button type="button" class="ase-preset-btn" data-preset="production" aria-pressed="false">
+        <strong>Production Audit</strong>
+        <span>12 pages &middot; UX + Perf + A11y &middot; monthly &rarr; $2,020</span>
+      </button>
+      <button type="button" class="ase-preset-btn" data-preset="retainer" aria-pressed="false">
+        <strong>Continuous Retainer</strong>
+        <span>40 pages &middot; UX &middot; continuous &rarr; $1,250/mo</span>
+      </button>
+    </div>
+  </section>
+
+  <main class="ase-grid">
     <section class="ase-panel" aria-labelledby="ase-inputs-h">
-      <h2 id="ase-inputs-h">Your scope</h2>
+      <h2 id="ase-inputs-h">Your scope <span class="ase-panel-tag">3 inputs</span></h2>
       <form id="ase-form" novalidate>
-        <div class="ase-row">
-          <label for="ase-pages">Pages or screens in scope</label>
-          <input id="ase-pages" name="pages" type="number" min="1" max="200" step="1" value="6" required>
+        <div class="ase-pages-box">
+          <div class="ase-pages-top">
+            <label for="ase-pages">Pages or screens in scope</label>
+            <input id="ase-pages" name="pages" type="number" min="1" max="200" step="1" value="6" required>
+          </div>
+          <div class="ase-range-wrap">
+            <input id="ase-pages-range" type="range" min="1" max="60" step="1" value="6" aria-label="Adjust pages in scope slider (1 to 60; type up to 200 above)">
+            <div class="ase-range-marks" aria-hidden="true">
+              <span>1</span><span>8 (Starter cap)</span><span>20 (Retainer base)</span><span>60+</span>
+            </div>
+          </div>
+          <p class="ase-hint">1&ndash;200. Count the distinct templates or screens you want audited.</p>
         </div>
-        <p class="ase-hint">1–200. Count the distinct templates or screens you want audited.</p>
 
         <fieldset id="ase-depth-fs">
           <legend>Audit depth tracks</legend>
@@ -113,41 +354,70 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
           <div class="ase-row"><input type="checkbox" id="ase-d-perf" name="depth" value="perf"><label for="ase-d-perf">Performance (Core Web Vitals)</label></div>
           <div class="ase-row"><input type="checkbox" id="ase-d-a11y" name="depth" value="a11y"><label for="ase-d-a11y">Accessibility (WCAG 2.x)</label></div>
           <div class="ase-row"><input type="checkbox" id="ase-d-seo" name="depth" value="seo"><label for="ase-d-seo">SEO (crawl, metadata, sitemaps)</label></div>
+          <p class="ase-hint">Pick at least one. Each track beyond the first adds +10% (deterministic law).</p>
         </fieldset>
-        <p class="ase-hint">Pick at least one. Each track beyond the first adds +10% (deterministic law).</p>
 
         <fieldset id="ase-cadence-fs">
           <legend>Cadence</legend>
-          <div class="ase-row"><input type="radio" id="ase-c-once" name="cadence" value="once" checked><label for="ase-c-once">One-off</label></div>
-          <div class="ase-row"><input type="radio" id="ase-c-monthly" name="cadence" value="monthly"><label for="ase-c-monthly">Monthly</label></div>
-          <div class="ase-row"><input type="radio" id="ase-c-continuous" name="cadence" value="continuous"><label for="ase-c-continuous">Continuous</label></div>
+          <div class="ase-cadence-grid">
+            <div class="ase-row"><input type="radio" id="ase-c-once" name="cadence" value="once" checked><label for="ase-c-once">One-off</label></div>
+            <div class="ase-row"><input type="radio" id="ase-c-monthly" name="cadence" value="monthly"><label for="ase-c-monthly">Monthly</label></div>
+            <div class="ase-row"><input type="radio" id="ase-c-continuous" name="cadence" value="continuous"><label for="ase-c-continuous">Continuous</label></div>
+          </div>
         </fieldset>
 
-        <div class="ase-row">
-          <button type="button" id="ase-reset">Reset to defaults</button>
+        <div class="ase-actions">
+          <button type="button" class="ase-btn" id="ase-reset">Reset to defaults</button>
         </div>
       </form>
     </section>
 
-    <section class="ase-panel" aria-labelledby="ase-result-h">
-      <h2 id="ase-result-h">Recommendation</h2>
+    <section class="ase-panel ase-panel-result" aria-labelledby="ase-result-h">
+      <h2 id="ase-result-h">Recommendation <span class="ase-panel-tag">Live estimate</span></h2>
       <div id="ase-result" aria-live="polite" role="status">
-        <span class="ase-badge" id="ase-tier">—</span>
-        <p class="ase-result-price" id="ase-price">$—</p>
-        <h3 style="font-size:.95rem;color:var(--l-fg-2);margin:0 0 6px">Included</h3>
+        <div class="ase-tier-row">
+          <span class="ase-badge" id="ase-tier">&mdash;</span>
+          <span class="ase-scope-pill" id="ase-scope-summary">&mdash;</span>
+        </div>
+        <p class="ase-result-price" id="ase-price">$&mdash;</p>
+
+        <div class="ase-breakdown" aria-label="Live pricing breakdown">
+          <p class="ase-breakdown-title">Estimate breakdown</p>
+          <div class="ase-bd-row"><span>Tier base fee</span><span class="ase-bd-val" id="ase-bd-base">&mdash;</span></div>
+          <div class="ase-bd-row"><span id="ase-bd-pages-lbl">Billable pages</span><span class="ase-bd-val" id="ase-bd-pages">&mdash;</span></div>
+          <div class="ase-bd-row"><span>Depth multiplier</span><span class="ase-bd-val" id="ase-bd-mult">&mdash;</span></div>
+          <div class="ase-bd-row"><span>Rounded total (nearest $10)</span><span class="ase-bd-val" id="ase-bd-total">&mdash;</span></div>
+        </div>
+
+        <div class="ase-meters" aria-hidden="true">
+          <div class="ase-meter">
+            <div class="ase-meter-top"><span>Starter pages</span><span id="ase-m-pages-txt">6 / 8</span></div>
+            <div class="ase-meter-track"><div class="ase-meter-fill" id="ase-m-pages-bar" style="width:75%"></div></div>
+          </div>
+          <div class="ase-meter">
+            <div class="ase-meter-top"><span>Starter tracks</span><span id="ase-m-depth-txt">1 / 2</span></div>
+            <div class="ase-meter-track"><div class="ase-meter-fill" id="ase-m-depth-bar" style="width:50%"></div></div>
+          </div>
+        </div>
+
+        <h3 class="ase-subhead">Included</h3>
         <ul class="ase-list" id="ase-included"></ul>
         <div class="ase-why">
           <strong>Why this tier</strong>
           <ul id="ase-rationale"></ul>
         </div>
+        <div class="ase-actions">
+          <button type="button" class="ase-btn ase-btn-primary" id="ase-copy">Copy estimate summary</button>
+          <span class="ase-copy-msg" id="ase-copy-msg" role="status" aria-live="polite"></span>
+        </div>
       </div>
       <p class="ase-err" id="ase-error" hidden></p>
     </section>
-  </div>
+  </main>
 
   <footer class="ase-foot">
-    <p>Schema <code>l3-portfolio/audit-scope-estimator/v1</code> · deterministic · byte-identical
-    output for identical input · the same core is unit-tested under node by
+    <p>Schema <code>l3-portfolio/audit-scope-estimator/v1</code> &middot; deterministic &middot; byte-identical
+    output for identical input &middot; the same core is unit-tested under node by
     <code>test_audit_scope_estimator_pins.py</code>. <a href="index.html">Back to portfolio</a>.</p>
   </footer>
 </div>
@@ -292,18 +562,40 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
 
 <script id="ase-ui">
 /* audit-scope-estimator UI — DOM wiring only; every number comes from ASE.
-   aria-live result region, keyboard accessible, reduced-motion safe. */
+   aria-live result region, presets, formula breakdown, keyboard accessible. */
 (function () {
   'use strict';
   var core = window.ASE;
   var form = document.getElementById('ase-form');
   var pagesInput = document.getElementById('ase-pages');
+  var pagesRange = document.getElementById('ase-pages-range');
   var tierEl = document.getElementById('ase-tier');
+  var scopeSummaryEl = document.getElementById('ase-scope-summary');
   var priceEl = document.getElementById('ase-price');
+  var bdBaseEl = document.getElementById('ase-bd-base');
+  var bdPagesLblEl = document.getElementById('ase-bd-pages-lbl');
+  var bdPagesEl = document.getElementById('ase-bd-pages');
+  var bdMultEl = document.getElementById('ase-bd-mult');
+  var bdTotalEl = document.getElementById('ase-bd-total');
+  var mPagesTxt = document.getElementById('ase-m-pages-txt');
+  var mPagesBar = document.getElementById('ase-m-pages-bar');
+  var mDepthTxt = document.getElementById('ase-m-depth-txt');
+  var mDepthBar = document.getElementById('ase-m-depth-bar');
   var includedEl = document.getElementById('ase-included');
   var rationaleEl = document.getElementById('ase-rationale');
   var errorEl = document.getElementById('ase-error');
-  var resultEl = document.getElementById('ase-result');
+  var copyBtn = document.getElementById('ase-copy');
+  var copyMsg = document.getElementById('ase-copy-msg');
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll('.ase-preset-btn'));
+
+  var PRESETS = {
+    starter:    { pages: 6,  depth: ['ux'],                   cadence: 'once' },
+    launch:     { pages: 8,  depth: ['ux', 'perf'],           cadence: 'once' },
+    production: { pages: 12, depth: ['ux', 'perf', 'a11y'],   cadence: 'monthly' },
+    retainer:   { pages: 40, depth: ['ux'],                   cadence: 'continuous' }
+  };
+
+  var lastSummary = '';
 
   function readInput() {
     var depth = [];
@@ -313,41 +605,145 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
     return { pages: Number(pagesInput.value), depth: depth, cadence: cad ? cad.value : 'once' };
   }
 
+  function applyPreset(p) {
+    pagesInput.value = String(p.pages);
+    pagesRange.value = String(Math.min(60, Math.max(1, p.pages)));
+    var boxes = form.querySelectorAll('input[name="depth"]');
+    for (var i = 0; i < boxes.length; i++) {
+      boxes[i].checked = p.depth.indexOf(boxes[i].value) !== -1;
+    }
+    var rad = form.querySelector('input[name="cadence"][value="' + p.cadence + '"]');
+    if (rad) rad.checked = true;
+    render();
+  }
+
+  function sameScope(a, b) {
+    if (a.pages !== b.pages || a.cadence !== b.cadence) return false;
+    var sa = a.depth.slice().sort().join(',');
+    var sb = b.depth.slice().sort().join(',');
+    return sa === sb;
+  }
+
+  function syncPresetHighlight(input) {
+    presetBtns.forEach(function (btn) {
+      var key = btn.getAttribute('data-preset');
+      var active = PRESETS[key] ? sameScope(input, PRESETS[key]) : false;
+      btn.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+  }
+
+  function fmtUSD(n) { return '$' + n.toLocaleString('en-US'); }
+
   function fmtPrice(price, period) {
-    var s = '$' + price.toLocaleString('en-US');
+    var s = fmtUSD(price);
     return period === 'per-month' ? s + '<small> /mo</small>' : s + '<small> one-off</small>';
   }
 
   function render() {
+    copyMsg.textContent = '';
+    var pNum = Number(pagesInput.value);
+    if (isFinite(pNum) && pNum >= 1) {
+      pagesRange.value = String(Math.min(60, Math.floor(pNum)));
+    }
     var input = readInput();
+    syncPresetHighlight(input);
+
     var out;
     try { out = core.estimateScope(input); }
     catch (e) {
       tierEl.textContent = '—';
-      priceEl.innerHTML = '$—';
+      tierEl.className = 'ase-badge';
+      scopeSummaryEl.textContent = '—';
+      priceEl.innerHTML = '$&mdash;';
+      bdBaseEl.textContent = '—';
+      bdPagesLblEl.textContent = 'Billable pages';
+      bdPagesEl.textContent = '—';
+      bdMultEl.textContent = '—';
+      bdTotalEl.textContent = '—';
       includedEl.innerHTML = '';
       rationaleEl.innerHTML = '';
+      lastSummary = '';
       errorEl.hidden = false;
       errorEl.textContent = e.message;
       return;
     }
+
     errorEl.hidden = true;
+    var tier = core.TIERS[out.tierId];
+    var billable = Math.max(0, input.pages - tier.capPages);
+    var pageCost = tier.perPage * billable;
+    var depthMult = 1 + 0.10 * (out.depthCount - 1);
+    var suffix = out.period === 'per-month' ? '/mo' : ' one-off';
+
     tierEl.textContent = out.tierLabel;
+    tierEl.className = 'ase-badge' + (out.tierId === 'starter' ? '' : ' is-' + out.tierId);
+    scopeSummaryEl.textContent = input.pages + (input.pages === 1 ? ' page' : ' pages') +
+      ' · ' + out.depthCount + (out.depthCount === 1 ? ' track' : ' tracks') +
+      ' · ' + input.cadence;
     priceEl.innerHTML = fmtPrice(out.price, out.period);
+
+    bdBaseEl.textContent = fmtUSD(tier.base);
+    bdPagesLblEl.textContent = tier.capPages > 0
+      ? 'Pages over ' + tier.capPages + ' cap (' + billable + ' × ' + fmtUSD(tier.perPage) + ')'
+      : 'Pages (' + billable + ' × ' + fmtUSD(tier.perPage) + ')';
+    bdPagesEl.textContent = fmtUSD(pageCost);
+    bdMultEl.textContent = depthMult.toFixed(1) + '× (' + out.depthCount +
+      (out.depthCount === 1 ? ' track)' : ' tracks)');
+    bdTotalEl.textContent = fmtUSD(out.price) + suffix;
+
+    var pPct = Math.min(100, Math.round((input.pages / 8) * 100));
+    var dPct = Math.min(100, Math.round((out.depthCount / 2) * 100));
+    mPagesTxt.textContent = input.pages + ' / 8';
+    mPagesBar.style.width = pPct + '%';
+    mPagesBar.className = 'ase-meter-fill' + (out.tierId === 'retainer' ? ' is-retainer' : (input.pages > 8 ? ' is-over' : ''));
+    mDepthTxt.textContent = out.depthCount + ' / 2';
+    mDepthBar.style.width = dPct + '%';
+    mDepthBar.className = 'ase-meter-fill' + (out.tierId === 'retainer' ? ' is-retainer' : (out.depthCount > 2 ? ' is-over' : ''));
+
     includedEl.innerHTML = out.included.map(function (s) {
       var li = document.createElement('li'); li.textContent = s; return li.outerHTML;
     }).join('');
     rationaleEl.innerHTML = out.rationale.map(function (s) {
       var li = document.createElement('li'); li.textContent = s; return li.outerHTML;
     }).join('');
+
+    lastSummary = [
+      out.tierLabel + ' — ' + fmtUSD(out.price) + suffix,
+      'Scope: ' + input.pages + ' pages, tracks [' + input.depth.join(', ') + '], cadence ' + input.cadence,
+      'Formula: (' + fmtUSD(tier.base) + ' base + ' + billable + ' × ' + fmtUSD(tier.perPage) + ') × ' + depthMult.toFixed(1) + ' = ' + fmtUSD(out.price) + suffix
+    ].join('\n');
   }
 
-  form.addEventListener('input', render);
-  form.addEventListener('change', render);
-  document.getElementById('ase-reset').addEventListener('click', function () {
-    form.reset();
+  pagesRange.addEventListener('input', function () {
+    pagesInput.value = pagesRange.value;
     render();
   });
+  form.addEventListener('input', render);
+  form.addEventListener('change', render);
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      var p = PRESETS[btn.getAttribute('data-preset')];
+      if (p) applyPreset(p);
+    });
+  });
+  document.getElementById('ase-reset').addEventListener('click', function () {
+    form.reset();
+    pagesRange.value = pagesInput.value;
+    render();
+  });
+  copyBtn.addEventListener('click', function () {
+    if (!lastSummary) return;
+    if (navigator.clipboard && navigator.clipboard.writeText) {
+      navigator.clipboard.writeText(lastSummary).then(function () {
+        copyMsg.textContent = 'Copied summary';
+      }, function () {
+        copyMsg.textContent = 'Select & copy manually';
+      });
+    } else {
+      copyMsg.textContent = 'Select & copy manually';
+    }
+  });
+
   render();
 })();
 </script>

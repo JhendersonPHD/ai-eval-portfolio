@@ -19,8 +19,8 @@
   --l-line-3:rgba(150,176,215,.30);
   --l-fg:#eef2f8;
   --l-fg-2:#b9c5d8;
-  --l-muted:#94a1b6;
-  --l-dim:#7e8ba3;
+  --l-muted:#a0aec4;
+  --l-dim:#8f9eb7;
   --l-em:#3ee0a8;
   --l-em-soft:rgba(62,224,168,.14);
   --l-cy:#3ad6f2;
@@ -1118,9 +1118,10 @@ body.landing-page .ask-empty{font-size:13px;color:var(--l-dim);margin:0}
 
 /* --------------------------------------------------------- reduced motion */
 @media (prefers-reduced-motion:reduce){
-  body.landing-page *{animation-duration:.001ms!important;animation-iteration-count:1!important;
-    transition-duration:.001ms!important;scroll-behavior:auto!important}
+  body.landing-page *{animation:none!important;animation-duration:.001ms!important;animation-iteration-count:1!important;
+    transition:none!important;scroll-behavior:auto!important}
   body.landing-page .eyebrow i{animation:none}
+  html.js body.landing-page .reveal:not(.in){opacity:1;transform:none}
 }
 
 /* ------------------------------------------------------------------ print */
@@ -1692,4 +1693,35 @@ body.landing-page .vlab-note{margin:0;font-size:13px;line-height:1.45;color:var(
   body.landing-page .vlab-cua-stage{min-height:164px}
   body.landing-page .vlab-cua-svg{min-height:164px;object-fit:cover}
   body.landing-page .vlab-hit{font-size:9px;padding:0 6px}
+}
+
+/* ------------------------------------------- W270+ focus/hover polish ---- */
+body.landing-page .btn,
+body.landing-page .nav-links a,
+body.landing-page .foot-nav a,
+body.landing-page .pi-src a,
+body.landing-page .rc-links a{
+  transition:color 150ms var(--l-ease),background-color 150ms var(--l-ease),border-color 150ms var(--l-ease),transform 150ms var(--l-ease);
+}
+body.landing-page .btn:focus-visible,
+body.landing-page .nav-links a:focus-visible,
+body.landing-page .foot-nav a:focus-visible,
+body.landing-page .pi-src a:focus-visible,
+body.landing-page .rc-links a:focus-visible,
+body.landing-page .drawer-close:focus-visible,
+body.landing-page .me-pill:focus-visible{
+  outline:2px solid var(--l-cy);
+  outline-offset:2px;
+}
+body.landing-page .pi-card:focus-within,
+body.landing-page .rc-card:focus-within{
+  border-color:var(--l-line-3);
+}
+@media (prefers-reduced-motion: reduce){
+  body.landing-page .pi-card:hover,
+  body.landing-page .rc-card:hover,
+  body.landing-page .vp-delta-card:hover,
+  body.landing-page .bento:hover{
+    transform:none!important;
+  }
 }
