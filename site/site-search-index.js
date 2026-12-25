@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-75 flagship hubs, interactive evaluation labs (PF-12..PF-35) & reference pages"
+    "Wave 17-81 flagship hubs, interactive evaluation labs (PF-12..PF-38) & reference pages"
   ],
-  "count": 91,
+  "count": 94,
   "entries": [
     {
       "id": "home",
@@ -1560,6 +1560,84 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "canonical-csp-keyboard-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "crawl-canonical-jsonld-lab",
+      "title": "Robots, Sitemap, Canonical-HTTPS & JSON-LD Coverage Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 8 read-only reports/*.json snapshots (4 live site-audit, 4 synthetic fixtures; 25 findings, 8 advisories, 12.0 KiB) and 9 stdlib CLI auditors (3,905L): robots/sitemap alignment & crawl-traps, W308 canonical-HTTPS/slash/hreflang parity, W307 JSON-LD/Article/Breadcrumb coverage, and markdown link-rel/leak-allowlist hygiene.",
+      "tags": [
+        "robots",
+        "sitemap",
+        "crawl traps",
+        "canonical https",
+        "w308",
+        "hreflang",
+        "json-ld",
+        "w307",
+        "article",
+        "breadcrumb",
+        "markdown links",
+        "leak allowlist",
+        "pf-36",
+        "wave 77",
+        "interactive",
+        "svg"
+      ],
+      "href": "crawl-canonical-jsonld-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "og-cue-sheet-js-budget-lab",
+      "title": "OG Context, Cue-Sheet, Lazy-Img & JS-Budget Studio",
+      "summary": "Four zero-CDN inline-SVG workbenches over 4 read-only reports/*.json snapshots (1 live site-audit, 3 synthetic fixtures; 9 findings, 3 advisories, 4,021 B) plus 11 live CLI census snapshots and 12 stdlib CLI auditors (6,800L): W160 OG element context & Twitter parity, W183 chapter cue-sheet diffs, lazy-img/poster/canvas-DPR budgets, and inline-JS/script-defer runbooks.",
+      "tags": [
+        "og image",
+        "w160",
+        "twitter card",
+        "w133",
+        "w248",
+        "cue sheet",
+        "w183",
+        "lazy img",
+        "poster ratio",
+        "canvas dpr",
+        "inline js",
+        "script defer",
+        "pf-37",
+        "wave 79",
+        "interactive",
+        "svg"
+      ],
+      "href": "og-cue-sheet-js-budget-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "svg-css-print-a11y-lab",
+      "title": "SVG ARIA, Unused CSS-Var, Outline & Print-A11y Studio",
+      "summary": "Four zero-CDN inline-SVG workbenches over 4 read-only reports/*.json synthetic fixtures (14 findings, 5 advisories, 7,902 B) plus 11 live CLI census snapshots and 11 stdlib CLI auditors (5,952L): W161 SVG ARIA-label hygiene & viewBox budget, W306 unused CSS vars/font stacks/color contrast, heading outline/landmarks/iframe sandbox/favicons, and print-media rules & 6-member site-audit rollup.",
+      "tags": [
+        "svg aria",
+        "w161",
+        "viewbox",
+        "unused css var",
+        "w306",
+        "font stack",
+        "w275",
+        "color contrast",
+        "heading outline",
+        "landmarks",
+        "iframe sandbox",
+        "favicon",
+        "focus trap",
+        "print media",
+        "site audit rollup",
+        "pf-38",
+        "wave 81",
+        "interactive",
+        "svg"
+      ],
+      "href": "svg-css-print-a11y-lab.html",
       "category": "Labs"
     }
   ]
