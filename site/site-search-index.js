@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-99 flagship hubs, interactive evaluation labs (PF-12..PF-47) & reference pages"
+    "Wave 17-105 flagship hubs, interactive evaluation labs (PF-12..PF-50) & reference pages"
   ],
-  "count": 103,
+  "count": 106,
   "entries": [
     {
       "id": "home",
@@ -1877,6 +1877,90 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "cwv-csp-print-hygiene-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "print-viewport-iframe-nav-a11y-lab",
+      "title": "Print-Contrast, Viewport Zoom, Iframe Sandbox & Responsive Srcset/Nav A11y Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-48 / W101-2) uniting 7 l3-portfolio/scripts/ CLIs (W170-W172, W318-W321; 4,531L) and 10 tools/ CLIs (4,197L; 17 CLIs / 8,728L total): Print-Theme White-Paper Contrast (67 CSS, dogfooded @media print :root tokens) & Viewport Zoom-Range (130 metas, 0 K1-K4), Image Loading/Hero-Deboost & Responsive Srcset/Webfont Hints, aria-current Nav Parity, ol/ul Nesting & 2,231-link Fragment Audit, and Iframe srcdoc/Sandbox & formtarget noopener Security Gate.",
+      "tags": [
+        "print contrast",
+        "viewport zoom",
+        "iframe sandbox",
+        "srcdoc",
+        "formtarget",
+        "noopener",
+        "srcset",
+        "webfont hints",
+        "aria-current",
+        "list nesting",
+        "w170",
+        "w318",
+        "w319",
+        "w320",
+        "w321",
+        "pf-48",
+        "wave 101",
+        "interactive",
+        "svg"
+      ],
+      "href": "print-viewport-iframe-nav-a11y-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "casestudy-jsonld-atom-syndication-lab",
+      "title": "Case-Study Publishing, JSON-LD/Breadcrumb Schema, OG-Card & Atom/Sitemap Syndication Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-49 / W103-2) uniting 18 publishing & syndication CLIs in tools/ (8,331L / 339,949B) and 2 OG verifiers in scripts/ (767L; 20 CLIs / 9,098L total): TechArticle/Breadcrumb JSON-LD Validator (49 Article pages, 2/2 Breadcrumb clean), OG-Card Preview & Length-Budget Studio (132 pages, 0 Twitter errors, 1200x630 PNG), Markdown Case-Study Template, CSS Filter Index & Corpus Stats (39 docs, 89,603 words), and Atom Feed Reader (45 entries, 0 viol) & Sitemap/Robots Priority Parity (125 URLs).",
+      "tags": [
+        "json-ld",
+        "techarticle",
+        "breadcrumb",
+        "og card",
+        "og length",
+        "twitter card",
+        "markdown case study",
+        "metric bars",
+        "atom feed",
+        "sitemap priority",
+        "robots",
+        "syndication",
+        "pf-49",
+        "wave 103",
+        "interactive",
+        "svg"
+      ],
+      "href": "casestudy-jsonld-atom-syndication-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "benchmark-promptdiff-telemetry-lab",
+      "title": "Multi-Model Benchmark, Prompt-Diff, Flakiness, Rubric & Token/KV Telemetry Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-50 / W105-2, 100% Portfolio W1-106) uniting 18 eval & telemetry CLIs in tools/ (6,351L / 258,928B) and 2 OG verifiers in scripts/ (767L; 20 CLIs / 7,118L total) plus Cmd/Ctrl+K sync (103->106): OSS Benchmark Delta, Grouped Model Bars (9 runs) & Dataset-Balance Stacked Deck (N=800, 47.9% balancedness), Prompt-Diff, 7x6 Flakiness Matrix (29 cells, 13 ragged), JSON-Repair (61.5%->84.6%, 4R/1B) & Refusal Rate Lab, Eval Rubric Agreement (N=48, kappa=0.5044), Disagreement Spread & Scorecard Inspector, and Token-Burn Sparklines (3,200 ZOMBIE), KV-Pressure Latency Scatter (16 reqs), CUA Action Loops (2/5 cyclic) & Print-Resume Pack.",
+      "tags": [
+        "benchmark",
+        "oss compare",
+        "delta badge",
+        "dataset balance",
+        "prompt diff",
+        "flakiness matrix",
+        "pass at k",
+        "json repair",
+        "refusal rate",
+        "rubric agreement",
+        "cohen kappa",
+        "score disagreement",
+        "scorecard",
+        "token burn",
+        "zombie loop",
+        "kv pressure",
+        "cua action loop",
+        "print resume",
+        "pf-50",
+        "wave 105",
+        "interactive",
+        "svg"
+      ],
+      "href": "benchmark-promptdiff-telemetry-lab.html",
       "category": "Labs"
     }
   ]
