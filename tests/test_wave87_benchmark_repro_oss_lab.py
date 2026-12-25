@@ -231,6 +231,10 @@ def test_css_tokens_44px_sliders_reduced_motion_and_print_brief():
     assert m, 'Missing input[type="range"] CSS rule'
     assert "min-height: 44px;" in m.group(1), "Range slider missing min-height: 44px;"
 
+    mf = re.search(r"\.bro-foot\s+a\s*\{([^}]+)\}", css)
+    assert mf, "Missing .bro-foot a 44px tap-target CSS rule"
+    assert "min-height: 44px;" in mf.group(1), "Footer links missing min-height: 44px;"
+
 
 def test_js_strict_textcontent_and_formula_safe_csv():
     forbidden = (
