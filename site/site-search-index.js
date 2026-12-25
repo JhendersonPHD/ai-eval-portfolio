@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-33 flagship hubs, interactive evaluation labs (PF-12..PF-14) & reference pages"
+    "Wave 17-39 flagship hubs, interactive evaluation labs (PF-12..PF-17) & reference pages"
   ],
-  "count": 70,
+  "count": 73,
   "entries": [
     {
       "id": "home",
@@ -155,6 +155,75 @@ window.SITE_SEARCH_INDEX = {
         "interactive"
       ],
       "href": "inference-economics-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "cua-grounding-lab",
+      "title": "CUA Grounding, IoU Calibration & Locator Resilience Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 10 committed runs/ synthetic artifacts: DOM/BBox IoU threshold inspector, a11y locator resilience curves, trajectory failure taxonomy, and form/focus recovery matrix.",
+      "tags": [
+        "cua",
+        "grounding",
+        "iou",
+        "bbox",
+        "dom",
+        "locator",
+        "selector",
+        "a11y",
+        "pf-15",
+        "wave 35",
+        "interactive"
+      ],
+      "href": "cua-grounding-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "security-redaction-lab",
+      "title": "Security, Contamination & Trace Redaction Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 10 committed runs/ synthetic artifacts: contamination & Jaccard leakage clusters, MCP exfil boundary & trace redaction verifier, prompt-injection ROC & refusal seed flips, and JSON/tool schema repair & timeout recovery.",
+      "tags": [
+        "security",
+        "contamination",
+        "leakage",
+        "jaccard",
+        "mcp",
+        "exfil",
+        "redaction",
+        "pii",
+        "prompt injection",
+        "roc",
+        "schema repair",
+        "pf-16",
+        "wave 37",
+        "interactive"
+      ],
+      "href": "security-redaction-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "eval-reliability-lab",
+      "title": "Eval Reliability, Prompt-Ablation & Budget Scorecard Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 10 committed runs/ synthetic artifacts: flakiness variance & pass@k coverage heatmap, prompt-ablation matrix & difficulty splits, eval radar & regression changelog diff (gate_rc=3), and interactive eval budget & Pareto simulator.",
+      "tags": [
+        "reliability",
+        "flakiness",
+        "variance",
+        "pass@k",
+        "coverage",
+        "heatmap",
+        "prompt ablation",
+        "difficulty",
+        "radar",
+        "regression",
+        "changelog",
+        "budget",
+        "pareto",
+        "cost",
+        "pf-17",
+        "wave 39",
+        "interactive"
+      ],
+      "href": "eval-reliability-lab.html",
       "category": "Labs"
     },
     {
