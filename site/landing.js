@@ -1224,6 +1224,44 @@
     }
   }
 
+  /* ------------------------------------------- PF-1 hire path & owner URLs */
+  function initHirePath() {
+    /* Fail-closed owner URL placeholders: never clickable unless configured with https:// */
+    $$('[data-owner-url]').forEach(function (el) {
+      var raw = (el.getAttribute('data-owner-url') || '').trim();
+      var label = el.getAttribute('data-owner-label') || el.textContent.trim();
+      if (/^https:\/\//i.test(raw)) {
+        var a = document.createElement('a');
+        a.href = raw;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.textContent = label;
+        if (el.parentNode) el.parentNode.replaceChild(a, el);
+      } else {
+        el.setAttribute('aria-disabled', 'true');
+        el.addEventListener('click', function (ev) { ev.preventDefault(); });
+      }
+    });
+
+    /* Keep body bottom padding >= sticky mobile bar height so footer & forms never overlap */
+    var bar = document.getElementById('pf-mobile-cta');
+    if (!bar) return;
+    function syncMobileCtaPad() {
+      var cs = window.getComputedStyle(bar);
+      if (cs.display !== 'none') {
+        var h = Math.ceil(bar.getBoundingClientRect().height);
+        var pad = (h + 16) + 'px';
+        document.body.style.paddingBottom = pad;
+        document.documentElement.style.scrollPaddingBottom = pad;
+      } else {
+        document.body.style.paddingBottom = '';
+        document.documentElement.style.scrollPaddingBottom = '';
+      }
+    }
+    syncMobileCtaPad();
+    window.addEventListener('resize', syncMobileCtaPad);
+  }
+
   function boot() {
     sizeField();
     buildField();
@@ -1233,6 +1271,7 @@
     initStudyCatFilter();
     initVisualProof();
     initVisualLab();
+    initHirePath();
     openDeepLinkedDetails();
     onThemeChange(function () { if (REDUCED) { drawField(0); drawStage(16); } });
     if (REDUCED) { drawField(0); drawStage(16); }

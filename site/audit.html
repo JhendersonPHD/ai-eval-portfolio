@@ -152,13 +152,45 @@ pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid 
   .au-deliv-grid{grid-template-columns:1fr}
 }
 @media print{
-  body{background:#fff!important;color:#111!important}
-  .nav,.cta,.au-scope-actions,.roi-presets,.roi-sliders,footer{display:none!important}
+  body{background:#fff!important;color:#111!important;padding-bottom:0!important}
+  .nav,.cta,.au-scope-actions,.roi-presets,.roi-sliders,footer,.pf-mobile-cta{display:none!important}
   .hero,.au-day,.au-scope-box,.stat{background:#fff!important;color:#111!important;
     border-color:#ccc!important;box-shadow:none!important;break-inside:avoid}
   .au-desc,.au-proofs li,.au-proof-label,.lede,.sec-sub,pre.au-pre{color:#222!important;background:#fff!important}
   .au-delta{color:#0b6623!important}
   a{color:#111!important;text-decoration:none!important}
+}
+/* PF-1: desktop hire CTA, owner-url placeholders, mobile sticky bar */
+.nav-hire{white-space:nowrap;flex:0 0 auto;min-height:44px;display:inline-flex;align-items:center}
+.au-contact-card{background:var(--panel);border:1px solid var(--line2);border-left:4px solid var(--accent);
+  border-radius:12px;padding:20px 22px;display:flex;flex-direction:column;gap:12px}
+.au-contact-card h3{margin:0;font-size:19px;color:var(--fg)}
+.au-contact-card p{margin:0;font-size:14.5px;color:var(--fg2);max-width:65ch;line-height:1.55}
+.au-contact-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.owner-link-pending{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;
+  border-radius:999px;border:1px dashed var(--line2);background:var(--panel2);color:var(--muted);
+  font-size:13.5px;font-weight:600;cursor:not-allowed;user-select:none}
+.owner-pending-tag{font-family:var(--mono);font-size:11px;opacity:.85}
+.owner-link-pending:focus-visible,.pf-mcta-btn:focus-visible,.nav-hire:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+.pf-mobile-cta{display:none}
+@media (max-width:900px){
+  .nav-hire{display:none!important}
+  body{padding-bottom:84px}
+  html{scroll-padding-bottom:84px}
+  .pf-mobile-cta{position:fixed;left:0;right:0;bottom:0;z-index:75;
+    display:grid;grid-template-columns:1fr 1fr;gap:10px;
+    padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));
+    background:color-mix(in srgb,var(--panel) 95%,transparent);
+    border-top:1px solid var(--line2);
+    backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px)}
+  .pf-mcta-btn{min-height:46px;min-width:44px;width:100%;display:inline-flex;
+    align-items:center;justify-content:center;text-align:center;font-size:13.5px;
+    font-weight:650;box-sizing:border-box;padding:0 12px}
+}
+@media (prefers-reduced-motion:reduce){
+  .pf-mobile-cta,.pf-mcta-btn,.nav-hire,.owner-link-pending{
+    transition:none!important;animation:none!important;transform:none!important}
 }
 </style>
 <script>document.documentElement.classList.add('js')</script>
@@ -178,6 +210,7 @@ pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid 
     <a href="audit.html" aria-current="page">5-Day Audit</a>
     <a href="audit-scope-estimator.html">Scope estimator</a>
     </div>
+    <a class="btn p nav-hire" href="#contact">Work with me</a>
     <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
   </nav>
 </div></div>
@@ -457,12 +490,32 @@ Day 5 — Deterministic CI Gate + 2-Page Executive Readout (CS 05, CS 06, CS 07,
 Deliverables: Offline pytest regression harness, negative-enriched golden set with Wilson 95% CIs, pre-submit safety &amp; ledger-isolation gates, and executive readout. Fixed fee: $4,500.</pre>
   </div>
 </div></section>
+
+<section id="contact"><div class="wrap">
+  <h2>Book or Start a Scoping Thread</h2>
+  <div class="au-contact-card">
+    <h3>Direct engineering contact</h3>
+    <p>Send a short repo/stack description or your completed scope-estimator output to book a 5-day read-only audit ($4,500 fixed scope). Replies include a Day-1 checklist and SOW.</p>
+    <div class="au-contact-actions">
+      <a class="btn p" href="mailto:jhendersonphd@gmail.com?subject=5-Day%20AI%20Eval%20Architecture%20Audit">Email jhendersonphd@gmail.com</a>
+      <a class="btn" href="audit-scope-estimator.html">Scope an Audit &rarr;</a>
+      <!-- OWNER INPUT REQUIRED (PF-1): Confirm canonical LinkedIn URL and scheduling URL before enabling these placeholders. -->
+      <span class="owner-link-pending" role="link" aria-disabled="true" data-owner-url="" data-owner-label="LinkedIn" title="Owner input required: configure canonical LinkedIn URL">LinkedIn <span class="owner-pending-tag">(pending)</span></span>
+      <span class="owner-link-pending" role="link" aria-disabled="true" data-owner-url="" data-owner-label="Book a 20-min call" title="Owner input required: configure scheduling URL">Book a 20-min call <span class="owner-pending-tag">(pending)</span></span>
+    </div>
+  </div>
+</div></section>
 </main>
 
 <footer><div class="wrap">
   <span>Jonathon Henderson — AI Evaluation &amp; LLM Pipeline Engineering</span>
   <span><a href="index.html">&larr; back to the portfolio</a></span>
 </div></footer>
+
+<nav class="pf-mobile-cta" id="pf-mobile-cta" aria-label="Quick contact actions">
+  <a class="btn p pf-mcta-btn" href="audit-scope-estimator.html">Scope an Audit</a>
+  <a class="btn pf-mcta-btn" href="#contact">Email</a>
+</nav>
 <script>
 (function(){
   // theme: respects the OS, remembers the choice, self-heals corrupt storage
