@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-105 flagship hubs, interactive evaluation labs (PF-12..PF-50) & reference pages"
+    "Wave 17-111 flagship hubs, interactive evaluation labs (PF-12..PF-53) & reference pages"
   ],
-  "count": 106,
+  "count": 109,
   "entries": [
     {
       "id": "home",
@@ -1961,6 +1961,92 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "benchmark-promptdiff-telemetry-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "svg-table-lang-form-details-canonical-lab",
+      "title": "SVG Title/Desc, Table Caption, lang×dir, Form Autocomplete, Details, Label-for, Canonical & JSON-LD A11y Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-51 / W107-2, >= 100 l3-portfolio/scripts/ = 100% Baseline) uniting 7 semantic HTML/form CLIs in l3-portfolio/scripts/ (W173-W177, W322-W323; 4,485L) and 3 structured-data/OG CLIs in scripts/ (W324 JSON-LD Node Summary, W178 OG-Image Dims, W343 OG/Twitter Meta; 1,223L; 10 CLIs / 5,708L total): SVG title/desc (16 SVGs, 0 err) & Table caption AT (153 captions), lang x dir Bidi Matrix (55,941 elements) & details/summary (271/271), Form autocomplete WHATWG grammar & label-for binding (391 labels, 0 err), and Canonical HREF (133/133 absolute), Depth-Aware JSON-LD Node Graph (633 typed nodes, 26 types) & OG-Image Census.",
+      "tags": [
+        "svg title",
+        "table caption",
+        "bidi",
+        "lang dir",
+        "details summary",
+        "autocomplete",
+        "label for",
+        "canonical",
+        "json-ld node",
+        "og image dims",
+        "w173",
+        "w174",
+        "w175",
+        "w176",
+        "w177",
+        "w322",
+        "w323",
+        "w324",
+        "pf-51",
+        "wave 107",
+        "interactive",
+        "svg"
+      ],
+      "href": "svg-table-lang-form-details-canonical-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "exec-brief-grant-evidence-budget-lab",
+      "title": "Executive Briefs, Grant-Evidence Tables, Asset-Budget Bars, Citation Extraction & Release-Changelog Studio",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-52 / W109-2) uniting 15 stdlib authoring & governance CLIs in tools/ (4,642L) and 3 section/OG verifiers in scripts/ (1,031L; 18 CLIs / 5,673L total): Executive Summary, Abstract & Audit-Summary Sheet Builder (Grade A-D bands & 30s explainer beats), Grant-Evidence Table, Live Citation Extractor (127 pages / 20 domains / 96 URLs, 0 err) & Metric-Consistency Verifier (13 case studies, 294/330 matched), Asset-Budget Bars (live top-12 static assets vs 200 KiB tick), Meta Completeness (135 HTML, M1-M4) & Case-Study Section Parity (6/6 PASS across 18 rules), and Reading-Order Outlines (8/8 clean), Reading-Time Estimator (13 drafts @ 230 WPM), FAQ/Callouts & Release Changelog.",
+      "tags": [
+        "executive brief",
+        "audit summary",
+        "explainer sheet",
+        "grant evidence",
+        "citations",
+        "metric consistency",
+        "asset budget",
+        "meta completeness",
+        "case study sections",
+        "reading order",
+        "reading time",
+        "faq blocks",
+        "callout cards",
+        "release changelog",
+        "pf-52",
+        "wave 109",
+        "interactive",
+        "svg"
+      ],
+      "href": "exec-brief-grant-evidence-budget-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "video-storyboard-pareto-glossary-lab",
+      "title": "Video-Asset Validator, Storyboard, Hook-Clip Parity, Pareto/Pass-Rate & Glossary-Tooltip Observatory",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-53 / W111-2, 100% of ALL >= 256 tools/*.py & >= 191 scripts/*.py reached + Cmd/Ctrl+K 106->109 sync) uniting 14 stdlib CLIs in tools/ (4,074L) and 3 video/OG verifiers in scripts/ (2,283L; 17 CLIs / 6,357L total): Video-Asset Validator (42/42 on disk, 24 manifest entries, 0 findings), Overview-Video Spec (23 specs) & Chapter-Timestamp Law Checker (X1/M1/G1/B1), Storyboard (10 flagship 30s studies), Hook-Clip Parity (8/8 hooks, 17 embeds, 0 err) & 5-Stage Pipeline Architecture SVG, Pareto Frontier, Pass-Rate Bars & 44px WCAG AA Metric Badges, and Eval Card, Impact Tile, One-Pager, Reading-Progress & 9-Term Plain-English Glossary-Tooltip Kit.",
+      "tags": [
+        "video validator",
+        "chapter timestamps",
+        "overview videos",
+        "storyboard",
+        "hook clip parity",
+        "pipeline architecture",
+        "pareto frontier",
+        "pass rate bars",
+        "metric strip",
+        "metric badges",
+        "eval card",
+        "impact tile",
+        "one pager",
+        "reading progress",
+        "glossary tooltips",
+        "pf-53",
+        "wave 111",
+        "interactive",
+        "svg"
+      ],
+      "href": "video-storyboard-pareto-glossary-lab.html",
       "category": "Labs"
     }
   ]
