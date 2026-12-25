@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-69 flagship hubs, interactive evaluation labs (PF-12..PF-32) & reference pages"
+    "Wave 17-75 flagship hubs, interactive evaluation labs (PF-12..PF-35) & reference pages"
   ],
-  "count": 88,
+  "count": 91,
   "entries": [
     {
       "id": "home",
@@ -1493,6 +1493,73 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "jsonld-social-schema-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "case-study-readability-lab",
+      "title": "Case-Study Readability, TOC-Depth, Table-Unit & Metric-Consistency Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches over 11 read-only reports/*.json snapshots (4 live site-audits, 1 sweep-audit, 6 synthetic fixtures; N = 104, 120.5 KiB) and 8 copy-only ../scripts/*.py structural HTML auditors (4,727L): case-study skimmability & readability matrix, TOC-depth/reading-time/card-length inspector, table-unit alignment & metric-claim consistency ledger, and HTML runbook deck.",
+      "tags": [
+        "readability",
+        "skimmability",
+        "toc depth",
+        "reading time",
+        "table units",
+        "metric consistency",
+        "pf-33",
+        "wave 71",
+        "interactive",
+        "svg"
+      ],
+      "href": "case-study-readability-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "media-font-budget-lab",
+      "title": "Preload, Font-Display, Video/VTT & Inline-SVG Budget Studio",
+      "summary": "Four zero-CDN inline-SVG workbenches over 11 read-only reports/*.json snapshots (4 live site-audits, 7 synthetic fixtures; N = 254, 147 findings, 108 advisories, 127.8 KiB) and 8 copy-only ../scripts/*.py media/font/SVG/WebP auditors (4,367L): preload/font-display/base-href resolver, video keyframe-bitrate/VTT/chapter parity matrix, image-crop/CLS/alt-text inspector, and inline-SVG/WebP-fallback runbook deck.",
+      "tags": [
+        "preload",
+        "font display",
+        "video",
+        "vtt",
+        "chapters",
+        "image crop",
+        "cls",
+        "alt text",
+        "svg budget",
+        "webp fallback",
+        "pf-34",
+        "wave 73",
+        "interactive",
+        "svg"
+      ],
+      "href": "media-font-budget-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "canonical-csp-keyboard-lab",
+      "title": "Canonical Host, CSP-Directive, Focus-Trap, Keyboard & Contrast Observatory",
+      "summary": "Four zero-CDN inline-SVG observatories over 12 read-only reports/*.json snapshots (1 live site-audit, 11 synthetic fixtures; N = 165, 99 findings, 94 advisories, 112.2 KiB) and 8 stdlib CLI auditors (4,366L): canonical/trailing-slash/feed/breadcrumb parity, CSP/external-link/webmanifest security, dialog focus-trap/keyboard/SVG a11y, and CSS custom-property & chart/contrast tokens.",
+      "tags": [
+        "canonical",
+        "trailing slash",
+        "breadcrumb",
+        "feed validity",
+        "csp",
+        "external links",
+        "webmanifest",
+        "focus trap",
+        "keyboard parity",
+        "svg a11y",
+        "css custom properties",
+        "contrast",
+        "pf-35",
+        "wave 75",
+        "interactive",
+        "svg"
+      ],
+      "href": "canonical-csp-keyboard-lab.html",
       "category": "Labs"
     }
   ]
