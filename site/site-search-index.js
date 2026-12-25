@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-57 flagship hubs, interactive evaluation labs (PF-12..PF-26) & reference pages"
+    "Wave 17-63 flagship hubs, interactive evaluation labs (PF-12..PF-29) & reference pages"
   ],
-  "count": 82,
+  "count": 85,
   "entries": [
     {
       "id": "home",
@@ -1349,6 +1349,77 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "static-site-observatory.html",
+      "category": "Labs"
+    },
+    {
+      "id": "media-video-qa-lab",
+      "title": "Video, VTT Chapter-Cue, Poster-Dims, Srcset & Media-Orphan Studio",
+      "summary": "Four zero-CDN inline-SVG media QA workbenches wiring 11 reports/*.json audits (6 site-audit + 2 fixture-sweep + 3 synthetic, N = 685) with copy-only parity cards for 8 scripts/*.py tools (2,637L): VTT registry & chapter-cue overlap timeline, video duration/poster-dims & byte budget, responsive srcset/image-hints/alt-context matrix, and media/asset orphan registry.",
+      "tags": [
+        "video",
+        "vtt",
+        "chapter cues",
+        "poster dims",
+        "srcset",
+        "image hints",
+        "alt text",
+        "media orphan",
+        "pf-27",
+        "wave 59",
+        "interactive",
+        "svg"
+      ],
+      "href": "media-video-qa-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "a11y-landmark-motion-lab",
+      "title": "A11y Landmark, Focus-Order, Motion, SVG & Print-Parity Lab",
+      "summary": "Four zero-CDN inline-SVG WCAG 2.2 AA & @media print workbenches wiring 11 reports/*.json audits (6 site-audit + 5 synthetic fixtures, N = 1,076) with copy-only runbook cards for 8 Dec 25 scripts/*.py auditors (4,812L): ARIA landmark order & skip-link matrix, focus-order/aria-hidden/reduced-motion simulator, inline-SVG title/viewBox & heading hierarchy, and dark-contrast tokens & print parity.",
+      "tags": [
+        "accessibility",
+        "a11y",
+        "wcag",
+        "landmarks",
+        "skip link",
+        "focus order",
+        "aria-hidden",
+        "reduced motion",
+        "svg title",
+        "heading hierarchy",
+        "print parity",
+        "pf-28",
+        "wave 61",
+        "interactive",
+        "svg"
+      ],
+      "href": "a11y-landmark-motion-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "seo-route-budget-observatory",
+      "title": "SEO, Route-Weight, Link-Graph & CI-Duration Budget Observatory",
+      "summary": "Four zero-CDN inline-SVG observatories over 13 reports/*.json audits (8 site-audit + 4 synthetic + 1 CI snapshot, N = 2,783, 452.3 KB) and 8 copy-only scripts/*.py repro cards (2,692L): route-weight & webfont hints, BFS anchor depth & rel=noopener link graph, JSON-LD/OG-card parity & robots/sitemap matrix, and CI workflow duration budget tracker.",
+      "tags": [
+        "seo",
+        "route weight",
+        "webfont hints",
+        "internal anchor",
+        "click depth",
+        "breadcrumb",
+        "noopener",
+        "json-ld",
+        "open graph",
+        "og parity",
+        "robots",
+        "sitemap",
+        "ci duration",
+        "pf-29",
+        "wave 63",
+        "interactive",
+        "svg"
+      ],
+      "href": "seo-route-budget-observatory.html",
       "category": "Labs"
     }
   ]
