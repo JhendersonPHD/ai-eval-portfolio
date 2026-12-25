@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-39 flagship hubs, interactive evaluation labs (PF-12..PF-17) & reference pages"
+    "Wave 17-45 flagship hubs, interactive evaluation labs (PF-12..PF-20) & reference pages"
   ],
-  "count": 73,
+  "count": 76,
   "entries": [
     {
       "id": "home",
@@ -224,6 +224,80 @@ window.SITE_SEARCH_INDEX = {
         "interactive"
       ],
       "href": "eval-reliability-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "visual-qa-viewport-lab",
+      "title": "Visual QA, Viewport Density, Contrast Matrix & Screenshot-Diff Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 10 committed runs/ artifacts (5 site-audit/palette + 5 synthetic): mobile 390x844 audit and viewport density heatmap, theme contrast matrix and WCAG repair simulator, visual-QA error taxonomy treemap and CLS scorecard, and screenshot crop coverage and pixel-diff threshold sweeper.",
+      "tags": [
+        "visual qa",
+        "viewport",
+        "mobile",
+        "390x844",
+        "contrast",
+        "wcag",
+        "treemap",
+        "cls",
+        "screenshot diff",
+        "pixel diff",
+        "pf-18",
+        "wave 41",
+        "interactive"
+      ],
+      "href": "visual-qa-viewport-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "agent-trajectory-lab",
+      "title": "Agent Trajectory, Tool-Call Funnel & Focus-Trap Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 12 committed runs/ synthetic artifacts: trajectory step-budget and timeline waterfall with interactive max-step cap slider, tool-call funnel and violation drift matrix, modal focus-trap, keyboard order and iframe boundary auditor, and virtual-scroll, transient race, paste drift and recovery-action taxonomy.",
+      "tags": [
+        "trajectory",
+        "step budget",
+        "waterfall",
+        "tool call",
+        "funnel",
+        "violation drift",
+        "focus trap",
+        "keyboard order",
+        "iframe",
+        "virtual scroll",
+        "transient race",
+        "paste drift",
+        "recovery",
+        "pf-19",
+        "wave 43",
+        "interactive"
+      ],
+      "href": "agent-trajectory-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "hallucination-frontier-lab",
+      "title": "Hallucination Severity, Refusal & Latency-Accuracy CI Frontier Lab",
+      "summary": "Four zero-CDN, offline interactive inline-SVG workbenches derived read-only from 12 committed runs/ synthetic artifacts: hallucination severity confusion matrix and citation PR curve, refusal vs over-refusal composition bars, latency-accuracy CI frontier and percentile distribution with interactive SLA latency cutoff slider, and prompt-cache savings, pass@k threshold and occlusion impact matrix.",
+      "tags": [
+        "hallucination",
+        "severity",
+        "citation",
+        "pr curve",
+        "refusal",
+        "overrefusal",
+        "latency",
+        "accuracy",
+        "pareto",
+        "ci frontier",
+        "sla",
+        "percentile",
+        "prompt cache",
+        "pass@k",
+        "occlusion",
+        "pf-20",
+        "wave 45",
+        "interactive"
+      ],
+      "href": "hallucination-frontier-lab.html",
       "category": "Labs"
     },
     {
