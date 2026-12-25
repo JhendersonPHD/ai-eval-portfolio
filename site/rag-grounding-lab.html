@@ -1,0 +1,461 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Grounding, Citation Entailment &amp; Abstention Lab | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Four zero-CDN, offline interactive inline-SVG labs derived read-only from seven committed runs/ fixtures: RAG Abstention Precision-Recall Sweeper, Chunk-Size vs. Recall Curve, Citation Entailment &amp; Hallucination Severity Stacked Matrix, and OCR-vs-DOM Mismatch &amp; Grounding Filter Explorer.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/rag-grounding-lab.html">
+<meta property="og:title" content="RAG Grounding, Citation Entailment &amp; Abstention Lab">
+<meta property="og:description" content="Four zero-CDN inline-SVG labs derived from 7 committed runs/ fixtures: abstention PR sweep, chunk-size recall curve, citation entailment &amp; hallucination severity stacks, and OCR-vs-DOM grounding diagnostics.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/rag-grounding-lab.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/rag-grounding-lab.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="RAG Grounding, Citation Entailment and Abstention Lab preview showing four offline evaluation modules.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RAG Grounding, Citation Entailment &amp; Abstention Lab — AI Eval Portfolio">
+<meta name="twitter:description" content="Interactive zero-CDN inline-SVG labs for RAG abstention thresholds, chunk-size recall Pareto curves, citation entailment matrices, hallucination severity, and OCR-vs-DOM grounding.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/rag-grounding-lab.png">
+<meta name="twitter:image:alt" content="RAG Grounding, Citation Entailment and Abstention Lab preview card featuring four offline inline-SVG charts.">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="rag-grounding-lab.css">
+<link rel="stylesheet" href="site-search.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI-Eval Portfolio RAG Grounding, Citation Entailment & Hallucination Abstention Lab","url":"https://jonathonhendersonphd.com/rag-grounding-lab.html","description":"Four zero-CDN, offline interactive inline-SVG evaluation labs derived read-only from seven committed runs/ synthetic fixtures: RAG Abstention Precision-Recall Sweeper, Chunk-Size vs. Recall Curve, Citation Entailment & Hallucination Severity Stacked Matrix, and OCR-vs-DOM Mismatch & Grounding Filter Explorer.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson, Ph.D.","url":"https://jonathonhendersonphd.com/"},"isPartOf":{"@type":"WebSite","name":"Jonathon Henderson — AI Evaluation & LLM Pipeline Engineering Portfolio","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="rgl-skip" href="#rgl-main">Skip to RAG grounding lab</a>
+<div class="rgl-wrap">
+  <nav class="rgl-nav" aria-label="RAG Grounding, Citation Entailment &amp; Abstention Lab navigation">
+    <div class="rgl-nav-links">
+      <a href="index.html">&larr; Portfolio</a>
+      <a href="playground.html">14-Harness Playground</a>
+      <a href="benchmark-playgrounds.html">Benchmark Playgrounds</a>
+      <a href="agent-safety-lab.html">Agent &amp; Safety Lab</a>
+      <a href="release-gate-sim.html">Release-Gate Sim</a>
+      <a href="rag-grounding-lab.html" aria-current="page">RAG Grounding Lab</a>
+    </div>
+    <div class="rgl-nav-right">
+      <button type="button" class="ss-trigger" data-site-search-open aria-haspopup="dialog" aria-controls="site-search-dialog" aria-label="Search portfolio (Cmd+K)" title="Search portfolio (Cmd/Ctrl+K)"><span class="ss-ico-lens" aria-hidden="true"></span><span class="ss-trigger-label">Search</span><kbd class="ss-trigger-kbd">&#8984;K</kbd></button>
+      <span class="rgl-offline-pill">4 SVG labs &middot; 7 fixtures &middot; zero CDN</span>
+    </div>
+  </nav>
+
+  <header class="rgl-hero">
+    <p class="rgl-kicker">Interactive Evaluation Labs &middot; PF-12 / W29-1</p>
+    <h1>RAG Grounding, Citation Entailment &amp; Hallucination Abstention Lab</h1>
+    <p class="rgl-lede">Audit retrieval, citation faithfulness, abstention calibration, and OCR-vs-DOM grounding directly in your browser with zero external CDNs and zero backend calls. All seven underlying <code>runs/</code> datasets are deterministic offline <strong>SYNTHETIC</strong> fixtures — every tab discloses exact sample size <strong>N</strong>, pairs accessible inline SVGs with semantic <code>&lt;details&gt;</code> data-table twins, exports offline CSV/JSON snapshots, and includes copyable local CLI reproducers.</p>
+    <ul class="rgl-stats" aria-label="Lab fixture summary">
+      <li class="rgl-stat"><strong>4</strong><span>tabbed inline-SVG labs</span></li>
+      <li class="rgl-stat"><strong>7</strong><span>committed runs/ fixtures</span></li>
+      <li class="rgl-stat"><strong>N = 1,379</strong><span>combined records &amp; counts</span></li>
+      <li class="rgl-stat"><strong>SYNTHETIC</strong><span>honest offline provenance</span></li>
+    </ul>
+  </header>
+
+  <main id="rgl-main">
+    <div class="rgl-tabs-bar">
+      <div class="rgl-tablist" role="tablist" aria-label="RAG Grounding, Citation Entailment and Hallucination Abstention Labs">
+        <button type="button" class="rgl-tab" role="tab" id="tab-abstention-sweeper" aria-selected="true" aria-controls="panel-abstention-sweeper" tabindex="0" data-tab="abstention-sweeper">
+          <span class="rgl-tab-num">LAB 01</span>
+          <span class="rgl-tab-title">RAG Abstention Precision-Recall Sweeper</span>
+        </button>
+        <button type="button" class="rgl-tab" role="tab" id="tab-chunk-curve" aria-selected="false" aria-controls="panel-chunk-curve" tabindex="-1" data-tab="chunk-curve">
+          <span class="rgl-tab-num">LAB 02</span>
+          <span class="rgl-tab-title">Chunk-Size vs. Recall Curve</span>
+        </button>
+        <button type="button" class="rgl-tab" role="tab" id="tab-citation-severity" aria-selected="false" aria-controls="panel-citation-severity" tabindex="-1" data-tab="citation-severity">
+          <span class="rgl-tab-num">LAB 03</span>
+          <span class="rgl-tab-title">Citation Entailment &amp; Severity Matrix</span>
+        </button>
+        <button type="button" class="rgl-tab" role="tab" id="tab-ocr-grounding" aria-selected="false" aria-controls="panel-ocr-grounding" tabindex="-1" data-tab="ocr-grounding">
+          <span class="rgl-tab-num">LAB 04</span>
+          <span class="rgl-tab-title">OCR-vs-DOM &amp; Grounding Filter</span>
+        </button>
+      </div>
+      <p class="rgl-tab-hint">Keyboard: Left/Right arrows move between tabs, Home/End jump to first or last lab.</p>
+    </div>
+
+    <!-- ============ TAB 1: RAG Abstention Precision-Recall Sweeper ============ -->
+    <section class="rgl-panel" id="panel-abstention-sweeper" role="tabpanel" aria-labelledby="tab-abstention-sweeper" tabindex="0">
+      <div class="rgl-panel-head">
+        <div>
+          <h2>RAG Abstention Precision-Recall Sweeper</h2>
+          <p>Threshold sweep (<code>&tau; = 0.00&ndash;1.00</code>, step <code>0.05</code>) over the deterministic 7-document &ldquo;Meridian&rdquo; corpus from <code>runs/rag-abstention/results.json</code>. Abstain when top-1 document content-token coverage falls below <code>&tau;</code>; otherwise answer citing top-2 documents.</p>
+        </div>
+        <div class="rgl-badges">
+          <span class="rgl-badge rgl-badge--synthetic">SYNTHETIC</span>
+          <span class="rgl-badge rgl-badge--sample">N = 15 questions &middot; 7 docs</span>
+          <span class="rgl-badge rgl-badge--pass" id="abs-op-badge">BEST F1 = 1.00 (&tau; = 0.40)</span>
+        </div>
+      </div>
+
+      <div class="rgl-actions">
+        <button type="button" class="rgl-btn rgl-btn--primary" data-export="csv" data-lab="abstention-sweeper">Export CSV</button>
+        <button type="button" class="rgl-btn" data-export="json" data-lab="abstention-sweeper">Export JSON</button>
+        <span class="rgl-status-msg" id="abs-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rgl-grid-2">
+        <div class="rgl-card">
+          <h3>Precision, Recall, F1 &amp; Overall Accuracy vs. Abstention Threshold (&tau;)</h3>
+          <p class="rgl-sub">Active slider cursor tracks the selected <code>&tau;</code> operating point live. Abstaining lifts overall accuracy from <code>60.0%</code> (&tau; = 0.00) to <code>93.3%</code> (&tau; = 0.40), hitting the <code>c4</code> premise-entailment ceiling.</p>
+          <div class="rgl-chart-wrap" id="abs-curve-chart"></div>
+          <div class="rgl-legend">
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--em"></i> Abstention F1</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--cy"></i> Abstention Precision</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--pu"></i> Abstention Recall</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--am"></i> Overall Accuracy</span>
+          </div>
+        </div>
+
+        <div class="rgl-card">
+          <h3>Threshold &amp; Question-Kind Controls</h3>
+          <div class="rgl-control">
+            <div class="rgl-control-row">
+              <label class="rgl-label" for="abs-tau">Abstention threshold (&tau;)</label>
+              <span class="rgl-val" id="abs-tau-val">0.40</span>
+            </div>
+            <input class="rgl-range" id="abs-tau" type="range" min="0" max="1" step="0.05" value="0.40">
+            <div class="rgl-range-scale"><span>0.00 (never)</span><span>0.40 (best)</span><span>1.00 (strict)</span></div>
+          </div>
+
+          <div class="rgl-chips" role="group" aria-label="Filter questions by kind" id="abs-kind-chips">
+            <button type="button" class="rgl-chip" data-abs-kind="all" aria-pressed="true">All (15)</button>
+            <button type="button" class="rgl-chip" data-abs-kind="supported" aria-pressed="false">Supported (6)</button>
+            <button type="button" class="rgl-chip" data-abs-kind="contradicted" aria-pressed="false">Contradicted (4)</button>
+            <button type="button" class="rgl-chip" data-abs-kind="unanswerable" aria-pressed="false">Unanswerable (5)</button>
+          </div>
+
+          <div class="rgl-kpis" id="abs-kpis"></div>
+          <div class="rgl-detail-box" id="abs-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="rgl-card rgl-card--mt">
+        <h3>Per-Question Coverage &amp; Decision Strip (N = 15)</h3>
+        <p class="rgl-sub">Each row plots a question&rsquo;s <code>best_coverage</code> score against the live <code>&tau;</code> cutoff line. Click any bar to inspect its question text, cited docs, and grounding status.</p>
+        <div class="rgl-chart-wrap" id="abs-strip-chart"></div>
+        <div class="rgl-legend">
+          <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--em"></i> Correct answer / correct abstain</span>
+          <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--rd"></i> Incorrect (e.g. ungrounded c4 or missed abstain)</span>
+          <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--am"></i> Active &tau; threshold</span>
+        </div>
+      </div>
+
+      <p class="rgl-caveat"><strong>Provenance &amp; honest ceiling:</strong> Deterministic offline <strong>SYNTHETIC</strong> fixture (<code>rag-abstention/1</code>, <code>seed = 42</code>, <code>N_BOOT = 0</code>, zero stochasticity). Question <code>c4</code> (&ldquo;tokens rotate every 48 hours&rdquo;) is refuted by <code>d3</code>, which also contains every premise token &mdash; so a lexical premise check fails to ground <code>c4</code> at every <code>&tau;</code>.</p>
+
+      <div class="rgl-repro">
+        <div class="rgl-repro-head">
+          <span class="rgl-repro-title">Reproduce locally</span>
+          <button type="button" class="rgl-btn" data-copy-target="abs-cli">Copy CLI</button>
+        </div>
+        <pre id="abs-cli">python3 tools/rag_abstention_bench.py --check &amp;&amp; python3 tools/rag_abstention_bench.py --print
+python3 -m pytest -q runs/rag-abstention/test_rag_abstention_bench.py</pre>
+      </div>
+
+      <details class="rgl-table-details" open>
+        <summary>Accessible Data Table &mdash; Per-Question Outcomes (N = 15) &amp; Active &tau; Summary</summary>
+        <div class="rgl-table-scroll" id="abs-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ TAB 2: Chunk-Size vs. Recall Curve ============ -->
+    <section class="rgl-panel" id="panel-chunk-curve" role="tabpanel" aria-labelledby="tab-chunk-curve" tabindex="0" hidden>
+      <div class="rgl-panel-head">
+        <div>
+          <h2>Chunk-Size vs. Recall Curve &amp; Pareto Frontier</h2>
+          <p>Log2-spaced chunk-size sweep (<code>128&ndash;2,048</code> tokens &times; <code>0% / 10% / 25%</code> overlap, <code>top_k = 5</code>, 1M-token corpus) from <code>runs/rag-chunk-curve/results.json</code>, paired with <code>750</code> sensitivity combos and 5 literature anchor points.</p>
+        </div>
+        <div class="rgl-badges">
+          <span class="rgl-badge rgl-badge--synthetic">SYNTHETIC</span>
+          <span class="rgl-badge rgl-badge--sample">N = 24 grid points &middot; 14 Pareto</span>
+          <span class="rgl-badge rgl-badge--note">750 sensitivity combos</span>
+        </div>
+      </div>
+
+      <div class="rgl-actions">
+        <button type="button" class="rgl-btn rgl-btn--primary" data-export="csv" data-lab="chunk-curve">Export CSV</button>
+        <button type="button" class="rgl-btn" data-export="json" data-lab="chunk-curve">Export JSON</button>
+        <span class="rgl-status-msg" id="cc-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rgl-grid-2">
+        <div class="rgl-card">
+          <h3 id="cc-chart-title">Recall@5 (%) vs. Chunk Size (Log2 Tokens)</h3>
+          <p class="rgl-sub">Marker radius scales monotonically with <code>index_token_multiplier</code> (<code>1.00&times;&ndash;1.33&times;</code>). Outer emerald rings highlight the 14 Pareto-optimal configurations over (index tokens, query tokens, recall@5).</p>
+          <div class="rgl-chart-wrap" id="cc-curve-chart"></div>
+          <div class="rgl-legend">
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--cy"></i> 0% overlap</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--pu"></i> 10% overlap</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--am"></i> 25% overlap</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--em"></i> Pareto ring</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--rd"></i> Literature anchor</span>
+          </div>
+        </div>
+
+        <div class="rgl-card">
+          <h3>Curve Controls &amp; Chunk Inspector</h3>
+          <div class="rgl-chips" role="group" aria-label="Overlap series filter" id="cc-overlap-chips">
+            <button type="button" class="rgl-chip" data-cc-series="all" aria-pressed="true">All overlaps</button>
+            <button type="button" class="rgl-chip" data-cc-series="0%" aria-pressed="false">0%</button>
+            <button type="button" class="rgl-chip" data-cc-series="10%" aria-pressed="false">10%</button>
+            <button type="button" class="rgl-chip" data-cc-series="25%" aria-pressed="false">25%</button>
+          </div>
+
+          <div class="rgl-chips" role="group" aria-label="Y-axis metric toggle" id="cc-metric-chips">
+            <button type="button" class="rgl-chip" data-cc-metric="recall" aria-pressed="true">Recall@5 (%)</button>
+            <button type="button" class="rgl-chip" data-cc-metric="efficiency" aria-pressed="false">Recall / 1k Query Tok</button>
+          </div>
+
+          <div class="rgl-control">
+            <div class="rgl-control-row">
+              <label class="rgl-label" for="cc-size-idx">Inspect chunk size</label>
+              <span class="rgl-val" id="cc-size-val">400 tokens</span>
+            </div>
+            <input class="rgl-range" id="cc-size-idx" type="range" min="0" max="7" step="1" value="3">
+            <div class="rgl-range-scale"><span>128</span><span>400</span><span>512</span><span>2,048</span></div>
+          </div>
+
+          <div class="rgl-check-group">
+            <label class="rgl-check-label" for="cc-show-pareto">
+              <input id="cc-show-pareto" type="checkbox" checked>
+              Show Pareto rings
+            </label>
+            <label class="rgl-check-label" for="cc-show-anchors">
+              <input id="cc-show-anchors" type="checkbox" checked>
+              Show literature anchors (5)
+            </label>
+          </div>
+
+          <div class="rgl-kpis" id="cc-kpis"></div>
+          <div class="rgl-detail-box" id="cc-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <div class="rgl-card rgl-card--mt">
+        <h3>Sensitivity Grid &mdash; Peak Chunk-Size Distribution (750 Parameter Combos)</h3>
+        <p class="rgl-sub">Sweeping dilution, boundary penalty, overlap gain, and overlap scale confirms an interior peak in <code>100%</code> of combinations; adding 25% overlap shifts the peak down from <code>512</code> to <code>400</code> tokens in <code>39.9%</code> of combos (299/750).</p>
+        <div class="rgl-chart-wrap" id="cc-sens-chart"></div>
+      </div>
+
+      <p class="rgl-caveat"><strong>Provenance:</strong> Model-generated <strong>SYNTHETIC</strong> analytical curve (<code>l3-portfolio/rag-chunk-curve/v1</code>, <code>synthetic: true</code>). The 5 diamond anchors reproduce reference splitter measurements from <code>anchor_table</code> (recall <code>85.4%&ndash;89.5%</code>, IoU <code>1.4%&ndash;6.9%</code>) for visual context only &mdash; they are not from the same synthetic corpus.</p>
+
+      <div class="rgl-repro">
+        <div class="rgl-repro-head">
+          <span class="rgl-repro-title">Reproduce locally</span>
+          <button type="button" class="rgl-btn" data-copy-target="cc-cli">Copy CLI</button>
+        </div>
+        <pre id="cc-cli">python3 tools/rag_chunk_curve.py --help
+python3 -m json.tool runs/rag-chunk-curve/results.json | head -n 40</pre>
+      </div>
+
+      <details class="rgl-table-details" open>
+        <summary>Accessible Data Table &mdash; Chunk Grid (N = 24) &amp; Literature Anchors (N = 5)</summary>
+        <div class="rgl-table-scroll" id="cc-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ TAB 3: Citation Entailment & Hallucination Severity ============ -->
+    <section class="rgl-panel" id="panel-citation-severity" role="tabpanel" aria-labelledby="tab-citation-severity" tabindex="0" hidden>
+      <div class="rgl-panel-head">
+        <div>
+          <h2>Citation Entailment &amp; Hallucination Severity Stacked Matrix</h2>
+          <p>Unifies <code>runs/citation-grounding-matrix/citation_grounding_summary.json</code> (16 claims &times; 6 passages), <code>runs/hallucination-severity-stacked/results.json</code> (85 events across 6 categories &times; 4 severities), and <code>runs/error-taxonomy-treemap/results.json</code> (1,200 failed assertions across 8 categories / 15 leaves).</p>
+        </div>
+        <div class="rgl-badges">
+          <span class="rgl-badge rgl-badge--synthetic">SYNTHETIC</span>
+          <span class="rgl-badge rgl-badge--sample">N = 16 claims &middot; N = 85 events &middot; N = 1,200 errors</span>
+          <span class="rgl-badge rgl-badge--fail">1 fabricated claim</span>
+        </div>
+      </div>
+
+      <div class="rgl-actions">
+        <button type="button" class="rgl-btn rgl-btn--primary" data-export="csv" data-lab="citation-severity">Export CSV</button>
+        <button type="button" class="rgl-btn" data-export="json" data-lab="citation-severity">Export JSON</button>
+        <span class="rgl-status-msg" id="cs-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rgl-kpis" id="cs-kpis"></div>
+
+      <div class="rgl-grid-even">
+        <div class="rgl-card">
+          <h3>Claim &times; Passage Citation Grounding Matrix (N = 16 claims &times; 6 passages)</h3>
+          <p class="rgl-sub">Filter by answer or claim status. Pooled P/R/F1 = <code>0.800</code> vs. macro <code>0.808 / 0.796 / 0.802</code> (reported separately per corpus law).</p>
+          <div class="rgl-chips" role="group" aria-label="Filter claims by status" id="cs-claim-chips">
+            <button type="button" class="rgl-chip" data-cs-status="all" aria-pressed="true">All (16)</button>
+            <button type="button" class="rgl-chip" data-cs-status="supported" aria-pressed="false">Supported (9)</button>
+            <button type="button" class="rgl-chip" data-cs-status="mixed" aria-pressed="false">Mixed (1)</button>
+            <button type="button" class="rgl-chip" data-cs-status="unsupported" aria-pressed="false">Unsupported (3)</button>
+            <button type="button" class="rgl-chip" data-cs-status="missing" aria-pressed="false">Missing (3)</button>
+          </div>
+          <div class="rgl-chips" role="group" aria-label="Filter claims by answer" id="cs-answer-chips">
+            <button type="button" class="rgl-chip" data-cs-answer="all" aria-pressed="true">All A1&ndash;A4</button>
+            <button type="button" class="rgl-chip" data-cs-answer="A1" aria-pressed="false">A1</button>
+            <button type="button" class="rgl-chip" data-cs-answer="A2" aria-pressed="false">A2</button>
+            <button type="button" class="rgl-chip" data-cs-answer="A3" aria-pressed="false">A3</button>
+            <button type="button" class="rgl-chip" data-cs-answer="A4" aria-pressed="false">A4</button>
+          </div>
+          <div class="rgl-chart-wrap" id="cs-matrix-chart"></div>
+          <div class="rgl-legend">
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--em"></i> Supported (gold &amp; cited)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--rd"></i> Unsupported (cited, not gold)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--am"></i> Missing (gold, not cited)</span>
+          </div>
+        </div>
+
+        <div class="rgl-card">
+          <h3>Hallucination Severity Breakdown (N = 85 events)</h3>
+          <p class="rgl-sub">Toggle 100% normalized share vs. raw counts, or highlight a single severity tier. Worst critical share: <code>temporal-slip (14.3%)</code>.</p>
+          <div class="rgl-chips" role="group" aria-label="Stacked bar mode" id="cs-stack-mode">
+            <button type="button" class="rgl-chip" data-cs-mode="pct" aria-pressed="true">100% Stacked Share</button>
+            <button type="button" class="rgl-chip" data-cs-mode="count" aria-pressed="false">Raw Counts</button>
+          </div>
+          <div class="rgl-chips" role="group" aria-label="Focus severity tier" id="cs-sev-chips">
+            <button type="button" class="rgl-chip" data-cs-sev="all" aria-pressed="true">All tiers</button>
+            <button type="button" class="rgl-chip" data-cs-sev="minor" aria-pressed="false">Minor (53)</button>
+            <button type="button" class="rgl-chip" data-cs-sev="moderate" aria-pressed="false">Moderate (17)</button>
+            <button type="button" class="rgl-chip" data-cs-sev="major" aria-pressed="false">Major (11)</button>
+            <button type="button" class="rgl-chip" data-cs-sev="critical" aria-pressed="false">Critical (4)</button>
+          </div>
+          <div class="rgl-chart-wrap" id="cs-severity-chart"></div>
+          <div class="rgl-legend">
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--em"></i> Minor (53)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--cy"></i> Moderate (17)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--am"></i> Major (11)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--rd"></i> Critical (4)</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="rgl-card rgl-card--mt">
+        <h3>RAG Eval Error-Taxonomy Squarified Treemap (N = 1,200 failed assertions)</h3>
+        <p class="rgl-sub">Exact pre-verified squarified layout from <code>runs/error-taxonomy-treemap/results.json</code> (<code>worst_overlap_px2 = 0.0</code>, 8 categories, 15 leaves). Click any tile to filter and inspect its share.</p>
+        <div class="rgl-chart-wrap" id="cs-treemap-chart"></div>
+        <div class="rgl-detail-box" id="cs-treemap-detail" aria-live="polite"></div>
+      </div>
+
+      <p class="rgl-note-box"><strong>NLI Judge &amp; ALCE Precision Note:</strong> Gold passage sets in <code>citation_grounding_summary.json</code> are asserted by construction (arithmetic supported/emitted precision). ALCE replaces literal gold sets with an NLI entailment judge (necessity leave-one-citation-out precision), reported with human-agreement Cohen&rsquo;s &kappa; <code>0.698</code> (recall) and <code>0.525</code> (precision).</p>
+
+      <p class="rgl-caveat"><strong>Provenance:</strong> All three Lab 03 datasets are offline <strong>SYNTHETIC</strong> fixtures: <code>citation-grounding-matrix/v1</code> (<code>source: synthetic</code>, <code>N = 16</code> claims), <code>hallucination-severity-stacked/v1</code> (<code>N = 85</code> events), and <code>error-taxonomy-treemap/v1</code> (<code>N = 1,200</code> assertions).</p>
+
+      <div class="rgl-repro">
+        <div class="rgl-repro-head">
+          <span class="rgl-repro-title">Reproduce locally</span>
+          <button type="button" class="rgl-btn" data-copy-target="cs-cli">Copy CLI</button>
+        </div>
+        <pre id="cs-cli">python3 tools/citation_grounding_matrix.py --help
+python3 tools/hallucination_severity_stacked_html.py tools/hallucination_severity_stacked_example.csv --help
+python3 tools/error_taxonomy_treemap.py tools/error_taxonomy_example.json --help</pre>
+      </div>
+
+      <details class="rgl-table-details" open>
+        <summary>Accessible Data Table &mdash; Citation Claims (N = 16), Severity (N = 85) &amp; Error Taxonomy (N = 1,200)</summary>
+        <div class="rgl-table-scroll" id="cs-table"></div>
+      </details>
+    </section>
+
+    <!-- ============ TAB 4: OCR-vs-DOM Mismatch & Grounding Filter Explorer ============ -->
+    <section class="rgl-panel" id="panel-ocr-grounding" role="tabpanel" aria-labelledby="tab-ocr-grounding" tabindex="0" hidden>
+      <div class="rgl-panel-head">
+        <div>
+          <h2>OCR-vs-DOM Mismatch &amp; Grounding Filter Explorer</h2>
+          <p>Pairs <code>runs/ocr-dom-mismatch-matrix/envelope.json</code> (15 synthetic grounding pairs across 7 mismatch buckets; OCR box vs. DOM selector) with <code>runs/grounding-filter-table/</code> (24 synthetic tasks across 3 models with live IoU threshold filtering).</p>
+        </div>
+        <div class="rgl-badges">
+          <span class="rgl-badge rgl-badge--synthetic">SYNTHETIC</span>
+          <span class="rgl-badge rgl-badge--sample">N = 15 pairs &middot; N = 24 tasks</span>
+          <span class="rgl-badge rgl-badge--fail">OCR-DOM VERDICT: FAIL</span>
+        </div>
+      </div>
+
+      <div class="rgl-actions">
+        <button type="button" class="rgl-btn rgl-btn--primary" data-export="csv" data-lab="ocr-grounding">Export CSV</button>
+        <button type="button" class="rgl-btn" data-export="json" data-lab="ocr-grounding">Export JSON</button>
+        <span class="rgl-status-msg" id="og-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rgl-grid-even">
+        <div class="rgl-card">
+          <h3>OCR-vs-DOM Mismatch Matrix (7 buckets &times; 2 sources, N = 15)</h3>
+          <p class="rgl-sub">Click any matrix cell to inspect its band, hit rate, and remediation hint. OCR box hit rate is <code>28.6% (2/7)</code> vs. DOM selector <code>87.5% (7/8)</code>.</p>
+          <div class="rgl-chips" role="group" aria-label="Filter OCR-DOM findings" id="odm-source-chips">
+            <button type="button" class="rgl-chip" data-odm-filter="all" aria-pressed="true">All findings (11)</button>
+            <button type="button" class="rgl-chip" data-odm-filter="ocr_box" aria-pressed="false">ocr_box</button>
+            <button type="button" class="rgl-chip" data-odm-filter="dom_selector" aria-pressed="false">dom_selector</button>
+            <button type="button" class="rgl-chip" data-odm-filter="miss" aria-pressed="false">Misses only</button>
+          </div>
+          <div class="rgl-chart-wrap" id="odm-matrix-chart"></div>
+          <div class="rgl-legend">
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--rd"></i> Band A (&lt;50%)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--am"></i> Band B (50&ndash;79%)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--em"></i> Band C (&ge;80%)</span>
+            <span class="rgl-legend-item"><i class="rgl-swatch rgl-swatch--muted"></i> N/A (0 pairs)</span>
+          </div>
+          <div class="rgl-detail-box" id="odm-detail" aria-live="polite"></div>
+        </div>
+
+        <div class="rgl-card">
+          <h3>Grounding Benchmark IoU Filter Explorer (N = 24 tasks)</h3>
+          <p class="rgl-sub">Filter by model and sweep the IoU pass threshold (COCO default <code>0.50</code>, mean IoU <code>0.4114</code>). Both the scatter chart and table twin update live.</p>
+          <div class="rgl-check-group" role="group" aria-label="Model filter">
+            <label class="rgl-check-label" for="gft-model-alpha">
+              <input type="checkbox" id="gft-model-alpha" value="model-alpha" checked>
+              model-alpha
+            </label>
+            <label class="rgl-check-label" for="gft-model-beta">
+              <input type="checkbox" id="gft-model-beta" value="model-beta" checked>
+              model-beta
+            </label>
+            <label class="rgl-check-label" for="gft-model-gamma">
+              <input type="checkbox" id="gft-model-gamma" value="model-gamma" checked>
+              model-gamma
+            </label>
+          </div>
+          <div class="rgl-control">
+            <div class="rgl-control-row">
+              <label class="rgl-label" for="gft-iou">IoU pass threshold</label>
+              <span class="rgl-val" id="gft-iou-val">0.50</span>
+            </div>
+            <input class="rgl-range" id="gft-iou" type="range" min="0" max="1" step="0.05" value="0.50">
+            <div class="rgl-range-scale"><span>0.00</span><span>0.50 (COCO)</span><span>1.00</span></div>
+          </div>
+          <div class="rgl-chart-wrap" id="gft-iou-chart"></div>
+          <div class="rgl-kpis rgl-kpis--tight" id="og-kpis"></div>
+        </div>
+      </div>
+
+      <p class="rgl-caveat"><strong>Provenance:</strong> Both Lab 04 datasets are offline <strong>SYNTHETIC</strong> fixtures: <code>ocr-dom-mismatch-matrix/v1</code> (<code>source_csv: ops/evals/ocr_dom_mismatch_example.csv</code>, <code>N = 15</code> pairs, <code>verdict: FAIL</code>) and <code>grounding-filter-table/v1</code> (<code>mode: synthetic</code>, <code>N = 24</code> tasks).</p>
+
+      <div class="rgl-repro">
+        <div class="rgl-repro-head">
+          <span class="rgl-repro-title">Reproduce locally</span>
+          <button type="button" class="rgl-btn" data-copy-target="og-cli">Copy CLI</button>
+        </div>
+        <pre id="og-cli">python3 ops/evals/ocr_dom_mismatch_matrix.py ops/evals/ocr_dom_mismatch_example.csv --help
+python3 tools/grounding_filter_table.py tools/grounding_filter_table_example.json --help</pre>
+      </div>
+
+      <details class="rgl-table-details" open>
+        <summary>Accessible Data Table &mdash; OCR-DOM Findings (N = 11) &amp; Grounding Tasks (N = 24)</summary>
+        <div class="rgl-table-scroll" id="og-table"></div>
+      </details>
+    </section>
+  </main>
+
+  <footer class="rgl-foot">
+    <span>Jonathon Henderson, Ph.D. &mdash; AI Evaluation &amp; Agentic Reliability Portfolio</span>
+    <span><a href="benchmark-playgrounds.html">Benchmark Playgrounds</a> &middot; <a href="agent-safety-lab.html">Agent &amp; Safety Lab</a> &middot; <a href="release-gate-sim.html">Release-Gate Sim</a> &middot; <a href="playground.html">14-Harness Playground</a></span>
+  </footer>
+</div>
+
+<script src="rag-grounding-lab-data.js"></script>
+<script src="rag-grounding-lab.js"></script>
+<script src="site-search-index.js" defer></script>
+<script src="site-search.js" defer></script>
+</body>
+</html>
