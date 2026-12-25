@@ -35,16 +35,16 @@ table.lab-print-table th{background:#f1f5f9;color:#0f172a}
 footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334155;font-size:.85rem}
 @page{size:letter;margin:0.8cm}
 @media print{
-  body{margin:0;max-width:none;padding:0;font-size:7.6pt;line-height:1.25}
-  h1{font-size:12pt;margin:0 0 2pt}
-  h2{font-size:9pt;margin:7pt 0 3pt;padding-bottom:1pt}
-  .lede{font-size:7.2pt;margin:0 0 4pt}
+  body{margin:0;max-width:none;padding:0;font-size:7.2pt;line-height:1.2}
+  h1{font-size:11.5pt;margin:0 0 2pt}
+  h2{font-size:8.6pt;margin:6pt 0 2.5pt;padding-bottom:1pt}
+  .lede{font-size:7pt;margin:0 0 3pt}
   .screen-note{display:none!important}
-  .law{padding:3px 6px;margin:3px 0;border-radius:4px;font-size:7pt;break-inside:avoid;box-shadow:none;border-color:#94a3b8;background:#fff}
-  .law .rule{font-size:6.6pt;padding:0 3px;margin-right:4px}
+  .law{padding:2.5px 6px;margin:2.5px 0;border-radius:4px;font-size:6.8pt;break-inside:avoid;box-shadow:none;border-color:#94a3b8;background:#fff}
+  .law .rule{font-size:6.4pt;padding:0 3px;margin-right:4px}
   .lab-table-scroll{overflow:visible}
-  table.lab-print-table{margin:3px 0;font-size:6.5pt;line-height:1.2}
-  table.lab-print-table th,table.lab-print-table td{padding:2.5px 4px;border-color:#94a3b8}
+  table.lab-print-table{margin:2.5px 0;font-size:6.2pt;line-height:1.16}
+  table.lab-print-table th,table.lab-print-table td{padding:2px 4px;border-color:#94a3b8}
   table.lab-print-table tr{break-inside:avoid;box-shadow:none;background:#fff}
   table.lab-print-table a::after{content:none}
   footer{margin-top:6pt;padding-top:3pt;font-size:6.5pt}
@@ -71,7 +71,7 @@ footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334
 <div class="law"><span class="rule">url-law</span>The printed page carries its own absolute URL (<code>.print-url</code> stamp, W409 gallery precedent), so a printed case study is self-identifying.</div>
 <div class="law"><span class="rule">summary-integrity</span>The hero summary (h1 + lede) and every summary unit print whole on one page; interactive simulators, play overlays and pagination chrome do not print at all.</div>
 
-<h2>Wave 47&ndash;87 lab print-verification rows (PF-21..PF-41)</h2>
+<h2>Wave 47&ndash;93 lab print-verification rows (PF-21..PF-44)</h2>
 <div class="lab-table-scroll">
 <table class="lab-print-table">
   <thead>
@@ -231,11 +231,32 @@ footer{margin-top:2rem;padding-top:.8rem;border-top:1px solid #cbd5e1;color:#334
       <td>&le; 2 pages (letter)</td>
       <td><code>@media print</code> Repro &amp; OSS Parity Brief (<code>.bro-print-brief</code>), <code>.bro-print-url</code> stamp, scorecard &amp; 14-CLI tables</td>
     </tr>
+    <tr>
+      <td><code>PF-42 / W89-2</code></td>
+      <td><a href="responsive-srcset-fieldset-lab.html">responsive-srcset-fieldset-lab.html</a></td>
+      <td>14 stdlib CLIs (7,377L) + 4 reports; 164/165 aspect lock, 89 skip claims, 35 fieldsets</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> Responsive Media &amp; Form-A11y Brief (<code>.rsf-print-brief</code>), <code>.rsf-print-url</code> stamp, 44px sliders &amp; footer taps</td>
+    </tr>
+    <tr>
+      <td><code>PF-43 / W91-2</code></td>
+      <td><a href="jsonld-sitemap-readability-lab.html">jsonld-sitemap-readability-lab.html</a></td>
+      <td>16 stdlib CLIs (5,306L); 128 JSON-LD, 118/126 sitemap, 0 CDN, 45 Atom entries</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> JSON-LD, Sitemap &amp; Readability Brief (<code>.jsr-print-brief</code>), <code>.jsr-print-url</code> stamp, scorecard &amp; 16-CLI tables</td>
+    </tr>
+    <tr>
+      <td><code>PF-44 / W93-2</code></td>
+      <td><a href="eval-schema-transcript-lab.html">eval-schema-transcript-lab.html</a></td>
+      <td>16 stdlib CLIs (5,341L); 256 runs, 393 MD (0 link err), 3/3 transcripts, 14 KV-SLO reqs</td>
+      <td>&le; 2 pages (letter)</td>
+      <td><code>@media print</code> Eval Schema, Transcript &amp; KV-SLO Brief (<code>.est-print-brief</code>), <code>.est-print-url</code> stamp, Cmd+K milestone 100</td>
+    </tr>
   </tbody>
 </table>
 </div>
 
-<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Wave 47&ndash;87 lab rows synced in PF-41 / W87-2.</footer>
+<footer>Live audit: <code>python3 scripts/check_print_css.py --scope case-studies</code> &rarr; 6 pages audited, 0 violations (2026-12-24). Flagship polish reference: CS 25 <code>qwen4-3toad-mtp-cache-agent914.html</code>. Wave 47&ndash;93 lab rows synced in PF-44 / W93-2.</footer>
 </main>
 </body>
 </html>

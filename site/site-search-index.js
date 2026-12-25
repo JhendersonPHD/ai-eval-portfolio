@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-87 flagship hubs, interactive evaluation labs (PF-12..PF-41) & reference pages"
+    "Wave 17-93 flagship hubs, interactive evaluation labs (PF-12..PF-44) & reference pages"
   ],
-  "count": 97,
+  "count": 100,
   "entries": [
     {
       "id": "home",
@@ -1712,6 +1712,84 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "benchmark-repro-oss-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "responsive-srcset-fieldset-lab",
+      "title": "Responsive srcset, WebP Fallback, OG Safe-Margin & Fieldset/Skip-Link A11y Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-42 / W89-2) uniting 14 read-only stdlib CLI auditors (7,377 lines, 301,845 bytes) and 4 reports (9,091 bytes): W166 srcset/sizes & W167 WebP/AVIF fallback inspector, W164 OG safe-margin crop & W165 aspect-ratio lock simulator (164/165 protected), W311 skip-link target (89 claims, 0 errors) & W314 fieldset/legend pairing (35/35 named, 8 L7 orphan legends), and CSS custom-props, MIME-magic & H1 deck.",
+      "tags": [
+        "srcset",
+        "webp fallback",
+        "w166",
+        "w167",
+        "og safe margin",
+        "w164",
+        "aspect ratio lock",
+        "w165",
+        "skip link",
+        "w311",
+        "fieldset legend",
+        "w314",
+        "pf-42",
+        "wave 89",
+        "interactive",
+        "svg"
+      ],
+      "href": "responsive-srcset-fieldset-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "jsonld-sitemap-readability-lab",
+      "title": "Structured JSON-LD, Sitemap Parity, Readability & Feed Audit Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-43 / W91-2) uniting 16 read-only stdlib CLI auditors (5,306 lines, 220,780 bytes): Breadcrumb/Person/VideoObject/Anchor JSON-LD schema matrix (128 parsable blocks, 169 typed nodes, 300/300 anchor refs clean), sitemap sync/lastmod parity (118/126 URLs, 0 stale, 8 orphans) & meta-description bounds gate, case-study readability/reading-cards/kicker parity inspector, and zero-CDN bundle (0 external CDNs), fragment-targets & Atom/LLMs feed deck.",
+      "tags": [
+        "json-ld",
+        "breadcrumb",
+        "person schema",
+        "videoobject",
+        "sitemap parity",
+        "lastmod",
+        "meta description",
+        "readability",
+        "kicker parity",
+        "zero cdn",
+        "fragment targets",
+        "atom feed",
+        "pf-43",
+        "wave 91",
+        "interactive",
+        "svg"
+      ],
+      "href": "jsonld-sitemap-readability-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "eval-schema-transcript-lab",
+      "title": "Eval-Run Schema, Transcript, Judge-Drift & KV-SLO Audit Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-44 / W93-2) uniting 16 read-only stdlib CLI auditors (5,341 lines, 228,208 bytes): Eval-Run Validator (256 runs), Diff & Benchmark Schema Gate (102/104 valid results.json, 17 schema findings), JSON Precision, JSONL Record & Markdown Hygiene Matrix (393 MD files, 1,636 links clean), Transcript, Chapter-Cue, Flagship Explainer & Video-Deepdive Coverage Deck (3/3 30s transcripts clean, 8 VTTs), and Interactive Judge-Drift Kappa, KV-SLO Envelope (14 reqs) & Portfolio-Shots Parity Explorer.",
+      "tags": [
+        "eval runs",
+        "diff eval results",
+        "benchmark schema",
+        "metrics index",
+        "json precision",
+        "jsonl records",
+        "markdown hygiene",
+        "chapter cues",
+        "transcript audit",
+        "flagship explainers",
+        "video deepdive",
+        "judge drift",
+        "kappa",
+        "kv slo",
+        "portfolio shots",
+        "pf-44",
+        "wave 93",
+        "interactive",
+        "svg"
+      ],
+      "href": "eval-schema-transcript-lab.html",
       "category": "Labs"
     }
   ]
