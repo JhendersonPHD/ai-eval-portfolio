@@ -124,6 +124,33 @@ pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid 
 .roi-kpi{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:14px 16px}
 .roi-kpi .k-n{font-size:24px;font-weight:800;color:var(--ok);letter-spacing:-.02em}
 .roi-kpi .k-l{font-size:12.5px;color:var(--muted);margin-top:4px}
+.au-deliv-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:14px;margin-top:18px}
+.au-deliv-card{background:var(--panel);border:1px solid var(--line);border-top:3px solid var(--accent);
+  border-radius:12px;padding:18px 18px 16px;display:flex;flex-direction:column;gap:8px;min-width:0}
+.au-deliv-num{font-family:var(--mono);font-size:11.5px;font-weight:700;letter-spacing:.08em;
+  text-transform:uppercase;color:var(--accent)}
+.au-deliv-card h3{margin:0;font-size:17px;letter-spacing:-.01em;color:var(--fg)}
+.au-deliv-card p{margin:0;font-size:13.5px;line-height:1.55;color:var(--fg2)}
+.au-deliv-meta{margin-top:auto;padding-top:8px;border-top:1px solid var(--line);
+  font-family:var(--mono);font-size:11.5px;color:var(--ok)}
+.au-cta-strip{background:var(--panel);border:1px solid var(--accent);border-left:4px solid var(--accent);
+  border-radius:12px;padding:18px 20px;margin-top:22px;display:flex;flex-wrap:wrap;
+  justify-content:space-between;align-items:center;gap:14px}
+.au-cta-strip h3{margin:0 0 4px;font-size:17.5px;color:var(--fg)}
+.au-cta-strip p{margin:0;font-size:14px;color:var(--fg2);max-width:60ch}
+.au-method-note{margin:10px 0 0;padding:10px 14px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);font-size:12.5px;color:var(--muted);line-height:1.5}
+.au-copy-btn:focus-visible,.btn:focus-visible,.pm-pill:focus-visible,input[type="range"]:focus-visible,a:focus-visible,summary:focus-visible{
+  outline:2px solid var(--accent);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{transition:none!important;animation:none!important}
+  .reveal{opacity:1!important;transform:none!important}
+}
+@media (max-width:640px){
+  .au-day,.au-scope-box,.roi-box,.au-deliv-card,.au-cta-strip{padding:14px 14px}
+  .au-deliv-grid{grid-template-columns:1fr}
+}
 @media print{
   body{background:#fff!important;color:#111!important}
   .nav,.cta,.au-scope-actions,.roi-presets,.roi-sliders,footer{display:none!important}
@@ -148,7 +175,8 @@ pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid 
     <a href="architecture.html">Architecture</a>
     <a href="interview-mode.html">Interview mode</a>
     <a href="playground.html">Playground</a>
-    <a href="audit.html">5-Day Audit</a>
+    <a href="audit.html" aria-current="page">5-Day Audit</a>
+    <a href="audit-scope-estimator.html">Scope estimator</a>
     </div>
     <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
   </nav>
@@ -163,19 +191,61 @@ pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid 
     fixed $4,500 scope, zero slideware: you keep an offline deterministic pytest gate,
     variance-derived Wilson CIs, and a 2-page engineering readout.</p>
   <div class="cta">
-    <a class="btn p" href="#schedule">Inspect the 5-day schedule &darr;</a>
-    <a class="btn" href="audit-sow.html">1-Page SOW &amp; Day-1 Kickoff Sheet &rarr;</a>
-    <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf" target="_blank" rel="noopener">Download 2-page Architecture Brief (PDF)</a>
-    <a class="btn" href="proof-matrix.html">See all 25 proof studies</a>
+    <a class="btn p" href="audit-scope-estimator.html">Estimate your audit scope &rarr;</a>
+    <a class="btn" href="#schedule">Inspect the 5-day schedule &darr;</a>
+    <a class="btn" href="audit-sample-deliverable.html">View sample Day-5 readout</a>
+    <a class="btn" href="audit-sow.html">1-Page SOW &amp; Day-1 Kickoff Sheet</a>
+    <a class="btn" href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/Jonathon-Henderson-AI-Systems-Architecture-Brief.pdf" target="_blank" rel="noopener">2-page Architecture Brief (PDF)</a>
     <a class="btn" href="mailto:jhendersonphd@gmail.com?subject=5-Day%20AI%20Eval%20Architecture%20Audit">Book via email</a>
   </div>
   <div class="stats">
     <div class="stat reveal"><div class="n">$4,500</div><div class="l">fixed scope, 5 business days</div></div>
-    <div class="stat reveal"><div class="n">25</div><div class="l">quantified studies (20 runnable + 5 flagship)</div></div>
+    <div class="stat reveal"><div class="n">26</div><div class="l">documented studies (CS 01&ndash;CS 26)</div></div>
     <div class="stat reveal"><div class="n">0</div><div class="l">vendor lock-in &mdash; stdlib &amp; pytest deliverables</div></div>
-    <div class="stat reveal"><div class="n">100%</div><div class="l">claims traced to reproducible artifacts</div></div>
+    <div class="stat reveal"><div class="n">100%</div><div class="l">read-only &mdash; zero production writes</div></div>
   </div>
 </div></header>
+
+<section id="deliverables"><div class="wrap">
+  <h2>What You Receive on Day 5</h2>
+  <p class="sec-sub">Four concrete engineering artifacts owned 100% by your team. Zero slideware, zero recurring SaaS dependency, and zero claims without reproducible evidence.</p>
+  <div class="au-deliv-grid">
+    <article class="au-deliv-card reveal">
+      <span class="au-deliv-num">Deliverable 01</span>
+      <h3>Silent-Pass Proof Matrix</h3>
+      <p>Ranked inventory of every HTTP-200 masked fault, schema drift, stale-memory split, and grounding gap found across your scoped repos and configs.</p>
+      <div class="au-deliv-meta">Severity-ranked &middot; file:line cited</div>
+    </article>
+    <article class="au-deliv-card reveal">
+      <span class="au-deliv-num">Deliverable 02</span>
+      <h3>Offline Zero-Key Repro Suite</h3>
+      <p>Standalone pytest fixtures reproducing each identified defect with zero live API calls, zero credentials, and autouse scratch-path isolation.</p>
+      <div class="au-deliv-meta">Stdlib + pytest &middot; 0 prod writes</div>
+    </article>
+    <article class="au-deliv-card reveal">
+      <span class="au-deliv-num">Deliverable 03</span>
+      <h3>Drop-In CI Regression Gates</h3>
+      <p>Fail-closed validation checks and Wilson 95% CI scoring scripts ready to drop into GitHub Actions so fixed failure classes cannot quietly return.</p>
+      <div class="au-deliv-meta">Pre-merge CI &middot; deterministic</div>
+    </article>
+    <article class="au-deliv-card reveal">
+      <span class="au-deliv-num">Deliverable 04</span>
+      <h3>2-Page Executive Readout</h3>
+      <p>Plain-English architecture brief and prioritized fix roadmap formatted for engineering leadership, plus a 30-minute walkthrough and handover.</p>
+      <div class="au-deliv-meta">Print-ready &middot; full IP handover</div>
+    </article>
+  </div>
+  <div class="au-cta-strip">
+    <div>
+      <h3>Not sure whether you need Starter, 5-Day Production, or a Retainer?</h3>
+      <p>Answer three scoping questions in the offline estimator for an immediate tier recommendation, fixed price, and plain-English reasoning.</p>
+    </div>
+    <div class="cta" style="margin:0">
+      <a class="btn p" href="audit-scope-estimator.html">Open Scope Estimator &rarr;</a>
+      <a class="btn" href="audit-sample-deliverable.html">Inspect Sample Readout</a>
+    </div>
+  </div>
+</div></section>
 
 <section id="schedule"><div class="wrap">
   <h2>The 5-Day Fixed-Scope Schedule</h2>
@@ -273,9 +343,11 @@ pre.au-pre{margin:0;padding:14px 16px;background:var(--panel2);border:1px solid 
     </div>
     <div class="au-scope-actions" style="margin:0 0 8px">
       <button type="button" class="btn" id="roi-copy-memo-btn">&#128203; Copy 4-Line Approval Memo</button>
-      <a class="btn" href="audit-sow.html">Open 1-Page SOW &rarr;</a>
+      <a class="btn p" href="audit-scope-estimator.html">Match Scope &amp; Tier &rarr;</a>
+      <a class="btn" href="audit-sow.html">Open 1-Page SOW</a>
       <span class="au-status" id="roi-memo-status" role="status" aria-live="polite"></span>
     </div>
+    <p class="au-method-note"><strong>Methodology note:</strong> Figures above are illustrative arithmetic from your selected inputs (<code>runs &times; 30 &times; fault_rate &times; cost_per_fault</code>), not client testimonials or guaranteed savings. Reference failure rates cite this portfolio&rsquo;s own benchmark harnesses.</p>
     <details class="cite-fallback" style="margin:0 0 18px">
       <summary>4-Line Budget-Approval Memo (No-JS Fallback)</summary>
       <pre class="au-pre" id="roi-memo-text">Request: Approve $4,500 fixed-scope 5-Day AI Reliability &amp; Silent-Failure Audit (Jonathon Henderson, PhD — 100% read-only, zero production writes).
