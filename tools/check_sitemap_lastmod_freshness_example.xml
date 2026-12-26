@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- check_sitemap_lastmod_freshness_example.xml — W360 demo document.
+
+Deliberately BROKEN: every entry below trips at least one freshness or
+canonical-hygiene law so the CLI output is reviewable without inventing a
+fixture. Running
+
+    python3 tools/check_sitemap_lastmod_freshness.py \
+        tools/check_sitemap_lastmod_freshness_example.xml
+
+exits 1 and reports U1 (plain http), U2 (mixed-case host), U3 (fragment),
+U4 (invalid escape, double-encoded separator, raw non-ASCII) and F3 (a 2099
+lastmod beyond the as-of date), plus the N1 advisory: seven of the eight dated
+entries share one calendar stamp.
+-->
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>http://jhendersonphd.github.io/ai-eval-portfolio/</loc>
+    <lastmod>2026-12-03</lastmod>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://JJHendersonPhd.github.io/ai-eval-portfolio/case-study.html</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://jhendersonphd.github.io/ai-eval-portfolio/index.html#top</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://jhendersonphd.github.io/ai-eval-portfolio/bad%zzescape.html</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://jhendersonphd.github.io/ai-eval-portfolio/%252e%252e/etc/passwd</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://jhendersonphd.github.io/ai-eval-portfolio/café.html</loc>
+    <lastmod>2026-12-03</lastmod>
+  </url>
+  <url>
+    <loc>https://jhendersonphd.github.io/ai-eval-portfolio/reward-matrix.html</loc>
+    <lastmod>2099-01-01</lastmod>
+  </url>
+  <url>
+    <loc>https://jhendersonphd.github.io/ai-eval-portfolio/agent-index.html</loc>
+    <lastmod>2026-12-03</lastmod>
+    <changefreq>daily</changefreq>
+  </url>
+</urlset>
