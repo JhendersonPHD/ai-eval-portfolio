@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>rel=noopener CLEAN — must exit 0</title>
+<link rel="canonical" href="https://jonathonhendersonphd.com/clean.html">
+</head><body>
+<!-- guarded anchors: W107 owns the value check; nothing shadowed here -->
+<a href="https://github.com/jonathonhenderson" target="_blank" rel="noopener noreferrer">GitHub</a>
+<a href="https://huggingface.co" target="_blank" rel="noopener">HF</a>
+<a href="notes.html">same context, no guard needed</a>
+<a href="https://arxiv.org" target="_self">explicitly inert target</a>
+
+<!-- valid form posture: guard lives on the element that can carry rel -->
+<form action="/api/x" method="post" target="_blank" rel="noopener">
+  <button type="submit">Send</button>
+  <input type="text" name="q">
+</form>
+
+<!-- button WITHOUT formtarget: no context declared -->
+<button type="button" onclick="document.getElementById('z').hidden = true">Toggle</button>
+
+<!-- window.open WITH the noopener feature string: guarded -->
+<a href="#" onclick="window.open('https://example.org', '_blank', 'noopener'); return false">Open guarded</a>
+
+<!-- handler assigning a safe token: guarded -->
+<a href="#" onclick="var w = window.open('https://example.com'); /* rel noopener noreferrer documented */">Note</a>
+
+<span>plain text, no rel, no target</span>
+
+<script>
+  // W223 owns injected strings; html.parser keeps this body as raw text, so
+  // these shapes must be INVISIBLE to this tool:
+  document.body.insertAdjacentHTML('beforeend',
+    '<a href="https://x.example" target="_blank">injected unguarded</a>');
+  var s = '<button formtarget="_blank">fake</button>';
+  var t = 'onclick="window.open(\'https://y.example\')"';
+</script>
+</body></html>
