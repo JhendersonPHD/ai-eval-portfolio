@@ -6,7 +6,7 @@ Offline, stdlib-only checks covering:
 - Verbatim sanitized parity with all 4 read-only reports/*.json snapshots
   (1 live site-audit, 3 synthetic fixtures; 9 findings, 3 advisories, 4,021 B)
 - Exact line-count and byte-size parity for all 12 read-only stdlib CLI auditors
-  (9 in ../scripts/ + 3 in scripts/; 6,800 lines, 284,041 bytes)
+  (9 in ../scripts/ + 3 in scripts/; 6,853 lines, 287,357 bytes)
 - Explicit census provenance note documenting site/page.html fragment inclusion
 - Zero local home/tmp/dev-shm paths, zero raw mailto addresses, zero RFC1918/CGNAT IPs
 - 4 accessible ARIA-tabbed inline-SVG views (tablist/tab/tabpanel, 2 SVG slots each)
@@ -130,8 +130,8 @@ def test_data_bundle_matches_4_reports_and_12_scripts():
     assert data["advisories_total"] == 3
     assert data["sources_total_bytes"] == 4021
     assert data["n_parity_scripts"] == 12
-    assert data["parity_scripts_lines_total"] == 6800
-    assert data["parity_scripts_bytes_total"] == 284041
+    assert data["parity_scripts_lines_total"] == 6853
+    assert data["parity_scripts_bytes_total"] == 287357
     assert data["census_note"]["includes_untracked_fragment"] == "site/page.html"
 
     for key, rel in SOURCE_KEYS:

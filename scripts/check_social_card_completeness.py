@@ -44,6 +44,31 @@ X1/X2 CARD IDENTITY (advisories, never move rc — W262 warning/violation split)
    finding, because a hub page and its detail page legitimately share a
    project hero; the count and page list are the deliverable.
 
+X3 CARDED PAGE OFF SITEMAP (advisory, never moves rc) — an HTML file that is
+   ABSENT from the sitemap yet declares a complete share card (all five C1-C5
+   surfaces present and non-empty). This is the join no incumbent performs:
+   W175 ``check_sitemap_sync.py`` flags the file as ``orphan_page`` with no
+   card semantics, W248's S0 drops it from scope so C1-C5 never see it, and
+   W343 ``check_og_twitter_meta.py`` (all ``<html>``-tag pages, no sitemap)
+   judges its card CLEAN. Each incumbent is individually correct; together
+   they leave a blind spot exactly where the video overhaul lands: a new Deep
+   Dive page can ship a perfect card while no sitemap entry advertises it.
+   Advisory rather than a finding because an off-sitemap page is often
+   deliberately unlisted (staging, print, embed targets) — the count and page
+   list are the deliverable, the owner decides. Pages carrying no ``<html>``
+   tag at all are fragments and never enter X3.
+
+   SCOPE OF THE CLAIM (grounded 2026-12-26, do not overstate): this flags a
+   missing DISCOVERY HINT, not proven unreachability. Google states that a
+   properly-linked site is usually discovered without a sitemap and that
+   "sitemaps are useful suggestions to Googlebot, not absolute requirements"
+   (developers.google.com/search/docs/crawling-indexing/sitemaps/overview;
+   .../troubleshoot-crawling-errors). Live cross-check on the W346 corpus: 6
+   of the 7 X3 pages have inbound internal links (1-23 linking pages each);
+   only ``ztb-flame.html`` has none. So X3's value is triage — it points at
+   the pages where card completeness and sitemap intent disagree — and an
+   inbound-link count is what decides whether a row is actually lost.
+
 Exit codes (current fail-closed law, W259/W263/W346/W246/W247): ``0`` clean ·
 ``1`` C1-C5 findings · ``2`` usage/IO. Findings sort by
 ``(page, law, kind, line)``; no wall clock -> byte-identical reruns.
@@ -179,11 +204,28 @@ def audit_site(site: Path, sitemap: Path) -> Dict[str, Any]:
             if len(pages) > 1:
                 advisories.append({"law": law, "kind": kind, "value": val,
                                    "pages": pages, "count": len(pages)})
-    advisories.sort(key=lambda a: (a["law"], a["value"]))
 
     non_public = sorted(p.relative_to(site).as_posix()
                         for p in site.rglob("*.html")
                         if p.relative_to(site).as_posix() not in seen)
+
+    # X3 — a non-public page that nonetheless declares a COMPLETE card.
+    # Judged here rather than in C1-C5 because S0 keeps non-public pages out
+    # of the finding laws; this advisory is the only place the two scopes
+    # meet. A fragment (no <html> tag) is not a page and never qualifies.
+    carded_off_sitemap: List[str] = []
+    for rel in non_public:
+        text = (site / rel).read_text(encoding="utf-8", errors="replace")
+        if "<html" not in text.lower():
+            continue
+        if all((surface_value(text, s)[0] or "").strip()
+               for s in _SURFACE_LAW):
+            carded_off_sitemap.append(rel)
+    if carded_off_sitemap:
+        advisories.append({"law": "X3", "kind": "carded_page_off_sitemap",
+                           "value": "", "pages": carded_off_sitemap,
+                           "count": len(carded_off_sitemap)})
+    advisories.sort(key=lambda a: (a["law"], a["value"]))
     return {
         "schema": SCHEMA, "site": str(site), "sitemap": str(sitemap),
         "sitemap_locs": len(locs), "unmapped_locs": unmapped,
@@ -223,6 +265,17 @@ def render_md(p: Dict[str, Any]) -> str:
                   "| law | kind | pages | value |", "|---|---|---|---|"]
         lines += [f"| {a['law']} | {a['kind']} | {a['count']} | `{a['value']}` |"
                   for a in p["advisories"]]
+        x3 = [a for a in p["advisories"] if a["law"] == "X3"]
+        if x3:
+            lines += ["", "### X3 carded pages absent from the sitemap", "",
+                      "Complete share card, no sitemap `<loc>`. This is a "
+                      "missing DISCOVERY HINT, not proven unreachability: "
+                      "Google states a properly-linked page is usually "
+                      "discovered without a sitemap "
+                      "(developers.google.com/search/docs/crawling-indexing/"
+                      "sitemaps/overview), so check inbound links before "
+                      "treating a row as lost. W175 owns the orphan law.", ""]
+            lines += [f"- `{r}`" for r in x3[0]["pages"]]
     lines += ["", "## Non-public pages (census)", ""]
     lines += [f"- `{r}`" for r in p["non_public_pages"]]
     return "\n".join(lines) + "\n"

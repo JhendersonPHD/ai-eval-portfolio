@@ -14,8 +14,8 @@ window.OG_CUE_JS_BUDGET_DATA = {
   "advisories_total": 3,
   "sources_total_bytes": 4021,
   "n_parity_scripts": 12,
-  "parity_scripts_lines_total": 6800,
-  "parity_scripts_bytes_total": 284041,
+  "parity_scripts_lines_total": 6853,
+  "parity_scripts_bytes_total": 287357,
   "census_note": {
     "site_html_files_scanned": 120,
     "includes_untracked_fragment": "site/page.html",
@@ -317,9 +317,9 @@ window.OG_CUE_JS_BUDGET_DATA = {
       "name": "check_social_card_completeness.py",
       "group": "scripts",
       "tag": "W248",
-      "lines": 263,
-      "bytes": 11848,
-      "purpose": "Checks sitemap-listed public pages for complete OG, Twitter card, and canonical metadata plus shared-image advisories (X1).",
+      "lines": 316,
+      "bytes": 15164,
+      "purpose": "Checks sitemap-listed public pages for complete OG, Twitter card, and canonical metadata plus shared-image advisories (X1) and the X3 carded-page-off-sitemap advisory.",
       "command": "python3 scripts/check_social_card_completeness.py --site site --sitemap site/sitemap.xml --json"
     },
     {
