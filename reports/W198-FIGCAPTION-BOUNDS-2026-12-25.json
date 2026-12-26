@@ -1,0 +1,112 @@
+{
+  "axes": {
+    "advisory": [
+      "A1"
+    ],
+    "clarity": [
+      "C1",
+      "C2"
+    ],
+    "length": [
+      "L1",
+      "L2"
+    ],
+    "placement": [
+      "F1",
+      "F2",
+      "F3",
+      "F4"
+    ]
+  },
+  "bounds": {
+    "basis": "editorial lane ceiling chosen against the live distribution; NO standard fixes a figcaption length",
+    "max_chars": 300,
+    "min_chars": 20,
+    "spec_basis": "https://html.spec.whatwg.org/multipage/grouping-content.html#the-figure-element ; https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Elements/figure"
+  },
+  "clean_axes": {
+    "C2": 0,
+    "F1": 0,
+    "F2": 0,
+    "F3": 0,
+    "F4": 0,
+    "L2": 0,
+    "note": "placement laws pass on all 287 live figures; asserted in test_wave198 pin 5"
+  },
+  "gap_proof": {
+    "fired_by_this_cli_only": [
+      {
+        "detail": "<span>...OpenTelemetry GenAI traces</span><span>12 s ...</span> -> textContent 'GenAI traces12 s'; 55 instances across 15 pages, incl. index.html x24 and architecture-map.html x18",
+        "law": "C1",
+        "where": "site/agent-zombie-trace-walkthrough.html:109"
+      },
+      {
+        "detail": "495 chars over the 300 ceiling (3 more on that page, 2 elsewhere)",
+        "law": "L1",
+        "where": "site/case-studies/qwen4-3toad-mtp-cache-agent914.html:330"
+      },
+      {
+        "detail": "figure with 1 child and no figcaption",
+        "law": "A1",
+        "where": "site/architecture-map.html:254"
+      }
+    ],
+    "why_unowned": "portfolio_img_alt_quality_cli.py reads figcaption only to compare against alt (A2); check_alt_text_quality.py names figcaption as a prose channel but never inspects one; check_walkthrough_hook_parity.py and build_architecture_map.py emit captions. No script measured placement, glued textContent or length. Census 2026-12-25: 287 figure / 286 figcaption, chars min 44 p50 99 p90 165 max 495."
+  },
+  "generated_utc": "2026-12-26T01:27:22Z",
+  "lane": "mm2_visual_media_qa",
+  "live": {
+    "captions": 286,
+    "figures": 287,
+    "html_files": 140,
+    "max": 495,
+    "min": 44,
+    "p50": 99,
+    "p90": 165
+  },
+  "live_results_w198": {
+    "advisories": 1,
+    "by_law": {
+      "A1": 1,
+      "C1": 55,
+      "L1": 5
+    },
+    "errors": 60,
+    "l1_pages": [
+      "case-studies/qwen4-3toad-mtp-cache-agent914.html:139",
+      "case-studies/qwen4-3toad-mtp-cache-agent914.html:255",
+      "case-studies/qwen4-3toad-mtp-cache-agent914.html:330",
+      "case-studies/rdna4-moe-speculative-inference-failover.html:193",
+      "case-studies/zero-flicker-viseme-motion-graph-avatar.html:210"
+    ],
+    "pages_with_findings": 18,
+    "placement_breaches": 0,
+    "rc": 1,
+    "top_pages": {
+      "agent-zombie-trace-walkthrough.html": 1,
+      "architecture-map.html": 18,
+      "coordinate-ruler-perceptual-gate.html": 1,
+      "cua-ruler-bench-walkthrough.html": 1,
+      "index.html": 24
+    }
+  },
+  "locks": {
+    "external_jobs_submitted": 0,
+    "git_push": 0,
+    "site_page_html_touched": false,
+    "spend_usd": 0.0,
+    "tmp_path_fixtures_only": true
+  },
+  "schema": "l3-portfolio/figcaption-bounds-report/v1",
+  "tests": "tests/test_wave198_figcaption_bounds.py",
+  "tool": "scripts/check_figcaption_bounds.py",
+  "verification": {
+    "adjacent": "25 passed in 0.78s (W198 + W129 img-alt + W197 srcset-sizes + srcset-coverage + W128 svg-viewbox)",
+    "determinism": "--json-out/--md-out byte-equal across two runs",
+    "pins": "5 passed in 0.66s",
+    "ruff": "All checks passed",
+    "sfw": "fail-closed rc 3, aborts before any artifact is written",
+    "wide_bounds": "--max-chars 500 --min-chars 0 -> by_law {A1:1, C1:55}: L1 is flag-driven, not hard-coded"
+  },
+  "wave": 198
+}
