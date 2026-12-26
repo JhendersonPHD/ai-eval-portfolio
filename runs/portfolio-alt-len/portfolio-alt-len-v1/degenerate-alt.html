@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- W238 mm2 fixture: V-laws. Degenerate alt values that word-counting tools
+     score as "substantive alt text" because they measure the RAW attribute.
+     Expected: V1 x3 (raw invisible chars, entity-encoded ZWSPs, soft-hyphen
+     entities), V2 x2 (single space, three spaces), V3 x2 (dashes, ellipsis).
+     NOT expected: V1 on the padded-but-real alt (text survives stripping). -->
+<html lang="en"><head><title>degenerate alts</title></head><body>
+<h1>Phantom and null-adjacent alt values</h1>
+
+<p>An alt made of invisible characters only: raw length is 3, AT reads
+nothing. str.strip() will not remove these; this is the phantom class.</p>
+<img src="zwsp-a.png" alt="​‌‍">
+
+<p>The padded-but-real case: sloppy paste, yet the text survives, so V1 must
+NOT fire on it.</p>
+<img src="zwsp-pad.png" alt="​Product​ ‎Launch​ ">
+
+<p>The same trick written as entities, which defeats W146&#8217;s hand-rolled
+five-entry entity list entirely.</p>
+<img src="zwsp-entity.jpg" alt="&#8203;&#8203;&#8203;">
+
+<p>Soft hyphen is also not stripped by str.strip().</p>
+<img src="softhyphen.png" alt="&shy;&shy;&shy;">
+
+<p>Whitespace-only alt is a different authoring failure from alt=&quot;&quot;:
+WAI warns a space inside alt may fail to hide the image.</p>
+<img src="ws1.png" alt=" ">
+<img src="ws2.png" alt="   ">
+
+<p>Punctuation-only alt is a visible glyph that announces nothing.</p>
+<img src="dash.png" alt="---">
+<img src="dots.png" alt="...">
+
+<p>Fully compliant decorative images that must produce NO findings here:</p>
+<img src="rule.png" alt="">
+<img src="bare.png" alt>
+<img src="spacer.gif" alt="" role="presentation">
+<img src="deco.png" alt="decorative text ignored by role" role="none">
+<img src="hidden.png" alt="hidden from AT" aria-hidden="true">
+
+<!-- markup that looks like a bad image inside a comment is not scanned -->
+<!-- <img src="commented.png" alt="&#8203;"> -->
+<script>
+  // markup inside script text is not scanned either:
+  var probe = '<img src="js.png" alt="   ">';
+  var phantom = "<img src='js2.png' alt='\u200b'>";
+</script>
+<style>.x::after { content: "<img src='css.png' alt=''>"; }</style>
+</body></html>

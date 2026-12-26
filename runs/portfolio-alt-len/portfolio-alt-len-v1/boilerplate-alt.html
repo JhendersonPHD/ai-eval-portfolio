@@ -1,0 +1,61 @@
+<!doctype html>
+<!-- W238 mm2 fixture: Y-laws. Boilerplate phrasing that one anchored regex
+     cannot see, plus title/alt redundancy. Expected: Y1 x4 ("A chart
+     showing", "Hero image of", "This is a photo of", "Graphic depicting"),
+     Y2 x1 (embedded ", photo of" after a real subject), Y3 x3 ("Stock
+     photo", ".jpg", "© Acme Logistics"), Y4 x1 (stem "overview diagram" on 4
+     alts), Y5 x2 (title repeats alt, incl. the entity/case-folded pair).
+     NOT expected: Y1 on "Board of directors", "Cup of coffee", "Latency
+     heatmap showing". -->
+<html lang="en"><head><title>boilerplate</title></head><body>
+<h1>Phrasing the anchored regex misses</h1>
+
+<p>Article + role noun + joiner is boilerplate ("A chart showing"); an
+article followed by a real subject ("An engineer") is not — no role noun.</p>
+<img src="a.png" alt="An engineer reviewing a release dashboard">
+<img src="b.png" alt="A chart showing median latency by region">
+
+<p>Two and three-word lead-ins that never match a role-noun anchor.</p>
+<img src="c.png" alt="Hero image of the new onboarding flow">
+<img src="d.png" alt="This is a photo of the team offsite">
+<img src="e.png" alt="Graphic depicting the request lifecycle">
+
+<p>The role noun buried mid-string: the description is fine, the clause is
+decorative filler that AT must speak.</p>
+<img src="f.png" alt="Median latency fell 72% after the sweep, photo of the dashboard panel">
+
+<p>Trailing stock-photo and copyright noise: nothing here describes the image.</p>
+<img src="g.png" alt="Warehouse aisle with labelled shelving Stock photo">
+<img src="h.png" alt="Warehouse loading bay at dusk © Acme Logistics">
+<img src="i.png" alt="Warehouse rooftop array banner.jpg">
+
+<p>Y4: four alts on this page share the stem "Overview diagram" — Q6 only
+catches exact duplicates, so templated-but-varied text passes it.</p>
+<img src="j1.png" alt="Overview diagram of the ingest pipeline">
+<img src="j2.png" alt="Overview diagram of the replay path">
+<img src="j3.png" alt="Overview diagram of the scoring service">
+<img src="j4.png" alt="Overview diagram, storage tier layout">
+
+<p>Y5: title repeats alt, so AT speaks the same sentence twice.</p>
+<img src="k.png" alt="Deployment timeline for release 2026.11" title="Deployment timeline for release 2026.11">
+
+<p>Y5 with entity case-folding: the title uses &amp; and mixed case, the alt
+uses the raw ampersand — a naive byte compare would call these different.</p>
+<img src="l.png" alt="Sales &amp; margin breakdown" title="Sales &amp; Margin Breakdown">
+
+<p>Non-firing controls: the joiner is a preposition, not a role verb, and
+"showing" is doing real descriptive work here.</p>
+<img src="m.png" alt="Board of directors at the annual meeting">
+<img src="n.png" alt="Cup of coffee on a desk beside a printed incident report">
+<img src="o.png" alt="Latency heatmap showing p95 by region and hour">
+
+<p>area + input-image are alt-bearing kinds the img-only checkers skip
+entirely.</p>
+<map name="site">
+  <area shape="rect" coords="0,0,80,40" href="/docs" alt="Image map region for documentation">
+</map>
+<form><input type="image" src="search.png" alt="Submit the search form"></form>
+
+<p>Not an alt-bearing image: a link wrapped around an image with no alt.</p>
+<a href="/report"><img src="p.png" alt=""></a>
+</body></html>
