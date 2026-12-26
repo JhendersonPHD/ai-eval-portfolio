@@ -55,6 +55,22 @@ Census, never findings: ``unresolved_refs`` (a reference with no file on disk
 ``ref_pages`` (cache-reuse signal). Each asset is counted once per page no
 matter how many times the page references it.
 
+W347 adds two census surfaces on that same once-per-page basis; neither is a
+finding and neither moves rc:
+  ``pages[].requests``   distinct navigation requests per Lighthouse
+        ``resourceType`` (document/script/stylesheet/image/…). The raw tag
+        count overstates what the browser fetches, so this follows the
+        ``seen`` dedup: a page that names one 300 KB bundle twelve times
+        reports ``js: 1``. ``html`` is always 1 — the document is request #1.
+  ``resource_census`` + ``site_unique_bytes``  site-wide count and bytes per
+        kind, every distinct file counted ONCE. ``site_eager_bytes`` is a
+        per-page SUM, so an asset linked from 50 pages inflates it 50x; the
+        unique figure is what the origin stores and what a cold cache pulls.
+        Grounding: the Lighthouse budget format keys every row on
+        ``resourceType`` with BOTH ``requestCount`` and ``transferSize``
+        (unlighthouse.dev/learn-lighthouse/lighthouse-ci/budgets,
+        bitsofco.de/your-first-performance-budget-with-lighthouse/).
+
 Deterministic: no clock, no randomness; findings sort by
 ``(page, law, asset)``. Schema ``l3-portfolio/page-asset-weight/v1``.
 Exit codes (fail-closed, W259/W262/W346/W247/W248 convention): ``0`` clean ·
@@ -217,6 +233,12 @@ def audit_site(site: Path, max_asset_kb: int = DEFAULT_MAX_ASSET_KB,
         rel = page.relative_to(site).as_posix()
         text = page.read_text(encoding="utf-8", errors="replace")
         buckets = {load: {k: 0 for k in KINDS} for load in ("eager", "deferred")}
+        # W347 census: distinct REQUESTS per kind per page. The browser fetches
+        # a given file once per navigation even when the markup names it five
+        # times, so the count follows the same once-per-page dedup as the bytes
+        # (`seen` below) rather than the raw tag count. The document itself is a
+        # request too (Lighthouse resourceType "document").
+        requests = {k: 0 for k in KINDS}
         seen: Dict[str, str] = {}
         page_refs = 0
         for ref in iter_refs(text):
@@ -233,6 +255,7 @@ def audit_site(site: Path, max_asset_kb: int = DEFAULT_MAX_ASSET_KB,
             size = target.stat().st_size
             kind = kind_of(target)
             buckets[ref["load"]][kind] += size
+            requests[kind] += 1
             rec = assets.setdefault(key, {"asset": key, "kind": kind,
                                           "bytes": size, "pages": [], "loads": []})
             rec["pages"].append(rel)
@@ -250,6 +273,7 @@ def audit_site(site: Path, max_asset_kb: int = DEFAULT_MAX_ASSET_KB,
         html_bytes = page.stat().st_size
         inline_bytes = sum(len(m.group(2).encode("utf-8"))
                            for m in _INLINE_RE.finditer(text))
+        requests["html"] = 1  # the document is navigation request #1
         eager_total = html_bytes + sum(buckets["eager"].values())
         deferred_total = sum(buckets["deferred"].values())
         if eager_total > eager_limit:
@@ -259,7 +283,7 @@ def audit_site(site: Path, max_asset_kb: int = DEFAULT_MAX_ASSET_KB,
                              "line": 0, "tag": "page"})
         rows.append({"page": rel, "html_bytes": html_bytes,
                      "inline_bytes": inline_bytes, "refs": page_refs,
-                     "assets": len(seen),
+                     "assets": len(seen), "requests": requests,
                      "eager": buckets["eager"], "deferred": buckets["deferred"],
                      "eager_total": eager_total,
                      "deferred_total": deferred_total,
@@ -274,6 +298,20 @@ def audit_site(site: Path, max_asset_kb: int = DEFAULT_MAX_ASSET_KB,
     over = sorted((a for a in assets.values() if a["bytes"] > asset_limit),
                   key=lambda a: (-a["bytes"], a["asset"]))
     site_eager = sum(r["eager_total"] for r in rows)
+    # W347 resource census (Lighthouse budgets key on resourceType +
+    # requestCount + transferSize). `site_eager_bytes` above is a per-page
+    # SUM, so a shared 250 KiB bundle linked from 50 pages inflates it 50x;
+    # this census counts every distinct file once, which is what the origin
+    # actually stores and what a cold cache actually pulls. Census only:
+    # never a finding, never moves rc.
+    census = {k: {"count": 0, "bytes": 0} for k in KINDS}
+    for rec in assets.values():
+        slot = census[rec["kind"]]
+        slot["count"] += 1
+        slot["bytes"] += rec["bytes"]
+    census["html"]["count"] = len(rows)
+    census["html"]["bytes"] += sum(r["html_bytes"] for r in rows)
+    site_unique = sum(slot["bytes"] for slot in census.values())
     return {
         "schema": SCHEMA, "site": str(site),
         "max_asset_kb": max_asset_kb, "max_eager_kb": max_eager_kb,
@@ -284,6 +322,8 @@ def audit_site(site: Path, max_asset_kb: int = DEFAULT_MAX_ASSET_KB,
                    for law in ("A1", "P1")},
         "over_limit_assets": over,
         "site_eager_bytes": site_eager,
+        "site_unique_bytes": site_unique,
+        "resource_census": census,
         "max_page_eager_bytes": max((r["eager_total"] for r in rows), default=0),
         "clean": not findings,
     }
@@ -305,9 +345,33 @@ def render_md(p: Dict[str, Any]) -> str:
         f"{p['unresolved_refs']}",
         f"- site eager bytes: {_kib(p['site_eager_bytes'])} KiB · heaviest page "
         f"eager: {_kib(p['max_page_eager_bytes'])} KiB",
+        f"- site UNIQUE bytes (every distinct file once): "
+        f"{_kib(p['site_unique_bytes'])} KiB — the per-page eager sum above "
+        f"counts a shared asset once per page that links it",
+        "",
+        "## Resource census (Lighthouse resourceType, distinct files)", "",
+        "| resourceType | files | KiB |", "|---|---|---|",
+    ]
+    for kind, slot in sorted(p["resource_census"].items(),
+                             key=lambda kv: (-kv[1]["bytes"], kv[0])):
+        lines.append(f"| {kind} | {slot['count']} | {_kib(slot['bytes'])} |")
+    lines += [
+        "",
         f"- **findings: {len(p['findings'])}** (A1 {p['by_law']['A1']} · "
         f"P1 {p['by_law']['P1']}) · advisories (rc-neutral): "
         f"{len(p['advisories'])}",
+        "",
+        "## Per-page requests (distinct files fetched, heaviest eager first)",
+        "",
+        "| page | document | script | stylesheet | image | media | font |",
+        "|---|---|---|---|---|---|---|",
+    ]
+    for r in p["pages"]:
+        q = r["requests"]
+        lines.append(f"| `{r['page']}` | {q['html']} | {q['js']} | "
+                     f"{q['css']} | {q['image']} | {q['video']} | "
+                     f"{q['font']} |")
+    lines += [
         "",
         "## Per-page ledger (heaviest eager first)", "",
         "| page | html | eager css | eager js | eager img | eager video | "

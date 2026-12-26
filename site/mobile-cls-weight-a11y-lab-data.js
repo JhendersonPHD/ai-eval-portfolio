@@ -1,6 +1,6 @@
 // mobile-cls-weight-a11y-lab-data.js — PF-40 / W85-2 offline data bundle.
 // Schema: l3-portfolio/mobile-cls-weight-a11y-lab-data/v1.
-// Sources: 14 read-only stdlib CLI auditors in scripts/ (6,714 lines, 274,425 bytes)
+// Sources: 14 read-only stdlib CLI auditors in scripts/ (6,778 lines, 277,929 bytes)
 // plus reports/contrast-pair-audit.json (W181 fixture) and live PF-40 palette check.
 // Note: // line comments only (no block comments anywhere in this file).
 // Zero external URLs, zero local home paths, zero raw mailto addresses, zero private IPs.
@@ -11,8 +11,8 @@ window.MOBILE_CLS_WEIGHT_A11Y_DATA = {
   "generated_date": "2026-12-25",
   "pii_paths": 0,
   "n_scripts": 14,
-  "scripts_lines_total": 6714,
-  "scripts_bytes_total": 274425,
+  "scripts_lines_total": 6778,
+  "scripts_bytes_total": 277929,
   "census_note": {
     "site_html_scanned": 123,
     "includes_untracked_fragment": "site/page.html",
@@ -37,8 +37,8 @@ window.MOBILE_CLS_WEIGHT_A11Y_DATA = {
       "name": "check_page_asset_weight.py",
       "dir": "scripts",
       "tag": "W249",
-      "lines": 382,
-      "bytes": 17814,
+      "lines": 446,
+      "bytes": 21318,
       "rc": 1,
       "summary": "Per-page HTML/CSS/JS/image eager vs deferred Core Web Vitals budget",
       "cmd": "python3 scripts/check_page_asset_weight.py --json --quiet"

@@ -96,8 +96,8 @@ def test_14_scripts_exact_parity_and_live_metrics():
     assert data["wave"] == "W85-2"
     assert data["pii_paths"] == 0
     assert data["n_scripts"] == 14
-    assert data["scripts_lines_total"] == 6714
-    assert data["scripts_bytes_total"] == 274425
+    assert data["scripts_lines_total"] == 6778
+    assert data["scripts_bytes_total"] == 277929
     assert data["census_note"]["includes_untracked_fragment"] == "site/page.html"
     assert data["census_note"]["mobile_default_pages"] == 7
 
