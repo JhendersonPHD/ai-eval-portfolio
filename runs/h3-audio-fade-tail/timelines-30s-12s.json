@@ -1,0 +1,69 @@
+{
+  "schema": "w2027.l3.h3-audio-fade-tail/v1",
+  "provenance": "AUTHORED fixture, not measured. The lane corpus (notes/video-storyboard*-30s.json, site/media/videos/manifest.json, site/media/hooks/hooks.json) carries clip durations, narration word counts and shot windows but NO audio timeline, fade or gain data — verified by scanning every board key and both manifests before writing this file. Clip ids, durations and slugs below are copied from the real manifests; the track envelopes are plausible authored values chosen to exercise each law of scripts/h3_audio_fade_tail_cli.py. Nothing here was decoded from an mp4.",
+  "duration_sources": {
+    "hero-project-overview-30s": "site/media/videos/manifest.json duration_s 30.0",
+    "cs16-cua-grounding-30s": "site/media/videos/manifest.json duration_s 30.0",
+    "otel-genai-trace-silent-zombie-30s": "site/media/videos/manifest.json duration_s 30.0",
+    "eval-monitor-studio-30s": "site/media/videos/manifest.json duration_s 30.0",
+    "jepa-world-model-latent-prediction-eval-30s": "site/media/videos/manifest.json duration_s 30.0",
+    "mcp-firewall-scan-h3-hook-12s": "site/media/videos/manifest.json duration_s 12.25 (backend minimax-h3-ref2v-turbo-4step)"
+  },
+  "expect": {
+    "clean_clip": "hero-project-overview-30s",
+    "laws_exercised": ["G1", "F1", "T1", "T2", "F2", "V1", "M1", "M2"]
+  },
+  "clips": [
+    {
+      "id": "hero-project-overview-30s",
+      "duration_s": 30.0,
+      "tracks": [
+        {"id": "bed", "kind": "music", "start_s": 0.0, "end_s": 30.0, "fade_in_s": 0.5, "fade_out_s": 2.0, "gain_db": -18.0, "duck_db": -6.0},
+        {"id": "narration", "kind": "vo", "start_s": 0.8, "end_s": 27.5, "fade_in_s": 0.02, "fade_out_s": 0.08, "gain_db": -6.0},
+        {"id": "stamp", "kind": "sfx", "start_s": 27.6, "end_s": 29.4, "fade_in_s": 0.0, "fade_out_s": 0.05, "gain_db": -12.0}
+      ]
+    },
+    {
+      "id": "cs16-cua-grounding-30s",
+      "duration_s": 30.0,
+      "tracks": [
+        {"id": "bed", "kind": "music", "start_s": 0.0, "end_s": 30.0, "fade_in_s": 0.4, "fade_out_s": 0.0, "gain_db": -14.0, "duck_db": -2.0},
+        {"id": "narration", "kind": "vo", "start_s": 0.6, "end_s": 29.7, "fade_in_s": 0.02, "fade_out_s": 0.05, "gain_db": -6.0}
+      ]
+    },
+    {
+      "id": "otel-genai-trace-silent-zombie-30s",
+      "duration_s": 30.0,
+      "tracks": [
+        {"id": "bed", "kind": "music", "start_s": 0.0, "end_s": 30.0, "fade_in_s": 0.5, "fade_out_s": 2.5, "gain_db": -20.0, "duck_db": 0.0},
+        {"id": "narration", "kind": "vo", "start_s": 1.0, "end_s": 26.0, "fade_in_s": 0.02, "fade_out_s": 0.1, "gain_db": -8.0},
+        {"id": "seal", "kind": "sfx", "start_s": 26.5, "end_s": 30.0, "fade_in_s": 0.0, "fade_out_s": 0.01, "gain_db": -10.0}
+      ]
+    },
+    {
+      "id": "eval-monitor-studio-30s",
+      "duration_s": 30.0,
+      "tracks": [
+        {"id": "sting", "kind": "music", "start_s": 2.0, "end_s": 5.0, "fade_in_s": 1.0, "fade_out_s": 3.0, "gain_db": -16.0},
+        {"id": "narration", "kind": "vo", "start_s": 6.0, "end_s": 24.0, "fade_in_s": 0.02, "fade_out_s": 0.1, "gain_db": -6.0}
+      ]
+    },
+    {
+      "id": "jepa-world-model-latent-prediction-eval-30s",
+      "duration_s": 30.0,
+      "tracks": [
+        {"id": "bed", "kind": "music", "start_s": 0.0, "end_s": 31.5, "fade_in_s": 0.5, "fade_out_s": 2.0, "gain_db": -18.0, "duck_db": -6.0},
+        {"id": "narration", "kind": "vo", "start_s": 0.8, "end_s": 26.0, "fade_in_s": 0.02, "fade_out_s": 0.1, "gain_db": -6.0}
+      ]
+    },
+    {
+      "id": "mcp-firewall-scan-h3-hook-12s",
+      "duration_s": 12.25,
+      "tracks": [
+        {"id": "bed", "kind": "music", "start_s": 0.0, "end_s": 12.25, "fade_in_s": 0.0, "fade_out_s": 1.5, "gain_db": -18.0, "duck_db": -8.0},
+        {"id": "narration", "kind": "vo", "start_s": 0.3, "end_s": 12.2, "fade_in_s": 0.02, "fade_out_s": 0.06, "gain_db": -4.0},
+        {"id": "tick", "kind": "sfx", "start_s": 3.0, "end_s": 3.4, "fade_in_s": 0.0, "fade_out_s": 0.0, "gain_db": -14.0}
+      ]
+    }
+  ]
+}
