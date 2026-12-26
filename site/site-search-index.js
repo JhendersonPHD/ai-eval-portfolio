@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-117 flagship hubs, interactive evaluation labs (PF-12..PF-56) & reference pages"
+    "Wave 17-123 flagship hubs, interactive evaluation labs (PF-12..PF-59) & reference pages"
   ],
-  "count": 112,
+  "count": 115,
   "entries": [
     {
       "id": "home",
@@ -2134,6 +2134,100 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "oss-rag-cua-h3-showcase-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "picture-svg-srcset-figcaption-a11y-lab",
+      "title": "Picture Format-Ladder, SVG Role/Title, Responsive Srcset/Sizes & Figcaption A11y Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-57 / W119-2) backed by W194-W198 reports and 7 read-only stdlib CLIs in scripts/ (2,858L / 119,051B): picture format-ladder verifier (13 ranked codecs, O1-O5/A1-A2), static + runtime CDATA SVG role/title conformance (200 static + 12 runtime roots, 0 errors), responsive srcset/sizes viewport matrix (site/ clean, tools/ 2 live R1 proofs), and figcaption placement, glued-word (55 C1), and length-bounds auditor (287 figures, 5 L1, 1 A1).",
+      "tags": [
+        "picture",
+        "format ladder",
+        "avif",
+        "webp",
+        "svg",
+        "role",
+        "title",
+        "cdata",
+        "srcset",
+        "sizes",
+        "figcaption",
+        "a11y",
+        "w194",
+        "w195",
+        "w197",
+        "w198",
+        "w336",
+        "pf-57",
+        "wave 119",
+        "interactive"
+      ],
+      "href": "picture-svg-srcset-figcaption-a11y-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "og-jsonld-webvitals-rel-heading-css-lab",
+      "title": "OG/JSON-LD Cross-Namespace Parity, WebVitals Budget, Rel Hygiene, Heading-Jump & CSS Var Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-58 / W121-2) uniting 7 read-only stdlib CLIs in scripts/ (2,522L / 106,231B across >= 211 inner scripts): OpenGraph to VideoObject JSON-LD cross-namespace parity (W330: 133 public pages, 3 X1, 21 X2, 14 X4), Lighthouse budget.json and CWV category headroom (W331: 141 pages, 78/141 pass 300/125, 1,396 KiB ratchet), external target=_blank rel hygiene (W337: 213 blank A1, 0 E1-E2) and heading jumps (W335: 2 live h1->h3), and CSS custom-property usage and dead-token graph (W338: 77 sheets, 11,190 sites, 0 F1-F2, 726 cross-file, 4 dead-in-CSS).",
+      "tags": [
+        "og",
+        "json-ld",
+        "videoobject",
+        "webvitals",
+        "lighthouse",
+        "budget.json",
+        "cwv",
+        "rel",
+        "noopener",
+        "noreferrer",
+        "heading jump",
+        "css custom properties",
+        "css var",
+        "dead token",
+        "w330",
+        "w331",
+        "w335",
+        "w337",
+        "w338",
+        "pf-58",
+        "wave 121",
+        "interactive"
+      ],
+      "href": "og-jsonld-webvitals-rel-heading-css-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "eval-pareto-ci-tiebreak-h3-telemetry-lab",
+      "title": "Eval Cost-Pareto, Leaderboard CI-Tiebreak, Prompt-Placeholder Audit & SFW H3 Telemetry Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-59 / W123-2, completing Wave 119-123 triad, >= 103 = 100% outer scripts baseline, and Cmd/Ctrl+K 112->115 sync) uniting 8 read-only stdlib CLIs (2,784L / 123,400B) and H3-CLIP-BITRATE-KEYFRAME-2026-12-25.json: W333 cost-per-correct Pareto frontier (27 JSONL, 220/2,199 usable rows, tokens basis, 1 frontier / 4 dominated), W332 leaderboard CI-tiebreak explorer (221 JSON, 8 metrics, Wilson and Student-t overlap tie bands), W334 prompt-template placeholder and str.format brace-trap auditor (223 JSON, 14 findings: 9 trap, 4 undeclared, 1 no-decl), and 5 SFW H3 clip telemetry gates (keyframe GOP 10.417s vs 5.0s, bitrate variance vs 1850 kbps, 10/10 uniform 24fps, 16 poster alts, 16 kebab slugs).",
+      "tags": [
+        "cost pareto",
+        "cost per correct",
+        "leaderboard",
+        "ci tiebreak",
+        "wilson",
+        "student-t",
+        "co-first",
+        "prompt placeholder",
+        "str.format",
+        "brace trap",
+        "h3 clips",
+        "keyframe gop",
+        "bitrate variance",
+        "fps consistency",
+        "poster alt",
+        "slug hygiene",
+        "w332",
+        "w333",
+        "w334",
+        "w193",
+        "w196",
+        "pf-59",
+        "wave 123",
+        "interactive",
+        "svg"
+      ],
+      "href": "eval-pareto-ci-tiebreak-h3-telemetry-lab.html",
       "category": "Labs"
     }
   ]
