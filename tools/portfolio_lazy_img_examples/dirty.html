@@ -1,0 +1,33 @@
+<!doctype html>
+<!-- W387 dirty fixture: exactly one instance of each of the four laws, plus a
+     second L1 and a second L3 so multiplicity is visible in by_law. -->
+<html lang="en"><head><title>Dirty</title></head><body>
+<section class="hero">
+  <!-- L1 instance 1: three high hints on one page (videos.html does this live) -->
+  <img src="/media/a.webp" width="600" height="338" fetchpriority="high" loading="lazy" alt="a">
+</section>
+<section>
+  <img src="/media/b.webp" width="600" height="338" fetchpriority="high" alt="b">
+  <img src="/media/c.webp" width="600" height="338" fetchpriority="HIGH" alt="c">
+  <!-- L2: the author thinks the winning source is lazy; the browser reads <img> -->
+  <picture>
+    <source srcset="/media/d.avif" loading="lazy" decoding="async" width="800" height="450">
+    <img src="/media/d.webp" width="800" height="450" alt="d">
+  </picture>
+  <picture>
+    <source srcset="/media/e.avif" fetchpriority="high">
+    <source srcset="/media/e-2x.avif" srcset="/media/e-3x.avif">
+    <img src="/media/e.webp" width="800" height="450" alt="e">
+  </picture>
+  <!-- L3 instance 1: eager first, lazy second -> browser loads EAGERLY, a
+       dict(attrs) read (W360/W345) sees lazy: the fail-open direction -->
+  <img src="/media/f.webp" width="320" height="180" loading="eager" loading="lazy" alt="f">
+  <!-- L3 instance 2: three fetchpriority values, first is the effective one -->
+  <img src="/media/g.webp" width="320" height="180" fetchpriority="low"
+       fetchpriority="high" fetchpriority="auto" alt="g">
+  <!-- L4: lazy buys nothing when the bytes are inline -->
+  <img src="data:image/svg+xml;base64,PHN2Zy8+" width="24" height="24" loading="lazy" alt="inline">
+  <!-- L4 second face: empty src -->
+  <img src="" width="24" height="24" loading="lazy" alt="placeholder">
+</section>
+</body></html>
