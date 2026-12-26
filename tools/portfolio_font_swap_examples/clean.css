@@ -1,0 +1,31 @@
+/* clean.css — W386 font-display policy corpus: ZERO findings (rc 0).
+   Four faces, three families, every value a valid CSS Fonts 4 keyword, one
+   descriptor per face, consistent policy per family. data: URI braces +
+   semicolons and the literal words font-display / fallback / block inside
+   comments produce no phantoms. */
+@font-face {
+  font-family: "Herald Serif";
+  src: url(data:font/woff2;base64,AAAA{BB};CC==) format("woff2");
+  font-weight: 400;
+  font-display: swap;
+}
+/* a comment mentioning font-display: block and the fallback keyword here
+   must never surface as a D1/D2/D3/D4 finding */
+@font-face {
+  font-family: 'Herald Serif';   /* same family as above -> same policy */
+  src: local("Herald Serif Bold"), url("herald-bold.woff2") format("woff2");
+  font-weight: 700;
+  font-display: SWAP;            /* case-insensitive keyword is valid */
+}
+@font-face {
+  font-family: Herald Mono;      /* unquoted single-token family normalizes */
+  src: url(herald-mono.woff2) format("woff2");
+  font-display: optional;
+}
+@font-face {
+  /* counted, NOT fired: `auto` is a valid keyword and W358 W3 / budget F2
+     own the FOIT-policy axis — census faces_effective_blocking only. */
+  font-family: "Herald Sans";
+  src: url(herald-sans.woff2) format("woff2");
+  font-display: auto;
+}

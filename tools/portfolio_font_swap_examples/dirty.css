@@ -1,0 +1,55 @@
+/* dirty.css — W386 font-display policy corpus: exactly one finding per law,
+   plus the fail-open proof the two existing hint tools miss. */
+
+/* D1 invalid_value — "swape" typo: check_webfont_hints.py W3 captures
+   ([A-Za-z-]+)="swape", it is NOT in {block,auto}, so W3 passes; the UA
+   however DROPS the whole declaration and the face behaves auto (FOIT). */
+@font-face {
+  font-family: "Grotesk Sans";
+  src: url(grotesk.woff2) format("woff2");
+  font-display: swape;
+}
+
+/* D1 second flavour + effective-last-valid interaction — "!important" makes
+   the value not a keyword; declaration dropped; face has no valid descriptor
+   so effective is auto, counted in faces_effective_blocking, not re-fired
+   by W358 W3 which saw the first match only. */
+@font-face {
+  font-family: "Grotesk Sans";
+  src: url(grotesk-med.woff2) format("woff2");
+  font-weight: 500;
+  font-display: swap !important;
+}
+
+/* D2 misplaced_declaration — font-display is a DESCRIPTOR, not a property:
+   browsers ignore it here, so this rule looks "handled" and is not. */
+:root {
+  --brand: #0b1;
+  font-display: swap;
+}
+
+/* D3 shadowed_declaration — W358/F1 regex reads the FIRST match ("swap"),
+   reports clean, and calls a FOITing face healthy; the cascade keeps the
+   LAST VALID declaration, so effective is block. */
+@font-face {
+  font-family: "Grotesk Sans";
+  src: url(grotesk-bold.woff2) format("woff2");
+  font-weight: 700;
+  font-display: swap;
+  font-display: block;
+}
+
+/* D4 family_policy_split — "Slate Serif": regular declares swap (line 41),
+   bold declares nothing -> effective auto. Mixed policies in one family =
+   bold runs FOIT while body text does not; W203 parity compares weight /
+   style / unicode-range only and never sees it. */
+@font-face {
+  font-family: "Slate Serif";
+  src: url(slate-regular.woff2) format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Slate Serif";
+  src: url(slate-bold.woff2) format("woff2");
+  font-weight: 700;
+}
