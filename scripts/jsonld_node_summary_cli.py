@@ -63,6 +63,14 @@ Usage::
     python3 scripts/jsonld_node_summary_cli.py --json                # payload
     python3 scripts/jsonld_node_summary_cli.py --out reports/jsonld-node-summary.md
     python3 scripts/jsonld_node_summary_cli.py --root site --pattern "**/*.html"
+    python3 scripts/jsonld_node_summary_cli.py --types VideoObject,Person   # slice
+    python3 scripts/jsonld_node_summary_cli.py site/index.html site/videos.html
+
+W344 (2026-12-26) slice axes: positional ``pages`` replace the glob with an
+explicit page list, ``--types`` keeps only nodes whose ``@type`` set intersects
+the allow-list. Both narrow the node/rollup/identity view; the block census
+(``blocks`` / ``blocks_unparseable``) stays filter-blind, since "which blocks
+exist" is a corpus fact independent of which nodes you asked to read.
 """
 from __future__ import annotations
 
@@ -74,7 +82,7 @@ from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Sequence, Tuple
 
-SCHEMA = "ai-eval-portfolio/jsonld-node-summary/v1"
+SCHEMA = "ai-eval-portfolio/jsonld-node-summary/v2"
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "site"
 BANNED = ("/home/jonathon/ZWork", "/home/jonathon/Probate")
 NAME_KEYS = ("name", "headline", "title")
@@ -166,10 +174,22 @@ def _cell(text: str) -> str:
     return (text or "").replace("|", "\\|").replace("\n", " ")
 
 
-def scan(root: Path, pattern: str = "**/*.html") -> Dict[str, Any]:
-    """Build the full payload. Never writes, never mutates."""
-    pages = sorted((p for p in root.glob(pattern) if p.is_file()),
-                   key=lambda p: p.relative_to(root).as_posix())
+def scan(root: Path, pattern: str = "**/*.html", *,
+         paths: Optional[Sequence[Path]] = None,
+         types: Optional[Sequence[str]] = None) -> Dict[str, Any]:
+    """Build the full payload. Never writes, never mutates.
+
+    ``paths`` swaps the glob for an explicit page list (callers validate that
+    each entry resolves inside ``root``); ``types`` is an @type allow-list —
+    nodes outside it are not listed, counted, rolled up, or fed to the
+    identity laws, so a filtered run audits one slice of the graph.
+    """
+    type_filter = set(types) if types else None
+    if paths is not None:
+        pages = sorted(paths, key=lambda p: p.relative_to(root).as_posix())
+    else:
+        pages = sorted((p for p in root.glob(pattern) if p.is_file()),
+                       key=lambda p: p.relative_to(root).as_posix())
     fragments_skipped = 0
     blocks_total = 0
     blocks_unparseable = 0
@@ -203,6 +223,8 @@ def scan(root: Path, pattern: str = "**/*.html") -> Dict[str, Any]:
                 continue
             for path, depth, node in iter_typed(data):
                 types = type_members(node)
+                if type_filter is not None and not (set(types) & type_filter):
+                    continue
                 ident = node.get("@id")
                 ident = ident.strip() if isinstance(ident, str) else ""
                 row = {
@@ -290,6 +312,11 @@ def scan(root: Path, pattern: str = "**/*.html") -> Dict[str, Any]:
         "properties": [[k, v["props"][k]] for k in sorted(v["props"])],
     } for t, v in sorted(rollup.items())]
 
+    filters = {
+        "types": sorted(type_filter) if type_filter else [],
+        "pages": ([p.relative_to(root).as_posix() for p in pages]
+                  if paths is not None else []),
+    }
     return {
         "schema": SCHEMA,
         "root": str(root),
@@ -304,6 +331,7 @@ def scan(root: Path, pattern: str = "**/*.html") -> Dict[str, Any]:
         "pages": page_rows,
         "type_rollup": type_rollup,
         "findings": findings,
+        "filters": filters,
     }
 
 
@@ -327,6 +355,14 @@ def render_md(payload: Dict[str, Any]) -> str:
                f"({payload['blocks_unparseable']} unparseable — census only)")
     out.append(f"- typed nodes: {payload['nodes']} "
                f"({payload['declared']} declared, {payload['embedded']} embedded)")
+    flt = payload.get("filters") or {}
+    if flt.get("types"):
+        out.append(f"- type filter: {', '.join(flt['types'])} — node counts and "
+                   f"the rollup describe this slice only; block census is "
+                   f"filter-blind")
+    if flt.get("pages"):
+        out.append(f"- explicit pages: {', '.join(flt['pages'])} — the glob "
+                   f"was bypassed for these files")
     out.append("")
     out.append("## Per-page summary")
     out.append("")
@@ -396,6 +432,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="site root to scan (default: ../site)")
     parser.add_argument("--pattern", default="**/*.html",
                         help="glob under --root (default: **/*.html)")
+    parser.add_argument("pages", nargs="*", type=Path,
+                        help="explicit HTML pages under --root (bypasses --pattern)")
+    parser.add_argument("--types", default="",
+                        help="comma-separated @type allow-list; slices the "
+                             "node/rollup/identity view (block census stays "
+                             "filter-blind)")
     parser.add_argument("--out", type=Path, help="write Markdown here")
     parser.add_argument("--json-out", type=Path, help="write JSON payload here")
     parser.add_argument("--json", action="store_true",
@@ -406,7 +448,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                         help="suppress stdout report")
     args = parser.parse_args(argv)
 
-    root = args.root
+    root = args.root.resolve()
     if any(str(root).startswith(b) for b in BANNED):
         print(f"jsonld-node-summary: banned tree, nothing read: {root}",
               file=sys.stderr)
@@ -420,9 +462,27 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                   file=sys.stderr)
             return 2
 
-    payload = scan(root, args.pattern)
+    resolved: List[Path] = []
+    for raw in args.pages:
+        # A relative page may be written under --root ("index.html") or from
+        # the caller's cwd ("site/index.html"); the first that exists wins.
+        candidates = [raw] if raw.is_absolute() else [root / raw, Path.cwd() / raw]
+        hit = next((c.resolve() for c in candidates if c.is_file()), None)
+        if hit is None:
+            print(f"jsonld-node-summary: page not found: {raw}",
+                  file=sys.stderr)
+            return 2
+        if not _inside(hit, root):
+            print(f"jsonld-node-summary: page outside root: {raw}",
+                  file=sys.stderr)
+            return 2
+        resolved.append(hit)
+    type_args = [t.strip() for t in args.types.split(",") if t.strip()]
+    payload = scan(root, args.pattern, paths=resolved or None,
+                   types=type_args or None)
     if not payload["pages_scanned"]:
-        print(f"jsonld-node-summary: no page matched {args.pattern!r} under {root}",
+        what = ("selected pages" if resolved else f"pattern {args.pattern!r}")
+        print(f"jsonld-node-summary: no HTML page matched {what} under {root}",
               file=sys.stderr)
         return 2
 

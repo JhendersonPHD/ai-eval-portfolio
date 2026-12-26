@@ -1,6 +1,6 @@
 """Pins for scripts/jsonld_node_summary_cli.py (Wave 324).
 
-Five pins, each targeting a claim the CLI makes:
+Seven pins, each targeting a claim the CLI makes:
 
 T1 depth-aware per-page node table: an ``@graph`` member stays depth 1
    (transparent container), an ``author``/``mainEntity`` property node is
@@ -15,7 +15,13 @@ T4 census-only boundaries: unparseable blocks, fragments, non-ld+json
    scripts and rawtext bodies never become rows or findings.
 T5 exit-code ladder + determinism: rc 0 clean, rc 2 usage (missing root,
    no page matched, output inside the scanned root), rc 3 banned tree with
-   nothing read, byte-identical md+json across runs.
+   nothing read, nothing written.
+T6 the W344 slice axes: explicit positional pages bypass the glob (outside
+   root and missing file are both rc 2), and ``--types`` is an @type
+   allow-list — node rows, counts and the rollup describe the slice while
+   the block census stays filter-blind, all recorded in ``filters``.
+T7 filtered determinism, and that the S1 identity law runs ACROSS the
+   explicitly-listed pages of a slice rather than per-file.
 """
 from __future__ import annotations
 
@@ -65,7 +71,7 @@ def test_t1_depth_aware_node_table(tmp_path: Path) -> None:
         ],
     }))
     payload = cli.scan(root)
-    assert payload["schema"] == "ai-eval-portfolio/jsonld-node-summary/v1"
+    assert payload["schema"] == "ai-eval-portfolio/jsonld-node-summary/v2"
     assert payload["pages_scanned"] == 1
     assert payload["blocks"] == 1
     assert payload["nodes"] == 4
@@ -170,3 +176,90 @@ def test_t5_exit_codes_and_determinism(tmp_path: Path) -> None:
                      str(inside)]) == 2
     assert not inside.exists()
     assert cli.main(["--root", "/home/jonathon/ZWork", "--quiet"]) == 3
+
+
+def test_t6_slice_axes_pages_and_types(tmp_path: Path) -> None:
+    root = tmp_path / "site"
+    _page(root, "index.html", _ld({
+        "@context": "https://schema.org", "@type": "WebPage", "name": "Home",
+        "mainEntity": {"@type": "VideoObject", "name": "Explainer"},
+        "about": {"@type": "Person", "name": "Ada"}}))
+    _page(root, "videos.html", _ld({
+        "@context": "https://schema.org", "@type": "VideoObject",
+        "name": "Second"}))
+    _page(root / "deep", "other.html", _ld({
+        "@context": "https://schema.org", "@type": "Person", "name": "Grace"}))
+    whole = cli.scan(root)
+    # index: WebPage+VideoObject+Person, videos: VideoObject, deep: Person
+    assert whole["nodes"] == 5
+    assert [p["page"] for p in whole["pages"]] == ["deep/other.html",
+                                                   "index.html", "videos.html"]
+    assert whole["filters"] == {"types": [], "pages": []}
+
+    only = cli.scan(root, types=["VideoObject"])
+    assert only["pages_scanned"] == 3          # pages still enumerated
+    assert only["nodes"] == 2                  # VideoObject declared x2
+    assert only["blocks"] == whole["blocks"]   # census filter-blind
+    assert only["blocks_unparseable"] == whole["blocks_unparseable"]
+    assert [e["type"] for e in only["type_rollup"]] == ["VideoObject"]
+    assert only["filters"]["types"] == ["VideoObject"]
+    assert only["filters"]["pages"] == []
+    index_view = {p["page"]: p for p in only["pages"]}["index.html"]
+    assert index_view["nodes"] == 1            # mainEntity only
+    assert [r["path"] for r in index_view["rows"]] == ["$.mainEntity"]
+    assert index_view["types"] == ["VideoObject"]
+
+    picked = [root / "index.html", root / "videos.html"]
+    scoped = cli.scan(root, paths=picked)
+    assert [p["page"] for p in scoped["pages"]] == ["index.html", "videos.html"]
+    assert scoped["nodes"] == 4                # deep/other.html unread
+    assert scoped["filters"]["pages"] == ["index.html", "videos.html"]
+    rollup = {e["type"]: e for e in scoped["type_rollup"]}
+    assert rollup["VideoObject"]["pages"] == ["index.html", "videos.html"]
+    assert rollup["Person"]["pages"] == ["index.html"]   # deep excluded
+
+    rc = cli.main(["--root", str(root), "--quiet", "--types",
+                   "VideoObject,Person"])
+    assert rc == 0
+    md = cli.render_md(cli.scan(root, types=["VideoObject", "Person"]))
+    assert "- type filter: Person, VideoObject" in md
+    assert "- explicit pages:" not in md
+    md2 = cli.render_md(cli.scan(root, paths=picked, types=["Person"]))
+    assert "- explicit pages: index.html, videos.html" in md2
+
+    assert cli.main(["--root", str(root), "--quiet", "index.html"]) == 0
+    outside = tmp_path / "elsewhere.html"
+    _page(tmp_path, "elsewhere.html", _ld({"@type": "Person"}))
+    assert cli.main(["--root", str(root), "--quiet",
+                     str(outside)]) == 2
+    assert cli.main(["--root", str(root), "--quiet", "nope.html"]) == 2
+
+
+def test_t7_filtered_identity_across_pages(tmp_path: Path) -> None:
+    person = _ld({"@context": "https://schema.org", "@type": "Person",
+                  "@id": "#me", "name": "Ada"})
+    org = _ld({"@context": "https://schema.org", "@type": "Organization",
+               "@id": "#me", "name": "Ada Inc"})
+    root = tmp_path / "site"
+    _page(root, "index.html", person)
+    _page(root, "about.html", org + _ld({"@context": "https://schema.org",
+                                         "@type": "VideoObject",
+                                         "name": "v"}))
+    out_md = tmp_path / "out.md"
+    out_json = tmp_path / "out.json"
+    args = ["--root", str(root), "--quiet", "--out", str(out_md),
+            "--json-out", str(out_json), "--types", "Person,Organization"]
+    assert cli.main(args) == 1              # S1 fires across the slice
+    first_md, first_json = out_md.read_bytes(), out_json.read_bytes()
+    assert cli.main(args) == 1
+    assert out_md.read_bytes() == first_md
+    assert out_json.read_bytes() == first_json
+    payload = json.loads(first_json)
+    assert payload["nodes"] == 2
+    assert [f["law"] for f in payload["findings"]] == ["S1"]
+    assert payload["findings"][0]["where"] == ["about.html:4",
+                                               "index.html:4"]
+    assert "- type filter: Organization, Person" in first_md.decode()
+    # unfiltered the same corpus also fails; the slice must not invent laws
+    assert cli.main(["--root", str(root), "--quiet", "--types",
+                     "VideoObject"]) == 0
