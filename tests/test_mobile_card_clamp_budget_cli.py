@@ -89,13 +89,69 @@ def test_truncated_subtitle_is_advisory_and_keeps_rc_zero(tmp_path: Path):
 def test_inert_clamp_without_the_box_triad_is_severe(tmp_path: Path):
     css = PAGE_CSS.replace("display:-webkit-box;\n  -webkit-line-clamp:2;"
                            "-webkit-box-orient:vertical;overflow:hidden",
-                           "-webkit-line-clamp:2")
+                           "-webkit-line-clamp:2;overflow:hidden")
     site = _site(tmp_path, "<div class='card'><h3>Short card title</h3></div>",
                  css)
     res = _run(site, "--json")
     assert res.returncode == 1
     assert _codes(res) == {"M2_clamp_inert"}
-    assert "triad is incomplete" in json.loads(res.stdout)["findings"][0]["detail"]
+    assert "does not activate" in json.loads(res.stdout)["findings"][0]["detail"]
+
+
+def test_webkit_inline_box_also_activates_the_clamp(tmp_path: Path):
+    css = PAGE_CSS.replace("display:-webkit-box", "display:-webkit-inline-box")
+    site = _site(tmp_path, "<div class='card'><h3>Short card title</h3></div>",
+                 css)
+    assert _codes(_run(site, "--json")) == set()
+
+
+def test_standard_line_clamp_needs_no_webkit_triad(tmp_path: Path):
+    css = PAGE_CSS.replace(
+        "display:-webkit-box;\n  -webkit-line-clamp:2;"
+        "-webkit-box-orient:vertical;overflow:hidden",
+        "line-clamp:2;overflow:hidden")
+    site = _site(tmp_path, "<div class='card'><h3>Short card title</h3></div>",
+                 css)
+    res = _run(site, "--json")
+    assert res.returncode == 0
+    assert _codes(res) == set()
+    assert json.loads(res.stdout)["rows"][0]["clamp"] == 2
+
+
+def test_standard_clamp_over_budget_is_still_measured(tmp_path: Path):
+    css = PAGE_CSS.replace(
+        "display:-webkit-box;\n  -webkit-line-clamp:2;"
+        "-webkit-box-orient:vertical;overflow:hidden",
+        "line-clamp:4;overflow:hidden")
+    site = _site(tmp_path, "<div class='card'><h3>Short card title</h3></div>",
+                 css)
+    res = _run(site, "--json")
+    assert res.returncode == 0
+    assert _codes(res) == {"A3_heading_clamp_over_budget"}
+
+
+def test_standard_clamp_on_a_webkit_box_is_advisory(tmp_path: Path):
+    css = PAGE_CSS.replace(
+        "-webkit-line-clamp:2;-webkit-box-orient:vertical;",
+        "line-clamp:2;")
+    site = _site(tmp_path, "<div class='card'><h3>Short card title</h3></div>",
+                 css)
+    res = _run(site, "--json")
+    assert res.returncode == 0
+    assert _codes(res) == {"A6_legacy_box_with_standard_clamp"}
+
+
+def test_unclipped_clamp_is_advisory_not_a_clamp_failure(tmp_path: Path):
+    # per MDN the ellipsis still renders without overflow:hidden; only the
+    # excess lines stay visible, so this must not be SEVERE.
+    css = PAGE_CSS.replace(";overflow:hidden", "")
+    site = _site(tmp_path, "<div class='card'><h3>Short card title</h3></div>",
+                 css)
+    res = _run(site, "--json")
+    assert res.returncode == 0
+    assert _codes(res) == {"A7_clamp_not_clipped"}
+    assert "ellipsis still renders" in json.loads(
+        res.stdout)["findings"][0]["detail"]
 
 
 def test_non_integer_clamp_is_severe_and_not_measured(tmp_path: Path):

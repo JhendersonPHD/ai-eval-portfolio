@@ -53,10 +53,20 @@ Laws:
                                severity: an ellipsis on teaser copy is the
                                declared design, while a cut title hides which
                                card the visitor is looking at.
-  M2 clamp_inert               SEVERE   a clamp declared without the
-                               ``display:-webkit-box`` +
-                               ``-webkit-box-orient:vertical`` +
-                               ``overflow:hidden`` triad, so it does nothing.
+  M2 clamp_inert               SEVERE   the LEGACY ``-webkit-line-clamp``
+                               declared without its
+                               ``display:-webkit-box|-webkit-inline-box`` +
+                               ``-webkit-box-orient:vertical``
+                               co-dependency, so the clamp does not activate.
+  A6 legacy_box_with_standard_clamp
+                              ADVISORY the standard ``line-clamp`` paired with
+                               ``display:-webkit-box``: the standard property
+                               applies to block containers, so it may not
+                               take effect.
+  A7 clamp_not_clipped        ADVISORY a clamp whose element has no
+                               ``overflow:hidden``. Per MDN the ellipsis still
+                               shows, but the excess lines are not clipped.
+                               Not a clamp failure — a visual leak.
   M3 clamp_value_invalid       SEVERE   a clamp that is not a positive integer.
   A1 unclamped_card_heading    ADVISORY a heading inside a card-like
                                container with no clamp: height is unbounded.
@@ -109,6 +119,8 @@ SEVERITY = {
     "A2_width_unresolved": "ADVISORY",
     "A3_heading_clamp_over_budget": "ADVISORY",
     "A4_unbreakable_token": "ADVISORY",
+    "A6_legacy_box_with_standard_clamp": "ADVISORY",
+    "A7_clamp_not_clipped": "ADVISORY",
 }
 VIOLATING = ("SEVERE",)
 CODES = tuple(SEVERITY)
@@ -307,6 +319,11 @@ def audit_html(html: str, page: str, page_dir: Path,
 
         display = (style.get("display") or "").strip().lower()
         orient = (style.get("-webkit-box-orient") or "").strip().lower()
+        # the standard property wins wherever it is supported, so the legacy
+        # activation rule is only applied when the element relies on the
+        # prefixed property alone.
+        legacy = (bool((style.get("-webkit-line-clamp") or "").strip())
+                  and not (style.get("line-clamp") or "").strip())
         # the imported cascade expands the ``overflow`` shorthand into
         # overflow-x/overflow-y, so read the longhands (and the shorthand for
         # an inline style the expander never sees).
@@ -316,15 +333,42 @@ def audit_html(html: str, page: str, page_dir: Path,
             if raw:
                 overflow = raw[0]
                 break
-        if not (display == "-webkit-box" and orient == "vertical"
-                and overflow == "hidden"):
+        # MDN (line-clamp): the legacy -webkit-line-clamp only works with
+        # display:-webkit-box|-webkit-inline-box AND -webkit-box-orient:
+        # vertical -- a fully specified co-dependency. The unprefixed
+        # line-clamp (CSS Overflow 4) has no such requirement. overflow:
+        # hidden is NOT part of activation: without it the content is not
+        # clipped but an ellipsis is still shown after N lines.
+        if legacy and not (display in ("-webkit-box", "-webkit-inline-box")
+                           and orient == "vertical"):
             findings.append({
                 "code": "M2_clamp_inert", "page": page, "element": loc,
-                "detail": f"{page}: {loc} clamps to {clamp} lines but the "
-                          f"triad is incomplete (display={display or 'unset'}, "
-                          f"box-orient={orient or 'unset'}, "
-                          f"overflow={overflow or 'unset'}) "
-                          "so the clamp does nothing"})
+                "detail": f"{page}: {loc} declares the legacy "
+                          f"-webkit-line-clamp {clamp} without the "
+                          f"display:-webkit-box|-webkit-inline-box + "
+                          f"-webkit-box-orient:vertical co-dependency "
+                          f"(display={display or 'unset'}, "
+                          f"box-orient={orient or 'unset'}), so the clamp "
+                          "does not activate"})
+        elif not legacy and display in ("-webkit-box", "-webkit-inline-box"):
+            # display:-webkit-box on an element that ALSO carries the
+            # standard property: the standard clamp applies to block
+            # containers, and the webkit box layout path does not honour it.
+            findings.append({
+                "code": "A6_legacy_box_with_standard_clamp", "page": page,
+                "element": loc,
+                "detail": f"{page}: {loc} pairs the standard line-clamp with "
+                          f"display:{display}, which is not a block "
+                          "container, so the standard clamp may not apply; "
+                          "prefer display:block with line-clamp, or keep the "
+                          "legacy -webkit-line-clamp triad"})
+        if overflow != "hidden":
+            findings.append({
+                "code": "A7_clamp_not_clipped", "page": page, "element": loc,
+                "detail": f"{page}: {loc} clamps to {clamp} lines with "
+                          f"overflow={overflow or 'visible'}; per spec the "
+                          "ellipsis still renders but the excess lines are "
+                          "NOT clipped, so the clamped lines stay visible"})
 
         font_px = mobile_law._font_px(style)
         avail, reason = available_width(node, style_of, viewport)
