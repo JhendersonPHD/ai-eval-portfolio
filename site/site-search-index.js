@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-129 flagship hubs, interactive evaluation labs (PF-12..PF-62) & reference pages"
+    "Wave 17-132 flagship hubs, interactive evaluation labs (PF-12..PF-63) & reference pages"
   ],
-  "count": 118,
+  "count": 119,
   "entries": [
     {
       "id": "home",
@@ -2308,6 +2308,37 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "benchmark-seed-delta-h3-lra-pacing-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "img-policy-budget-canonical-csp-videoobject-lab",
+      "title": "Img Policy Drift, Asset Budget, Canonical, CSP Directives & VideoObject Parity Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-63 / W132-2, restoring 100% baseline across >= 221 inner scripts and syncing Cmd/Ctrl+K 118 -> 119) uniting 8 read-only stdlib CLIs (3,980L / 172,439B: 4 scripts + 4 tools): W207 img asset policy drift (82 keyed assets, 2 F3/F4 on videos.html), W253 image header/byte-budget/alt linter (159 media assets, 6 >150KiB, 32 manifest alt missing, 0 corrupt/byte/dim lies), W254 bench delta table (46 paired metrics, 6 R1, 31 A1), W263 JSON-LD template validator (7 pages, 42 nodes, 1 TechArticle datePublished), W194 canonical-host redirects (22 routes, 17 laws), W368 hreflang symmetry (5 fixtures / 138 site pages, 0 slash conflicts), W206 CSP directive conflicts (7 policies + 1 E0, 14 laws P1-P11), and W218 VideoObject manifest parity (24/24 P1/P2/P4 PASS, 17 unsanctioned hook orphans).",
+      "tags": [
+        "img policy drift",
+        "asset budget",
+        "header probe",
+        "bench delta",
+        "json-ld template",
+        "canonical host",
+        "redirect chain",
+        "hreflang symmetry",
+        "csp directives",
+        "videoobject parity",
+        "w207",
+        "w253",
+        "w254",
+        "w263",
+        "w194",
+        "w368",
+        "w206",
+        "w218",
+        "pf-63",
+        "wave 132",
+        "interactive",
+        "svg"
+      ],
+      "href": "img-policy-budget-canonical-csp-videoobject-lab.html",
       "category": "Labs"
     }
   ]
