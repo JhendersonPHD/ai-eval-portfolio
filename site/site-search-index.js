@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-111 flagship hubs, interactive evaluation labs (PF-12..PF-53) & reference pages"
+    "Wave 17-117 flagship hubs, interactive evaluation labs (PF-12..PF-56) & reference pages"
   ],
-  "count": 109,
+  "count": 112,
   "entries": [
     {
       "id": "home",
@@ -2047,6 +2047,93 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "video-storyboard-pareto-glossary-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "datalist-dialog-time-output-contrast-lab",
+      "title": "HTML5 Datalist, Dialog ARIA, Time ISO-8601, Output Binding, Anchor Hygiene & Dark-Contrast A11y Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-54 / W113-2) uniting 10 read-only stdlib CLIs in scripts/ (4,389L / 184,454B): W181 datalist option grammar (D1-D9), W182 dialog ARIA computability (N1-N9), W183 time datetime ISO-8601 (T1-T8), W184 output for binding (O1-O8), W329 anchor-target hygiene (4,083 IDs, 311 #frags, 0 err), W177 heading hierarchy, W176 CSS custom props (99.3% used), and W162 dark-mode WCAG contrast.",
+      "tags": [
+        "datalist",
+        "dialog",
+        "time datetime",
+        "iso-8601",
+        "output for",
+        "anchor hygiene",
+        "duplicate id",
+        "heading hierarchy",
+        "css custom props",
+        "dark contrast",
+        "w181",
+        "w182",
+        "w183",
+        "w184",
+        "w329",
+        "pf-54",
+        "wave 113",
+        "interactive",
+        "svg"
+      ],
+      "href": "datalist-dialog-time-output-contrast-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "link-social-css-jsonld-og-inventory-lab",
+      "title": "Internal Link/Anchor Graph, Social-Card Declaration, CSS Tier-2 Weight, JSON-LD Readiness & OG Inventory Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-55 / W115-2, 100% baseline across >= 201 inner scripts/*.py) uniting 9 read-only stdlib CLIs (4,380L) and W185 OG-Image Dimension Inventory (136 instances / 91 assets / 0 lies): W325 internal link & phantom-anchor graph (3,730 true vs 3,747 regex, 17 A1, 9 A2, 8 B4), W264/W255 canonical & docs parity, W326 social-card declaration truth, W327 CSS second-tier @import/url() weight budget (0 B live across 262 sheets), and W328 JSON-LD two-tier readiness matrix (645 nodes / 26 types, 99/99 VideoObject 100%).",
+      "tags": [
+        "link graph",
+        "phantom anchor",
+        "canonical",
+        "docs parity",
+        "social card",
+        "og inventory",
+        "css tier-2",
+        "import weight",
+        "json-ld readiness",
+        "w185",
+        "w325",
+        "w326",
+        "w327",
+        "w328",
+        "pf-55",
+        "wave 115",
+        "interactive",
+        "svg"
+      ],
+      "href": "link-social-css-jsonld-og-inventory-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "oss-rag-cua-h3-showcase-lab",
+      "title": "OSS-Tools Supply-Chain Hygiene, RAG Attack-Matrix, CUA Z-Order Occlusion & SFW H3 Clip Observatory",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-56 / W117-2, completing Wave 113-117 triad + Cmd/Ctrl+K 109->112 sync) uniting 7 read-only stdlib CLIs (1,563L) and 3 committed fixtures: OSS-Tools supply-chain hygiene (8 MIT packages, 13 README links, 21 AST stdlib CLIs / 188 imports, 93 commits), RAG prompt-injection attack-matrix explorer (4 chunkers x 2 retrievers x 3 families = 24 verdicts, 16 WARN), CUA GUI z-order occlusion visualizer (11 rects, union coord-compression, hit-test ob), and SFW H3 clip aspect gate (W187: 10 sidecars, 1 M3 split) & poster contact-sheet gallery (W188: 16/16 1280x704 WebP).",
+      "tags": [
+        "oss-tools",
+        "supply-chain",
+        "spdx",
+        "stdlib purity",
+        "readme links",
+        "changelog",
+        "rag attack matrix",
+        "prompt injection",
+        "delimiter escape",
+        "retrieval poisoning",
+        "cua",
+        "z-order",
+        "occlusion",
+        "hit test",
+        "h3 clips",
+        "aspect gate",
+        "poster contact sheet",
+        "w187",
+        "w188",
+        "pf-56",
+        "wave 117",
+        "interactive",
+        "svg"
+      ],
+      "href": "oss-rag-cua-h3-showcase-lab.html",
       "category": "Labs"
     }
   ]
