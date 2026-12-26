@@ -1,0 +1,49 @@
+<!doctype html>
+<!-- check_jsonld_required_keys_example.html — W362 self-demo fixture.
+     Deliberately BROKEN JSON-LD that PASSES the syntax linter (W263) and the
+     Article-family checker (W367): missing app name, empty offer price, a
+     rating with no count, a reference to a never-defined @id, an identity
+     Person with no sameAs and an off-canonical url, and a second block whose
+     top-level nodes cannot be linked.
+     Run: python3 tools/check_jsonld_required_keys.py \
+              tools/check_jsonld_required_keys_example.html
+     Expect rc=1 with R1, R2, R3, R4, R5 and advisories A1, A2, P1, P2. -->
+<html lang="en"><head><title>Example — broken on purpose</title>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "applicationCategory": "DeveloperApplication",
+  "description": "A judge-calibration dashboard with no name at all.",
+  "offers": {"@type": "Offer", "price": "", "priceCurrency": "USD"},
+  "aggregateRating": {"@type": "AggregateRating", "ratingValue": "4.9"},
+  "author": {"@id": "#ghost-author", "name": "Nobody Here"}
+}
+</script>
+
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Person",
+      "@id": "#author-id",
+      "name": "Jonathon Henderson",
+      "url": "https://someone-else.example/profile",
+      "jobTitle": "AI Evaluation Lead"
+    },
+    {
+      "@type": "SoftwareApplication",
+      "name": "KV-Cache Recovery Tool",
+      "operatingSystem": "any"
+    }
+  ]
+}
+</script>
+
+<script type="application/ld+json">
+{ "not json at all,,,, }
+</script>
+
+</head><body><p>fixture</p></body></html>
