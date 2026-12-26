@@ -31,7 +31,11 @@ import subprocess
 import sys
 import tempfile
 from pathlib import Path
-from typing import Dict, List, Tuple
+from typing import Dict, List, Optional, Tuple
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portfolio_archetype_registry as ARCH_REG  # noqa: E402
+import portfolio_archetype_templates as ARCH_TPL  # noqa: E402
 
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "site" / "media" / "hooks"
@@ -411,7 +415,17 @@ HOOK_SPECS: List[Dict[str, object]] = [
 ]
 
 
-def build_html(spec: Dict[str, object]) -> str:
+POSTER_T: Dict[str, float] = {"A3": 3.2}
+
+
+def build_html(spec: Dict[str, object], archetype: Optional[str] = None, seed: int = 0) -> str:
+    """Archetype template when `archetype` is set, else the legacy obsidian stage."""
+    if archetype:
+        return ARCH_TPL.build_archetype_html(spec, archetype, DURATION_S, seed)
+    return _build_legacy_html(spec)
+
+
+def _build_legacy_html(spec: Dict[str, object]) -> str:
     scenes = spec["scenes"]
     n = len(scenes)
     scene_dur = DURATION_S / n
@@ -520,13 +534,15 @@ def build_html(spec: Dict[str, object]) -> str:
 </script></body></html>"""
 
 
-def render(spec: Dict[str, object], out_mp4: Path, out_webp: Path) -> None:
+def render(spec: Dict[str, object], out_mp4: Path, out_webp: Path,
+           archetype: Optional[str] = None, seed: int = 0) -> None:
     """Deterministic frame capture -> libx264 +faststart, no audio (silent hook)."""
     from PIL import Image
     from playwright.sync_api import sync_playwright
 
     total_frames = int(DURATION_S * CAPTURE_FPS)
-    html = build_html(spec)
+    html = build_html(spec, archetype, seed)
+    poster_t = POSTER_T.get(archetype or "", 1.6)
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
         comp = tmp_path / "hook.html"
@@ -542,7 +558,7 @@ def render(spec: Dict[str, object], out_mp4: Path, out_webp: Path) -> None:
                 page.screenshot(path=str(frames / f"f_{idx:04d}.jpg"), type="jpeg", quality=90)
             browser.close()
 
-        poster = frames / f"f_{int(1.6 * CAPTURE_FPS):04d}.jpg"
+        poster = frames / f"f_{int(poster_t * CAPTURE_FPS):04d}.jpg"
         Image.open(poster).convert("RGB").save(out_webp, "WEBP", quality=82, method=6)
 
         raw = tmp_path / "out.mp4"
@@ -597,15 +613,48 @@ def probe(path: Path) -> Tuple[bool, str, Dict[str, object]]:
     return all(checks.values()), ", ".join(f"{k}={v}" for k, v in checks.items()), detail
 
 
+def annotate_hook_entry(entry: Dict[str, object], rendered_with_archetype: bool = False) -> Dict[str, object]:
+    """Stamp archetype metadata (archetype, palette_id, lens, key_light, move,
+    seed) onto one hooks.json entry; duration_s stays the measured asset value."""
+    meta = ARCH_REG.metadata_for_slug(str(entry.get("slug", "")))
+    if meta is None:
+        return entry
+    entry.update(meta)
+    entry["visual_template"] = (
+        f"archetype-{meta['archetype']}" if rendered_with_archetype else "legacy-obsidian"
+    )
+    entry["visual_status"] = "rendered" if rendered_with_archetype else "planned"
+    return entry
+
+
+def annotate_hooks(hooks_path: Path) -> int:
+    data = json.loads(hooks_path.read_text(encoding="utf-8"))
+    touched = 0
+    for entry in data:
+        rendered = str(entry.get("visual_status", "")) == "rendered"
+        before = json.dumps(entry, sort_keys=True)
+        annotate_hook_entry(entry, rendered_with_archetype=rendered)
+        touched += before != json.dumps(entry, sort_keys=True)
+    hooks_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"[annotate] {hooks_path.name}: {len(data)} entries, {touched} updated (no render)")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Render 12s social-hook clips.")
     parser.add_argument("--only", default="", help="Comma-separated slug filter.")
     parser.add_argument("--out-dir", default=str(OUT_DIR))
     parser.add_argument("--check", action="store_true", help="ffprobe gates only, no render.")
+    parser.add_argument("--legacy-template", action="store_true",
+                        help="Render with the legacy single obsidian stage instead of the A1-A8 templates.")
+    parser.add_argument("--annotate-manifests", action="store_true",
+                        help="Offline: stamp archetype metadata onto hooks.json and exit (no render).")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+    if args.annotate_manifests:
+        return annotate_hooks(out_dir / "hooks.json")
     wanted = {s.strip() for s in args.only.split(",") if s.strip()}
     specs = [s for s in HOOK_SPECS if not wanted or s["slug"] in wanted]
     if not specs:
@@ -622,8 +671,13 @@ def main() -> int:
         slug = str(spec["slug"])
         out_mp4 = out_dir / f"{slug}.mp4"
         out_webp = out_dir / f"{slug}.webp"
+        archetype = None if args.legacy_template else ARCH_REG.archetype_for_slug(slug)
+        if archetype is None and not args.legacy_template:
+            print(f"[error] {slug}: no archetype in the registry (use --legacy-template)", file=sys.stderr)
+            return 1
+        seed = int((ARCH_REG.metadata_for_slug(slug) or {}).get("seed", 0))
         if not args.check:
-            render(spec, out_mp4, out_webp)
+            render(spec, out_mp4, out_webp, archetype, seed)
         ok, summary, detail = probe(out_mp4)
         failed = failed or not ok
         print(f"[{'ok' if ok else 'FAIL'}] {out_mp4.name}: {detail['bytes']:,} B | "
@@ -642,6 +696,8 @@ def main() -> int:
             "deep_dive": str(spec["deep_dive"]),
             "gates": detail["checks"],
         }
+        if archetype and not args.check:
+            annotate_hook_entry(entries[slug], rendered_with_archetype=True)
     if not args.check:
         hooks_path.write_text(
             json.dumps([entries[k] for k in sorted(entries)], indent=2) + "\n", encoding="utf-8"

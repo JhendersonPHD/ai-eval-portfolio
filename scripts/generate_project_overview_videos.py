@@ -28,6 +28,10 @@ import urllib.request
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+import portfolio_archetype_registry as ARCH_REG  # noqa: E402
+import portfolio_archetype_templates as ARCH_TPL  # noqa: E402
+
 REPO = Path(__file__).resolve().parent.parent
 OUT_DIR = REPO / "site" / "media" / "videos"
 ALLOWED_COMFY_HOSTS = tuple(
@@ -1177,7 +1181,31 @@ def check_comfy_queue(host: str, timeout_s: float = 4.0) -> Tuple[bool, str]:
         return False, "configured host: unreachable"
 
 
-def build_h3_background_prompt(slug: str) -> Dict[str, object]:
+def build_h3_background_prompt(slug: str, legacy: bool = False) -> Dict[str, object]:
+    """Archetype-specific MiniMax H3 payload (base model + turbo LoRA only).
+
+    A5 (Swiss typographic motion) is pure motion graphics and returns an
+    explicit not-eligible marker; slugs missing from the archetype registry
+    fall back to the legacy single-theme prompt only when `legacy` is set.
+    """
+    if not legacy:
+        spec = ARCH_REG.h3_prompt_spec_for_slug(slug)
+        if spec is not None:
+            return spec
+        if ARCH_REG.archetype_for_slug(slug) == "A5":
+            return {
+                "archetype": "A5",
+                "h3_eligible": False,
+                "note": "A5 is pure motion graphics (Playwright/FFmpeg); no H3 render.",
+            }
+        raise ValueError(
+            f"slug {slug!r} is not in the archetype registry; add it to "
+            "portfolio_archetype_registry.py or pass --legacy-template"
+        )
+    return _build_legacy_h3_background_prompt(slug)
+
+
+def _build_legacy_h3_background_prompt(slug: str) -> Dict[str, object]:
     """Construct a clean abstract tech MiniMax H3 workflow payload (hook ready)."""
     theme_prompt = (
         "Abstract dark obsidian technology visualization, glowing emerald and cyan optical data "
@@ -1200,7 +1228,14 @@ def build_h3_background_prompt(slug: str) -> Dict[str, object]:
     }
 
 
-def _build_hyperframes_html(spec: Dict[str, object]) -> str:
+def _build_hyperframes_html(spec: Dict[str, object], archetype: Optional[str] = None, seed: int = 0) -> str:
+    """Archetype template when `archetype` is given, else the legacy obsidian stage."""
+    if archetype:
+        return ARCH_TPL.build_archetype_html(spec, archetype, 30.0, seed)
+    return _build_legacy_hyperframes_html(spec)
+
+
+def _build_legacy_hyperframes_html(spec: Dict[str, object]) -> str:
     scenes = spec["scenes"]
     n_scenes = len(scenes)
     scene_dur = 30.0 / n_scenes
@@ -1343,13 +1378,33 @@ def _build_hyperframes_html(spec: Dict[str, object]) -> str:
 </html>"""
 
 
-def render_with_playwright_ffmpeg(spec: Dict[str, object], out_mp4: Path, out_webp: Path, fps: int = 12) -> None:
+# Per-archetype ambient bed (spec section 2 audio column), pure lavfi synthesis.
+AUDIO_BEDS: Dict[str, str] = {
+    "A1": "0.012*sin(2*PI*220*t)+0.010*sin(2*PI*329.63*t)*(0.5+0.5*sin(2*PI*2*t))",
+    "A2": "0.016*sin(2*PI*55*t)+0.010*sin(2*PI*110*t)+0.004*sin(2*PI*880*t)*(0.5+0.5*sin(2*PI*6*t))",
+    "A3": "0.010*sin(2*PI*98*t)+0.012*sin(2*PI*1760*t)*gt(sin(2*PI*7*t)\\,0.92)",
+    "A4": "0.014*sin(2*PI*174.61*t)*(0.5+0.5*sin(2*PI*2*t))+0.010*sin(2*PI*261.63*t)",
+    "A5": "0.010*sin(2*PI*880*t)*gt(sin(2*PI*2*t)\\,0.97)+0.008*sin(2*PI*392*t)",
+    "A6": "0.020*sin(2*PI*41.2*t)*(0.6+0.4*sin(2*PI*0.1*t))+0.008*sin(2*PI*493.88*t)",
+    "A7": "0.008*sin(2*PI*180*t)+0.012*sin(2*PI*1200*t)*gt(sin(2*PI*1*t)\\,0.985)",
+    "A8": "0.020*sin(2*PI*65.41*t)*gt(sin(2*PI*2*t)\\,0)+0.012*sin(2*PI*130.81*t)*gt(sin(2*PI*4*t)\\,0.6)",
+}
+LEGACY_AUDIO_BED = "0.018*sin(2*PI*196*t)+0.012*sin(2*PI*293.66*t)+0.008*sin(2*PI*392*t)"
+POSTER_T: Dict[str, float] = {"A3": 6.0}
+
+
+def render_with_playwright_ffmpeg(
+    spec: Dict[str, object], out_mp4: Path, out_webp: Path, fps: int = 12,
+    archetype: Optional[str] = None, seed: int = 0,
+) -> None:
     """Render deterministic 30.0s kinetic HTML motion-graphics via Chromium + FFmpeg."""
     from playwright.sync_api import sync_playwright
     from PIL import Image
 
     total_frames = 30 * fps
-    html_content = _build_hyperframes_html(spec)
+    html_content = _build_hyperframes_html(spec, archetype, seed)
+    poster_t = POSTER_T.get(archetype or "", 2.4)
+    audio_bed = AUDIO_BEDS.get(archetype or "", LEGACY_AUDIO_BED)
 
     with tempfile.TemporaryDirectory() as tmp:
         tmp_path = Path(tmp)
@@ -1370,7 +1425,7 @@ def render_with_playwright_ffmpeg(spec: Dict[str, object], out_mp4: Path, out_we
             browser.close()
 
         # Pick crisp key frame (t=2.4s) for poster WebP
-        poster_src = frames_dir / f"f_{min(total_frames - 1, int(2.4 * fps)):04d}.jpg"
+        poster_src = frames_dir / f"f_{min(total_frames - 1, int(poster_t * fps)):04d}.jpg"
         Image.open(poster_src).convert("RGB").save(out_webp, "WEBP", quality=82, method=6)
 
         # Encode crisp 30.0s H.264 MP4 (+faststart) with gentle ambient stereo bed
@@ -1380,7 +1435,7 @@ def render_with_playwright_ffmpeg(spec: Dict[str, object], out_mp4: Path, out_we
             "-framerate", str(fps),
             "-i", str(frames_dir / "f_%04d.jpg"),
             "-f", "lavfi", "-i",
-            "aevalsrc=0.018*sin(2*PI*196*t)+0.012*sin(2*PI*293.66*t)+0.008*sin(2*PI*392*t):s=48000:d=30",
+            f"aevalsrc={audio_bed}:s=48000:d=30",
             "-filter_complex",
             "[0:v]fps=30,format=yuv420p[v];[1:a]afade=t=in:st=0:d=1.2,afade=t=out:st=28.2:d=1.8,aformat=channel_layouts=stereo[a]",
             "-map", "[v]", "-map", "[a]",
@@ -1394,20 +1449,26 @@ def render_with_playwright_ffmpeg(spec: Dict[str, object], out_mp4: Path, out_we
         shutil.move(str(raw_mp4), str(out_mp4))
 
 
-def render_with_ffmpeg_fallback(spec: Dict[str, object], out_mp4: Path, out_webp: Path) -> None:
+def render_with_ffmpeg_fallback(
+    spec: Dict[str, object], out_mp4: Path, out_webp: Path, archetype: Optional[str] = None
+) -> None:
     """Pure FFmpeg fallback when headless Chromium/HyperFrames is unavailable."""
+    pal = ARCH_REG.ARCHETYPES[archetype]["palette"] if archetype else None
+    bg, fg, ac = ((pal["bg"], pal["primary"], pal["accent"]) if pal
+                  else ("#07090e", "#eef2f8", "#3ee0a8"))
+    bg, fg, ac = (c.replace("#", "0x") for c in (bg, fg, ac))
     with tempfile.TemporaryDirectory() as tmp:
         tmp_mp4 = Path(tmp) / "fallback.mp4"
         title = str(spec["title"]).replace(":", r"\:").replace("'", "")
         sub = str(spec["subtitle"]).replace(":", r"\:").replace("'", "")
         vf = (
-            f"drawbox=x=48:y=48:w=1184:h=624:color=0x3ee0a8@0.35:t=2,"
-            f"drawtext=text='{title}':fontcolor=0xeef2f8:fontsize=38:x=(w-text_w)/2:y=300,"
-            f"drawtext=text='{sub}':fontcolor=0x3ad6f2:fontsize=22:x=(w-text_w)/2:y=370"
+            f"drawbox=x=48:y=48:w=1184:h=624:color={ac}@0.35:t=2,"
+            f"drawtext=text='{title}':fontcolor={fg}:fontsize=38:x=(w-text_w)/2:y=300,"
+            f"drawtext=text='{sub}':fontcolor={ac}:fontsize=22:x=(w-text_w)/2:y=370"
         )
         subprocess.run([
             "ffmpeg", "-y", "-v", "error",
-            "-f", "lavfi", "-i", "color=c=0x07090e:s=1280x720:d=30:r=30",
+            "-f", "lavfi", "-i", f"color=c={bg}:s=1280x720:d=30:r=30",
             "-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo",
             "-vf", vf,
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-crf", "28",
@@ -1425,16 +1486,57 @@ def render_with_ffmpeg_fallback(spec: Dict[str, object], out_mp4: Path, out_webp
         Image.open(poster_jpg).convert("RGB").save(out_webp, "WEBP", quality=80)
 
 
+def annotate_entry(entry: Dict[str, object], rendered_with_archetype: bool = False) -> Dict[str, object]:
+    """Stamp archetype metadata (archetype, palette_id, lens, key_light, move,
+    seed) onto one manifest entry. `duration_s` stays the measured value of the
+    asset on disk; planned H3 durations live in the registry."""
+    slug = str(entry.get("slug", ""))
+    meta = ARCH_REG.metadata_for_slug(slug)
+    if meta is None:
+        return entry
+    entry.update(meta)
+    entry["visual_template"] = (
+        f"archetype-{meta['archetype']}" if rendered_with_archetype else "legacy-obsidian"
+    )
+    entry["visual_status"] = "rendered" if rendered_with_archetype else "planned"
+    if not str(entry.get("backend_used", "")).startswith("minimax-h3"):
+        payload = build_h3_background_prompt(slug)
+        entry["h3_hook_ready"] = bool(payload.get("prompt_text"))
+        entry["h3_prompt_spec"] = payload
+    return entry
+
+
+def annotate_manifest(manifest_path: Path) -> int:
+    """Offline backfill: add archetype metadata to an existing manifest in place."""
+    data = json.loads(manifest_path.read_text(encoding="utf-8"))
+    touched = 0
+    for entry in data:
+        rendered = str(entry.get("visual_status", "")) == "rendered"
+        before = json.dumps(entry, sort_keys=True)
+        annotate_entry(entry, rendered_with_archetype=rendered)
+        touched += before != json.dumps(entry, sort_keys=True)
+    manifest_path.write_text(json.dumps(data, indent=2) + "\n", encoding="utf-8")
+    print(f"[annotate] {manifest_path.name}: {len(data)} entries, {touched} updated (no render)")
+    return 0
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Generate 30s AI-eval portfolio overview videos.")
     parser.add_argument("--backend", choices=("auto", "h3", "hyperframes", "ffmpeg"), default="auto")
     parser.add_argument("--comfy-host", default=os.environ.get("COMFY_HOST", ""), help="Optional ComfyUI host:port (set via COMFY_HOST).")
     parser.add_argument("--only", default="", help="Optional slug filter (comma-separated list).")
     parser.add_argument("--out-dir", default=str(OUT_DIR))
+    parser.add_argument("--legacy-template", action="store_true",
+                        help="Render with the legacy single obsidian stage instead of the A1-A8 archetype templates.")
+    parser.add_argument("--annotate-manifests", action="store_true",
+                        help="Offline: stamp archetype metadata onto the existing manifest.json and exit (no render).")
     args = parser.parse_args()
 
     out_dir = Path(args.out_dir)
     out_dir.mkdir(parents=True, exist_ok=True)
+
+    if args.annotate_manifests:
+        return annotate_manifest(out_dir / "manifest.json")
 
     # Probe allowed ComfyUI host safely (read-only /queue check)
     comfy_idle, comfy_msg = check_comfy_queue(args.comfy_host)
@@ -1472,23 +1574,29 @@ def main() -> int:
         slug = str(spec["slug"])
         out_mp4 = out_dir / f"{slug}.mp4"
         out_webp = out_dir / f"{slug}.webp"
-        h3_payload = build_h3_background_prompt(slug)
+        archetype = None if args.legacy_template else ARCH_REG.archetype_for_slug(slug)
+        if archetype is None and not args.legacy_template:
+            print(f"[error] {slug}: no archetype in the registry (use --legacy-template to bypass)", file=sys.stderr)
+            return 1
+        meta = ARCH_REG.metadata_for_slug(slug) or {}
+        seed = int(meta.get("seed", 0))
+        h3_payload = build_h3_background_prompt(slug, legacy=args.legacy_template)
         used_backend = "playwright-motion-graphics"
 
         if args.backend == "ffmpeg":
-            render_with_ffmpeg_fallback(spec, out_mp4, out_webp)
+            render_with_ffmpeg_fallback(spec, out_mp4, out_webp, archetype)
             used_backend = "ffmpeg-fallback"
         else:
             try:
-                render_with_playwright_ffmpeg(spec, out_mp4, out_webp)
+                render_with_playwright_ffmpeg(spec, out_mp4, out_webp, archetype=archetype, seed=seed)
             except Exception as exc:  # noqa: BLE001
                 print(f"[warn] motion-graphics render failed ({exc}); using ffmpeg fallback.")
-                render_with_ffmpeg_fallback(spec, out_mp4, out_webp)
+                render_with_ffmpeg_fallback(spec, out_mp4, out_webp, archetype)
                 used_backend = "ffmpeg-fallback"
 
         size_mp4 = out_mp4.stat().st_size
         size_webp = out_webp.stat().st_size
-        print(f"[ok] {out_mp4.name}: {size_mp4:,} B | {out_webp.name}: {size_webp:,} B | backend={used_backend}")
+        print(f"[ok] {out_mp4.name}: {size_mp4:,} B | {out_webp.name}: {size_webp:,} B | backend={used_backend} | archetype={archetype or 'legacy'}")
         entry = {
             "slug": slug,
             "title": str(spec["title"]),
@@ -1500,10 +1608,12 @@ def main() -> int:
             "duration_s": 30.0,
             "deep_dive": str(spec.get("deep_dive", "")),
             "backend_used": used_backend,
-            "h3_hook_ready": True,
+            "h3_hook_ready": bool(h3_payload.get("prompt_text")),
             "h3_preflight": comfy_msg,
             "h3_prompt_spec": h3_payload,
         }
+        if archetype:
+            annotate_entry(entry, rendered_with_archetype=True)
         entries[slug] = entry
         if slug not in order:
             order.append(slug)
