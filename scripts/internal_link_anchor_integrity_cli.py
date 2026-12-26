@@ -120,7 +120,7 @@ import sys
 from html.parser import HTMLParser
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Sequence, Set, Tuple
-from urllib.parse import unquote
+from urllib.parse import unquote, urlsplit
 
 SCHEMA = "l3-portfolio/link-anchor-integrity/v1"
 DEFAULT_ROOT = Path(__file__).resolve().parent.parent / "site"
@@ -131,6 +131,50 @@ ASSET_ATTRS = ("src", "poster", "cite", "srcset", "action")
 ERROR_LAWS = ("B1", "B2", "B3", "B4", "E1", "E2", "E3")
 ADVISORY_LAWS = ("A1", "A2", "A3", "A4", "A5")
 DATA_EXCLUDED = ("data-intro-src",)
+
+# Opt-in same-origin axis (--origin). Every absolute http(s) ref is skipped
+# as skip:http/skip:https today, so the site's own canonical URLs are never
+# resolved against disk: 148 of the live 439 skipped refs point at this very
+# site, and a renamed or deleted page behind a full URL is invisible to the
+# audit. OFF by default: with no --origin the skip counts and every other
+# number stay byte-identical to v1.
+DEFAULT_ORIGIN = "https://jonathonhendersonphd.com"
+
+
+def _origin_of(value: str) -> str:
+    """Normalise an origin argument to a bare lowercase ``host[:port]``."""
+    o = value.strip().lower().rstrip("/")
+    if "://" in o:
+        o = urlsplit(o).netloc
+    return o.split("/")[0]
+
+
+def _same_origin_path(value: str, origin: str) -> Optional[str]:
+    """``/path`` for a ref on ``origin``, else None.
+
+    Only host AND port must match (a scheme-relative ``//host/x`` ref counts,
+    as does an ``http://`` ref to an ``https://`` origin); the path is taken
+    from the URL and the fragment from the raw value, because ``urlsplit``
+    keeps ``?query`` inside ``.path`` while ``split_ref`` must see none.
+    A non-default port that disagrees with the origin is a different site.
+    """
+    v = value.strip()
+    low = v.lower()
+    if not (low.startswith("http:") or low.startswith("https:")
+            or low.startswith("//")):
+        return None
+    u = urlsplit(v)
+    host = (u.hostname or "").lower()
+    if not host:
+        return None
+    try:
+        port = u.port
+    except ValueError:  # malformed port -> never our site
+        return None
+    netloc = host + (f":{port}" if port else "")
+    if netloc != origin:
+        return None
+    return u.path or "/"
 
 # Applied ONLY inside rawtext/comment bodies. Same attr set as W247 so the
 # phantom count reconciles exactly against regex_collector_refs - true_refs.
@@ -339,9 +383,18 @@ def _line_of(base_line: int, body: str, offset: int) -> int:
     return base_line + body.count("\n", 0, offset)
 
 
-def audit_site(root: Path, pattern: str = "**/*.html") -> Dict[str, Any]:
-    """One pass: B/E errors, A advisories, census. Never writes anything."""
+def audit_site(root: Path, pattern: str = "**/*.html",
+               origin: Optional[str] = None) -> Dict[str, Any]:
+    """One pass: B/E errors, A advisories, census. Never writes anything.
+
+    ``origin`` (opt-in) resolves absolute refs on that host against disk
+    instead of skipping them. ``true_refs`` already counts every start-tag
+    ref regardless of scheme, so the reconciliation
+    ``regex_collector_refs - true_refs == phantom_refs`` is untouched; only
+    the ``skip:http(s)`` counts move, into ``census.same_origin_refs``.
+    """
     site = root.resolve()
+    origin = _origin_of(origin) if origin else None
     repo_root = site.parent
     pages = sorted((p for p in site.glob(pattern) if p.is_file()),
                    key=lambda p: p.relative_to(site).as_posix())
@@ -464,18 +517,26 @@ def audit_site(root: Path, pattern: str = "**/*.html") -> Dict[str, Any]:
 
         for line, attr, value in parser.refs:
             klass = classify(value)
+            probe = value  # resolution input; `value` stays raw for reports
+            if klass != "file" and origin is not None and klass != "fragment":
+                o_path = _same_origin_path(value, origin)
+                if o_path is not None:
+                    klass = "file"
+                    probe = o_path + ("#" + value.split("#", 1)[1]
+                                      if "#" in value else "")
+                    bump("same_origin_refs")
             if klass != "file":
                 skips[klass] = skips.get(klass, 0) + 1
                 if klass == "fragment":
                     check_fragment(rel, line, attr, value,
                                    value.strip()[1:].split("?")[0], rel)
                 continue
-            path_part, frag = split_ref(value)
+            path_part, frag = split_ref(probe)
             if len(path_part) > _MAX_REF:
                 skips["oversize-ref"] = skips.get("oversize-ref", 0) + 1
                 continue
             if not path_part:
-                target_rel = "index.html" if value.strip().startswith("/") else rel
+                target_rel = "index.html" if probe.strip().startswith("/") else rel
                 if not frag:
                     skips["empty-path"] = skips.get("empty-path", 0) + 1
                 else:
@@ -684,6 +745,12 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     parser.add_argument("--json-out", type=Path, help="write the JSON payload here")
     parser.add_argument("--json", action="store_true",
                         help="print the machine payload on stdout")
+    parser.add_argument("--origin", nargs="?", const=DEFAULT_ORIGIN, default=None,
+                        metavar="HOST",
+                        help="also resolve absolute refs on this origin against "
+                             "disk (bare host, or a URL whose netloc is used); "
+                             "default off, bare --origin uses "
+                             + DEFAULT_ORIGIN)
     parser.add_argument("--strict", action="store_true",
                         help="advisories also move the exit code")
     parser.add_argument("--quiet", action="store_true",
@@ -707,7 +774,7 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
                   file=sys.stderr)
             return 2
 
-    payload = audit_site(root, args.pattern)
+    payload = audit_site(root, args.pattern, args.origin)
     if payload["pages"] == 0:
         print(f"link-anchor-integrity: zero pages matched {args.pattern!r} under {root}",
               file=sys.stderr)

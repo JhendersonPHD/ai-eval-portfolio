@@ -311,3 +311,111 @@ def test_t7_unclosed_rawtext_is_still_collected(tmp_path: Path) -> None:
     assert [a["value"] for a in payload["advisories"] if a["law"] == "A2"] == \
         ["dangling-id"]
     assert payload["findings"] == []
+
+
+# --- T8 -------------------------------------------------------------------
+
+def test_t8_same_origin_axis_is_opt_in_and_resolves(tmp_path: Path) -> None:
+    """Absolute same-origin refs resolve only when an origin is passed.
+
+    Without ``origin`` every absolute ref is skipped, so a renamed or deleted
+    page behind a full URL is invisible; with it, the same ref becomes a real
+    ref subject to B1/B3 while a foreign host stays skipped. ``true_refs``
+    counts start-tag refs regardless of scheme, so the phantom reconciliation
+    must hold in both modes.
+    """
+    host = "https://example.test"
+    root = _site(tmp_path, {
+        "index.html": (
+            "<!doctype html><html><body>\n"
+            f'<a href="{host}/real.html">ok</a>\n'
+            f'<a href="{host}/gone.html">missing</a>\n'
+            f'<a href="{host}/real.html#no-such-id">frag</a>\n'
+            '<a href="https://other.test/elsewhere.html">foreign</a>\n'
+            "</body></html>\n"
+        ),
+        "real.html": "<!doctype html><html><body><h1 id=\"here\">r</h1></body></html>\n",
+    })
+
+    off = cli.audit_site(root)
+    assert off["findings"] == []
+    assert off["skips"]["skip:https"] == 4
+    assert "same_origin_refs" not in off["census"]
+
+    on = cli.audit_site(root, origin=host)
+    assert on["census"]["same_origin_refs"] == 3
+    assert on["skips"] == {"skip:https": 1}
+    assert on["true_refs"] == off["true_refs"]
+    assert on["regex_collector_refs"] - on["true_refs"] == on["phantom_refs"]
+    # The raw absolute URL is what the report shows, never the rewritten path.
+    rows = {(f["law"], f["kind"]): f for f in on["findings"]}
+    assert _laws(on["findings"]) == ["B1", "B3"]
+    assert rows[("B1", "target-missing")]["value"] == f"{host}/gone.html"
+    assert rows[("B1", "target-missing")]["detail"] == "/gone.html"
+    assert rows[("B3", "cross-page-missing-id")]["detail"] == "real.html#no-such-id"
+
+
+# --- T9 -------------------------------------------------------------------
+
+def test_t9_origin_matching_boundaries(tmp_path: Path) -> None:
+    """Host+port decide same-origin; scheme, case and a trailing slash do not.
+
+    A ``www.`` host or a non-default port is a different site and must stay
+    skipped, while ``http://``, ``//host`` and an upper-cased origin argument
+    all mean the same site. Path laws apply unchanged through the absolute
+    form: E2 for a case-only mismatch, E1 for a non-href attr on a directory,
+    B4 for an href directory with no index, and census ``dir_index_ok`` for
+    the origin root ``/``.
+    """
+    root = _site(tmp_path, {
+        "index.html": (
+            "<!doctype html><html><body>\n"
+            '<a href="https://example.test/real.html">ok</a>\n'
+            '<a href="http://example.test/real.html">scheme</a>\n'
+            '<a href="//example.test/real.html">proto-rel</a>\n'
+            '<a href="https://EXAMPLE.TEST/real.html">host-case</a>\n'
+            '<a href="https://example.test/Real.html">path-case</a>\n'
+            '<a href="https://www.example.test/real.html">www</a>\n'
+            '<a href="https://example.test:8443/real.html">port</a>\n'
+            '<a href="https://example.test/">root</a>\n'
+            '<a href="https://example.test/dir/">no-index</a>\n'
+            '<img src="https://example.test/dir/" alt="a">\n'
+            '<a href="https://example.test/real.html?q=1#here">query+frag</a>\n'
+            "</body></html>\n"
+        ),
+        "real.html": "<!doctype html><html><body><h1 id=\"here\">r</h1></body></html>\n",
+    })
+    (root / "dir").mkdir()
+
+    payload = cli.audit_site(root, origin="  HTTPS://Example.Test/  ")
+
+    # 10 refs on the origin; the www and :8443 hosts are foreign.
+    assert payload["census"]["same_origin_refs"] == 9
+    assert payload["skips"] == {"skip:https": 2}
+    assert payload["census"]["dir_index_ok"] == 1
+    assert payload["census"]["ok_fragment"] == 1
+    assert _laws(payload["findings"]) == ["B4", "E1", "E2"]
+    by_law = {f["law"]: f for f in payload["findings"]}
+    assert by_law["E2"]["detail"] == "real.html"
+    assert by_law["E2"]["value"] == "https://example.test/Real.html"
+    assert by_law["B4"]["detail"] == "dir/index.html"
+    assert by_law["E1"]["attr"] == "src"
+
+
+def test_t9b_origin_flag_defaults_off_and_accepts_bare_host(tmp_path: Path) -> None:
+    """``--origin`` without a value uses DEFAULT_ORIGIN; omitting it changes nothing."""
+    root = _site(tmp_path, {
+        "index.html": '<!doctype html><html><body><a href="real.html">r</a>'
+                      "</body></html>\n",
+        "real.html": "<!doctype html><html><body><h1>r</h1></body></html>\n",
+    })
+    _touch(root, "img/ok.png")
+
+    plain = cli.main(["--root", str(root), "--json", "--quiet"])
+    assert plain == 0
+    bare = cli.main(["--root", str(root), "--json", "--quiet", "--origin",
+                     "example.test"])
+    assert bare == 0
+    assert cli._origin_of("example.test") == "example.test"
+    assert cli._origin_of("https://EXAMPLE.test/") == "example.test"
+    assert cli._origin_of("https://example.test:8443") == "example.test:8443"
