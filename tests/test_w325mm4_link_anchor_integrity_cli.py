@@ -419,3 +419,43 @@ def test_t9b_origin_flag_defaults_off_and_accepts_bare_host(tmp_path: Path) -> N
     assert cli._origin_of("example.test") == "example.test"
     assert cli._origin_of("https://EXAMPLE.test/") == "example.test"
     assert cli._origin_of("https://example.test:8443") == "example.test:8443"
+
+
+# --- T10 ------------------------------------------------------------------
+
+def test_t10_default_ports_are_not_foreign_hosts(tmp_path: Path) -> None:
+    """An explicit default port is the same origin; a non-default one is not.
+
+    RFC 6454 §4 and the WHATWG URL parser elide a scheme's default port, so
+    ``https://h:443/x`` and ``https://h/x`` are one origin — treating the
+    explicit form as foreign would silently undercount same-origin refs.
+    A scheme-relative ref carries no scheme, so its ``:443`` cannot be called
+    default and must stay foreign. A malformed port is never our site.
+    """
+    assert cli._origin_of("https://example.test:443/") == "example.test"
+    assert cli._origin_of("http://example.test:80/") == "example.test"
+    assert cli._origin_of("https://example.test:8443/") == "example.test:8443"
+    assert cli._origin_of("example.test:443") == "example.test:443"
+
+    origin = cli._origin_of("https://example.test")
+    assert cli._same_origin_path("https://example.test:443/a.html", origin) == "/a.html"
+    assert cli._same_origin_path("http://example.test:80/a.html", origin) == "/a.html"
+    assert cli._same_origin_path("https://example.test:8443/a.html", origin) is None
+    assert cli._same_origin_path("//example.test:443/a.html", origin) is None
+    assert cli._same_origin_path("https://example.test:99999/a.html", origin) is None
+
+    root = _site(tmp_path, {
+        "index.html": (
+            "<!doctype html><html><body>\n"
+            '<a href="https://example.test:443/real.html">default-port</a>\n'
+            '<a href="https://example.test:8443/real.html">other-port</a>\n'
+            "</body></html>\n"
+        ),
+        "real.html": "<!doctype html><html><body><h1>r</h1></body></html>\n",
+    })
+
+    payload = cli.audit_site(root, origin="https://example.test")
+
+    assert payload["census"]["same_origin_refs"] == 1
+    assert payload["skips"] == {"skip:https": 1}
+    assert payload["findings"] == []

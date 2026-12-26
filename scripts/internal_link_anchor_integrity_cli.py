@@ -141,22 +141,50 @@ DATA_EXCLUDED = ("data-intro-src",)
 DEFAULT_ORIGIN = "https://jonathonhendersonphd.com"
 
 
+# Default ports per scheme: an explicit `:443` on https IS the default and
+# must not read as a different origin (WHATWG URL spec; RFC 6454 §4).
+_DEFAULT_PORTS = {"http": 80, "https": 443}
+
+
+def _netloc_key(scheme: str, host: str, port: Optional[int]) -> str:
+    """``host`` or ``host:port``, with the scheme's default port elided."""
+    if port is None or port == _DEFAULT_PORTS.get(scheme.lower()):
+        return host
+    return f"{host}:{port}"
+
+
 def _origin_of(value: str) -> str:
-    """Normalise an origin argument to a bare lowercase ``host[:port]``."""
+    """Normalise an origin argument to a bare lowercase ``host[:port]``.
+
+    A URL form drops its scheme's default port, so ``https://h:443`` and
+    ``https://h`` are the same origin; a bare ``h:443`` keeps its port
+    because no scheme says whether 443 is the default.
+    """
     o = value.strip().lower().rstrip("/")
-    if "://" in o:
-        o = urlsplit(o).netloc
-    return o.split("/")[0]
+    if "://" not in o:
+        return o.split("/")[0]
+    u = urlsplit(o)
+    host = (u.hostname or "").lower()
+    try:
+        port = u.port
+    except ValueError:
+        return u.netloc
+    return _netloc_key(u.scheme, host, port)
 
 
 def _same_origin_path(value: str, origin: str) -> Optional[str]:
     """``/path`` for a ref on ``origin``, else None.
 
-    Only host AND port must match (a scheme-relative ``//host/x`` ref counts,
-    as does an ``http://`` ref to an ``https://`` origin); the path is taken
-    from the URL and the fragment from the raw value, because ``urlsplit``
-    keeps ``?query`` inside ``.path`` while ``split_ref`` must see none.
-    A non-default port that disagrees with the origin is a different site.
+    Deliberately LOOSER than RFC 6454 / the DOM origin, which is
+    scheme+host+port (https://www.rfc-editor.org/rfc/rfc6454.txt §4): scheme
+    is ignored here, because an ``http://`` or scheme-relative ``//host``
+    ref to a static site resolves to the SAME file on disk as ``https://``,
+    and a broken page behind such a ref is still a broken page. Host and
+    port must match, so ``www.`` and a non-default port stay foreign.
+
+    The path comes from ``urlsplit`` and the fragment from the raw value,
+    because ``urlsplit`` keeps ``?query`` inside ``.path`` while
+    ``split_ref`` must see none.
     """
     v = value.strip()
     low = v.lower()
@@ -171,7 +199,9 @@ def _same_origin_path(value: str, origin: str) -> Optional[str]:
         port = u.port
     except ValueError:  # malformed port -> never our site
         return None
-    netloc = host + (f":{port}" if port else "")
+    # A scheme-relative ref has no scheme, so no port can be called default.
+    netloc = (host + (f":{port}" if port else "")) if not u.scheme \
+        else _netloc_key(u.scheme, host, port)
     if netloc != origin:
         return None
     return u.path or "/"
