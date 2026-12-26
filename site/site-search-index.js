@@ -6,9 +6,9 @@ window.SITE_SEARCH_INDEX = {
   "generated_from": [
     "runs/search-index/search_index.json",
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
-    "Wave 17-123 flagship hubs, interactive evaluation labs (PF-12..PF-59) & reference pages"
+    "Wave 17-129 flagship hubs, interactive evaluation labs (PF-12..PF-62) & reference pages"
   ],
-  "count": 115,
+  "count": 118,
   "entries": [
     {
       "id": "home",
@@ -2228,6 +2228,86 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "eval-pareto-ci-tiebreak-h3-telemetry-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "table-wrap-grid-lazy-button-type-lab",
+      "title": "Wide-Table Overflow-Wrap, Rowspan Grid-Semantics, Lazy-Image & Button-Type Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-60 / W125-2) uniting 6 read-only stdlib CLIs (2,831L / 118,400B) and 6 committed W199-W201 reports (54.7 KB): W199 wide-table scroll-wrap audit (68/68 wide wrapped, 0 W1, 68 A1 tabindex), W339 rowspan-aware th 2D grid-semantics matrix (390 tables, 1,807 th, 0 G1-G4, 168 A3 / 10 A4), W200 below-fold eager-image byte-debt inspector (138.6 KB on videos.html vs 200 KB budget, 0 E1-E2), and W201 explicit button-type implicit-submit auditor (2,623 buttons, 38 B1/A1 across 29 pages).",
+      "tags": [
+        "table wrap",
+        "scroll wrap",
+        "rowspan",
+        "grid semantics",
+        "lazy loading",
+        "image byte debt",
+        "button type",
+        "implicit submit",
+        "w199",
+        "w200",
+        "w201",
+        "w339",
+        "pf-60",
+        "wave 125",
+        "interactive",
+        "svg"
+      ],
+      "href": "table-wrap-grid-lazy-button-type-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "landmark-font-og-print-anchor-governance-lab",
+      "title": "ARIA Landmark, @font-face, OG-Asset, Print-CSS & Heading-Anchor Governance Lab",
+      "summary": "Five zero-CDN inline-SVG workbenches (PF-61 / W127-2, restoring 100% baseline across >= 220 inner scripts) uniting 7 CLIs (3,621L) and 8 committed W202-W204 & heading-anchor-audit reports (768.9 KB): W202 ARIA landmark-role uniqueness (873 landmarks, 678 judged, 40 repeat pages, 0 E1/A1/A2), W203 @font-face preload parity (78 CSS, 141 HTML, 0 webfonts), W204 per-asset og:image MIME parity (97 assets, 9 reused, 0 errors), W340 print-CSS coverage ledger (140/143 covered, 79/80 CSS, 3 P1), and W341 heading anchor-space audit (1,988 headings, 115 explicit IDs, 6 A2 latent collisions).",
+      "tags": [
+        "aria landmarks",
+        "font-face",
+        "preload parity",
+        "og image",
+        "mime parity",
+        "print css",
+        "heading anchors",
+        "w202",
+        "w203",
+        "w204",
+        "w340",
+        "w341",
+        "pf-61",
+        "wave 127",
+        "interactive",
+        "svg"
+      ],
+      "href": "landmark-font-og-print-anchor-governance-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "benchmark-seed-delta-h3-lra-pacing-lab",
+      "title": "Benchmark Seed Provenance, Eval Delta, JSON-LD v2 & SFW H3 CPS/LRA Pacing Lab",
+      "summary": "Four zero-CDN inline-SVG workbenches (PF-62 / W129-2, completing Wave 125-129 triad and syncing Cmd/Ctrl+K 115 -> 118 across PF-60..PF-62) uniting 7 read-only stdlib CLIs (3,862L / 177,295B) and 6 committed reports (231.1 KB): W342 benchmark seed-fields provenance gate (231 files, 213 manifests, 542 E0-E4, 22 A1-A2), W343 eval delta GFM regression comparator (46 paired hosted metrics, 6 G1 regressions, 31 A1 improvements, 7 equal), W344 JSON-LD @type slice summary schema v2 (5a040e3: 144 pages, 666 nodes, 26 types, --types allow-list, 0 N1), and 4 SFW H3 broadcast gates (W813 caption CPS 21 cues, W814 audio peak/LRA 16 clips with 10.0 LU cap, safe-title 1 cross-aspect breach, transition pacing 11/11 contiguous seams).",
+      "tags": [
+        "benchmark seed",
+        "provenance gate",
+        "eval delta",
+        "gfm regression",
+        "json-ld",
+        "schema v2",
+        "caption cps",
+        "audio lra",
+        "true peak",
+        "safe title",
+        "transition pacing",
+        "h3 clips",
+        "w342",
+        "w343",
+        "w344",
+        "w813",
+        "w814",
+        "pf-62",
+        "wave 129",
+        "interactive",
+        "svg"
+      ],
+      "href": "benchmark-seed-delta-h3-lra-pacing-lab.html",
       "category": "Labs"
     }
   ]
