@@ -1,0 +1,54 @@
+# check_robots_directive_safety_example.txt — W361 demo document.
+#
+# Deliberately BROKEN: a production-SHAPED robots.txt whose ROUTES still leak
+# even though the syntax is valid, so the resolution auditor has a reviewable
+# example the syntax linter (check_robots_crawl_traps.py, T1-T7) waves
+# through. Run:
+#
+#   python3 tools/check_robots_directive_safety.py \
+#       tools/check_robots_directive_safety_example.txt \
+#       --require /index.html --require /reward-matrix.html \
+#       --require /videos/intro.mp4 --require /agent-index.html \
+#       --canonical-host jonathonhendersonphd.com
+#
+# Exit 1 with:
+#   S1  x3  /videos/intro.mp4 blocked for '*' by the $-anchored Disallow;
+#           /reward-matrix.html blocked for GPTBot by its group rule
+#   S2      CCBot block-intent group leaks /index.html, /reward-matrix.html
+#   S3      one Yandex Disallow past the 500-char cap: RFC-ignored dead text
+#   S5      Sitemap declared on somewhere-else.example (not canonical)
+#   N1      ClaudeBot vs claudebot: two groups, second is dead per 3.2.1
+#   N3      CCBot + ClaudeBot block subpaths only, never bare '/'
+#   N5      /agent-index.html: equal-length Allow/Disallow tie for '*'
+
+# --- general search agents ---
+User-agent: *
+Allow: /
+Disallow: /private/
+Disallow: /videos/intro.mp4$
+Allow: /agent-index.html
+Disallow: /agent-index.html
+
+# GPTBot is meant to CITE — this group rule silently locks the flagship page
+User-agent: GPTBot
+Disallow: /reward-matrix.html
+Allow: /blog/
+
+# block-intent: subpath-only, so every other route leaks to the collector
+User-agent: CCBot
+Disallow: /private/
+Disallow: /internal/
+
+# same crawler, different case: only the FIRST matching group is live
+User-agent: ClaudeBot
+Disallow: /internal/
+
+User-agent: claudebot
+Disallow: /
+
+# over the 500-char line cap: a conformant parser ignores this line entirely
+User-agent: Yandex
+Disallow: /private//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x//x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/x/
+
+Sitemap: https://somewhere-else.example/sitemap.xml
+Sitemap: https://jonathonhendersonphd.com/sitemap.xml
