@@ -1,0 +1,24 @@
+<!doctype html>
+<!-- W452 fixture 03: @type laws S2 (untyped node) + S3 (invalid @type value). -->
+<html lang="en"><head><meta charset="utf-8"><title>W452 fixture types</title></head>
+<body>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebPage",
+  "name": "Types page",
+  "about": {
+    "name": "Orphan node",
+    "description": "no @type anywhere — schema.org consumers drop this"
+  },
+  "publisher": {
+    "@type": 42,
+    "name": "Numeric type"
+  },
+  "citation": {
+    "@id": "https://example.org/paper/1",
+    "name": "Referenced only by id — exempt stub"
+  }
+}
+</script>
+</body></html>
