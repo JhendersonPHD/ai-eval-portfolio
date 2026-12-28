@@ -30,7 +30,7 @@
     --line-hi: rgba(56, 189, 248, 0.42);
     --text: #e6edf7;
     --muted: #93a4bc;
-    --dim: #64748b;
+    --dim: #74849c;
     --cyan: #38bdf8;
     --cyan-soft: rgba(56, 189, 248, 0.13);
     --emerald: #34d399;
@@ -57,13 +57,49 @@
     --dim: #475569;
     --cyan: #0369a1;
     --cyan-soft: rgba(3, 105, 161, 0.10);
-    --emerald: #047857;
+    --emerald: #065f46;
     --emerald-soft: rgba(4, 120, 87, 0.10);
-    --amber: #b45309;
+    --amber: #92400e;
     --amber-soft: rgba(180, 83, 9, 0.10);
-    --rose: #be123c;
+    --rose: #9f1239;
     --rose-soft: rgba(190, 18, 60, 0.10);
   }
+  /* W327: these five surfaces paint their own dark background unconditionally and
+     hold inline SVG whose text fills are hardcoded light (#93a4bc/#e6edf7). In light
+     theme the inherited --text flipped to #0f172a on #0a101b = 1.07:1, invisible.
+     The subtree is an always-dark surface, so pin its text tokens here. */
+  [data-theme="light"] .diag-card,
+  [data-theme="light"] .diag-svg-box,
+  [data-theme="light"] .kpi,
+  [data-theme="light"] .sim-box,
+  [data-theme="light"] .frame-card {
+    --text: #e6edf7;
+    --muted: #93a4bc;
+    --dim: #74849c;
+    --line: rgba(148, 163, 184, 0.16);
+    --cyan: #38bdf8;
+    --cyan-soft: rgba(56, 189, 248, 0.13);
+    --emerald: #34d399;
+    --emerald-soft: rgba(52, 211, 153, 0.13);
+    --amber: #fbbf24;
+    --amber-soft: rgba(251, 191, 36, 0.14);
+    --rose: #fb7185;
+    --rose-soft: rgba(251, 113, 133, 0.14);
+    color: #e6edf7;
+  }
+  /* W327: .btn-sm paints #121c2e unconditionally; the trap-banner tints are
+     light-theme softs over white in light mode, so the hardcoded light text
+     (#fecdd3/#fde68a/#b8f5dc) dropped to 1.19-1.65:1. Pin both to theme. */
+  [data-theme="light"] .btn-sm {
+    --text: #e6edf7;
+    --muted: #93a4bc;
+    --line: rgba(148, 163, 184, 0.16);
+    color: #93a4bc;
+  }
+  [data-theme="light"] .trap-banner { color: #065f46; }
+  [data-theme="light"] .trap-banner.warn { color: #92400e; }
+  [data-theme="light"] .trap-banner.danger { color: #9f1239; }
+  [data-theme="dark"] .pill.rose { color: #fda4af; }
 
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; overflow-x: clip; }
@@ -766,6 +802,12 @@
   input[type="range"] { min-height: 44px; }
   .btn-sm { min-height: 44px; display: inline-flex; align-items: center; justify-content: center; }
   .ve-cta { min-height: 44px; display: inline-flex; align-items: center; }
+  /* W327 P1: this page had 3 non-gated motion starts and ZERO reduce scopes, so
+     .theme-ico rotation and the tab/card transforms still painted for
+     prefers-reduced-motion users. Site idiom (agent-zombie-trace-waterfall-demo). */
+  @media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
+  }
 </style>
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
 <script type="application/ld+json">

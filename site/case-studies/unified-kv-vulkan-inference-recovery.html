@@ -58,6 +58,8 @@
 .kv-st-warn{color:var(--warn)}
 .kv-st-bad{color:#f87171}
 [data-theme="light"] .kv-st-bad{color:#b91c1c}
+/* W327: fallback text paints over the dark poster frame in every theme. */
+video{color:#e6edf7}
 .kv-st-idle{color:var(--muted)}
 .kv-kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
 .kv-kpi{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
@@ -73,6 +75,9 @@
 .kv-meter-track{height:14px;border-radius:999px;background:rgba(148,163,184,.2);overflow:hidden}
 .kv-meter-bar{height:100%;border-radius:999px;transition:width .15s}
 @media print{.kv-st-bad{color:#b91c1c!important}}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
 </style>
 <script>document.documentElement.classList.add('js')</script>
 <script>(function(){if(location.pathname.indexOf('/api/raw/')!==0)return;window._rp=function(u){try{var x=new XMLHttpRequest();x.open('GET',u,false);x.send(null);if(x.status===200&&(x.getResponseHeader('Content-Type')||'').toLowerCase().indexOf('text/html')!==-1){var p=new DOMParser().parseFromString(x.responseText,'text/html').querySelector('pre');return p?p.textContent:null}}catch(_e){}return null};for(var ls=document.querySelectorAll('link[rel=stylesheet][href]'),i=0,l;l=ls[i++];){var t=_rp(l.getAttribute('href'));if(t){var s=document.createElement('style');s.setAttribute('data-raw-css',l.getAttribute('href'));s.textContent=t;l.parentNode.insertBefore(s,l.nextSibling)}}})();</script>
