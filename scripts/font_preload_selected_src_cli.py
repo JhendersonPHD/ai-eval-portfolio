@@ -65,11 +65,14 @@ INCUMBENT BOUNDARIES (measured, not asserted — wave 462 probe)
   * ``tools/check_webfont_hints.py`` (W358) owns missing ``crossorigin``;
     ``tools/check_preload_font_budget.py`` owns byte budget. Neither is
     duplicated here.
-  * The live site is single-member ``src`` per face (W203/W266/W386 all agree:
-    758 faces, one url each), so this CLI is rc-neutral there BY CONSTRUCTION —
-    with one member, declared set == selected member. Its value is CI on the
-    multi-member lists the video-overhaul workstreams are introducing
-    (PORTFOLIO-VIDEO-OVERHAUL-SPEC-2026-12-22.md).
+  * The live portfolio (site/, 147 pages) ships ZERO ``<link rel=preload>`` and
+    ZERO real ``@font-face`` declarations (measured 2026-12-28: grep -F over
+    *.html and all 83 *.css; the 22 in-html ``@font-face`` grep hits are prose
+    inside ``<pre>``/``<code>`` about other CLIs). So rc 0 here is a TRUE clean,
+    not a vacuous one: the site is system-font / zero-CDN by design. This CLI's
+    value is CI on the multi-member ``src`` lists the video-overhaul workstreams
+    introduce (PORTFOLIO-VIDEO-OVERHAUL-SPEC-2026-12-22.md), where a preload that
+    names the non-selected format IS a real double-fetch / dead-preload bug.
 
 LAWS
 ----
