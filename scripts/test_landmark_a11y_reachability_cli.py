@@ -218,3 +218,17 @@ def test_removed_twin_is_not_a_duplicate_label_and_fail_closed(tmp_path):
     assert payload["verdict"] == "UNREADABLE"
     assert advisories(payload) == ["A4 page_unreadable"]
     assert payload["census"]["pages_unreadable"] == 1
+
+    # --page accepts an absolute path OUTSIDE --root and still labels the row
+    # (the W461 dogfood hit a raw ValueError traceback on exactly this call).
+    base = tmp_path / "root"
+    base.mkdir()
+    outside = tmp_path / "outside"
+    outside.mkdir()
+    page = outside / "only.html"
+    page.write_text(HEAD + LIVE_BANNER + '<main hidden><h1>h</h1></main>'
+                    + LIVE_FOOTER + TAIL, encoding="utf-8")
+    rc, payload = run_main(base, "--page", str(page))
+    assert rc == 1
+    assert [row["rule"] for row in payload["findings"]] == ["R1 main_unreachable"]
+    assert [row["page"] for row in payload["findings"]] == ["only.html"]

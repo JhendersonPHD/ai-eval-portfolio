@@ -577,6 +577,20 @@ def render_md(payload: Dict[str, object]) -> str:
     return "\n".join(lines)
 
 
+def rel_label(root: Path, path: Path) -> str:
+    """Label for a page: its path under ``--root``, else its own name.
+
+    ``--page`` may be an absolute path outside the default ``site`` root;
+    ``relative_to`` would raise ``ValueError`` there, which the W461
+    dogfood hit as a traceback instead of a verdict.
+    """
+    try:
+        return str(path.relative_to(root))
+    except ValueError:
+        return path.name
+
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(
         description="landmark accessibility-tree reachability audit (W461)")
@@ -621,7 +635,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     unreadable = 0
 
     for path in pages:
-        rel = str(path.relative_to(root)) if path != root else path.name
+        rel = rel_label(root, path)
         totals["pages"] += 1
         try:
             source = path.read_text(encoding="utf-8")
