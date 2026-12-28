@@ -223,7 +223,10 @@ def test_cmd_k_search_index_sync_109_to_112():
     payload = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
     assert payload["schema"] == "l3-portfolio/site-search-index/v1"
     entries = payload["entries"]
-    assert payload["count"] == len(entries) == 112
+    # The index is append-only (109->112 here, 115/118/119 in later waves),
+    # so an exact total is a snapshot that breaks unrelated work.
+    assert payload["count"] == len(entries)
+    assert payload["count"] >= 112, "index shrank below the W117 baseline"
 
     by_href = {e["href"]: e for e in entries}
     for href in (

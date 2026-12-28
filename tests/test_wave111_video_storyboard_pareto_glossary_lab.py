@@ -244,7 +244,10 @@ def test_live_video_validator_hook_parity_and_glossary_parity():
 def test_cmd_k_site_search_index_sync_106_to_109():
     payload = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
     entries = payload["entries"]
-    assert payload["count"] == len(entries) == 109
+    # The index is append-only (106->109 here, 112/115/118/119 later), so an
+    # exact total is a snapshot that breaks unrelated work.
+    assert payload["count"] == len(entries)
+    assert payload["count"] >= 109, "index shrank below the W111 baseline"
     by_href = {e["href"]: e for e in entries}
     for href in SYNCED_LAB_HREFS:
         assert href in by_href, f"Missing PF-51..PF-53 href in site-search-index.js: {href}"

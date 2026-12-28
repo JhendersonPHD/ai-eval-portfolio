@@ -196,7 +196,10 @@ def test_css_and_js_hygiene():
 
 def test_search_index_sync_crosslinks_sitemap_and_llms():
     idx = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == len(idx["entries"]) == 70
+    # The index is append-only; later waves add entries, so an exact total
+    # here is a snapshot that breaks unrelated work. Floor + self-consistency.
+    assert idx["count"] == len(idx["entries"])
+    assert idx["count"] >= 70, "index shrank below the W33 baseline"
     hrefs = {e["href"] for e in idx["entries"]}
     for lab_href in WAVE_29_33_LABS:
         assert lab_href in hrefs, f"Missing {lab_href} in site-search-index.js"

@@ -291,8 +291,10 @@ def test_css_custom_prop_hygiene_print_motion_and_js_xss_safety():
 
 def test_search_index_synced_for_pf27_pf28_pf29_count_85():
     idx = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == 85
-    assert len(idx["entries"]) == 85
+    # The index is append-only; later waves add entries, so an exact total
+    # here is a snapshot that breaks unrelated work. Floor + self-consistency.
+    assert idx["count"] == len(idx["entries"])
+    assert idx["count"] >= 85, "index shrank below the W63 baseline"
     hrefs = {e["href"] for e in idx["entries"]}
     for href in (
         "media-video-qa-lab.html",

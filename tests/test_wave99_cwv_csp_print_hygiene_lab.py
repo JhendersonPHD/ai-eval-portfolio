@@ -289,8 +289,10 @@ def test_js_strict_textcontent_svg_a11y_and_formula_safe_csv():
 
 def test_cmd_k_sync_103_and_all_7_additive_registrations():
     idx = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == 103
-    assert len(idx["entries"]) == 103
+    # The index is append-only; later waves add entries, so an exact total
+    # here is a snapshot that breaks unrelated work. Floor + self-consistency.
+    assert idx["count"] == len(idx["entries"])
+    assert idx["count"] >= 103, "index shrank below the W99 baseline"
     hrefs = {e["href"] for e in idx["entries"]}
     for needed in (
         "svg-picture-zindex-a11y-lab.html",

@@ -262,8 +262,10 @@ def test_js_strict_textcontent_and_formula_safe_csv():
 
 def test_search_sync_97_and_minimal_site_registrations():
     idx = _load_js_object(SEARCH_INDEX_JS, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == 97
-    assert len(idx["entries"]) == 97
+    # The index is append-only; later waves add entries, so an exact total
+    # here is a snapshot that breaks unrelated work. Floor + self-consistency.
+    assert idx["count"] == len(idx["entries"])
+    assert idx["count"] >= 97, "index shrank below the W87 baseline"
     hrefs = {e["href"] for e in idx["entries"]}
     for lab in (
         "video-og-link-aspect-lab.html",

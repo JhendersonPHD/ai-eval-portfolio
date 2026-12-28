@@ -247,8 +247,10 @@ def test_js_strict_textcontent_and_formula_safe_csv():
 
 def test_unified_search_sync_and_minimal_site_registrations():
     idx = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == 91
-    assert len(idx["entries"]) == 91
+    # The index is append-only; later waves add entries, so an exact total
+    # here is a snapshot that breaks unrelated work. Floor + self-consistency.
+    assert idx["count"] == len(idx["entries"])
+    assert idx["count"] >= 91, "index shrank below the W75 baseline"
     hrefs = {e["href"] for e in idx["entries"]}
     for expected in (
         "case-study-readability-lab.html",

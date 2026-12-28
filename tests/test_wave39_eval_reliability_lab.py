@@ -192,7 +192,10 @@ def test_css_and_js_hygiene():
 
 def test_search_index_and_cross_site_registration():
     search_payload = _load_js_object(SEARCH_INDEX_JS, "window.SITE_SEARCH_INDEX = ")
-    assert search_payload["count"] == len(search_payload["entries"]) == 73
+    # The index is append-only; later waves add entries, so an exact total
+    # here is a snapshot that breaks unrelated work. Floor + self-consistency.
+    assert search_payload["count"] == len(search_payload["entries"])
+    assert search_payload["count"] >= 73, "index shrank below the W39 baseline"
     hrefs = {e["href"] for e in search_payload["entries"]}
     for lab_href in ("cua-grounding-lab.html", "security-redaction-lab.html", "eval-reliability-lab.html"):
         assert lab_href in hrefs, f"Missing from site-search-index.js: {lab_href}"
