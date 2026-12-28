@@ -64,7 +64,7 @@ def test_m1_video_without_poster_attribute(tmp_path):
 
 
 def test_m1_empty_poster_value(tmp_path):
-    root = site(tmp_path, {'i.html': '<video poster="" src="a.mp4"></video>'},
+    root = site(tmp_path, {'i.html': '<video poster="  " src="a.mp4"></video>'},
                 files={"a.mp4": b"x"})
     m1 = [f for f in run(root)["findings"] if f["code"] == "M1_poster_absent"]
     assert m1[0]["why"] == "attribute_empty"

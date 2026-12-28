@@ -279,7 +279,7 @@ class Audit:
                 self.videos += 1
                 attrs = m.group(1)
                 present, poster = _attr(attrs, POSTER_RE)
-                if not present or not poster:
+                if not present or not poster.strip():
                     why = "attribute_missing" if not present else "attribute_empty"
                     self.add("M1_poster_absent", str(self._rel(page)),
                              f"poster {why.replace('_', ' ')}", why=why)
