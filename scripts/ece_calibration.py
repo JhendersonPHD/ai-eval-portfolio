@@ -12,6 +12,13 @@ count, mean_confidence, accuracy, gap = |accuracy - mean_confidence|,
 contribution = (count / N) * gap. ECE = sum of contributions; MCE =
 max gap over non-empty bins. Brier score = mean((confidence - correct)^2).
 
+Multi-class mode (``--multi-class``): records are
+``{"probabilities": [...], "label": int}``; ECE bins the top-1
+confidence (argmax probability) against argmax==label, and the
+reported Brier score is the multi-class form
+``mean sum_k (p_k - onehot(label)_k)^2``. Probabilities must be
+non-empty, finite, in [0, 1], and sum to 1 within 1e-6.
+
 Stdlib only, offline, clockless. Schema ``continuous/ece-calibration/v1``.
 """
 
@@ -101,14 +108,66 @@ def analyze(records: list[tuple[float, int]], n_bins: int = 10) -> dict:
             "brier_score": brier_sum / n, "bins": bins}
 
 
+
+def _parse_multiclass_record(obj: object, lineno: int) -> tuple[float, int, float]:
+    if not isinstance(obj, dict) or "probabilities" not in obj or "label" not in obj:
+        raise ValueError(f"line {lineno}: need {{'probabilities', 'label'}}")
+    probs, label = obj["probabilities"], obj["label"]
+    if not isinstance(probs, list) or not probs or any(
+            isinstance(x, bool) or not isinstance(x, (int, float)) or not 0.0 <= x <= 1.0
+            for x in probs):
+        raise ValueError(f"line {lineno}: probabilities must be non-empty numbers in [0, 1]")
+    if abs(sum(probs) - 1.0) > 1e-6:
+        raise ValueError(f"line {lineno}: probabilities must sum to 1, got {sum(probs)}")
+    if isinstance(label, bool) or not isinstance(label, int) or not 0 <= label < len(probs):
+        raise ValueError(f"line {lineno}: label must be int in [0, {len(probs)})")
+    top = max(range(len(probs)), key=lambda i: probs[i])
+    brier = sum((x - (1.0 if i == label else 0.0)) ** 2 for i, x in enumerate(probs))
+    return float(probs[top]), int(top == label), brier
+
+
+def load_multiclass_jsonl(path: str) -> list[tuple[float, int, float]]:
+    handle = sys.stdin if path == "-" else open(path, encoding="utf-8")
+    try:
+        records = []
+        for lineno, line in enumerate(handle, start=1):
+            if not line.strip():
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"line {lineno}: invalid JSON: {exc.msg}") from exc
+            records.append(_parse_multiclass_record(obj, lineno))
+    finally:
+        if path != "-":
+            handle.close()
+    if not records:
+        raise ValueError("no records")
+    return records
+
+
+def analyze_multiclass(records: list[tuple[float, int, float]], n_bins: int = 10) -> dict:
+    if not records:
+        raise ValueError("no records")
+    result = analyze([(conf, correct) for conf, correct, _ in records], n_bins)
+    result["brier_score"] = sum(b for _, _, b in records) / len(records)
+    result["mode"] = "multi-class"
+    return result
+
+
 def main(argv=None) -> int:
     p = argparse.ArgumentParser(description="ECE + reliability bins from confidence JSONL")
     p.add_argument("--input", required=True, help="JSONL: {confidence, correct} (or - for stdin)")
+    p.add_argument("--multi-class", action="store_true",
+                   help="JSONL: {probabilities, label}; ECE on top-1 confidence")
     p.add_argument("--bins", type=int, default=10, help="equal-width bins over [0, 1] (default 10)")
     p.add_argument("--json", action="store_true", help="emit JSON payload")
     args = p.parse_args(argv)
     try:
-        result = analyze(load_jsonl(args.input), args.bins)
+        if args.multi_class:
+            result = analyze_multiclass(load_multiclass_jsonl(args.input), args.bins)
+        else:
+            result = analyze(load_jsonl(args.input), args.bins)
     except (OSError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 1

@@ -86,3 +86,37 @@ def test_cli_errors(tmp_path):
         r = subprocess.run([sys.executable, str(Path(cli.__file__)), "--input", str(f)],
                            capture_output=True, text=True)
         assert r.returncode == 1, (text, r.stdout)
+
+
+def test_multiclass_hand_computed():
+    # [0.9, 0.1] label 0: top1 conf 0.9 correct, brier 0.01+0.01=0.02
+    # [0.4, 0.6] label 0: top1 conf 0.6 wrong, brier 0.36+0.36=0.72
+    r = cli.analyze_multiclass([(0.9, 1, 0.02), (0.6, 0, 0.72)], n_bins=2)
+    assert r["mode"] == "multi-class" and r["brier_score"] == 0.37
+    assert r["ece"] == 0.25  # both in bin1: mean conf 0.75, acc 0.5, gap 0.25
+
+
+def test_multiclass_parse_validation():
+    conf, correct, brier = cli._parse_multiclass_record({"probabilities": [0.9, 0.1], "label": 0}, 1)
+    assert (conf, correct) == (0.9, 1) and abs(brier - 0.02) < 1e-12
+    for bad in ({"probabilities": [0.5, 0.4], "label": 0}, {"probabilities": [0.9, 0.1], "label": 2},
+                {"probabilities": [], "label": 0}, {"probabilities": [0.9, 0.1], "label": True}):
+        try:
+            cli._parse_multiclass_record(bad, 1)
+        except ValueError:
+            pass
+        else:
+            raise AssertionError(bad)
+
+
+def test_cli_multi_class(tmp_path):
+    f = _write(tmp_path, '{"probabilities": [0.9, 0.1], "label": 0}\n'
+                         '{"probabilities": [0.4, 0.6], "label": 0}\n')
+    j = subprocess.run([sys.executable, str(Path(cli.__file__)), "--input", str(f),
+                        "--multi-class", "--bins", "2", "--json"], capture_output=True, text=True)
+    assert j.returncode == 0, j.stderr
+    payload = json.loads(j.stdout)
+    assert payload["mode"] == "multi-class" and payload["brier_score"] == 0.37 and payload["ece"] == 0.25
+    plain = subprocess.run([sys.executable, str(Path(cli.__file__)), "--input", str(f),
+                            "--multi-class", "--bins", "2"], capture_output=True, text=True)
+    assert plain.returncode == 0 and "brier: 0.3700" in plain.stdout
