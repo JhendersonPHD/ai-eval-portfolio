@@ -34,10 +34,10 @@ finding here reads "the guard you wrote cannot paint", never "no guard"):
         important vs important — layer precedence INVERTS (first layer wins,
         in-layer beats layerless). Cross-file order is unknown: censused
         `order_unknown`, never convicted.
-  A1 inline_motion_unguarded ADVISORY style="animation/transition:..." while
-        the run HAS reduce scopes but NO !important stop for that family — an
-        inline author declaration beats every plain rule (W313 A1 reports the
-        declaration exists; this judges the gap to the author's own guard).
+  A1 inline_motion_unguarded ADVISORY style="animation/transition:..." with no
+        !important same-family stop in the file — an inline author declaration
+        beats every plain rule, guarded or not (W313 A1 reports the declaration
+        exists; this judges the gap to the author's own cascade).
 
 NOT AUDITED (disclosed): descendant/superset selector matching (equality +
 blanket only); cross-file source order within a layer; reset EFFECT semantics
