@@ -103,15 +103,19 @@ def test_dir_link_with_index_resolves_page(tmp_path: Path) -> None:
     assert payload["stats"]["dead_targets"] == 0
 
 
-def test_dir_link_readme_only_is_deploy_dependent(tmp_path: Path) -> None:
+def test_dir_link_readme_only_is_dead_with_census(tmp_path: Path) -> None:
+    # Raw Pages artifact + .nojekyll: /dir/ with only README.md 404s
+    # (live-probed 2026-12-28) -> G1, plus a portability census.
     d = tmp_path / "oss-tools" / "tool"
     d.mkdir(parents=True)
     (d / "README.md").write_text("# tool", encoding="utf-8")
     page(tmp_path, "index.html", ["oss-tools/tool/"])
     code, payload = audit(tmp_path)
-    assert code == 0  # census, never a finding
-    assert payload["stats"]["deploy_dependent_dir_links"] == 1
-    assert payload["stats"]["dead_targets"] == 0
+    assert code == 1
+    assert payload["stats"]["dead_targets"] == 1
+    assert payload["stats"]["dir_readme_no_index_census"] == 1
+    g1 = [f for f in payload["findings"] if f["law"] == "G1_dead_target"]
+    assert g1 and "dir without index.html" in g1[0]["detail"]
 
 
 def test_dir_link_no_index_no_readme_is_dead(tmp_path: Path) -> None:
@@ -120,6 +124,7 @@ def test_dir_link_no_index_no_readme_is_dead(tmp_path: Path) -> None:
     code, payload = audit(tmp_path)
     assert code == 1
     assert payload["stats"]["dead_targets"] == 1
+    assert payload["stats"]["dir_readme_no_index_census"] == 0
 
 
 # ---------------------------------------------------------------- G2

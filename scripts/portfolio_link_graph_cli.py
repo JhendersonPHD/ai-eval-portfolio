@@ -10,7 +10,11 @@ G1 ``dead_target`` (error) — an in-site-class ``href`` (no scheme, not a bare
    rules: ``/``-prefixed against the site root, otherwise against the page
    DIRECTORY; ``?query`` and ``#fragment`` are stripped before existence is
    checked; a percent-decoded fallback is tried (servers decode before
-   hitting disk).
+   hitting disk). A ``href`` resolving to a DIRECTORY is live only if the dir
+   holds ``index.html`` (graphed as that page): this deploy is a raw Pages
+   artifact with ``.nojekyll``, so ``/dir/`` holding only README.md 404s
+   (live-probed 2026-12-28) — such links are G1; README-neighbours are
+   counted in ``dir_readme_no_index_census`` as a portability lens.
 G2 ``orphan_page`` (error) — an HTML page NOT REACHABLE from the entry by any
    path of live in-site edges (BFS over ``out_edges``). This is the strict
    superset of zero-inbound: it also catches mutual-island pages (x↔y) that
@@ -119,7 +123,7 @@ class Audit:
     depth: dict[str, int] = field(default_factory=dict)
     orphans: int = 0
     components: int = 0
-    deploy_dependent: int = 0
+    dir_readme_no_index: int = 0
 
     def add(self, law: str, page: str, target: str, detail: str) -> None:
         self.findings.append({"law": law, "page": page, "target": target, "detail": detail})
@@ -148,12 +152,13 @@ class Audit:
                 if kind == "escape":
                     self.escaped += 1  # root-escape is W247 L2's law, census only here
                     continue
-                if kind == "deploy-dependent":
-                    self.deploy_dependent += 1
-                    continue
                 if kind == "dead":
                     self.dead_total += 1
-                    self.add("G1_dead_target", rel, raw, f"resolved to non-existent file ({attr})")
+                    extra = ""
+                    if target and (self.site_root / target).is_dir():
+                        extra = " [dir without index.html — 404 on Pages]"
+                    self.add("G1_dead_target", rel, raw,
+                             f"resolved to non-existent file ({attr}){extra}")
                     continue
                 if target == rel:
                     continue  # self-edge excluded from degree (W318 parity)
@@ -166,10 +171,11 @@ class Audit:
     def resolve(self, page_rel: str, raw: str) -> tuple[str | None, str]:
         """(rel_target, kind) under browser resolution rules.
 
-        kind: live | escape | dead | deploy-dependent | empty.
-        deploy-dependent = a directory without index.html but WITH README.md:
-        GitHub Pages renders it, a plain static file server 404s it. Census,
-        never a finding (the deploy host is an owner decision).
+        kind: live | escape | dead | empty. A directory is live only via its
+        index.html: the Pages deploy serves the Actions artifact as RAW files
+        (.nojekyll committed, no jekyll-readme-index), so /dir/ with only a
+        README.md 404s — live-probed 2026-12-28. Such dirs are G1; the
+        README-neighbour count is a census (portability lens).
         """
         value = raw.strip()
         split = urlsplit(value)
@@ -187,11 +193,16 @@ class Audit:
             idx = candidate / "index.html"
             if idx.is_file():
                 return posixpath.join(rel, "index.html"), "live"
+            # No index.html => the dir URL 404s on THIS deploy. pages.yml uses
+            # actions/upload-pages-artifact with site/.nojekyll, i.e. a raw
+            # file server: no jekyll-readme-index plugin, no autoindex.
+            # Live-probed 2026-12-28: https://jhendersonphd.github.io/
+            # ai-eval-portfolio/oss-tools/agent-zombie-trace/ -> HTTP 404.
+            # A sibling README.md renders only in GitHub's repo UI, never at
+            # the Pages URL — census it (portability lens), still G1.
             if (candidate / "README.md").is_file():
-                # GitHub Pages renders a dir README.md at the dir URL; a plain
-                # static file server 404s it. Deploy-dependent: census, never G1.
-                return rel, "deploy-dependent"
-            return rel, "dead"  # dir with neither index.html nor README.md
+                self.dir_readme_no_index += 1
+            return rel, "dead"
         exists = candidate.is_file()
         if not exists:
             if path.startswith("/"):
@@ -282,7 +293,7 @@ class Audit:
                 "live_edges": sum(len(v) for v in self.out_edges.values()),
                 "dead_targets": self.dead_total,
                 "root_escape_census": self.escaped,
-                "deploy_dependent_dir_links": self.deploy_dependent,
+                "dir_readme_no_index_census": self.dir_readme_no_index,
                 "ref_forms": dict(sorted(self.ref_forms.items())),
                 "law_counts": law_counts,
                 "reachable": len(self.depth),
