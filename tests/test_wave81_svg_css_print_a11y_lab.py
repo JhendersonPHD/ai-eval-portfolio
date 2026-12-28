@@ -18,7 +18,8 @@ Offline, stdlib-only checks covering:
 - CSS custom-property hygiene (zero unused --scp-* tokens),
   input[type="range"] min-height: 44px, prefers-reduced-motion, @media print (<=2p)
 - Strict textContent/createElement-only DOM safety across HTML, CSS, JS, and data JS
-- Minimal additive registrations in site-search-index.js (94), print-checklist.html,
+- Minimal additive registrations in site-search-index.js (>=94, append-only),
+  print-checklist.html,
   index.html, audit.html, playground.html, sitemap.xml, and llms.txt
 """
 from __future__ import annotations
@@ -281,8 +282,18 @@ def test_js_strict_textcontent_and_formula_safe_csv():
 
 def test_search_sync_94_and_minimal_site_registrations():
     idx = _load_js_object(SEARCH_INDEX_JS, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == 94
-    assert len(idx["entries"]) == 94
+    # The index is APPEND-ONLY: every lane that ships a page adds entries, so
+    # pinning an exact count guarantees a red suite for unrelated work — it sat
+    # broken at ==94 while the live index was 119. The durable contract is that
+    # the declared count matches the entries actually present, no page is
+    # registered twice, and the count never drops below what W81 added.
+    assert idx["count"] >= 94, "search index shrank below the W81 baseline"
+    assert idx["count"] == len(idx["entries"]), (
+        f"declared count {idx['count']} != {len(idx['entries'])} entries"
+    )
+    _all_hrefs = [e["href"] for e in idx["entries"]]
+    _dupes = sorted({h for h in _all_hrefs if _all_hrefs.count(h) > 1})
+    assert not _dupes, f"duplicate search registrations: {_dupes}"
     hrefs = {e["href"] for e in idx["entries"]}
     for lab in (
         "crawl-canonical-jsonld-lab.html",
