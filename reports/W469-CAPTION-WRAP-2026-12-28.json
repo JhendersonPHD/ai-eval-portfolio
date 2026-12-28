@@ -1,0 +1,78 @@
+{
+ "wave": 469,
+ "lane": "mm4_ci_portfolio",
+ "task": "Portfolio video caption line-length + 2-line wrap formatter CLI (SRT, 16:9 and 9:16), offline tests",
+ "date": "2026-12-28",
+ "schema": "l3-portfolio/caption-wrap-169-916/v1",
+ "tool": {
+  "path": "scripts/port_caption_wrap_cli.py",
+  "lines": 524,
+  "sha16": "a89d05e282a559d0",
+  "tests_path": "scripts/test_port_caption_wrap_cli.py",
+  "tests_lines": 174,
+  "tests_sha16": "cb94a83bae9910f2",
+  "deps": "stdlib only (argparse, json, re, sys, pathlib)"
+ },
+ "gap": "No incumbent owns 9:16 budgets, WHERE a multi-line break falls (pyramid/orphan/dangling-punct), should-be-single-line detection, or a deterministic re-wrap FIXER. W237 h3_subtitle_cps_band_cli.py audits CPS/42/2-line/duration/overlap on SRT and grades only, never wraps, has no 9:16 profile and no break-quality laws; caption_cue_overlap_cli.py, video_caption_sync_cli.py, portfolio_video_vtt_cli.py (W427) and port_video_caption_cli.py cover VTT overlap, VTT-vs-manifest sync, VTT annotation channel and <video> track lint respectively. This CLI complements W237 (same CPS authority, cited per finding) and is read-only on sources by default.",
+ "laws": {
+  "X1": "timestamp_malformed (error)",
+  "X2": "index_not_sequential (error)",
+  "W1": "overlong_single_line — wrap candidate, formatter can fix (error)",
+  "W2": "first_line_orphan — <=2-word top line (error)",
+  "W4": "dangling_punct_break — line 2 starts with .,;:!?)]}\"' (error)",
+  "W7": "over_budget_line or >max_lines (error)",
+  "W3": "top_heavy pyramid >+3 chars (advisory)",
+  "W6": "should_be_single_line — joined text fits one line (advisory)",
+  "A1": "cps over cap — adult 20 / children 17, authority W237 C1 (advisory)"
+ },
+ "profiles": {
+  "16x9": {"budget": 42, "max_lines": 2, "basis": "Netflix TTSG English 42 chars x 2 lines"},
+  "9x16": {"budget": 25, "max_lines": 2, "basis": "CONSERVATIVE chosen default (not a hard spec). Live vertical-caption guidance: Nimdzi <=37 char/line font-dependent; cross-platform 9:16 advice 2-4 words/line; TikTok ads cap CJK 10 char one-line. --max-line-chars tunes. Sensitivity on h3-clips: W1= 30@25, 20@32, 12@37 (owner/editorial picks the line)."}
+ },
+ "cli": "root file|dir walks *.srt (sorted); --profile 16x9|9x16|both (default both); --max-line-chars requires a single profile; --max-lines (3-line relief); --audience adult|children; --cps-cap override; --emit-wrapped DIR single-profile re-wrap per file, sources untouched, unfixed manifest; --json/--md/--quiet/--strict. rc 0 clean, 1 findings, 2 usage. JSON byte-deterministic (sorted by file,profile,cue,law).",
+ "tests": {
+  "cmd": "python3 -m pytest scripts/test_port_caption_wrap_cli.py -q",
+  "result": "5 passed in 1.25s",
+  "ruff": "All checks passed (both files)",
+  "coverage": [
+   "parse + X1/X2 structural laws, BOM/CRLF preserved by emit",
+   "W1/W2/W4/W7 fire, clean cue passes; W4 on hand-broken dangling line only",
+   "9:16 budget 25 fires where 16x9 passes; --max-lines 3 relieves a 3-line cue",
+   "formatter properties: <=budget, lossless join, never orphan-top, honest None on unbreakable word, emit roundtrip idempotent + re-audit clean",
+   "byte-identical reruns, A1 advisory not error without --strict, rc2 bad root / flag conflict / empty dir"
+  ]
+ },
+ "live_census": {
+  "root": "l3-portfolio/h3-clips (6 .srt shipped sidecars)",
+  "files": 6, "cues": 84, "profiles": ["16x9","9x16"],
+  "counts": {"X1": 0, "X2": 0, "W1": 34, "W2": 0, "W4": 0, "W7": 34, "W3": 0, "W6": 0, "A1": 12},
+  "rc": 1,
+  "census_sha16": "ce78f303a3684b86",
+  "reading": "34 cues are single lines over the 42-char landscape budget (W1+W7 paired); 12 cues read >20 cps. No structural errors, no orphan/dangling breaks in shipped clips."
+ },
+ "formatter_fix_rate": {
+  "16x9": {"src_W1": 4, "post_emit_W1": 0, "note": "all 4 over-42 cues (both profiles count each once here) re-wrapped clean; re-audit rc0"},
+  "9x16": {"src_W1": 30, "post_emit_W1": 0, "post_emit_W7": 0, "residual": "3 W2 orphan tops + 2 W3 top-heavy advisories remain: a 25-char budget cannot always place >=3 words on top without a balanced legal break — editorial reword needed, not mechanical", "emit_sha16": "df8677a56c2cb7b9", "reaudit9_rc": 1},
+  "unfixed_manifest": "0 cues unfixable in corpus (every long line had a legal break)"
+ },
+ "drift_fixture": "scratch /tmp/w469-drift (2 cues): fires W1 W2 W4 W7 X2 A1 in one rc1 run; --md table smoke OK; deleted after",
+ "self_found_bugs_fixed": [
+  "emit_wrapped lost CRLF/BOM: read_text() universal-newlines before detection — switched to read_bytes + explicit decode",
+  "SRT test helper joined cues with single \\n (cues merged, parse wrong) — blank-line separators",
+  "score_break hard-rejected right-side overflow, killing the 3-line recursive path — threaded last_line=(nlines==2)",
+  "duplicate wrap_text shadow definition + stale-tag clobber of parse_srt tail during authoring — removed, verified by AST + ruff F811 clean"
+ ],
+ "sources": [
+  "https://partnerhelp.netflixstudios.com/hc/en-us/articles/217352887 (Netflix TTSG: English 42 char/line, 2 lines, bottom-heavy, break after punctuation, no 1-2-word top line)",
+  "https://www.bbc.co.uk/academy/making-media/guides/subtitling-access-services (BBC subtitling: width share ~68% landscape vs vertical-first guidance)",
+  "https://renderhour.com/blog/how-to-caption-reels (9:16 ~25 char/line practical, 2 lines max)",
+  "https://www.nimdzi.com/subtitling-vertical-videos-guidelines-where-art-thou/ (9:16 subtitling <=37 char/line font-dependent; cross-platform advice 2-4 words/line; TikTok ads cap CJK 10 char — grounds that 25 is conservative, not a hard spec)",
+  "https://spreadkit.com/blogs/knowledge-base/caption-line-length (platform line-length table)",
+  "cutmysub dangling-punctuation rule (never start a line with closing punctuation)"
+ ],
+ "constraints_respected": "0 push; 0 media/site writes (h3-clips untouched — census + emit to /tmp only); no ZWork; $0.00; offline fixtures only; 3-min call ceiling kept",
+ "next_wave": [
+  "A: wire port_caption_wrap_cli into check_ai_eval_portfolio gate with a seam test (expect rc1 on h3-clips until sidecars fixed; ship --baseline suppress)",
+  "B: add --ass profile (ASS/SSA \\N-aware wrap) and CJK/emoji width advisory mode (wcwidth counts)"
+ ]
+}
