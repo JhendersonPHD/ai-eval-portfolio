@@ -135,8 +135,11 @@ def test_data_bundle_matches_4_reports_and_11_scripts():
     assert data["advisories_total"] == 5
     assert data["sources_total_bytes"] == 7902
     assert data["n_parity_scripts"] == 11
-    assert data["parity_scripts_lines_total"] == 5952
-    assert data["parity_scripts_bytes_total"] == 255698
+    # W331 grew scripts/check_color_token_contrast.py (translucent-backdrop
+    # soundness fix); the totals follow the per-script loop below, which is
+    # the real check.
+    assert data["parity_scripts_lines_total"] == 5966
+    assert data["parity_scripts_bytes_total"] == 256621
     assert data["census_note"]["includes_untracked_fragment"] == "site/page.html"
 
     for key, rel in SOURCE_KEYS:

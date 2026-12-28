@@ -455,12 +455,26 @@ class Auditor:
                         self.tokens.setdefault(d.prop, d.value)
                         reg.add(theme, d.prop, d.value)
                         reg.add("base", d.prop, d.value) if theme == "base" else None
+                # SOUNDNESS (W331): a TRANSLUCENT backdrop is not a knowable
+                # surface. `background: rgba(accent,.14)` paints a tint over an
+                # ancestor surface this block does not declare; measuring the
+                # tint as if it were opaque fabricates a 1.00:1 ratio out of
+                # nothing (951 of 1248 live errors were exactly that). Prefer
+                # the first OPAQUE background in the block; a block whose only
+                # background is translucent is `unresolved`, never a failure.
+                translucent_bg = False
                 for d in blk.decls:
                     if not d.prop.startswith("--") and d.prop in BG_PROPS:
                         got, _ = self.color_of(d, reg, theme)
-                        if got is not None:
+                        if got is None:
+                            continue
+                        if got[3] >= 1.0:
                             bg_val, bg_decl = got, d
                             break
+                        translucent_bg = True
+                if bg_val is None and translucent_bg:
+                    self.unresolved["translucent_backdrop"] = \
+                        self.unresolved.get("translucent_backdrop", 0) + 1
                 for d in blk.decls:
                     if d.prop.startswith("--"):
                         if d.prop not in reg.by_theme.get(theme, {}):
@@ -491,7 +505,7 @@ class Auditor:
                     if kind == "bg":
                         continue
                     if bg_val is None:
-                        if kind == "text":
+                        if kind == "text" and not translucent_bg:
                             self.unresolved["no_background_in_block"] = \
                                 self.unresolved.get("no_background_in_block", 0) + 1
                         continue

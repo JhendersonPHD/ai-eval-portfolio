@@ -14,8 +14,8 @@ window.SVG_CSS_PRINT_A11Y_DATA = {
   "advisories_total": 5,
   "sources_total_bytes": 7902,
   "n_parity_scripts": 11,
-  "parity_scripts_lines_total": 5952,
-  "parity_scripts_bytes_total": 255698,
+  "parity_scripts_lines_total": 5966,
+  "parity_scripts_bytes_total": 256621,
   "census_note": {
     "html_files_scanned": 121,
     "includes_untracked_fragment": "site/page.html",
@@ -406,8 +406,8 @@ window.SVG_CSS_PRINT_A11Y_DATA = {
       "name": "check_color_token_contrast.py",
       "dir": "scripts",
       "wave": "WCAG",
-      "lines": 750,
-      "bytes": 32361,
+      "lines": 764,
+      "bytes": 33284,
       "purpose": "CSS custom-property color pair WCAG 2.1 contrast audit",
       "command": "python3 scripts/check_color_token_contrast.py --root site --json"
     },
