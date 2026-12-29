@@ -44,6 +44,13 @@
 .sow-sig-table th,.sow-sig-table td{border:1px solid var(--line);padding:12px 14px;text-align:left}
 .sow-sig-table th{background:var(--panel2);color:var(--fg);font-family:var(--mono);font-size:12px;text-transform:uppercase}
 .sow-raw{background:var(--panel2);border:1px solid var(--line);border-radius:10px;padding:14px 16px;font-family:var(--mono);font-size:12.5px;line-height:1.55;white-space:pre-wrap;overflow-x:auto;color:var(--fg2)}
+.sow-scope-io{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin:12px 0 18px}
+.sow-scope-io h3{margin:0 0 6px;font-size:14px}
+.sow-scope-io ul{margin:0;padding-left:18px;color:var(--fg2);font-size:14px;line-height:1.55}
+.sow-timeline{width:100%;border-collapse:collapse;margin:12px 0 20px;font-size:14px}
+.sow-timeline th,.sow-timeline td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}
+.sow-timeline th{background:var(--panel2);color:var(--fg);font-family:var(--mono);font-size:12px;text-transform:uppercase}
+.sow-timeline td:first-child{white-space:nowrap;font-weight:700;color:var(--fg)}
 .sow-details summary{cursor:pointer;min-height:44px;display:inline-flex;align-items:center;font-weight:600;color:var(--accent);padding:6px 4px}
 .sow-status{font-family:var(--mono);font-size:13px;color:var(--ok);margin-left:6px}
 .sow-personalizer{background:var(--panel);border:1px solid var(--line2);border-radius:var(--radius);padding:18px 20px;margin:0 0 22px}
@@ -139,6 +146,13 @@
   .sow-box{width:10px!important;height:10px!important;border-color:#000!important}
   .sow-sig-table{font-size:8.2pt!important;margin-top:5px!important}
   .sow-sig-table th,.sow-sig-table td{padding:6px 7px!important;border-color:#999!important;color:#000!important;background:#fff!important}
+  .sow-scope-io{grid-template-columns:1fr 1fr!important;gap:6px!important;margin:5px 0 8px!important}
+  .sow-scope-io h3{font-size:8.6pt!important;margin:0 0 3px!important;color:#000!important}
+  .sow-scope-io ul{font-size:8pt!important;line-height:1.3!important;color:#222!important}
+  .sow-timeline{font-size:8.2pt!important;margin:5px 0 8px!important}
+  .sow-timeline th,.sow-timeline td{padding:5px 7px!important;border-color:#999!important;color:#000!important;background:#fff!important}
+  .sow-card,.sow-checklist li,.sow-sig-table,.sow-timeline,.sow-scope-io{break-inside:avoid;page-break-inside:avoid}
+  .sow-sheet h2{break-after:avoid;page-break-after:avoid;orphans:3;widows:3}
 }
 </style>
 <script>(function(){var d=document.documentElement;try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
@@ -320,6 +334,10 @@
       <li><strong>Confidentiality &amp; IP Ownership:</strong> All Client code, prompts, and traces remain strictly confidential and are purged from Consultant&rsquo;s local scratch workspace within 7 days of delivery. Client owns 100% of all delivered code, tests, and audit reports.</li>
       <li><strong>Evidence Standard:</strong> Every reported defect cites an exact file/line or trace ID plus a deterministic offline reproduction; unverified claims are excluded.</li>
     </ul>
+    <div class="sow-scope-io" aria-label="Scope at a glance: in scope and out of scope">
+      <div><h3>In scope</h3><ul><li>Read-only audit of eval harnesses, LLM/agent routers, anonymized traces, rubrics, and CI config.</li><li>Silent-pass defects with file/line or trace-ID evidence and deterministic offline reproducers.</li><li>Day-5 delivery: Proof Matrix, Reproducer Suite, Fix Roadmap, and 30-minute readout.</li></ul></div>
+      <div><h3>Out of scope</h3><ul><li>Production writes, live-traffic changes, production branches, or production write credentials.</li><li>Model retraining, prompt rewrites, and implementation of fixes (roadmap only).</li><li>Live customer data, PII, or secrets; multi-team or on-site/VPC work (Tier 2, separate SOW).</li></ul></div>
+    </div>
 
     <h2>2. Three Concrete Deliverables (Delivered Day 5)</h2>
     <div class="sow-grid">
@@ -346,7 +364,20 @@
       <li><span class="sow-box" aria-hidden="true"></span><span><strong>Explicit No-Write confirmation:</strong> Confirm zero production API keys or write tokens are included in the shared bundle.</span></li>
     </ul>
 
-    <h2>4. Mutual Authorization</h2>
+    <h2>4. Timeline — 5 Business Days (Fixed Scope)</h2>
+    <table class="sow-timeline">
+      <thead><tr><th scope="col">Day</th><th scope="col">Milestone</th><th scope="col">Client action</th><th scope="col">Exit gate</th></tr></thead>
+      <tbody>
+        <tr><td>Day 1</td><td>Kickoff + read-only access bundle received</td><td>Send checklist items 1–5; 15-minute kickoff</td><td>Access verified; $2,250 invoiced</td></tr>
+        <tr><td>Day 2</td><td>Trace &amp; harness review; silent-pass candidates logged</td><td>None (async)</td><td>Candidate register drafted</td></tr>
+        <tr><td>Day 3</td><td>Deterministic reproducers built and run offline</td><td>None (async)</td><td>Every finding reproduces in &lt;5s, 0 keys</td></tr>
+        <tr><td>Day 4</td><td>Proof Matrix and Fix Roadmap drafted</td><td>Optional 15-minute clarification call</td><td>Draft reviewed internally</td></tr>
+        <tr><td>Day 5</td><td>Delivery + 30-minute executive readout</td><td>Attend readout; sign acceptance</td><td>All 3 deliverables handed over; $2,250 invoiced</td></tr>
+      </tbody>
+    </table>
+    <p class="sow-list">Scope changes after Day 1 are quoted as a separate fixed-fee addendum; no hourly overages. If access slips, the clock pauses — Day 1 is the first day the full checklist is received.</p>
+
+    <h2>5. Mutual Authorization</h2>
     <div class="tw"><table class="sow-sig-table">
       <thead>
         <tr>
@@ -408,7 +439,19 @@ Consultant will audit Client&#x27;s evaluation harnesses, LLM/agent routing logi
 - [ ] **4. Single technical point of contact** — Name + email/Slack for a 15-minute Day-1 kickoff and Day-5 readout.
 - [ ] **5. Explicit No-Write confirmation** — Confirm zero production API keys or write tokens are included in the shared bundle.
 
-## 4. Mutual Authorization
+## 4. Timeline — 5 Business Days (Fixed Scope)
+
+| Day | Milestone | Client action | Exit gate |
+|---|---|---|---|
+| Day 1 | Kickoff + read-only access bundle received | Send checklist items 1–5; 15-minute kickoff | Access verified; $2,250 invoiced |
+| Day 2 | Trace &amp; harness review; silent-pass candidates logged | None (async) | Candidate register drafted |
+| Day 3 | Deterministic reproducers built and run offline | None (async) | Every finding reproduces in &lt;5s, 0 keys |
+| Day 4 | Proof Matrix and Fix Roadmap drafted | Optional 15-minute clarification call | Draft reviewed internally |
+| Day 5 | Delivery + 30-minute executive readout | Attend readout; sign acceptance | All 3 deliverables handed over; $2,250 invoiced |
+
+Scope changes after Day 1 are a separate fixed-fee addendum; no hourly overages. If access slips, the clock pauses — Day 1 is the first day the full checklist is received.
+
+## 5. Mutual Authorization
 
 | Party | Printed Name &amp; Title | Signature | Date |
 |---|---|---|---|
