@@ -109,14 +109,20 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
     </div>
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
-  <video poster="../media/videos/rdna4-moe-speculative-inference-failover-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+  <video id="cs22-explainer" poster="../media/videos/rdna4-moe-speculative-inference-failover-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
     <source src="../media/videos/rdna4-moe-speculative-inference-failover-30s.mp4" type="video/mp4">
     Your browser cannot play this video. File: media/videos/rdna4-moe-speculative-inference-failover-30s.mp4
   </video>
     <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
     <span class="duration-badge">0:30</span>
   </div>
-  <div class="ve-meta"><span class="ve-kicker">Case Study 22</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+  <div class="ve-chapters" role="group" aria-label="Explainer chapter jump links">
+    <button type="button" class="ve-chip" data-seek="0" data-video="cs22-explainer" aria-label="Jump to 0:00 — 01 · THE STARVATION"><span class="ve-chip-t">0:00</span>THE STARVATION</button>
+    <button type="button" class="ve-chip" data-seek="7.5" data-video="cs22-explainer" aria-label="Jump to 0:08 — 02 · THE FIX"><span class="ve-chip-t">0:08</span>THE FIX</button>
+    <button type="button" class="ve-chip" data-seek="15" data-video="cs22-explainer" aria-label="Jump to 0:15 — 03 · FAILOVER"><span class="ve-chip-t">0:15</span>FAILOVER</button>
+    <button type="button" class="ve-chip" data-seek="22.5" data-video="cs22-explainer" aria-label="Jump to 0:23 — 04 · MEASURED"><span class="ve-chip-t">0:23</span>MEASURED</button>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 22</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a><a class="ve-cta ve-cta-alt" href="#failover-timeline">Fault-to-Drain Timeline &rarr;</a></div>
 </section>
     <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
@@ -192,6 +198,18 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
   </svg>
   <figcaption>Live 2026-12-05 measured 3-node RDNA4 gfx1201 fleet telemetry (Node-A/B/C): NVMe ngram-placement: disk holds >=11.76 GiB / 15.49 GiB host RAM free (970 MiB pinned vs 19.8 GiB naive) while DFlash2 hits 370.6 tok/s peak 1-stream decode (80.8% acceptance), 332.0 tok/s fleet mean (995.9 tok/s sum), and 1,234.9 tok/s 4-stream aggregate E2E throughput.</figcaption>
 </figure>
+
+    <section class="fo-timeline" id="failover-timeline" aria-labelledby="fo-tl-h">
+      <h2 id="fo-tl-h" class="fo-tl-h">Fault-to-Drain Timeline <span class="fo-tl-sub">click a stage to expand the measured evidence</span></h2>
+      <ol class="fo-tl-list">
+        <li class="fo-step"><details name="fo-cs22" open><summary><span class="fo-dot" aria-hidden="true">1</span><span class="fo-t">T+0 s</span><span class="fo-title">Pressure detected</span><span class="fo-tag fo-tag-warn">19.8 GiB &gt; 15.49 GiB</span></summary><div class="fo-body"><p>Naive ROCm pinned the full Per-Layer Embedding table set in host RAM. On a 15.49 GiB node that is a 4.31 GiB overcommit, so the kernel reclaim loop starts before the first token is decoded.</p><p class="fo-ev"><strong>Baseline condition (documented, not from the fixed run):</strong> swap-in storm, preemptions climbing, engine headroom exhausted within the first request batch.</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs22"><summary><span class="fo-dot" aria-hidden="true">2</span><span class="fo-t">T+~40 s</span><span class="fo-title">Queue eviction</span><span class="fo-tag fo-tag-bad">0 tok/s stall</span></summary><div class="fo-body"><p><code>amdkfd</code> evicts the compute queue when pinned demand exceeds the cgroup limit. The node stops making progress and the SSH session itself livelocks in reclaim, so the operator cannot even log in to intervene.</p><p class="fo-ev"><strong>Fixed-run contrast:</strong> 0 <code>amdkfd</code> evictions and 0 SSH livelocks across all three nodes after the disk-tier switch (<code>masked_faults.*.counters.num_preemptions_total</code> = 0 fleet-wide).</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs22"><summary><span class="fo-dot" aria-hidden="true">3</span><span class="fo-t">T+0 s (fixed)</span><span class="fo-title">NVMe disk tier absorbs</span><span class="fo-tag fo-tag-ok">970 MiB pinned</span></summary><div class="fo-body"><p><code>ngram-placement: disk</code> moves cold lookup tables onto NVMe behind a 12 GiB memory fence. Pinned host RAM drops 95.2% and the reclaim loop never engages.</p><p class="fo-ev"><strong>Measured:</strong> 19.8 GiB &rarr; 970 MiB pinned, &ge;11.76 GiB of 15.49 GiB host RAM free at benchmark peak (<code>fleet_rollup.min_ram_available_gib_bench</code>).</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs22"><summary><span class="fo-dot" aria-hidden="true">4</span><span class="fo-t">T+&lt;1 s</span><span class="fo-title">Fault drained off the pool</span><span class="fo-tag fo-tag-warn">Node-B 5/6 SLO</span></summary><div class="fo-body"><p>Node-B breached SLO-2 (<code>tpot_p95_ms</code> 42.8 against a 30.0 ms ceiling) and was marked non-attaining. Drain-on-fault moves its share to Node-A and Node-C instead of failing requests &mdash; the fleet keeps serving while one node is slow.</p><p class="fo-ev"><strong>Measured:</strong> Node-A 6/6 and Node-C 6/6 attained; Node-B 5/6 with its 35 client disconnects absorbed. Fleet-wide <code>num_preemptions_total</code> = 0, <code>radiance_fleet_load_failures_total</code> = 0.</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs22"><summary><span class="fo-dot" aria-hidden="true">5</span><span class="fo-t">Steady state</span><span class="fo-title">Fleet aggregate holds</span><span class="fo-tag fo-tag-ok">1,234.9 tok/s</span></summary><div class="fo-body"><p>18 streams across three RDNA4 gfx1201 nodes at a 0.6665 mean KV occupancy, with the contention curve capped at c=12 to keep TTFT inside SLO-1.</p><p class="fo-ev"><strong>Measured:</strong> 1,234.9 tok/s 4-stream aggregate, 995.9 tok/s single-stream sum, 370.6 tok/s Node-A peak at 80.8% acceptance, 36.1 ms TTFT, 2,949,120 KV tokens, $0.00/1M.</p></div></details></li>
+      </ol>
+      <p class="fo-src">Evidence: <code>runs/moe-kv-slo-eval/results.json</code> (<code>masked_faults</code>, <code>slo_attainment</code>, <code>fleet_rollup</code>), capture 2026-12-18. Stages 1&ndash;2 are the documented naive-baseline failure mode; stages 3&ndash;5 are measured on the fixed config. Timeline stages map to explainer chapters 01&ndash;04 above.</p>
+    </section>
     <figure class="arch-box">
   <svg viewBox="0 0 800 225" role="img" aria-label="Measured throughput comparison from 40.78 tok/s Unified-KV Vulkan to 370.6 tok/s DFlash2 1-stream peak and 1,234.9 tok/s 3-node 4-stream fleet aggregate">
     <text x="16" y="20" font-size="11" font-weight="700" fill="var(--fg2)" font-family="var(--mono)">LOCAL FLEET THROUGHPUT &amp; MEMORY BOUNDARIES (MEASURED TOK/S)</text>
@@ -423,9 +441,9 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
 
     <h2>Artifacts &amp; Traceability</h2>
     <ul>
-      <li><strong>Case Study Generator:</strong> <code>build/build_cs22.py</code> &rarr; <code>site/case-studies/rdna4-moe-speculative-inference-failover.html</code>.</li>
+      <li><strong>Measured source of truth:</strong> <code>runs/moe-kv-slo-eval/results.json</code> (keys <code>masked_faults</code>, <code>slo_attainment</code>, <code>fleet_rollup</code>, capture 2026-12-18) plus <code>case-studies/case-study-31-live-3toad-moe-kv-slo.md</code> and <code>case-studies/case-study-25-qwen4-3toad-mtp-cache-agent914.md</code>. This page is hand-maintained; there is no <code>build_cs22.py</code> generator in this repository.</li>
       <li><strong>Interactive Calculator:</strong> <a href="../playground.html#cs22-rdna4-speculative"><code>playground.html#cs22-rdna4-speculative</code></a> (verified via Playwright at <code>1280&times;900</code> and <code>320&times;844</code>).</li>
-      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Inference &amp; Swap-Wedge Recovery)</a> &middot; <a href="zero-flicker-viseme-motion-graph-avatar.html">CS 23 (Zero-Flicker Viseme Motion-Graph Avatar)</a> &middot; <a href="../multi-provider-quota-routing.html">CS 14 (Multi-Provider Quota Routing)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week On-Site SOW)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../audit.html">5-Day AI Eval Audit</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
+      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Inference &amp; Swap-Wedge Recovery)</a> &middot; <a href="qwen4-3toad-mtp-cache-agent914.html">CS 25 (Qwen4 3-Toad MTP Prefix Cache &mdash; same fleet, pool-mean acceptance)</a> &middot; <a href="zero-flicker-viseme-motion-graph-avatar.html">CS 23 (Zero-Flicker Viseme Motion-Graph Avatar)</a> &middot; <a href="../videos.html#rdna4-moe-speculative-inference-failover-30s">this explainer in the Video Hub</a> &middot; <a href="../multi-provider-quota-routing.html">CS 14 (Multi-Provider Quota Routing)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week On-Site SOW)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../audit.html">5-Day AI Eval Audit</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
     </ul>
   </article>
 </div></section>
@@ -1058,6 +1076,7 @@ python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative
 <script src="../video-keys.js" defer></script>
 <script src="../video-chapters.js" defer></script>
 <script src="../chapter-ticks.js" defer></script>
+<script src="../chapter-jumps.js" defer></script>
 <script src="../pf4-verify.js" defer></script>
 </body>
 </html>
