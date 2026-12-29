@@ -1,0 +1,91 @@
+<!doctype html>
+<!-- Fixture for svg_viewport_box_consistency_cli.py (Wave 339).
+     Every SVG below is sized by a STYLESHEET rule, not by width/height
+     attributes, so W213's attribute-only check_svg_viewbox_aspect_cli.py
+     scores the last four boxes clean while every law here fires. Expected:
+       S1 1  S2 1  S3 3  S4 1  S5 2  A1 1  -> 9 findings, 5 errors, rc 1
+       census aspect_ratio_fluid_axis 1 (the .arfluid box: a percentage axis
+       needs the containing block, so it is census'd, never gated)
+       .clean fires nothing at all.
+     Pure CSS/markup, no script, no network, no clock. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>SVG viewport box consistency fixture</title>
+<style>
+  /* S1: live aspect-ratio (height is an automatic size) fighting the
+     1:1 artwork ratio. */
+  .arlive { width: 200px; aspect-ratio: 4 / 3; }
+  /* S2: both axes concrete -> the declared ratio has no effect at all. */
+  .arinert { width: 200px; height: 200px; aspect-ratio: 16 / 9; }
+  /* S3: 3:1 box around 2:1 artwork, default meet -> dead space. */
+  .boxmeet { width: 300px; height: 100px; }
+  /* S3: 1:3 box around 2:1 artwork with preserveAspectRatio=none -> stretch. */
+  .boxnone { width: 100px; height: 300px; }
+  /* S4 + S5 from one shorthand: x auto (scrollbox), y hidden (clip). */
+  .scrollcrop { width: 100px; height: 100px; overflow: auto hidden; }
+  /* S5: longhand clip on one axis. */
+  .clixonex { width: 100px; height: 100px; overflow-x: clip; }
+  /* A1: one automatic axis, no viewBox, no aspect-ratio, no attr pair. */
+  .orphan { width: 120px; }
+  /* census only: percentage width + concrete height, so the ratio cannot be
+     resolved statically -- flagged for a human, never gated. */
+  .arfluid { width: 100%; height: 50px; aspect-ratio: 2 / 1; }
+  /* clean: resolved box ratio equals the viewBox ratio. */
+  .clean { width: 200px; height: 100px; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Resolved-box fixtures</h1>
+
+  <section aria-label="aspect-ratio conflicts">
+    <svg class="arlive" viewBox="0 0 100 100" role="img" aria-label="Square gauge">
+      <rect x="4" y="4" width="92" height="92" fill="#243b6b"></rect>
+    </svg>
+    <svg class="arinert" viewBox="0 0 100 100" role="img" aria-label="Square chip">
+      <rect x="4" y="4" width="92" height="92" fill="#2f6b4a"></rect>
+    </svg>
+  </section>
+
+  <section aria-label="resolved box mismatches">
+    <svg class="boxmeet" viewBox="0 0 400 200" role="img" aria-label="Latency envelope">
+      <polyline points="0,180 100,120 200,140 300,60 400,90" fill="none"
+                stroke="#7aa2ff" stroke-width="6"></polyline>
+    </svg>
+    <svg class="boxnone" viewBox="0 0 400 200" preserveAspectRatio="none"
+         role="img" aria-label="Throughput sparkline">
+      <polyline points="0,150 100,60 200,120 300,40 400,100" fill="none"
+                stroke="#ffb347" stroke-width="6"></polyline>
+    </svg>
+  </section>
+
+  <section aria-label="overflow policies">
+    <svg class="scrollcrop" viewBox="0 0 100 100" role="img" aria-label="Score dial">
+      <circle cx="50" cy="50" r="40" fill="none" stroke="#8ad6a0"
+              stroke-width="8"></circle>
+    </svg>
+    <svg class="clixonex" viewBox="0 0 100 100" role="img" aria-label="Error badge">
+      <circle cx="50" cy="50" r="40" fill="#b0413e"></circle>
+    </svg>
+  </section>
+
+  <section aria-label="unsized and inert cases">
+    <svg class="orphan" aria-hidden="true">
+      <path d="M2 2 L10 2 L10 10 Z" fill="#888"></path>
+    </svg>
+    <svg class="arfluid" viewBox="0 0 100 100" aria-hidden="true">
+      <rect x="0" y="0" width="100" height="100" fill="#eee"></rect>
+    </svg>
+    <svg class="clean" viewBox="0 0 400 200" role="img" aria-label="Clean 2:1 chart">
+      <rect x="0" y="0" width="400" height="200" fill="#1d2733"></rect>
+    </svg>
+    <!-- Attribute pair is consistent with the viewBox and with CSS: silent. -->
+    <svg class="boxmeet" width="300" height="150" viewBox="0 0 400 200"
+         role="img" aria-label="Attribute backed chart">
+      <rect x="0" y="0" width="400" height="200" fill="#20242e"></rect>
+    </svg>
+  </section>
+</main>
+</body>
+</html>
