@@ -1,11 +1,24 @@
 # W379 mm2 — Portfolio navigation, skip-link focus & dark/light contrast polish
 
 Date: 2026-12-29 · Lane: L3 portfolio (`l3-portfolio/ai-eval-portfolio`) · Wave 379
-Files: `site/style.css` (+4/−3 region), `site/architecture.html` (nav line, +1 link),
-`site/landing.js` (scroll-spy, +6/−1), `tests/test_w379mm2_nav_contrast_polish.py`
+Files (my hunks): `site/style.css` (+6/−2), `site/architecture.html` (+1/−1 nav line),
+`site/landing.js` (+8/−1 scroll-spy), `tests/test_w379mm2_nav_contrast_polish.py`
 (new, 216 lines, 20 pins — all live Playwright pins executed, not skipped).
 `site/index.html` / `site/audit.html` markup unchanged (audit already carried
 `aria-current="page"` but had **no style** for it — the gap this wave closed).
+
+## Bundling disclosure (defect found after commit)
+
+Commit `4b9253d` diffed **59(+)/2(−)** on `site/style.css`, not my +6/−2: `git add site/style.css`
+swept ~53 lines of **mm4 lane's uncommitted W529 `.fo-*` fault-to-drain timeline CSS** (two blocks,
+`@@459` and `@@1300` regions) that was sitting dirty in the shared working tree. Nothing was lost —
+their content ships intact inside my commit — but attribution is wrong and their wave can no longer
+claim those hunks from a clean file. `architecture.html` (word-diff) and `landing.js` verified 100%
+mine. No history rewrite: ft7's `3ac40f6` already stacks on `4b9253d`, recorded SHAs must not churn.
+**Discipline fix going forward:** before `git add <file>`, run `git diff HEAD -- <file>` and reject
+any hunk that isn't this wave's; foreign-dirty files get committed via `hash-object`+`update-index`
+from the HEAD blob plus the surgical edits, never whole-file `git add`. Queued as W379d (hygiene
+gate) below.
 
 ## What changed (before → after)
 
