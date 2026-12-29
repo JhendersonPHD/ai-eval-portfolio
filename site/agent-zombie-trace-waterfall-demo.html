@@ -228,6 +228,24 @@ section.trace[hidden] { display: none; }
 .bar.zombie { background: #f87171; box-shadow: inset 0 0 0 1px rgba(254,202,202,.45); }
 .bar.retry { background: #fbbf24; box-shadow: inset 0 0 0 1px rgba(254,243,199,.45); }
 .bar.ok { background: #34d399; box-shadow: inset 0 0 0 1px rgba(209,250,229,.4); }
+.row.is-stall { background: rgba(248,113,113,.07); box-shadow: inset 3px 0 0 #f87171; }
+.row.is-stall:hover { background: rgba(248,113,113,.13); }
+.row .label { position: relative; }
+.row[data-stall] .label::after {
+  content: attr(data-tooltip); position: absolute; top: calc(100% + 6px); left: 0; z-index: 5;
+  width: max-content; max-width: 320px; padding: 7px 10px; border-radius: 8px;
+  background: #1c2636; border: 1px solid #f87171; color: #fecaca;
+  font-size: 12px; line-height: 1.45; white-space: normal; font-family: system-ui, sans-serif;
+  opacity: 0; pointer-events: none; transition: opacity 120ms ease;
+}
+.row[data-stall]:hover .label::after, .row[data-stall]:focus-visible .label::after { opacity: 1; }
+.bar.is-stall { background: repeating-linear-gradient(45deg, #f87171 0 6px, #fca5a5 6px 12px); }
+.stall-badge {
+  flex: none; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #fecaca;
+  background: #3a1d22; border: 1px solid #f87171; border-radius: 999px; padding: 1px 7px;
+}
+.swatch.stall { background: repeating-linear-gradient(45deg, #f87171 0 3px, #fca5a5 3px 6px); }
+.filters button.chip-stall[aria-pressed="true"] { background: #3a1d22; border-color: #f87171; color: #fecaca; }
 .rowline .meta {
   width: 200px; flex: none; color: #b2c1d6; font-size: 12px;
   font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
@@ -303,7 +321,7 @@ footer a:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; border
   </div>
   <div class="ctrl-group">
     <span class="ctrl-label">Spans</span>
-    <nav class="filters" aria-label="Filter spans by run family"><button type="button" data-filter="all" aria-pressed="true">All spans</button><button type="button" class="chip-zombie" data-filter="zombie" aria-pressed="false">Zombies</button><button type="button" class="chip-retry" data-filter="retry" aria-pressed="false">Retries</button></nav>
+    <nav class="filters" aria-label="Filter spans by run family"><button type="button" data-filter="all" aria-pressed="true">All spans</button><button type="button" class="chip-zombie" data-filter="zombie" aria-pressed="false">Zombies</button><button type="button" class="chip-retry" data-filter="retry" aria-pressed="false">Retries</button><button type="button" class="chip-stall" data-filter="stall" aria-pressed="false">Step-stalls</button></nav>
   </div>
 </div>
 </header>
@@ -324,7 +342,7 @@ footer a:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; border
 <div class="legend" aria-label="Timeline legend">
   <span class="legend-item"><i class="swatch ok" aria-hidden="true"></i>Healthy span</span>
   <span class="legend-item"><i class="swatch zombie" aria-hidden="true"></i>Silent zombie loop (OK + 0 output)</span>
-  <span class="legend-item"><i class="swatch retry" aria-hidden="true"></i>Retry loop (mixed status/output)</span>
+  <span class="legend-item"><i class="swatch stall" aria-hidden="true"></i>Step-stall (&ge;2 consecutive OK, 0 output) — hover/focus a highlighted row for detail</span>
   <span class="match-count" id="match-count" aria-live="polite">Showing 14 of 14 spans</span>
   <button type="button" class="ctrl-btn" id="toggle-details" aria-pressed="false">Expand JSON details</button>
 </div>
@@ -359,6 +377,36 @@ footer a:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; border
     row.setAttribute("role", "button");
     row.setAttribute("aria-expanded", "false");
   });
+  // Step-stall highlight: >=2 consecutive same-name, same-parent spans, all OK + 0 output.
+  function spanData(row) { try { return JSON.parse(row.querySelector("pre").textContent); } catch (e) { return null; } }
+  var cur = [];
+  function flushRun() {
+    if (cur.length >= 2) {
+      cur.forEach(function (item, idx) {
+        var row = item.row, d = item.data;
+        row.classList.add("is-stall");
+        row.setAttribute("data-stall", "true");
+        var bar = row.querySelector(".bar"); if (bar) bar.classList.add("is-stall");
+        var tip = "Step-stall " + (idx + 1) + " of " + cur.length + ": " + d.name + " under " + d.parent_span_id +
+          " — " + d.start_ms + "–" + d.end_ms + " ms, status " + d.status +
+          ", " + d.input_tokens + " in / " + d.output_tokens + " out. Consecutive OK calls with zero output burn tokens invisibly.";
+        row.querySelector(".label").setAttribute("data-tooltip", tip);
+        row.setAttribute("title", tip);
+        var badge = document.createElement("span");
+        badge.className = "stall-badge"; badge.textContent = "STALL " + (idx + 1) + "/" + cur.length;
+        row.querySelector(".label").appendChild(badge);
+      });
+    }
+    cur = [];
+  }
+  rows.forEach(function (row) {
+    var d = spanData(row);
+    if (!d || d.parent_span_id === null) return; // root spans do not break a sibling run
+    if (d.status === "OK" && d.output_tokens === 0 &&
+        cur.length && cur[cur.length - 1].data.name === d.name && cur[cur.length - 1].data.parent_span_id === d.parent_span_id) {
+      cur.push({ row: row, data: d });
+    } else { flushRun(); if (d.status === "OK" && d.output_tokens === 0) cur.push({ row: row, data: d }); }
+  });
 
   function apply() {
     var visibleSpans = 0;
@@ -369,7 +417,7 @@ footer a:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; border
       var traceVisible = 0;
       traceRows.forEach(function (row) {
         var fam = row.getAttribute("data-family");
-        var show = scenarioMatch && (state.filter === "all" || fam === state.filter);
+        var show = scenarioMatch && (state.filter === "all" || fam === state.filter || (state.filter === "stall" && row.getAttribute("data-stall") === "true"));
         row.hidden = !show;
         if (show) { traceVisible += 1; visibleSpans += 1; }
       });
