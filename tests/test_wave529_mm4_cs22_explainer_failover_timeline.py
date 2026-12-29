@@ -537,8 +537,29 @@ def test_no_new_raw_hex_outside_approved_zones():
     block = CSS[CSS.index("/* W529 (mm4): fault-to-drain timeline"):
                 CSS.index("/* Scroll-reveal")]
     hexes = re.findall(r"#[0-9a-fA-F]{3,6}", block)
-    assert set(hexes) <= {"#077252", "#8a5200", "#a01919", "#3ee0a8", "#f2b23a", "#ff6b6b", "#04121a"}
+    assert set(hexes) <= {"#077252", "#8a5200", "#a01919", "#3ee0a8", "#f2b23a", "#ff6b6b", "#04121a", "#ffffff"}
 
+
+def test_dot_digit_clears_wcag_on_light_theme():
+    """Regression pin: the stage digit sits on var(--accent), which is the dark
+    brand blue #1d4ed8 under [data-theme=light]. #04121a measured 2.83:1 there
+    (check_style_dark_contrast.py, SC 1.4.3 floor 4.5:1), so the light theme must
+    re-ink the digit to white — #ffffff on #1d4ed8 = 6.39:1. Dark theme keeps the
+    near-black digit on the light-blue accent."""
+    assert re.search(r"\[data-theme=light\]\s*\.fo-dot\s*\{\s*color:#ffffff", CSS), \
+        "light-theme .fo-dot override missing"
+    def lum(h):
+        h = h.lstrip("#")
+        def ch(c):
+            c /= 255
+            return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+        r, g, b = (ch(int(h[i:i + 2], 16)) for i in (0, 2, 4))
+        return 0.2126 * r + 0.7152 * g + 0.0722 * b
+    def ratio(fg, bg):
+        a, b = lum(fg), lum(bg)
+        return (max(a, b) + 0.05) / (min(a, b) + 0.05)
+    assert ratio("#ffffff", "#1d4ed8") >= 4.5
+    assert ratio("#04121a", "#5b9dff") >= 4.5
 
 # --------------------------------------------------------------------------
 # D — accessibility + doc hygiene
