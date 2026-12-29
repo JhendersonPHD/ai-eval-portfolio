@@ -160,6 +160,17 @@
           <p class="bro-card-note">Backed charts (<code>2/2</code>) reproduce exactly; <code>5</code> charts explicitly declare unverified non-vendored hardware runs.</p>
         </figure>
       </div>
+      <section class="bro-chart-legend" aria-label="Chart legend: units, sample sizes, and reproducible commands">
+        <h3>Chart legend — units, sample sizes &amp; how to reproduce</h3>
+        <dl class="bro-legend-dl">
+          <dt>Left chart (seeded benchmarks)</dt>
+          <dd>Bar length = <strong>count of runtime-exempt fields</strong> per benchmark (unit: fields, scale 0–3). Dashed red line = active exempt-field cap (slider, default 2). Green = exact (0 exempt, 0 diffs); cyan = exempt within cap; amber = over cap. <strong>n = 16</strong> registered benchmarks: 14 at seed <code>42</code>, <code>otel-spans</code> at <code>20261219</code>, <code>ttc-memory</code> at <code>20261218</code>. Diffs are numeric field comparisons, not percentages.</dd>
+          <dt>Right chart (coverage &amp; notebook fixtures)</dt>
+          <dd>Bar values are <strong>raw counts</strong> (unit: items), <strong>not</strong> percentages and <strong>not</strong> on a common scale: SVG/coverage bars scale to 220, advisory/backed-chart bars to 10, notebook bars to 5 — compare within a group only. <strong>n = 124</strong> site HTML pages scanned (212 inline SVGs, 7 declared <code>data-cs-chart</code>); notebook fixtures are synthetic (<code>--synth --synth-mode clean</code> = 0 findings, <code>--synth --synth-mode violations</code> = 3), not production runs.</dd>
+          <dt>Reproduce (offline, stdlib only)</dt>
+          <dd><code>python3 scripts/check_benchmark_seed_repro.py</code> &middot; <code>python3 scripts/check_chart_seed_repro.py</code> &middot; <code>python3 scripts/check_chart_data_consistency.py</code> &middot; <code>python3 scripts/check_notebook_repro.py --synth --synth-mode clean</code> &middot; <code>python3 scripts/check_notebook_repro.py --synth --synth-mode violations</code></dd>
+        </dl>
+      </section>
 
       <details class="bro-details">
         <summary>Data Table: Seeded Benchmark Reproduction Ledger (16 Harnesses)</summary>
