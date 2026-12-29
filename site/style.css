@@ -1527,3 +1527,14 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .wt-step{break-inside:avoid;page-break-inside:avoid}
   section{break-inside:auto}
 }
+
+/* Wave 197: bare data tables scroll on mobile instead of forcing page
+   overflow; exec-summary stays readable at 390px and prints intact. */
+@media (max-width:640px){
+  main table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}
+  .exec-summary{padding:12px 14px;margin:16px auto}
+}
+.exec-summary{border-left:3px solid var(--accent)}
+@media print{
+  .exec-summary{break-inside:avoid;page-break-inside:avoid}
+}
