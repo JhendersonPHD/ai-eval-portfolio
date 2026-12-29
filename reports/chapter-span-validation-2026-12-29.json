@@ -1,0 +1,185 @@
+{
+  "census": {
+    "manifests": 4,
+    "scanned_json": 52
+  },
+  "exit_code": 1,
+  "inputs": {
+    "manifests": [],
+    "min_chapters": 3,
+    "min_span_s": 10.0,
+    "roots": [
+      "fixtures",
+      "tools/chapter_timestamp_examples"
+    ],
+    "strict_advisories": false,
+    "tol_s": 0.05
+  },
+  "manifests": [
+    {
+      "advisories": [
+        {
+          "detail": "chapter spans 7.500s, under the 10.0s floor (S5-class: hard with --strict-advisories)",
+          "index": 0,
+          "law": "A5",
+          "seconds": 7.5
+        },
+        {
+          "detail": "chapter spans 7.500s, under the 10.0s floor (S5-class: hard with --strict-advisories)",
+          "index": 1,
+          "law": "A5",
+          "seconds": 7.5
+        },
+        {
+          "detail": "chapter spans 7.500s, under the 10.0s floor (S5-class: hard with --strict-advisories)",
+          "index": 2,
+          "law": "A5",
+          "seconds": 7.5
+        },
+        {
+          "detail": "chapter spans 7.500s, under the 10.0s floor (S5-class: hard with --strict-advisories)",
+          "index": 3,
+          "law": "A5",
+          "seconds": 7.5
+        }
+      ],
+      "findings": [],
+      "path": "chapter-cue-sheet/clean.json",
+      "stats": {
+        "chapter_count": 4,
+        "coverage_end_s": 30.0,
+        "duration_declared": 30.0,
+        "duration_key": "clip_duration_s",
+        "open_rows": 0,
+        "parsed_count": 4
+      }
+    },
+    {
+      "advisories": [
+        {
+          "detail": "chapter spans 7.500s, under the 10.0s floor (S5-class: hard with --strict-advisories)",
+          "index": 0,
+          "law": "A5",
+          "seconds": 7.5
+        },
+        {
+          "detail": "chapter spans 6.000s, under the 10.0s floor (S5-class: hard with --strict-advisories)",
+          "index": 1,
+          "law": "A5",
+          "seconds": 6.0
+        }
+      ],
+      "findings": [
+        {
+          "detail": "start 12.000s is at or before previous start 14.000s (equal starts are a zero-length chapter)",
+          "index": 3,
+          "law": "S1",
+          "seconds": -2.0
+        },
+        {
+          "detail": "span 0.000s is zero or negative (start 14.000s, end 14.000s)",
+          "index": 2,
+          "law": "S2",
+          "seconds": 0.0
+        },
+        {
+          "detail": "end 31.000s runs 1.000s past declared total 30.000s",
+          "index": 3,
+          "law": "S3",
+          "seconds": 1.0
+        }
+      ],
+      "path": "chapter-cue-sheet/defects.json",
+      "stats": {
+        "chapter_count": 4,
+        "coverage_end_s": 31.0,
+        "duration_declared": 30.0,
+        "duration_key": "clip_duration_s",
+        "open_rows": 0,
+        "parsed_count": 4
+      }
+    },
+    {
+      "advisories": [
+        {
+          "detail": "no chapter carries an end key; S2/S3/S5 undecidable (start-only axis belongs to the marker incumbent)",
+          "index": -1,
+          "law": "A4"
+        }
+      ],
+      "findings": [],
+      "path": "clean.json",
+      "stats": {
+        "chapter_count": 6,
+        "coverage_end_s": null,
+        "duration_declared": 96.7,
+        "duration_key": "duration_s",
+        "open_rows": 6,
+        "parsed_count": 6
+      }
+    },
+    {
+      "advisories": [
+        {
+          "detail": "no chapter carries an end key; S2/S3/S5 undecidable (start-only axis belongs to the marker incumbent)",
+          "index": -1,
+          "law": "A4"
+        }
+      ],
+      "findings": [
+        {
+          "detail": "timestamp is negative",
+          "index": 7,
+          "law": "S0"
+        },
+        {
+          "detail": "unparsable timestamp string '1\uff1a05'",
+          "index": 8,
+          "law": "S0"
+        },
+        {
+          "detail": "unparsable timestamp string 'not-a-time'",
+          "index": 9,
+          "law": "S0"
+        },
+        {
+          "detail": "start 40.000s is at or before previous start 40.000s (equal starts are a zero-length chapter)",
+          "index": 3,
+          "law": "S1",
+          "seconds": 0.0
+        },
+        {
+          "detail": "start 30.000s is at or before previous start 40.000s (equal starts are a zero-length chapter)",
+          "index": 4,
+          "law": "S1",
+          "seconds": -10.0
+        }
+      ],
+      "path": "defective.json",
+      "stats": {
+        "chapter_count": 10,
+        "coverage_end_s": null,
+        "duration_declared": 96.7,
+        "duration_key": "duration_s",
+        "open_rows": 7,
+        "parsed_count": 7
+      }
+    }
+  ],
+  "schema": "l3-portfolio/chapter-span-validator/v1",
+  "summary": {
+    "advisories_by_law": {
+      "A4": 2,
+      "A5": 6
+    },
+    "advisories_total": 8,
+    "findings_by_law": {
+      "S0": 3,
+      "S1": 3,
+      "S2": 1,
+      "S3": 1
+    },
+    "findings_total": 8
+  },
+  "tool": "chapter_span_validator_cli.py"
+}
