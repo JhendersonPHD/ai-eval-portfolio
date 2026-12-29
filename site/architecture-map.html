@@ -126,6 +126,7 @@ border:1px solid var(--line);background:#1a2230;color:var(--txt);font:600 13px/1
 .am-detail-close:hover,.am-detail-close:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
 .am-detail-meta{margin:0 0 12px;color:var(--sub);font-size:14px}
 .am-detail-links{display:flex;flex-wrap:wrap;gap:8px}
+.am-detail-subhead{flex-basis:100%;margin:6px 0 0;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub)}
 .am-detail-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;
 border-radius:8px;border:1px solid var(--line);background:#1a2230;color:var(--accent);
 text-decoration:none;font-size:13px;font-weight:600}
@@ -320,6 +321,17 @@ air-gap, zero off-policy references.</p>
     'rag-injection-fuzz': 'Security'
   };
 
+  var TOOL_STUDIES = {
+    'agent-zombie-trace': { label: 'Case study: agent-zombie-trace walkthrough', href: 'agent-zombie-trace-walkthrough.html' },
+    'cua-ruler-bench': { label: 'Case study: cua-ruler-bench walkthrough', href: 'cua-ruler-bench-walkthrough.html' },
+    'h3-video-eval': { label: 'Case study: h3-video-eval walkthrough', href: 'h3-video-eval-walkthrough.html' },
+    'jepa-occlusion-probe': { label: 'Case study: jepa-occlusion-probe walkthrough', href: 'jepa-occlusion-probe-walkthrough.html' },
+    'judge-drift-check': { label: 'Case study: judge-drift-check walkthrough', href: 'judge-drift-check-walkthrough.html' },
+    'kv-slo-bench': { label: 'Case study: kv-slo latency cliff explorer', href: 'kv-slo-cliff-explorer.html' },
+    'mcp-firewall-scan': { label: 'Case study: mcp-firewall-scan walkthrough', href: 'mcp-firewall-scan-walkthrough.html' },
+    'rag-injection-fuzz': { label: 'Case study: rag-injection-fuzz walkthrough', href: 'rag-injection-fuzz-walkthrough.html' }
+  };
+
   function closeDetail(restoreFocus){
     if(!detail || detail.hidden){return;}
     detail.hidden = true;
@@ -348,6 +360,18 @@ air-gap, zero off-policy references.</p>
     pkgA.href = 'oss-tools/' + id + '/';
     pkgA.textContent = 'Open package folder';
     detailLinks.appendChild(pkgA);
+    var study = TOOL_STUDIES[id];
+    if (study) {
+      var head = document.createElement('p');
+      head.className = 'am-detail-subhead';
+      head.textContent = 'Case-study cross-links';
+      detailLinks.appendChild(head);
+      var stA = document.createElement('a');
+      stA.className = 'am-detail-link';
+      stA.href = study.href;
+      stA.textContent = study.label;
+      detailLinks.appendChild(stA);
+    }
     ownedIslands.forEach(function(n){
       var a = n.querySelector('a');
       var t = n.querySelector('text.am-isl');
@@ -393,6 +417,14 @@ air-gap, zero off-policy references.</p>
     scA.href = 'h3-clip-showcase.html';
     scA.textContent = 'Open H3 clip showcase';
     detailLinks.appendChild(scA);
+    var ownerStudy = TOOL_STUDIES[owner];
+    if (ownerStudy) {
+      var osA = document.createElement('a');
+      osA.className = 'am-detail-link';
+      osA.href = ownerStudy.href;
+      osA.textContent = ownerStudy.label;
+      detailLinks.appendChild(osA);
+    }
     lastTrigger = node;
     detail.hidden = false;
     if(moveFocus){ detail.focus(); }
