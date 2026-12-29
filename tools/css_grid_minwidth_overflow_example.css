@@ -1,0 +1,106 @@
+/* W345 fixture for tools/check_css_grid_minwidth_overflow_cli.py.
+ * Every violation is isolated in its own block: this file exists so the
+ * CLI can be exercised end-to-end without touching site/. Layout here is
+ * intentionally broken (632px grid at 320px, negative gap, oversized
+ * min-width); do NOT copy these declarations into site/.
+ */
+
+/* E1: 3 fixed 200px tracks + 2x16px column gaps = 632px > 320px floor */
+.bad-fixed-grid {
+  display: grid;
+  grid-template-columns: 200px 200px 200px;
+  column-gap: 16px;
+}
+
+/* E1 repeat(): repeat(4, 100px) + 3x8px = 424px > 320px */
+.bad-repeat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 100px);
+  gap: 8px;
+}
+
+/* E2: auto-fit with a HARD 400px floor (no min()/%) — one column alone
+ * exceeds 320px, so the grid overflows at the reflow viewport */
+.bad-autofit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+}
+
+/* E3: min-width 480px — the box cannot shrink below the 320px viewport */
+.bad-minwidth {
+  min-width: 480px;
+}
+
+/* E3 rem math: 30rem = 480px at rem=16 */
+.bad-minwidth-rem {
+  min-width: 30rem;
+}
+
+/* E4: negative gap — css-gaps-1 types <gap-property> as <length-percentage>
+ * restricted to [0,∞); the whole declaration is invalid and dropped */
+.bad-negative-gap {
+  display: flex;
+  gap: -10px;
+}
+
+/* A1: gap on a block container — gap applies to flex/grid only, so it is
+ * silently ignored here */
+.bad-gap-no-display {
+  gap: 12px;
+}
+
+/* NOT a finding: media-scoped at >=900px, so it never applies at 320px */
+@media (min-width: 900px) {
+  .desktop-only-grid {
+    display: grid;
+    grid-template-columns: 500px 500px;
+    column-gap: 20px;
+  }
+}
+
+/* NOT a finding: the responsive idiom — min(340px,100%) has no static
+ * floor; it collapses to the viewport width below 340px */
+.good-autofit {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
+  gap: 16px;
+}
+
+/* NOT a finding: fr tracks reflow to any viewport */
+.good-fluid-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 12px;
+}
+
+/* NOT a finding: % and clamp() min-widths scale with the viewport */
+.good-fluid-minwidth {
+  min-width: 60%;
+}
+
+.good-clamp-minwidth {
+  min-width: clamp(200px, 40vw, 900px);
+}
+
+/* NOT a finding: tracks under the floor, gaps measured from the same block */
+.good-narrow-grid {
+  display: grid;
+  grid-template-columns: 140px 140px;
+  gap: 12px;
+}
+
+/* NOT a finding: gap shorthand is <row> <column>. column-gap is the 4px
+ * second token, so 200px + 4px + 100px = 304px stays under 320px. The
+ * 200px ROW gap must not enter the column-width sum. */
+.good-gap-shorthand {
+  display: grid;
+  grid-template-columns: 200px 100px;
+  gap: 200px 4px;
+}
+
+/* censused under grid_shorthand_skipped, never a finding: `grid:` may
+ * carry template areas, which makes static track extraction ambiguous */
+.grid-shorthand-unknown {
+  grid: 600px / 400px;
+}
+
