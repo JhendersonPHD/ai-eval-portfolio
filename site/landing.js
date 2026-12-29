@@ -747,7 +747,14 @@
       if (el && el.offsetTop <= y) current = sectionIds[i];
     }
     navAnchors.forEach(function (a) {
-      a.classList.toggle('is-current', a.getAttribute('href') === '#' + current);
+      var cur = a.getAttribute('href') === '#' + current;
+      a.classList.toggle('is-current', cur);
+      /* W379 mm2: the visual underline (.is-current) had no AT equivalent, so
+         screen-reader users got no scroll-position cue. aria-current="true" on
+         the in-page section mirror of the aria-current="page" pattern used by
+         architecture.html / audit.html. */
+      if (cur) a.setAttribute('aria-current', 'true');
+      else a.removeAttribute('aria-current');
     });
   }
 

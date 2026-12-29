@@ -19,7 +19,7 @@
   --accent:#1d4ed8; --accent2:#5b21b6; --ok:#065f46; --warn:#8a4b00;
 }
 *{box-sizing:border-box}
-a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Wave 143: containers and figures that receive keyboard focus (the
    scrollable .nav-links strip, .tw table wrappers, .arch-box figures on
    the case-study pages) fell through to the UA `outline:auto` ring —
@@ -35,7 +35,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
    neither guaranteed visible on the dark palette nor themeable; span and
    video join the list. */
 :where(div,figure,main,section,article,aside,nav,pre,table,span,video,iframe):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.skip-link{position:fixed;top:-120px;left:12px;z-index:999;min-height:46px;padding:11px 16px;display:inline-flex;align-items:center;background:var(--accent);color:#0b0d12;font-weight:700;font-size:14px;border-radius:9px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.skip-link{position:fixed;top:-120px;left:12px;z-index:999;min-height:48px;padding:11px 16px;display:inline-flex;align-items:center;background:var(--accent);color:#0b0d12;font-weight:700;font-size:14px;border-radius:9px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
 [data-theme=light] .skip-link{color:#fff}
 .skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid var(--fg);outline-offset:2px}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
@@ -79,6 +79,10 @@ pre code{background:none;padding:0;font-size:inherit;color:var(--fg2)}
 .nav nav a{color:var(--muted);font-size:13.5px;padding:8px 8px;border-radius:8px;white-space:nowrap;
   display:inline-flex;align-items:center;min-height:45px;box-sizing:border-box}
 .nav nav a:hover{background:var(--panel2);color:var(--fg);text-decoration:none}
+/* W379 mm2: self-locating navigation. aria-current="page" on the nav link of
+   the page you are on gets the accent colour + weight, so the nav tells you
+   where you are in both themes (style parity with .cs-crumb[aria-current]). */
+.nav nav a[aria-current="page"],.nav .nav-links a[aria-current="page"]{color:var(--accent);font-weight:650}
 .tbtn{background:var(--panel2);border:1px solid var(--line);color:var(--fg2);
   display:inline-flex;align-items:center;justify-content:center;
   min-width:44px;min-height:44px;width:44px;height:44px;flex-shrink:0;
@@ -459,6 +463,44 @@ pre.tree{font-size:12.5px;line-height:1.55;margin:0;border:0;background:transpar
 .ve-chip[data-active="1"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700}
 .ve-chip[data-active="1"] .ve-chip-t{opacity:1}
 [data-theme=light] .ve-chip[data-active="1"]{background:#0b3fa8;border-color:#0b3fa8;color:#fff}
+/* W529 (mm4): fault-to-drain timeline (CS22). Native <details name="...">
+   exclusive accordion — keyboard + screen-reader support for free, no script,
+   works offline/file://, degrades to plain stacked text if unsupported. The
+   W3C APG Disclosure pattern is satisfied by the button semantics of <summary>;
+   only the summary line carries a tap target (45px floor, WCAG 2.2 SC 2.5.8). */
+.fo-timeline{margin:0 0 26px;padding:16px 18px;border-radius:14px;border:1px solid var(--line2);
+  background:var(--panel2)}
+.fo-tl-h{margin:0 0 4px;font-size:16.5px;letter-spacing:.01em}
+.fo-tl-sub{display:block;margin-top:3px;font-family:var(--mono);font-size:11px;
+  font-weight:400;letter-spacing:.05em;text-transform:uppercase;color:var(--muted)}
+.fo-tl-list{list-style:none;margin:12px 0 0;padding:0 0 0 18px;
+  border-left:2px solid var(--line2)}
+.fo-step{position:relative;margin:0 0 10px}
+.fo-step::before{content:"";position:absolute;left:-25px;top:19px;width:12px;height:12px;
+  border-radius:50%;background:var(--panel);border:2px solid var(--accent)}
+.fo-step details>summary{display:flex;flex-wrap:wrap;align-items:center;gap:9px;min-height:45px;
+  padding:9px 12px;border-radius:10px;border:1px solid var(--line2);background:var(--panel);
+  cursor:pointer;list-style:none;font-size:13.5px}
+.fo-step details>summary::-webkit-details-marker{display:none}
+.fo-step details>summary:hover{border-color:var(--accent)}
+.fo-step details>summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.fo-dot{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;
+  flex:0 0 20px;border-radius:50%;background:var(--accent);color:#04121a;
+  font-family:var(--mono);font-size:11px;font-weight:700}
+.fo-t{font-family:var(--mono);font-size:11.5px;color:var(--muted);letter-spacing:.03em}
+.fo-title{font-weight:700;color:var(--fg)}
+.fo-tag{margin-left:auto;font-family:var(--mono);font-size:11px;font-weight:700;
+  padding:3px 8px;border-radius:7px;border:1px solid currentColor;white-space:nowrap}
+.fo-tag-ok{color:#3ee0a8}
+.fo-tag-warn{color:#f2b23a}
+.fo-tag-bad{color:#ff6b6b}
+.fo-body{margin:8px 12px 2px;padding:0 12px 2px;border-left:2px solid var(--line2)}
+.fo-body p{margin:0 0 7px;font-size:13.5px;line-height:1.6;color:var(--fg2)}
+.fo-ev{font-size:12.5px!important;color:var(--muted)!important}
+.fo-src{margin:12px 0 0;font-size:12px;line-height:1.55;color:var(--muted)}
+[data-theme=light] .fo-tag-ok{color:#077252}
+[data-theme=light] .fo-tag-warn{color:#8a5200}
+[data-theme=light] .fo-tag-bad{color:#a01919}
 /* Scroll-reveal: hidden by default ONLY when JS is present. Without JS the
    IntersectionObserver never fires, so the elements must stay visible or the
    page (and any printed PDF of it) is blank. */
@@ -1300,6 +1342,21 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .video-explainer .ve-cta{color:var(--print-accent)!important;border-color:var(--print-accent)!important}
   .ve-chip{background:#fff!important;border-color:var(--print-line)!important;color:var(--print-ink)!important}
   .ve-chip[data-active="1"]{background:var(--print-line)!important;color:var(--print-ink)!important;border-color:var(--print-ink)!important}
+  /* W529 (mm4) fault-to-drain timeline: the --accent dot ring and the three
+     verdict hues are tuned for the dark panel; on paper they fall to ~2:1.
+     Re-ink to the print tokens. Closed <details> bodies stay collapsed on
+     paper (no reliable cross-engine force-open), so every headline number
+     lives on the summary line itself in .fo-tag. */
+  .fo-timeline{background:#fff!important;border-color:var(--print-line)!important}
+  .fo-step details>summary{background:#fff!important;border-color:var(--print-line)!important}
+  .fo-dot{background:var(--print-ink)!important;color:#fff!important}
+  .fo-step::before{border-color:var(--print-ink)!important;background:#fff!important}
+  .fo-title{color:var(--print-ink)!important}
+  .fo-t,.fo-ev,.fo-src{color:var(--print-ink-soft)!important}
+  .fo-body{border-left-color:var(--print-line)!important}
+  .fo-body p{color:var(--print-ink)!important}
+  .fo-tag-ok,.fo-tag-warn,.fo-tag-bad{color:var(--print-ink)!important;
+    border-color:var(--print-line)!important}
 
   /* -- verdict chips + simulator controls. The page-level inline <style>
         declares these AFTER this sheet, so every declaration here is
