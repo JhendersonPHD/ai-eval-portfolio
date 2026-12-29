@@ -446,6 +446,19 @@ pre.tree{font-size:12.5px;line-height:1.55;margin:0;border:0;background:transpar
    dark inks are untouched (dark worst case 9.42:1). */
 [data-theme=light] .video-explainer .ve-kicker{color:#06687e}
 [data-theme=light] .video-explainer .ve-cta{color:#077252}
+/* W528 (mm4): chapter jump chips under the explainer (CS25 first). Mirrors the
+   .intro-ch tap-target law (min 45px, WCAG 2.2 SC 2.5.8) and the same mono-time
+   pattern; driven by site/chapter-jumps.js (data-seek -> video.currentTime). */
+.ve-chapters{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.ve-chip{min-height:45px;min-width:45px;padding:8px 13px;border-radius:9px;border:1px solid var(--line2);
+  background:var(--panel2);color:var(--fg);font:600 13px/1.25 var(--sans);cursor:pointer;
+  display:inline-flex;align-items:center;gap:7px;box-sizing:border-box;text-align:left}
+.ve-chip:hover{border-color:var(--accent)}
+.ve-chip:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ve-chip .ve-chip-t{font-family:var(--mono);font-size:11px;opacity:.92}
+.ve-chip[data-active="1"]{background:#1d4ed8;border-color:#1d4ed8;color:#fff;font-weight:700}
+.ve-chip[data-active="1"] .ve-chip-t{opacity:1}
+[data-theme=light] .ve-chip[data-active="1"]{background:#0b3fa8;border-color:#0b3fa8;color:#fff}
 /* Scroll-reveal: hidden by default ONLY when JS is present. Without JS the
    IntersectionObserver never fires, so the elements must stay visible or the
    page (and any printed PDF of it) is blank. */
@@ -1285,6 +1298,8 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   /* -- real content re-inked for white paper (was 1.74:1 / 1.69:1) -- */
   .video-explainer .ve-kicker{color:var(--print-ink-soft)!important}
   .video-explainer .ve-cta{color:var(--print-accent)!important;border-color:var(--print-accent)!important}
+  .ve-chip{background:#fff!important;border-color:var(--print-line)!important;color:var(--print-ink)!important}
+  .ve-chip[data-active="1"]{background:var(--print-line)!important;color:var(--print-ink)!important;border-color:var(--print-ink)!important}
 
   /* -- verdict chips + simulator controls. The page-level inline <style>
         declares these AFTER this sheet, so every declaration here is

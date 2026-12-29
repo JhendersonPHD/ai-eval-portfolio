@@ -141,12 +141,18 @@
 
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
-  <video poster="../media/videos/qwen4-3toad-mtp-cache-agent914-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+  <video id="cs25-explainer" poster="../media/videos/qwen4-3toad-mtp-cache-agent914-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
     <source src="../media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4" type="video/mp4">
     Your browser cannot play this video. File: media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4
   </video>
     <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
     <span class="duration-badge">0:30</span>
+  </div>
+  <div class="ve-chapters" role="group" aria-label="Explainer chapter jump links">
+    <button type="button" class="ve-chip" data-seek="0" data-video="cs25-explainer" aria-label="Jump to 0:00 — 01 · THE 1.000 LIE"><span class="ve-chip-t">0:00</span>THE 1.000 LIE</button>
+    <button type="button" class="ve-chip" data-seek="7.5" data-video="cs25-explainer" aria-label="Jump to 0:08 — 02 · THE AUDIT"><span class="ve-chip-t">0:08</span>THE AUDIT</button>
+    <button type="button" class="ve-chip" data-seek="15" data-video="cs25-explainer" aria-label="Jump to 0:15 — 03 · THE POOL"><span class="ve-chip-t">0:15</span>THE POOL</button>
+    <button type="button" class="ve-chip" data-seek="22.5" data-video="cs25-explainer" aria-label="Jump to 0:23 — 04 · MEASURED"><span class="ve-chip-t">0:23</span>MEASURED</button>
   </div>
   <div class="ve-meta"><span class="ve-kicker">Case Study 25</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
 </section>
@@ -165,7 +171,7 @@
       <div class="pb-arrow" aria-hidden="true">&rarr;</div>
       <div class="pb-card pb-impact">
         <span class="pb-k">Measured Impact</span>
-        <p>Fleet <strong>1,234.9 tok/s</strong>, <strong>93.0%</strong> cache-hit rate, turn-2 prefill <strong>10.7&times;</strong> faster (1,327 &rarr; 123.8 ms), honest model accuracy <strong>0.667</strong> vs 0.958 snapped &mdash; both published.</p>
+        <p>Benchmark 4-stream E2E fleet <strong>1,234.9 tok/s</strong> (live-window peak 554.2), <strong>93.04%</strong> mean prefix-cache hit, turn-2 prefill <strong>10.7&times;</strong> faster (1,327.0 &rarr; 123.8 ms), honest model accuracy <strong>0.667</strong> vs 0.938&ndash;0.979 snapped &mdash; all four verified against <code>runs/moe-kv-slo-eval/results.json</code> and the companion notes.</p>
         <svg class="pb-cmp" viewBox="0 0 240 68" role="img" aria-label="Second-turn prefill latency before versus after prefix caching: 1,327 milliseconds versus 123.8 milliseconds">
           <text x="0" y="13" fill="var(--muted)" font-size="10">Before</text>
           <rect x="52" y="4" width="188" height="11" rx="5.5" fill="var(--line)"/>
@@ -578,9 +584,9 @@
      <label for="cs25-streams">Streams / node</label>
      <input id="cs25-streams" type="range" min="1" max="6" step="1" value="4">
      <label for="cs25-hit">Prefix hit %</label>
-     <input id="cs25-hit" type="range" min="0" max="100" step="0.5" value="93">
+     <input id="cs25-hit" type="range" min="0" max="100" step="0.01" value="93.04">
      <label for="cs25-mtp">MTP accept %</label>
-     <input id="cs25-mtp" type="range" min="0" max="100" step="0.5" value="43.5">
+     <input id="cs25-mtp" type="range" min="0" max="100" step="0.01" value="43.61">
   </p>
   <div class="proof-strip">
     <div class="ps-card"><span class="ps-k">Pool concurrent streams</span><span class="ps-v" id="cs25-out-streams">&mdash;</span><span class="ps-s">nodes &times; streams per node</span></div>
@@ -605,9 +611,9 @@
 
     <h2>Artifacts &amp; Traceability</h2>
     <ul>
-      <li><strong>Case Study Generator:</strong> <code>build/build_cs25.py</code> &rarr; <code>site/case-studies/qwen4-3toad-mtp-cache-agent914.html</code>.</li>
-      <li><strong>Markdown Companion:</strong> <code>case-studies/qwen4-3toad-mtp-cache-agent914.md</code>.</li>
-      <li><strong>Source Artifacts (read-only, not published):</strong> 3-node Qwen4 benchmark JSON (2026-12-05) &middot; live toad gauge snapshots (<code>toad_live_snapshots.v1</code>, 24 samples) &middot; 22 dated computer-use regression wave artifacts (21 distinct wave numbers; two files both claim wave 3) plus the pinned wave-9 baseline &middot; Agent914 service log and state &middot; Agent914 service + voice catalogue modules &middot; persona registry snapshot &middot; media consensus live stats &middot; owner-gate coverage pin.</li>
+      <li><strong>Markdown Companion:</strong> <code>case-studies/case-study-25-qwen4-3toad-mtp-cache-agent914.md</code>.</li>
+      <li><strong>Verifiable In-Repo Artifacts:</strong> <code>runs/moe-kv-slo-eval/results.json</code> (fleet rollup: benchmark 4-stream E2E aggregate, 24-sample live gauge window, KV pool, prefix cache, prefill deltas) &middot; chapter registry <code>site/video-chapters.js</code> + tick runtime <code>site/chapter-ticks.js</code> for the explainer above.</li>
+      <li><strong>Source Artifacts (on host, not published in-repo):</strong> live toad gauge snapshots (<code>toad_live_snapshots.v1</code>, 24 samples) &middot; 22 dated computer-use regression wave artifacts (21 distinct wave numbers; two files both claim wave 3) plus the pinned wave-9 baseline &middot; Agent914 service log and state &middot; Agent914 service + voice catalogue modules &middot; persona registry snapshot &middot; media consensus live stats &middot; owner-gate coverage pin.</li>
       <li><strong>Related Case Studies &amp; Surfaces:</strong> <a href="../index.html#studies">Case Study Index</a> &middot; <a href="../proof-matrix.html">Proof Matrix</a> &middot; <a href="../recruiter-pack.html">Executive Recruiter Pack</a> &middot; <a href="../playground.html">Interactive Playground</a> &middot; <a href="rdna4-moe-speculative-inference-failover.html">CS 22 &mdash; RDNA4 MoE Speculative Fleet</a> &middot; <a href="unified-kv-vulkan-inference-recovery.html">CS 21 &mdash; Unified-KV Vulkan</a> &middot; <a href="../llms.txt">llms.txt</a> &middot; <a href="../feed.xml">Atom Feed</a>.</li>
       <li><strong>On-Site Practice &amp; Templates:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 (OWASP Agentic Red-Team &amp; Release Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week SOW &amp; Day-10 Handover)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Practice &mdash; Part 4 (Pareto CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Case-Study Matrix (INDEX)</a> &middot; <a href="../audit.html">$4,500 Fixed-Scope Audit</a> &middot; <a href="../audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
     </ul>
@@ -1204,6 +1210,7 @@ python3 scripts/generate_project_overview_videos.py --only qwen4-3toad-mtp-cache
 <script src="../video-keys.js" defer></script>
 <script src="../video-chapters.js" defer></script>
 <script src="../chapter-ticks.js" defer></script>
+<script src="../chapter-jumps.js" defer></script>
 <script src="../pf4-verify.js" defer></script>
 </body>
 </html>
