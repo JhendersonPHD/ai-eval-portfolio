@@ -257,14 +257,33 @@ def test_strict_advisories_flips_exit_code(tmp_path):
 
 # ------------------------------------------ A2 codec/container mismatch
 
-def test_vp9_declared_under_mp4_is_advisory(tmp_path):
+def test_vp9_declared_under_mp4_is_legal(tmp_path):
+    """vp09/vp08 are registered ISO-BMFF sample entries (VP Codec ISO Media
+    File Format Binding v1.0) — VP-in-MP4 must NOT be flagged."""
     rep = audit(tmp_path, """
 <video controls>
-  <source src="a.mp4" type='video/mp4;codecs="vp9,mp4a.40.2"'>
-  <source src="a.webm" type='video/webm;codecs="vp9,opus"'>
+  <source src="a.mp4" type='video/mp4;codecs="vp09.00.31.08,mp4a.40.2"'>
+  <source src="b.mp4" type='video/mp4;codecs="vp8,mp4a.40.2"'>
+  <source src="c.webm" type='video/webm;codecs="vp9,opus"'>
+</video>""")
+    assert "A2" not in laws(rep)
+
+
+def test_theora_under_webm_is_advisory(tmp_path):
+    """WebM Container Guidelines: VP8/VP9/AV1 + Vorbis/Opus only."""
+    rep = audit(tmp_path, """
+<video controls><source src="a.webm" type='video/webm;codecs="theora"'>
 </video>""")
     a2 = [x for x in rep["findings"] if x["law"] == "A2"]
-    assert len(a2) == 1 and "vp9 in mp4" in a2[0]["detail"]
+    assert len(a2) == 1 and "theora in webm" in a2[0]["detail"]
+
+
+def test_aac_under_ogg_is_advisory(tmp_path):
+    """Ogg carries Vorbis/Opus/FLAC/Theora; AAC has no Ogg mapping."""
+    rep = audit(tmp_path, """
+<audio controls><source src="a.ogg" type='audio/ogg;codecs="mp4a.40.2"'>
+</audio>""")
+    assert "A2" in laws(rep)
 
 
 def test_avc_declared_under_webm_is_advisory(tmp_path):

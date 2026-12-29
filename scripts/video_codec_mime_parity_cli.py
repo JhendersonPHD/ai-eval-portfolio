@@ -80,11 +80,13 @@ unless ``--strict-advisories``:
       ``video/ogg`` with no ``codecs`` param. Those containers carry many
       codecs; ``canPlayType`` answers "maybe", the browser commits, and if the
       bitstream is HEVC or AV1 the video stalls with no fallback source left.
-  A2 codec_container_mismatch  [ADVISORY] a codec declared in a container that
-      does not conventionally carry it: VP8/VP9/AV1/Theora/Vorbis named under
-      ``video/mp4``, AVC/HEVC named under ``video/webm``, Theora/Vorbis/Opus/
-      SPEEX outside ``video/ogg``. RFC 6381 ids are container-specific
-      registrations; the combination is either unplayable or skipped.
+  A2 codec_container_mismatch  [ADVISORY] a codec declared in a container the
+      relevant registration does not allow: AVC/HEVC under ``video/webm``
+      (WebM Container Guidelines: VP8/VP9/AV1 + Vorbis/Opus only), Theora
+      under ``video/webm``, AAC/AC-3/ALAC under ``video/ogg``. VP8/VP9/AV1/
+      Opus under ``video/mp4`` are NOT flagged — vp08/vp09 are registered
+      ISO-BMFF sample entries (VP Codec ISO Media File Format Binding v1.0)
+      and AV1-in-MP4 is the DASH/MSE standard pairing.
   A3 no_cross_container_fallback [ADVISORY] a ``<video>`` whose sources are all
       the SAME container family: no fallback chain exists, so a browser
       without that container's decoder shows nothing. The modern pairing is
@@ -163,17 +165,24 @@ NONPLAYABLE = {"matroska": "Matroska", "avi": "AVI", "flv": "Flash Video",
 # RFC 6381 codec-id prefix -> (conventional container families, rank)
 # rank: lower = cheaper/more modern = belongs EARLIER in the fallback chain.
 CODEC_RULES = {
+    # vp08/vp09 are registered ISO-BMFF sample entries (VP Codec ISO Media
+    # File Format Binding v1.0, 'vp_xx_' in stsd), so VP-in-MP4 is LEGAL;
+    # the bare "vp8"/"vp9" spellings are the WebM-canonical ids but every
+    # shipping UA answers "probably" to them under video/mp4 as well.
     "av01": ({"webm", "mp4"}, 0), "av00": ({"webm", "mp4"}, 0),
-    "vp09": ({"webm"}, 1), "vp9": ({"webm"}, 1),
-    "vp08": ({"webm"}, 2), "vp8": ({"webm"}, 2),
+    "vp09": ({"webm", "mp4"}, 1), "vp9": ({"webm", "mp4"}, 1),
+    "vp08": ({"webm", "mp4"}, 2), "vp8": ({"webm", "mp4"}, 2),
     "hev1": ({"mp4"}, 3), "hvc1": ({"mp4"}, 3), "dvh1": ({"mp4"}, 3),
     "dvhe": ({"mp4"}, 3),
     "avc1": ({"mp4", "quicktime", "3gpp"}, 4),
     "avc2": ({"mp4"}, 4), "avc3": ({"mp4"}, 4), "avc4": ({"mp4"}, 4),
-    "theora": ({"ogg", "webm"}, 5),
+    # WebM Container Guidelines allow VP8/VP9/AV1 video and Vorbis/Opus
+    # audio ONLY: Theora never belongs under video/webm.
+    "theora": ({"ogg"}, 5),
     "vorbis": ({"ogg", "webm"}, 6),
     "opus": ({"ogg", "webm", "mp4"}, 6),
-    "mp4a": ({"mp4", "quicktime", "3gpp", "ogg"}, 6),
+    # AAC has no Ogg mapping (Ogg carries Vorbis/Opus/FLAC/Theora).
+    "mp4a": ({"mp4", "quicktime", "3gpp"}, 6),
     "mp4v": ({"mp4", "quicktime"}, 6),
     "ac-3": ({"mp4"}, 6), "ec-3": ({"mp4"}, 6),
     "flac": ({"ogg", "mp4"}, 6), "alac": ({"mp4", "quicktime"}, 6),
