@@ -249,6 +249,12 @@ label{display:block;color:var(--l-fg-2);cursor:pointer}
 
 .ase-subhead{font-size:.92rem;color:var(--l-fg);margin:0 0 7px;font-weight:700}
 .ase-list{margin:0 0 14px;padding-left:20px;color:var(--l-fg-2);font-size:.92rem}
+.ase-checklist{list-style:none;margin:0 0 14px;padding:0}
+.ase-checklist li{display:flex;gap:9px;align-items:flex-start;padding:7px 9px;border:1px solid var(--l-bd);border-radius:8px;margin:6px 0;background:var(--l-surf)}
+.ase-checklist input{margin-top:3px;flex-shrink:0}
+.ase-checklist label{font-size:.92rem;color:var(--l-fg-2);cursor:pointer}
+.ase-checklist li:has(input:checked) label{color:var(--l-fg);text-decoration:line-through}
+.ase-check-progress{font-family:var(--l-mono);font-size:.78rem;font-weight:600;color:var(--l-em)}
 .ase-list li{margin:4px 0}
 .ase-why{border-top:1px solid var(--l-line);padding-top:12px;color:var(--l-fg-2);font-size:.88rem}
 .ase-why strong{color:var(--l-fg)}
@@ -402,6 +408,9 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
 
         <h3 class="ase-subhead">Included</h3>
         <ul class="ase-list" id="ase-included"></ul>
+        <h3 class="ase-subhead">Deliverable checklist <span class="ase-check-progress" id="ase-checklist-progress"></span></h3>
+        <p class="ase-hint">Instant checklist for this scope — tier deliverables plus one set per selected depth track. Checking items is local only and never changes the price.</p>
+        <ul class="ase-checklist" id="ase-checklist"></ul>
         <div class="ase-why">
           <strong>Why this tier</strong>
           <ul id="ase-rationale"></ul>
@@ -479,6 +488,17 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
     }
   };
 
+  // Per-track deliverables appended to the tier's included list, in
+  // DEPTH_TRACKS order, deduped. estimateScope returns them as
+  // `deliverables` (tier included first) for the live checklist.
+  var TRACK_DELIVERABLES = {
+    surface: ['Visual consistency sweep (spacing, typography, component states)', 'Screenshot evidence pack per audited page'],
+    ux: ['User-flow friction map with severity-ranked issues', 'Information-architecture recommendations'],
+    perf: ['Core Web Vitals measurement (LCP/CLS/INP) before/after', 'Performance budget and regression thresholds'],
+    a11y: ['WCAG 2.2 AA audit with axe plus manual keyboard pass', 'Accessibility remediation checklist with acceptance criteria'],
+    seo: ['Crawl and metadata audit (titles, canonicals, sitemaps)', 'Structured-data (JSON-LD) validation report']
+  };
+
   function round10(x) { return Math.round(x / 10) * 10; }
 
   function validateInput(input) {
@@ -539,6 +559,14 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
     if (tierId === 'retainer' && pages > tier.capPages) {
       rationale.push('Retainer includes ' + tier.capPages + ' pages; ' + (pages - tier.capPages) + ' billed on top.');
     }
+    var deliverables = tier.included.slice();
+    DEPTH_TRACKS.forEach(function (track) {
+      if (depth.indexOf(track) !== -1) {
+        (TRACK_DELIVERABLES[track] || []).forEach(function (d) {
+          if (deliverables.indexOf(d) === -1) deliverables.push(d);
+        });
+      }
+    });
     return {
       schema: SCHEMA,
       tierId: tierId,
@@ -547,12 +575,14 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
       period: tierId === 'retainer' ? 'per-month' : 'one-off',
       depthCount: depthCount,
       included: tier.included.slice(),
+      deliverables: deliverables,
       rationale: rationale
     };
   }
 
   var api = {
     SCHEMA: SCHEMA, DEPTH_TRACKS: DEPTH_TRACKS, CADENCES: CADENCES, TIERS: TIERS,
+    TRACK_DELIVERABLES: TRACK_DELIVERABLES,
     round10: round10, validateInput: validateInput,
     recommendTier: recommendTier, estimateScope: estimateScope
   };
@@ -598,6 +628,18 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
   };
 
   var lastSummary = '';
+
+  var checklistEl = document.getElementById('ase-checklist');
+  var checklistProgressEl = document.getElementById('ase-checklist-progress');
+  var checkedDeliverables = {};
+
+  function updateChecklistProgress() {
+    if (!checklistEl || !checklistProgressEl) return;
+    var boxes = checklistEl.querySelectorAll('input[type="checkbox"]');
+    var n = 0;
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) n++;
+    checklistProgressEl.textContent = boxes.length ? '(' + n + ' of ' + boxes.length + ' checked)' : '';
+  }
 
   function readInput() {
     var depth = [];
@@ -663,6 +705,8 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
       bdMultEl.textContent = '—';
       bdTotalEl.textContent = '—';
       includedEl.innerHTML = '';
+      if (checklistEl) { checklistEl.innerHTML = ''; }
+      if (checklistProgressEl) { checklistProgressEl.textContent = ''; }
       rationaleEl.innerHTML = '';
       lastSummary = '';
       if (mailtoBtn) {
@@ -712,12 +756,35 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
     rationaleEl.innerHTML = out.rationale.map(function (s) {
       var li = document.createElement('li'); li.textContent = s; return li.outerHTML;
     }).join('');
+    if (checklistEl) {
+      checklistEl.innerHTML = '';
+      (out.deliverables || []).forEach(function (d, idx) {
+        var li = document.createElement('li');
+        var cb = document.createElement('input');
+        cb.type = 'checkbox';
+        cb.id = 'ase-deliv-' + idx;
+        cb.checked = !!checkedDeliverables[d];
+        var lab = document.createElement('label');
+        lab.htmlFor = cb.id;
+        lab.textContent = d;
+        li.appendChild(cb); li.appendChild(lab);
+        checklistEl.appendChild(li);
+      });
+      updateChecklistProgress();
+    }
 
     lastSummary = [
       out.tierLabel + ' — ' + fmtUSD(out.price) + suffix,
       'Scope: ' + input.pages + ' pages, tracks [' + input.depth.join(', ') + '], cadence ' + input.cadence,
-      'Formula: (' + fmtUSD(tier.base) + ' base + ' + billable + ' × ' + fmtUSD(tier.perPage) + ') × ' + depthMult.toFixed(1) + ' = ' + fmtUSD(out.price) + suffix
-    ].join('\n');
+      'Formula: (' + fmtUSD(tier.base) + ' base + ' + billable + ' × ' + fmtUSD(tier.perPage) + ') × ' + depthMult.toFixed(1) + ' = ' + fmtUSD(out.price) + suffix,
+      '',
+      'Included:'
+    ].concat(out.included.map(function (s) { return '- ' + s; }))
+     .concat(['', 'Deliverable checklist:'])
+     .concat((out.deliverables || []).map(function (s) { return '- [ ] ' + s; }))
+     .concat(['', 'Rationale:'])
+     .concat(out.rationale.map(function (s) { return '- ' + s; }))
+     .join('\n');
 
     if (mailtoBtn) {
       var mailSubject = 'Audit Scope Inquiry — ' + out.tierLabel + ' (' + fmtUSD(out.price) + suffix + ')';
@@ -755,6 +822,16 @@ a:focus-visible,input:focus-visible,button:focus-visible{outline:2px solid var(-
   });
   form.addEventListener('input', render);
   form.addEventListener('change', render);
+  if (checklistEl) {
+    checklistEl.addEventListener('change', function (e) {
+      var cb = e.target;
+      if (cb && cb.type === 'checkbox') {
+        var lab = checklistEl.querySelector('label[for="' + cb.id + '"]');
+        if (lab) checkedDeliverables[lab.textContent] = cb.checked;
+        updateChecklistProgress();
+      }
+    });
+  }
   presetBtns.forEach(function (btn) {
     btn.addEventListener('click', function () {
       var p = PRESETS[btn.getAttribute('data-preset')];
