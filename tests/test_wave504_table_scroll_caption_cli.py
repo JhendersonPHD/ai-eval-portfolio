@@ -255,3 +255,23 @@ def test_md_out_written(tmp_path):
     run_cli(root, "--md-out", str(md))
     t = md.read_text()
     assert "table-scroll-caption/v1" in t and "T1" in t
+
+
+def test_media_screen_trap_grounds_t1(tmp_path):
+    # @media screen-width overflow rules ARE indexed: responsive trap is real
+    html = wrap(f"<table>{ROW}</table>", '<div class="tw" style="overflow-x:auto">')
+    r, rep = audit(tmp_path, html,
+                   css="@media (max-width:700px){.tw{overflow-x:hidden}}")
+    assert rep["census"]["by_law"].get("T1") == 1
+
+
+def test_media_print_not_t1(tmp_path):
+    # print pagination is W503 turf; a print-only rule must not fire T1
+    html = wrap(f"<table>{ROW}</table>", '<div class="tw" style="overflow-x:auto">')
+    r, rep = audit(tmp_path, html,
+                   css="@media print{.tw{overflow:visible!important}} "
+                       "@media screen{.tw{overflow-x:clip}}")
+    assert rep["census"]["by_law"].get("T1") == 1   # screen rule counts
+    r2, rep2 = audit(tmp_path, html,
+                     css="@media print{.tw{overflow-x:hidden}}")
+    assert rep2["census"]["by_law"].get("T1") is None  # print-only: ignored

@@ -113,7 +113,6 @@ BANNED = ("/home/jonathon/ZWork", "/home/jonathon/Probate",
           "koopa:/mnt/backup")
 
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
-RULE_SPLIT_RE = re.compile(r"}")
 CLASS_TOKEN_RE = re.compile(r"\.([A-Za-z][A-Za-z0-9_-]*)")
 SUBJECT_TAG_RE = re.compile(r"([a-z][a-z0-9-]*)\s*$", re.I)
 H_AXIS_RE = re.compile(r"\boverflow-(?:x|inline)\s*:\s*([^;}!]+)", re.I)
@@ -160,38 +159,61 @@ def h_axis_value(text: str) -> Optional[str]:
             tokens = ms.group(1).split()  # shorthand token 0 IS overflow-x
     return tokens[0].lower() if tokens else None
 
-
 class PageCss:
     """Selector-subject -> joined declarations (inline + local sheets).
 
-    Keys are ``.class`` tokens appearing anywhere in a selector (W199's
-    convention) and the subject element tag at the selector's end, so a bare
-    ``caption { text-indent: -9999px }`` rule reaches the table's caption.
+    Keys are class tokens appearing anywhere in a selector (W199's
+    convention, stored as ``.name``) and the subject element tag at the
+    selector's end, so a bare ``caption { text-indent: -9999px }`` rule
+    reaches a table's caption. ``@media``/``@supports``/``@layer`` wrappers
+    RECURSE — a screen-width trap is a real responsive defect — but
+    ``@media print`` blocks are skipped: print pagination belongs to W503's
+    print_parity_cli, this is the on-screen scroller audit. Declarations
+    accumulate in source order; the last declaration of an axis wins
+    within a style blob (approximates the cascade).
     """
 
     def __init__(self) -> None:
         self.decls: Dict[str, str] = {}
 
     def absorb(self, css_text: str) -> None:
-        css_text = CSS_COMMENT_RE.sub(" ", css_text)
-        for chunk in RULE_SPLIT_RE.split(css_text):
-            if "{" not in chunk:
-                continue
-            selector, _, body = chunk.partition("{")
-            for sel in selector.split(","):
-                sel = sel.strip()
-                keys = {"." + m.group(1) for m in CLASS_TOKEN_RE.finditer(sel)}
-                if not sel.startswith(("@", ":")):
-                    t = SUBJECT_TAG_RE.search(sel)
-                    if t:
-                        keys.add(t.group(1).lower())
-                for k in keys:
-                    self.decls[k] = self.decls.get(k, "") + ";" + body
+        self._absorb(CSS_COMMENT_RE.sub(" ", css_text))
+
+    def _absorb(self, text: str) -> None:
+        i, n = 0, len(text)
+        while i < n:
+            b = text.find("{", i)
+            if b < 0:
+                break
+            e, depth = b + 1, 1
+            while e < n and depth:
+                depth += (text[e] == "{") - (text[e] == "}")
+                e += 1
+            selector, block = text[i:b].strip(), text[b + 1:e - 1]
+            if selector.startswith("@"):
+                parts = selector.split()
+                name = parts[0][1:].lower() if parts else ""
+                if name in ("media", "supports", "layer") and not re.search(
+                        r"\bprint\b", selector, re.I):
+                    self._absorb(block)
+            elif selector:
+                for sel in selector.split(","):
+                    sel = sel.strip()
+                    if not sel:
+                        continue
+                    keys = {"." + m.group(1)
+                            for m in CLASS_TOKEN_RE.finditer(sel)}
+                    if not sel.startswith(":"):
+                        t = SUBJECT_TAG_RE.search(sel)
+                        if t:
+                            keys.add(t.group(1).lower())
+                    for k in keys:
+                        self.decls[k] = self.decls.get(k, "") + ";" + block
+            i = e
 
     def for_element(self, tag: str, classes: Set[str]) -> str:
         keys = [tag.lower()] + ["." + c for c in sorted(classes)]
         return ";".join(self.decls.get(k, "") for k in keys)
-
 
 def collect_css(page: Path, html_text: str, root: Path,
                 cache: Dict[Path, PageCss]) -> PageCss:
