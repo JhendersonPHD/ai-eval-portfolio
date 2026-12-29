@@ -9,6 +9,29 @@
 
   var MAX_RESULTS = 40;
   var CATEGORIES = ["All", "Case Study", "Labs", "Videos", "Audit & Hiring", "Hub", "Reference"];
+  // Facets derived from entry title/summary/tags/category (no index regen).
+  // A value matches on a category hit or any keyword substring (lowercased).
+  var FACETS = [
+    { key: "skill", label: "Skill", values: [
+      { value: "LLM evaluation", keywords: ["llm judge", "kappa", "pass@k", "calibration", "grounding", "hallucination", "benchmark", "eval"] },
+      { value: "RAG & retrieval", keywords: ["rag", "retrieval", "kv cache", "citation"] },
+      { value: "Guardrails & safety", keywords: ["guardrail", "safety", "injection", "verifier", "prompt injection"] },
+      { value: "Accessibility", keywords: ["a11y", "accessibility", "focus trap", "contrast", "alt text", "landmark"] },
+      { value: "SEO & metadata", keywords: ["seo", "sitemap", "canonical", "robots", "json-ld", "breadcrumb", "og:", "meta"] },
+      { value: "Video & media", keywords: ["video", "videoobject", "poster", "srcset", "vtt", "caption"] },
+      { value: "Calculators & tools", keywords: ["calculator", "cli", "playground"] },
+      { value: "Web performance", keywords: ["latency", "ttft", "cls", "performance", "asset budget", "csp"] } ] },
+    { key: "domain", label: "Domain", values: [
+      { value: "AI evaluation", categories: ["Case Study"] },
+      { value: "Interactive labs", categories: ["Labs"] },
+      { value: "Video", categories: ["Videos"] },
+      { value: "Hiring & audit", categories: ["Audit & Hiring"] },
+      { value: "Reference & hubs", categories: ["Reference", "Hub"] } ] },
+    { key: "outcome", label: "Outcome", values: [
+      { value: "Measured results", keywords: ["measured", "quantified", "benchmark", "pass@k", "kappa", "%", "repro"] },
+      { value: "Interactive demo", keywords: ["interactive", "playground", "calculator", "lab"] },
+      { value: "Guidance & docs", keywords: ["guide", "reference", "checklist", "sow", "audit"] } ] }
+  ];
 
   var indexPayload = window.SITE_SEARCH_INDEX || { entries: [] };
   var allEntries = Array.isArray(indexPayload.entries) ? indexPayload.entries : [];
@@ -28,6 +51,9 @@
     open: false,
     query: "",
     category: "All",
+    skill: "All",
+    domain: "All",
+    outcome: "All",
     activeIndex: 0,
     filtered: [],
     lastFocused: null
@@ -51,6 +77,42 @@
     var p = (nav.platform || "") + " " + (nav.userAgent || "");
     return /Mac|iPhone|iPad|iPod/i.test(p);
   }
+
+  function facetHaystack(entry) {
+    var tags = Array.isArray(entry.tags) ? entry.tags.join(" ") : "";
+    return [entry.title || "", entry.summary || "", tags, entry.category || ""].join(" ").toLowerCase();
+  }
+  function facetValuesFor(entry) {
+    var hay = facetHaystack(entry);
+    var out = {};
+    for (var f = 0; f < FACETS.length; f++) {
+      var facet = FACETS[f];
+      var hits = [];
+      for (var v = 0; v < facet.values.length; v++) {
+        var def = facet.values[v];
+        var catHit = Array.isArray(def.categories) && def.categories.indexOf(entry.category) !== -1;
+        var kwHit = Array.isArray(def.keywords) && def.keywords.some(function (k) { return hay.indexOf(k) !== -1; });
+        if (catHit || kwHit) { hits.push(def.value); }
+      }
+      out[facet.key] = hits;
+    }
+    return out;
+  }
+  var facetCache = allEntries.map(facetValuesFor);
+  window.__ssFacetValues = facetValuesFor;
+  window.__ssFacets = FACETS;
+  window.__ssApplyFilters = function (query, facets) {
+    state.query = query || "";
+    if (facets) {
+      if (facets.category) { state.category = facets.category; }
+      if (facets.skill) { state.skill = facets.skill; }
+      if (facets.domain) { state.domain = facets.domain; }
+      if (facets.outcome) { state.outcome = facets.outcome; }
+    }
+    state.activeIndex = 0;
+    filterEntries();
+    return state.filtered.map(function (e) { return e.id; });
+  };
 
   function scoreEntry(entry, tokens, rawQuery) {
     var id = (entry.id || "").toLowerCase();
@@ -111,6 +173,10 @@
       if (state.category !== "All" && item.category !== state.category) {
         continue;
       }
+      var fv = facetCache[i];
+      if (state.skill !== "All" && fv.skill.indexOf(state.skill) === -1) { continue; }
+      if (state.domain !== "All" && fv.domain.indexOf(state.domain) === -1) { continue; }
+      if (state.outcome !== "All" && fv.outcome.indexOf(state.outcome) === -1) { continue; }
       var sc = scoreEntry(item, tokens, rawQuery);
       if (sc >= 0) {
         scored.push({ item: item, score: sc, idx: i });
@@ -160,8 +226,10 @@
     var total = allEntries.length;
     var count = state.filtered.length;
     var catNote = state.category === "All" ? "" : " in " + state.category;
+    var facetNote = ["skill", "domain", "outcome"].filter(function (k) { return state[k] !== "All"; })
+      .map(function (k) { return " · " + k + ": " + state[k]; }).join("");
     var qNote = state.query.trim() ? ' for "' + state.query.trim() + '"' : "";
-    els.status.textContent = "Showing " + count + " of " + total + " pages" + catNote + qNote;
+    els.status.textContent = "Showing " + count + " of " + total + " pages" + catNote + facetNote + qNote;
 
     if (count === 0) {
       els.results.appendChild(
@@ -215,6 +283,15 @@
     for (var i = 0; i < pills.length; i++) {
       var cat = pills[i].getAttribute("data-ss-cat");
       pills[i].setAttribute("aria-pressed", cat === state.category ? "true" : "false");
+    }
+  }
+
+  function updateFacetPills() {
+    var pills = els.filters.querySelectorAll(".ss-facet-pill");
+    for (var i = 0; i < pills.length; i++) {
+      var key = pills[i].getAttribute("data-ss-facet");
+      var val = pills[i].getAttribute("data-ss-facet-value");
+      pills[i].setAttribute("aria-pressed", val === state[key] ? "true" : "false");
     }
   }
 
@@ -394,6 +471,32 @@
       pill.setAttribute("aria-pressed", cat === "All" ? "true" : "false");
       filters.appendChild(pill);
     }
+    // Skill / domain / outcome facet rows (only values present in the index).
+    for (var fi = 0; fi < FACETS.length; fi++) {
+      var facet = FACETS[fi];
+      var row = el("div", "ss-facet-row");
+      row.setAttribute("role", "group");
+      row.setAttribute("aria-label", "Filter by " + facet.label.toLowerCase());
+      row.appendChild(el("span", "ss-facet-label", facet.label));
+      var allPill = el("button", "ss-facet-pill", "All");
+      allPill.type = "button";
+      allPill.setAttribute("data-ss-facet", facet.key);
+      allPill.setAttribute("data-ss-facet-value", "All");
+      allPill.setAttribute("aria-pressed", "true");
+      row.appendChild(allPill);
+      for (var vi = 0; vi < facet.values.length; vi++) {
+        var val = facet.values[vi].value;
+        var present = facetCache.some(function (fv) { return fv[facet.key].indexOf(val) !== -1; });
+        if (!present) { continue; }
+        var fp = el("button", "ss-facet-pill", val);
+        fp.type = "button";
+        fp.setAttribute("data-ss-facet", facet.key);
+        fp.setAttribute("data-ss-facet-value", val);
+        fp.setAttribute("aria-pressed", "false");
+        row.appendChild(fp);
+      }
+      filters.appendChild(row);
+    }
 
     var metaBar = el("div", "ss-meta-bar");
     var status = el("span", "", "");
@@ -459,14 +562,22 @@
         return;
       }
       var pillBtn = target.closest(".ss-cat-pill");
-      if (!pillBtn) {
+      if (pillBtn) {
+        state.category = pillBtn.getAttribute("data-ss-cat") || "All";
+        state.activeIndex = 0;
+        updateCategoryPills();
+        refresh();
+        input.focus();
         return;
       }
-      state.category = pillBtn.getAttribute("data-ss-cat") || "All";
-      state.activeIndex = 0;
-      updateCategoryPills();
-      refresh();
-      input.focus();
+      var facetBtn = target.closest(".ss-facet-pill");
+      if (facetBtn) {
+        state[facetBtn.getAttribute("data-ss-facet")] = facetBtn.getAttribute("data-ss-facet-value") || "All";
+        state.activeIndex = 0;
+        updateFacetPills();
+        refresh();
+        input.focus();
+      }
     });
 
     results.addEventListener("mousemove", function (e) {
