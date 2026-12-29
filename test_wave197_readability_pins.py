@@ -15,7 +15,7 @@ def test_exec_summary_plain_language_structure():
     assert "GlassThorn" not in m.group(0)  # air-gap
 
 def test_mobile_table_scroll_and_exec_summary_hardening():
-    assert "main table{display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%}" in CSS
+    assert "main > table, main section > table, main article > table, main div > table{display:block;overflow-x:auto" in CSS  # Wave 200: bare tables only
     assert ".exec-summary{padding:12px 14px;margin:16px auto}" in CSS
     assert ".exec-summary{border-left:3px solid var(--accent)}" in CSS
     assert ".exec-summary{break-inside:avoid;page-break-inside:avoid}" in CSS
