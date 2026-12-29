@@ -1519,3 +1519,11 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .exec-summary{max-width:78ch;margin:24px auto;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
 .exec-summary h2{margin:0 0 8px;font-size:18px}
 .exec-summary p{margin:0 0 8px;line-height:1.6}
+
+/* Wave 196: case-study (walkthrough) print — steps are the print unit;
+   long sections must flow across pages, controls drop out. */
+@media print{
+  .wt-fambtn,.wt-scanbtn{display:none!important}
+  .wt-step{break-inside:avoid;page-break-inside:avoid}
+  section{break-inside:auto}
+}
