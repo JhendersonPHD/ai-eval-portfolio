@@ -24,7 +24,7 @@ from __future__ import annotations
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
+sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
 
 REPO = Path(__file__).resolve().parent
 HUB = REPO / "site" / "oss-tools-hub.html"

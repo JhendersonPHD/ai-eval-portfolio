@@ -23,7 +23,7 @@ import time
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
+sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
 
 REPO = Path(__file__).resolve().parent.parent.parent
 TOOL = REPO / "tools" / "visual_qa_playwright.py"

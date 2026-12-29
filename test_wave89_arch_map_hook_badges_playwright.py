@@ -40,7 +40,7 @@ import re
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
+sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
 
 HERE = Path(__file__).resolve().parent
 SITE = HERE / "site"
