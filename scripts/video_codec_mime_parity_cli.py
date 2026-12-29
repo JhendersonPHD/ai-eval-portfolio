@@ -38,8 +38,9 @@ the MIME string ALONE — it does not open the file. Therefore:
 
   * a wrong ``type`` makes a playable file unreachable (source skipped);
   * a missing ``codecs`` param on a multi-codec container answers
-    ``canPlayType`` as "maybe", so the browser picks optimistically and then
-    fails with NO fallback left to try;
+    ``canPlayType`` as "maybe", so the browser pre-selects the source blind,
+    pays the full download, and only learns the bitstream is absent once the
+    bytes arrive;
   * a ``src`` attribute on the ``<video>`` itself makes every ``<source>``
     child dead markup, fallback chain included;
   * sources ordered legacy-first make capable browsers download the biggest
@@ -56,7 +57,8 @@ unless ``--strict-advisories``:
       what ``src`` names: ``video/mp4`` on ``.webm``, ``video/webm`` on
       ``.mp4``, ``video/mp4`` on ``.mov``/``.mkv``, or a different MIME than
       the ``data:`` prefix. The browser trusts ``type`` and SKIPS the source:
-      the clip never plays even though the file is fine.
+      this source is never selected, so the file is never played as intended
+      (the player falls through to later sources or shows nothing).
   E3 src_shadows_sources       [ERROR]    ``<video src=...>`` together with
       ``<source>`` children: per WHATWG the ``src`` attribute wins and the
       children are never consulted — the whole fallback chain is decoration.
@@ -406,8 +408,9 @@ def judge(el: MediaElement) -> List[dict]:
             add("E2", "ERROR", line, what,
                 f"type=\"{tv[:44]}\" says {fam} but src points at "
                 f"'{src.rsplit('/',1)[-1][:44]}' ({fam_src}): the browser "
-                f"trusts type and SKIPS the source — a playable file that "
-                f"never plays")
+                f"trusts type and SKIPS the source, so this playable file "
+                f"is never selected (fall-through to later sources or an "
+                f"empty player)")
         if fam in NONPLAYABLE:
             add("E6", "ERROR", line, what,
                 f"{NONPLAYABLE[fam]} container: no mainstream browser decodes "
@@ -416,9 +419,10 @@ def judge(el: MediaElement) -> List[dict]:
         if not ids and fam in ("mp4", "webm", "ogg"):
             add("A1", "ADVISORY", line, what,
                 f"type=\"{tv[:40]}\" carries no codecs= parameter: "
-                f"canPlayType answers \"maybe\", the browser commits to this "
-                f"source and then stalls if the bitstream is one it lacks "
-                f"(HEVC/AV1) — no later source is consulted")
+                f"canPlayType answers \"maybe\", so the browser pre-selects "
+                f"this source blind and pays its full download before "
+                f"learning whether the bitstream (HEVC/AV1) is decodable — "
+                f"a fallback chain below it only fires after those bytes")
         bad = codec_mismatches(ids, fam)
         if bad:
             add("A2", "ADVISORY", line, what,
