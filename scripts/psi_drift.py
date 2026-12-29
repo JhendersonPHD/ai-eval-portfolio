@@ -1,161 +1,200 @@
 #!/usr/bin/env python3
-"""Population Stability Index (PSI) feature-drift analyzer.
+"""Population Stability Index (PSI) distribution-shift CLI over score JSONL.
 
-Baseline and current are JSONL files. Each record is either a
-feature->number mapping (``{"age": 42, "score": 0.7}``) or a
-single-feature row ``{"feature": "age", "value": 42}`` (``id`` ignored).
-Features present in either file are scored; a feature missing from a
-file contributes no values there (empty side -> error).
-
-Bins are baseline quantiles (linear interpolation, unique edges only;
-constant baseline collapses to one bin -> PSI 0.0). Zero proportions
-are floored at ``--epsilon`` (default 1e-4) before renormalizing.
-Per bin: ``(curr% - base%) * ln(curr% / base%)``; PSI is the sum.
-Bands: <0.1 stable, <0.25 moderate, else significant.
-Exit 2 iff any feature PSI >= ``--threshold`` (default 0.2).
-Stdlib only, offline, clockless. Schema ``continuous/psi-drift/v1``.
+Input: --expected PATH and --actual PATH, or one JSONL with a split field
+(expected|baseline vs actual|current|production; aliases split/source/set,
+score|value|pred). Bins are expected-distribution quantiles (linear
+interpolation); proportions floored at --epsilon (default 1e-4, no renormalize).
+PSI = sum (actual_pct - expected_pct) * ln(actual_pct / expected_pct).
+Bands: <0.1 stable, <0.25 moderate, else significant. Schema: continuous/psi-drift/v1.
 """
-
 from __future__ import annotations
 
-import argparse
-import bisect
-import json
-import math
-import sys
+import argparse, bisect, json, math, random, sys
 
 SCHEMA = "continuous/psi-drift/v1"
+_SCORE_KEYS = ("score", "value", "pred", "prediction")
+_SPLIT_KEYS = ("split", "source", "set")
+_EXPECTED = {"expected", "baseline", "reference", "train"}
+_ACTUAL = {"actual", "current", "production", "live", "test"}
+_MODES = ("stable", "shifted", "scaled")
 
 
-def _is_number(v) -> bool:
-    return isinstance(v, (int, float)) and not isinstance(v, bool) and math.isfinite(v)
+def _pick(obj, keys, lineno):
+    for k in keys:
+        if k in obj and obj[k] not in (None, ""):
+            return obj[k]
+    raise ValueError(f"line {lineno}: missing one of {keys}")
 
 
-def load_features(path: str) -> dict[str, list[float]]:
-    handle = sys.stdin if path == "-" else open(path, encoding="utf-8")
+def _number(value, lineno):
+    if isinstance(value, bool):
+        raise ValueError(f"line {lineno}: score must be a number")
     try:
-        features: dict[str, list[float]] = {}
-        for lineno, line in enumerate(handle, start=1):
-            line = line.strip()
-            if not line:
+        out = float(value)
+    except (TypeError, ValueError):
+        raise ValueError(f"line {lineno}: score must be a number") from None
+    if not math.isfinite(out):
+        raise ValueError(f"line {lineno}: score must be finite")
+    return out
+
+
+def _read_scores(path):
+    handle = sys.stdin if path == "-" else open(path, encoding="utf-8")
+    values = []
+    try:
+        for lineno, line in enumerate(handle, 1):
+            if not line.strip():
                 continue
             try:
                 obj = json.loads(line)
             except json.JSONDecodeError as exc:
-                raise ValueError(f"{path} line {lineno}: invalid JSON: {exc}") from exc
+                raise ValueError(f"{path} line {lineno}: bad JSON: {exc}") from exc
             if not isinstance(obj, dict):
                 raise ValueError(f"{path} line {lineno}: expected object")
-            if "feature" in obj and "value" in obj:
-                if not isinstance(obj["feature"], str) or not _is_number(obj["value"]):
-                    raise ValueError(f"{path} line {lineno}: feature/value row malformed")
-                features.setdefault(obj["feature"], []).append(float(obj["value"]))
-                continue
-            for key, val in obj.items():
-                if key == "id":
-                    continue
-                if not _is_number(val):
-                    raise ValueError(f"{path} line {lineno}: {key} must be a finite number, got {val!r}")
-                features.setdefault(key, []).append(float(val))
-        return features
+            values.append(_number(_pick(obj, _SCORE_KEYS, lineno), lineno))
     finally:
         if handle is not sys.stdin:
             handle.close()
+    return values
 
 
-def _quantile(sorted_vals: list[float], q: float) -> float:
-    if len(sorted_vals) == 1:
-        return sorted_vals[0]
-    pos = q * (len(sorted_vals) - 1)
+def load_split(path):
+    handle = sys.stdin if path == "-" else open(path, encoding="utf-8")
+    expected, actual = [], []
+    try:
+        for lineno, line in enumerate(handle, 1):
+            if not line.strip():
+                continue
+            try:
+                obj = json.loads(line)
+            except json.JSONDecodeError as exc:
+                raise ValueError(f"line {lineno}: bad JSON: {exc}") from exc
+            if not isinstance(obj, dict):
+                raise ValueError(f"line {lineno}: expected object")
+            split = str(_pick(obj, _SPLIT_KEYS, lineno)).strip().lower()
+            value = _number(_pick(obj, _SCORE_KEYS, lineno), lineno)
+            if split in _EXPECTED:
+                expected.append(value)
+            elif split in _ACTUAL:
+                actual.append(value)
+            else:
+                raise ValueError(f"line {lineno}: unknown split {split!r}")
+    finally:
+        if handle is not sys.stdin:
+            handle.close()
+    return expected, actual
+
+
+def _quantile(sorted_values, q):
+    if not sorted_values:
+        raise ValueError("no values")
+    pos = q * (len(sorted_values) - 1)
     lo, hi = math.floor(pos), math.ceil(pos)
     if lo == hi:
-        return sorted_vals[int(pos)]
-    frac = pos - lo
-    return sorted_vals[lo] * (1 - frac) + sorted_vals[hi] * frac
+        return sorted_values[int(pos)]
+    return sorted_values[lo] + (sorted_values[hi] - sorted_values[lo]) * (pos - lo)
 
 
-def quantile_edges(values: list[float], bins: int) -> list[float]:
+def _bin_counts(values, edges):
+    counts = [0] * (len(edges) + 1)
+    for v in values:
+        counts[bisect.bisect_right(edges, v)] += 1
+    return counts
+
+
+def analyze(expected, actual, bins=10, epsilon=1e-4):
     if bins < 2:
-        raise ValueError("bins must be >= 2")
-    if not values:
-        raise ValueError("no values")
-    ordered = sorted(values)
+        raise ValueError("--bins needs >=2")
+    if not (0 < epsilon < 1):
+        raise ValueError("--epsilon must be in (0, 1)")
+    if len(expected) < bins:
+        raise ValueError(f"need >= {bins} expected values for {bins} bins, got {len(expected)}")
+    if not actual:
+        raise ValueError("no actual values")
+    ordered = sorted(expected)
+    if ordered[0] == ordered[-1]:
+        raise ValueError("expected distribution has no spread (all values equal)")
     edges = []
     for i in range(1, bins):
         edge = _quantile(ordered, i / bins)
         if not edges or edge > edges[-1]:
             edges.append(edge)
-    return edges
-
-
-def _proportions(values: list[float], edges: list[float]) -> list[float]:
-    counts = [0] * (len(edges) + 1)
-    for v in values:
-        counts[bisect.bisect_right(edges, v)] += 1
-    return [c / len(values) for c in counts]
-
-
-def psi_proportions(base: list[float], curr: list[float], epsilon: float = 1e-4) -> float:
-    if len(base) != len(curr) or not base:
-        raise ValueError("proportion lists must be non-empty and equal length")
-    def floor(props):
-        floored = [max(p, epsilon) for p in props]
-        total = sum(floored)
-        return [p / total for p in floored]
-    base, curr = floor(base), floor(curr)
-    return sum((c - b) * math.log(c / b) for b, c in zip(base, curr))
-
-
-def compute_psi(base_values: list[float], curr_values: list[float],
-                bins: int = 10, epsilon: float = 1e-4) -> dict:
-    if not base_values or not curr_values:
-        raise ValueError("both sides need values")
-    edges = quantile_edges(base_values, bins)
-    psi = psi_proportions(_proportions(base_values, edges),
-                          _proportions(curr_values, edges), epsilon)
+    if not edges:
+        raise ValueError("expected distribution has no spread (all values equal)")
+    e_counts = _bin_counts(expected, edges)
+    a_counts = _bin_counts(actual, edges)
+    detail, psi = [], 0.0
+    for idx, (ec, ac) in enumerate(zip(e_counts, a_counts)):
+        e_pct = max(ec / len(expected), epsilon)
+        a_pct = max(ac / len(actual), epsilon)
+        contrib = (a_pct - e_pct) * math.log(a_pct / e_pct)
+        psi += contrib
+        detail.append({"bin": idx, "lower": edges[idx - 1] if idx else None,
+                       "upper": edges[idx] if idx < len(edges) else None,
+                       "expected_count": ec, "actual_count": ac,
+                       "expected_pct": e_pct, "actual_pct": a_pct, "contribution": contrib})
     band = "stable" if psi < 0.1 else "moderate" if psi < 0.25 else "significant"
-    return {"psi": psi, "band": band, "bins": len(edges) + 1,
-            "n_baseline": len(base_values), "n_current": len(curr_values)}
+    return {"schema": SCHEMA, "psi": psi, "band": band, "n_bins": len(detail),
+            "n_expected": len(expected), "n_actual": len(actual), "epsilon": epsilon,
+            "edges": edges, "bins": detail}
 
 
-def analyze(baseline: dict[str, list[float]], current: dict[str, list[float]],
-            bins: int = 10, epsilon: float = 1e-4) -> dict:
-    if not baseline or not current:
-        raise ValueError("both files need at least one feature")
-    if not 0.0 < epsilon < 0.5:
-        raise ValueError("epsilon must be in (0, 0.5)")
-    rows = []
-    for name in sorted(set(baseline) | set(current)):
-        if name not in baseline or name not in current:
-            raise ValueError(f"feature {name!r} missing from one side")
-        rows.append({"feature": name, **compute_psi(baseline[name], current[name], bins, epsilon)})
-    return {"schema": SCHEMA, "bins_requested": bins, "epsilon": epsilon, "features": rows}
+def generate(num, seed, mode):
+    if num < 1:
+        raise ValueError("--generate needs >=1")
+    rng = random.Random(seed)
+    expected = [rng.gauss(0.0, 1.0) for _ in range(num)]
+    if mode == "stable":
+        actual = [rng.gauss(0.0, 1.0) for _ in range(num)]
+    elif mode == "shifted":
+        actual = [rng.gauss(1.0, 1.0) for _ in range(num)]
+    else:
+        actual = [rng.gauss(0.0, 2.0) for _ in range(num)]
+    return expected, actual
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="PSI feature-drift over baseline/current JSONL")
-    p.add_argument("--baseline", required=True, help="baseline JSONL path, or '-' for stdin")
-    p.add_argument("--current", required=True, help="current JSONL path, or '-' for stdin")
+    p = argparse.ArgumentParser(description="PSI distribution shift over score JSONL")
+    p.add_argument("input", nargs="?", help="single split JSONL, '-' for stdin")
+    p.add_argument("--expected", help="expected/baseline score JSONL")
+    p.add_argument("--actual", help="actual/current score JSONL")
+    p.add_argument("--json", action="store_true")
     p.add_argument("--bins", type=int, default=10)
     p.add_argument("--epsilon", type=float, default=1e-4)
-    p.add_argument("--threshold", type=float, default=0.2, help="exit 2 iff any PSI >= this")
-    p.add_argument("--json", action="store_true")
+    p.add_argument("--max-psi", type=float, default=None, help="exit 2 if PSI above this")
+    p.add_argument("--generate", type=int, default=None, metavar="N")
+    p.add_argument("--mode", choices=_MODES, default="stable")
+    p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--emit-jsonl", action="store_true", help="with --generate, print split rows")
     args = p.parse_args(argv)
-    if args.bins < 2 or not 0.0 <= args.threshold:
-        print("--bins must be >= 2 and --threshold >= 0", file=sys.stderr)
-        return 1
     try:
-        result = analyze(load_features(args.baseline), load_features(args.current),
-                         args.bins, args.epsilon)
-    except (OSError, ValueError) as exc:
-        print(f"error: {exc}", file=sys.stderr)
+        if args.generate is not None:
+            expected, actual = generate(args.generate, args.seed, args.mode)
+            if args.emit_jsonl:
+                for v in expected:
+                    print(json.dumps({"split": "expected", "score": v}))
+                for v in actual:
+                    print(json.dumps({"split": "actual", "score": v}))
+                return 0
+        elif args.expected and args.actual:
+            expected, actual = _read_scores(args.expected), _read_scores(args.actual)
+        elif args.input:
+            expected, actual = load_split(args.input)
+        else:
+            p.error("input, --expected/--actual, or --generate required")
+        result = analyze(expected, actual, bins=args.bins, epsilon=args.epsilon)
+    except (ValueError, OSError) as exc:
+        print(f"psi_drift: {exc}", file=sys.stderr)
         return 1
     if args.json:
         print(json.dumps(result, indent=2, sort_keys=True))
     else:
-        for row in result["features"]:
-            print(f"{row['feature']}: psi={row['psi']:.4f} band={row['band']} "
-                  f"bins={row['bins']} n_baseline={row['n_baseline']} n_current={row['n_current']}")
-    return 2 if any(r["psi"] >= args.threshold for r in result["features"]) else 0
+        print(f"psi={result['psi']:.4f} band={result['band']} n_bins={result['n_bins']} "
+              f"n_expected={result['n_expected']} n_actual={result['n_actual']}")
+        for b in result["bins"]:
+            print(f"bin {b['bin']}: expected_pct={b['expected_pct']:.4f} actual_pct={b['actual_pct']:.4f} contribution={b['contribution']:.4f}")
+    return 2 if args.max_psi is not None and result["psi"] > args.max_psi else 0
 
 
 if __name__ == "__main__":

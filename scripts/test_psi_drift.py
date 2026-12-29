@@ -1,62 +1,48 @@
-import json
-import math
-import subprocess
-import sys
+import json, sys
 from pathlib import Path
-
+import pytest
 sys.path.insert(0, str(Path(__file__).parent))
-import psi_drift as cli  # noqa: E402
+from psi_drift import analyze, generate, main
 
+def test_hand_computed_two_bins():
+    # Expected [0,1,2,3]: median edge 1.5 -> expected 0.5/0.5.
+    # Actual [0,0,1,1]: 1.0 / 0 (floored 1e-4).
+    # PSI = 0.5*ln(2) + (1e-4-0.5)*ln(1e-4/0.5) ~= 4.605.
+    r = analyze([0, 1, 2, 3], [0, 0, 1, 1], bins=2)
+    assert r["edges"] == pytest.approx([1.5])
+    assert r["psi"] == pytest.approx(4.605, abs=0.01)
+    assert r["band"] == "significant"
+    assert r["bins"][0]["actual_pct"] == 1.0 and r["bins"][1]["actual_pct"] == 1e-4
 
-def test_psi_proportions_hand_computed():
-    # (0.25-0.5)*ln(0.5) + (0.75-0.5)*ln(1.5) = 0.25*ln(3)
-    assert math.isclose(cli.psi_proportions([0.5, 0.5], [0.25, 0.75]), 0.25 * math.log(3), rel_tol=1e-12)
-    assert cli.psi_proportions([0.5, 0.5], [0.5, 0.5]) == 0.0
+def test_identical_is_zero_and_errors():
+    assert analyze([1, 2, 3, 4, 5], [1, 2, 3, 4, 5], bins=2)["psi"] == pytest.approx(0.0)
+    with pytest.raises(ValueError, match="no spread"):
+        analyze([1, 1, 1, 1], [1, 1], bins=2)
+    with pytest.raises(ValueError, match="no actual"):
+        analyze([1, 2, 3, 4], [], bins=2)
+    with pytest.raises(ValueError, match="need >="):
+        analyze([1, 2], [1, 2], bins=10)
 
+def test_generate_ordering_and_determinism():
+    assert generate(50, 42, "shifted") == generate(50, 42, "shifted")
+    stable = analyze(*generate(500, 42, "stable"), bins=10)["psi"]
+    shifted = analyze(*generate(500, 42, "shifted"), bins=10)["psi"]
+    scaled = analyze(*generate(500, 42, "scaled"), bins=10)["psi"]
+    assert shifted > 0.25 and scaled > stable and stable < shifted
 
-def test_identical_and_shifted():
-    vals = list(range(100))
-    assert cli.compute_psi(vals, vals)["psi"] == 0.0
-    shifted = cli.compute_psi(vals, [v + 1000 for v in vals])
-    assert shifted["psi"] > 0.25 and shifted["band"] == "significant"
-    assert cli.compute_psi([5.0] * 10, [5.0] * 10)["psi"] == 0.0  # constant -> 1 bin
-
-
-def test_quantile_edges_unique():
-    edges = cli.quantile_edges([0, 0, 0, 0, 10], 4)
-    assert edges == sorted(set(edges)) and all(0 <= e <= 10 for e in edges)
-
-
-def _write(tmp_path, name, rows):
-    f = tmp_path / name
-    f.write_text("".join(json.dumps(r) + "\n" for r in rows), encoding="utf-8")
-    return str(f)
-
-
-def _run(args):
-    return subprocess.run([sys.executable, str(Path(cli.__file__)), *args],
-                          capture_output=True, text=True)
-
-
-def test_cli_json_plain_exit_codes(tmp_path):
-    base = _write(tmp_path, "base.jsonl", [{"age": v, "id": i} for i, v in enumerate(range(100))])
-    same = _write(tmp_path, "same.jsonl", [{"age": v} for v in range(100)])
-    j = _run(["--baseline", base, "--current", same, "--json"])
-    assert j.returncode == 0, j.stderr
-    payload = json.loads(j.stdout)
-    assert payload["schema"] == "continuous/psi-drift/v1"
-    assert payload["features"][0]["psi"] == 0.0
-    shifted = _write(tmp_path, "shift.jsonl", [{"age": v + 1000} for v in range(100)])
-    plain = _run(["--baseline", base, "--current", shifted])
-    assert plain.returncode == 2 and "band=significant" in plain.stdout
-    assert _run(["--baseline", base, "--current", str(tmp_path / "nope.jsonl")]).returncode == 1
-
-
-def test_cli_single_feature_rows_and_missing_feature(tmp_path):
-    base = _write(tmp_path, "b.jsonl", [{"feature": "age", "value": v} for v in range(20)])
-    curr = _write(tmp_path, "c.jsonl", [{"feature": "age", "value": v} for v in range(20)])
-    assert _run(["--baseline", base, "--current", curr]).returncode == 0
-    other = _write(tmp_path, "o.jsonl", [{"other": v} for v in range(20)])
-    assert _run(["--baseline", base, "--current", other]).returncode == 1
-    bad = _write(tmp_path, "bad.jsonl", [{"age": "old"}])
-    assert _run(["--baseline", bad, "--current", curr]).returncode == 1
+def test_cli_two_files_and_split(tmp_path, capsys):
+    exp = tmp_path / "exp.jsonl"; act = tmp_path / "act.jsonl"
+    exp.write_text("\n".join(json.dumps({"score": v}) for v in [0, 1, 2, 3, 4, 5, 6, 7, 8, 9]) + "\n")
+    act.write_text("\n".join(json.dumps({"value": v}) for v in [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]) + "\n")
+    assert main([str(exp), "--expected", str(exp), "--actual", str(act), "--bins", "2"]) == 0
+    assert "band=significant" in capsys.readouterr().out
+    assert main(["--expected", str(exp), "--actual", str(act), "--bins", "2", "--max-psi", "0.1"]) == 2
+    assert main(["--expected", str(exp), "--actual", str(act), "--bins", "2", "--max-psi", "0.1"]) == 2
+    capsys.readouterr()
+    split = tmp_path / "split.jsonl"
+    split.write_text("\n".join(json.dumps({"split": s, "score": v}) for s, v in
+        [("expected", v) for v in range(10)] + [("actual", v) for v in [0, 0, 1, 1, 2, 2, 3, 3, 4, 4]]) + "\n")
+    assert main([str(split), "--bins", "2", "--json"]) == 0
+    assert json.loads(capsys.readouterr().out)["schema"] == "continuous/psi-drift/v1"
+    assert main(["--generate", "200", "--mode", "shifted", "--bins", "10"]) == 0
+    assert main(["--generate", "200", "--mode", "stable", "--bins", "10", "--max-psi", "0.1"]) in (0, 2)
