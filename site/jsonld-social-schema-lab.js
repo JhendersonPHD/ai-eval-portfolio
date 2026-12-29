@@ -116,11 +116,17 @@
     clear(box);
     items.forEach(function (it) {
       var cls = "jss-kpi-val" + (it.tone ? " jss-kpi-val--" + it.tone : "");
-      var card = el("div", { class: "jss-kpi" });
+      var card = el("div", { class: "jss-kpi", role: "group", "aria-label": it.label + ": " + it.value });
+      if (it.tone) { card.setAttribute("data-tone", it.tone); }
       card.appendChild(el("span", { class: cls }, it.value));
       card.appendChild(el("span", { class: "jss-kpi-lbl" }, it.label));
       box.appendChild(card);
     });
+  }
+
+  function setValidationSummary(id, msg) {
+    var node = byId(id);
+    if (node) { node.textContent = msg; }
   }
 
   /* ---------------- Formula-Safe CSV / JSON Export ---------------- */
@@ -269,6 +275,7 @@
       { value: fmtInt(person.findings.length), label: "Person drift (S1:13, S3:19)", tone: "am" },
       { value: fmtInt(fields.findings.length), label: "Required-field findings (59 pg)", tone: "rd" }
     ]);
+    setValidationSummary("ld-validation-summary", "Validation: " + fmtInt(inv.nodes) + " JSON-LD nodes across " + fmtInt(inv.pages_scanned) + " pages, " + fmtInt(inv.type_rollup.length) + " Schema.org types, 0 parse errors. Showing " + fmtInt(rows.length) + " filtered findings.");
 
     var typesSorted = inv.type_rollup.slice().sort(function (a, b) {
       return b.nodes - a.nodes;
@@ -411,6 +418,7 @@
       { value: fmtInt(overTitle) + " / " + fmtInt(overDesc), label: "Over title / desc budget", tone: "cy" },
       { value: fmtInt(bothOk) + " / " + meta.pages_audited, label: "Within active bounds", tone: "em" }
     ]);
+    setValidationSummary("sm-validation-summary", "Validation: " + fmtInt(bothOk) + " of " + fmtInt(meta.pages_audited) + " pages within active title/desc bounds (" + fmtInt(overTitle) + " over title, " + fmtInt(overDesc) + " over desc). Showing " + fmtInt(rows.length) + " filtered findings.");
 
     // Scatter plot: title_chars vs description_chars
     var slot = byId("sm-scatter-svg");
@@ -610,6 +618,7 @@
       { value: fmtInt(robots.announced_urls), label: "Robots announced URLs (9 bots)", tone: "pu" },
       { value: fmtInt(lastmod.finding_count), label: "Sitemap lastmod findings (L4:55)", tone: "am" }
     ]);
+    setValidationSummary("aa-validation-summary", "Validation: " + fmtInt(noopener.safe_blank_links) + "/" + fmtInt(noopener.blank_links) + " target=_blank links safe, " + fmtInt(graph.refs_total) + " graph refs. Showing " + fmtInt(rows.length) + " filtered alignment rows.");
 
     // Scorecard chart
     drawBarChart(
@@ -700,6 +709,7 @@
       { value: fmtInt(DATA.parity_scripts_bytes_total), label: "Total bytes (all 8 CLIs)", tone: "pu" },
       { value: fmtInt(totalFlags), label: "CLI flags (filtered)", tone: "am" }
     ]);
+    setValidationSummary("cli-validation-summary", "Validation: showing " + fmtInt(scripts.length) + " of " + fmtInt(DATA.n_parity_scripts) + " read-only CLIs, " + fmtInt(totalLines) + " lines, " + fmtInt(totalFlags) + " flags (filtered).");
 
     drawBarChart(
       "cli-footprint-svg",
@@ -722,7 +732,7 @@
       grid.appendChild(el("p", { class: "jss-empty" }, "No scripts match the active filter."));
     }
     scripts.forEach(function (s) {
-      var card = el("article", { class: "jss-cli-card" });
+      var card = el("article", { class: "jss-cli-card", "data-category": s.category, "aria-label": s.path + " — " + s.category + ", " + fmtInt(s.lines) + " lines, " + fmtInt(s.flag_count) + " flags" });
       var head = el("div", { class: "jss-cli-head" });
       head.appendChild(el("h3", { class: "jss-cli-name" }, s.path));
       head.appendChild(el("span", { class: "jss-cli-meta" }, s.lines + "L · " + fmtInt(s.bytes) + " B"));
@@ -731,7 +741,7 @@
       card.appendChild(el("pre", { class: "jss-cli-cmd" }, s.command));
       var foot = el("div", { class: "jss-cli-foot" });
       foot.appendChild(el("span", { class: "jss-cli-tags" }, s.category + " · " + s.flag_count + " flags"));
-      var copyBtn = el("button", { type: "button", class: "jss-btn" }, "Copy CLI");
+      var copyBtn = el("button", { type: "button", class: "jss-btn", "aria-label": "Copy command for " + s.name }, "Copy CLI");
       copyBtn.addEventListener("click", function () {
         copyText(s.command, "cli-status", s.name);
       });

@@ -530,6 +530,17 @@ kbd {
   flex-direction: column;
   gap: 3px;
 }
+.jss-kpi[data-tone="em"] { border-left: 3px solid var(--jss-em); }
+.jss-kpi[data-tone="cy"] { border-left: 3px solid var(--jss-cy); }
+.jss-kpi[data-tone="am"] { border-left: 3px solid var(--jss-am); }
+.jss-kpi[data-tone="rd"] { border-left: 3px solid var(--jss-rd); }
+.jss-kpi[data-tone="pu"] { border-left: 3px solid var(--jss-pu); }
+.jss-kpi:hover { border-color: var(--jss-fg-3); }
+.jss-validation-summary {
+  margin: -6px 0 16px; padding: 9px 12px; border-radius: 10px;
+  border: 1px solid var(--jss-line); border-left: 3px solid var(--jss-cy);
+  background: var(--jss-panel-2); color: var(--jss-fg-2); font-size: 0.85rem;
+}
 
 .jss-kpi-val {
   font: 700 1.25rem/1.15 var(--jss-mono);
@@ -562,6 +573,7 @@ kbd {
   border: 1px solid var(--jss-line);
   background: var(--jss-panel-2);
 }
+.jss-card:hover { border-color: var(--jss-fg-3); }
 
 .jss-card--wide {
   margin-bottom: 16px;
@@ -615,6 +627,8 @@ kbd {
   flex-direction: column;
   gap: 8px;
 }
+.jss-cli-card:hover, .jss-cli-card:focus-within { border-color: var(--jss-cy); }
+.jss-cli-card[data-category] { border-top: 3px solid var(--jss-cy); }
 
 .jss-cli-head {
   display: flex;
@@ -924,6 +938,10 @@ kbd {
   .jss-print-brief {
     display: block !important;
     break-inside: avoid;
+  }
+  .jss-kpi, .jss-card, .jss-cli-card, .jss-validation-summary {
+    break-inside: avoid;
+    page-break-inside: avoid;
   }
   .jss-print-brief h2 {
     margin: 4px 0 6px;
