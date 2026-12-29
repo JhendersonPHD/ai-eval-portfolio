@@ -1,0 +1,211 @@
+{
+ "advisories": 2,
+ "audited": 4,
+ "clean": false,
+ "config": {
+  "action_safe_pct": 93.0,
+  "roots": [
+   "/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/tools",
+   "/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures",
+   "/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/media"
+  ],
+  "strict_advisories": false,
+  "target_ratio": 1.777778,
+  "title_safe_pct": 90.0,
+  "tol": 0.01,
+  "tol_px": 0.5
+ },
+ "entries": [
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 0,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "codec-profile/flat-single-stream.json",
+   "label": "bare-720p",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 0,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "agent-zombie-trace-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 1,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "cua-ruler-bench-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 2,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "h3-video-eval-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 3,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "jepa-occlusion-probe-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 4,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "judge-drift-check-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 5,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "kv-slo-bench-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 6,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "mcp-firewall-scan-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 7,
+   "dev": 0.0,
+   "elements": 0,
+   "file": "hooks/hooks.json",
+   "label": "rag-injection-fuzz-hook-12s",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1280.0,
+    720.0
+   ],
+   "card": 0,
+   "dev": 0.0,
+   "elements": 3,
+   "file": "poster_text_safe_examples/clean.json",
+   "label": "safety-eval-pipeline-explainer",
+   "ratio": 1.777778
+  },
+  {
+   "canvas": [
+    1200.0,
+    800.0
+   ],
+   "card": 0,
+   "dev": 0.15625,
+   "elements": 5,
+   "file": "poster_text_safe_examples/defective.json",
+   "label": "eval-monitor-studio-explainer",
+   "ratio": 1.5
+  }
+ ],
+ "errors": 3,
+ "findings": [
+  {
+   "canvas_h": 800.0,
+   "canvas_w": 1200.0,
+   "detail": "canvas 1200x800 is 1.5000:1, 15.6% off the 1.7778:1 target",
+   "dev_pct": 15.625,
+   "file": "poster_text_safe_examples/defective.json",
+   "index": 0,
+   "law": "G1",
+   "level": "error",
+   "name": "canvas_ratio_off"
+  },
+  {
+   "detail": "element 1 (off-edge badge) escapes the 95% title-safe rect: right 1280.0 > 1170.0 (also bleeds off the 1200x800 canvas)",
+   "file": "poster_text_safe_examples/defective.json",
+   "h": 50.0,
+   "index": 1,
+   "law": "T1",
+   "level": "error",
+   "name": "text_outside_title_safe",
+   "w": 300.0,
+   "x": 980.0,
+   "y": 300.0
+  },
+  {
+   "area": 6000.0,
+   "detail": "elements 2 (caption alpha) and 3 (caption beta) overlap 120x50 px",
+   "file": "poster_text_safe_examples/defective.json",
+   "index": 3,
+   "law": "T3",
+   "level": "error",
+   "name": "text_overlap"
+  },
+  {
+   "detail": "manifest declares its own title safe zone at 95.0%; EBU R 95 default 90.0% not applied (declared value honored)",
+   "file": "poster_text_safe_examples/defective.json",
+   "index": -1,
+   "law": "A2",
+   "level": "advisory",
+   "name": "safe_zone_custom"
+  },
+  {
+   "detail": "element 4 (ghost) has non-positive area 0x40",
+   "file": "poster_text_safe_examples/defective.json",
+   "h": 40.0,
+   "index": 4,
+   "law": "A3",
+   "level": "advisory",
+   "name": "element_degenerate",
+   "w": 0.0,
+   "x": 600.0,
+   "y": 600.0
+  }
+ ],
+ "notes": [],
+ "schema": "l3-portfolio/explainer-poster-ratio/v1",
+ "skipped": 177,
+ "sources": 181
+}
