@@ -142,6 +142,22 @@
     .tl-item::before { transition: box-shadow 0.2s ease; }
     .tl-chip { transition: background 0.15s ease; }
   }
+  /* ---- milestone filter (wave 187) ---- */
+  .pit-filters { background: var(--bg-elev); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px 16px; margin: 18px 0 6px; }
+  .pit-filter-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin: 8px 0; }
+  .pit-filter-label { font-family: var(--mono); font-size: 0.74rem; color: var(--dim); text-transform: uppercase; letter-spacing: 0.05em; }
+  .pit-pill { font-family: var(--mono); font-size: 0.78rem; color: var(--muted); background: var(--card); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; }
+  .pit-pill:hover { color: var(--text); border-color: var(--line-hi); }
+  .pit-pill[aria-pressed="true"] { color: var(--bg); background: var(--obsidian); border-color: var(--obsidian); font-weight: 700; }
+  .pit-pill:focus-visible { outline: 2px solid var(--cyan); outline-offset: 2px; }
+  #pit-search { font-family: var(--mono); font-size: 0.85rem; color: var(--text); background: var(--card); border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; min-width: 240px; }
+  .pit-status { font-family: var(--mono); font-size: 0.8rem; color: var(--cyan); }
+  .tl-proof-tag { display: inline-block; font-size: 0.66rem; font-weight: 700; letter-spacing: 0.06em; text-transform: uppercase; color: var(--emerald); border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 999px; padding: 0 7px; margin-right: 6px; }
+  .tl-chip[data-proof="citation"] .tl-proof-tag { color: var(--amber); border-color: rgba(251, 191, 36, 0.45); }
+  .tl-chip[data-proof="artifact"] .tl-proof-tag { color: var(--obsidian); border-color: var(--line-hi); }
+  .tl-item[hidden] { display: none; }
+  .tl-chip[hidden] { display: none; }
+  @media print { .pit-filters { display: none; } }
   @media print {
     body { background: #fff; color: #111; }
     .tl { border-left-color: #999; }
@@ -177,61 +193,85 @@
 
   <h2 id="timeline">The timeline</h2>
 
+  <div class="pit-filters" id="pit-filters">
+    <div class="pit-filter-row" role="group" aria-label="Filter milestones by era">
+      <span class="pit-filter-label">Era</span>
+      <button type="button" class="pit-pill" data-pit-kind="all" aria-pressed="true">All eras</button>
+      <button type="button" class="pit-pill" data-pit-kind="training" aria-pressed="false">1 · Doctoral training</button>
+      <button type="button" class="pit-pill" data-pit-kind="funding" aria-pressed="false">2 · NSF funding</button>
+      <button type="button" class="pit-pill" data-pit-kind="leadership" aria-pressed="false">3 · Leadership</button>
+      <button type="button" class="pit-pill" data-pit-kind="literature" aria-pressed="false">4 · Literature</button>
+      <button type="button" class="pit-pill" data-pit-kind="systems" aria-pressed="false">5 · AI eval systems</button>
+    </div>
+    <div class="pit-filter-row" role="group" aria-label="Filter proof cards by proof type">
+      <span class="pit-filter-label">Proof</span>
+      <button type="button" class="pit-pill" data-pit-proof="all" aria-pressed="true">All proof</button>
+      <button type="button" class="pit-pill" data-pit-proof="citation" aria-pressed="false">Citation</button>
+      <button type="button" class="pit-pill" data-pit-proof="outcome" aria-pressed="false">Outcome</button>
+      <button type="button" class="pit-pill" data-pit-proof="artifact" aria-pressed="false">Artifact</button>
+    </div>
+    <div class="pit-filter-row">
+      <label class="pit-filter-label" for="pit-search">Search milestones</label>
+      <input type="search" id="pit-search" placeholder="e.g. kappa, NSF, golden set" autocomplete="off">
+      <span class="pit-status" id="pit-status" role="status" aria-live="polite"></span>
+    </div>
+  </div>
+
   <ol class="tl" aria-label="Publication and impact timeline, chronological">
 
-    <li class="tl-item">
+    <li class="tl-item" data-kind="training" data-pit-id="era1">
       <span class="tl-when">Era 1 · Doctoral training</span>
       <h3>Ph.D., Research &amp; Quantitative Evaluation — University of Oregon</h3>
       <p>Trained in <strong>experimental design, held-out negative controls, psychometrics, inter-rater reliability (Cohen&rsquo;s &kappa;), and cluster-bootstrapped confidence intervals</strong> — plus honest reporting of null and negative findings. The measurement discipline transfers directly to LLM judges and benchmarks: if a judge disagrees with humans, the disagreement is measured, not hand-waved.</p>
       <div class="tl-links">
         <span class="tl-lbl">Proof:</span>
-        <a class="tl-chip" href="eval-benchmark-reproducibility.html">CS 01 · benchmark reproducibility</a>
-        <a class="tl-chip" href="judge-inter-run-consistency.html">CS 07 · judge inter-run consistency</a>
+        <a class="tl-chip" data-proof="outcome" href="eval-benchmark-reproducibility.html"><span class="tl-proof-tag">Outcome</span> CS 01 · benchmark reproducibility</a>
+        <a class="tl-chip" data-proof="outcome" href="judge-inter-run-consistency.html"><span class="tl-proof-tag">Outcome</span> CS 07 · judge inter-run consistency</a>
       </div>
     </li>
 
-    <li class="tl-item tl-cy">
+    <li class="tl-item tl-cy" data-kind="funding" data-pit-id="era2">
       <span class="tl-when">Era 2 · Independent research</span>
       <h3>2 NSF-Funded Faculty Years</h3>
       <p>Independent research with <strong>NSF funding</strong>: designing studies, writing proposals, and reporting results against milestones to an external reviewer. Early practice in the grant discipline that would define the next eight years — every claimed number traceable to a source artifact.</p>
       <div class="tl-links">
         <span class="tl-lbl">Proof:</span>
-        <a class="tl-chip" href="phd-grant-eval-crosswalk.html">grant rigor → AI eval controls crosswalk</a>
+        <a class="tl-chip" data-proof="artifact" href="phd-grant-eval-crosswalk.html"><span class="tl-proof-tag">Artifact</span> grant rigor → AI eval controls crosswalk</a>
       </div>
     </li>
 
-    <li class="tl-item tl-em">
+    <li class="tl-item tl-em" data-kind="leadership" data-pit-id="era3">
       <span class="tl-when">2017&ndash;2025 · 8 years</span>
       <h3>Associate Director of Research — Central Washington University</h3>
       <p>Owned <strong>institutional program evaluation and federal/state grant compliance reporting under statutory audit scrutiny</strong>: IRB protocols and data-handling plans, methodology chapters, audit trails, closeout reports. Rubric-first scoring, zero hand-waving, and every reported metric anchored to a <strong>verifiable, reproducible source artifact</strong> — the exact control set production evals need, at institutional scale.</p>
       <div class="tl-links">
         <span class="tl-lbl">Proof:</span>
-        <a class="tl-chip" href="golden-set-construction.html">CS 06 · golden-set construction</a>
-        <a class="tl-chip" href="multi-agent-falsification-gates.html">CS 11 · falsification gates</a>
-        <a class="tl-chip" href="phd-grant-eval-crosswalk.html">the full crosswalk</a>
+        <a class="tl-chip" data-proof="outcome" href="golden-set-construction.html"><span class="tl-proof-tag">Outcome</span> CS 06 · golden-set construction</a>
+        <a class="tl-chip" data-proof="outcome" href="multi-agent-falsification-gates.html"><span class="tl-proof-tag">Outcome</span> CS 11 · falsification gates</a>
+        <a class="tl-chip" data-proof="artifact" href="phd-grant-eval-crosswalk.html"><span class="tl-proof-tag">Artifact</span> the full crosswalk</a>
       </div>
     </li>
 
-    <li class="tl-item tl-am">
+    <li class="tl-item tl-am" data-kind="literature" data-pit-id="era4">
       <span class="tl-when">2021&ndash;2026 · research currency</span>
       <h3>Keeping the literature current — arXiv corpus tracking</h3>
       <p>Continuous monitoring of two arXiv lineages that shape eval practice: the <strong>JEPA world-model line</strong> (VICReg, RankMe, I-JEPA, V-JEPA 2, DINO-WM) and the <strong>verifier/self-consistency line</strong> (Self-Consistency, process-vs-outcome feedback, Let&rsquo;s Verify Step by Step). Both lineages feed directly into how judges and reward signals are built here.</p>
       <div class="tl-links">
         <span class="tl-lbl">Proof:</span>
-        <a class="tl-chip" href="jepa-world-model-latent-prediction-eval.html">JEPA world-model latent-prediction eval</a>
-        <a class="tl-chip" href="citation-entailment-pareto.html">citation-entailment Pareto</a>
+        <a class="tl-chip" data-proof="citation" href="jepa-world-model-latent-prediction-eval.html"><span class="tl-proof-tag">Citation</span> JEPA world-model latent-prediction eval</a>
+        <a class="tl-chip" data-proof="citation" href="citation-entailment-pareto.html"><span class="tl-proof-tag">Citation</span> citation-entailment Pareto</a>
       </div>
     </li>
 
-    <li class="tl-item">
+    <li class="tl-item" data-kind="systems" data-pit-id="era5">
       <span class="tl-when">2026 · AI eval systems</span>
       <h3>Audit-grade AI evaluation vault — the receipts</h3>
       <p>The current system: <strong>LLM judge calibration, golden sets, contamination control, adversarial guardrails, and offline deterministic harnesses</strong>, shipped as a static portfolio vault — 1,772 pinned tests, 1,272 catalogued artifacts, every claim on this page linked to a page that proves it. Same statutory-audit discipline from Era 3, running on a production clock.</p>
       <div class="tl-links">
         <span class="tl-lbl">Proof:</span>
-        <a class="tl-chip" href="eval-pipeline-production.html">production eval pipeline</a>
-        <a class="tl-chip" href="audit-scope-estimator.html">audit-scope estimator</a>
-        <a class="tl-chip" href="agent-index.html">full agent index</a>
+        <a class="tl-chip" data-proof="artifact" href="eval-pipeline-production.html"><span class="tl-proof-tag">Artifact</span> production eval pipeline</a>
+        <a class="tl-chip" data-proof="artifact" href="audit-scope-estimator.html"><span class="tl-proof-tag">Artifact</span> audit-scope estimator</a>
+        <a class="tl-chip" data-proof="artifact" href="agent-index.html"><span class="tl-proof-tag">Artifact</span> full agent index</a>
       </div>
     </li>
 
@@ -253,5 +293,72 @@
     <p>jonathonhendersonphd.com vault · Obsidian-style static page · zero external CDNs · inline CSS only · Wave 271 (2026-12-21).</p>
   </footer>
 </main>
+<script id="pit-core">
+/* Pure filter logic, testable under node (extracted between the pit-core markers). */
+function filterMilestones(items, state) {
+  var kind = (state && state.kind) || 'all';
+  var proof = (state && state.proof) || 'all';
+  var q = ((state && state.query) || '').trim().toLowerCase();
+  return items.map(function (item) {
+    var kindOk = kind === 'all' || item.kind === kind;
+    var visibleProofs = (item.proofs || []).filter(function (p) {
+      return proof === 'all' || p === proof;
+    });
+    var proofOk = proof === 'all' || visibleProofs.length > 0;
+    var queryOk = !q || (item.text || '').toLowerCase().indexOf(q) !== -1;
+    return { id: item.id, visible: kindOk && proofOk && queryOk, visibleProofs: visibleProofs };
+  });
+}
+if (typeof module !== 'undefined' && module.exports) module.exports = { filterMilestones: filterMilestones };
+</script>
+<script>
+(function () {
+  var core = (function () {
+    var s = document.getElementById('pit-core');
+    var f = new Function(s.textContent.replace(/if \(typeof module[\s\S]*$/, 'return filterMilestones;'));
+    return { filterMilestones: f() };
+  })();
+  var items = Array.prototype.slice.call(document.querySelectorAll('.tl-item[data-pit-id]'));
+  if (!items.length) return;
+  var state = { kind: 'all', proof: 'all', query: '' };
+  var status = document.getElementById('pit-status');
+  function apply() {
+    var model = items.map(function (li) {
+      return { id: li.getAttribute('data-pit-id'), kind: li.getAttribute('data-kind'),
+               text: li.textContent || '',
+               proofs: Array.prototype.slice.call(li.querySelectorAll('.tl-chip[data-proof]'))
+                 .map(function (c) { return c.getAttribute('data-proof'); }) };
+    });
+    var results = core.filterMilestones(model, state);
+    var shown = 0;
+    results.forEach(function (r, i) {
+      var li = items[i];
+      li.hidden = !r.visible;
+      if (r.visible) shown++;
+      Array.prototype.slice.call(li.querySelectorAll('.tl-chip[data-proof]')).forEach(function (c) {
+        c.hidden = state.proof !== 'all' && c.getAttribute('data-proof') !== state.proof;
+      });
+    });
+    if (status) status.textContent = 'Showing ' + shown + ' of ' + items.length + ' milestones';
+  }
+  document.querySelectorAll('[data-pit-kind]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.kind = b.getAttribute('data-pit-kind');
+      document.querySelectorAll('[data-pit-kind]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      apply();
+    });
+  });
+  document.querySelectorAll('[data-pit-proof]').forEach(function (b) {
+    b.addEventListener('click', function () {
+      state.proof = b.getAttribute('data-pit-proof');
+      document.querySelectorAll('[data-pit-proof]').forEach(function (x) { x.setAttribute('aria-pressed', String(x === b)); });
+      apply();
+    });
+  });
+  var search = document.getElementById('pit-search');
+  if (search) search.addEventListener('input', function () { state.query = search.value; apply(); });
+  apply();
+})();
+</script>
 </body>
 </html>

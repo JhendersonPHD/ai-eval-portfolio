@@ -118,6 +118,18 @@ Replaced prose-only LLM supervision (which rejected completed work 23x in a row)
       <h4>Verifier showdown &amp; per-scenario ledger</h4>
       <div id="mf-score"></div>
     </div>
+    <div class="mf-panel" style="margin-top:1rem" id="mf-walkthrough">
+      <h4>Walkthrough — one case, step by step (implementer claim &rarr; verifier checks &rarr; verdict &rarr; outcome)</h4>
+      <div class="mf-controls">
+        <label class="mf-filter-label" for="mf-wt-select">Case</label>
+        <select id="mf-wt-select"></select>
+        <button type="button" class="mf-btn" id="mf-wt-prev">Previous step</button>
+        <button type="button" class="mf-btn" id="mf-wt-next">Next step</button>
+        <span class="mf-note" id="mf-wt-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="mf-wt-panel"></div>
+      <p class="mf-note">Deep dive: <a href="#deep-dive">deep dive below</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix">case-study matrix</a> · <a href="proof-matrix.html">proof matrix</a></p>
+    </div>
     <div class="mf-body" style="margin-top:1rem">
       <div class="mf-panel">
         <h4>Starvation benchmark &mdash; legacy sort vs aging</h4>
@@ -231,5 +243,6 @@ Replaced prose-only LLM supervision (which rejected completed work 23x in a row)
 <script src="chapter-ticks.js" defer></script>
 <script src="maf-sim-data.js" defer></script>
 <script src="maf-gates.js" defer></script>
+<script src="maf-walkthrough.js" defer></script>
 </body>
 </html>
