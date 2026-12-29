@@ -506,6 +506,25 @@ pre.tree{font-size:12.5px;line-height:1.55;margin:0;border:0;background:transpar
 [data-theme=light] .fo-tag-ok{color:#077252}
 [data-theme=light] .fo-tag-warn{color:#8a5200}
 [data-theme=light] .fo-tag-bad{color:#a01919}
+/* W530 (mm4) CS 26 turn-latency budget table. Token-only colors: the derived
+   row is distinguished by a tinted background + left rule, never by hue alone,
+   so it survives both themes and grayscale print without new hex literals. */
+.lat-block{margin:28px 0}
+.lat-h{font-size:20px;margin:0 0 6px}
+.lat-sub{font-size:14px;color:var(--fg2);margin:0 0 14px;line-height:1.6}
+.lat-table{width:100%;border-collapse:collapse;font-size:13.5px}
+.lat-table caption{caption-side:top;text-align:left;font-size:12.5px;
+  color:var(--muted);padding:0 0 10px;line-height:1.55}
+.lat-table th,.lat-table td{padding:9px 10px;border-bottom:1px solid var(--line);
+  vertical-align:top;text-align:left;line-height:1.55}
+.lat-table thead th{font-size:11.5px;letter-spacing:.04em;text-transform:uppercase;
+  color:var(--muted);border-bottom:2px solid var(--line2);white-space:nowrap}
+.lat-table tbody th{font-weight:600;color:var(--fg)}
+.lat-table code{font-size:12.5px}
+.lat-derived th,.lat-derived td{background:color-mix(in srgb,var(--panel2) 70%,transparent);
+  border-bottom:2px solid var(--line2)}
+.lat-derived th{border-left:3px solid var(--accent);padding-left:7px}
+.lat-note{font-size:12.5px;color:var(--muted);margin:12px 0 0;line-height:1.6}
 /* Scroll-reveal: hidden by default ONLY when JS is present. Without JS the
    IntersectionObserver never fires, so the elements must stay visible or the
    page (and any printed PDF of it) is blank. */
@@ -1366,6 +1385,14 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .fo-body p{color:var(--print-ink)!important}
   .fo-tag-ok,.fo-tag-warn,.fo-tag-bad{color:var(--print-ink)!important;
     border-color:var(--print-line)!important}
+  /* W530 (mm4) latency budget table: the accent left-rule and panel tint on
+     the derived row vanish on paper; re-ink to print tokens, no hue-only
+     signal. */
+  .lat-table caption,.lat-sub,.lat-note{color:var(--print-ink-soft)!important}
+  .lat-table thead th{color:var(--print-ink)!important;border-bottom-color:var(--print-ink)!important}
+  .lat-table th,.lat-table td{border-bottom-color:var(--print-line)!important;color:var(--print-ink)!important}
+  .lat-derived th,.lat-derived td{background:#fff!important;border-bottom-color:var(--print-ink)!important}
+  .lat-derived th{border-left-color:var(--print-ink)!important}
 
   /* -- verdict chips + simulator controls. The page-level inline <style>
         declares these AFTER this sheet, so every declaration here is
@@ -1538,3 +1565,6 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 @media print{
   .exec-summary{break-inside:avoid;page-break-inside:avoid}
 }
+
+/* Wave 199: recruiter-pack metric footnote */
+.audit90-note{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
