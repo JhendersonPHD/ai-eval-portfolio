@@ -28,7 +28,12 @@ every incumbent below stays in force and none of their axes is re-judged):
   * ``scripts/port_intro_chapter_timeline_cli.py`` (W458) owns the INTRO
     timeline only (strict monotonic starts, 6.5s presenter boundary,
     declared-vs-measured duration, sum reconciliation). One ``--timeline``
-    path, no corpus, no explainer class.
+    path, no corpus, no explainer class. Its S2 ``duration_sum_mismatch``
+    and S1 ``declared_duration_lies`` DO see an uncovered tail — but only
+    by reconciling a sum against a declared per-chapter ``duration_s``,
+    which a manifest without that key fail-closes as X1. T1 below is the
+    MEASURED form: it reads ``end_s`` off the last chapter, so it judges
+    any start+end sheet, declared durations or not.
   * ``scripts/check_chapter_cue_audit.py`` / ``check_vtt_chapters.py``
     (W322/W331) own WEBVTT text; ``tools/check_chapter_timestamp_laws.py``
     owns START-ONLY marker lists. Neither reads a start+end JSON manifest,
@@ -44,7 +49,10 @@ every incumbent below stays in force and none of their axes is re-judged):
 LAWS — findings (rc 1):
   T1 tail_uncovered        the last chapter ends more than ``--tol-s``
                            before the declared clip duration. Carries the
-                           dead-air seconds. (W183 G1 covers the HEAD only.)
+                           dead-air seconds. Measured from ``end_s``, so it
+                           needs no declared per-chapter ``duration_s``
+                           (W183 G1 covers the HEAD only; W458 S1/S2 catch
+                           a tail only when those declared durations exist).
   B1 class_budget_overrun  the declared clip duration exceeds the ceiling of
                            the clip class it is JUDGED against: a declared
                            ``clip_class``/``kind``/``class`` label owns its
