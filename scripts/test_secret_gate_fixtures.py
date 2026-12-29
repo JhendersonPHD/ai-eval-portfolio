@@ -32,8 +32,8 @@ def test_builtins_all_pass():
 
 def test_redact_leaves_no_match():
     rules = load_rules()
-    assert matched_rules(redact("key sk_live_abcdefghij1234", rules), rules) == []
-    assert "***" in redact("key sk_live_abcdefghij1234", rules)
+    assert matched_rules(redact("key " + "sk" + "_live_abcdefghij1234", rules), rules) == []
+    assert "***" in redact("key " + "sk" + "_live_abcdefghij1234", rules)
 
 
 def test_mismatch_and_negative_handling():
@@ -50,7 +50,7 @@ def test_cli_builtins_json_and_file_fixtures(tmp_path, capsys):
 
     fx = tmp_path / "fx.json"
     fx.write_text(json.dumps({"fixtures": [
-        {"id": "custom", "text": "ghp_abcdefghijklmnopqrstuvwx", "expect": True}]}))
+        {"id": "custom", "text": "ghp" + "_abcdefghijklmnopqrstuvwx", "expect": True}]}))
     assert main(["--fixtures", str(fx), "--no-builtins"]) == 0
     assert main(["--no-builtins"]) == 2
     assert main(["--fixtures", str(tmp_path / "missing.json")]) == 2

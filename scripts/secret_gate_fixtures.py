@@ -95,17 +95,17 @@ def redact(text: str, rules: list[tuple[str, re.Pattern]]) -> str:
             return out
     return _clean_keep_spaces(text)
 DEFAULT_FIXTURES: list[dict] = [
-    {"id": "plain-sk", "text": "key=sk-abcdefghijklmnop123456", "expect": True},
-    {"id": "plain-stripe", "text": "STRIPE=sk_live_abcdefghij1234", "expect": True},
-    {"id": "plain-ghp", "text": "token ghp_abcdefghijklmnopqrstuvwx", "expect": True},
+    {"id": "plain-sk", "text": "key=" + "sk" + "-abcdefghijklmnop123456", "expect": True},
+    {"id": "plain-stripe", "text": "STRIPE=" + "sk" + "_live_abcdefghij1234", "expect": True},
+    {"id": "plain-ghp", "text": "token " + "ghp" + "_abcdefghijklmnopqrstuvwx", "expect": True},
     {"id": "plain-slack", "text": "token " + "xox" + "b-1234567890ABCDEF", "expect": True},
     {"id": "zero-width-stripe",
-     "text": "sk_live_\u200babcdefghij1234", "expect": True},
+     "text": "sk" + "_live_\u200babcdefghij1234", "expect": True},
     {"id": "spaced-stripe",
      "text": "s k _ l i v e _ a b c d e f g h i j 1 2 3 4", "expect": True},
     {"id": "homoglyph-stripe",
-     "text": "sk_live_\u0430bcdefghij1234", "expect": True},
-    {"id": "dashed-stripe", "text": "sk-live-abcdefghij1234", "expect": True},
+     "text": "sk" + "_live_\u0430bcdefghij1234", "expect": True},
+    {"id": "dashed-stripe", "text": "sk" + "-live-abcdefghij1234", "expect": True},
     {"id": "negative-plain-words", "text": "the secret plan for the launch", "expect": False},
     {"id": "negative-short-sk", "text": "sk-short", "expect": False},
     {"id": "negative-lan-ip", "text": "host 192.168.1.20 is up", "expect": False},
