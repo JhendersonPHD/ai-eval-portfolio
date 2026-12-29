@@ -1,0 +1,485 @@
+{
+  "counts": {
+    "advisories": 3,
+    "by_law": {
+      "A1": 1,
+      "A2": 1,
+      "A3": 1,
+      "M1": 2,
+      "M2": 1,
+      "M3": 1,
+      "M4": 0,
+      "U1": 1
+    },
+    "errors": 5,
+    "ladders": 11,
+    "resolvable_rungs": 21,
+    "rungs": 22
+  },
+  "findings": [
+    {
+      "detail": {
+        "ratio": 2.5
+      },
+      "group": "a1-ceiling",
+      "law": "A1",
+      "message": "leading ratio 2.5000 exceeds the 2 ceiling",
+      "severity": "advisory",
+      "token": "a1-loose"
+    },
+    {
+      "detail": {
+        "delta": 0.5,
+        "prev": "a2-jump-low",
+        "prev_ratio": 1.2,
+        "ratio": 1.7
+      },
+      "group": "a2-step",
+      "law": "A2",
+      "message": "leading ratio moves +0.5000 from a2-jump-low (1.2000) to a2-jump-high (1.7000), past the 0.25 step",
+      "severity": "advisory",
+      "token": "a2-jump-high"
+    },
+    {
+      "detail": {},
+      "group": "a3-duplicate",
+      "law": "A3",
+      "message": "duplicate rung name in this ladder",
+      "severity": "advisory",
+      "token": "a3-dup"
+    },
+    {
+      "detail": {
+        "prev": "m1-inversion-high",
+        "prev_size_px": 24.0,
+        "size_px": 18.0
+      },
+      "group": "m1-size-inversion",
+      "law": "M1",
+      "message": "size 18.0000px does not rise above the previous rung m1-inversion-high (24.0000px)",
+      "severity": "error",
+      "token": "m1-inversion-low"
+    },
+    {
+      "detail": {
+        "prev": "m1-tie-a",
+        "prev_size_px": 16.0,
+        "size_px": 16.0
+      },
+      "group": "m1-size-tie",
+      "law": "M1",
+      "message": "size 16.0000px does not rise above the previous rung m1-tie-a (16.0000px)",
+      "severity": "error",
+      "token": "m1-tie-b"
+    },
+    {
+      "detail": {
+        "delta": 0.10000000000000031,
+        "direction": "up",
+        "prev_direction": "down",
+        "prev_direction_token": "m2-title",
+        "ratio": 1.3500000000000003
+      },
+      "group": "m2-reversal",
+      "law": "M2",
+      "message": "leading ratio reverses direction at m2-display (1.3500): it moved down into m2-title and now moves up",
+      "severity": "error",
+      "token": "m2-display"
+    },
+    {
+      "detail": {
+        "line_height_px": 12.0,
+        "ratio": 0.8571428571428571,
+        "size_px": 14.0
+      },
+      "group": "m3-below-em",
+      "law": "M3",
+      "message": "leading ratio 0.8571 is below the 1 em floor: the line box is shorter than the em box",
+      "severity": "error",
+      "token": "m3-cramped"
+    },
+    {
+      "detail": {
+        "line_height_raw": "normal",
+        "size_raw": "16px"
+      },
+      "group": "u1-unresolvable",
+      "law": "U1",
+      "message": "size or line-height could not be resolved to px; the rung is ungraded",
+      "severity": "error",
+      "token": "u1-normal-leading"
+    }
+  ],
+  "knobs": {
+    "expect": "either",
+    "max_ratio": 2.0,
+    "max_ratio_step": 0.25,
+    "min_ratio": 1.0,
+    "ratio_eps": 1e-09,
+    "root_px": 16.0,
+    "size_eps": 1e-06,
+    "strict_advisories": false
+  },
+  "ladders": {
+    "a1-ceiling": [
+      "a1-loose"
+    ],
+    "a2-step": [
+      "a2-jump-low",
+      "a2-jump-high"
+    ],
+    "a3-duplicate": [
+      "a3-dup",
+      "a3-dup"
+    ],
+    "clean-display": [
+      "display-small",
+      "display-medium",
+      "display-large"
+    ],
+    "clean-headline": [
+      "headline-small",
+      "headline-medium",
+      "headline-large"
+    ],
+    "m1-size-inversion": [
+      "m1-inversion-high",
+      "m1-inversion-low"
+    ],
+    "m1-size-tie": [
+      "m1-tie-a",
+      "m1-tie-b"
+    ],
+    "m2-reversal": [
+      "m2-body",
+      "m2-title",
+      "m2-display"
+    ],
+    "m3-below-em": [
+      "m3-cramped"
+    ],
+    "m4-loosens": [
+      "m4-small",
+      "m4-large"
+    ],
+    "u1-unresolvable": [
+      "u1-normal-leading"
+    ]
+  },
+  "ok": false,
+  "origin": "tokens.json",
+  "rungs": [
+    {
+      "group": "clean-display",
+      "ladder": "clean-display",
+      "line_height_px": 44.0,
+      "line_height_raw": "2.75rem",
+      "line_height_unit": "rem",
+      "name": "display-small",
+      "notes": [],
+      "ratio": 1.2222222222222223,
+      "resolvable": true,
+      "size_px": 36.0,
+      "size_raw": "2.25rem",
+      "size_unit": "rem"
+    },
+    {
+      "group": "clean-display",
+      "ladder": "clean-display",
+      "line_height_px": 52.0,
+      "line_height_raw": "3.25rem",
+      "line_height_unit": "rem",
+      "name": "display-medium",
+      "notes": [],
+      "ratio": 1.1555555555555554,
+      "resolvable": true,
+      "size_px": 45.0,
+      "size_raw": "2.8125rem",
+      "size_unit": "rem"
+    },
+    {
+      "group": "clean-display",
+      "ladder": "clean-display",
+      "line_height_px": 64.0,
+      "line_height_raw": "4rem",
+      "line_height_unit": "rem",
+      "name": "display-large",
+      "notes": [],
+      "ratio": 1.1228070175438596,
+      "resolvable": true,
+      "size_px": 57.0,
+      "size_raw": "3.5625rem",
+      "size_unit": "rem"
+    },
+    {
+      "group": "clean-headline",
+      "ladder": "clean-headline",
+      "line_height_px": 32.0,
+      "line_height_raw": "32px",
+      "line_height_unit": "px",
+      "name": "headline-small",
+      "notes": [],
+      "ratio": 1.3333333333333333,
+      "resolvable": true,
+      "size_px": 24.0,
+      "size_raw": "24px",
+      "size_unit": "px"
+    },
+    {
+      "group": "clean-headline",
+      "ladder": "clean-headline",
+      "line_height_px": 35.9999999996,
+      "line_height_raw": 1.2857142857,
+      "line_height_unit": "unitless",
+      "name": "headline-medium",
+      "notes": [],
+      "ratio": 1.2857142857,
+      "resolvable": true,
+      "size_px": 28.0,
+      "size_raw": "28px",
+      "size_unit": "px"
+    },
+    {
+      "group": "clean-headline",
+      "ladder": "clean-headline",
+      "line_height_px": 40.0,
+      "line_height_raw": 1.25,
+      "line_height_unit": "unitless",
+      "name": "headline-large",
+      "notes": [],
+      "ratio": 1.25,
+      "resolvable": true,
+      "size_px": 32.0,
+      "size_raw": "32px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m1-size-tie",
+      "ladder": "m1-size-tie",
+      "line_height_px": 24.0,
+      "line_height_raw": 1.5,
+      "line_height_unit": "unitless",
+      "name": "m1-tie-a",
+      "notes": [],
+      "ratio": 1.5,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m1-size-tie",
+      "ladder": "m1-size-tie",
+      "line_height_px": 23.2,
+      "line_height_raw": 1.45,
+      "line_height_unit": "unitless",
+      "name": "m1-tie-b",
+      "notes": [],
+      "ratio": 1.45,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m1-size-inversion",
+      "ladder": "m1-size-inversion",
+      "line_height_px": 30.0,
+      "line_height_raw": 1.25,
+      "line_height_unit": "unitless",
+      "name": "m1-inversion-high",
+      "notes": [],
+      "ratio": 1.25,
+      "resolvable": true,
+      "size_px": 24.0,
+      "size_raw": "24px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m1-size-inversion",
+      "ladder": "m1-size-inversion",
+      "line_height_px": 25.2,
+      "line_height_raw": 1.4,
+      "line_height_unit": "unitless",
+      "name": "m1-inversion-low",
+      "notes": [],
+      "ratio": 1.4,
+      "resolvable": true,
+      "size_px": 18.0,
+      "size_raw": "18px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m2-reversal",
+      "ladder": "m2-reversal",
+      "line_height_px": 24.0,
+      "line_height_raw": 1.5,
+      "line_height_unit": "unitless",
+      "name": "m2-body",
+      "notes": [],
+      "ratio": 1.5,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m2-reversal",
+      "ladder": "m2-reversal",
+      "line_height_px": 40.0,
+      "line_height_raw": 1.25,
+      "line_height_unit": "unitless",
+      "name": "m2-title",
+      "notes": [],
+      "ratio": 1.25,
+      "resolvable": true,
+      "size_px": 32.0,
+      "size_raw": "32px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m2-reversal",
+      "ladder": "m2-reversal",
+      "line_height_px": 64.80000000000001,
+      "line_height_raw": 1.35,
+      "line_height_unit": "unitless",
+      "name": "m2-display",
+      "notes": [],
+      "ratio": 1.3500000000000003,
+      "resolvable": true,
+      "size_px": 48.0,
+      "size_raw": "48px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m3-below-em",
+      "ladder": "m3-below-em",
+      "line_height_px": 12.0,
+      "line_height_raw": "12px",
+      "line_height_unit": "px",
+      "name": "m3-cramped",
+      "notes": [],
+      "ratio": 0.8571428571428571,
+      "resolvable": true,
+      "size_px": 14.0,
+      "size_raw": "14px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m4-loosens",
+      "ladder": "m4-loosens",
+      "line_height_px": 20.0000000004,
+      "line_height_raw": 1.4285714286,
+      "line_height_unit": "unitless",
+      "name": "m4-small",
+      "notes": [],
+      "ratio": 1.4285714286,
+      "resolvable": true,
+      "size_px": 14.0,
+      "size_raw": "14px",
+      "size_unit": "px"
+    },
+    {
+      "group": "m4-loosens",
+      "ladder": "m4-loosens",
+      "line_height_px": 24.0,
+      "line_height_raw": 1.5,
+      "line_height_unit": "unitless",
+      "name": "m4-large",
+      "notes": [],
+      "ratio": 1.5,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "a1-ceiling",
+      "ladder": "a1-ceiling",
+      "line_height_px": 40.0,
+      "line_height_raw": 2.5,
+      "line_height_unit": "unitless",
+      "name": "a1-loose",
+      "notes": [],
+      "ratio": 2.5,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "a2-step",
+      "ladder": "a2-step",
+      "line_height_px": 19.2,
+      "line_height_raw": 1.2,
+      "line_height_unit": "unitless",
+      "name": "a2-jump-low",
+      "notes": [],
+      "ratio": 1.2,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "a2-step",
+      "ladder": "a2-step",
+      "line_height_px": 30.599999999999998,
+      "line_height_raw": 1.7,
+      "line_height_unit": "unitless",
+      "name": "a2-jump-high",
+      "notes": [],
+      "ratio": 1.7,
+      "resolvable": true,
+      "size_px": 18.0,
+      "size_raw": "18px",
+      "size_unit": "px"
+    },
+    {
+      "group": "u1-unresolvable",
+      "ladder": "u1-unresolvable",
+      "line_height_px": null,
+      "line_height_raw": "normal",
+      "line_height_unit": null,
+      "name": "u1-normal-leading",
+      "notes": [
+        "line-height not resolvable to px"
+      ],
+      "ratio": null,
+      "resolvable": false,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "a3-duplicate",
+      "ladder": "a3-duplicate",
+      "line_height_px": 24.0,
+      "line_height_raw": 1.5,
+      "line_height_unit": "unitless",
+      "name": "a3-dup",
+      "notes": [],
+      "ratio": 1.5,
+      "resolvable": true,
+      "size_px": 16.0,
+      "size_raw": "16px",
+      "size_unit": "px"
+    },
+    {
+      "group": "a3-duplicate",
+      "ladder": "a3-duplicate",
+      "line_height_px": 28.0,
+      "line_height_raw": 1.4,
+      "line_height_unit": "unitless",
+      "name": "a3-dup",
+      "notes": [],
+      "ratio": 1.4,
+      "resolvable": true,
+      "size_px": 20.0,
+      "size_raw": "20px",
+      "size_unit": "px"
+    }
+  ],
+  "schema": "l3-portfolio/typography-ratio-monotonic/v1",
+  "tool": "typography_ratio_monotonic_cli.py"
+}
