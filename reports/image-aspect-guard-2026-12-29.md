@@ -1,0 +1,42 @@
+# Image aspect guard (W363)
+
+- pages 146 · json 21 · elements 731 · claims html 164 json 8
+- assets: 88 referenced, 88 decoded, 0 missing/undecodable
+- errors 12 · advisories 24
+
+- **D1 error** index.html:834 — declared 1.7273 vs painted 2.5000: drift 30.9% -> UA default fills (stretches) the box
+- **D1 error** index.html:841 — declared 1.7273 vs painted 2.2750: drift 24.1% -> UA default fills (stretches) the box
+- **D1 error** index.html:848 — declared 1.7273 vs painted 1.8159: drift 4.9% -> UA default fills (stretches) the box
+- **D1 error** index.html:855 — declared 1.7273 vs painted 1.4634: drift 18.0% -> UA default fills (stretches) the box
+- **D1 error** index.html:862 — declared 1.7273 vs painted 1.6000: drift 8.0% -> UA default fills (stretches) the box
+- **D1 error** index.html:869 — declared 1.7273 vs painted 1.8000: drift 4.0% -> UA default fills (stretches) the box
+- **D1 error** index.html:876 — declared 1.7273 vs painted 2.4446: drift 29.3% -> UA default fills (stretches) the box
+- **D1 error** index.html:883 — declared 1.7273 vs painted 2.4446: drift 29.3% -> UA default fills (stretches) the box
+- **D1 error** index.html:897 — declared 1.7273 vs painted 2.3913: drift 27.8% -> UA default fills (stretches) the box
+- **D1 error** index.html:904 — declared 1.7273 vs painted 1.4878: drift 16.1% -> UA default fills (stretches) the box
+- **D1 error** index.html:911 — declared 1.7273 vs painted 2.4167: drift 28.5% -> UA default fills (stretches) the box
+- **D3 error** mcp-firewall-scan-walkthrough.html:209 — video box 1.7778 vs poster 1.7333: drift 2.6% -> player squashes/letterboxes the first frame
+- **D10 advisory** media/videos/manifest.json:107 $[3] — record names eval-pipeline-production-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:143 $[4] — record names lora-eval-on-domain-corpus-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:179 $[5] — record names test-time-compute-memory-eval-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:215 $[6] — record names test-time-compute-verifier-eval-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:251 $[7] — record names adversarial-prompt-multimodal-injection-guardrail-precision-recall-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:287 $[8] — record names unified-kv-vulkan-inference-recovery-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:314 $[9] — record names rdna4-moe-speculative-inference-failover-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:350 $[10] — record names zero-flicker-viseme-motion-graph-avatar-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:386 $[11] — record names streaming-voice-vision-taint-a11y-verification-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:42 $[1] — record names cs16-cua-grounding-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:422 $[12] — record names qwen4-3toad-mtp-cache-agent914-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:458 $[13] — record names realtime-multimodal-agent-chat-and-fleet-orchestration-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:494 $[14] — record names jepa-world-model-latent-prediction-eval-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:530 $[15] — record names adversarial-guardrail-rag-eval-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:566 $[16] — record names coding-rl-verifiable-rewards-eval-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:6 $[0] — record names hero-project-overview-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:602 $[17] — record names eval-monitor-studio-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:629 $[18] — record names safety-eval-pipeline-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:665 $[19] — record names meta-mcp-tool-discovery-firewall-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:701 $[20] — record names multi-agent-falsification-gates-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:737 $[21] — record names otel-genai-trace-silent-zombie-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:773 $[22] — record names mcp-firewall-scan-h3-hook-12s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:80 $[2] — record names eval-benchmark-reproducibility-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
+- **D10 advisory** media/videos/manifest.json:815 $[23] — record names jepa-vs-llm-eval-translation-matrix-30s.webp with no usable width/height pair -> renderer cannot reserve space (CLS)
