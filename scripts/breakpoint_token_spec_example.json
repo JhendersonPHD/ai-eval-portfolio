@@ -1,0 +1,44 @@
+{
+  "schema": "synthetic-layout-tokens/v1",
+  "comment": "W369 example: a deliberately imperfect spacing scale + touch floor table for breakpoint_token_spec_cli.py (mobile 0 / tablet 768 / desktop 1280). space-4 vanishes at tablet (S1), space-3 runs backwards on mobile (S2), the desktop ladder collapses 15.5-16 and gaps 24-64 (S3 x2), space-1 shrinks as the viewport grows (S4), fab+chip undersize 44 (T1), tab is the WCAG 2.5.5 inline exemption (A1).",
+  "viewports": [
+    {"name": "mobile", "min_width": 0},
+    {"name": "tablet", "min_width": 768},
+    {"name": "desktop", "min_width": 1280}
+  ],
+  "spacing_scale": {
+    "mobile": {
+      "space-1": "4px",
+      "space-2": "8px",
+      "space-3": "6px",
+      "space-4": "16px",
+      "space-5": "1.5rem"
+    },
+    "tablet": {
+      "space-1": "4px",
+      "space-2": "8px",
+      "space-3": "12px",
+      "space-5": "24px"
+    },
+    "desktop": {
+      "space-1": "2px",
+      "space-2": "15.5px",
+      "space-3": "16px",
+      "space-4": "16px",
+      "space-5": "64px",
+      "space-gutter": "auto"
+    }
+  },
+  "touch_targets": {
+    "mobile": {
+      "button": {"width": 44, "height": 44},
+      "fab": {"width": 36, "height": 36},
+      "tab": {"width": 24, "height": 24, "inline": true},
+      "icon-link": {"width": "auto", "height": 32}
+    },
+    "tablet": {
+      "button": {"width": 48, "height": 40},
+      "chip": {"width": 46, "height": 46}
+    }
+  }
+}
