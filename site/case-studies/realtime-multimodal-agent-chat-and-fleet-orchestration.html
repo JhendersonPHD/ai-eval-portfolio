@@ -126,14 +126,20 @@
 
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
-  <video poster="../media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+  <video id="cs26-explainer" poster="../media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
     <source src="../media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.mp4" type="video/mp4">
     Your browser cannot play this video. File: media/videos/realtime-multimodal-agent-chat-and-fleet-orchestration-30s.mp4
   </video>
     <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
     <span class="duration-badge">0:30</span>
   </div>
-  <div class="ve-meta"><span class="ve-kicker">Case Study 26</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+  <div class="ve-chapters" role="group" aria-label="Explainer chapter jump links">
+    <button type="button" class="ve-chip" data-seek="0" data-video="cs26-explainer" aria-label="Jump to 0:00 — 01 · THE BOTTLENECK"><span class="ve-chip-t">0:00</span>THE BOTTLENECK</button>
+    <button type="button" class="ve-chip" data-seek="7.5" data-video="cs26-explainer" aria-label="Jump to 0:08 — 02 · THE FIX"><span class="ve-chip-t">0:08</span>THE FIX</button>
+    <button type="button" class="ve-chip" data-seek="15" data-video="cs26-explainer" aria-label="Jump to 0:15 — 03 · ORCHESTRATION"><span class="ve-chip-t">0:15</span>ORCHESTRATION</button>
+    <button type="button" class="ve-chip" data-seek="22.5" data-video="cs26-explainer" aria-label="Jump to 0:23 — 04 · MEASURED"><span class="ve-chip-t">0:23</span>MEASURED</button>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 26</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a><a class="ve-cta ve-cta-alt" href="#latency-budget">Latency Budget &rarr;</a></div>
 </section>
     <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
@@ -179,6 +185,22 @@
     </table></div>
 
     
+    <section class="lat-block" id="latency-budget" aria-labelledby="lat-heading">
+      <h2 class="lat-h" id="lat-heading">Turn Latency Budget &mdash; Stage by Stage</h2>
+      <p class="lat-sub">Where the milliseconds of one spoken turn actually go, measured per stage on the isolated pipeline. Sums the same defaults the simulator below drives; <strong>excludes upstream LLM TTFT and network RTT</strong> (see limitations).</p>
+      <div class="tw"><table class="lat-table">
+        <caption class="lat-cap">Per-stage latency budget of one real-time multimodal turn (speech in &rarr; first avatar frame out), measured 2026-12 on GPU-Node-T (CUDA STT), GPU-Node-D (32 GB DiT) and streaming HTTP TTS.</caption>
+        <thead><tr><th scope="col">Stage</th><th scope="col">Before (shared / naive path)</th><th scope="col">Isolated pipeline (measured)</th><th scope="col">Compute cost</th><th scope="col">Source</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Speech-to-text (5.01 s utterance)</th><td><code>2,667.1 ms</code> CPU Whisper, blocking</td><td><strong><code>144.0 ms</code></strong> CUDA direct, <code>156.9 ms</code> edge-proxied (<strong>11&times;&ndash;16.7&times;</strong>)</td><td><code>1.629 GiB</code> VRAM (FP16 + FP32 LayerNorm)</td><td><code>case-study-26-&#8230;-fleet-orchestration.md</code></td></tr>
+          <tr><th scope="row">TTS first audible byte (TTFA)</th><td><code>2.1&ndash;17 s</code> whole-blob wait (<code>16.4 s</code> for 1.4 MB)</td><td><strong><code>275 ms</code></strong> direct chunked HTTP (<code>2,113 ms</code> total, 37 reads)</td><td>Remote chunked-HTTP endpoint; <code>TTS_WORKER</code> pool split keeps it off the GPU nodes</td><td><code>case-study-24-fishstream-ttfa-wcag.md</code></td></tr>
+          <tr><th scope="row">Avatar first video chunk</th><td>Shared workstation GPU: stalls &amp; CUDA fragmentation</td><td><code>672.7 ms</code> first-chunk TTFA, 4-step DiT</td><td><code>5.023 GiB</code> alloc / <code>6.477 GiB</code> resv</td><td><code>case-study-26-&#8230;-fleet-orchestration.md</code></td></tr>
+          <tr><th scope="row">Avatar steady-state chunk</th><td>Sub-real-time under contention</td><td><code>647.7 ms</code> per chunk = <strong><code>37.05</code> FPS</strong> sustained</td><td>Display GPU stays at <code>0%</code> compute</td><td><code>case-study-26-&#8230;-fleet-orchestration.md</code></td></tr>
+          <tr class="lat-derived"><th scope="row">End-to-end turn (STT + TTS + 1st chunk)</th><td>&ge; <code>2,667.1 ms</code> before STT alone lands</td><td><code>144.0 + 275 + 672.7 = 1,091.7 ms</code> &mdash; <strong>derived sum, not a direct measurement</strong></td><td>Three isolated planes, no cross-modality stall</td><td>Arithmetic on the rows above; see simulator</td></tr>
+        </tbody>
+      </table></div>
+      <p class="lat-note">Baseline TTS figures (blob wait, 275 ms TTFA) come from the CS 24 streaming-voice study running the same Fish Audio endpoint; STT and DiT figures come from the CS 26 study artifact. Stage times are single-sample medians for a 5.01 s clean utterance &mdash; not diarization WER, not unbuffered network delivery, and not inclusive of LLM time-to-first-token.</p>
+    </section>
 <div class="cs26-sim">
   <h3>Turn-Latency Budget Simulator &mdash; STT + TTS + 4-Step DiT Avatar</h3>
   <p style="font-size:13.5px;color:var(--fg2);margin:0 0 12px">Explore end-to-end multimodal budget using measured defaults (144.0 ms CUDA STT, 275 ms streaming TTS TTFA, 672.7 ms first DiT video chunk, 647.7 ms steady chunk @ 37.05 FPS). Outputs perform arithmetic on the selected pipeline path.</p>
@@ -209,6 +231,7 @@
     <ul>
       <li><strong>Markdown Write-up:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-26-realtime-multimodal-agent-chat-and-fleet-orchestration.md" target="_blank" rel="noopener"><code>case-studies/case-study-26-realtime-multimodal-agent-chat-and-fleet-orchestration.md</code></a></li>
       <li><strong>Interactive Surfaces:</strong> <a href="../playground.html?case=cs26">Interactive Playground (<code>?case=cs26</code>)</a> &middot; <a href="../proof-matrix.html#cs-26">Proof Matrix (<code>#cs-26</code>)</a> &middot; <a href="../recruiter-pack.html">Executive Recruiter Pack</a> &middot; <a href="../index.html#studies">Full Portfolio Index</a></li>
+      <li><strong>Related Case Studies:</strong> <a href="qwen4-3toad-mtp-cache-agent914.html">CS 25 (Qwen4 3-Toad MTP Prefix Cache &mdash; same fleet, previous pager page)</a> &middot; <a href="unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Inference &amp; Swap-Wedge Recovery)</a> &middot; <a href="streaming-voice-vision-taint-a11y-verification.html">CS 24 (Streaming Voice &amp; Vision Taint &mdash; source of the <code>275 ms</code> TTS TTFA)</a> &middot; <a href="../videos.html#realtime-multimodal-agent-chat-and-fleet-orchestration-30s">this explainer in the Video Hub</a></li>
       <li><strong>On-Site Practice &amp; Templates:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Linked Case-Study Index</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-5-safety-release-gates" target="_blank" rel="noopener">Part 5 &mdash; Safety &amp; Release Gates</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md" target="_blank" rel="noopener">Template 05 (OWASP Red-Team &amp; Gates)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week SOW &amp; Day-10 Handover)</a> &middot; <a href="../audit.html">$4,500 Audit Overview</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a></li>
     </ul>
   </article>
@@ -796,6 +819,7 @@ python3 scripts/generate_project_overview_videos.py --only realtime-multimodal-a
 <script src="../video-keys.js" defer></script>
 <script src="../video-chapters.js" defer></script>
 <script src="../chapter-ticks.js" defer></script>
+<script src="../chapter-jumps.js" defer></script>
 <script src="../pf4-verify.js" defer></script>
 </body>
 </html>
