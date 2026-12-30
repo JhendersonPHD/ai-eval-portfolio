@@ -590,6 +590,11 @@ font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:24px;margin:6px 0 2px}
 .am-lede{color:var(--sub);max-width:72ch}
+.exec-summary{max-width:72ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.exec-summary h2{margin:0 0 8px;font-size:18px}
+.exec-summary p{margin:0 0 8px;line-height:1.6}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
+.tw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .am-crumb{color:var(--accent)}
 .am-crumb a{color:var(--accent)}
 figure{margin:16px 0;border:1px solid var(--line);border-radius:14px;
@@ -709,6 +714,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 <a href="oss-tools-hub.html">OSS Tools Hub</a> &middot;
 <a href="h3-clip-showcase.html">H3 Clip Showcase</a></p>
 <h1>Portfolio Architecture Map</h1>
+<section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+  <h2 id="exec">In 15 seconds</h2>
+  <p><strong>Bottom line:</strong> One generated graph links {len(tools)} MIT evaluation tools, {len(island_pos)} explorer islands, and {len(h3)} rendered 12s H3 hooks &mdash; click a tool to see exactly its islands and hooks.</p>
+  <p><strong>What:</strong> An interactive architecture diagram for the L3 evaluation suite, generated from <code>site/oss-suite-data.js</code> and <code>site/media/hooks/hooks.json</code> &mdash; no hand-maintained numbers, no CDN, fully offline.</p>
+  <p><strong>Evidence:</strong> {len(tools)} tool nodes, {len(island_pos)} island nodes, and {len(h3)} hook nodes are rendered from the suite data; every tool cross-links to a case study on disk.</p>
+  <p><strong>Boundary:</strong> Only the tools, islands, and hooks present in the suite data and hooks manifest &mdash; not a claim about tools outside this suite.</p>
+  <p><strong>So what:</strong> A recruiter or reviewer can trace any tool from code to demo to rendered hook in one click, without trusting a hand-written summary.</p>
+  <p><strong>Next:</strong> Click a tool node, or open the <a href="oss-tools-hub.html">OSS Tools Hub</a> for the tool list.</p>
+</section>
 <p class="am-lede">One graph of the whole L3 suite: {len(tools)} MIT
 open-source evaluation tools, the {len(island_pos)} interactive explorer
 islands that demonstrate them on this site, and the {len(h3)} rendered 12s

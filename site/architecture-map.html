@@ -6,20 +6,10 @@
 <title>Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks — Jonathon Henderson</title>
 <meta name="description" content="Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools (mcp-firewall-scan, agent-zombie-trace, cua-ruler-bench, h3-video-eval, judge-drift-check, kv-slo-bench, jepa-occlusion-probe, rag-injection-fuzz) through their interactive explorer islands to the four rendered 12s MiniMax-H3 MP4 hook clips. Click a tool to highlight its islands and hooks; click a hook to play it. Zero-CDN, fully offline.">
 <link rel="canonical" href="https://jonathonhendersonphd.com/architecture-map.html">
-<meta property="og:title" content="Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks — Jonathon Henderson">
-<meta property="og:description" content="Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools (mcp-firewall-scan, agent-zombie-trace, cua-ruler-bench, h3-video-eval, judge-drift-check, kv-slo-bench, jepa-occlusion-probe, rag-injection-fuzz) through their interactive explorer islands to the four rendered 12s MiniMax-H3 MP4 hook clips. Click a tool to highlight its islands and hooks; click a hook to play it. Zero-CDN, fully offline.">
+<meta property="og:title" content="Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks">
+<meta property="og:description" content="Interactive dark-theme SVG diagram: eight OSS eval tools, 14 explorer islands, four rendered 12s H3 hook clips, one air-gapped graph.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/architecture-map.html">
-<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/architecture-map.png">
-<meta property="og:image:type" content="image/png">
-<meta property="og:image:width" content="1200">
-<meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Architecture Map linking 8 OSS AI-evaluation tools, 14 explorer islands, and four 12s H3 hook clips.">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Architecture Map: 8 OSS Eval Tools, Explorer Islands and Rendered H3 Hooks — Jonathon Henderson">
-<meta name="twitter:description" content="Interactive dark-theme architecture diagram linking the eight open-source AI-evaluation tools (mcp-firewall-scan, agent-zombie-trace, cua-ruler-bench, h3-video-eval, judge-drift-check, kv-slo-bench, jepa-occlusion-probe, rag-injection-fuzz) through their interactive explorer islands to the four rendered 12s MiniMax-H3 MP4 hook clips. Click a tool to highlight its islands and hooks; click a hook to play it. Zero-CDN, fully offline.">
-<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/architecture-map.png">
-<meta name="twitter:image:alt" content="Architecture Map linking 8 OSS AI-evaluation tools, 14 explorer islands, and four 12s H3 hook clips.">
 <meta name="theme-color" content="#0b0d12">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 <script type="application/ld+json">
@@ -74,6 +64,11 @@ font:15px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 main{max-width:1280px;margin:0 auto;padding:20px 16px 40px}
 h1{font-size:24px;margin:6px 0 2px}
 .am-lede{color:var(--sub);max-width:72ch}
+.exec-summary{max-width:72ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.exec-summary h2{margin:0 0 8px;font-size:18px}
+.exec-summary p{margin:0 0 8px;line-height:1.6}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
+.tw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .am-crumb{color:var(--accent)}
 .am-crumb a{color:var(--accent)}
 figure{margin:16px 0;border:1px solid var(--line);border-radius:14px;
@@ -96,46 +91,8 @@ stroke:var(--accent)}
 .am-edge.am-on{stroke:var(--edgeon);stroke-width:2.8}
 .am-edge.am-off{stroke:#202a37;stroke-width:1.2}
 .am-mute{opacity:.28}
-.am-filt-off{opacity:.14}
-.am-lit>.am-node{stroke:var(--accent);stroke-width:2.4}
+.am-lit>.am-node{stroke:var(--accent)}
 .am-head{fill:var(--txt);font-size:14px;font-weight:700;letter-spacing:.4px}
-/* Layer & component filter chips */
-.am-toolbar{display:grid;gap:10px;margin:14px 0 8px;padding:12px 14px;background:var(--panel);
-border:1px solid var(--line);border-radius:12px}
-.am-filt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.am-filt-lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
-color:var(--sub);margin-right:4px;white-space:nowrap}
-.am-chipbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
-min-width:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
-background:#1a2230;color:var(--txt);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-cursor:pointer}
-.am-chipbtn:hover{border-color:var(--accent);background:#202c3d}
-.am-chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.am-chipbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0b0d12}
-/* Interactive node detail panel */
-#am-detail{margin:12px 0 0;padding:16px 18px;background:#101722;border:1px solid var(--accent);
-border-left:4px solid var(--accent);border-radius:12px}
-#am-detail[hidden]{display:none}
-#am-detail:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
-.am-detail-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
-.am-detail-kicker{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
-color:var(--accent);margin:0 0 2px}
-#am-detail-title{font-size:19px;margin:0;color:var(--txt)}
-.am-detail-close{min-height:44px;min-width:44px;padding:8px 14px;border-radius:8px;
-border:1px solid var(--line);background:#1a2230;color:var(--txt);font:600 13px/1.2 inherit;cursor:pointer}
-.am-detail-close:hover,.am-detail-close:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
-.am-detail-meta{margin:0 0 12px;color:var(--sub);font-size:14px}
-.am-detail-links{display:flex;flex-wrap:wrap;gap:8px}
-.am-detail-subhead{flex-basis:100%;margin:6px 0 0;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub)}
-.am-detail-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;
-border-radius:8px;border:1px solid var(--line);background:#1a2230;color:var(--accent);
-text-decoration:none;font-size:13px;font-weight:600}
-.am-detail-link:hover,.am-detail-link:focus-visible{border-color:var(--accent);text-decoration:underline;
-outline:2px solid var(--accent);outline-offset:2px}
-.am-detail-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;
-border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#0b0d12;
-font:600 13px/1.2 inherit;cursor:pointer}
-.am-detail-btn:hover,.am-detail-btn:focus-visible{background:#7df3e0;outline:2px solid var(--accent);outline-offset:2px}
 #am-player{margin:14px 0 0;border:1px solid var(--line);border-radius:12px;
 background:var(--panel);padding:12px}
 #am-player video{display:none;max-width:100%;height:auto;border-radius:8px;background:#000}
@@ -194,11 +151,7 @@ cursor:pointer;font-weight:600}
    WCAG 2.4.7: every keyboard stop needs a visible indicator. */
 a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
 @media (prefers-reduced-motion: reduce){*{transition:none!important;animation:none!important}}
-@media (max-width:640px){main{padding:14px 12px 32px}
-.am-toolbar{padding:10px 10px}
-.am-chipbtn{padding:8px 12px;font-size:12.5px}
-#am-detail{padding:13px 12px}
-.am-title{font-size:16px}.am-sub{font-size:12px}
+@media (max-width:640px){.am-title{font-size:16px}.am-sub{font-size:12px}
 .am-isl,.am-hk{font-size:14px}.am-head{font-size:17px}
 .am-hkmeta{margin-left:0}
 .am-hkcard{position:static;width:100%;margin-top:6px;box-shadow:none}
@@ -211,6 +164,15 @@ a:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius
 <a href="oss-tools-hub.html">OSS Tools Hub</a> &middot;
 <a href="h3-clip-showcase.html">H3 Clip Showcase</a></p>
 <h1>Portfolio Architecture Map</h1>
+<section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+  <h2 id="exec">In 15 seconds</h2>
+  <p><strong>Bottom line:</strong> One generated graph links 8 MIT evaluation tools, 14 explorer islands, and 4 rendered 12s H3 hooks &mdash; click a tool to see exactly its islands and hooks.</p>
+  <p><strong>What:</strong> An interactive architecture diagram for the L3 evaluation suite, generated from <code>site/oss-suite-data.js</code> and <code>site/media/hooks/hooks.json</code> &mdash; no hand-maintained numbers, no CDN, fully offline.</p>
+  <p><strong>Evidence:</strong> 8 tool nodes, 14 island nodes, and 4 hook nodes are rendered from the suite data; every tool cross-links to a case study on disk.</p>
+  <p><strong>Boundary:</strong> Only the tools, islands, and hooks present in the suite data and hooks manifest &mdash; not a claim about tools outside this suite.</p>
+  <p><strong>So what:</strong> A recruiter or reviewer can trace any tool from code to demo to rendered hook in one click, without trusting a hand-written summary.</p>
+  <p><strong>Next:</strong> Click a tool node, or open the <a href="oss-tools-hub.html">OSS Tools Hub</a> for the tool list.</p>
+</section>
 <p class="am-lede">One graph of the whole L3 suite: 8 MIT
 open-source evaluation tools, the 14 interactive explorer
 islands that demonstrate them on this site, and the 4 rendered 12s
@@ -220,38 +182,7 @@ highlight exactly its islands and hooks; click a hook to play the file from
 <code>scripts/build_architecture_map.py</code> from
 <code>site/oss-suite-data.js</code> and <code>site/media/hooks/hooks.json</code>
 &mdash; no hand-maintained numbers, no CDN, fully offline.</p>
-<div class="am-toolbar" aria-label="Filter diagram by layer and category">
-  <div class="am-filt-row" role="group" aria-label="Filter by architecture layer">
-    <span class="am-filt-lbl">Layer</span>
-    <button type="button" class="am-chipbtn" data-layer-filter="all" aria-pressed="true">All layers</button>
-    <button type="button" class="am-chipbtn" data-layer-filter="tools" aria-pressed="false">OSS tools (8)</button>
-    <button type="button" class="am-chipbtn" data-layer-filter="islands" aria-pressed="false">Explorer islands (14)</button>
-    <button type="button" class="am-chipbtn" data-layer-filter="hooks" aria-pressed="false">H3 hooks (4)</button>
-  </div>
-  <div class="am-filt-row" role="group" aria-label="Filter by component category">
-    <span class="am-filt-lbl">Category</span>
-    <button type="button" class="am-chipbtn" data-cat-filter="all" aria-pressed="true">All categories</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="Tracing" aria-pressed="false">Tracing</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="Grounding" aria-pressed="false">Grounding</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="Video" aria-pressed="false">Video</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="World model" aria-pressed="false">World model</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="Judge" aria-pressed="false">Judge</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="Performance" aria-pressed="false">Performance</button>
-    <button type="button" class="am-chipbtn" data-cat-filter="Security" aria-pressed="false">Security</button>
-  </div>
-</div>
 <div id="am-status" role="status" aria-live="polite"></div>
-<aside id="am-detail" role="region" aria-labelledby="am-detail-title" tabindex="-1" hidden>
-  <div class="am-detail-head">
-    <div>
-      <p class="am-detail-kicker" id="am-detail-kicker">Node details</p>
-      <h2 id="am-detail-title">Select a node</h2>
-    </div>
-    <button type="button" class="am-detail-close" id="am-detail-close" aria-label="Close node details">Close (Esc)</button>
-  </div>
-  <p class="am-detail-meta" id="am-detail-meta"></p>
-  <div class="am-detail-links" id="am-detail-links"></div>
-</aside>
 <figure>
 <svg viewBox="0 0 1240 1156" role="group" data-crossings-before="0" data-crossings-after="0" aria-label="Architecture diagram: 8 OSS tools linked to 14 explorer islands and 4 rendered H3 hooks">
 <text class="am-head" x="40" y="56">OSS TOOLS (8)</text><text class="am-head" x="495" y="56">EXPLORER ISLANDS (14)</text><text class="am-head" x="950" y="56">RENDERED H3 HOOKS (4)</text>
@@ -280,7 +211,7 @@ poster frame shown first).</p>
 <h2 style="font-size:18px">Tool packages</h2>
 <p class="am-dls"><a class="am-dl" href="oss-tools/agent-zombie-trace/">oss-tools/agent-zombie-trace</a><a class="am-dl" href="oss-tools/cua-ruler-bench/">oss-tools/cua-ruler-bench</a><a class="am-dl" href="oss-tools/h3-video-eval/">oss-tools/h3-video-eval</a><a class="am-dl" href="oss-tools/jepa-occlusion-probe/">oss-tools/jepa-occlusion-probe</a><a class="am-dl" href="oss-tools/judge-drift-check/">oss-tools/judge-drift-check</a><a class="am-dl" href="oss-tools/kv-slo-bench/">oss-tools/kv-slo-bench</a><a class="am-dl" href="oss-tools/mcp-firewall-scan/">oss-tools/mcp-firewall-scan</a><a class="am-dl" href="oss-tools/rag-injection-fuzz/">oss-tools/rag-injection-fuzz</a></p>
 <h2 style="font-size:18px">Legend</h2>
-<ul class="am-legend"><li><span class="am-swatch" style="background:#38bdf8"></span>Tracing</li><li><span class="am-swatch" style="background:#a78bfa"></span>Grounding</li><li><span class="am-swatch" style="background:#fb7185"></span>Video</li><li><span class="am-swatch" style="background:#22d3ee"></span>World model</li><li><span class="am-swatch" style="background:#34d399"></span>Judge</li><li><span class="am-swatch" style="background:#f97316"></span>Performance</li><li><span class="am-swatch" style="background:#f59e0b"></span>Security</li></ul>
+<ul class="am-legend"><li><span class="am-swatch" style="background:#38bdf8"></span>Tracing</li><li><span class="am-swatch" style="background:#a78bfa"></span>Grounding</li><li><span class="am-swatch" style="background:#fb7185"></span>Video</li><li><span class="am-swatch" style="background:#22d3ee"></span>World model</li><li><span class="am-swatch" style="background:#34d399"></span>Judge</li><li><span class="am-swatch" style="background:#f97316"></span>Performance</li><li><span class="am-swatch" style="background:#f59e0b"></span>Security</li><li><span class="am-swatch" style="background:#f59e0b"></span>Security</li></ul>
 <p class="am-lede" style="font-size:13px">Provenance: tool data measured
 2026-12-23 from <code>oss-tools/SUITE-VERIFICATION-MATRIX.md</code>;
 hook specs pinned in <code>site/media/hooks/hooks.json</code>
@@ -297,211 +228,15 @@ air-gap, zero off-policy references.</p>
   var hooks = [].slice.call(document.querySelectorAll('.am-hook'));
   var status = document.getElementById('am-status');
   var vids = [].slice.call(document.querySelectorAll('#am-player video'));
-  var layerBtns = [].slice.call(document.querySelectorAll('.am-chipbtn[data-layer-filter]'));
-  var catBtns = [].slice.call(document.querySelectorAll('.am-chipbtn[data-cat-filter]'));
-  var detail = document.getElementById('am-detail');
-  var detailKicker = document.getElementById('am-detail-kicker');
-  var detailTitle = document.getElementById('am-detail-title');
-  var detailMeta = document.getElementById('am-detail-meta');
-  var detailLinks = document.getElementById('am-detail-links');
-  var detailClose = document.getElementById('am-detail-close');
-  var activeLayer = 'all';
-  var activeCat = 'all';
-  var activeToolId = null;
-  var lastTrigger = null;
-
-  var TOOL_CAT = {
-    'agent-zombie-trace': 'Tracing',
-    'cua-ruler-bench': 'Grounding',
-    'h3-video-eval': 'Video',
-    'jepa-occlusion-probe': 'World model',
-    'judge-drift-check': 'Judge',
-    'kv-slo-bench': 'Performance',
-    'mcp-firewall-scan': 'Security',
-    'rag-injection-fuzz': 'Security'
-  };
-
-  var TOOL_STUDIES = {
-    'agent-zombie-trace': { label: 'Case study: agent-zombie-trace walkthrough', href: 'agent-zombie-trace-walkthrough.html' },
-    'cua-ruler-bench': { label: 'Case study: cua-ruler-bench walkthrough', href: 'cua-ruler-bench-walkthrough.html' },
-    'h3-video-eval': { label: 'Case study: h3-video-eval walkthrough', href: 'h3-video-eval-walkthrough.html' },
-    'jepa-occlusion-probe': { label: 'Case study: jepa-occlusion-probe walkthrough', href: 'jepa-occlusion-probe-walkthrough.html' },
-    'judge-drift-check': { label: 'Case study: judge-drift-check walkthrough', href: 'judge-drift-check-walkthrough.html' },
-    'kv-slo-bench': { label: 'Case study: kv-slo latency cliff explorer', href: 'kv-slo-cliff-explorer.html' },
-    'mcp-firewall-scan': { label: 'Case study: mcp-firewall-scan walkthrough', href: 'mcp-firewall-scan-walkthrough.html' },
-    'rag-injection-fuzz': { label: 'Case study: rag-injection-fuzz walkthrough', href: 'rag-injection-fuzz-walkthrough.html' }
-  };
-
-  function closeDetail(restoreFocus){
-    if(!detail || detail.hidden){return;}
-    detail.hidden = true;
-    if(restoreFocus && lastTrigger && typeof lastTrigger.focus === 'function'){
-      lastTrigger.focus();
-    }
-  }
-
-  function showToolDetail(node, moveFocus){
-    if(!detail){return;}
-    var id = node.getAttribute('data-tool');
-    var cat = TOOL_CAT[id] || 'Eval';
-    var subs = node.querySelectorAll('text.am-sub');
-    var line1 = subs[0] ? subs[0].textContent : '';
-    var line2 = subs[1] ? subs[1].textContent : '';
-    var ownedIslands = isl.filter(function(n){return n.getAttribute('data-owner')===id;});
-    var ownedHooks = hooks.filter(function(n){return n.getAttribute('data-owner')===id;});
-    detailKicker.textContent = 'OSS Tool · ' + cat;
-    detailTitle.textContent = id;
-    detailMeta.textContent = line1 + ' — ' + ownedIslands.length + ' explorer island' +
-      (ownedIslands.length===1?'':'s') + ', ' + ownedHooks.length + ' hook clip' +
-      (ownedHooks.length===1?'':'s') + ' in diagram. Package: ' + line2 + '.';
-    detailLinks.textContent = '';
-    var pkgA = document.createElement('a');
-    pkgA.className = 'am-detail-link';
-    pkgA.href = 'oss-tools/' + id + '/';
-    pkgA.textContent = 'Open package folder';
-    detailLinks.appendChild(pkgA);
-    var study = TOOL_STUDIES[id];
-    if (study) {
-      var head = document.createElement('p');
-      head.className = 'am-detail-subhead';
-      head.textContent = 'Case-study cross-links';
-      detailLinks.appendChild(head);
-      var stA = document.createElement('a');
-      stA.className = 'am-detail-link';
-      stA.href = study.href;
-      stA.textContent = study.label;
-      detailLinks.appendChild(stA);
-    }
-    ownedIslands.forEach(function(n){
-      var a = n.querySelector('a');
-      var t = n.querySelector('text.am-isl');
-      if(a && t){
-        var lk = document.createElement('a');
-        lk.className = 'am-detail-link';
-        lk.href = a.getAttribute('href');
-        lk.textContent = t.textContent;
-        detailLinks.appendChild(lk);
-      }
-    });
-    ownedHooks.forEach(function(h){
-      var slug = h.getAttribute('data-slug');
-      var btn = document.createElement('button');
-      btn.type = 'button';
-      btn.className = 'am-detail-btn';
-      btn.textContent = 'Play ' + slug;
-      btn.addEventListener('click', function(){ playClip(slug); });
-      detailLinks.appendChild(btn);
-    });
-    lastTrigger = node;
-    detail.hidden = false;
-    if(moveFocus){ detail.focus(); }
-  }
-
-  function showHookDetail(node, moveFocus){
-    if(!detail){return;}
-    var slug = node.getAttribute('data-slug');
-    var owner = node.getAttribute('data-owner');
-    var subs = node.querySelectorAll('text.am-sub');
-    detailKicker.textContent = 'Rendered H3 Hook · ' + owner;
-    detailTitle.textContent = slug;
-    detailMeta.textContent = (subs[0]?subs[0].textContent:'') + ' — ' + (subs[1]?subs[1].textContent:'');
-    detailLinks.textContent = '';
-    var playBtn = document.createElement('button');
-    playBtn.type = 'button';
-    playBtn.className = 'am-detail-btn';
-    playBtn.textContent = 'Play in diagram player';
-    playBtn.addEventListener('click', function(){ playClip(slug); });
-    detailLinks.appendChild(playBtn);
-    var scA = document.createElement('a');
-    scA.className = 'am-detail-link';
-    scA.href = 'h3-clip-showcase.html';
-    scA.textContent = 'Open H3 clip showcase';
-    detailLinks.appendChild(scA);
-    var ownerStudy = TOOL_STUDIES[owner];
-    if (ownerStudy) {
-      var osA = document.createElement('a');
-      osA.className = 'am-detail-link';
-      osA.href = ownerStudy.href;
-      osA.textContent = ownerStudy.label;
-      detailLinks.appendChild(osA);
-    }
-    lastTrigger = node;
-    detail.hidden = false;
-    if(moveFocus){ detail.focus(); }
-  }
-
-  if(detailClose){
-    detailClose.addEventListener('click', function(){ closeDetail(true); });
-  }
-
-  function applyFilters(){
-    tools.forEach(function(n){
-      var id = n.getAttribute('data-tool');
-      var layerOk = (activeLayer==='all' || activeLayer==='tools');
-      var catOk = (activeCat==='all' || TOOL_CAT[id]===activeCat);
-      n.classList.toggle('am-filt-off', !(layerOk && catOk));
-    });
-    isl.forEach(function(n){
-      var owner = n.getAttribute('data-owner');
-      var layerOk = (activeLayer==='all' || activeLayer==='islands');
-      var catOk = (activeCat==='all' || TOOL_CAT[owner]===activeCat);
-      n.classList.toggle('am-filt-off', !(layerOk && catOk));
-    });
-    hooks.forEach(function(n){
-      var owner = n.getAttribute('data-owner');
-      var layerOk = (activeLayer==='all' || activeLayer==='hooks');
-      var catOk = (activeCat==='all' || TOOL_CAT[owner]===activeCat);
-      n.classList.toggle('am-filt-off', !(layerOk && catOk));
-    });
-    edges.forEach(function(e){
-      var from = e.getAttribute('data-from');
-      var isHookEdge = e.classList.contains('am-hookedge');
-      var catOk = (activeCat==='all' || TOOL_CAT[from]===activeCat);
-      var layerOk = (activeLayer==='all' || (activeLayer==='hooks' && isHookEdge) || (activeLayer==='islands' && !isHookEdge));
-      e.classList.toggle('am-filt-off', !(layerOk && catOk));
-    });
-    layerBtns.forEach(function(b){
-      b.setAttribute('aria-pressed', b.getAttribute('data-layer-filter')===activeLayer ? 'true' : 'false');
-    });
-    catBtns.forEach(function(b){
-      b.setAttribute('aria-pressed', b.getAttribute('data-cat-filter')===activeCat ? 'true' : 'false');
-    });
-    var visibleTools = tools.filter(function(n){return !n.classList.contains('am-filt-off');}).length;
-    var visibleIslands = isl.filter(function(n){return !n.classList.contains('am-filt-off');}).length;
-    var visibleHooks = hooks.filter(function(n){return !n.classList.contains('am-filt-off');}).length;
-    if(activeLayer==='all' && activeCat==='all'){
-      if(!activeToolId) status.textContent = '';
-    } else {
-      status.textContent = 'Filtered view (' + activeLayer + ', ' + activeCat + '): ' +
-        visibleTools + ' tool(s), ' + visibleIslands + ' island(s), ' + visibleHooks + ' hook(s) emphasized.';
-    }
-  }
-
-  layerBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      activeLayer = b.getAttribute('data-layer-filter');
-      applyFilters();
-    });
-  });
-  catBtns.forEach(function(b){
-    b.addEventListener('click', function(){
-      activeCat = b.getAttribute('data-cat-filter');
-      applyFilters();
-    });
-  });
-
   function clear(){
-    activeToolId = null;
     edges.forEach(function(e){e.classList.remove('am-on');e.classList.remove('am-off');});
     isl.forEach(function(n){n.classList.remove('am-mute');});
     hooks.forEach(function(n){n.classList.remove('am-mute');n.classList.remove('am-lit');});
     tools.forEach(function(n){n.setAttribute('aria-pressed','false');n.classList.remove('am-lit');});
-    closeDetail(false);
   }
   function focusTool(id,label){
     var lit = edges.filter(function(e){return e.getAttribute('data-from')===id || e.getAttribute('data-to')===id;});
     if(lit.length===0){return;}
-    activeToolId = id;
     tools.forEach(function(n){
       var on = n.getAttribute('data-tool')===id;
       n.setAttribute('aria-pressed', on?'true':'false');
@@ -522,16 +257,13 @@ air-gap, zero off-policy references.</p>
       ' link' + (lit.length===1?'':'s') + ' to islands and rendered hooks.';
   }
   tools.forEach(function(n){
-    function toggle(moveFocus){
+    function toggle(){
       if(n.getAttribute('aria-pressed')==='true'){clear();status.textContent='';}
-      else{
-        focusTool(n.getAttribute('data-tool'), n.getAttribute('data-tool'));
-        showToolDetail(n, !!moveFocus);
-      }
+      else{focusTool(n.getAttribute('data-tool'), n.getAttribute('data-tool'));}
     }
-    n.addEventListener('click', function(){ toggle(false); });
+    n.addEventListener('click', toggle);
     n.addEventListener('keydown', function(ev){
-      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(true);}
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();}
       if(ev.key==='Escape'){clear();status.textContent='';}
     });
   });
@@ -540,9 +272,8 @@ air-gap, zero off-policy references.</p>
       + '(codec or autoplay blocked in this runtime).';
   }
   hooks.forEach(function(n){
-    function play(moveFocus){
+    function play(){
       var slug = n.getAttribute('data-slug');
-      showHookDetail(n, !!moveFocus);
       var v = document.getElementById('am-vid-'+slug);
       vids.forEach(function(x){x.pause();x.classList.remove('am-playing');});
       if(!v){status.textContent = slug + ' selected.';return;}
@@ -556,9 +287,9 @@ air-gap, zero off-policy references.</p>
       v._amto = setTimeout(function(){ if(v.currentTime===0){degrade(v,slug);} }, 3500);
       document.getElementById('am-player').scrollIntoView({block:'nearest'});
     }
-    n.addEventListener('click', function(){ play(false); });
+    n.addEventListener('click', play);
     n.addEventListener('keydown', function(ev){
-      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play(true);}
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play();}
     });
   });
   /* wave89: badge rows -> clip-preview cards. Pointer users get the card on
@@ -634,23 +365,13 @@ air-gap, zero off-policy references.</p>
      keeps it closed while the pointer stays parked on that row. */
   document.addEventListener('keydown', function(ev){
     if(ev.key !== 'Escape'){return;}
-    var detailHadFocus = !!(detail && !detail.hidden && detail.contains(document.activeElement));
-    var hadOpenRow = false;
     rows.forEach(function(o){
       if(!o.classList.contains('am-open')){return;}
-      hadOpenRow = true;
       var hadFocus = o.contains(document.activeElement);
       o._dismissed = true;
       closeRow(o);
       if(hadFocus){var b=o.querySelector('.am-hkbtn'); if(b){b.focus();}}
     });
-    if(!hadOpenRow && detail && !detail.hidden){
-      closeDetail(detailHadFocus);
-    }
-    if(activeToolId){
-      clear();
-      status.textContent = '';
-    }
   });
 })();
 </script>
