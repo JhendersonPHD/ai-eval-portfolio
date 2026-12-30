@@ -176,21 +176,18 @@ def test_5_basename_matching_and_sheets(tmp_path):
 
 def test_6_real_tree_smoke():
     rc = mod.main([])
-    # W531 (mm4) shipped CS 24's VideoObject node; W532 (mm4) CS 23's;
-    # W533 (mm4) CS 21's. The remaining 3 are real work items (qwen4-3toad,
-    # rdna4, realtime-multimodal), not a fixture artefact.
-    assert rc == 1
+    # W531-W533 (mm4) shipped CS 24/23/21 nodes; W558 (mm4_ci_portfolio)
+    # shipped the last three (qwen4-3toad, rdna4, realtime-multimodal).
+    # The case-study tree is now at zero parity findings — strict law.
+    assert rc == 0
     out = mod.render_json(*_real_args())
     assert out == mod.render_json(*_real_args())  # deterministic
     doc = json.loads(out)
     c = doc["counts"]
     assert c["pages"] == 6 and c["embedded_mp4s"] == 6
-    assert c["by_kind"]["videoobject_missing"] == 3
-    assert c["findings"] == 3
-    assert not {"streaming-voice-vision-taint-a11y-verification.html",
-                "zero-flicker-viseme-motion-graph-avatar.html",
-                "unified-kv-vulkan-inference-recovery.html"} & {
-        v["page"] for v in doc["violations"]}
+    assert c["by_kind"]["videoobject_missing"] == 0
+    assert c["findings"] == 0
+    assert doc["violations"] == []
     kinds = [(v["page"], v["mp4"], v["kind"]) for v in doc["violations"]]
     assert kinds == sorted(kinds)  # sorted sheet law
 
