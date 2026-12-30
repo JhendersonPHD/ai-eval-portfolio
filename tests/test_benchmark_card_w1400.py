@@ -1,6 +1,6 @@
 """Wave 1400: benchmark card alignment — pages were re-stamped to
-5,564 by a parallel wave while the W1395 pin still said 5,545.
-Pin the current live count (collect-only 2026-12-30: 5,564 in
+5,585 by a parallel wave while the W1395 pin still said 5,545.
+Pin the current live count (collect-only 2026-12-30: 5,585 in
 tests/ + 5 in matcher-bench/tests) and the shared snippet/Expect
 line across all 4 pages; no stale counts may linger."""
 import re

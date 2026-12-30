@@ -1,7 +1,7 @@
 """Wave 1395 (re-pinned Wave 1400): benchmark card re-stamp — live
-collect-only 2026-12-30: 5,564 in tests/ + 5 in matcher-bench/tests
+collect-only 2026-12-30: 5,585 in tests/ + 5 in matcher-bench/tests
 (was 5,545 at W1395; +7 tests landed in parallel waves). All 4 pages
-share the Expect line, the 5,564 footnote, and the identical
+share the Expect line, the 5,585 footnote, and the identical
 3-command snippet."""
 import re
 from pathlib import Path
