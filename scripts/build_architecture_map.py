@@ -433,15 +433,29 @@ def build() -> str:
   var hooks = [].slice.call(document.querySelectorAll('.am-hook'));
   var status = document.getElementById('am-status');
   var vids = [].slice.call(document.querySelectorAll('#am-player video'));
+  var detail = document.getElementById('am-detail');
+  var detailKicker = document.getElementById('am-detail-kicker');
+  var detailTitle = document.getElementById('am-detail-title');
+  var detailMeta = document.getElementById('am-detail-meta');
+  var detailLinks = document.getElementById('am-detail-links');
+  var detailClose = document.getElementById('am-detail-close');
+  var activeLayer = 'all';
+  var activeCat = 'all';
+  var activeToolId = null;
+  var lastTrigger = null;
+
   function clear(){
+    activeToolId = null;
     edges.forEach(function(e){e.classList.remove('am-on');e.classList.remove('am-off');});
     isl.forEach(function(n){n.classList.remove('am-mute');});
     hooks.forEach(function(n){n.classList.remove('am-mute');n.classList.remove('am-lit');});
     tools.forEach(function(n){n.setAttribute('aria-pressed','false');n.classList.remove('am-lit');});
+    closeDetail(false);
   }
   function focusTool(id,label){
     var lit = edges.filter(function(e){return e.getAttribute('data-from')===id || e.getAttribute('data-to')===id;});
     if(lit.length===0){return;}
+    activeToolId = id;
     tools.forEach(function(n){
       var on = n.getAttribute('data-tool')===id;
       n.setAttribute('aria-pressed', on?'true':'false');
@@ -461,14 +475,197 @@ def build() -> str:
     status.textContent = 'Highlighting ' + label + ': ' + lit.length +
       ' link' + (lit.length===1?'':'s') + ' to islands and rendered hooks.';
   }
-  tools.forEach(function(n){
-    function toggle(){
-      if(n.getAttribute('aria-pressed')==='true'){clear();status.textContent='';}
-      else{focusTool(n.getAttribute('data-tool'), n.getAttribute('data-tool'));}
+  var TOOL_CAT = {
+    'agent-zombie-trace': 'Tracing',
+    'cua-ruler-bench': 'Grounding',
+    'h3-video-eval': 'Video',
+    'jepa-occlusion-probe': 'World model',
+    'judge-drift-check': 'Judge',
+    'kv-slo-bench': 'Performance',
+    'mcp-firewall-scan': 'Security',
+    'rag-injection-fuzz': 'Security'
+  };
+
+  var TOOL_STUDIES = {
+    'agent-zombie-trace': { label: 'Case study: agent-zombie-trace walkthrough', href: 'agent-zombie-trace-walkthrough.html' },
+    'cua-ruler-bench': { label: 'Case study: cua-ruler-bench walkthrough', href: 'cua-ruler-bench-walkthrough.html' },
+    'h3-video-eval': { label: 'Case study: h3-video-eval walkthrough', href: 'h3-video-eval-walkthrough.html' },
+    'jepa-occlusion-probe': { label: 'Case study: jepa-occlusion-probe walkthrough', href: 'jepa-occlusion-probe-walkthrough.html' },
+    'judge-drift-check': { label: 'Case study: judge-drift-check walkthrough', href: 'judge-drift-check-walkthrough.html' },
+    'kv-slo-bench': { label: 'Case study: kv-slo latency cliff explorer', href: 'kv-slo-cliff-explorer.html' },
+    'mcp-firewall-scan': { label: 'Case study: mcp-firewall-scan walkthrough', href: 'mcp-firewall-scan-walkthrough.html' },
+    'rag-injection-fuzz': { label: 'Case study: rag-injection-fuzz walkthrough', href: 'rag-injection-fuzz-walkthrough.html' }
+  };
+
+  function closeDetail(restoreFocus){
+    if(!detail || detail.hidden){return;}
+    detail.hidden = true;
+    if(restoreFocus && lastTrigger && typeof lastTrigger.focus === 'function'){
+      lastTrigger.focus();
     }
-    n.addEventListener('click', toggle);
+  }
+
+  function showToolDetail(node, moveFocus){
+    if(!detail){return;}
+    var id = node.getAttribute('data-tool');
+    var cat = TOOL_CAT[id] || 'Eval';
+    var subs = node.querySelectorAll('text.am-sub');
+    var line1 = subs[0] ? subs[0].textContent : '';
+    var line2 = subs[1] ? subs[1].textContent : '';
+    var ownedIslands = isl.filter(function(n){return n.getAttribute('data-owner')===id;});
+    var ownedHooks = hooks.filter(function(n){return n.getAttribute('data-owner')===id;});
+    detailKicker.textContent = 'OSS Tool · ' + cat;
+    detailTitle.textContent = id;
+    detailMeta.textContent = line1 + ' — ' + ownedIslands.length + ' explorer island' +
+      (ownedIslands.length===1?'':'s') + ', ' + ownedHooks.length + ' hook clip' +
+      (ownedHooks.length===1?'':'s') + ' in diagram. Package: ' + line2 + '.';
+    detailLinks.textContent = '';
+    var pkgA = document.createElement('a');
+    pkgA.className = 'am-detail-link';
+    pkgA.href = 'oss-tools/' + id + '/';
+    pkgA.textContent = 'Open package folder';
+    detailLinks.appendChild(pkgA);
+    var study = TOOL_STUDIES[id];
+    if (study) {
+      var head = document.createElement('p');
+      head.className = 'am-detail-subhead';
+      head.textContent = 'Case-study cross-links';
+      detailLinks.appendChild(head);
+      var stA = document.createElement('a');
+      stA.className = 'am-detail-link';
+      stA.href = study.href;
+      stA.textContent = study.label;
+      detailLinks.appendChild(stA);
+    }
+    ownedIslands.forEach(function(n){
+      var a = n.querySelector('a');
+      var t = n.querySelector('text.am-isl');
+      if(a && t){
+        var lk = document.createElement('a');
+        lk.className = 'am-detail-link';
+        lk.href = a.getAttribute('href');
+        lk.textContent = t.textContent;
+        detailLinks.appendChild(lk);
+      }
+    });
+    ownedHooks.forEach(function(h){
+      var slug = h.getAttribute('data-slug');
+      var btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'am-detail-btn';
+      btn.textContent = 'Play ' + slug;
+      btn.addEventListener('click', function(){ playClip(slug); });
+      detailLinks.appendChild(btn);
+    });
+    lastTrigger = node;
+    detail.hidden = false;
+    if(moveFocus){ detail.focus(); }
+  }
+
+  function showHookDetail(node, moveFocus){
+    if(!detail){return;}
+    var slug = node.getAttribute('data-slug');
+    var owner = node.getAttribute('data-owner');
+    var subs = node.querySelectorAll('text.am-sub');
+    detailKicker.textContent = 'Rendered H3 Hook · ' + owner;
+    detailTitle.textContent = slug;
+    detailMeta.textContent = (subs[0]?subs[0].textContent:'') + ' — ' + (subs[1]?subs[1].textContent:'');
+    detailLinks.textContent = '';
+    var playBtn = document.createElement('button');
+    playBtn.type = 'button';
+    playBtn.className = 'am-detail-btn';
+    playBtn.textContent = 'Play in diagram player';
+    playBtn.addEventListener('click', function(){ playClip(slug); });
+    detailLinks.appendChild(playBtn);
+    var scA = document.createElement('a');
+    scA.className = 'am-detail-link';
+    scA.href = 'h3-clip-showcase.html';
+    scA.textContent = 'Open H3 clip showcase';
+    detailLinks.appendChild(scA);
+    var ownerStudy = TOOL_STUDIES[owner];
+    if (ownerStudy) {
+      var osA = document.createElement('a');
+      osA.className = 'am-detail-link';
+      osA.href = ownerStudy.href;
+      osA.textContent = ownerStudy.label;
+      detailLinks.appendChild(osA);
+    }
+    lastTrigger = node;
+    detail.hidden = false;
+    if(moveFocus){ detail.focus(); }
+  }
+
+  if(detailClose){
+    detailClose.addEventListener('click', function(){ closeDetail(true); });
+  }
+
+  function applyFilters(){
+    tools.forEach(function(n){
+      var id = n.getAttribute('data-tool');
+      var layerOk = (activeLayer==='all' || activeLayer==='tools');
+      var catOk = (activeCat==='all' || TOOL_CAT[id]===activeCat);
+      n.classList.toggle('am-filt-off', !(layerOk && catOk));
+    });
+    isl.forEach(function(n){
+      var owner = n.getAttribute('data-owner');
+      var layerOk = (activeLayer==='all' || activeLayer==='islands');
+      var catOk = (activeCat==='all' || TOOL_CAT[owner]===activeCat);
+      n.classList.toggle('am-filt-off', !(layerOk && catOk));
+    });
+    hooks.forEach(function(n){
+      var owner = n.getAttribute('data-owner');
+      var layerOk = (activeLayer==='all' || activeLayer==='hooks');
+      var catOk = (activeCat==='all' || TOOL_CAT[owner]===activeCat);
+      n.classList.toggle('am-filt-off', !(layerOk && catOk));
+    });
+    edges.forEach(function(e){
+      var from = e.getAttribute('data-from');
+      var isHookEdge = e.classList.contains('am-hookedge');
+      var catOk = (activeCat==='all' || TOOL_CAT[from]===activeCat);
+      var layerOk = (activeLayer==='all' || (activeLayer==='hooks' && isHookEdge) || (activeLayer==='islands' && !isHookEdge));
+      e.classList.toggle('am-filt-off', !(layerOk && catOk));
+    });
+    layerBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-layer-filter')===activeLayer ? 'true' : 'false');
+    });
+    catBtns.forEach(function(b){
+      b.setAttribute('aria-pressed', b.getAttribute('data-cat-filter')===activeCat ? 'true' : 'false');
+    });
+    var visibleTools = tools.filter(function(n){return !n.classList.contains('am-filt-off');}).length;
+    var visibleIslands = isl.filter(function(n){return !n.classList.contains('am-filt-off');}).length;
+    var visibleHooks = hooks.filter(function(n){return !n.classList.contains('am-filt-off');}).length;
+    if(activeLayer==='all' && activeCat==='all'){
+      if(!activeToolId) status.textContent = '';
+    } else {
+      status.textContent = 'Filtered view (' + activeLayer + ', ' + activeCat + '): ' +
+        visibleTools + ' tool(s), ' + visibleIslands + ' island(s), ' + visibleHooks + ' hook(s) emphasized.';
+    }
+  }
+
+  layerBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      activeLayer = b.getAttribute('data-layer-filter');
+      applyFilters();
+    });
+  });
+  catBtns.forEach(function(b){
+    b.addEventListener('click', function(){
+      activeCat = b.getAttribute('data-cat-filter');
+      applyFilters();
+    });
+  });
+
+  tools.forEach(function(n){
+    function toggle(moveFocus){
+      if(n.getAttribute('aria-pressed')==='true'){clear();status.textContent='';}
+      else{
+        focusTool(n.getAttribute('data-tool'), n.getAttribute('data-tool'));
+        showToolDetail(n, !!moveFocus);
+      }
+    }
+    n.addEventListener('click', function(){ toggle(false); });
     n.addEventListener('keydown', function(ev){
-      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle();}
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();toggle(true);}
       if(ev.key==='Escape'){clear();status.textContent='';}
     });
   });
@@ -477,8 +674,9 @@ def build() -> str:
       + '(codec or autoplay blocked in this runtime).';
   }
   hooks.forEach(function(n){
-    function play(){
+    function play(moveFocus){
       var slug = n.getAttribute('data-slug');
+      showHookDetail(n, !!moveFocus);
       var v = document.getElementById('am-vid-'+slug);
       vids.forEach(function(x){x.pause();x.classList.remove('am-playing');});
       if(!v){status.textContent = slug + ' selected.';return;}
@@ -492,9 +690,9 @@ def build() -> str:
       v._amto = setTimeout(function(){ if(v.currentTime===0){degrade(v,slug);} }, 3500);
       document.getElementById('am-player').scrollIntoView({block:'nearest'});
     }
-    n.addEventListener('click', play);
+    n.addEventListener('click', function(){ play(false); });
     n.addEventListener('keydown', function(ev){
-      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play();}
+      if(ev.key==='Enter'||ev.key===' '){ev.preventDefault();play(true);}
     });
   });
   /* wave89: badge rows -> clip-preview cards. Pointer users get the card on
@@ -595,6 +793,46 @@ h1{font-size:24px;margin:6px 0 2px}
 .exec-summary p{margin:0 0 8px;line-height:1.6}
 .tw{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
 .tw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.am-filt-off{opacity:.14}
+.am-lit>.am-node{stroke:var(--accent);stroke-width:2.4}
+.am-head{fill:var(--txt);font-size:14px;font-weight:700;letter-spacing:.4px}
+/* Layer & component filter chips */
+.am-toolbar{display:grid;gap:10px;margin:14px 0 8px;padding:12px 14px;background:var(--panel);
+border:1px solid var(--line);border-radius:12px}
+.am-filt-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+.am-filt-lbl{font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+color:var(--sub);margin-right:4px;white-space:nowrap}
+.am-chipbtn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;
+min-width:44px;padding:8px 14px;border-radius:999px;border:1px solid var(--line);
+background:#1a2230;color:var(--txt);font:600 13px/1.2 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+cursor:pointer}
+.am-chipbtn:hover{border-color:var(--accent);background:#202c3d}
+.am-chipbtn:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.am-chipbtn[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:#0b0d12}
+/* Interactive node detail panel */
+#am-detail{margin:12px 0 0;padding:16px 18px;background:#101722;border:1px solid var(--accent);
+border-left:4px solid var(--accent);border-radius:12px}
+#am-detail[hidden]{display:none}
+#am-detail:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.am-detail-head{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.am-detail-kicker{font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;
+color:var(--accent);margin:0 0 2px}
+#am-detail-title{font-size:19px;margin:0;color:var(--txt)}
+.am-detail-close{min-height:44px;min-width:44px;padding:8px 14px;border-radius:8px;
+border:1px solid var(--line);background:#1a2230;color:var(--txt);font:600 13px/1.2 inherit;cursor:pointer}
+.am-detail-close:hover,.am-detail-close:focus-visible{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:2px}
+.am-detail-meta{margin:0 0 12px;color:var(--sub);font-size:14px}
+.am-detail-links{display:flex;flex-wrap:wrap;gap:8px}
+.am-detail-subhead{flex-basis:100%;margin:6px 0 0;font-size:11.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:var(--sub)}
+.am-detail-link{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;
+border-radius:8px;border:1px solid var(--line);background:#1a2230;color:var(--accent);
+text-decoration:none;font-size:13px;font-weight:600}
+.am-detail-link:hover,.am-detail-link:focus-visible{border-color:var(--accent);text-decoration:underline;
+outline:2px solid var(--accent);outline-offset:2px}
+.am-detail-btn{display:inline-flex;align-items:center;min-height:44px;padding:8px 13px;
+border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:#0b0d12;
+font:600 13px/1.2 inherit;cursor:pointer}
+.am-detail-btn:hover,.am-detail-btn:focus-visible{background:#7df3e0;outline:2px solid var(--accent);outline-offset:2px}
 .am-crumb{color:var(--accent)}
 .am-crumb a{color:var(--accent)}
 figure{margin:16px 0;border:1px solid var(--line);border-radius:14px;
@@ -733,6 +971,38 @@ highlight exactly its islands and hooks; click a hook to play the file from
 <code>site/oss-suite-data.js</code> and <code>site/media/hooks/hooks.json</code>
 &mdash; no hand-maintained numbers, no CDN, fully offline.</p>
 <div id="am-status" role="status" aria-live="polite"></div>
+<div class="am-toolbar" aria-label="Filter diagram by layer and category">
+  <div class="am-filt-row" role="group" aria-label="Filter by architecture layer">
+    <span class="am-filt-lbl">Layer</span>
+    <button type="button" class="am-chipbtn" data-layer-filter="all" aria-pressed="true">All layers</button>
+    <button type="button" class="am-chipbtn" data-layer-filter="tools" aria-pressed="false">OSS tools (8)</button>
+    <button type="button" class="am-chipbtn" data-layer-filter="islands" aria-pressed="false">Explorer islands (14)</button>
+    <button type="button" class="am-chipbtn" data-layer-filter="hooks" aria-pressed="false">H3 hooks (4)</button>
+  </div>
+  <div class="am-filt-row" role="group" aria-label="Filter by component category">
+    <span class="am-filt-lbl">Category</span>
+    <button type="button" class="am-chipbtn" data-cat-filter="all" aria-pressed="true">All categories</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="Tracing" aria-pressed="false">Tracing</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="Grounding" aria-pressed="false">Grounding</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="Video" aria-pressed="false">Video</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="World model" aria-pressed="false">World model</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="Judge" aria-pressed="false">Judge</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="Performance" aria-pressed="false">Performance</button>
+    <button type="button" class="am-chipbtn" data-cat-filter="Security" aria-pressed="false">Security</button>
+  </div>
+</div>
+<div id="am-status" role="status" aria-live="polite"></div>
+<aside id="am-detail" role="region" aria-labelledby="am-detail-title" tabindex="-1" hidden>
+  <div class="am-detail-head">
+    <div>
+      <p class="am-detail-kicker" id="am-detail-kicker">Node details</p>
+      <h2 id="am-detail-title">Select a node</h2>
+    </div>
+    <button type="button" class="am-detail-close" id="am-detail-close" aria-label="Close node details">Close (Esc)</button>
+  </div>
+  <p class="am-detail-meta" id="am-detail-meta"></p>
+  <div class="am-detail-links" id="am-detail-links"></div>
+</aside>
 <figure>
 <svg viewBox="0 0 {W} {H}" role="group" data-crossings-before="{x_before + h_before}" data-crossings-after="{x_after + h_after}" aria-label="Architecture diagram: {len(tools)} OSS tools linked to {len(island_pos)} explorer islands and {len(h3)} rendered H3 hooks">
 {col_heads}
