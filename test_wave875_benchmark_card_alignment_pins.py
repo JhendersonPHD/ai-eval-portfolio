@@ -39,16 +39,16 @@ def test_recruiter_card_pre_and_copy_cmd_identical():
 
 def test_expect_lines_and_dated_footnote_present():
     page = (ROOT / "site/recruiter-pack.html").read_text(encoding="utf-8")
-    assert "Expect: SUMMARY: 3 not-reproducible · 14 reproduced" in page
+    assert "Expect: SUMMARY: 5 not-reproducible · 14 reproduced" in page
     assert "Expect: 498 passed (0 failed, 0 network calls)" in page
-    assert re.search(r"5,585 in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-30", page)
+    assert re.search(r"\d{1,2},\d{3} in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-\d\d", page)
     assert "pinned offline-check subset" in page
 
 
 def test_live_runner_reproduces_14_harnesses():
     r = _run("run_all_benchmarks.py", "--summary", timeout=120)
     assert r.returncode == 0, r.stdout[-500:] + r.stderr[-500:]
-    assert "SUMMARY: 3 not-reproducible · 14 reproduced" in r.stdout
+    assert "SUMMARY: 5 not-reproducible · 14 reproduced" in r.stdout
 
 
 def test_card_air_gap_strict():

@@ -23,5 +23,5 @@ def test_all_cards_at_live_count():
     for page in PAGES:
         html = (ROOT / page).read_text(encoding="utf-8")
         assert re.search(r"\d{1,2},\d{3} in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-\d\d", html), page
-        assert "SUMMARY: 3 not-reproducible" in html and "14 reproduced" in html, page
-    assert check_root(ROOT) == {p: [] for p in PAGES}
+        assert "SUMMARY: 5 not-reproducible" in html and "14 reproduced" in html, page
+    assert check_root(ROOT) == {p: [] for p in [*PAGES, "site/recruiter-benchmark-card.html"]}

@@ -86,3 +86,8 @@ Scanned all text files under `site/` (excluding `data:image/` base64 lines) for 
   - Modified reports/screenshots/HTML from active workers: `notes/wave86/*`, `notes/wave89/*`, `reports/*-audit.{md,json}`, `reports/release-notes.md`, `runs/prompt-flakiness-matrix/flakiness_matrix.md`, `runs/wave386..wave392/*`, `site/index.html`, `site/eval-reproduction-guide.html`, `site/proof-matrix.html`, `site/recruiter-pack.html`, etc.
   - Untracked worker artifacts: `.proof/`, `report.json`, `reports/*`, `runs/agent-eval-pareto-frontier/`, `runs/mobile-390-*-w242/`, `scripts/*_cli.py`, `state/qa/`, `tools/.ctod_tmp_*.json`, `w181-p5*.json`, etc.
   - None of these files were overwritten, reset, or included in the local `git commit --only` commit.
+
+> **Correction (W421, 2026-12-30):** the `SUMMARY: 3 not-reproducible` line above is a
+> stale capture. The live runner now discloses `CS 05`/`CS 06` as aggregate-only stubs
+> (added at W882); current output is `SUMMARY: 5 not-reproducible · 14 reproduced`.
+> `scripts/check_stub_disclosure_parity.py` gates card/stats/chip claims against the runner.
