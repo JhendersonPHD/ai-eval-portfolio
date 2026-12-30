@@ -80,6 +80,16 @@ Replaced prose-only LLM supervision (which rejected completed work 23x in a row)
 Replaced prose-only LLM supervision (which rejected completed work 23x in a row) with a mechanical disk verifier and hash-chained append-only ledger (5,522 events): 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging. | https://jonathonhendersonphd.com/multi-agent-falsification-gates.html</pre>
   </details>
 </div></header>
+ <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> replacing prose-only LLM supervision with a mechanical disk verifier and a hash-chained append-only ledger (5,522 events) gives a 100% hallucination catch rate with 0% false rejections — and an explicit 42.14% UNKNOWN band instead of forced guesses.</p>
+    <p><strong>What:</strong> replaced an LLM supervisor that rejected completed work 23x in a row with a mechanical verifier that checks the disk, plus a hash-chained append-only ledger, and measured catch rate, false rejections, and queue wait.</p>
+    <p><strong>Evidence:</strong> 100% hallucination catch rate, 0% false rejections, explicit 42.14% UNKNOWN band, and 10x lower queue wait via aging, over a 5,522-event hash-chained ledger.</p>
+    <p><strong>So what:</strong> a verifier that reads the disk cannot hallucinate completion; the UNKNOWN band is the honest middle — work that is neither proven nor disproven, instead of a forced yes/no.</p>
+    <p><strong>Boundary:</strong> 5,522 events on this fleet's ledger; the 42.14% UNKNOWN band is a property of this workload, not a universal constant.</p>
+    <p><strong>Next:</strong> re-run <code>python3 run_all_benchmarks.py --only cs11</code> to regenerate the committed artifact.</p>
+  </section>
+
 
 <section class="video-explainer"><div class="wrap">
   <video poster="media/videos/multi-agent-falsification-gates-30s.webp" preload="none" controls playsinline width="1280" height="720">
