@@ -127,6 +127,7 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
   <article class="study">
     <section class="exec-summary" aria-labelledby="exec">
       <h2 id="exec">In 15 seconds</h2>
+      <p><strong>Bottom line:</strong> One flag (<code>--kv-unified</code>) expands cache 8&times; (24,576 &rarr; 196,608 tokens, 8 slots) at +0.00&nbsp;GiB extra VRAM.</p>
       <p><strong>What:</strong> One key-value cache flag (<code>--kv-unified</code>) lets a Vulkan inference server keep eight conversation slots alive. Memory does not grow.</p>
       <p><strong>Evidence:</strong> Cache capacity rises from 24,576 to 196,608 tokens across 8 slots. Decode holds 40.78 tokens per second. Extra VRAM is +0.00&nbsp;GiB. The server recovers cleanly after a crash.</p>
       <p><strong>Boundary:</strong> Measured on one 32&nbsp;GB Vulkan host &mdash; not a multi-node or CUDA claim.</p>
