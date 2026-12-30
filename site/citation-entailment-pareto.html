@@ -58,7 +58,11 @@
 
   <section class="exec-summary" aria-labelledby="exec">
     <h2 id="exec">Executive Summary</h2>
-    <p>A search/RAG answer is only as good as the claims it cites — and <em>more retrieved context is not automatically better context</em>. This study fixes a deterministic lexical entailment proxy over 4 cached search_hub queries (32 passages), scores 24 answer claims (16 gold verbatim from their entailing passage, 8 planted never entailed) at every retrieval depth d=1..8, and traces the accuracy–latency–token Pareto frontier. Stdlib-only, deterministic: two consecutive builds are byte-identical (md5 <code>5f1caeabc62c09663bda5f7327c2038c</code>).</p>
+    <p>A search/RAG answer is only as good as the claims it cites — and <em>more retrieved context is not automatically better context</em>. This study fixes a deterministic lexical-entailment proxy over 4 cached queries (32 passages), scores 24 claims (16 gold, 8 planted) at depths d=1..8, and traces the accuracy–latency–token Pareto frontier. Stdlib-only, deterministic: two builds are byte-identical (md5 <code>5f1caeabc62c09663bda5f7327c2038c</code>).</p>
+    <p><strong>What:</strong> A deterministic lexical-entailment proxy scores 24 claims (16 gold, 8 planted) at depths d=1..8 over 4 cached queries, tracing the Pareto frontier.</p>
+    <p><strong>Evidence:</strong> Gold recall reaches 1.0 only at d=8; frontier skips d2–d4; unsupported-claim floor bottoms at 8/24 = 0.3333.</p>
+    <p><strong>So what:</strong> Depths 2–4 pay +64% latency for no accuracy gain.</p>
+    <p><strong>Boundary:</strong> Lexical proxy, 4 cached queries, stdlib-only; not neural or live search.</p>
     <ul>
       <li><strong>Recall saturates only at full depth:</strong> gold-claim recall climbs <strong>0.125 → 1.0</strong> from d=1 to d=8; at d=1 only the two rank-0 supports are citable.</li>
       <li><strong>Graded accuracy is not monotone in depth:</strong> three planted claims leak past the citation threshold on <em>distractor</em> passages (<code>q1p2@p1 0.333</code>, <code>q2p1@p2 0.700</code>, <code>q4p1@p2 0.429</code>) and pin accuracy at 0.125 → 0.0 → 0.125 through d=4 while latency grows <strong>+64%</strong>.</li>
