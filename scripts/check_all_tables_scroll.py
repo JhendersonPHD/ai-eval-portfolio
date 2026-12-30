@@ -31,11 +31,22 @@ def issues_for(text, page):
             out.append(f"{page}: bare <table> at offset {m.start()} (no focusable labelled scroll region)")
     ei = text.find('id="exec"')
     if ei >= 0:
-        zone = text[ei:ei + 1500]
+        close = text.find("</h2>", ei)
+        nxt = text.find("<h2", close + 5) if close > 0 else -1
+        zone = text[ei:nxt if nxt > 0 else ei + 4000]
         if "<strong>What:</strong>" not in zone and "In one sentence:" not in zone:
             out.append(f"{page}: exec lead lacks plain-language What:/In-one-sentence lead")
         if "GlassThorn" in zone or RFC1918_RE.search(zone):
             out.append(f"{page}: exec zone breaks L2/L3 air-gap")
+        # W897: exec sections must be structured (What + Evidence + So what
+        # or Bottom line) and stay scannable (<= 320 words in the zone).
+        if "<strong>Evidence:</strong>" not in zone:
+            out.append(f"{page}: exec lacks Evidence: marker")
+        if "<strong>So what:</strong>" not in zone and "<strong>Bottom line:</strong>" not in zone:
+            out.append(f"{page}: exec lacks So what:/Bottom line: marker")
+        plain = re.sub(r"<[^>]+>", " ", zone)
+        if len(re.sub(r"\s+", " ", plain).split()) > 320:
+            out.append(f"{page}: exec zone over 320 words (wall of text)")
     return out
 
 
