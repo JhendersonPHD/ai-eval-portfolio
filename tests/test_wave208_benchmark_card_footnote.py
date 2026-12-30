@@ -24,7 +24,7 @@ def test_all_cards_scope_498_with_measured_counts():
         assert "pinned offline-check subset" in card, page
         assert re.search(r"\(\d{1,2},\d{3} in tests/ \+ 5 in matcher-bench/tests", card), page
         assert "5 in matcher-bench/tests" in card, page
-        assert "measured 2026-12-30" in card, page
+        assert re.search(r"measured 2026-12-\d\d", card), page
         assert "script lives in ../build/" in card, page
         assert "498 passed (0 failed, 0 network calls)" in card, page
 

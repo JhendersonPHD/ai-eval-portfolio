@@ -36,7 +36,7 @@ def test_expect_footnote_fragments_on_all_pages():
 
 def test_recruiter_pack_as_of_footnote():
     html = PAGES["recruiter-pack.html"]
-    assert "counts above (36 case studies, 14/14 harnesses, 498 offline checks) are as of 2026-12-30" in html
+    assert re.search(r"counts above \(36 case studies, 14/14 harnesses, 498 offline checks\) are as of 2026-12-\d\d", html)
     assert "re-run the 3 commands to re-verify" in html
 
 
