@@ -10,7 +10,7 @@ GOOD = """<section id="audit-90s">
 <pre>python3 run_all_benchmarks.py --summary</pre>
 <p>Expect: <code>SUMMARY: 3 not-reproducible &middot; 14 reproduced</code> &middot; <code>498 passed (0 failed, 0 network calls)</code></p>
 <button data-copy-cmd="python3 run_all_benchmarks.py --summary">Copy</button>
-<p>Footnote: 5,523 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30</p>
+<p>Footnote: 498 is the pinned offline-check subset verified 2026-12-30; 5,523 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30</p>
 </section><main></main>"""
 
 

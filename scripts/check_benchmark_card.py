@@ -44,6 +44,12 @@ def check_page(text):
     m = COUNT_RE.search(zone)
     if not m:
         issues.append("footnote collect-count (N in tests/ + M in tests/, measured DATE) missing")
+    else:
+        pinned = re.search(r"498 is the pinned offline-check subset verified (\d{4}-\d{2}-\d{2})", zone)
+        if not pinned:
+            issues.append("footnote pinned-subset verified date missing")
+        elif pinned.group(1) != m.group(3):
+            issues.append(f"pinned-subset verified date {pinned.group(1)} != collect measured date {m.group(3)}")
     pres = [html.unescape(re.sub(r'</?code>', '', p)).strip() for p in PRE_RE.findall(card)]
     copies = [html.unescape(c).strip() for c in COPY_RE.findall(card)]
     if not pres or not copies:
