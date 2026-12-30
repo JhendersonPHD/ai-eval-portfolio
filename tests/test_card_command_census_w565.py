@@ -74,31 +74,50 @@ def test_footnote_census_is_not_mistaken_for_a_claim():
 
 # --------------------------------------------------------------- classification
 
-def test_claim_matching_the_pasted_command_is_reproduced():
-    """Bare `pytest -q` collects the root census, so a claim equal to it is
-    what a recruiter would actually see."""
+def test_claim_equal_to_a_census_is_only_a_necessary_match():
+    """Bare `pytest -q` collects the root census. A claim equal to it is
+    CONSISTENT, not proven: skips/xfail/errors make passed < collected, so only
+    W415 --with-pytest can confirm the exact number."""
     page = card(passed="23,527")
-    assert gate.classify(claims(page), CENSUS)[0][0] == "REPRODUCED"
+    assert gate.classify(claims(page), CENSUS)[0][0] == "CENSUS-MATCH"
 
 
-def test_claim_matching_both_legs_summed_is_reproduced():
+def test_claim_matching_both_legs_summed_is_consistent():
     """cmd 2 prints two totals; the card may claim their sum."""
     page = card(passed="5,909")
-    assert gate.classify(claims(page), CENSUS)[0][0] == "REPRODUCED"
+    assert gate.classify(claims(page), CENSUS)[0][0] == "CENSUS-MATCH"
+
+
+def test_claim_above_every_census_is_impossible():
+    """passed <= collected always, so a claim above the largest card census
+    (including both sums) cannot come out of any paste."""
+    page = card(passed="23,533")
+    verdict, detail = gate.classify(claims(page), CENSUS)[0]
+    assert verdict == "IMPOSSIBLE"
+    assert "23,532" in detail  # max = root + matcher-bench leg
+
+
+def test_impossible_wins_over_a_pinned_disclosure():
+    """A page may call a number pinned and still print one no command could
+    ever produce; the arithmetic verdict must not be masked by the prose."""
+    page = card(passed="99,999", pinned="<p>99,999 is the pinned offline-check subset.</p>")
+    assert gate.classify(claims(page), CENSUS)[0][0] == "IMPOSSIBLE"
 
 
 def test_disclosed_pinned_subset_is_reported_not_failed():
     page = card(pinned="<p>498 is the pinned offline-check subset only.</p>")
     verdicts = [v for v, _ in gate.classify(claims(page), CENSUS)]
     assert verdicts == ["PINNED"]
+    assert "IMPOSSIBLE" not in verdicts
 
 
-def test_undisclosed_unselectable_claim_is_unreproducible():
-    """The real failure mode: a number no card command can print, presented as
-    the command's output, with no pinned disclosure anywhere on the page."""
+def test_undisclosed_unselectable_claim_is_reported_not_failed():
+    """A number below the census but matching no scope may still be reachable
+    (a suite with skips prints fewer passes than it collects), so it is
+    reported, not failed — no card command is scoped to produce it."""
     page = card(passed="498", pinned="")
     verdict, detail = gate.classify(claims(page), CENSUS)[0]
-    assert verdict == "UNREPRODUCIBLE"
+    assert verdict == "UNSELECTABLE"
     assert "498" in detail
 
 
@@ -121,15 +140,29 @@ def test_check_exit_status_and_page_coverage(tmp_path, monkeypatch):
     lines, status = gate.check(root=tmp_path)
     assert status == 0, lines
     assert sum(1 for line in lines if "passed 498" in line) == len(gate.PAGES)
+    assert all("REPRODUCED" not in line for line in lines)
 
 
-def test_check_fails_on_an_unreproducible_claim(tmp_path, monkeypatch):
+def test_check_fails_only_on_an_impossible_claim(tmp_path, monkeypatch):
+    (tmp_path / "site").mkdir()
+    for name in gate.PAGES:
+        (tmp_path / name).write_text(card(passed="23,533"), encoding="utf-8")
+    monkeypatch.setattr(gate, "live_census", lambda root, timeout: CENSUS)
+    lines, status = gate.check(root=tmp_path)
+    assert status == 1, lines
+    assert sum(1 for line in lines if line.startswith("IMPOSSIBLE")) == len(gate.PAGES)
+
+
+def test_check_stays_green_on_an_unselectable_claim(tmp_path, monkeypatch):
+    """498-style claims are reported but must not fail the run: the census
+    cannot prove them false, only unselectable."""
     (tmp_path / "site").mkdir()
     for name in gate.PAGES:
         (tmp_path / name).write_text(card(pinned=""), encoding="utf-8")
     monkeypatch.setattr(gate, "live_census", lambda root, timeout: CENSUS)
-    _lines, status = gate.check(root=tmp_path)
-    assert status == 1
+    lines, status = gate.check(root=tmp_path)
+    assert status == 0, lines
+    assert any("UNSELECTABLE" in line for line in lines)
 
 
 def test_uncollectable_scope_is_an_error_not_a_zero(tmp_path, monkeypatch):

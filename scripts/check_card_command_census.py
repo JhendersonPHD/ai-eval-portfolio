@@ -1,30 +1,34 @@
 #!/usr/bin/env python3
-"""Card numbers vs the collection census of the command they document (W565).
+"""Card "<N> passed" claims vs the collection census (W565).
 
 check_card_expect_reproducible.py (W415) answers "does the Expect line come out
 of the command?" by RUNNING the suite, which takes minutes, so in practice the
-"<N> passed" claim is skipped (NOT-RUN) every wave. This gate answers the same
-question in seconds using `--collect-only`: for a green suite the count a
-`pytest -q` paste prints is the count it collects, so the census is an exact,
-cheap falsifier for any "<N> passed" claim sitting next to a pytest command.
+"<N> passed" claim is skipped (NOT-RUN) every wave. This gate is the cheap
+NECESSARY-condition check: `pytest -q` can never report more passes than it
+collects, so a claim larger than the census of every command on the card is
+falsified in ~50 s without running anything.
 
-For every numeric claim on the five benchmark-card pages it reports one of:
+Verdicts per numeric claim on the five card pages:
 
-  REPRODUCED     a command on the card collects exactly that many tests
-  PINNED         no card command selects that subset, AND the page says so
-                 ("N is the pinned offline-check subset ..."). Honest, but the
-                 number is a dated constant, not something a paste reproduces.
-  UNREPRODUCIBLE no card command selects that subset and the page presents it
-                 as the command's output. This is the failure mode: a recruiter
-                 pastes the command and gets a different number.
+  IMPOSSIBLE     n exceeds the census of every card command (and every sum of
+                 the two legs of cmd 2). passed <= collected always, so no
+                 paste can produce n. This is the only failing verdict.
+  CENSUS-MATCH   n equals some card command's census. Necessary, NOT
+                 sufficient: skips, xfail and errors make passed < collected.
+                 Confirming the exact number still needs W415 --with-pytest.
+  PINNED         n matches no census, but the page discloses it as a pinned
+                 subset ("N is the pinned offline-check subset ...").
+  UNSELECTABLE   n matches no census and the page does not disclose it. The
+                 number may still be reachable (a suite with skips prints
+                 fewer passes than it collects), so this is reported, not
+                 failed — it means no card command is scoped to produce it.
 
-Exit 0 = no UNREPRODUCIBLE claim. A PINNED claim does not fail the run; it is
-reported so the drift is visible instead of silent.
+Exit 0 = no IMPOSSIBLE claim. Everything else is reported so the drift is
+visible instead of silent. Footnote-census staleness ("N in tests/ + M in
+matcher-bench/tests") is NOT checked here: check_benchmark_card.py --live owns
+it and already fails on it.
 
-Footnote-census staleness ("N in tests/ + M in matcher-bench/tests") is NOT
-checked here: check_benchmark_card.py --live owns it and already fails on it.
-
-Stdlib only. Runs three `--collect-only` passes (~1 min).
+Stdlib only. Runs three `--collect-only` passes (~50 s).
 """
 from __future__ import annotations
 
@@ -100,22 +104,28 @@ def live_census(root: Path, timeout: int) -> dict[str, int]:
 def classify(claims: dict, census: dict[str, int]) -> list[tuple[str, str]]:
     """One (verdict, detail) per distinct claim on a page."""
     lines: list[tuple[str, str]] = []
-    selectable = set(census.values())
     # `pytest -q && pytest -q matcher-bench/tests` prints two totals; a claim
     # may legitimately be either leg or their sum.
-    selectable.add(census["root"] + census["matcher-bench/tests"])
-    selectable.add(census["tests/"] + census["matcher-bench/tests"])
+    candidates = set(census.values())
+    candidates.add(census["root"] + census["matcher-bench/tests"])
+    candidates.add(census["tests/"] + census["matcher-bench/tests"])
+    ceiling = max(candidates)
 
     for n in sorted(claims["passed"]):
-        if n in selectable:
-            lines.append(("REPRODUCED", f"passed {n:,} matches a card command's census"))
+        if n > ceiling:
+            lines.append(("IMPOSSIBLE", f"passed {n:,} exceeds every card "
+                                        f"command census (max {ceiling:,}); "
+                                        "passed <= collected always"))
+        elif n in candidates:
+            lines.append(("CENSUS-MATCH", f"passed {n:,} equals a card command's "
+                                          "census (necessary, not sufficient)"))
         elif n in claims["pinned"]:
-            lines.append(("PINNED", f"passed {n:,} is not selectable by any card "
-                                    "command; page discloses it as a pinned subset"))
+            lines.append(("PINNED", f"passed {n:,} matches no card command census; "
+                                    "page discloses it as a pinned subset"))
         else:
-            lines.append(("UNREPRODUCIBLE",
-                          f"passed {n:,} is not selectable by any card command "
-                          f"(census: {census}) and is not disclosed as pinned"))
+            lines.append(("UNSELECTABLE", f"passed {n:,} matches no card command "
+                                          f"census (max {ceiling:,}) and is not "
+                                          "disclosed as pinned"))
     return lines
 
 
@@ -131,7 +141,7 @@ def check(root: Path = ROOT, timeout: int = 600) -> tuple[list[str], int]:
     for name, text in pages.items():
         for verdict, detail in classify(page_claims(text), census):
             lines.append(f"{verdict:<14}{name}: {detail}")
-            if verdict == "UNREPRODUCIBLE":
+            if verdict == "IMPOSSIBLE":
                 status = 1
     return lines, status
 
