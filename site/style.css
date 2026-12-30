@@ -466,6 +466,13 @@ h2{font-size:clamp(24px,3.2vw,33px);letter-spacing:-.025em;margin:0 0 12px;font-
   .tw thead th:first-child{left:0;z-index:3;
     box-shadow:inset -1px 0 0 var(--line)}
   .exec-summary>p:first-of-type{font-size:15.5px}
+  /* W610: .tw had no max-width clamp (unlike .ocm-wrap) and no touch-action,
+     so a wide table could force page-level horizontal scroll and vertical
+     page swipes were captured by the scrollport. Clamp to the container and
+     let both axes scroll natively. Exec-summary box (1638) keeps its
+     16px/18px padding on phones; tighten it so the lead stays readable. */
+  .tw{max-width:100%;touch-action:pan-x pan-y}
+  .exec-summary{margin:16px 0;padding:12px 14px}
 }
 /* W391 (2026-12-29): every case-study data table now ships a visible
    <caption class="tw-cap"> as the table's first child. Without a rule the
