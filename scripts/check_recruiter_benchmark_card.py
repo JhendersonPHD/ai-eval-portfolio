@@ -60,6 +60,14 @@ def check_page(text, reference_text):
         issues.append(f"expected exactly one <pre> command block, found {len(pres)}")
     elif [ln for pre in pres for ln in pre.splitlines() if ln.strip()] != COMMANDS:
         issues.append("command block differs from the shared 3 commands")
+    # W928: Copy-All button must copy exactly the displayed <pre>
+    # (W1378 law, previously only the 4 audit-90s pages). &#10; is the
+    # newline entity in the attribute; &amp; unescapes to &&.
+    copy = re.search(r'id="recruiter-card-copy-all"[^>]*data-copy-cmd="([^"]*)"', text)
+    if not copy:
+        issues.append("Copy-All button (id=recruiter-card-copy-all) missing")
+    elif pres and len(pres) == 1 and html.unescape(copy.group(1)).strip() != pres[0]:
+        issues.append("Copy-All data-copy-cmd differs from displayed <pre>")
     else:
         # W914: Expect/Footnote proximity, as on the four audit-90s
         # cards (check_benchmark_card.py) — presence alone let an
