@@ -20,24 +20,25 @@
 .bench-card table{width:100%;border-collapse:collapse}
 .bench-card th,.bench-card td{border:1px solid #888;padding:.4rem .6rem;text-align:left;vertical-align:top}
 .bench-card pre{overflow-x:auto;padding:.75rem;background:#111;color:#eee}
-.bench-card .scroll-region{overflow-x:auto}
+.bench-card .tw{margin:8px 0}
 @media print{.bench-card pre{background:#fff;color:#000}.bench-card a{color:#000;text-decoration:none}}
 </style>
 </head>
 <body>
 <main class="bench-card">
 <h1>Recruiter Benchmark Card</h1>
-<section aria-label="Executive summary">
-<h2>Executive summary</h2>
-<p>One page, three commands, one dated footnote. The same 3 commands and the same
-collect-count footnote appear on all four audit-90s cards (index, proof-matrix,
-recruiter-pack, eval-reproduction-guide); this card is the printable index to
-them, not a fifth copy of the snippet. The pinned offline-check subset is
-498 tests; bare collection counts more (see Footnote below).</p>
+<section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+<h2 id="exec">In 15 seconds</h2>
+<p><strong>Bottom line:</strong> One printable page for three verification commands and one dated footnote. The pinned offline-check subset is 498 tests, 0 network calls, verified 2026-12-30.</p>
+<p><strong>What:</strong> The printable index to the identical audit-90s benchmark card on all four audit-90s pages (index, proof-matrix, recruiter-pack, eval-reproduction-guide) — not a fifth copy of the snippet.</p>
+<p><strong>Evidence:</strong> <code>scripts/check_benchmark_card.py</code> checks all four pages for identical footnote, identical visible commands, and the live <code>SUMMARY:</code> Expect line.</p>
+<p><strong>Boundary:</strong> 498 is the pinned offline-check subset only; bare collection counts more (5,878 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30). L3 air-gap: no L2 lane names, no raw LAN addresses.</p>
+<p><strong>So what:</strong> A recruiter can re-run three commands and re-verify every count on this page without trusting a hand-written summary.</p>
+<p><strong>Next:</strong> Open the <a href="eval-reproduction-guide.html">eval reproduction guide</a> for the step-by-step run of the same three commands.</p>
 </section>
 <section aria-label="Where the card appears">
 <h2>Where the card appears</h2>
-<div class="scroll-region" tabindex="0" role="region" aria-label="Benchmark card locations table, scroll horizontally on small screens">
+<div class="tw" tabindex="0" role="region" aria-label="Benchmark card locations table, scroll horizontally on small screens">
 <table>
 <caption>Pages carrying the identical audit-90s benchmark card and footnote</caption>
 <thead><tr><th scope="col">Page</th><th scope="col">What it adds</th></tr></thead>
