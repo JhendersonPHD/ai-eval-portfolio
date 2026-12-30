@@ -16,6 +16,11 @@ PAGES = ["site/index.html", "site/proof-matrix.html",
 CARD_RE = re.compile(r'<(?:div|section) id="audit-90s".*?(?=<section|<main|</main>)', re.S)
 COUNT_RE = re.compile(r"([\d,]+) in tests/ \+ (\d+) in matcher-bench/tests, measured (\d{4}-\d{2}-\d{2})")
 PRE_RE = re.compile(r'<pre[^>]*>(.*?)</pre>', re.S)
+EXPECTED_COMMANDS = (
+    "python3 run_all_benchmarks.py --summary",
+    "pytest -q && pytest -q matcher-bench/tests",
+    "python3 ../build/preflight_publish_audit.py --dry-run",
+)
 COPY_RE = re.compile(r'data-copy-cmd="([^"]+)"')
 
 def card_region(text):
@@ -64,6 +69,8 @@ def check_page(text):
         cmd_lines = [ln for pre in pres for ln in pre.splitlines() if ln.strip()]
         if len(cmd_lines) != 3:
             issues.append(f"card claims 3 commands but has {len(cmd_lines)} command lines")
+        elif cmd_lines != list(EXPECTED_COMMANDS):
+            issues.append(f"card commands differ from the pinned 3: {cmd_lines}")
         if "3 Commands" not in card:
             issues.append("card heading '3 Commands' missing")
         if "all 3 verification commands" not in card:
