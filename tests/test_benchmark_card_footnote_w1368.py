@@ -1,5 +1,5 @@
 """Wave 1368: all four benchmark-card footnotes carry one exact, current
-string — 498 subset verified 2026-12-30 and live collect 5,415 + 5.
+string — 498 subset verified 2026-12-30 and live collect 5,431 + 5.
 Prevents the 498 date drifting a day behind the collect count (w1364)."""
 import re
 from pathlib import Path
@@ -10,12 +10,12 @@ PAGES = ("index.html", "proof-matrix.html", "eval-reproduction-guide.html",
          "recruiter-pack.html")
 FOOTNOTE = ("498 is the pinned offline-check subset verified 2026-12-30; "
             "bare <code>pytest -q</code> collects more "
-            "(5,415 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30)")
+            "(5,431 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30)")
 
 def test_all_four_pages_share_exact_footnote():
     pat = re.compile(r"498 is the pinned offline-check subset verified 2026-12-30"
                      r"(?:;| &mdash;) bare <code>pytest -q</code> collects more "
-                     r"\(5,415 in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-30\)")
+                     r"\(5,431 in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-30\)")
     for name in PAGES:
         html = (SITE / name).read_text(encoding="utf-8")
         assert pat.search(html), name
@@ -24,4 +24,4 @@ def test_all_four_pages_share_exact_footnote():
     for name in PAGES:
         html = (SITE / name).read_text(encoding="utf-8")
         m = re.search(r'audit90-note">(.*?)</p>', html, re.S)
-        assert m and "5,415 in tests/ + 5 in matcher-bench/tests" in m.group(1), name
+        assert m and "5,431 in tests/ + 5 in matcher-bench/tests" in m.group(1), name
