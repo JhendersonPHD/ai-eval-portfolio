@@ -20,9 +20,24 @@ def test_every_tw_is_focusable_region_with_label():
     assert offenders == [], offenders
 
 def test_tw_regions_carry_scroll_css():
-    # style.css pages get rules from the stylesheet; inline-style pages
-    # must carry them locally (W813/W817 set).
+    # style.css pages get rules from the stylesheet; other pages must carry
+    # them locally — inline <style> or a linked lab CSS file (W828:
+    # benchmark-promptdiff-telemetry-lab had only inline overflow-x on the
+    # wrappers and no .tw rule anywhere).
     for f in sorted(glob.glob(str(SITE / "*.html"))):
         t = open(f, encoding="utf-8", errors="ignore").read()
-        if re.search(r'<div[^>]*class="[^"]*\btw\b', t) and 'style.css' not in t:
-            assert re.search(r'\.tw\s*\{[^}]*overflow-x', t), Path(f).name
+        tags = re.findall(r'<div[^>]*class="[^"]*\btw\b[^"]*"[^>]*>', t)
+        if not tags or 'style.css' in t:
+            continue
+        if re.search(r'\.tw\s*\{[^}]*overflow-x', t):
+            continue
+        css_files = re.findall(r'<link[^>]*href="([^"]+\.css)"', t)
+        if any((Path(f).parent / href).is_file() and
+               re.search(r'\.tw\s*\{[^}]*overflow-x',
+                         open(Path(f).parent / href, encoding="utf-8",
+                              errors="ignore").read())
+               for href in css_files):
+            continue
+        # W218 pattern: every wrapper carries inline overflow-x:auto.
+        assert all('overflow-x:auto' in tag or 'overflow-x: auto' in tag
+                   for tag in tags), Path(f).name
