@@ -23,6 +23,6 @@ def test_footnote_counts_match_live_collect():
     live = _live_count()
     for page in PAGES:
         card = (ROOT / page).read_text(encoding="utf-8")
-        m = re.search(r"([\d,]+) in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-30", card)
+        m = re.search(r"([\d,]+) in tests/ \+ 5 in matcher-bench/tests, measured 2026-12-\d\d", card)
         assert m, f"{page}: footnote pattern missing"
         assert m.group(1) == live, f"{page}: footnote {m.group(1)} != live collect {live}"
