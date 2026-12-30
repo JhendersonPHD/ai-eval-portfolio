@@ -1688,6 +1688,14 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table) thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
   .exec-summary{padding:12px 14px;margin:16px auto}
 }
+/* Wave 321: mobile table scroll affordance — .tw already scrolls + fades
+   at <=640px (W547) but webkit shows no thumb; give it one, and let
+   exec-summary long tokens (hashes, paths) break instead of clipping. */
+@media (max-width:640px){
+  .tw::-webkit-scrollbar{height:8px}
+  .tw::-webkit-scrollbar-thumb{background:var(--line2);border-radius:4px}
+  .exec-summary{overflow-wrap:anywhere}
+}
 
 /* Wave 397: body{overflow-x:hidden} clips page-wide overflow at every width,
    so at 641-900px a table wider than the column got truncated with no scroll
