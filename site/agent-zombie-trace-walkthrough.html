@@ -104,7 +104,8 @@
     <p><strong>What:</strong> reads an OpenTelemetry spans JSONL export, flags loops of &ge; 3 consecutive same-name siblings that are all OK with output_tokens == 0, and renders a zero-CDN interactive span waterfall. Verdict ladder: zombie &gt; retry &gt; clean (exit codes 0/1/2/64).</p>
     <p><strong>Evidence:</strong> five-rule stall detector, 8/8 injected faults caught, recall 1.0; verdict ladder table below (rc 0 clean, 1 retry, 2 zombie, 64 usage).</p>
     <p><strong>So what:</strong> a green HTTP 200 is not proof of progress — token burn without output is invisible to status checks, so the loop itself has to be measured.</p>
-    <p><strong>Next:</strong> <code>agent-zombie-trace --fixture --out report.html</code> — re-run the fixture offline and check the verdict ladder against your own trace export.</p>
+    <p><strong>Boundary:</strong> Fixture-scoped: the numbers above are the bundled fixture, not a live run &mdash; re-run on your own data before generalising.</p>
+      <p><strong>Next:</strong> <code>agent-zombie-trace --fixture --out report.html</code> — re-run the fixture offline and check the verdict ladder against your own trace export.</p>
 </section>
 
 <section class="hk12" aria-labelledby="hk12-agent-zombie-trace">
