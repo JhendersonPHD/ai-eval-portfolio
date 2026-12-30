@@ -135,6 +135,36 @@
     if (el) el.textContent = msg;
   }
 
+  /* ---------- W929: skip-link feedback + reduced-motion note ---------- */
+  var SKIP_FEEDBACK_TEXT = "Skipped to accessibility workbenches — focus moved to the main landmark.";
+  var SKIP_MISSING_TEXT = "Skip link target not found — main landmark missing.";
+  var REDUCED_MOTION_NOTE = "Reduced motion preferred on this device: the @media (prefers-reduced-motion: reduce) guard applies (WCAG 2.3.3). The simulator below still shows the R1 baseline from reduced-motion-audit.json.";
+
+  function reducedMotionPreferred() {
+    return typeof window.matchMedia === "function" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  }
+
+  function reducedMotionNote() {
+    return reducedMotionPreferred() ? REDUCED_MOTION_NOTE : "";
+  }
+
+  function wireSkipLink() {
+    var skip = document.querySelector(".alm-skip");
+    if (!skip) return;
+    skip.addEventListener("click", function (ev) {
+      var target = document.querySelector(skip.getAttribute("href"));
+      if (!target) {
+        setStatus("lm-status", SKIP_MISSING_TEXT);
+        return;
+      }
+      ev.preventDefault();
+      target.setAttribute("tabindex", "-1");
+      target.focus();
+      setStatus("lm-status", SKIP_FEEDBACK_TEXT);
+    });
+  }
+
   function trunc(str, maxLen) {
     var t = String(str || "");
     return t.length > maxLen ? t.slice(0, maxLen - 1) + "\u2026" : t;
@@ -1122,6 +1152,9 @@
   });
 
   /* ---------- Initial Render ---------- */
+  wireSkipLink();
+  var motionNote = reducedMotionNote();
+  if (motionNote) setStatus("fm-status", motionNote);
   initSheetChips();
   renderLab1();
   renderLab2();
