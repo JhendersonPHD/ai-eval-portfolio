@@ -8,7 +8,7 @@ Copy-All data-copy-cmd attribute, the live SUMMARY Expect line, and no
 L2 air-gap leaks (GlassThorn / RFC1918) inside the card region.
 Stdlib only. Exit 0 = aligned, 1 = drift (prints one line per issue).
 """
-import argparse, html, json, re, sys
+import argparse, html, json, re, subprocess, sys
 from pathlib import Path
 
 PAGES = ["site/index.html", "site/proof-matrix.html",
@@ -40,14 +40,39 @@ def check_page(text):
         combined = "\n".join(pres)
         if combined not in copies:
             issues.append("no data-copy-cmd joins all visible <pre> commands in order")
-    if "SUMMARY: 3 not-reproducible" not in card or "14 reproduced" not in card:
-        issues.append("Expect SUMMARY line (3 not-reproducible / 14 reproduced) missing")
-    for leak in ("GlassThorn", "192.168."):
+    if "498 passed (0 failed, 0 network calls)" not in card:
+        issues.append("Expect 498 passed line missing")
+    for leak in ("GlassThorn", "192.168.", "10.0.", "172.16."):
         if leak in card:
             issues.append(f"L2 air-gap leak in card: {leak}")
     return issues, (m.groups() if m else None)
 
-def check_root(root):
+
+def check_commands(root):
+    """Every command path in the card must exist: run_all_benchmarks.py in
+    the repo root, preflight_publish_audit.py in ../build/ (the card's
+    third command runs from ai-eval-portfolio/, script lives in ../build/)."""
+    root = Path(root)
+    missing = []
+    if not (root / "run_all_benchmarks.py").is_file():
+        missing.append("run_all_benchmarks.py")
+    if not (root.parent / "build" / "preflight_publish_audit.py").is_file():
+        missing.append("../build/preflight_publish_audit.py")
+    return missing
+
+def _collect(root, target):
+    """Live pytest collection count for one target (slow by nature: ~10-25s)."""
+    r = subprocess.run([sys.executable, "-m", "pytest", "--collect-only", "-q", target],
+                       capture_output=True, text=True, cwd=str(root), timeout=300)
+    m = re.search(r"(\d+) tests? collected", r.stdout)
+    if not m:
+        raise RuntimeError(f"cannot read collected count for {target}: {r.stdout[-200:]!r}")
+    return int(m.group(1))
+
+def live_counts(root):
+    return _collect(root, "tests/"), _collect(root, "matcher-bench/tests")
+
+def check_root(root, live=None):
     root, results = Path(root), {}
     counts = set()
     for page in PAGES:
@@ -61,14 +86,30 @@ def check_root(root):
         results[page] = issues
     if len(counts) > 1:
         for page in results: results[page].append(f"collect-count footnote differs across cards: {sorted(counts)}")
+    if live is not None:
+        # Cross-page agreement is not truth: the stamped count rotted
+        # 5,325 -> 5,362 -> 5,365 inside one day (W1352/W1364 re-stamps)
+        # while every alignment gate stayed green. --live pins the footnote
+        # against what the checkout actually collects.
+        t, m = live
+        want = (f"{t:,}", str(m))
+        stale = sorted(c for c in counts if c[:2] != want)
+        if stale:
+            for page in results:
+                results[page].append(f"footnote collect-count {stale} is stale: live collect is {want[0]} in tests/ + {want[1]} in matcher-bench/tests")
+    for rel in check_commands(root):
+        for page in results:
+            results[page].append(f"card command path missing: {rel}")
     return results
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=Path(__file__).resolve().parents[1])
     ap.add_argument("--json", action="store_true")
+    ap.add_argument("--live", action="store_true",
+                    help="also run pytest --collect-only (~25-45s) and fail if the stamped footnote count no longer matches this checkout")
     args = ap.parse_args(argv)
-    results = check_root(args.root)
+    results = check_root(args.root, live=live_counts(args.root) if args.live else None)
     ok = all(not v for v in results.values())
     if args.json:
         print(json.dumps({"ok": ok, "pages": results}, indent=1))
