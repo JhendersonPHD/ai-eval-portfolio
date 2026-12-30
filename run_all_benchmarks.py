@@ -586,6 +586,16 @@ STUB_STUDIES = [
      "reason": "the vendored pipeline returns hardcoded aggregates instead of scoring examples, "
                "and its per-example scorers are incomplete. The published per-axis rates and the "
                "triage report are documented; the raw per-example outputs were not vendored."},
+    {"id": "cs05", "study": "CS 05", "name": "Running an eval pipeline in production: the gate that was always passing",
+     "run": "eval-pipeline-production",
+     "reason": "gate_audit.py needs the owner's private corpus config (--config) and the local judge "
+               "server; the corpus images are not published. The 2x2 factorial aggregates and the "
+               "golden set are committed; the arms cannot be re-judged offline here."},
+    {"id": "cs06", "study": "CS 06", "name": "Golden-set construction",
+     "run": "eval-pipeline-production",
+     "reason": "golden_set.jsonl is committed and auditable, but rebuilding it needs the same "
+               "private corpus config and judge server as CS 05. The committed golden set and "
+               "label validation are the artifact; no offline rebuild is claimed."},
 ]
 
 
@@ -816,23 +826,40 @@ def _parse_analysis_stdout(stdout: str) -> dict | None:
 # --------------------------------------------------------------------------
 # Reporting
 # --------------------------------------------------------------------------
+def _only_ids(only: str | None) -> set[str] | None:
+    """Normalize --only: comma-separated ids, cs08/cs09 alias cs08_09."""
+    if not only:
+        return None
+    ids = set()
+    for raw in only.split(","):
+        raw = raw.strip()
+        if raw in ("cs08", "cs09"):
+            raw = "cs08_09"
+        if raw:
+            ids.add(raw)
+    return ids or None
+
+
 def run_all(only: str | None = None) -> list[dict]:
     rows: list[dict] = []
+    wanted = _only_ids(only)
 
     for spec in BENCHMARKS:
-        if only and spec["id"] != only:
+        if wanted is not None and spec["id"] not in wanted:
             continue
         out = run_harness(spec)
         rows.append({"spec": spec, "out": out, "kind": "harness"})
 
     for spec in ANALYSIS_BENCHMARKS:
-        if only and spec["id"] != only:
+        if wanted is not None and spec["id"] not in wanted:
             continue
         out = run_analysis(spec)
         rows.append({"spec": spec, "out": out, "kind": "analysis"})
 
-    if not only:
+    if wanted is None or wanted & {s["id"] for s in STUB_STUDIES}:
         for spec in STUB_STUDIES:
+            if wanted is not None and spec["id"] not in wanted:
+                continue
             rows.append({"spec": spec, "out": {"status": "not-reproducible",
                                               "note": spec["reason"]},
                          "kind": "stub"})
@@ -954,6 +981,15 @@ def main() -> int:
         for spec in STUB_STUDIES:
             print(f"  {spec['id']:<8} {spec['study']:<12} {spec['name']}")
         return 0
+
+    if args.only:
+        wanted = _only_ids(args.only)
+        known = {s["id"] for s in BENCHMARKS + ANALYSIS_BENCHMARKS + STUB_STUDIES}
+        unknown = sorted(wanted - known)
+        if unknown:
+            print(f"unknown benchmark id(s): {', '.join(unknown)}", file=sys.stderr)
+            print("available: " + ", ".join(sorted(known)), file=sys.stderr)
+            return 2
 
     raw = run_all(args.only)
     rows = [build_row(item["spec"], item["out"]) for item in raw]
