@@ -37,12 +37,29 @@ def test_inline_style_pages_carry_tw_rules():
         assert ".tw{" in t and "overflow-x:auto" in t, name
         assert '<div class="tw" tabindex="0"' in t, name
 
-def test_exec_summary_pages_unchanged_count():
-    # 13 exec-summary sections: 10 case-study pages + index landing summary
-    # + 3 inline-style pages (W817); exec-brief tool page is not a case
-    # study and stays unclassed.
-    n = 0
+def test_exec_summary_pages_invariants():
+    # W813 pinned a literal count (13 at the time); W843/W840 later added
+    # architecture, videos and proof-matrix sections and the suite went red
+    # with no regression (W393 found the same rot in w1364). A frozen 16-name
+    # list would rot the same way, so pin invariants instead: pages exist,
+    # the flagship set is covered, no case study is summary-less, none has
+    # duplicates.
+    found = set()
     for f in sorted(glob.glob(str(SITE / "*.html"))):
         t = open(f, encoding="utf-8", errors="ignore").read()
-        if re.search(r'<section[^>]*class="exec-summary"', t): n += 1
-    assert n == 13, n
+        n = len(re.findall(r'<section[^>]*class="exec-summary"', t))
+        assert n <= 1, (Path(f).name, n, "duplicate exec-summary sections")
+        if n:
+            found.add(Path(f).name)
+    assert found, "no exec-summary sections site-wide"
+    for name in ("grounding-pareto-frontier.html", "live-search-eval-explainer.html",
+                 "dom-action-replay-validator.html", "citation-entailment-pareto.html",
+                 "index.html", "videos.html", "architecture.html", "proof-matrix.html"):
+        assert name in found, name
+    missing = []
+    for f in sorted(glob.glob(str(SITE / "case-studies" / "*.html"))):
+        t = open(f, encoding="utf-8", errors="ignore").read()
+        if "<h1" in t and not re.search(r'class="exec-summary"', t):
+            missing.append(Path(f).name)
+    assert missing == [], missing
+
