@@ -22,11 +22,26 @@ def card_region(text):
     m = CARD_RE.search(text)
     return m.group(0) if m else ""
 
+def footnote_zone(text):
+    """(zone, card_start) for footnote/count lookups (W399). Normally the
+    card region; the WHOLE page when CARD_RE truncated the card before its
+    Footnote paragraph. W394 phantom: recruiter-pack's dated Footnote sits
+    past an inner <section> boundary, so a region-scoped look reported a
+    false 'no dated Footnote' DRIFT on an aligned card."""
+    m = CARD_RE.search(text)
+    if not m:
+        return "", 0
+    card = m.group(0)
+    if COUNT_RE.search(card):
+        return card, m.start()
+    return text, m.start()
+
 def check_page(text):
     issues, card = [], card_region(text)
     if not card:
         return ["no audit-90s card region found"]
-    m = COUNT_RE.search(card)
+    zone, card_start = footnote_zone(text)
+    m = COUNT_RE.search(zone)
     if not m:
         issues.append("footnote collect-count (N in tests/ + M in tests/, measured DATE) missing")
     pres = [html.unescape(re.sub(r'</?code>', '', p)).strip() for p in PRE_RE.findall(card)]
@@ -41,8 +56,14 @@ def check_page(text):
         if combined not in copies:
             issues.append("no data-copy-cmd joins all visible <pre> commands in order")
     if pres:
-        first_tail = card[PRE_RE.search(card).end():PRE_RE.search(card).end() + 8000]
-        if not re.search(r"Footnote:.*\d{4}-\d{2}-\d{2}", first_tail, re.S):
+        pm0 = PRE_RE.search(card)
+        ft = re.compile(r"Footnote:.*\d{4}-\d{2}-\d{2}", re.S)
+        tail = card[pm0.end():pm0.end() + 8000]
+        if not ft.search(tail) and zone is not card:
+            pmz = PRE_RE.search(zone, card_start)
+            if pmz:
+                tail = zone[pmz.end():pmz.end() + 8000]
+        if not ft.search(tail):
             issues.append("no dated Footnote within 8000 chars after first <pre> command block")
     for pm in PRE_RE.finditer(card):
         tail = card[pm.end():pm.end() + 1200]
