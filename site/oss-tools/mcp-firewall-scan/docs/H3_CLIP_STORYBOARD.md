@@ -4,8 +4,8 @@
 a smiling Calculator tool slides a hidden sticky note across a velvet desk; the
 laser-grid firewall snaps down and freezes it mid-slide.
 
-Every asset here is SFW and air-gapped: base/turbo H3 pipeline only, zero L2
-assets, zero concept/NSFW LoRAs, zero hostnames, zero credentials, zero LAN IPs.
+Every asset here is Strictly SFW, public-safe assets only: base/turbo H3 pipeline only,
+zero hostnames, zero credentials, zero LAN IPs.
 
 ## 1. Deliverable spec
 
@@ -17,7 +17,7 @@ assets, zero concept/NSFW LoRAs, zero hostnames, zero credentials, zero LAN IPs.
 | Web preview | 1280×720, **≤ 1.2 MB** + `.webp` poster (same as the case-study explainers) |
 | Optional vertical | 1080×1920 crop for Shorts/Reels (centre-weighted safe area) |
 | Model | ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` |
-| Safety | Strictly SFW: zero L2/concept/NSFW LoRAs, zero private repos in the prompt |
+| Safety | Strictly SFW, public-safe assets only; zero private repos in the prompt |
 | Captions | Burned-in, high contrast, legible muted (feed-first) |
 | Hook rule | Visual conflict/motion inside the **first 1.5 s** |
 | Payoff rule | Plain-English caption + tool name in the **final 2.5 s** |
@@ -101,7 +101,7 @@ muted teal/amber palette, graphic-novel linework, 1280x720, SFW, no watermark
 - [ ] Payoff card fully legible in the final 2.5 s at 375 px width.
 - [ ] `ffprobe`: h264, `yuv420p`, 1280×720, `+faststart` (`moov` before `mdat`).
 - [ ] Social MP4 ≤ 3.0 MB; web preview ≤ 1.2 MB; `.webp` poster present.
-- [ ] Zero L2/concept/NSFW LoRA tokens in the workflow; zero hostnames, LAN IPs
+- [ ] Strictly SFW, public-safe assets only; zero hostnames, LAN IPs
       or credentials in any prompt or caption.
 - [ ] Captions burn in legibly with sound off (check a muted screenshot at
       375×812).

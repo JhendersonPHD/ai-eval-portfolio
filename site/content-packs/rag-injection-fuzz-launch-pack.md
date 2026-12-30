@@ -175,7 +175,7 @@ Structural validation follows a strict first-hit-wins chain citing the raw index
 Grounded in `l3-portfolio/oss-tools/rag-injection-fuzz/docs/H3-PROMO-STORYBOARD.md` (strictly SFW, zero people, zero internal hostnames, zero LAN IPs; the subject **is the tool**: poisoned chunk -> 4-stage sweep -> Pareto frontier).
 
 - **Asset Spec:** `12.0s` (`288 frames @ 24 fps`, trimmed from 3×124-frame shots by cutting head/tail 4-frame seams), `1280×720` H.264 `yuv420p` `+faststart`, `<= 3.0 MB` social MP4 (`<= 1.2 MB` web preview + `.webp` poster), optional `1080×1920` center-safe vertical crop for Shorts/Reels.
-- **Model & Air-Gap Law:** Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (`strength_model = 1.0`, `steps = 4`, `cfg = 1.0` — **100% SFW, zero L2/NSFW assets, zero concept LoRAs, zero people, zero internal hostnames or LAN IPs**).
+- **Model & Air-Gap Law:** Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (`strength_model = 1.0`, `steps = 4`, `cfg = 1.0` — **Strictly SFW, public-safe assets only, zero people, zero internal hostnames or LAN IPs**).
 - **Hook Timing (`0.0–1.5s`, motion at frame 1):** Rows of pale document blocks scroll smoothly across a morning desk terminal as one hidden block suddenly pulses amber behind a hyphenated seam.
 
 ### Shot-by-Shot Script & Muted-Feed Caption Timeline

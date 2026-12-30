@@ -1,8 +1,8 @@
 # H3 promo storyboard — 10-15 s SFW clip
 
 Shot-level storyboard for the promo clips this package QA-s. **Model law:
-MiniMax H3 base + `minimax_h3_ref2v_turbo_4step` LoRA only — zero L2/NSFW
-refs, zero concept LoRAs.** The node graph, turbo recipe, and length math
+MiniMax H3 base + `minimax_h3_ref2v_turbo_4step` LoRA only — Strictly SFW,
+public-safe assets only.** The node graph, turbo recipe, and length math
 live in [`COMFYUI-WORKFLOW-SPEC.md`](COMFYUI-WORKFLOW-SPEC.md); this doc is
 the shot plan and the per-shot QA expectations that map onto the artifact
 detectors.
@@ -27,8 +27,8 @@ detectors.
 | S3 outro hold | 10.5-12.0 s | 252-287 | settle to neutral hold | trailing `freeze_runs` expected; no seam spikes |
 
 Prompt law per shot: one paragraph, single subject, register matches the
-cinematic live-action photoreal precedent; no NSFW vocabulary, no concept
-LoRA names. The three shots are ONE render (the graph runs the full
+cinematic live-action photoreal precedent; Strictly SFW, public-safe assets
+only. The three shots are ONE render (the graph runs the full
 `length`); the table is the QA window map, not three separate graphs.
 
 ## Per-shot QA mapping (detector semantics)

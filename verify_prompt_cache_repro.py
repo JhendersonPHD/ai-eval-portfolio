@@ -91,6 +91,8 @@ CACHE_ARTIFACT_REGISTRY: dict[str, str] = {
     "runs/test-time-compute-memory-eval/results.json": "runs/test-time-compute-memory-eval/ttc_memory_bench.py",
     "runs/test-time-compute-memory-eval/ci_replay_fixture.json": "runs/test-time-compute-memory-eval/ttc_memory_bench.py",
     "runs/context-cache-explorer/results.json": "tools/context_cache_explorer.py",
+    "runs/eval-cost-savings-card/results.json": "tools/eval_cost_savings_card_html.py",
+    "runs/prompt-cache-savings-card/result.json": "tools/prompt_cache_savings_card.py",
     "runs/mobile-390-playwright/results.json": "tools/mobile_390_playwright.py",
     "runs/visual-qa-playwright/results.json": "tools/visual_qa_playwright.py",
 }
@@ -334,7 +336,8 @@ def _has_cache_marker(obj: Any) -> bool:
     if isinstance(obj, dict):
         for key, value in obj.items():
             if isinstance(key, str) and CACHE_MARKER_SUBSTRING in key.lower():
-                return True
+                if not key.lower().endswith(".html"):
+                    return True
             if _has_cache_marker(value):
                 return True
     elif isinstance(obj, list):

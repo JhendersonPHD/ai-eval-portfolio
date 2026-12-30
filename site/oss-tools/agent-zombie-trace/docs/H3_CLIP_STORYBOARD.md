@@ -5,8 +5,8 @@ metaphor: a tiny courier robot keeps handing the exact same empty clipboard to
 a receptionist — every handoff stamped `OK`, the token meter climbing, zero
 output — until an alarm bell breaks the loop and the span waterfall appears.
 
-Every asset here is SFW and air-gapped: base/turbo H3 pipeline only, zero L2
-assets, zero concept/NSFW LoRAs, zero hostnames, zero credentials, zero LAN IPs.
+Every asset here is strictly SFW, public-safe assets only: base/turbo H3 pipeline only,
+zero hostnames, zero credentials, zero LAN IPs.
 
 ## 1. Deliverable spec
 
@@ -18,7 +18,7 @@ assets, zero concept/NSFW LoRAs, zero hostnames, zero credentials, zero LAN IPs.
 | Web preview | 1280×720, **≤ 1.2 MB** + `.webp` poster |
 | Optional vertical | 1080×1920 crop for Shorts/Reels (centre-weighted safe area) |
 | Model | ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` |
-| Safety | Strictly SFW: zero L2/concept/NSFW LoRAs, zero private repos in the prompt |
+| Safety | Strictly SFW, public-safe assets only; zero private repos in the prompt |
 | Captions | Burned-in, high contrast, legible muted (feed-first) |
 | Hook rule | Visual conflict/motion inside the **first 1.5 s** |
 | Payoff rule | Plain-English caption + tool name in the **final 2.5 s** |
@@ -103,4 +103,4 @@ studio light, no people, SFW.
 - [ ] Token meter digits climb monotonically across shot 2 (800 → 3,200)
 - [ ] MP4 ≤ 3.0 MB, `yuv420p`, `+faststart`; web preview ≤ 1.2 MB + `.webp` poster
 - [ ] Final 2.5 s holds the tool name + install line
-- [ ] Zero L2 assets, zero hostnames, zero secrets in prompts and filenames
+- [ ] Strictly SFW, public-safe assets only; zero hostnames, zero secrets in prompts and filenames

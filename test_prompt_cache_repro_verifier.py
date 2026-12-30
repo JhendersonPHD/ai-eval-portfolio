@@ -58,6 +58,8 @@ GUARDRAIL_RAG_ARTIFACT = "runs/adversarial-guardrail-rag-eval/results.json"
 TTC_MEMORY_ARTIFACT = "runs/test-time-compute-memory-eval/results.json"
 TTC_FIXTURE_ARTIFACT = "runs/test-time-compute-memory-eval/ci_replay_fixture.json"
 CONTEXT_CACHE_ARTIFACT = "runs/context-cache-explorer/results.json"
+EVAL_COST_SAVINGS_ARTIFACT = "runs/eval-cost-savings-card/results.json"
+PROMPT_CACHE_SAVINGS_ARTIFACT = "runs/prompt-cache-savings-card/result.json"
 MOBILE_390_ARTIFACT = "runs/mobile-390-playwright/results.json"
 VISUAL_QA_ARTIFACT = "runs/visual-qa-playwright/results.json"
 
@@ -664,28 +666,33 @@ def _write(path: Path, text: str) -> None:
 
 
 CONTEXT_CACHE_CONFIG = {"tool": "context_cache_explorer", "deterministic": True}
+EVAL_COST_SAVINGS_CONFIG = {"tool": "eval_cost_savings_card_html", "composition_order": "cache_then_route"}
+PROMPT_CACHE_SAVINGS_CONFIG = {"tool": "prompt_cache_savings_card", "default_min_reduction": 30}
 MOBILE_390_CONFIG = {"tool": "mobile_390_playwright", "viewport": [390, 844]}
 VISUAL_QA_CONFIG = {"tool": "visual_qa_playwright", "contrast_min": 4.5}
 TOOL_POLICIES = {
     CONTEXT_CACHE_ARTIFACT: "fake-unseeded-deterministic-sweep",
+    EVAL_COST_SAVINGS_ARTIFACT: "fake-unseeded-deterministic-savings",
+    PROMPT_CACHE_SAVINGS_ARTIFACT: "fake-unseeded-deterministic-pcsc",
     MOBILE_390_ARTIFACT: "fake-unseeded-deterministic-audit",
     VISUAL_QA_ARTIFACT: "fake-unseeded-deterministic-qa",
 }
 TOOL_HARNESSES = {
-    CONTEXT_CACHE_ARTIFACT: ("runs/context-cache-explorer/context_cache_explorer.py", CONTEXT_CACHE_CONFIG),
-    MOBILE_390_ARTIFACT: ("runs/mobile-390-playwright/mobile_390_playwright.py", MOBILE_390_CONFIG),
-    VISUAL_QA_ARTIFACT: ("runs/visual-qa-playwright/visual_qa_playwright.py", VISUAL_QA_CONFIG),
+    CONTEXT_CACHE_ARTIFACT: ("tools/context_cache_explorer.py", CONTEXT_CACHE_CONFIG),
+    EVAL_COST_SAVINGS_ARTIFACT: ("tools/eval_cost_savings_card_html.py", EVAL_COST_SAVINGS_CONFIG),
+    PROMPT_CACHE_SAVINGS_ARTIFACT: ("tools/prompt_cache_savings_card.py", PROMPT_CACHE_SAVINGS_CONFIG),
+    MOBILE_390_ARTIFACT: ("tools/mobile_390_playwright.py", MOBILE_390_CONFIG),
+    VISUAL_QA_ARTIFACT: ("tools/visual_qa_playwright.py", VISUAL_QA_CONFIG),
 }
 
 
 def _tool_harness(config: dict, policy: str) -> str:
-    cfg = json.dumps(config, sort_keys=True)
     return (
         "import json\n\n"
         "SEED = None\n\n"
         f"SEED_POLICY = {policy!r}\n\n"
         'ARTIFACT_METADATA_FIELDS = ("seed", "seed_policy", "config", "config_sha256")\n\n'
-        f"CONFIG = {cfg!r}\n\n\n"
+        f"CONFIG = {config!r}\n\n\n"
         "def benchmark_config():\n"
         "    return CONFIG\n\n\n"
         "def config_sha256():\n"
@@ -1078,9 +1085,10 @@ def test_fake_repo_with_complete_metadata_passes(tmp_path: Path) -> None:
                                           META_ARTIFACT, JUDGE_ARTIFACT, MOE_ARTIFACT,
                                           CAPTURE_ARTIFACT, OTEL_ARTIFACT,
                                           JEPA_ARTIFACT,
-                                          CONTEXT_CACHE_ARTIFACT, MOBILE_390_ARTIFACT,
+                                          CONTEXT_CACHE_ARTIFACT, EVAL_COST_SAVINGS_ARTIFACT,
+                                          PROMPT_CACHE_SAVINGS_ARTIFACT, MOBILE_390_ARTIFACT,
                                           VISUAL_QA_ARTIFACT])
-    assert report["checked"] == 13
+    assert report["checked"] == 15
 
 
 def test_stripped_seed_is_flagged(tmp_path: Path) -> None:
@@ -1271,7 +1279,7 @@ def test_cli_json_output_is_machine_readable(tmp_path: Path) -> None:
     )
     assert proc.returncode == 0, proc.stdout + proc.stderr
     payload = json.loads(proc.stdout)
-    assert payload["checked"] == 13
+    assert payload["checked"] == 15
     assert payload["findings"] == []
 
 
@@ -1281,7 +1289,7 @@ def test_real_committed_artifacts_pass_the_gate() -> None:
     """The thirteen REAL prompt-cache artifacts carry complete provenance."""
     report = verifier.verify(REPO)
     assert report["findings"] == [], f"real artifacts failed the gate: {report['findings']}"
-    assert report["checked"] == 13, report["artifacts"]
+    assert report["checked"] == 15, report["artifacts"]
     assert META_ARTIFACT in report["artifacts"]
     assert JUDGE_ARTIFACT in report["artifacts"]
     assert MOE_ARTIFACT in report["artifacts"]

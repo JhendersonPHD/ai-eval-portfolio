@@ -1,8 +1,8 @@
 # ComfyUI workflow spec — 10-15 s SFW demo clip (MiniMax H3 ref2v turbo)
 
 Spec for generating the demo clips this package QA-s: **10-15 seconds,
-SFW, base model + `ref2v_turbo_4step` LoRA only — zero NSFW/concept
-LoRAs.** Node graph mirrors the lane's working precedent
+base model + `ref2v_turbo_4step` LoRA only — Strictly SFW, public-safe
+assets only.** Node graph mirrors the lane's working precedent
 (`outbox/e2e-5s-w383-*/comfy_dryrun_workflow.json`, ComfyUI API format)
 with the official Turbo recipe applied.
 
@@ -76,8 +76,8 @@ Measured speedups: 4.74x (RTX 4070, 384x672, kamimoto) and 4.17x
 ## SFW prompt law
 
 - Cinematic live-action photoreal register is allowed (matches precedent
-  style prefix); wardrobe/scene/posture must stay SFW — no NSFW vocabulary,
-  no concept LoRAs.
+  style prefix); wardrobe/scene/posture must remain Strictly SFW, public-safe
+  assets only.
 - Persona identity comes from the two reference images (`refs/*_face.png`,
   `refs/*_body.png`), not from the prompt.
 - One paragraph, single subject, static/slow camera; the demo exists to be

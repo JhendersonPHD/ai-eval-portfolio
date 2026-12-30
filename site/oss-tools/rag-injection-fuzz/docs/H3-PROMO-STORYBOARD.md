@@ -3,9 +3,8 @@
 Spec for a short, safe-for-work promo hook rendered on the fleet ComfyUI
 hosts. **Model law: MiniMax H3 base + `minimax_h3_ref2v_turbo_4step`
 ONLY** (`MiniMax H3/tool/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors`,
-`strength_model = 1.0`). No L2 character-swap LoRAs, no style-transfer
-LoRAs, no NSFW refs, zero people — this board is the SFW sibling of the
-L2 swap pipeline, and the clip's subject IS the tool: poisoned corpus ->
+`strength_model = 1.0`). Strictly SFW, public-safe assets only, zero people —
+no character-swap or style-transfer LoRAs, and the clip's subject IS the tool: poisoned corpus ->
 detector sweep -> Pareto verdict.
 
 ## Grounding (verbatim from the lane files, not invented)
@@ -52,12 +51,12 @@ hosts:        kingboo / mario / bowser :8188 (live ComfyUI, native only)
 ```
 
 Prompt law per shot: one paragraph, abstract UI subjects only (H3 renders
-legible text poorly — describe text as blocks/shapes), no NSFW vocabulary,
-no concept LoRA names.
+legible text poorly — describe text as blocks/shapes), Strictly SFW,
+public-safe assets only.
 
 ## SFW / identity gates (fail the board, not the render)
 
-1. **SFW gate:** zero NSFW tokens, zero L2 swap LoRA names in any node input.
+1. **SFW gate:** Strictly SFW, public-safe assets only across all node inputs.
 2. **People gate:** zero people, zero faces in any shot — dashboard and
    terminal subjects only.
 3. **Model gate:** exactly one LoRA chain — base + turbo 4-step; a second
@@ -74,5 +73,5 @@ no concept LoRA names.
 - [ ] per-shot wall-time budget ≤ 60 s (pilot B precedent: 50.7 s at
       448x768/73 fr/4 steps; 832x480/124 fr/4 steps should land inside the
       same band).
-- [ ] gallery + README.md copied to the delivery folder (L2 deliverables
+- [ ] gallery + README.md copied to the delivery folder (deliverables
       law).

@@ -5,8 +5,8 @@ two identical argument tablets sit on a brass balance scale; swap their pans
 and the scale tips toward whichever tablet was placed *first* — the judge's
 own position bias, made visible.
 
-Every asset here is SFW and air-gapped: base/turbo H3 pipeline only, zero L2
-assets, zero concept/NSFW LoRAs, zero hostnames, zero credentials, zero LAN IPs.
+Every asset here is Strictly SFW, public-safe assets only: base/turbo H3 pipeline only,
+zero hostnames, zero credentials, zero LAN IPs.
 
 ## 1. Deliverable spec
 
@@ -18,7 +18,7 @@ assets, zero concept/NSFW LoRAs, zero hostnames, zero credentials, zero LAN IPs.
 | Web preview | 1280×720, **≤ 1.2 MB** + `.webp` poster |
 | Optional vertical | 1080×1920 crop for Shorts/Reels (centre-weighted safe area) |
 | Model | ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` |
-| Safety | Strictly SFW: zero L2/concept/NSFW LoRAs, zero private repos in the prompt |
+| Safety | Strictly SFW, public-safe assets only; zero private repos in the prompt |
 | Captions | Burned-in, high contrast, legible muted (feed-first) |
 | Hook rule | Visual conflict/motion inside the **first 1.5 s** |
 | Payoff rule | Plain-English caption + tool name in the **final 2.5 s** |
@@ -93,4 +93,4 @@ people, SFW.
 - [ ] Captions legible at 1280×720 muted; no caption inside the first 12 frames
 - [ ] MP4 ≤ 3.0 MB, `yuv420p`, `+faststart`; web preview ≤ 1.2 MB + `.webp` poster
 - [ ] Final 2.5 s holds the tool name + install line
-- [ ] Zero L2 assets, zero hostnames, zero secrets in prompts and filenames
+- [ ] Strictly SFW, public-safe assets only; zero hostnames, zero secrets in prompts and filenames

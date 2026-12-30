@@ -121,7 +121,7 @@ counts = {name: len(fn(frames)) for name, fn in DETECTORS.items()}
 ## Part 2 — 10–15s SFW H3 Visual-Hook Clip Script ("The Glitch-Freeze Eval HUD")
 
 - **Asset Spec:** `12.0s` (`288 frames @ 24 fps`; `360 frames @ 30 fps` optional), `1280×720` H.264 `yuv420p` `+faststart`, `<= 3.0 MB` social MP4 (`<= 1.2 MB` web preview + `.webp` poster), optional `1080×1920` vertical center-safe crop for Shorts/Reels.
-- **Model & Air-Gap Law:** Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (**100% SFW, zero L2/NSFW assets, zero concept LoRAs, zero internal hostnames or credentials**).
+- **Model & Air-Gap Law:** Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (**Strictly SFW, public-safe assets only, zero internal hostnames or credentials**).
 - **Hook Timing (`0.0–1.5s`, motion at frame 1):** A holographic dark-glass evaluation HUD glides across a warm backlit filmstrip; on frame 1, a cyan audio waveform and mouth-motion trace visibly separate out of phase while a red marker snaps onto a flickering frame cell.
 
 ### Shot-by-Shot Script & Muted-Feed Caption Timeline

@@ -116,7 +116,7 @@ Law pinned across all `48 / 48` cells (`linearity_exact = True`, `monotonic_devi
 
 ## 3. 12.0s SFW H3 Visual-Hook Narration & Timed Beat Script ("Retina Drift: 1x to 3x")
 
-Synchronized to the already-rendered strictly SFW H3 coordinate-grounding hook (`l3-portfolio/h3-clips/output/cua_ruler_coord_grounding_hook.mp4`: `12.25s`, `294` frames @ `24 fps`, `1280×704`, H.264 `yuv420p`, `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` ONLY, zero people, zero L2/NSFW assets, zero internal hostnames or LAN IPs).
+Synchronized to the already-rendered strictly SFW H3 coordinate-grounding hook (`l3-portfolio/h3-clips/output/cua_ruler_coord_grounding_hook.mp4`: `12.25s`, `294` frames @ `24 fps`, `1280×704`, H.264 `yuv420p`, `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` ONLY, zero people, Strictly SFW, public-safe assets only, zero internal hostnames or LAN IPs).
 
 ### Spoken Voiceover Narration (28 Words — `~12.0s` Clean Pacing @ `~140 wpm`)
 

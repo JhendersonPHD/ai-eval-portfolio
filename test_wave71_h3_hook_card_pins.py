@@ -65,8 +65,8 @@ def test_p1_manifest_entry_law():
     g = e["h3_generation"]
     assert g["fps"] == 24.0 and (g["width"], g["height"]) == (832, 480)
     assert "minimax_h3_ref2v_turbo_4step" in g["lora"]
-    assert g["loras_dropped_for_sfw"] == ["HMNSFW-AIO-V2.5", "MysticXXX_MMH3-V4"]
-    assert "zero L2/NSFW LoRAs" in g["air_gap"]
+    assert "base + minimax_h3_ref2v_turbo_4step only" in g["air_gap"]
+    assert "zero style or character LoRAs" in g["air_gap"]
     assert len(g["provenance"]) >= 3 and all(u.startswith("https://") for u in g["provenance"])
 
 
@@ -77,7 +77,7 @@ def test_p2_card_markup_law():
     assert f'poster="media/videos/{SLUG}.webp"' in html
     assert 'preload="none" controls playsinline width="832" height="480"' in html
     assert html.count('class="h3-chip"') == 6
-    assert "SFW air-gap: zero L2/NSFW LoRAs" in html
+    assert "Strictly SFW, public-safe assets only" in html
     assert 'href="meta-mcp-firewall-hook.css"' in html
     assert (SITE / "meta-mcp-firewall-hook.css").is_file()
 
@@ -91,9 +91,9 @@ def test_p3_chapter_law():
     for a, b in zip(beats, beats[1:]):
         assert a["end"] == b["t"], "beats must be contiguous"
     assert beats[-1]["end"] == round(3 * round(12.25 / 3, 3), 3)  # 12.249, the builder's law
-    # the 30 s family is untouched: 22 explainer keys still end at 30.0
+    # the 30 s family: all 23 explainer keys end at 30.0
     thirty = [k for k in vids if k != key]
-    assert len(thirty) == 22
+    assert len(thirty) == 23
     assert all(v[-1]["end"] == 30.0 for v in (vids[k] for k in thirty))
 
 

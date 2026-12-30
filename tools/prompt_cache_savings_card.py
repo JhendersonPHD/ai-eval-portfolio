@@ -401,6 +401,10 @@ def main(argv=None) -> int:
         "gate": {"min_reduction": args.min_reduction, "passed": passed},
         "verdict": "PASS" if passed else "FAIL",
         "html_sha256": hashlib.sha256(html_text.encode("utf-8")).hexdigest(),
+        "seed": SEED,
+        "seed_policy": SEED_POLICY,
+        "config": benchmark_config(),
+        "config_sha256": config_sha256(),
     }
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(html_text, encoding="utf-8")
@@ -414,6 +418,42 @@ def main(argv=None) -> int:
     if passed:
         return RC_OK
     return RC_GATE_VERDICT if args.fail_on_verdict else RC_GATE
+
+
+# --- prompt-cache gate provenance API (verify_prompt_cache_repro.py) -----
+SEED = None  # unseeded deterministic tool - no RNG
+SEED_POLICY = (
+    "unseeded deterministic savings calculator - pure closed-form TTFT reduction "
+    "and OLS fit over pinned JSONL input; no RNG; clock-free deterministic result.json"
+)
+ARTIFACT_METADATA_FIELDS = ("seed", "seed_policy", "config", "config_sha256")
+
+
+def _canonical_order(value):
+    if isinstance(value, dict):
+        ordered = sorted(value.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+        return {k: _canonical_order(v) for k, v in ordered}
+    if isinstance(value, list):
+        return [_canonical_order(item) for item in value]
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def benchmark_config() -> dict:
+    return {
+        "schema": SCHEMA,
+        "tool": PREFIX,
+        "default_min_reduction": DEFAULT_MIN_REDUCTION,
+    }
+
+
+def config_sha256() -> str:
+    payload = json.dumps(
+        _canonical_order(benchmark_config()),
+        sort_keys=False, separators=(",", ":"), ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 if __name__ == "__main__":

@@ -22,7 +22,7 @@ kv-slo-bench --endpoint http://host:8000/v1 --model my-model --prompts 8
 ## Docs
 
 - [TUTORIAL.md](TUTORIAL.md) — 5-minute grounded tutorial: install, self-demo, trace/endpoint modes, exit-code law, rejection catalog (all command lines verbatim from live runs).
-- [docs/H3-PROMO-STORYBOARD.md](docs/H3-PROMO-STORYBOARD.md) — 10-15 s SFW H3 promo hook spec: base + `minimax_h3_ref2v_turbo_4step` only, zero L2/NSFW refs, 3x124-frame shot law.
+- [docs/H3-PROMO-STORYBOARD.md](docs/H3-PROMO-STORYBOARD.md) — 10-15 s SFW H3 promo hook spec: base + `minimax_h3_ref2v_turbo_4step` only, Strictly SFW, public-safe assets only, 3x124-frame shot law.
 
 ## Trace format (JSONL)
 

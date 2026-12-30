@@ -113,7 +113,7 @@ cat artifacts/cua_session.json \
 ## Part 2 — 10–15s SFW H3 Visual-Hook Clip Script ("No CDN. Just a File.")
 
 - **Asset Spec:** `12.0s` (`288 frames @ 24 fps`, 3×96-frame `4.0 s` shots), `1280×720` H.264 `yuv420p` `+faststart`, `<= 3.0 MB` social MP4 (`<= 1.2 MB` web preview + `.webp` poster), optional `1080×1920` vertical center-safe crop for Shorts/Reels.
-- **Model & Air-Gap Law:** Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (`steps = 4`, fixed seeds — **100% SFW, zero L2/NSFW assets, zero concept LoRAs, zero internal hostnames or LAN IPs**).
+- **Model & Air-Gap Law:** Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (`steps = 4`, fixed seeds — **Strictly SFW, public-safe assets only, zero internal hostnames or LAN IPs**).
 - **Hook Timing (`0.0–1.5s`, motion at frame 1):** A matte USB stick clicks into a minimalist laptop port on a sunlit wooden desk—immediate tactile motion at frame 1 establishing the offline, zero-CDN story.
 
 ### Shot-by-Shot Script & Muted-Feed Caption Timeline
@@ -131,7 +131,7 @@ cat artifacts/cua_session.json \
 - **S1:** *"Macro shot of a USB stick being inserted into a laptop port on a wooden desk, warm morning window light, shallow depth of field, static camera, cozy minimal desk, soft shadows, no people, no text, SFW."*
 - **S2:** *"Laptop screen lighting up, abstract heatmap dots appearing in a green-to-red gradient over a minimal UI wireframe outline, soft glow, slow push-in, no readable body text, calm palette, SFW."*
 - **S3:** *"Slow pull-back reveal of a laptop on a wooden desk by a window, ceramic mug steaming faintly, morning light, calm minimal composition, static hold at the end, no people, no logos, SFW."*
-- **Negative Prompt (Shared):** `people, faces, hands typing, dense paragraphs, tiny text, logos, watermarks, neon, nsfw, dark gloom, clutter, fast motion, camera shake`. All captions composited in post-production.
+- **Negative Prompt (Shared):** `people, faces, hands typing, dense paragraphs, tiny text, logos, watermarks, neon, dark gloom, clutter, fast motion, camera shake`. All captions composited in post-production.
 
 ---
 

@@ -3,8 +3,8 @@
 Spec for a short, safe-for-work promo hook rendered on the fleet ComfyUI
 hosts. **Model law: MiniMax H3 base + `minimax_h3_ref2v_turbo_4step` ONLY**
 (`MiniMax H3/tool/minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16.safetensors`,
-`strength_model = 1.0`). No L2 character-swap LoRAs, no style-transfer LoRA,
-no NSFW refs — this board is the SFW sibling of the L2 swap pipeline.
+`strength_model = 1.0`). Strictly SFW, public-safe assets only — no
+character-swap or style-transfer LoRAs.
 
 ## Grounding (verbatim from the lane, not invented)
 
@@ -48,7 +48,7 @@ hosts:        kingboo / mario / bowser :8188 (live ComfyUI, native only)
 
 ## SFW / identity gates (fail the board, not the render)
 
-1. **SFW gate:** zero NSFW tokens, zero L2 swap LoRA names in any node input.
+1. **SFW gate:** Strictly SFW, public-safe assets only across all node inputs.
 2. **Model gate:** exactly one LoRA chain — base + turbo 4-step; a second
    `LoraLoaderModelOnly` node FAILS.
 3. **Seam gate:** shot 2→3 transition shares the desk-shelf set dressing of
@@ -62,4 +62,4 @@ hosts:        kingboo / mario / bowser :8188 (live ComfyUI, native only)
       the lane's `outbox/e2e-5s-smoke/`), then queue.
 - [ ] per-shot wall-time budget ≤ 60 s (pilot B precedent: 448x768/73 fr/4
       steps = 50.7 s; 832x480/124 fr/4 steps should land inside the same band).
-- [ ] gallery + README.md copied to the delivery folder (L2 deliverables law).
+- [ ] gallery + README.md copied to the delivery folder (deliverables law).

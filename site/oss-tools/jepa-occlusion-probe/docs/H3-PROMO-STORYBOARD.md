@@ -7,10 +7,9 @@ collapses into static snow, while a glowing teal wireframe latent trajectory
 keeps tracking smoothly until the occlusion-drift & RankMe audit sheet stamps
 `PASS` vs `BLOCK`.
 
-Every asset here is strictly **SFW** and **L3 air-gapped**: base +
-`minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` pipeline only, zero L2 assets,
-zero concept/NSFW LoRAs, zero internal hostnames, zero credentials, and zero
-private LAN IPs.
+Every asset here is **Strictly SFW, public-safe assets only**: base +
+`minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` pipeline only, zero internal
+hostnames, zero credentials, and zero private LAN IPs.
 
 ---
 
@@ -24,7 +23,7 @@ private LAN IPs.
 | Web preview | `1280×720`, **`<= 1.2 MB`** + `.webp` poster |
 | Optional vertical | `1080×1920` crop for Shorts/Reels (centre-weighted safe area) |
 | Model pipeline | Local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` |
-| Safety / Air-Gap | **Strictly SFW:** zero L2/NSFW/concept LoRAs, zero private repos, zero hostnames/IPs |
+| Safety / Air-Gap | **Strictly SFW, public-safe assets only:** zero private repos, zero hostnames/IPs |
 | Captions | Burned-in, high-contrast, legible muted on mobile (`375×812`) |
 | Hook rule | Visual motion & conflict inside the **first `1.5 s`** (frame 1–45) |
 | Payoff rule | Plain-English payoff + tool name + install line in the **final `2.5 s`** |
@@ -128,7 +127,7 @@ and warm amber palette, clean geometric industrial design, 1280x720, SFW, no wat
 - [ ] Payoff card (`jepa-occlusion-probe` + `pip install jepa-occlusion-probe`) legible at `375 px` mobile width during final `2.5 s`.
 - [ ] `ffprobe`: `h264`, `yuv420p`, `1280×720`, `+faststart` (`moov` before `mdat`).
 - [ ] Social MP4 `<= 3.0 MB`; web preview `<= 1.2 MB`; `.webp` poster generated.
-- [ ] Base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` ONLY — zero L2/NSFW/concept LoRAs, zero hostnames, zero LAN IPs, zero credentials.
+- [ ] Base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` ONLY — Strictly SFW, public-safe assets only, zero hostnames, zero LAN IPs, zero credentials.
 
 ```bash
 # Local ComfyUI MiniMax H3 base + turbo 4-step render sketch (SFW only)

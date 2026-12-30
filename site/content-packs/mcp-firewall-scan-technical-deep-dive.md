@@ -199,7 +199,7 @@ hook dramatizes the **drift** story: Monday's approved schema vs Friday's mutate
 | Render | 1280×720 H.264 `yuv420p` `+faststart`, ≤ 3.0 MB social MP4 |
 | Web | ≤ 1.2 MB + `.webp` poster; optional 1080×1920 vertical crop |
 | Model | ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` |
-| Safety | Strictly SFW: base/turbo only, zero L2/concept LoRAs, zero hostnames, zero credentials, zero LAN IPs |
+| Safety | Strictly SFW, public-safe assets only: base/turbo only, zero hostnames, zero credentials, zero LAN IPs |
 | Captions | Burned-in, high contrast, legible muted (feed-first) |
 | Hook rule | Visual conflict/motion inside the first 1.5 s |
 | Payoff rule | Plain-English caption + tool name in the final 2.5 s |

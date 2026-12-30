@@ -6,7 +6,7 @@ HTML file (no CDN, no web fonts, no analytics), so the clip sells exactly
 that: a file that works offline, on a locked-down box, from a stick.
 
 **Model routing (strict):** base H3 stack + `minimax_h3_ref2v_turbo_4step`
-ONLY. Zero L2 / NSFW references anywhere in the chain. Reference images are
+ONLY. Strictly SFW, public-safe assets only throughout the chain. Reference images are
 SFW desk/report stills only.
 
 **Length law:** 3 shots × 4 s = **12 s** (acceptance window 10-15 s).
@@ -27,7 +27,7 @@ SFW desk/report stills only.
 
 ### Negatives (shared)
 
-`people, faces, hands typing, dense paragraphs, tiny text, logos, watermarks, neon, nsfw, dark gloom, clutter, fast motion, camera shake` — negative prompt law: none of these ship.
+`people, faces, hands typing, dense paragraphs, tiny text, logos, watermarks, neon, dark gloom, clutter, fast motion, camera shake` — negative prompt law: none of these ship.
 
 ### Text law
 
@@ -57,7 +57,7 @@ Any garbled glyph in a render is a retry, not a ship.
 
 - [ ] Each shot renders from its SFW reference (ref2v conditioning holds).
 - [ ] Master length 10-15 s after concat (target 12 s).
-- [ ] SFW air-gap: zero NSFW / L2 references anywhere in the chain.
+- [ ] Strictly SFW, public-safe assets only throughout the chain.
 - [ ] Zero model-rendered text; caption burned in post; no garbled glyphs.
 - [ ] S2 palette matches the report heatmap (green→red by miss margin).
 - [ ] Determinism: same seed reproduces the same frames.

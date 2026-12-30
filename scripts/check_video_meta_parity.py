@@ -299,6 +299,15 @@ def _embed_slugs(embeds: List[Tuple[str, int]],
     return out
 
 
+def _dedicated_og_card(site: Path, rel: str) -> Optional[str]:
+    """Return the canonical crawler-safe PNG OG card URL when a page ships its
+    own on-disk social card at ``media/social/og/<stem>.png``."""
+    rel_card = f"media/social/og/{Path(rel).stem}.png"
+    if (site / rel_card).is_file():
+        return SITE_BASE + "/" + rel_card
+    return None
+
+
 def scan(site: Path) -> Dict[str, Any]:
     site = Path(site)
     violations: List[Dict[str, Any]] = []
@@ -380,10 +389,13 @@ def scan(site: Path) -> Dict[str, Any]:
         if primary_entry is not None:
             poster = SITE_BASE + "/media/videos/" + str(
                 primary_entry["poster"])
-            if og_image != poster:
+            social_card = _dedicated_og_card(site, rel)
+            valid_images = {poster} | ({social_card} if social_card else set())
+            if og_image not in valid_images:
                 add(rel, ogi_line, "og_image_mismatch",
                     f"og:image {og_image!r} != video poster {poster}")
-            if tw_image != poster:
+            expected_tw = og_image if og_image in valid_images else poster
+            if tw_image != expected_tw:
                 add(rel, twi_line, "twitter_image_mismatch",
                     f"twitter:image {tw_image!r} != video poster {poster}")
             if tw_card != TWITTER_CARD_OK:
@@ -614,6 +626,13 @@ def inject(site: Path) -> Dict[str, Any]:
         lines = text.splitlines()
         mp4_url = SITE_BASE + "/media/videos/" + str(entry["mp4"])
         poster_url = SITE_BASE + "/media/videos/" + str(entry["poster"])
+        social_card = _dedicated_og_card(site, rel)
+        current_og_image = extract_page_facts(text)["og:image"][0]
+        target_image = (
+            social_card
+            if social_card and current_og_image == social_card
+            else poster_url
+        )
         page_changed = False
         if not _SECURE_PRESENT_RE.search(text):
             anchor = next((i for i, l in enumerate(lines)
@@ -627,14 +646,14 @@ def inject(site: Path) -> Dict[str, Any]:
                 page_changed = True
         for i, l in enumerate(lines):
             if _OG_IMAGE_LINE_RE.search(l):
-                new = _set_meta_content(l, "property", "og:image", poster_url)
+                new = _set_meta_content(l, "property", "og:image", target_image)
                 if new is not None and new != l:
                     lines[i] = new
                     report["images_fixed"] += 1
                     page_changed = True
                     l = lines[i]
             if _TW_IMAGE_LINE_RE.search(l):
-                new = _set_meta_content(l, "name", "twitter:image", poster_url)
+                new = _set_meta_content(l, "name", "twitter:image", target_image)
                 if new is not None and new != l:
                     lines[i] = new
                     report["images_fixed"] += 1

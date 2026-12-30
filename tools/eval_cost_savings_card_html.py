@@ -732,7 +732,14 @@ def main(argv=None):
     if args.results:
         rdst = Path(args.results)
         rdst.parent.mkdir(parents=True, exist_ok=True)
-        rdst.write_text(json.dumps(env, indent=1, sort_keys=True) + "\n", encoding="utf-8")
+        payload = dict(env)
+        payload.update({
+            "seed": SEED,
+            "seed_policy": SEED_POLICY,
+            "config": benchmark_config(),
+            "config_sha256": config_sha256(),
+        })
+        rdst.write_text(json.dumps(payload, indent=1, sort_keys=True) + "\n", encoding="utf-8")
 
     print(
         f"wrote {dst} ({len(page)} bytes), {len(env['cards'])} cards, "
@@ -740,6 +747,43 @@ def main(argv=None):
         f"baseline_cost=${env['totals']['baseline_cost_usd']:,.2f}"
     )
     return 0
+
+
+# --- prompt-cache gate provenance API (verify_prompt_cache_repro.py) -----
+SEED = None  # unseeded deterministic tool - no RNG
+SEED_POLICY = (
+    "unseeded deterministic savings calculator - pure closed-form cache-then-route "
+    "arithmetic over pinned input JSON; no RNG; timestamp-free results.json"
+)
+ARTIFACT_METADATA_FIELDS = ("seed", "seed_policy", "config", "config_sha256")
+
+
+def _canonical_order(value):
+    if isinstance(value, dict):
+        ordered = sorted(value.items(), key=lambda kv: kv[0].encode("utf-16-be"))
+        return {k: _canonical_order(v) for k, v in ordered}
+    if isinstance(value, list):
+        return [_canonical_order(item) for item in value]
+    if isinstance(value, float) and value.is_integer():
+        return int(value)
+    return value
+
+
+def benchmark_config() -> dict:
+    return {
+        "schema": SCHEMA,
+        "composition_order": "cache_then_route",
+        "external_markers": list(EXTERNAL_MARKERS),
+    }
+
+
+def config_sha256() -> str:
+    import hashlib
+    payload = json.dumps(
+        _canonical_order(benchmark_config()),
+        sort_keys=False, separators=(",", ":"), ensure_ascii=False,
+    )
+    return hashlib.sha256(payload.encode("utf-8")).hexdigest()
 
 
 if __name__ == "__main__":

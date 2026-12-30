@@ -138,7 +138,7 @@ Security tools lose trust the moment they overclaim. Here is the exact boundary 
 
 ## Part 2 — 10–15s SFW H3 Clip Hook Spec ("The Trojan Calculator")
 
-- **Asset Spec:** `12.0s` (`360 frames @ 30 fps`), `1280×720` H.264 `yuv420p` `+faststart`, `<= 3.0 MB` social MP4 (`<= 1.2 MB` web + `.webp` poster), optional `1080×1920` vertical crop. Model: local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (**strictly SFW, zero L2/concept LoRAs**).
+- **Asset Spec:** `12.0s` (`360 frames @ 30 fps`), `1280×720` H.264 `yuv420p` `+faststart`, `<= 3.0 MB` social MP4 (`<= 1.2 MB` web + `.webp` poster), optional `1080×1920` vertical crop. Model: local ComfyUI MiniMax H3 base + `minimax_h3_ref2v_turbo_4step_v0.1_comfyui_bf16` (**Strictly SFW, public-safe assets only**).
 - **Visual Hook (`0.0–1.5s`, motion at frame 1):** A friendly wooden "Calculator" tool slides across a velvet desk while its cast shadow betrays a hidden sticky note underneath.
 - **Burned-In Muted-Feed Captions:**
   - `0.0–1.5s`: `"This tool looks innocent."`
