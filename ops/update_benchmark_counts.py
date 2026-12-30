@@ -1,0 +1,72 @@
+#!/usr/bin/env python3
+"""W536: benchmark-card counts are derived, not hand-edited (W534-B cure).
+
+The four published cards (index, proof-matrix, recruiter-pack,
+eval-reproduction-guide) must carry the live `pytest --collect-only` count.
+Since W216 the count has been hand-bumped on every sibling wave (5,212 ->
+5,215 -> 5,218 -> 5,220 -> ...), and W821's live-count test goes red within
+hours of any card edit. This updater is the single source: it re-collects,
+formats with thousands separators, and rewrites ONLY the number in the
+footnote (the `measured <date>` literal is pinned by
+tests/test_benchmark_card_live_count_w821.py and stays untouched).
+
+Usage:
+    python3 ops/update_benchmark_counts.py            # sync cards to live
+    python3 ops/update_benchmark_counts.py --check    # exit 1 on drift
+    python3 ops/update_benchmark_counts.py --live N   # supply count (tests)
+
+Idempotent: a second sync changes nothing. Atomic: files are replaced via
+temp-file + rename only when their content actually differs.
+"""
+import re
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+PAGES = ["site/index.html", "site/proof-matrix.html",
+         "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
+FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ 5 in matcher-bench/tests, measured )")
+
+
+def live_count() -> str:
+    """Re-collect the suite and return the comma-formatted tests/ count."""
+    out = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "tests/"],
+        cwd=ROOT, capture_output=True, text=True, timeout=300).stdout
+    m = re.search(r"(\d+) tests collected", out)
+    if not m:
+        raise SystemExit(f"cannot parse collect output: {out[-300:]}")
+    return f"{int(m.group(1)):,}"
+
+
+def sync_text(text: str, count: str) -> str:
+    return FOOT_RE.sub(lambda m: count + m.group(2), text)
+
+
+def main(argv) -> int:
+    check = "--check" in argv
+    supplied = None
+    if "--live" in argv:
+        supplied = argv[argv.index("--live") + 1]
+    count = supplied or live_count()
+    drifted = []
+    for page in PAGES:
+        path = ROOT / page
+        original = path.read_text(encoding="utf-8")
+        updated = sync_text(original, count)
+        if updated == original:
+            continue
+        drifted.append(page)
+        if not check:
+            tmp = path.with_suffix(path.suffix + ".w536tmp")
+            tmp.write_text(updated, encoding="utf-8")
+            tmp.replace(path)
+    status = "DRIFT" if drifted else "IN SYNC"
+    print(f"{status}: live collect = {count} | pages changed: "
+          f"{', '.join(drifted) if drifted else 'none'}")
+    return 1 if (check and drifted) else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main(sys.argv[1:]))
