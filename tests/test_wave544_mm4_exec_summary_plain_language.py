@@ -12,7 +12,10 @@ re-inflates the copy fails loudly:
 3. every number in the block is still grounded somewhere else on its page,
    so simplification cannot quietly invent or orphan a figure;
 4. the 15-second contract survives: one block, four labels, no external URL,
-   both reproduction links, <=110 words, a "next" move.
+   both reproduction links, <=110 words, a "next" move;
+5. the terms of art that carry the credential (key-value, NVMe, VRAM, DOM,
+   compositor, draft acceptance, taint, quota) stay inside each block, so a
+   grade ceiling cannot buy readability with lost specificity.
 
 Offline, repo-file reads only, no network/clock/browser. Run:
   cd l3-portfolio/ai-eval-portfolio && python3 -m pytest \
@@ -185,3 +188,31 @@ def test_pinned_column_still_has_row_headers_to_pin():
             assert 'scope=' in first.group(1), (
                 f"{name}: corner cell needs an explicit scope so the pinned "
                 f"column is labelled, got <th{first.group(1)}>")
+
+
+def test_terms_of_art_survive_the_plain_language_pass():
+    """A grade ceiling is only worth meeting if it costs nothing technical.
+
+    Simplifying prose reliably deletes the words that carry the credential and
+    the search hits. A fresh-context review of this wave caught exactly that:
+    the first rewrite had dropped `key-value`, `RAM`, `compositor`, `DOM` and
+    `draft acceptance` from their blocks — and `key-value` from the whole
+    unified-KV page, whose subject is a unified key-value cache. Each page
+    names the terms that must stay inside its own 15-second block.
+    """
+    required = {
+        "qwen4-3toad-mtp-cache-agent914.html": ["GPU", "draft acceptance", "cache", "prefill"],
+        "rdna4-moe-speculative-inference-failover.html": ["GPU", "NVMe", "SSD", "RAM", "fails over"],
+        "realtime-multimodal-agent-chat-and-fleet-orchestration.html": ["speech-to-text", "avatar", "latency", "quota"],
+        "streaming-voice-vision-taint-a11y-verification.html": ["prompt", "accessibility", "taint"],
+        "unified-kv-vulkan-inference-recovery.html": ["key-value", "Vulkan", "VRAM", "cache"],
+        "zero-flicker-viseme-motion-graph-avatar.html": ["compositor", "DOM", "mouth-shape", "sync"],
+    }
+    assert set(required) == set(CASE_STUDIES), "case-study set drifted from the pin list"
+    for name, terms in required.items():
+        text = _text(_block(name)[1]).lower()
+        for term in terms:
+            assert term.lower() in text, (
+                f"{name}: the plain-language rewrite dropped the term of art "
+                f"'{term}' from the exec block — simplify the sentences, not "
+                f"the vocabulary")
