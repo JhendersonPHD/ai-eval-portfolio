@@ -38,6 +38,6 @@ def test_expect_footnotes_aligned_with_live_summary():
         seg = _audit90(html)
         assert "3 not-reproducible" in seg and "14 reproduced" in seg, name
         assert "498 passed" in seg and "PREFLIGHT AUDIT: findings listed" in seg, name
-    assert "0 API keys" in _audit90(PAGES["proof-matrix.html"])
+    assert "Zero-Key" in _audit90(PAGES["proof-matrix.html"])
     assert "exit 1 = scrub needed" in _audit90(PAGES["proof-matrix.html"])
     assert "498 passed (0 failed, 0 network calls)" in _audit90(PAGES["recruiter-pack.html"])
