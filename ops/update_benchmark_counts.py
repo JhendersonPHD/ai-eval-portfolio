@@ -6,27 +6,30 @@ eval-reproduction-guide) must carry the live `pytest --collect-only` count.
 Since W216 the count has been hand-bumped on every sibling wave (5,212 ->
 5,215 -> 5,218 -> 5,220 -> ...), and W821's live-count test goes red within
 hours of any card edit. This updater is the single source: it re-collects,
-formats with thousands separators, and rewrites ONLY the number in the
-footnote (the `measured <date>` literal is pinned by
-tests/test_benchmark_card_live_count_w821.py and stays untouched).
+formats with thousands separators, and rewrites ONLY the number
+plus the `measured <date>` literal (W237: date refreshes to UTC today, so
+the count is never re-dated by hand while the number stays stale).
 
 Usage:
     python3 ops/update_benchmark_counts.py            # sync cards to live
     python3 ops/update_benchmark_counts.py --check    # exit 1 on drift
     python3 ops/update_benchmark_counts.py --live N   # supply count (tests)
+    python3 ops/update_benchmark_counts.py --today YYYY-MM-DD  # override date
 
 Idempotent: a second sync changes nothing. Atomic: files are replaced via
 temp-file + rename only when their content actually differs.
 """
+import datetime
 import re
 import subprocess
 import sys
 from pathlib import Path
 
+
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
-FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ )(\d+)( in matcher-bench/tests, measured )")
+FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ )(\d+)( in matcher-bench/tests, measured )(\d{4}-\d{2}-\d{2})")
 
 
 def live_count() -> str:
@@ -53,26 +56,30 @@ def live_matcher_count() -> str:
     return f"{int(m.group(1)):,}"
 
 
-def sync_text(text: str, count: str, matcher: str | None = None) -> str:
+def sync_text(text: str, count: str, matcher: str | None = None, today: str | None = None) -> str:
     def repl(m):
-        return count + m.group(2) + (matcher if matcher is not None else m.group(3)) + m.group(4)
+        return count + m.group(2) + (matcher if matcher is not None else m.group(3)) + m.group(4) + (today or m.group(5))
     return FOOT_RE.sub(repl, text)
 
 
 def main(argv) -> int:
     check = "--check" in argv
-    supplied = supplied_matcher = None
+    supplied = supplied_matcher = supplied_today = None
     if "--live" in argv:
         supplied = argv[argv.index("--live") + 1]
     if "--matcher-live" in argv:
         supplied_matcher = argv[argv.index("--matcher-live") + 1]
+    if "--today" in argv:
+        supplied_today = argv[argv.index("--today") + 1]
+        datetime.date.fromisoformat(supplied_today)  # validate YYYY-MM-DD
+    today = supplied_today or datetime.datetime.now(datetime.timezone.utc).date().isoformat()
     count = supplied or live_count()
     matcher = supplied_matcher or live_matcher_count()
     drifted = []
     for page in PAGES:
         path = ROOT / page
         original = path.read_text(encoding="utf-8")
-        updated = sync_text(original, count, matcher)
+        updated = sync_text(original, count, matcher, today)
         if updated == original:
             continue
         drifted.append(page)
