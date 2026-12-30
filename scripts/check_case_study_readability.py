@@ -24,6 +24,8 @@ Laws — findings (rc=2):
      reading-level.html). Grade comes from scripts/check_readability.py —
      the SAME scorer test_wave544 pins, so CLI and test can never drift.
      Absent block = no law (landing pages legitimately have none).
+  E2 exec_evidence_no_number — an exec-summary Evidence paragraph with
+     no digit: evidence without a measured value is an assertion.
 
 Advisory (rc-independent):
   A1 reading_time_over_cap — reading time above --cap-min (default 15
@@ -94,6 +96,18 @@ def exec_block_grade(html_text: str) -> float | None:
     syl = sum(s.count_syllables(w) for w in words)  # type: ignore[attr-defined]
     return round(s.flesch_kincaid_grade(  # type: ignore[attr-defined]
         len(words), len(sentences), syl), 2)
+
+def exec_evidence_has_number(html_text: str) -> bool | None:
+    """W917: True/False if the exec-summary Evidence paragraph carries a
+    digit, None if no exec block or no Evidence paragraph. Evidence
+    without a number is an assertion, not evidence."""
+    m = EXEC_RE.search(html_text)
+    if not m:
+        return None
+    ev = re.search(r"<strong>Evidence:</strong>(.*?)</p>", m.group(1), re.S)
+    if not ev:
+        return None
+    return any(ch.isdigit() for ch in ev.group(1))
 
 
 class _VisibleText(HTMLParser):
@@ -174,8 +188,8 @@ def audit(root: Path, glob: str, wpm: int, long_words: int, cap_min: int,
     pages = sorted(root.glob(glob))
     rows, findings, advisories = [], [], []
     for f in pages:
-        m = page_metrics(f.read_text(encoding="utf-8", errors="replace"),
-                         wpm, long_words, cap_min, exec_grade)
+        html_text = f.read_text(encoding="utf-8", errors="replace")
+        m = page_metrics(html_text, wpm, long_words, cap_min, exec_grade)
         m["page"] = f.relative_to(root).as_posix()
         rows.append(m)
         for fl in m["long_sentence_flags"]:
@@ -198,6 +212,11 @@ def audit(root: Path, glob: str, wpm: int, long_words: int, cap_min: int,
                 "page": m["page"],
                 "exec_grade": m["exec_grade"],
                 "grade_ceiling": exec_grade,
+            })
+        if exec_evidence_has_number(html_text) is False:
+            findings.append({
+                "law": "E2",
+                "page": m["page"],
             })
         if m["over_cap"]:
             advisories.append({
@@ -261,6 +280,11 @@ def render_md(report: dict) -> str:
                     f"{f['exec_grade']} > ceiling {f['grade_ceiling']} "
                     f"(WCAG 3.1.5) — rewrite the 15-second pitch in plain "
                     f"language"
+                )
+            elif f["law"] == "E2":
+                lines.append(
+                    f"- E2 `{f['page']}`: exec-summary Evidence paragraph "
+                    f"carries no number — cite a measured value"
                 )
             else:
                 lines.append(f"- C1 `{f['page']}`: {f['words']} words (< 200)")
