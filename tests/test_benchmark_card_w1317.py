@@ -11,11 +11,11 @@ PAGES = {n: (SITE / n).read_text(encoding="utf-8")
 COMMANDS = [
     "python3 run_all_benchmarks.py --summary",
     "pytest -q && pytest -q matcher-bench/tests",
-    "python3 build/preflight_publish_audit.py --dry-run",
+    "python3 ../build/preflight_publish_audit.py --dry-run",
 ]
 EXPECT = [
     "3 not-reproducible", "14 reproduced", "498 passed",
-    "0 findings", "SQUASH DRY-RUN PASS",
+    "PREFLIGHT AUDIT: findings listed", "exit 1 = scrub needed",
 ]
 
 

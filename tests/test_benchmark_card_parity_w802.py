@@ -6,7 +6,7 @@ PAGES = {n: (SITE / n).read_text(encoding="utf-8")
          for n in ("proof-matrix.html", "recruiter-pack.html")}
 CMDS = ("python3 run_all_benchmarks.py --summary",
         "pytest -q && pytest -q matcher-bench/tests",
-        "python3 build/preflight_publish_audit.py --dry-run")
+        "python3 ../build/preflight_publish_audit.py --dry-run")
 
 
 def _audit90(html):
@@ -37,7 +37,7 @@ def test_expect_footnotes_aligned_with_live_summary():
     for name, html in PAGES.items():
         seg = _audit90(html)
         assert "3 not-reproducible" in seg and "14 reproduced" in seg, name
-        assert "498 passed" in seg and "0 findings" in seg, name
+        assert "498 passed" in seg and "PREFLIGHT AUDIT: findings listed" in seg, name
     assert "0 API keys" in _audit90(PAGES["proof-matrix.html"])
-    assert "SQUASH DRY-RUN PASS" in _audit90(PAGES["proof-matrix.html"])
+    assert "exit 1 = scrub needed" in _audit90(PAGES["proof-matrix.html"])
     assert "498 passed (0 failed, 0 network calls)" in _audit90(PAGES["recruiter-pack.html"])

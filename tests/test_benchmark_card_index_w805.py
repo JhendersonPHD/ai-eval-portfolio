@@ -6,7 +6,7 @@ PAGES = {n: (SITE / n).read_text(encoding="utf-8")
          for n in ("index.html", "proof-matrix.html", "recruiter-pack.html")}
 CMDS = ("python3 run_all_benchmarks.py --summary",
         "pytest -q && pytest -q matcher-bench/tests",
-        "python3 build/preflight_publish_audit.py --dry-run")
+        "python3 ../build/preflight_publish_audit.py --dry-run")
 
 
 def _audit90(html):
@@ -32,7 +32,7 @@ def test_all_three_pages_share_copy_cmd_and_expect():
             assert cmd.replace("&", "&amp;") in seg, (name, cmd)
         assert "build/preflight_publish_audit.py --dry-run" in seg or "scripts/check_leak_hygiene.py --json" in seg, name
         assert "3 not-reproducible" in seg and "14 reproduced" in seg, name
-        assert "498 passed" in seg and "0 findings" in seg, name
+        assert "498 passed" in seg and "PREFLIGHT AUDIT: findings listed" in seg, name
     assert len(copies) == 1 and copies.pop().splitlines() == list(CMDS)
 
 

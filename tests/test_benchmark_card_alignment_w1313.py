@@ -17,7 +17,7 @@ def test_proof_matrix_commands_have_expect_footnote():
     html = PAGES["proof-matrix.html"]
     assert "run_all_benchmarks.py --summary" in html
     assert "pytest -q" in html
-    assert "14 reproduced" in html and "498 passed" in html and "0 findings" in html
+    assert "14 reproduced" in html and "498 passed" in html and "PREFLIGHT AUDIT: findings listed" in html
 
 
 def test_air_gap_no_l2_paths_or_lan_ips():
