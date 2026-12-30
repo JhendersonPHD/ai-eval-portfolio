@@ -26,6 +26,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery: 8x Per-Slot Context (24k -\u003e 196k) at 40.78 tok/s with +0.00 GiB Extra VRAM", "description": "Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-IQ3_XS) expands usable context 8x (24,576 -\u003e 196,608 tokens across 8 parallel slots) at 40.78 tok/s with +0.00 GiB extra VRAM (18.69 GiB constant), paired with a deterministic swap-wedge auto-recovery watchdog that eliminates silent host-swap hangs and cloud overflow bills.", "url": "https://jonathonhendersonphd.com/case-studies/unified-kv-vulkan-inference-recovery.html", "image": "https://jonathonhendersonphd.com/media/reel-poster.webp", "dateModified": "2026-12-03", "keywords": "GPU Inference, Vulkan, Unified-KV, Swap-Wedge Auto-Recovery", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}, "publisher": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoObject", "name": "8× the Context at Zero Extra VRAM", "description": "CS 21 in 30 seconds: --kv-unified turns eight 3,072-token slices into one shared 196,608-token pool at a constant 18.69 GiB footprint, paired with a swap-wedge watchdog that drains, restarts and re-tests before traffic resumes.", "thumbnailUrl": "https://jonathonhendersonphd.com/media/videos/unified-kv-vulkan-inference-recovery-30s.webp", "uploadDate": "2026-12-22T02:22:45-08:00", "duration": "PT30S", "contentUrl": "https://jonathonhendersonphd.com/media/videos/unified-kv-vulkan-inference-recovery-30s.mp4"}
+</script>
 <style>
 .kv-sim{margin:24px 0;padding:20px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
 .kv-sim h3{margin:0 0 6px;font-size:18px;color:var(--fg)}
@@ -124,14 +127,21 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
   <article class="study">
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
-  <video poster="../media/videos/unified-kv-vulkan-inference-recovery-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+  <video id="cs21-explainer" poster="../media/videos/unified-kv-vulkan-inference-recovery-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
     <source src="../media/videos/unified-kv-vulkan-inference-recovery-30s.mp4" type="video/mp4">
+    <track kind="captions" src="../media/captions/unified-kv-vulkan-inference-recovery-30s.en.vtt" srclang="en" label="English" default>
     Your browser cannot play this video. File: media/videos/unified-kv-vulkan-inference-recovery-30s.mp4
   </video>
     <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
     <span class="duration-badge">0:30</span>
   </div>
-  <div class="ve-meta"><span class="ve-kicker">Case Study 21</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+  <div class="ve-chapters" role="group" aria-label="Explainer chapter jump links">
+    <button type="button" class="ve-chip" data-seek="0" data-video="cs21-explainer" aria-label="Jump to 0:00 — 01 · THE WALL"><span class="ve-chip-t">0:00</span>THE WALL</button>
+    <button type="button" class="ve-chip" data-seek="7.5" data-video="cs21-explainer" aria-label="Jump to 0:08 — 02 · THE FREEZE"><span class="ve-chip-t">0:08</span>THE FREEZE</button>
+    <button type="button" class="ve-chip" data-seek="15" data-video="cs21-explainer" aria-label="Jump to 0:15 — 03 · THE FIX"><span class="ve-chip-t">0:15</span>THE FIX</button>
+    <button type="button" class="ve-chip" data-seek="22.5" data-video="cs21-explainer" aria-label="Jump to 0:23 — 04 · MEASURED"><span class="ve-chip-t">0:23</span>MEASURED</button>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 21</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a><a class="ve-cta ve-cta-alt" href="#recovery-timeline">Recovery Timeline &rarr;</a></div>
 </section>
     <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
@@ -367,6 +377,18 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
       <h3>Try the Live CS 21 Interactive Router Simulator</h3>
       <p>Adjust prompt context size (<code>4k</code>&ndash;<code>196k</code>), concurrent slots (<code>1</code>&ndash;<code>8</code>), and daily request volume in the <a href="../playground.html#cs21-unified-kv">CS 21 Playground Panel</a> to compare Split-KV cloud overflow cost vs Unified-KV <code>$0</code> local serving in real time.</p>
     </div>
+
+    <section class="fo-timeline" id="recovery-timeline" aria-labelledby="kv-rt-h">
+      <h2 id="kv-rt-h" class="fo-tl-h">Root-Cause Recovery Timeline <span class="fo-tl-sub">click a stage to expand the measured evidence</span></h2>
+      <ol class="fo-tl-list">
+        <li class="fo-step"><details name="fo-cs21" open><summary><span class="fo-dot" aria-hidden="true">1</span><span class="fo-t">T+0</span><span class="fo-title">The 3,072-token wall</span><span class="fo-tag fo-tag-warn">8 slots &times; 3,072 tok</span></summary><div class="fo-body"><p>Default split-KV serving (<code>--parallel 8</code>, <code>--ctx-size 24576</code>) hard-caps every slot at <code>3,072</code> tokens even while the other 7 sit idle. Any realistic repo diff or agent trace above <code>3k</code> tokens overflows to paid cloud APIs (<code>$3.00 / 1M</code> in, <code>$15.00 / 1M</code> out) despite the 13+ GiB of unused headroom on the 32 GiB GPU.</p><p class="fo-ev"><strong>Measured baseline:</strong> <code>24,576</code> total context, <code>18.69 / 31.86 GiB</code> resident VRAM, <code>40.78 tok/s</code>.</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs21"><summary><span class="fo-dot" aria-hidden="true">2</span><span class="fo-t">Root cause</span><span class="fo-title">Naive scaling wedges in host swap</span><span class="fo-tag fo-tag-bad"><code>/health</code> 200 OK, <code>&lt;2 tok/s</code></span></summary><div class="fo-body"><p>Brute-forcing larger static per-slot KV allocations pushes host unified memory / Vulkan allocations into OS swap: a <strong>swap-wedge hang</strong>. <code>/health</code> keeps answering <code>HTTP 200</code> (the same silent liveness failure class as CS 19) while decode collapses below <code>2 tok/s</code> and queues stall for hours waiting for a manual SSH rescue.</p><p class="fo-ev"><strong>Failure signature:</strong> liveness says healthy; the decode-rate probe says otherwise &mdash; so the watchdog must judge throughput, not HTTP status.</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs21"><summary><span class="fo-dot" aria-hidden="true">3</span><span class="fo-t">Watchdog trip</span><span class="fo-title">Hysteresis gate fires on swap + stall</span><span class="fo-tag fo-tag-warn">swap thrash + <code>&lt;2 tok/s</code></span></summary><div class="fo-body"><p>The Swap-Wedge Auto-Recovery Watchdog tracks host swap utilization, Vulkan memory pressure, and real decode tokens/sec from a synthetic 1-turn completion probe. Only when the hysteresis thresholds trip together &mdash; sustained swap thrash <em>and</em> decode stall &mdash; does it act, so a brief burst never restarts a healthy server.</p><p class="fo-ev"><strong>Gate design:</strong> dual-signal hysteresis (sustained conditions, not one sample) + a synthetic probe that measures user-visible decode speed.</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs21"><summary><span class="fo-dot" aria-hidden="true">4</span><span class="fo-t">Drain &rarr; restart &rarr; re-test</span><span class="fo-title">Bounded recovery, gated on the probe</span><span class="fo-tag fo-tag-ok">0 manual SSH rescues</span></summary><div class="fo-body"><p>On trip, the watchdog cleanly drains queued requests, restarts the inference service with bounded KV flags, and gates router re-admission on a passing synthetic probe &mdash; the server only takes traffic back after it is measurably decoding again. <code>MemoryMax=13G</code> fences host RAM so the restart cannot re-enter swap thrashing.</p><p class="fo-ev"><strong>Measured:</strong> silent <code>HTTP 200</code> stall + manual SSH &rarr; automated drain + restart + probe, <code>0</code> manual operator rescues.</p></div></details></li>
+        <li class="fo-step"><details name="fo-cs21"><summary><span class="fo-dot" aria-hidden="true">5</span><span class="fo-t">Steady state</span><span class="fo-title">Tier-0 re-admission at 8&times; context</span><span class="fo-tag fo-tag-ok"><code>196,608</code> tok, <code>$0.00 / 1M</code></span></summary><div class="fo-body"><p>With <code>--kv-unified</code> the full <code>196,608</code>-token budget is shared dynamically across the 8 slots: one deep-context agent turn can consume up to <code>196k</code> tokens while light requests share the remaining KV pages, at a constant <code>18.69 GiB</code> footprint (<code>+0.00 GiB</code> delta) and no throughput regression.</p><p class="fo-ev"><strong>Measured:</strong> <code>100%</code> Tier-0 local served &le;196k, <code>$0.00 / 1M</code> out tokens, <code>40.78 tok/s</code>, cloud fallback only when the pool is saturated.</p></div></details></li>
+      </ol>
+      <p class="fo-src">Evidence: 2026-12-04 live telemetry table above + committed artifact <code>README.md</code> (CS 21 row). Stages 1&ndash;2 are the documented baseline failure mode; stages 3&ndash;5 are the shipped watchdog behaviour. Timeline stages map to explainer chapters 01&ndash;04 above.</p>
+    </section>
 
     <h2>Failure Modes Caught &amp; Operational Lessons</h2>
     <ul>
@@ -1201,6 +1223,7 @@ python3 scripts/generate_project_overview_videos.py --only unified-kv-vulkan-inf
 <script src="../video-keys.js" defer></script>
 <script src="../video-chapters.js" defer></script>
 <script src="../chapter-ticks.js" defer></script>
+<script src="../chapter-jumps.js" defer></script>
 <script src="../pf4-verify.js" defer></script>
 </body>
 </html>
