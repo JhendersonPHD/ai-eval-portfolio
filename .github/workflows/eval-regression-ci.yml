@@ -48,6 +48,12 @@ jobs:
       - name: Verify video meta parity (og:video + video sitemap)
         run: python3 scripts/check_video_meta_parity.py
 
+      - name: Verify exec-summary length and signposting
+        run: python3 scripts/check_exec_summary_length.py
+
+      - name: Verify long-table scrollports
+        run: python3 scripts/check_long_table_scrollport.py
+
       - name: Assert zero mutation of committed artifacts
         run: test -z "$(git status --porcelain)"
 
