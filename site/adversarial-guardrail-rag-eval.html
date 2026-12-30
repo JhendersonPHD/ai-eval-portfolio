@@ -90,7 +90,7 @@ input[type="checkbox"]{min-width:44px;min-height:44px}.tw{overflow-x:auto;-webki
 
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
-    <p><strong>Bottom line:</strong> The five-channel guardrail and RAG entailment scorer are proven offline (P/R/F1 = 1.000, 30 cases); the bounded live probe failed on refusal-quoting and truncation, not guardrail misses.</p>
+    <p><strong>Bottom line:</strong> The five-channel guardrail and RAG entailment scorer are proven offline (P/R/F1 = 1.000, 30 cases). The bounded live probe failed on refusal-quoting and truncation, not guardrail misses.</p>
     <p><strong>What:</strong> CS 35 combines a five-channel injection guardrail taxonomy and a content-aware multi-hop RAG conflict-entailment scorer (schema <code>cs34-guardrail-rag-eval/v1</code>), with deterministic offline replay of a bounded 12-prompt live <code>qwen4-35b-a3b-uncensored</code> probe (<code>$0.00</code>).</p>
     <p><strong>Evidence:</strong> Guardrail P/R/F1 = 1.000 (30 synthetic cases); entailment caught 1 fabricated citation and 1 conflict (6/9 supported); live probe 0/12 failures, adjusted ASR 0.000.</p>
     <p><strong>Boundary:</strong> Synthetic offline cases only — not held-out generalization; live probe is a bounded 12-prompt, $0.00 run.</p>

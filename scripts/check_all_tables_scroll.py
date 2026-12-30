@@ -64,8 +64,18 @@ def issues_for(text, page):
         if "<strong>So what:</strong>" not in zone and "<strong>Bottom line:</strong>" not in zone:
             out.append(f"{page}: exec lacks So what:/Bottom line: marker")
         plain = re.sub(r"<[^>]+>", " ", zone)
-        if len(re.sub(r"\s+", " ", plain).split()) > 320:
+        pl = re.sub(r"\s+", " ", plain).strip()
+        if len(pl.split()) > 320:
             out.append(f"{page}: exec zone over 320 words (wall of text)")
+        # W915: lead clarity — first sentence (heading prefix included)
+        # <= 30 words, every sentence <= 35. Total-word cap alone let
+        # six Bottom-line leads run 31-33 words as one breath.
+        sents = [s for s in re.split(r"(?<=[.!?])\s+", pl) if len(s.split())]
+        if sents and len(sents[0].split()) > 30:
+            out.append(f"{page}: exec first sentence {len(sents[0].split())} words > 30")
+        for s in sents:
+            if len(s.split()) > 35:
+                out.append(f"{page}: exec sentence {len(s.split())} words > 35")
     return out
 
 
