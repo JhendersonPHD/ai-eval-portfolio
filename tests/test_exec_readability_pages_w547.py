@@ -113,6 +113,7 @@ def test_wrapper_scroll_fade_pinned_on_mobile():
     mobile = "\n".join(blocks)
     fade = re.search(
         r"\.tw,\.oc-wrap,\.ck-table-wrap,\.ar-scroll,"
+        r"\.ocm-wrap,\.rifpm-wrap,"
         r"\[class\$=\"-table-scroll\"\],\[class\$=\"-table-wrap\"\]"
         r"\{([^}]*)\}", mobile)
     assert fade, "wrapper right-edge fade disappeared from the mobile block"

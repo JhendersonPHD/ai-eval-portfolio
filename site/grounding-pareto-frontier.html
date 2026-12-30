@@ -81,13 +81,16 @@ dominated configs.</p>
 
   <section class="exec-summary" aria-labelledby="exec">
     <h2 id="exec">Executive Summary</h2>
-    <p>6 synthetic grounding configs were measured over 400 trials each. Only 3 sit on the Pareto frontier, and the cheapest config (310 ms) succeeds only 47% of the time.</p>
+    <p>6 synthetic grounding configs were measured over 400 trials each. Only 3 sit on the Pareto frontier. The cheapest one runs in 310 ms but fails on more than half its tasks: a 47% success rate.</p>
+    <p><strong>What:</strong> a grounding benchmark for locating UI elements. It plots speed against task success for the 6 configs.</p>
     <ul>
       <li><strong>Frontier (3):</strong> turbo-loc 310 ms / 47%, balanced-loc 520 ms / 79%, precise-loc 1150 ms / 94% — each trades latency for success.</li>
-      <li><strong>Dominated (3):</strong> regression-v2, cheap-quick, and mid-slow are each beaten on both axes by a frontier config.</li>
-      <li><strong>Scope:</strong> synthetic UI-element localization, trace <code>synthetic-grounding-pareto-001</code> — no live model or API key involved.</li>
+      <li><strong>Dominated (3):</strong> regression-v2, cheap-quick, and mid-slow lose on both axes.</li>
+      <li><strong>Scope:</strong> synthetic UI-element localization, trace <code>synthetic-grounding-pareto-001</code>.</li>
     </ul>
-  <p><strong>Boundary:</strong> synthetic UI-element localization only (400 trials per config); no live model, API key, or real screen was involved.</p>
+    <p><strong>Evidence:</strong> the chart and table below plot every config and trial count.</p>
+    <p><strong>So what:</strong> picking a locator by speed alone costs you accuracy. The frontier names the honest trade.</p>
+    <p><strong>Boundary:</strong> synthetic UI-element localization only (400 trials per config); no live model, API key, or real screen was involved.</p>
     <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
 <div class="strip" role="group" aria-label="census">

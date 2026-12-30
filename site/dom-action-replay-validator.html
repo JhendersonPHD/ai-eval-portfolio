@@ -73,17 +73,16 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
 
   <section class="exec-summary" aria-labelledby="exec">
     <h2 id="exec">Executive Summary</h2>
-    <p>Replay of trace <code>synthetic-replay-001</code> (9 steps) fails: all 9 steps carry defects, including 1 missing target.</p>
-    <p><strong>What:</strong> every DOM action of an agent session replayed against its recorded page, each step graded for target resolution, timing, and order.</p>
+    <p>Replay of trace <code>synthetic-replay-001</code> failed: 9 steps in, 9 defects out, including 1 missing target.</p>
+    <p><strong>What:</strong> we replay every DOM action of an agent session against its recorded page. Each step is checked for the right target, timing, and order.</p>
     <ul>
-      <li><strong>Verdict: FAIL</strong> — 9 defects across 9 steps; the envelope census below mirrors <code>result.json</code> verbatim.</li>
+      <li><strong>Verdict: FAIL</strong> — 9 defects across 9 steps.</li>
       <li><strong>Missing target:</strong> 1 step addressed an element that was not present.</li>
       <li><strong>Provenance:</strong> schema <code>l3-portfolio/dom-action-replay-validator/v2</code>, built from <code>runs/dom-action-replay-validator/</code>.</li>
     </ul>
-    <p><strong>Evidence:</strong> the envelope census below mirrors <code>result.json</code> verbatim — every step, target and defect type, machine-checked.</p>
-  <p><strong>So what:</strong> a silent UI change breaks the agent two weeks later; this validator turns that failure into a named, replayable defect.</p>
-  <p><strong>Boundary:</strong> synthetic traces on a fixed fixture set — live-website drift and multi-tab flows are not covered.</p>
-  <p><strong>Boundary:</strong> one synthetic trace (9 steps); the census mirrors <code>result.json</code> verbatim, so re-running the harness reproduces the same FAIL.</p>
+    <p><strong>Evidence:</strong> the census table below mirrors <code>result.json</code> row for row, machine-checked.</p>
+    <p><strong>So what:</strong> a quiet UI change breaks an agent two weeks later. This validator turns that break into a named, replayable defect.</p>
+    <p><strong>Boundary:</strong> one synthetic trace on a fixed fixture set. Live-site drift and multi-tab flows are not covered.</p>
     <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
 <h2>Replay census</h2>
