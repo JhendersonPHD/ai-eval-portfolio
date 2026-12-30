@@ -1019,3 +1019,8 @@ input[type="range"] {
   main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px currentColor}
   main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table) thead th{position:sticky;top:0;z-index:1}
 }
+
+/* W404: .tw scroll region (b24a0bc stripped the inline overflow-x:auto
+   off these wrappers without a CSS rule; same convention as
+   benchmark-repro-oss-lab.css:998). */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain}

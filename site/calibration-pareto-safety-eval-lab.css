@@ -995,3 +995,15 @@ input[type="range"] {
   main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px currentColor}
   main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table) thead th{position:sticky;top:0;z-index:1}
 }
+
+/* W404: .tw scroll region + scrolling-shadows affordance (same law as
+   style.css / landing.css). W819 needs a `.tw{...overflow-x}` rule here:
+   sibling b24a0bc stripped the inline overflow-x:auto off both wrappers of
+   this page, but the lab CSS never carried the rule. */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;
+  background:
+    linear-gradient(90deg,var(--cps-panel) 45%,transparent) left/24px 100% no-repeat local,
+    linear-gradient(-90deg,var(--cps-panel) 45%,transparent) right/24px 100% no-repeat local,
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--cps-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+    linear-gradient(-90deg,transparent,color-mix(in srgb,var(--cps-line) 55%,transparent)) right/24px 100% no-repeat scroll,
+    var(--cps-panel)}
