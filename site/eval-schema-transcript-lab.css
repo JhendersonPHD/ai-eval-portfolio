@@ -989,3 +989,14 @@ input[type="range"] {
    off these wrappers without a CSS rule; same convention as
    benchmark-repro-oss-lab.css:998). */
 .tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain}
+/* W567: long-table scrollport law (style.css:460/823 lineage, W559/W560).
+   Lab sheets never link style.css, so the law is re-declared here: a >=11-row
+   .tw wrapper tagged data-long-table="1" gets a capped vertical scrollport so
+   a sticky thead actually sticks on a phone; paper gets the rows back.
+   Appended AFTER the @media print block; @media screen guards the cap anyway. */
+@media screen{
+.tw[data-long-table]{max-height:min(480px,70vh);overflow-y:auto;overscroll-behavior-y:contain}
+}
+@media print{
+.tw[data-long-table]{max-height:none;overflow:visible}
+}
