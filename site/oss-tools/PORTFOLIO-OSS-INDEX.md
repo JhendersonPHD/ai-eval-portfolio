@@ -97,3 +97,27 @@ python3 build_portfolio_oss_index.py --check --wave 834   # drift alarm: exit 1 
 - Public GitHub repo creation + push per package; PyPI trusted publishing.
 - Social posting of the H3 clips (3–4-day cadence).
 - Upstream PR submissions to inspect_ai / promptfoo / vllm.
+
+## Published-copy reconciliation (W561, re-measured 2026-12-30 in the live `site/oss-tools/` tree)
+
+The master table above renders the **canonical internal trees** (`l3-portfolio/oss-tools/`,
+per the file's generator). A recruiter who clones this repo gets the **published copies**
+under `site/oss-tools/`, which measure fewer tests — the internal trees carry unpublished
+wave additions. Cite the published numbers anywhere the repo URL is linked.
+
+```text
+$ cd site/oss-tools && for d in <8 pkgs>; do (cd $d && python3 -m pytest -q | tail -1); done
+agent-zombie-trace:   93 passed   (matches)
+cua-ruler-bench:      51 passed   (matches)
+mcp-firewall-scan:    23 passed   (table 66 = internal tree)
+h3-video-eval:        85 passed   (matches)
+jepa-occlusion-probe: 79 passed   (table 93 = internal tree)
+judge-drift-check:    91 passed   (table 105 = internal tree; README.md:49 agrees at 91)
+kv-slo-bench:         59 passed   (table 107 = internal tree)
+rag-injection-fuzz:   83 passed   (table 109 = internal tree)
+```
+
+Published-copy total: **571 passed / 0 failed**. The per-package READMEs that state
+counts (`judge-drift-check` README.md:49 → 91; `mcp-firewall-scan` README.md:27 → 23) already match
+the published trees. Generator follow-up: `build_portfolio_oss_index.py` should dual-render
+internal + published columns; logged in wave JSON next_wave.
