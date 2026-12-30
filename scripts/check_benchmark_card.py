@@ -66,6 +66,14 @@ def check_page(text):
         combined = "\n".join(pres)
         if combined not in copies:
             issues.append("no data-copy-cmd joins all visible <pre> commands in order")
+        # W899: reverse direction — every data-copy-cmd must be one of
+        # the pinned 3 singles or the combined block. A stale extra
+        # button (old --only snippet, renamed script) passed the
+        # forward checks while copying a command the card never shows.
+        allowed = set(EXPECTED_COMMANDS) | {combined}
+        for copy in copies:
+            if copy not in allowed:
+                issues.append(f"data-copy-cmd not a pinned command or combined block: {copy!r}")
         cmd_lines = [ln for pre in pres for ln in pre.splitlines() if ln.strip()]
         if len(cmd_lines) != 3:
             issues.append(f"card claims 3 commands but has {len(cmd_lines)} command lines")
