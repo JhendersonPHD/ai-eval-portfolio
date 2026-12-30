@@ -1,7 +1,7 @@
 # L3 Portfolio Launch Content Packs (SFW Air-Gapped)
 
 **Status:** **8 / 8 Roadmap OSS Launch Packs Complete** — Drafted & locally verified (`2026-12-23`) — **0 external posts published** (all public repo pushes, social posts, and upstream submissions remain strictly owner-gated).  
-**Master Schedule:** [**Unified 4-Week OSS Launch Calendar & Social Distribution Cadence Playbook**](LAUNCH-CALENDAR-4-WEEK-PLAYBOOK.md) (staggered Tue/Fri cadence linking all 8 OSS repos, tutorials, 12 staged social packs, and 5 rendered / 3 queued 12s SFW H3 clips).
+**Master Schedule:** **Unified 4-Week OSS Launch Calendar & Social Distribution Cadence Playbook** (planned; not yet written — staggered Tue/Fri cadence linking all 8 OSS repos, tutorials, 12 staged social packs, and 5 rendered / 3 queued 12s SFW H3 clips).
 
 > **Strict L3 SFW Air-Gap:** Every article, tutorial, social thread draft, and 10–15s H3 clip hook in this directory is **100% SFW**, free of internal hostnames, free of private RFC1918/CGNAT IP addresses, free of credentials, and grounded exclusively in locally executed, reproducible CLI output.
 
@@ -27,7 +27,7 @@
 Before publishing any pack externally (owner-approved action only):
 
 1. **Public repo live:** Confirm `github.com/JhendersonPHD/<tool>` is public, MIT-licensed, and tagged (`v0.1.0` / `v0.3.0`) with README GIF/MP4 embedded first.
-2. **H3 clip QA passed:** Confirm rendered `1280×720` H.264 `yuv420p` `+faststart` social MP4 (`<= 3.0 MB`), web preview (`<= 1.2 MB`), and `.webp` poster pass muted mobile readability (`375×812`) with zero L2/concept LoRAs.
+2. **H3 clip QA passed:** Confirm rendered `1280×720` H.264 `yuv420p` `+faststart` social MP4 (`<= 3.0 MB`), web preview (`<= 1.2 MB`), and `.webp` poster pass muted mobile readability (`375×812`) with strictly SFW, public-safe assets only.
 3. **Re-run CLI quotes:** Confirm the quoted CLI output lines in each pack still match the tagged release verbatim:
    - `h3-video-eval demo --out ./demo-out` → `demo: lag=2 frames (0.250 s), score=0.610, 24 frames, flicker=0 freeze_runs=3 seam=0 -> ./demo-out/filmstrip.html` (`rc=0`)
    - `mcp-firewall-scan --fixture --out report.html` → `BLOCK: 8 tools scanned, 1 critical, 4 high, 5 medium | risk score 155` (`rc=2`)
