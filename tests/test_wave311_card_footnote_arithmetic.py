@@ -8,19 +8,19 @@ m = importlib.util.module_from_spec(_spec); _spec.loader.exec_module(m)
 
 GOOD = ("498 is the pinned offline-check subset verified 2026-12-30; "
         "498 passed (0 failed, 0 network calls); "
-        "5,803 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30")
+        "5,862 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30")
 
 
 def test_good_page_parses_and_passes():
-    assert m.parse_page(GOOD) == (498, 5803, 5, "2026-12-30")
+    assert m.parse_page(GOOD) == (498, 5862, 5, "2026-12-30")
     issues, key = m.check_page(GOOD)
-    assert issues == [] and key == (498, 5803, 5, "2026-12-30")
+    assert issues == [] and key == (498, 5862, 5, "2026-12-30")
 
 
 def test_expect_mismatch_and_pinned_over_collect():
     issues, _ = m.check_page(GOOD.replace("498 passed", "499 passed"))
     assert any("Expect 499" in i for i in issues)
-    issues, _ = m.check_page(GOOD.replace("5,803 in tests/", "400 in tests/"))
+    issues, _ = m.check_page(GOOD.replace("5,862 in tests/", "400 in tests/"))
     assert any("exceeds bare collect" in i for i in issues)
 
 
@@ -34,4 +34,4 @@ def test_live_five_pages_agree():
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_card_footnote_arithmetic.py")],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "498 pinned, 5803+5 collect" in r.stdout
+    assert "498 pinned, 5862+5 collect" in r.stdout
