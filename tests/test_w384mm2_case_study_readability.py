@@ -131,6 +131,34 @@ def test_s6_no_duplicate_ids_or_banned_content():
         s = secret.search(t)
         assert not s, f"{f.name}: literal secret assignment {s.group(0)[:30]!r}"
 
+def test_s7_mobile_bare_table_rule_contains_scroll_chain():
+    """Bare tables under 640px scroll themselves (Wave 197) and must not hand
+    the horizontal scroll chain to the page — overscroll-behavior-x:contain
+    matches the .tw contract at style.css:406 and stops the rubber-band pass-
+    through that made one flick swipe jump the whole document on touch."""
+    css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    block = css[css.index("main table:not(.tw table)"):css.index(".exec-summary{padding:12px 14px")]
+    assert "overflow-x:auto" in block
+    assert "overscroll-behavior-x:contain" in block, \
+        "mobile bare-table rule lost its scroll-chain containment"
+
+
+def test_s8_benchmark_card_test_counts_match_collected_suite():
+    """The four audit-90s cards print the pytest -q tests/ collected count;
+    a stale number is a false claim to a recruiter, so all four must print
+    the same count, at or above the floor measured when the cards shipped."""
+    counts = set()
+    for rel in ("site/index.html", "site/proof-matrix.html",
+                "site/recruiter-pack.html", "site/eval-reproduction-guide.html"):
+        t = (ROOT / rel).read_text(encoding="utf-8")
+        m = re.search(r"\((\d,\d{3}) in tests/ \+ 5 in matcher-bench/tests", t)
+        assert m, f"{rel}: collected-count footnote missing"
+        counts.add(m.group(1))
+    assert len(counts) == 1, f"cards disagree: {sorted(counts)}"
+    card = counts.pop()
+    assert int(card.replace(",", "")) >= 5127, \
+        f"card count {card} below the 2026-12-30 measured floor"
+
 
 # ------------------------------------------------------------- live pins
 

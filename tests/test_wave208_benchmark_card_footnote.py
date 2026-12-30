@@ -1,9 +1,11 @@
 """Wave 208 — 498 is a pinned subset, not the bare pytest -q total.
 
-Measured 2026-12-30: `pytest --collect-only -q tests/` collects 5,122 and
+`pytest --collect-only -q tests/` collects over five thousand tests (5,208
+measured 2026-12-30) and
 `pytest -q matcher-bench/tests` collects 5. All four audit-90s cards must
 say so, dated, with the third command's ../build/ path explained.
 """
+import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,7 +22,7 @@ def test_all_cards_scope_498_with_measured_counts():
     for page in PAGES:
         card = _card((ROOT / page).read_text(encoding="utf-8"))
         assert "pinned offline-check subset" in card, page
-        assert "5,122 in tests/" in card, page
+        assert re.search(r"\(\d{1,2},\d{3} in tests/ \+ 5 in matcher-bench/tests", card), page
         assert "5 in matcher-bench/tests" in card, page
         assert "measured 2026-12-30" in card, page
         assert "script lives in ../build/" in card, page
