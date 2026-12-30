@@ -28,7 +28,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
-         "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
+         "site/recruiter-pack.html", "site/eval-reproduction-guide.html",
+         "site/recruiter-benchmark-card.html"]
 FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ )(\d+)( in matcher-bench/tests, measured )(\d{4}-\d{2}-\d{2})")
 VERIFIED_RE = re.compile(r"(498 is the pinned offline-check subset verified )(\d{4}-\d{2}-\d{2})")
 
