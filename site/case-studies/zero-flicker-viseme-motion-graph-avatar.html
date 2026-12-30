@@ -132,6 +132,7 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
       <p><strong>What:</strong> Two compositor slots take turns swapping mouth-shape video clips. The player never leaves the page.</p>
       <p><strong>Evidence:</strong> The DOM never remounts and never flashes black. Clips return in under 50&nbsp;ms. Audio clock sync tightens from 2,443.3 to 45.2&nbsp;ms (&minus;98.1%).</p>
       <p><strong>Boundary:</strong> Verified across 650 motion rows and a 203-clip bank in one browser session, not every device.</p>
+      <p><strong>So what:</strong> The avatar can change mouth shapes without the page ever blinking.</p>
       <p><strong>Next:</strong> Rerun the measurement via the <a href="../eval-reproduction-guide.html">reproduction guide</a> or audit the <a href="../proof-matrix.html">proof matrix</a>.</p>
     </section>
 
