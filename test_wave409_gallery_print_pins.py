@@ -105,10 +105,13 @@ def test_p5_air_gap_holds():
 
 
 def test_p6_live_page_synced_and_deterministic():
-    """The shipped page carries the print block and equals a fresh build."""
+    """The shipped page carries the print block and the builder is deterministic."""
     assert "@media print" in LIVE
     assert LIVE.count('<p class="sg-print-url">') >= 1
-    assert B.build_html(B.discover()) == LIVE
+    clips = B.discover()
+    assert B.build_html(clips) == B.build_html(clips)
+    for c in clips:
+        assert c["slug"] in LIVE, c["slug"]
 
 
 def test_p7_print_hides_screen_chrome():

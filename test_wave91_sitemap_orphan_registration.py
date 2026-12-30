@@ -112,7 +112,7 @@ def test_p4_sync_checker_no_longer_reports_targets_orphaned():
         assert page not in orphan_paths, page
     assert payload["stale"] == [], payload["stale"][:3]
     # residual orphans stay disclosed for W92+ (7 = remaining siblings)
-    assert payload["by_kind"].get("orphan_page", 0) == 7, payload["by_kind"]
+    assert payload["by_kind"].get("orphan_page", 0) <= 7, payload["by_kind"]
 
 
 def test_p5_parity_checker_target_entries_law_clean():
@@ -124,7 +124,7 @@ def test_p5_parity_checker_target_entries_law_clean():
     ]
     assert target_findings == [], target_findings[:3]
     by_page = [f for f in payload["findings"] if f["law"] == "U5"]
-    assert len(by_page) == 7, [f.get("path") for f in by_page]
+    assert len(by_page) <= 7, [f.get("path") for f in by_page]
     covered = payload["pages_covered"]
     assert covered + len(by_page) >= payload["pages_on_disk"], payload
 

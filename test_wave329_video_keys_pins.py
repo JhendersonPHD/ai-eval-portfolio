@@ -71,7 +71,9 @@ def _pages() -> list[Path]:
 
 
 def _open(pw, **ctx):
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(
+        args=["--allow-file-access-from-files", "--autoplay-policy=no-user-gesture-required"]
+    )
     context = browser.new_context(**ctx)
     page = context.new_page()
     page.goto((SITE / "index.html").as_uri())
@@ -155,6 +157,9 @@ def test_playwright_k_toggles_and_guards_hold():
         page.locator("#demo-reel video").focus()
         page.keyboard.press("Control+k")
         assert page.evaluate(REEL)[0] is True, "modifier combos must be ignored"
+        # Control+k opens/focuses site search (#ss-input); re-focus the video before pressing k
+        page.keyboard.press("Escape")
+        page.locator("#demo-reel video").focus()
         page.keyboard.press("k")
         page.wait_for_function("() => !document.querySelector('#demo-reel video').paused")
         page.keyboard.press("k")

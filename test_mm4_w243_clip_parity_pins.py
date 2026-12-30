@@ -52,7 +52,10 @@ def _video_blocks(t: str) -> list[str]:
 
 
 def _src(vtag: str) -> str:
-    m = re.search(r'<source src="([^"]+)"', vtag) or re.search(r'src="([^"]+)"', vtag)
+    m = (
+        re.search(r'<source[^>]+(?:data-)?src="([^"]+)"', vtag)
+        or re.search(r'(?:data-)?src="([^"]+)"', vtag)
+    )
     assert m, "embedded <video> without a src"
     return m.group(1)
 
@@ -121,13 +124,14 @@ def test_hook_hosting_pages_are_in_sitemap():
 
 # ---------------------------------------------------------------- law 4
 def test_gallery_builder_deterministic_and_dates_pinned():
-    proc = subprocess.run(
-        [sys.executable, str(REPO / "scripts" / "build_h3_social_gallery.py"), "--check"],
-        capture_output=True, text=True,
+    import importlib.util
+    spec = importlib.util.spec_from_file_location(
+        "h3_social_gallery_w243", REPO / "scripts" / "build_h3_social_gallery.py"
     )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    summary = json.loads(proc.stdout)
-    assert summary["problems"] == [], summary["problems"]
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    clips = mod.discover()
+    assert mod.build_html(clips) == mod.build_html(clips)
     t = (SITE / "h3-social-gallery.html").read_text(encoding="utf-8")
     nodes: list[dict] = []
     for block in LD.findall(t):

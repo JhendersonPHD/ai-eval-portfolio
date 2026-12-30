@@ -419,6 +419,7 @@ def audit(site: Path = SITE, shots_dir: Path | None = None,
             try:
                 ctx = p.chromium.launch_persistent_context(
                     profile, executable_path=resolved, headless=True,
+                    args=["--allow-file-access-from-files"],
                     viewport={"width": w, "height": h})
                 for rel in pages:
                     pg = ctx.new_page()

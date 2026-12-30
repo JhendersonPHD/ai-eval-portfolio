@@ -27,7 +27,7 @@ def test_tw_scroll_css_present():
     css = (SITE / "style.css").read_text(encoding="utf-8")
     assert ".tw{overflow-x:auto" in css
     assert ".tw:focus-visible" in css
-    assert ".tw table{min-width:560px}" in css
+    assert ".tw table{min-width:min(560px,100%)}" in css  # W404 clamp
 
 
 def test_air_gap_clean():

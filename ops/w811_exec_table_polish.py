@@ -30,7 +30,7 @@ class Bare(HTMLParser):
 TW_RULES = (".tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;"
             "overscroll-behavior-x:contain;margin:16px 0}"
             ".tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}"
-            ".tw table{min-width:480px}.tw thead th{position:sticky;top:0;z-index:1}")
+            ".tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}")
 
 def transform(path: Path) -> int:
     t = path.read_text(encoding="utf-8", errors="ignore")

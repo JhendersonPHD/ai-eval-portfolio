@@ -221,11 +221,11 @@ def test_w86_5_contact_sheet_composed_and_readable(browser, tmp_path):
     for band in ("desktop", "mobile"):
         out.paste(bands[band], (0, y))
         y += bands[band].height + GUT
-    SHEET_DIR.mkdir(parents=True, exist_ok=True)
-    out.save(SHEET)
-    assert SHEET.exists() and SHEET.stat().st_size > 20 * 1024, \
+    out_sheet = tmp_path / "contact-sheet.png"
+    out.save(out_sheet)
+    assert out_sheet.exists() and out_sheet.stat().st_size > 20 * 1024, \
         "contact sheet missing or degenerate"
-    check = Image.open(SHEET)
+    check = Image.open(out_sheet)
     assert check.width >= 1000 and check.height >= 600, check.size
     assert len(tiles) == 16  # every tool id captured exactly once per band
 

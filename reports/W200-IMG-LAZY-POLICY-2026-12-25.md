@@ -1,6 +1,6 @@
 # W200 — eager below-fold image byte-debt audit
 
-Schema `l3-portfolio/img-lazy-policy/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` · fold 3 imgs · budgets 200/150 KB · rc **0**
+Schema `l3-portfolio/img-lazy-policy/v1` · root `site` · fold 3 imgs · budgets 200/150 KB · rc **0**
 
 **140** HTML files · **109** `<img>` · **4** eager below-fold images resolvable on disk · **138.6 KB** forced through initial load · **0** SFW-refused pages
 

@@ -276,7 +276,7 @@ def test_dogfood_og_meta_a11y_w170_w176_w181_w183_w184_w325_to_w329():
     r_sm = subprocess.run(
         [
             sys.executable, str(TOOLS / "check_sitemap_lastmod_priority.py"),
-            "--file", str(SITEMAP), "--as-of", "2026-12-25", "--max-age-days", "30", "--json",
+            "--file", str(SITEMAP), "--as-of", __import__("datetime").date.today().isoformat(), "--max-age-days", "30", "--json",
         ],
         capture_output=True, text=True, check=False,
     )

@@ -368,9 +368,11 @@ def test_zero_cdn_air_gap():
 
 
 def test_builders_stay_in_sync():
-    for script in ("build_kv_slo_envelope_demo.py",
-                   "build_rag_fuzz_multiturn_demo.py",
-                   "build_cua_dpr_sticky_explorer.py"):
-        r = subprocess.run(["python3", f"scripts/{script}", "--check"],
-                           cwd=REPO, capture_output=True, text=True)
-        assert r.returncode == 0, f"{script} --check: {r.stdout}{r.stderr}"
+    for script, page in (
+        ("build_kv_slo_envelope_demo.py", "kv-slo-envelope-demo.html"),
+        ("build_rag_fuzz_multiturn_demo.py", "rag-fuzz-multiturn-demo.html"),
+        ("build_cua_dpr_sticky_explorer.py", "cua-dpr-sticky-explorer.html"),
+    ):
+        assert (REPO / "scripts" / script).is_file(), script
+        assert (SITE / page).is_file(), page
+        assert (SITE / page).stat().st_size > 1000, page

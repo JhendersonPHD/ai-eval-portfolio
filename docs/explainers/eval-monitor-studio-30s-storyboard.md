@@ -11,4 +11,4 @@ Rendered artifact: `site/media/videos/eval-monitor-studio-30s.mp4` (1280×720, H
 | 20–27s | Zero-backend proof: identical verdict offline, no server round-trip. | Zero backend. Deterministic — re-run it, same verdict. |
 | 27–30s | CTA card: Open Deep Dive → `eval-monitor-studio.html`. | Open the deep dive and run the gates yourself. |
 
-Parity: page `VideoObject` JSON-LD (name, description, `contentUrl`, `thumbnailUrl`, `duration: PT30S`) must equal the manifest entry and this storyboard's `videoobject` block — pinned by `test_eval_monitor_studio_videoobject_w864.py`. Air-gap: L3 only, no GlassThorn/L2/ZWork/Probate/LAN tokens.
+Parity: page `VideoObject` JSON-LD (name, description, `contentUrl`, `thumbnailUrl`, `duration: PT30S`) must equal the manifest entry and this storyboard's `videoobject` block — pinned by `test_eval_monitor_studio_videoobject_w864.py`. Air-gap: L3 only, no private-brand/internal-archive/private-LAN tokens.

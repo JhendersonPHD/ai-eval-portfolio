@@ -1,7 +1,7 @@
 # Favicon link parity report
 
 Schema: `l3-portfolio/favicon-link-parity/v1`  
-Root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`  
+Root: `site`  
 Pages scanned: 89  
 Icon links found: 66 (local 66, remote 0, inline 0, empty 0)
 

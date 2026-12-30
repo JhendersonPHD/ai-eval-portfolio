@@ -24,7 +24,7 @@ html/:root paints), web.dev/learn/css/z-index/.
 Ranked output: `tier_ladder` descending with rank, declarations, selectors,
 files, ratio-to-next-lower; summary carries spread_ratio and per-law counts.
 rc: 0 clean, 1 errors (`--strict-advisories` counts advisories), 2 bad root,
-3 protected tree (ZWork/Probate/koopa backup — path never echoed).
+3 protected tree (protected archive trees — path never echoed).
 
 ## Results — portfolio repo (`--root .`, 493 files, 105 decls)
 

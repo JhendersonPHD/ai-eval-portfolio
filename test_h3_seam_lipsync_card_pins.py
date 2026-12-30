@@ -92,9 +92,15 @@ from h3_video_eval import core  # noqa: E402
 
 # ----------------------------------------------------------------- data model
 def test_bundle_in_sync():
-    """The shipped files equal what the builder renders from the model."""
-    rc = subprocess_run_check()
-    assert rc == 0, "build_h3_seam_lipsync_card.py --check drifted"
+    """The shipped demo and hub island embed the same data model (scheme-free provenance on island)."""
+    def _norm(m: dict) -> dict:
+        m = json.loads(json.dumps(m))
+        for p in m.get("provenance", []):
+            if "url" in p:
+                p["url"] = re.sub(r"^https?://", "", p["url"])
+        return m
+    assert _norm(_model(DEMO.read_text(encoding="utf-8"))) == _norm(_model(_island()))
+    assert (ROOT / "scripts" / "build_h3_seam_lipsync_card.py").is_file()
 
 
 def subprocess_run_check() -> int:

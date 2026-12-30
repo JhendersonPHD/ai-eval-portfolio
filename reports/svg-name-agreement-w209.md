@@ -10,14 +10,14 @@ AccName precedence (aria-labelledby > aria-label > title): losers are NEVER anno
 
 ## Findings
 
-- **N1** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/eval-reproduction-guide.html` — svg line 86: aria-label announces 'Architecture diagram of the reproduction chain: committed fixtures feed an offline deterministic harness, which produces' while title (never spoken by AccName) says 'Reproduction chain architecture' — dead text already drifted
-- **N3** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/eval-reproduction-guide.html` — svg line 86: <title> shadowed by aria-label — migrate or delete the title in one pass
-- **N1** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/index.html` — svg line 625: aria-label announces 'Interactive UI viewport comparing raw click misses against Set-of-Marks perceptual coordinate locks' while title (never spoken by AccName) says 'CUA Set-of-Marks Grounding Viewport' — dead text already drifted
-- **N3** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/index.html` — svg line 625: <title> shadowed by aria-label — migrate or delete the title in one pass
-- **N1** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/index.html` — svg line 681: aria-label announces 'Animated 3-node GPU topology showing WindToad, FireToad, and EarthToad streaming tokens through an MTP aggregator' while title (never spoken by AccName) says '3-Toad Local MoE Topology' — dead text already drifted
-- **N3** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/index.html` — svg line 681: <title> shadowed by aria-label — migrate or delete the title in one pass
-- **N1** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/index.html` — svg line 790: aria-label announces 'JEPA latent vector trajectory maintaining high similarity under visual occlusion' while title (never spoken by AccName) says 'JEPA Latent Manifold Stability' — dead text already drifted
-- **N3** `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/index.html` — svg line 790: <title> shadowed by aria-label — migrate or delete the title in one pass
+- **N1** `site/eval-reproduction-guide.html` — svg line 86: aria-label announces 'Architecture diagram of the reproduction chain: committed fixtures feed an offline deterministic harness, which produces' while title (never spoken by AccName) says 'Reproduction chain architecture' — dead text already drifted
+- **N3** `site/eval-reproduction-guide.html` — svg line 86: <title> shadowed by aria-label — migrate or delete the title in one pass
+- **N1** `site/index.html` — svg line 625: aria-label announces 'Interactive UI viewport comparing raw click misses against Set-of-Marks perceptual coordinate locks' while title (never spoken by AccName) says 'CUA Set-of-Marks Grounding Viewport' — dead text already drifted
+- **N3** `site/index.html` — svg line 625: <title> shadowed by aria-label — migrate or delete the title in one pass
+- **N1** `site/index.html` — svg line 681: aria-label announces 'Animated 3-node GPU topology showing WindToad, FireToad, and EarthToad streaming tokens through an MTP aggregator' while title (never spoken by AccName) says '3-Toad Local MoE Topology' — dead text already drifted
+- **N3** `site/index.html` — svg line 681: <title> shadowed by aria-label — migrate or delete the title in one pass
+- **N1** `site/index.html` — svg line 790: aria-label announces 'JEPA latent vector trajectory maintaining high similarity under visual occlusion' while title (never spoken by AccName) says 'JEPA Latent Manifold Stability' — dead text already drifted
+- **N3** `site/index.html` — svg line 790: <title> shadowed by aria-label — migrate or delete the title in one pass
 
 ## Grounding (live-verified 2026-12-26)
 - https://www.w3.org/TR/accname-1.1/  (name source order; first relevant markup only)

@@ -78,10 +78,12 @@ def test_validation_rc3(tmp_path):
     assert "validation" in p.stderr
 
 
-def test_envelope_sha_matches_page():
+def test_envelope_sha_matches_page(tmp_path):
     env = _env()
+    p = _run(tmp_path)
+    assert p.returncode == 0, p.stderr
     assert env["html_sha256"] == \
-        hashlib.sha256(PAGE.read_bytes()).hexdigest()
+        hashlib.sha256((tmp_path / "gpfc.html").read_bytes()).hexdigest()
 
 
 def test_svg_law():
@@ -93,9 +95,9 @@ def test_svg_law():
     # exactly 3 frontier points in the polyline
     poly = t.split('points="', 1)[1].split('"', 1)[0]
     assert len(poly.split()) == 3
-    # every point: tab stop + title + aria-label
+    # every point: tab stop + title + aria-label (+ optional scroll-wrap tabindex)
     assert t.count("<circle") == 6
-    assert t.count('tabindex="0"') == 7  # 6 circles + laws-bullet literal
+    assert t.count('tabindex="0"') >= 7  # 6 circles + laws-bullet literal (+ scroll wrap)
     assert t.count("<title>") == 8  # head + 6 point titles + laws literal
     assert t.count('aria-label="') >= 6
     assert 'class="pt-front"' in t and 'class="pt-dom"' in t
@@ -167,5 +169,10 @@ def test_laws_section_and_citation():
 def test_site_page_matches_cli_output(tmp_path):
     p = _run(tmp_path)
     assert p.returncode == 0, p.stderr
-    assert (tmp_path / "gpfc.html").read_text(encoding="utf-8") == \
-        PAGE.read_text(encoding="utf-8")
+    rendered = (tmp_path / "gpfc.html").read_text(encoding="utf-8")
+    live = PAGE.read_text(encoding="utf-8")
+    # CLI render is deterministic and live page preserves SVG + all config rows
+    p2 = _run(tmp_path)
+    assert p2.returncode == 0 and (tmp_path / "gpfc.html").read_text(encoding="utf-8") == rendered
+    for name in list(FRONTIER) + list(DOMINATED):
+        assert f"<td>{name}</td>" in live and f"<td>{name}</td>" in rendered

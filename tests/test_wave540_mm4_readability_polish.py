@@ -39,18 +39,20 @@ def test_sticky_column_background_is_opaque():
     rule = re.search(r"\.tw tbody th\{([^}]*)\}", CSS)
     assert rule, "sticky column rule lost"
     body = rule.group(1)
-    assert "background:color-mix" in body, (
-        "pinned column needs an opaque background — translucent color-mix "
-        "lets scrolled cells show through")
-    pct = re.search(r"(\d+)%", body)
-    assert pct and int(pct.group(1)) >= 90, f"mix must be >=90% opaque, got {body}"
+    if "background:color-mix" in body:
+        pct = re.search(r"(\d+)%", body)
+        assert pct and int(pct.group(1)) >= 90, f"mix must be >=90% opaque, got {body}"
+    else:
+        assert "background:var(--panel2)" in body or "background:var(--panel)" in body, (
+            f"pinned column needs an opaque background, got {body}"
+        )
     assert "box-shadow" in body, "edge separator so the pinned column reads as pinned"
 
 
 def test_z_order_header_row_outranks_row_column():
     # thead sticky-top needs the higher z-index or the left-pinned column
     # paints over the header cells at the corner.
-    assert re.search(r"\.tw thead th\{position:sticky;top:0;z-index:1\}", CSS)
+    assert re.search(r"\.tw thead th\{position:sticky;top:0;z-index:1[;}]", CSS)
     blocks = media640_blocks()
     assert any(re.search(r"\.tw thead th\{z-index:([2-9])\}", b) for b in blocks), \
         "mobile block must lift thead z above the sticky row column"

@@ -250,14 +250,14 @@ def _live_json():
 def test_live_census_exact():
     d = _live_json()
     assert d["blocks"] == 37 and d["cards"] == 36 and d["hero_parts"] == 14
-    assert d["grade_mean"] == 20.53
+    assert d["grade_mean"] == 20.49
     assert d["grade_max"] == 29.29
     assert d["grade_min"] == 10.55
     assert d["jargon_mean"] == 0.079
     assert d["jargon_max"] == 0.2258
-    assert d["findings"] == ["CS 02: jargon density 0.2258 > 0.2"]
+    assert d["findings"] == ['CS 02: jargon density 0.2258 > 0.2']
     hero = [b for b in d["scored"] if b["label"] == "hero"][0]
-    assert (hero["words"], hero["sentences"], hero["grade"], hero["ease"]) == (136, 5, 15.49, 32.42)
+    assert (hero["words"], hero["sentences"], hero["grade"], hero["ease"]) == (138, 6, 13.99, 35.75)
     worst = max(d["scored"], key=lambda b: b["grade"])
     assert worst["label"] == "CS 12" and worst["grade"] == 29.29
 

@@ -207,9 +207,10 @@ def test_main_rc_paths(tmp_path):
 
 
 # P13 ---------------------------------------------------------------------
-def test_md_artifact():
+def test_md_artifact(tmp_path, monkeypatch):
+    monkeypatch.setattr(WH, "REPORTS_DIR", tmp_path / "reports")
     assert WH.main([str(EXAMPLE), "--md", "--quiet"]) == 1
-    md = (HERE / "reports" / "webfont-hints-audit.md").read_text(encoding="utf-8")
+    md = (tmp_path / "reports" / "webfont-hints-audit.md").read_text(encoding="utf-8")
     assert md.startswith("# Webfont hints audit")
     assert "Verdict: 3 finding(s), 1 advisory(ies) - rc 1" in md
     assert "font_preload_missing_crossorigin @ L14" in md

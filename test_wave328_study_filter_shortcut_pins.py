@@ -74,7 +74,7 @@ def test_aria_keyshortcuts_and_live_regions():
 def test_playwright_slash_focuses_search():
     errors = []
     with _page() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page()
         pg.on("console",
               lambda m: errors.append(m.text) if m.type == "error" else None)
@@ -89,7 +89,7 @@ def test_playwright_slash_focuses_search():
 
 def test_playwright_slash_inside_field_stays_typed():
     with _page() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page()
         pg.goto((SITE / "index.html").as_uri())
         pg.wait_for_load_state("load")
@@ -103,7 +103,7 @@ def test_playwright_slash_inside_field_stays_typed():
 def test_playwright_count_announcement_and_escape_reset():
     errors = []
     with _page() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page()
         pg.on("console",
               lambda m: errors.append(m.text) if m.type == "error" else None)

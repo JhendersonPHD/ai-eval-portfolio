@@ -1,6 +1,6 @@
 # Changelog
 
-- Source: tools/format_changelog_example.jsonl
+- Source: l3-portfolio/ai-eval-portfolio/tools/format_changelog_example.jsonl
 - Schema: l3-portfolio/changelog/v1
 - Census: records_total=5, records_valid=4, records_thin=1, months=2, feature=1, video=0, study=1, fix=1, infra=0
 

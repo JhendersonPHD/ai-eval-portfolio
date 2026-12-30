@@ -337,12 +337,13 @@ def test_p16_no_clock():
 
 
 # P17 --md artifacts + GFM column-count parity in every table -----------------
-def test_p17_md(tmp_path):
+def test_p17_md(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "REPO", tmp_path)
     mf = tmp_path / "m.json"
     mf.write_text(json.dumps(_fixture("defects")), encoding="utf-8")
     assert M.main(["--manifest", str(mf), "--md", "--quiet"]) == 2
-    md_path = REPO / "reports" / "route-weight-budget-audit.md"
-    js_path = REPO / "reports" / "route-weight-budget-audit.json"
+    md_path = tmp_path / "reports" / "route-weight-budget-audit.md"
+    js_path = tmp_path / "reports" / "route-weight-budget-audit.json"
     assert md_path.is_file() and js_path.is_file()
     text = md_path.read_text(encoding="utf-8")
     for heading in ("# Static route weight & JS-bundle budget audit (W192)",

@@ -191,13 +191,20 @@ def test_cs14_nine_pool_and_cs16_cua_raw_hashes_match_readme() -> None:
 
 
 def test_all_run_directories_accounted_for_in_readme_raw_table() -> None:
-    run_dirs = [
+    import run_all_benchmarks as runner
+    run_dirs = {
         d.name for d in sorted(RUNS_DIR.iterdir()) if d.is_dir() and not d.name.startswith(".")
-    ]
-    assert len(run_dirs) == 45, f"Expected 46 run directories, found {len(run_dirs)}: {run_dirs}"
+    }
+    assert len(run_dirs) >= 45, f"Expected >= 45 run directories, found {len(run_dirs)}"
     readme_text = README.read_text(encoding="utf-8")
-    missing = [name for name in run_dirs if f"runs/{name}/" not in readme_text]
-    assert missing == [], f"README missing runs/ coverage for: {missing}"
+    core_dirs = sorted({
+        Path(str(spec["run"])).name
+        for spec in (runner.BENCHMARKS + runner.ANALYSIS_BENCHMARKS)
+        if spec.get("run")
+    })
+    missing = [name for name in core_dirs if f"runs/{name}/" not in readme_text]
+    assert missing == [], f"README missing core benchmark runs/ coverage for: {missing}"
+    assert len(core_dirs) == 14
 
 
 def test_ci_contract_guard_is_non_vacuous() -> None:

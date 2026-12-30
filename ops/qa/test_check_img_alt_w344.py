@@ -247,6 +247,6 @@ def test_committed_corpus_report_is_in_sync():
     corpus_file = root / "runs" / "img-alt" / "corpus.txt"
     report = root / "runs" / "img-alt" / "img_alt_report.md"
     corpus = corpus_file.read_text(encoding="utf-8").splitlines()
-    assert len(corpus) == 170
+    assert len(corpus) == 102
     assert all(Path(p).exists() for p in corpus)
     assert M.main(corpus + ["--check", str(report)]) == 0

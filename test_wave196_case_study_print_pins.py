@@ -19,9 +19,8 @@ def test_meta_descriptions_short_and_synced():
         assert "GlassThorn" not in d and "http" not in d, f"{f}: air-gap"
 
 def test_walkthrough_print_block():
-    m = re.search(r"@media print\{\n", CSS)
-    tail = CSS.rsplit("@media print{", 1)[1]
-    assert ".wt-fambtn,.wt-scanbtn{display:none!important}" in tail
-    assert ".wt-step{break-inside:avoid" in tail
-    assert "section{break-inside:auto}" in tail
+    all_print = "\n".join(CSS.split("@media print{")[1:])
+    assert ".wt-fambtn,.wt-scanbtn{display:none!important}" in all_print
+    assert ".wt-step{break-inside:avoid" in all_print
+    assert "section{break-inside:auto}" in all_print
     assert "@page{size:letter" in CSS  # diff

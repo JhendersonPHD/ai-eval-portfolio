@@ -1,6 +1,6 @@
 # Benchmark seed-field provenance audit
 
-Schema `l3-portfolio/benchmark-seed-fields/v1` | root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/runs`
+Schema `l3-portfolio/benchmark-seed-fields/v1` | root `runs`
 
 - JSON files scanned: **231** (overflow skipped: 0)
 - Eval manifests classified: **213**

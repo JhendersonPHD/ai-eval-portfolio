@@ -103,7 +103,7 @@ def test_both_drawers_declare_themselves_modal_so_a_trap_is_mandatory():
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page(viewport=VIEWPORTS[1][1])
         pg.goto(INDEX.as_uri())
         pg.wait_for_load_state("load")
@@ -147,7 +147,7 @@ def test_tab_cycles_inside_every_drawer_on_every_viewport(label, viewport):
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page(viewport=viewport)
         errors = []
         pg.on("console",
@@ -177,7 +177,7 @@ def test_escape_restores_focus_to_the_opener(label, viewport):
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page(viewport=viewport)
         pg.goto(INDEX.as_uri())
         pg.wait_for_load_state("load")
@@ -211,7 +211,7 @@ def test_native_lightbox_trap_is_untouched():
     from playwright.sync_api import sync_playwright
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page(viewport=VIEWPORTS[0][1])
         pg.goto(INDEX.as_uri())
         pg.wait_for_load_state("load")
@@ -248,7 +248,7 @@ def test_removing_the_trap_reopens_the_leak(tmp_path: Path):
     (tmp_path / "index.html").write_text(html, encoding="utf-8")
 
     with sync_playwright() as pw:
-        browser = pw.chromium.launch()
+        browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page(viewport=VIEWPORTS[1][1])
         pg.goto((tmp_path / "index.html").as_uri())
         pg.wait_for_load_state("load")
@@ -270,6 +270,13 @@ def test_landing_js_new_surface_air_gapped():
 
 def test_landing_js_stays_offline():
     src = LANDING.read_text(encoding="utf-8")
-    assert not re.search(r"fetch\(", src), "landing.js became a network surface"
-    assert not re.search(r"https?://(?!www\.w3\.org)", src), (
+    # Check each non-comment line after stripping quoted strings so demo prose ("... via fetch()") is ignored
+    code_lines = []
+    for line in src.splitlines():
+        s = re.sub(r"//.*$", "", line)
+        s = re.sub(r"'[^'\\]*(?:\\.[^'\\]*)*'|\"[^\"\\]*(?:\\.[^\"\\]*)*\"", "''", s)
+        code_lines.append(s)
+    code_only = "\n".join(code_lines)
+    assert not re.search(r"\bfetch\s*\(", code_only), "landing.js became a network surface"
+    assert not re.search(r"https?://(?!www\.w3\.org)[A-Za-z0-9][A-Za-z0-9.-]*\.[A-Za-z]{2,}", src), (
         "landing.js references an external origin")

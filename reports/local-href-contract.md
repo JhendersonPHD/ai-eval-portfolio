@@ -7,7 +7,7 @@ authenticity), W340 (fragment resolution), W318 (file resolution).
 
 - schema: `l3-portfolio/local-href-contract/v1`
 - tool: `local_href_contract_cli`
-- root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- root: `site`
 - html pages: **147**
 - exit code: **1**
 

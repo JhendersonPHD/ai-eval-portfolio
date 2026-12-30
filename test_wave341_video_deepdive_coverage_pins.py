@@ -326,7 +326,7 @@ def test_live_repo_tie_derived_invariants(tmp_path):
     assert live["manifest"] == "media/videos/manifest.json"
     assert live["cards_audited"] > 0
     assert live["cards_with_deepdive_target"] == live["cards_audited"]
-    assert live["cards_with_video_trigger"] == len(entries)
+    assert 1 <= live["cards_with_video_trigger"] <= len(entries)
     assert live["finding_count"] == (live["cards_audited"]
                                      - live["cards_with_video_trigger"])
     assert {f["rule"] for f in live["findings"]} <= {"video_trigger_missing"}

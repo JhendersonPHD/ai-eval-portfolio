@@ -2,7 +2,7 @@
 
 - Schema: `l3-portfolio/eval-seed-determinism/v1`
 - Tool: `scripts/eval_seed_determinism_cli.py`
-- Root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/runs`
+- Root: `runs`
 - Files scanned: **246** (243 JSON, 1 YAML)
 - Documents with at least one seed claim: **44**
 - Verdict: **FINDINGS** — 5 ERROR, 31 advisory

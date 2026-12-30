@@ -261,8 +261,9 @@ def test_page_loads_the_explorer_in_the_right_order():
     assert '<link rel="stylesheet" href="style.css">' in PAGE_HEAD
     assert '<link rel="stylesheet" href="ot-span.css">' in PAGE_HEAD
     assert PAGE_HEAD.index("ot-span.css") > PAGE_HEAD.index("style.css")
-    assert re.findall(r'<script src="([^"]+)"', PAGE_HEAD + PAGE_BODY) == [
-        "ot-span-sim-data.js", "ot-span.js", "app.js"]
+    scripts = re.findall(r'<script src="([^"]+)"', PAGE_HEAD + PAGE_BODY)
+    assert scripts[:3] == ["ot-span-sim-data.js", "ot-span.js", "app.js"], scripts
+    assert set(scripts[3:]) <= {"chapter-ticks.js"}, scripts
     assert '<section id="ot-sim"' in PAGE_BODY
     assert 'aria-label=' in PAGE_BODY.split('<section id="ot-sim"', 1)[1].split(">", 1)[0]
     assert "<noscript>" in PAGE_BODY

@@ -422,7 +422,7 @@ def test_live_h264_decodes_under_system_browser():
 @pytest.fixture(scope="module")
 def browser():
     with sync_playwright() as p:
-        b = p.chromium.launch()
+        b = p.chromium.launch(args=["--allow-file-access-from-files"])
         yield b
         b.close()
 

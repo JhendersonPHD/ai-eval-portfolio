@@ -1,7 +1,7 @@
 # JSON-LD structured-data inventory
 
 - schema: `l3-portfolio/jsonld-inventory/v1`
-- site root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- site root: `site`
 - pages scanned: 88 · ld+json blocks: 91 · nodes: 132
 - pages without ld+json: 12 (`cua-dpr-sticky-explorer.html`, `h3-seam-lipsync-explorer.html`, `jepa-collapse-curve-demo.html`, `judge-drift-rubric-tiebreak-explorer.html`, `kv-slo-cliff-explorer.html`, `kv-slo-envelope-demo.html`, `oss-tools/rag-injection-fuzz/rag-attack-matrix.html`, `oss-tools/status.html`, `print-checklist.html`, `rag-fuzz-payload-matrix-explorer.html`, `rag-fuzz-playground.html`, `ztb-flame.html`)
 - parse errors: 0

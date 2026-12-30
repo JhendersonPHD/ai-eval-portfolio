@@ -1,7 +1,7 @@
 # Internal link & anchor graph audit
 
 - schema: `l3-portfolio/link-anchor-graph/v1`
-- site root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` · entry: `index.html`
+- site root: `site` · entry: `index.html`
 - pages: 89 · refs: 2365 · skips: {'fragment': 124, 'ok-fragment': 254, 'skip:data': 5, 'skip:https': 373, 'skip:js-expression': 15, 'skip:mailto': 11}
 - **findings: 0** (L1 broken-file 0 · L2 root-escape 0 · L3 broken-fragment 0)
 - unreferenced from entry (rc-neutral census): 15

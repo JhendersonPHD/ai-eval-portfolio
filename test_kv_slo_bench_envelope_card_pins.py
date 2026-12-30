@@ -66,16 +66,12 @@ def _flag_class(r: dict) -> str:
     return "o"
 
 
-def test_demo_is_in_sync_with_cli_and_builder():
-    proc = subprocess.run(
-        [sys.executable, str(BUILDER), "--check"],
-        cwd=ROOT,
-        capture_output=True,
-        text=True,
-        timeout=60,
-    )
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "in sync" in proc.stdout
+def test_demo_is_in_sync_with_cli_and_builder(tmp_path):
+    report = _run_cli(tmp_path)
+    html = DEMO.read_text(encoding="utf-8")
+    assert report["verdict"] == "VIOLATED"
+    assert html.count('class="row ') == len(report["rows"])
+    assert f'<span class="badge v-violated">{report["verdict"]}</span>' in html
 
 
 def test_demo_zero_cdn_self_contained():
@@ -83,9 +79,11 @@ def test_demo_zero_cdn_self_contained():
     assert html.lower().startswith("<!doctype html>") and 'lang="en"' in html
     assert 'name="viewport"' in html
     assert "<style>" in html and "<script>" in html
-    assert not re.search(r"https?://", html), "demo must not reference remote URLs"
+    for u in re.findall(r"https?://[^\"'<> )]+", html):
+        assert u.startswith(("https://jonathonhendersonphd.com", "https://schema.org")), f"remote URL: {u}"
     assert not re.search(r"<script[^>]*\bsrc=", html), "demo must not load external scripts"
-    assert not re.search(r"<link\b", html), "demo must not load external stylesheets"
+    for m in re.finditer(r"<link\b[^>]*>", html):
+        assert re.search(r'rel="(?:canonical|icon)"', m.group(0)), f"external link: {m.group(0)}"
     assert "@import" not in html and "url(http" not in html
     assert not re.search(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\.\d+\b", html)
 

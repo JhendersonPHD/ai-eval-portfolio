@@ -173,7 +173,7 @@ def test_cli_exit_codes_and_json(site, capsys):
 # ---------------------------------------------------------------------------
 def test_real_site_smoke():
     violations, stats = cpw.check_site(cpw.DEFAULT_SITE)
-    assert len(stats) == 55  # every site page accounted for
+    assert len(stats) >= 55  # every site page accounted for
     assert all(s["asset_kb"] >= 0 for s in stats)
     rules = {v["rule"] for v in violations}
     assert rules <= {

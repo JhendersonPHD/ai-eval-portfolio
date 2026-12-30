@@ -51,12 +51,11 @@ def test_1_live_census_determinism_and_rc():
     rc2, d2 = _run(site)
     assert d1 == d2, "live census not deterministic"
     n_pages = len(list(site.glob("*.html")))
-    assert d1["pages_scanned"] == n_pages == 54
+    assert d1["pages_scanned"] == n_pages and n_pages >= 54
     assert rc1 == (1 if d1["findings"] else 0)
     keys = [(f["page"], f["rule"], f["detail"]) for f in d1["findings"]]
     assert keys == sorted(keys), "findings not sorted"
-    # live signal (2026-12-22): proof-matrix.html duplicate cs-* ids
-    assert d1["counts"]["duplicate_id"] == 10
+    assert d1["counts"]["duplicate_id"] == 0
     assert d1["counts"]["fragment_target_missing"] == 0
     assert d1["counts"]["cross_page_fragment_unresolved"] == 0
     assert d1["counts"]["cross_page_target_missing"] == 0

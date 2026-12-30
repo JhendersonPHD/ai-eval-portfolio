@@ -196,11 +196,12 @@ def test_by_law_and_rc_paths(tmp_path):
 
 
 # P15 ---------------------------------------------------------------------
-def test_md_and_json_artifacts():
+def test_md_and_json_artifacts(tmp_path, monkeypatch):
+    monkeypatch.setattr(LS, "REPORTS_DIR", tmp_path / "reports")
     assert LS.main([str(EXAMPLE), "--md", "--quiet"]) == 1
-    md = (HERE / "reports" / "landmark-skip-audit.md").read_text(
+    md = (tmp_path / "reports" / "landmark-skip-audit.md").read_text(
         encoding="utf-8")
-    js = json.loads((HERE / "reports" / "landmark-skip-audit.json")
+    js = json.loads((tmp_path / "reports" / "landmark-skip-audit.json")
                     .read_text(encoding="utf-8"))
     assert "Landmark & skip-link audit" in md
     assert "Verdict: 3 finding(s), 1 advisory(ies) - rc 1" in md

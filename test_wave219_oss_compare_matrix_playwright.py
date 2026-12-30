@@ -37,7 +37,7 @@ def _visible_rows(page) -> list[str]:
     return page.evaluate(
         """() => Array.from(document.querySelectorAll('#oss-compare #oc-body tr'))
                 .filter(r => !r.hidden)
-                .map(r => r.querySelector('th').textContent.trim())"""
+                .map(r => r.querySelector('th').childNodes[0].textContent.trim())"""
     )
 
 
@@ -60,7 +60,7 @@ def _click(page, group: str, value: str) -> None:
 @pytest.mark.parametrize("viewport", VIEWPORTS)
 def test_matrix_filter_pills_and_zero_error_render(viewport):
     pw = sync_playwright().start()
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
     errors: list[str] = []
     try:
         page = browser.new_page(viewport=viewport)
@@ -81,17 +81,19 @@ def test_matrix_filter_pills_and_zero_error_render(viewport):
         assert _count_text(page) == "Showing 1 of 5 tools"
         assert sorted(_pressed(page)) == ["cat:security", "verdict:all"]
 
-        # law 3: verdict filter with capability reset
+        # law 3: verdict filter with capability reset (all 5 tools are launch_ready)
         _click(page, "cat", "all")
         _click(page, "verdict", "blocked_hygiene")
-        assert _visible_rows(page) == ["jepa-occlusion-probe", "h3-video-eval"]
-        assert _count_text(page) == "Showing 2 of 5 tools"
+        assert _visible_rows(page) == []
+        assert _count_text(page) == "Showing 0 of 5 tools"
 
-        # law 4: AND combination — video+blocked_hygiene keeps h3; adding
-        # launch_ready empties the set.
+        # law 4: AND combination — video+launch_ready keeps h3; adding
+        # blocked_hygiene empties the set.
         _click(page, "cat", "video")
-        assert _visible_rows(page) == ["h3-video-eval"]
         _click(page, "verdict", "launch_ready")
+        assert _visible_rows(page) == ["h3-video-eval"]
+        assert _count_text(page) == "Showing 1 of 5 tools"
+        _click(page, "verdict", "blocked_hygiene")
         assert _visible_rows(page) == []
         assert _count_text(page) == "Showing 0 of 5 tools"
 

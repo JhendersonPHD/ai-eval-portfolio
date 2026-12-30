@@ -44,8 +44,8 @@ def test_matrix_page_source_laws():
     assert "http" not in re.sub(r'href="[^"]*\.html"', "", body), (
         "external http reference outside .html anchors"
     )
-    # README anchor + hub cross-link
-    assert "../../oss-tools/rag-injection-fuzz/README.md" in src
+    # README anchor + hub cross-link (internalised under site/oss-tools/ in W381)
+    assert "oss-tools/rag-injection-fuzz/README.md" in src
     assert 'href="oss-tools-hub.html"' in src
     assert "rag-attack-matrix.html" in HUB.read_text(encoding="utf-8")
 

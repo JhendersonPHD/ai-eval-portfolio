@@ -228,7 +228,7 @@ def test_dogfood_og_lengths_sitemap_w170_and_live_semantic_clis():
             "--file",
             str(SITEMAP),
             "--as-of",
-            "2026-12-25",
+            __import__("datetime").date.today().isoformat(),
             "--max-age-days",
             "30",
             "--json",

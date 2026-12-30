@@ -284,14 +284,14 @@ def test_hosts_sorted_asc():
 
 
 def test_scrub_lan():
-    assert scrub_lan("192\\u002E168\\u002E1\\u002E5 10\\u002E0\\u002E0\\u002E9 172\\u002E16\\u002E0\\u002E1 100\\u002E64\\u002E7\\u002E8") == "[lan-host] [lan-host] [lan-host] [lan-host]"
+    assert scrub_lan("192\u002E168\u002E1\u002E5 10\u002E0\u002E0\u002E9 172\u002E16\u002E0\u002E1 100\u002E64\u002E7\u002E8") == "[lan-host] [lan-host] [lan-host] [lan-host]"
     assert scrub_lan("8.8.8.8") == "8.8.8.8"
     assert scrub_lan("192.169.1.1") == "192.169.1.1"  # not RFC1918
     assert scrub_lan("172.32.0.1") == "172.32.0.1"  # outside 16-31
-    host_row = make_row(host="192\\u002E168\\u002E7\\u002E7")
+    host_row = make_row(host="192\u002E168\u002E7\u002E7")
     report = build_report(
         parse_trace_text(
-            '{"request_id": "s1", "host": "192\\u002E168\\u002E7\\u002E7", "model": "m",'
+            '{"request_id": "s1", "host": "192\u002E168\u002E7\u002E7", "model": "m",'
             ' "prompt_tokens": 10, "output_tokens": 5, "cached_tokens": 0,'
             ' "ttft_ms": 10.0, "latency_ms": 20.0, "kv_cache_used": 1.0,'
             ' "kv_cache_total": 8.0}\n'
@@ -299,7 +299,7 @@ def test_scrub_lan():
         SloConfig(),
     )
     assert report["rows"][0]["host"] == "[lan-host]"
-    assert host_row.host == "192\\u002E168\\u002E7\\u002E7"  # enrich stays pure
+    assert host_row.host == "192\u002E168\u002E7\u002E7"  # enrich stays pure
 
 
 def test_report_json_keys():

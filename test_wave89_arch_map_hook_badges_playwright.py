@@ -235,15 +235,16 @@ def test_w89_7_tap_targets_at_390(browser):
 
 # ---------------------------------------------------------------- W89-8
 
-def test_w89_8_no_overflow_screenshots(browser):
-    SHOTS.mkdir(parents=True, exist_ok=True)
+def test_w89_8_no_overflow_screenshots(browser, tmp_path):
+    shots = tmp_path / "wave89"
+    shots.mkdir(parents=True, exist_ok=True)
     ctx, pg, errs = open_page(browser, 1280, 720)
     assert pg.evaluate("document.documentElement.scrollWidth") <= 1281, \
         "desktop horizontal overflow"
     pg.locator(".am-hkrow[data-tool='h3-video-eval']").hover()
     pg.wait_for_timeout(450)
-    pg.locator("#am-hooks").screenshot(path=str(SHOTS / "badges-desktop-hover.png"))
-    pg.screenshot(path=str(SHOTS / "page-desktop.png"), full_page=True)
+    pg.locator("#am-hooks").screenshot(path=str(shots / "badges-desktop-hover.png"))
+    pg.screenshot(path=str(shots / "page-desktop.png"), full_page=True)
     assert not errs, f"desktop console errors: {errs}"
     ctx.close()
     ctx, pg, errs = open_page(browser, 390, 844, touch=True)
@@ -251,7 +252,7 @@ def test_w89_8_no_overflow_screenshots(browser):
         "mobile horizontal overflow"
     pg.locator(".am-hkrow[data-tool='h3-video-eval'] .am-hkbtn").tap()
     pg.wait_for_timeout(500)
-    pg.locator("#am-hooks").screenshot(path=str(SHOTS / "badges-mobile-open.png"))
-    pg.screenshot(path=str(SHOTS / "page-mobile.png"), full_page=True)
+    pg.locator("#am-hooks").screenshot(path=str(shots / "badges-mobile-open.png"))
+    pg.screenshot(path=str(shots / "page-mobile.png"), full_page=True)
     assert not errs, f"mobile console errors: {errs}"
     ctx.close()

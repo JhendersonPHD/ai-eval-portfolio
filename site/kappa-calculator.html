@@ -35,7 +35,7 @@
   "isAccessibleForFree": true,
   "author": {
     "@type": "Person",
-    "name": "Jonathon Henderson, PhD",
+    "name": "Jonathon Henderson",
     "url": "https://jonathonhendersonphd.com/"
   }
 }
@@ -338,8 +338,7 @@
   }
 
   function renderMatrixTable(res) {
-    var html = '<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
-<table class="kc-summary-table"><thead><tr><th scope="col">A \\ B</th>';
+    var html = '<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto"><table class="kc-summary-table"><thead><tr><th scope="col">A \\ B</th>';
     for (var c = 0; c < res.k; c++) {
       html += '<th scope="col">' + esc(res.labels[c]) + '</th>';
     }
@@ -356,8 +355,7 @@
     for (var cc = 0; cc < res.k; cc++) {
       html += '<td class="is-total">' + res.colSums[cc] + '</td>';
     }
-    html += '<td class="is-total"><strong>' + res.n + '</strong></td></tr></tbody></table>
-</div>';
+    html += '<td class="is-total"><strong>' + res.n + '</strong></td></tr></tbody></table></div>';
     matrixOut.innerHTML = html;
   }
 

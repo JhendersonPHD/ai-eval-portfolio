@@ -204,9 +204,10 @@ def test_main_rc_paths(tmp_path):
 
 
 # P11 ---------------------------------------------------------------------
-def test_md_artifact():
+def test_md_artifact(tmp_path, monkeypatch):
+    monkeypatch.setattr(CS, "REPO", tmp_path)
     assert CS.main([str(EXAMPLE), "--md", "--quiet"]) == 1
-    md = (CS.REPO / "reports" / "sitemap-audit.md").read_text(encoding="utf-8")
+    md = (tmp_path / "reports" / "sitemap-audit.md").read_text(encoding="utf-8")
     assert md.startswith("# Sitemap audit")
     assert "Schema: l3-portfolio/sitemap-audit/v1" in md
     assert "Entries: 6 | Locs: 6 | Lastmods: 5 | hreflang links: 1" in md

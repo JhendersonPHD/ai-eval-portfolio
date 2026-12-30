@@ -208,7 +208,7 @@ def test_dogfood_og_lengths_sitemap_parity_and_w170_print_contrast():
             "--file",
             str(SITEMAP),
             "--as-of",
-            "2026-12-25",
+            __import__("datetime").date.today().isoformat(),
             "--max-age-days",
             "30",
             "--json",

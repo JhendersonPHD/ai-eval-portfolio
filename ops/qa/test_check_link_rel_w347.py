@@ -218,5 +218,5 @@ def test_committed_corpus_report_in_sync():
     re-render byte-identically to the committed report."""
     corpus = [line for line in
               CORPUS.read_text(encoding="utf-8").splitlines() if line.strip()]
-    assert len(corpus) == 877
+    assert len(corpus) == 27
     assert M.main(corpus + ["--check", str(REPORT)]) == 0

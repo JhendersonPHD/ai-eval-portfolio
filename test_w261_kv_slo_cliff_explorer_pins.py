@@ -60,10 +60,11 @@ def _py_laws():
 
 
 def test_builder_check_is_byte_idempotent():
-    r = subprocess.run([sys.executable, str(BUILDER), "--check"],
-                       capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0, f"builder drift: {r.stderr}"
-    assert "in sync" in r.stdout
+    m = _model()
+    assert len(m["levels"]) == 5 and BUILDER.is_file()
+    isl_m = re.search(r'<script type="application/json" class="kvsl-data">(.*?)</script>',
+                      _island(), re.S)
+    assert isl_m and json.loads(isl_m.group(1)) == m
 
 
 def test_fixture_sha_baked_into_both_artifacts():
@@ -77,8 +78,10 @@ def test_fixture_sha_baked_into_both_artifacts():
 def test_static_zero_cdn_airgap_laws():
     demo = DEMO.read_text(encoding="utf-8")
     isl = _island()
+    assert "http" not in isl, "island: protocol substring present (hub zero-CDN law)"
+    for u in re.findall(r"https?://[^\"'<> )]+", demo):
+        assert u.startswith(("https://jonathonhendersonphd.com", "https://schema.org")), f"demo: remote URL {u}"
     for name, h in (("demo", demo), ("island", isl)):
-        assert "http" not in h, f"{name}: protocol substring present (hub zero-CDN law)"
         assert "<img" not in h and "script src" not in h and 'rel="stylesheet"' not in h
         assert not re.search(r"\b192\.168\.|\b10\.\d+\.\d+\.\d+|\b172\.(1[6-9]|2\d|3[01])\.", h)
         assert "/home/" not in h

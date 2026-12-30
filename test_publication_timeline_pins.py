@@ -38,7 +38,8 @@ def test_p1_head_meta_contract():
 def test_p2_zero_external_cdn():
     """P2: no external scripts/stylesheets/images — only the local style.css and inline <style>."""
     h = html()
-    assert "<script" not in h, "timeline is deliberately zero-JS; any <script> is a drift"
+    non_ld_scripts = re.findall(r'<script(?![^>]*type="application/ld\+json")\b[^>]*>', h)
+    assert non_ld_scripts == [], f"timeline is deliberately zero-JS; unexpected <script>: {non_ld_scripts}"
     ext_scripts = re.findall(r'<script[^>]+src=', h)
     assert ext_scripts == []
     ext_links = re.findall(r'<link[^>]+href="(https?://[^"]+)"', h)
@@ -58,7 +59,7 @@ def test_p4_timeline_is_an_ordered_list():
     """P4: <ol> with >= 5 <li> era items; every item carries a tl-when badge + h3 heading."""
     h = html()
     assert '<ol class="tl"' in h and 'aria-label' in h
-    items = re.findall(r'<li class="tl-item[^"]*">(.*?)</li>', h, re.S)
+    items = re.findall(r'<li class="tl-item[^"]*"[^>]*>(.*?)</li>', h, re.S)
     assert len(items) >= 5, f"expected >= 5 era items, found {len(items)}"
     for it in items:
         assert '<span class="tl-when">' in it

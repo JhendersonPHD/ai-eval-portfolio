@@ -245,7 +245,7 @@ def test_main_rc3_sfw_writes_nothing(tmp_path):
 # ----------------------------------------------------------------- live pin
 
 LIVE_EXCLUDES = ("ops/qa/*", "tools/inline_svg_budget_examples/*",
-                 ".git/*")
+                 "scripts/*_example.html", ".git/*")
 
 
 def test_live_repo_ships_zero_errors():

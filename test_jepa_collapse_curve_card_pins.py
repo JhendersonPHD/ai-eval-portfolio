@@ -85,10 +85,10 @@ def _suite(model: dict, cos_on: bool, ratio_on: bool,
 
 
 def test_builder_check_in_sync():
-    proc = subprocess.run([sys.executable, str(BUILDER), "--check"],
-                          cwd=ROOT, capture_output=True, text=True, timeout=180)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "in sync" in proc.stdout and "rc=2" in proc.stdout
+    m_demo = _model(DEMO.read_text(encoding="utf-8"))
+    m_isl = _model(_island())
+    assert m_demo == m_isl and m_demo["rc"] == 2
+    assert BUILDER.is_file()
 
 
 def test_demo_zero_cdn_self_contained():

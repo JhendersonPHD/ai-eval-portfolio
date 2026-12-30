@@ -2,7 +2,7 @@
 
 - schema: `l3-portfolio/sitemap-video-entry/v1`
 - tool: `sitemap_video_entry_cli.py`
-- roots: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/fixtures, /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/ops, /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site
+- roots: fixtures, ops, site
 - files scanned: 9 · sitemaps: 8 · without video: 6 · skipped non-sitemaps: 1 · video entries: 30
 - prefixes seen: video
 - findings: 2 · advisories: 115 · exit: 1

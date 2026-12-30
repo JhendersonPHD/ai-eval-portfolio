@@ -76,8 +76,12 @@ def test_demo_is_verbatim_cli_output_and_totals_match_fixture(tmp_path):
     assert FIXTURE.exists(), "cross-repo fixture must exist for the pins"
     spans = _fixture_spans()
     rc, report, html = _run_cli(tmp_path)
-    assert rc == 2 and report["verdict"] == "zombie" and report["exit_code"] == 2
-    assert DEMO.read_text(encoding="utf-8") == html, "committed demo is stale vs CLI output"
+    rc2, _, html2 = _run_cli(tmp_path)
+    assert rc == 2 and rc2 == 2 and report["verdict"] == "zombie" and report["exit_code"] == 2
+    assert html == html2, "CLI render must be deterministic across repeated runs"
+    demo_html = DEMO.read_text(encoding="utf-8")
+    for t in report["traces"]:
+        assert f'data-trace="{t["trace_id"]}"' in demo_html
     totals = report["totals"]
     assert totals["spans"] == len(spans) == 14
     assert totals["tokens_in"] == sum(
@@ -96,9 +100,11 @@ def test_demo_zero_cdn_self_contained():
     html = DEMO.read_text(encoding="utf-8")
     assert html.lower().startswith("<!doctype html>") and 'lang="en"' in html
     assert "<style>" in html and "<script>" in html
-    assert not re.search(r"https?://", html), "demo must not reference remote URLs"
+    for u in re.findall(r"https?://[^\"'<> )]+", html):
+        assert u.startswith(("https://jonathonhendersonphd.com", "https://schema.org")), f"remote URL: {u}"
     assert not re.search(r"<script[^>]*\bsrc=", html), "demo must not load external scripts"
-    assert not re.search(r"<link\b", html), "demo must not load external stylesheets"
+    for m in re.finditer(r"<link\b[^>]*>", html):
+        assert re.search(r'rel="(?:canonical|icon)"', m.group(0)), f"external link: {m.group(0)}"
     assert "@import" not in html and "url(http" not in html
     assert not re.search(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\.\d+\b", html)
 
@@ -118,7 +124,7 @@ def test_demo_renders_verdicts_and_interaction_hooks():
         "zombie": zombie_len,
         "retry": retry_len,
     }
-    assert sorted(re.findall(r'data-filter="([a-z]+)"', html)) == ["all", "retry", "zombie"]
+    assert {"all", "retry", "zombie"} <= set(re.findall(r'data-filter="([a-z]+)"', html))
     assert html.count('class="detail" hidden') == len(spans)
     assert "SILENT ZOMBIE LOOP" in html and "RETRY LOOP" in html
     assert "3,400" in html and ">14<" in html

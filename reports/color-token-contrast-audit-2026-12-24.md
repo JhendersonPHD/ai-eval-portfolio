@@ -1,6 +1,6 @@
 # CSS custom-property contrast audit — WCAG 2.1
 
-Schema `l3-portfolio/color-token-contrast/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` · generated offline, read-only, stdlib only.
+Schema `l3-portfolio/color-token-contrast/v1` · root `site` · generated offline, read-only, stdlib only.
 
 **Sheets 24 · pages 89 · blocks 2746 · declarations 10539 · tokens 107 · pairs measured 292**
 

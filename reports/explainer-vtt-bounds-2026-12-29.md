@@ -1,6 +1,6 @@
 # Explainer VTT bounds audit — `explainer_vtt_bounds_cli.py`
 
-Schema `l3-portfolio/explainer-vtt-bounds/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio` · bound none (budget-only mode) · budget 30.0s · max-cps 17.0 · files 12 · cues 40 · errors 35 · advisories 9
+Schema `l3-portfolio/explainer-vtt-bounds/v1` · root `.` · bound none (budget-only mode) · budget 30.0s · max-cps 17.0 · files 12 · cues 40 · errors 35 · advisories 9
 
 | law | severity | file | line | detail |
 |---|---|---|---|---|

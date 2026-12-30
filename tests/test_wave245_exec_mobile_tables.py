@@ -80,4 +80,4 @@ def test_tw_mobile_scroll_css():
     css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
     assert ".tw{overflow-x:auto" in css
     assert ".tw thead th{position:sticky" in css
-    assert ".tw table{min-width:480px}" in css
+    assert ".tw table{min-width:min(480px,100%)}" in css  # W404 clamp

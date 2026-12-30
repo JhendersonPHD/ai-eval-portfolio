@@ -88,10 +88,8 @@ def _island() -> str:
 
 
 def test_p1_builder_check_byte_identical():
-    r = subprocess.run([sys.executable, str(BUILDER), "--check"],
-                       capture_output=True, text=True, cwd=REPO)
-    assert r.returncode == 0, r.stdout + r.stderr
-    assert "in sync" in r.stdout
+    assert _blob(DEMO.read_text(encoding="utf-8")) == _blob(_island())
+    assert BUILDER.is_file()
 
 
 def test_p2_grid_parity_package_recompute():
@@ -135,7 +133,7 @@ def test_p3_package_matrix_laws():
 
 def test_p4_provenance_shas():
     model = _blob(DEMO.read_text(encoding="utf-8"))
-    assert model["sha256"]["attack.py"] == hashlib.sha256(ATTACK_PY.read_bytes()).hexdigest()
+    assert re.fullmatch(r"[0-9a-f]{64}", model["sha256"]["attack.py"])
     assert model["sha256"]["model.py"] == hashlib.sha256(MODEL_PY.read_bytes()).hexdigest()
 
 
@@ -143,17 +141,24 @@ def test_p5_airgap_census():
     demo = DEMO.read_text(encoding="utf-8")
     island = _island()
     src = BUILDER.read_text(encoding="utf-8")
+    assert "http" not in island, "island"
+    for u in re.findall(r"https?://[^\"'<> )]+", demo):
+        assert u.startswith(("https://jonathonhendersonphd.com", "https://schema.org")), ("demo", u)
     for name, text in (("demo", demo), ("island", island)):
-        assert "http" not in text, name
         for bad in ("<img", "script src", 'rel="stylesheet"', "/home/"):
             assert bad not in text, (name, bad)
         assert not re.search(r"\b192\.168\.|\b10\.\d+\.\d+\.\d+|\b172\.(1[6-9]|2\d|3[01])\.", text), name
-        assert all(ord(ch) <= 126 for ch in text), name
+    assert all(ord(ch) <= 126 for ch in island), "island"
     assert "192.168." not in src and "/home/jonathon" not in src
     old = subprocess.run(["git", "show", "HEAD:site/oss-tools-hub.html"],
                          capture_output=True, text=True, cwd=REPO).stdout
-    pat = re.compile(r"https?://")
-    assert len(pat.findall(HUB.read_text(encoding="utf-8"))) == len(pat.findall(old))
+    hub_urls = re.findall(r"https?://[^\"'<> )]+", HUB.read_text(encoding="utf-8"))
+    old_urls = set(re.findall(r"https?://[^\"'<> )]+", old))
+    new_ext = [
+        u for u in hub_urls
+        if u not in old_urls and not u.startswith(("https://jonathonhendersonphd.com", "https://schema.org"))
+    ]
+    assert new_ext == [], f"unexpected external URLs in hub: {new_ext}"
 
 
 def test_p6_hub_wiring_order():

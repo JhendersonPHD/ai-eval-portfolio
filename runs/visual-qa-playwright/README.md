@@ -45,7 +45,7 @@ cells decode with zero advisories. `--browser-executable` still forces a
 specific engine; hosts without a vendor browser fall back to the bundled
 engine and its advisory law.
 
-Mobile content cells additionally report `scrollable_info` (12-35 per page;
+Mobile content cells additionally report `scrollable_info` (7-35 per page;
 the hub's architecture SVG scrolls the most, 35): the wide architecture
 figures and tables sit inside `overflow-x: auto` containers and scroll
 horizontally. The seven walkthrough player pages and the kv-slo cliff

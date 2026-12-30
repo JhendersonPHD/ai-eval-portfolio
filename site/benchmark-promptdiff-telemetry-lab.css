@@ -1022,5 +1022,13 @@ input[type="range"] {
 
 /* W828: .tw scroll regions (same law as style.css .tw) — wrappers carried
    inline overflow-x:auto only; give the class its own rule + focus ring. */
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--bpt-line);border-radius:12px;background:var(--bpt-panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--bpt-line);border-radius:12px;margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain;
+ /* W404: the old `background:var(--bpt-panel)` shorthand wiped the
+    scrolling-shadows affordance from style.css .tw; re-declared with lab tokens. */
+ background:
+   linear-gradient(90deg,var(--bpt-panel) 45%,transparent) left/24px 100% no-repeat local,
+   linear-gradient(-90deg,var(--bpt-panel) 45%,transparent) right/24px 100% no-repeat local,
+   linear-gradient(90deg,transparent,color-mix(in srgb,var(--bpt-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+   linear-gradient(-90deg,transparent,color-mix(in srgb,var(--bpt-line) 55%,transparent)) right/24px 100% no-repeat scroll,
+   var(--bpt-panel)}
 .tw:focus-visible{outline:2px solid var(--bpt-em);outline-offset:2px}

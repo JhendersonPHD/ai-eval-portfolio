@@ -71,7 +71,7 @@ def test_dom_page_tw_rule_matches_sibling_inline_pages():
                  "scrollbar-width:thin"):
         assert prop in tw, prop
     assert ".tw thead th{position:sticky;top:0" in css
-    assert ".tw table{min-width:480px}" in css
+    assert ".tw table{min-width:min(480px,100%)}" in css  # W404 clamp
     assert ".tw:focus-visible" in css
 
 

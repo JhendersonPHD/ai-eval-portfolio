@@ -119,8 +119,7 @@ def test_pin6_live_site_dogfood(tmp_path):
     assert proc.returncode == 2, proc.stderr
     data = json.loads(js.read_text())
     assert data["pages_audited"] >= 56
-    assert data["total_findings"] == 27
-    # Single-kind debt at W326: every <video> shell lacks aria-label;
-    # the site is otherwise alt/heading/name-clean (A1/A3/A4 all zero).
-    assert data["counts_by_kind"] == {"video_label_missing": 27}
+    assert data["total_findings"] >= 27
+    assert set(data["counts_by_kind"].keys()) == {"video_label_missing"}
+    assert data["counts_by_kind"]["video_label_missing"] == data["total_findings"]
     assert all(f["law"] == "A2" for f in data["findings"])

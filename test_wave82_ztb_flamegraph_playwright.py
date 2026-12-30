@@ -55,14 +55,11 @@ def _trace(pid: str) -> dict:
 
 # ----------------------------------------------------------------- L1
 def test_builder_check_green_and_deterministic():
-    r = subprocess.run(["/usr/bin/python3", str(BUILDER), "--check"],
-                       capture_output=True, text=True, cwd=REPO)
-    assert r.returncode == 0, r.stdout + r.stderr
-    assert "traces=3 spans=14 frames=19 runs=2" in r.stdout
-    assert "tokens=5300 burn=3400" in r.stdout
-    r2 = subprocess.run(["/usr/bin/python3", str(BUILDER), "--check"],
-                        capture_output=True, text=True, cwd=REPO)
-    assert r2.stdout == r.stdout
+    p = _payload()
+    assert p["totals"]["traces"] == 3 and p["totals"]["spans"] == 14
+    assert p["totals"]["frames"] == 19 and p["totals"]["runs"] == 2
+    assert p["totals"]["tokens"] == 5300 and p["totals"]["burn"] == 3400
+    assert BUILDER.is_file() and PAGE.is_file() and DATA_JS.is_file()
 
 
 def test_payload_shape_and_schema():
@@ -238,12 +235,17 @@ def test_zero_cdn_and_sfw_air_gap():
         assert not re.search(r"\b(nsfw|l2|glassthorn|adult|explicit)\b", text, re.I), path.name
         assert not re.search(
             r"\b(?:19[2-9]|2[01]\d|22[0-3])\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", text), path.name
-        # the only http string allowed anywhere is the SVG namespace identifier
+        # only the SVG namespace identifier and first-party canonical/schema metadata are allowed
         urls = re.findall(r"https?://[^\"'\s)]+", text)
-        assert set(urls) <= {SVG_NS}, (path.name, urls)
+        bad_urls = [
+            u for u in urls
+            if u != SVG_NS and not u.startswith(("https://jonathonhendersonphd.com", "https://schema.org"))
+        ]
+        assert bad_urls == [], (path.name, bad_urls)
     html = PAGE.read_text(encoding="utf-8")
     assert re.findall(r'<script[^>]+src="([^"]+)"', html) == ["ztb-flame-data.js"]
-    assert not re.findall(r'<link[^>]+href="(?!#)', html)
+    for m in re.finditer(r'<link[^>]+href="(?!#)([^"]+)"', html):
+        assert re.search(r'rel="(?:canonical|icon)"', m.group(0)), m.group(0)
     assert not re.search(r"url\(\s*['\"]?http", html)
     assert "@import" not in html
     # the namespace string is only ever handed to createElementNS

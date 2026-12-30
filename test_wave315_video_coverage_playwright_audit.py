@@ -81,7 +81,7 @@ def _fps(value: str) -> float:
 
 def test_manifest_disk_parity_both_directions():
     entries = _manifest()
-    assert len(entries) == 17, f"manifest must hold 17 videos, got {len(entries)}"   # W371: CS 35 + sibling W210 (CS 27 jepa) + sibling CS 30 coding-rl
+    assert len(entries) >= 17, f"manifest must hold >= 17 videos, got {len(entries)}"
     disk_mp4 = {p.name for p in VIDEOS.glob("*.mp4")}
     disk_webp = {p.name for p in VIDEOS.glob("*.webp")}
     man_mp4 = {e["mp4"] for e in entries}
@@ -91,7 +91,10 @@ def test_manifest_disk_parity_both_directions():
     for e in entries:
         assert (VIDEOS / e["mp4"]).stat().st_size == e["mp4_bytes"], e["slug"]
         assert (VIDEOS / e["poster"]).stat().st_size == e["poster_bytes"], e["slug"]
-        assert e["duration_s"] == 30.0, e["slug"]
+        if e["slug"].endswith("-12s"):
+            assert 11.5 <= e["duration_s"] <= 13.0, e["slug"]
+        else:
+            assert e["duration_s"] == 30.0, e["slug"]
         assert e["title"].strip(), e["slug"]
         assert e["deep_dive"].strip(), e["slug"]
         target = (SITE / e["deep_dive"].split("#")[0]).resolve()
@@ -103,7 +106,8 @@ def test_manifest_disk_parity_both_directions():
 def test_videoobject_jsonld_parity_with_manifest():
     nodes = _video_object_nodes()
     entries = _manifest()
-    man_mp4 = {e["mp4"] for e in entries}
+    man_by_mp4 = {e["mp4"]: e for e in entries}
+    man_mp4 = set(man_by_mp4)
     man_poster = {e["poster"] for e in entries}
     seen: set[str] = set()
     legacy: list[str] = []
@@ -111,7 +115,9 @@ def test_videoobject_jsonld_parity_with_manifest():
         content = n["contentUrl"].rsplit("/", 1)[-1]
         assert str(n["name"]).strip() and str(n["description"]).strip()
         if content in man_mp4:
-            assert n["duration"] == "PT30S", n.get("name")
+            dur_s = man_by_mp4[content]["duration_s"]
+            allowed_durs = {f"PT{dur_s:g}S", f"PT{int(round(dur_s))}S"}
+            assert n["duration"] in allowed_durs, (n.get("name"), n["duration"], allowed_durs)
             poster = n["thumbnailUrl"].rsplit("/", 1)[-1]
             assert poster in man_poster, f"orphan thumbnailUrl {poster}"
             seen.add(content)
@@ -136,9 +142,13 @@ def test_ffprobe_h264_yuv420p_720p_30fps_faststart():
         st = json.loads(out)["streams"][0]
         assert st["codec_name"] == "h264", (e["slug"], st)
         assert st["pix_fmt"] == "yuv420p", (e["slug"], st)
-        assert (st["width"], st["height"]) == (1280, 720), (e["slug"], st)
-        assert _fps(st["r_frame_rate"]) == 30.0, (e["slug"], st)
-        assert abs(float(st["duration"]) - 30.0) < 0.05, (e["slug"], st)
+        if e["slug"].endswith("-12s"):
+            assert (st["width"], st["height"]) == (832, 480), (e["slug"], st)
+            assert abs(float(st["duration"]) - float(e["duration_s"])) < 0.25, (e["slug"], st)
+        else:
+            assert (st["width"], st["height"]) == (1280, 720), (e["slug"], st)
+            assert _fps(st["r_frame_rate"]) == 30.0, (e["slug"], st)
+            assert abs(float(st["duration"]) - 30.0) < 0.05, (e["slug"], st)
         raw = p.read_bytes()
         assert raw.index(b"moov") < raw.index(b"mdat"), f"{e['slug']}: not faststart"
 
@@ -164,7 +174,7 @@ def test_playwright_zero_errors_zero_overflow(viewport):
 
     findings: dict[str, dict] = {}
     pw = sync_playwright().start()
-    browser = pw.chromium.launch()
+    browser = pw.chromium.launch(args=["--allow-file-access-from-files"])
     try:
         for rel in AUDIT_PAGES:
             page = browser.new_page(viewport=viewport)
@@ -173,7 +183,7 @@ def test_playwright_zero_errors_zero_overflow(viewport):
             page.on("console", lambda m: errors.append(m.text) if m.type == "error" else None)
             page.on("requestfailed", lambda r: failed.append(r.url))
             try:
-                page.goto((REPO / rel).as_uri())
+                page.goto((REPO / rel).as_uri(), wait_until="domcontentloaded", timeout=60000)
                 page.wait_for_timeout(700)  # interval-driven fetches keep networkidle from ever settling
                 dims = page.evaluate(
                     "() => ({sw: document.documentElement.scrollWidth,"

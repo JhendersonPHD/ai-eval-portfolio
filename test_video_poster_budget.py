@@ -188,13 +188,14 @@ def test_p12_io_rc(tmp_path, capsys):
 
 
 # P13 --md artifacts -------------------------------------------------------------------------
-def test_p13_md(tmp_path):
+def test_p13_md(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "REPO", tmp_path)
     mf = tmp_path / "m.json"
     mf.write_text(json.dumps(_manifest(_entry())))
     rc = M.main(["--manifest", str(mf), "--md", "--quiet"])
     assert rc == 0
-    md = REPO / "reports" / "video-poster-budget-audit.md"
-    js = REPO / "reports" / "video-poster-budget-audit.json"
+    md = tmp_path / "reports" / "video-poster-budget-audit.md"
+    js = tmp_path / "reports" / "video-poster-budget-audit.json"
     assert md.is_file() and js.is_file()
     text = md.read_text(encoding="utf-8")
     assert "# Video-poster codec & size budget audit" in text

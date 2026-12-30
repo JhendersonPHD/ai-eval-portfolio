@@ -67,7 +67,7 @@ def parse_sse_line(line: str) -> Optional[str]:
     if not isinstance(delta, dict):
         return None
     content = delta.get("content")
-    return content if isinstance(content, str) else None
+    return content if isinstance(content, str) and content else None
 
 
 def stream_chat(

@@ -1,4 +1,4 @@
-# Video poster / preload / aspect parity — `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` (l3-portfolio/video-poster-preload-parity/v1)
+# Video poster / preload / aspect parity — `site` (l3-portfolio/video-poster-preload-parity/v1)
 
 rc: 1 · tolerance: 0.0100 relative · strict advisories: False
 

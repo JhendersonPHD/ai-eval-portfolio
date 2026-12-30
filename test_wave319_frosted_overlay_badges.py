@@ -68,7 +68,7 @@ def test_l1_shell_overlay_badge_census():
 def test_l2_badge_text_matches_manifest_duration():
     manifest = json.loads(MANIFEST.read_text())
     expected = {_mmss(e["duration_s"]) for e in manifest}
-    assert expected == {"0:30"}, expected  # all 14 are 30.0s
+    assert "0:30" in expected and expected <= {"0:12", "0:30"}, expected
     pages = [INDEX] + _study_pages_with_videos()
     for p in pages:
         badges = re.findall(r'class="duration-badge">([^<]+)<', p.read_text())

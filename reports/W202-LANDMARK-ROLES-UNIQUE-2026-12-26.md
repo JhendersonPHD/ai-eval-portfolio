@@ -1,6 +1,6 @@
 # W202 — ARIA landmark label uniqueness audit
 
-Schema `l3-portfolio/landmark-roles-unique/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` · rc **0**
+Schema `l3-portfolio/landmark-roles-unique/v1` · root `site` · rc **0**
 
 **141** HTML files · **873** landmarks · **678** judged (0 template/noscript exempt, 195 generic unnamed section/form) · **134** pages with landmarks · **40** pages with a repeated role · **213** named regions · **0** search landmarks · **1** exact-byte pairs (W268 L7 shadow) · **0** nav spoken pairs (W145 U1 shadow) · **0** SFW-refused pages
 

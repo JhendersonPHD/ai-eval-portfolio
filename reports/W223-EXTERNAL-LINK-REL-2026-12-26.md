@@ -9,7 +9,7 @@
 
 |incumbent|parser|misses|
 |---|---|---|
-|`scripts/check_ext_link_rel.py` (W337)|html.parser|every `<a target=_blank>` inside a JS string literal — parser only sees raw markup text|
+|`scripts/check_ext_link_rel.py` (W337)|html.parser|every `a[target=_blank]` inside a JS string literal — parser only sees raw markup text|
 |`scripts/check_anchor_rel_noopener.py` (W107)|html.parser + a **.js** regex half|inline `<script>` bodies of HTML files: its `check_script` is called only from the standalone-`.js` walk, never fed `<script>` tag contents|
 |`tools/external_link_lint.py`|html.parser|same literal + same inline-script gap|
 |`scripts/link_target_rel_audit_cli.py`|html.parser|same|
@@ -18,7 +18,7 @@ W223 closes both holes: (1) `mask_js` string/template literals are scanned for `
 
 ## Laws
 
-- **L1** injected `<a target=_blank>` (or a named window token) in a JS literal with no `noopener`/`noreferrer` in `rel` — reverse-tabnabbing surface (OWASP).
+- **L1** injected `a[target=_blank]` (or a named window token) in a JS literal with no `noopener`/`noreferrer` in `rel` — reverse-tabnabbing surface (OWASP).
 - **L2** `rel` carries `opener`: MDN — `opener` re-attaches `window.opener` and **wins over** a co-declared `noopener` (it undoes Chrome 88's implicit protection).
 - **L3** inline-script `window.open(...)` whose **same-line** feature string lacks `'…noopener…'` (W107 J2 verbatim parity — MDN: for `window.open` the guard is the bare `noopener` **feature token**, not `rel=`), or `.target = '_blank'` with no `.rel`/`rel:` assignment within ±3 lines (W107 J1 parity).
 - **A1** `noopener` without `noreferrer` — opener severed, Referer header still names this origin.

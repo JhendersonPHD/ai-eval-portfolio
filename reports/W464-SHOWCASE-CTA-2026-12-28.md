@@ -1,6 +1,6 @@
 # showcase card CTA audit (W464)
 
-- schema: `l3-portfolio/showcase-card-cta/v1` · root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+- schema: `l3-portfolio/showcase-card-cta/v1` · root: `site`
 - pages scanned: 147 · pages with cards: 89 · cards: 906 · card anchors: 343
 - findings: 23 · advisories: 20
 

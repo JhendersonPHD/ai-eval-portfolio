@@ -66,7 +66,7 @@ def browser():
     from playwright.sync_api import sync_playwright
 
     pw = sync_playwright().start()
-    b = pw.chromium.launch()
+    b = pw.chromium.launch(args=["--allow-file-access-from-files"])
     yield b
     b.close()
     pw.stop()

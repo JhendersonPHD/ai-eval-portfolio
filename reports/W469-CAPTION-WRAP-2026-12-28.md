@@ -65,7 +65,7 @@ cutmysub dangling-punctuation rule. (URLs in JSON bundle.)
 
 ## Constraints
 
-0 push · h3-clips untouched (emit to /tmp) · no ZWork · $0.00 · offline tests.
+0 push · h3-clips untouched (emit to /tmp) · no protected-archive writes · $0.00 · offline tests.
 
 ## Next
 

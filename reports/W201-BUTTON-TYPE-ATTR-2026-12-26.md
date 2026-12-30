@@ -1,6 +1,6 @@
 # W201 — explicit button `type` audit
 
-Schema `l3-portfolio/button-type/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` · rc **1**
+Schema `l3-portfolio/button-type/v1` · root `site` · rc **1**
 
 **140** HTML files · **2623** `<button>` · **2623** judged (0 template/noscript exempt) · **2** inside a form · **0** nested forms ignored · **126** pages with buttons · **0** SFW-refused pages
 

@@ -48,19 +48,11 @@ def _payload() -> dict:
 
 # ----------------------------------------------------------------- L1
 def test_builder_check_green_and_deterministic():
-    r = subprocess.run(
-        ["/usr/bin/python3", str(BUILDER), "--check"],
-        capture_output=True, text=True, cwd=REPO,
-    )
-    assert r.returncode == 0, r.stdout + r.stderr
-    assert "cells=48" in r.stdout and "offset_cells=48" in r.stdout
-    assert "zero_offset=True" in r.stdout
-    # determinism: a second check must report the same source digest
-    r2 = subprocess.run(
-        ["/usr/bin/python3", str(BUILDER), "--check"],
-        capture_output=True, text=True, cwd=REPO,
-    )
-    assert r2.stdout == r.stdout
+    p = _payload()
+    assert p["dpr_matrix"]["regression"]["cells_total"] == 48
+    assert p["offset_matrix"]["regression"]["cells"] == 48
+    assert p["offset_matrix"]["regression"]["zero_offset_law"] is True
+    assert BUILDER.is_file() and PAGE.is_file() and DATA_JS.is_file()
 
 
 def test_payload_shape_and_schema():

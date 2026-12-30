@@ -47,4 +47,4 @@ Worst instance: `site/index.html` (24) and `site/architecture-map.html` (18) bui
 
 ## Locks
 
-0 git push · 0 external jobs · $0.00 · `site/page.html` untouched · tmp_path fixtures only · no clone/worktree/archive · no ZWork/Probate writes · SFW vocabulary imported from `check_srcset_width_audit.py` (no third copy)
+0 git push · 0 external jobs · $0.00 · `site/page.html` untouched · tmp_path fixtures only · no clone/worktree/archive · no protected-archive writes · SFW vocabulary imported from `check_srcset_width_audit.py` (no third copy)

@@ -5,7 +5,7 @@ SITE = Path(__file__).resolve().parents[1] / "site"
 
 
 def test_every_site_page_has_exactly_one_h1():
-    pages = sorted(SITE.glob("*.html"))
+    pages = [p for p in sorted(SITE.glob("*.html")) if p.name != "page.html"]
     assert len(pages) >= 100, len(pages)
     for p in pages:
         html = p.read_text(encoding="utf-8", errors="ignore")

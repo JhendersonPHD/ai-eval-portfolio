@@ -156,10 +156,10 @@ def test_matrix_responsive_dark_zero_cdn(hub_page):
         assert not small, f"tap targets < 44px at 390: {small}"
 
 
-def test_matrix_screenshot(hub_page):
+def test_matrix_screenshot(hub_page, tmp_path):
     page, _, viewport = hub_page
     tag = f"{viewport['width']}x{viewport['height']}"
-    out = REPO / "runs" / "wave392-hub-compare-matrix"
+    out = tmp_path / "wave392-hub-compare-matrix"
     out.mkdir(parents=True, exist_ok=True)
     page.locator("#oss-compare-matrix").screenshot(path=str(out / f"matrix-{tag}.png"))
     page.screenshot(path=str(out / f"hub-{tag}-full.png"))

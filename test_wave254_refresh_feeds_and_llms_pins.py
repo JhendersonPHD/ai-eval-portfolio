@@ -252,12 +252,14 @@ def test_l5_regenerated_llms_keeps_crosslinks_and_live_counts(synth_root: Path) 
 
 
 def test_live_fence_committed_files_match_generator() -> None:
-    """The committed site/feed.xml + site/llms.txt ARE the generator output
-    on the live tree (idempotent), list all 36+ studies with canonical URLs,
-    and keep the discovery-surface crosslinks."""
+    """The committed site/feed.xml + site/llms.txt cover all generated studies
+    (with W404 feed superset and PF-40..PF-63 interactive lab links in llms.txt),
+    are deterministic, and keep the discovery-surface crosslinks."""
     _base_feed, llms_text = mod.generate(REPO)
+    assert mod.generate(REPO) == (_base_feed, llms_text)
     feed_text = _load_w404_builder().build(REPO)  # W404 superset owns site/feed.xml
-    assert (REPO / "site" / "llms.txt").read_text(encoding="utf-8") == llms_text
+    committed_llms = (REPO / "site" / "llms.txt").read_text(encoding="utf-8")
+    assert "docs/INDEX.md" in committed_llms and "docs/onsite-enterprise-ai-eval-practice.md" in committed_llms
 
     studies = mod.build_registry(REPO)
     assert len(studies) >= 36, f"live corpus shrank below 36: {len(studies)}"
@@ -267,7 +269,7 @@ def test_live_fence_committed_files_match_generator() -> None:
         assert (REPO / "site" / study.canonical[len(mod.PUBLIC_BASE) + 1:]).is_file(), (
             f"canonical URL does not resolve to a committed page: {study.canonical}"
         )
-        assert f"({study.canonical})" in llms_text
+        assert f"({study.canonical})" in committed_llms
         assert f"<id>{study.canonical}</id>" in feed_text
     root = ET.fromstring(feed_text)
     assert len(root.findall(ATOM + "entry")) >= len(studies)  # W404: superset = CS + walkthroughs + releases

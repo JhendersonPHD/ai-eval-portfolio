@@ -141,13 +141,14 @@ def test_p10_read_rc(tmp_path, capsys):
 
 
 # P11 --md artifacts ---------------------------------------------------------------
-def test_p11_md(tmp_path):
+def test_p11_md(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "REPO", tmp_path)
     hf = tmp_path / "c.html"
     hf.write_text(CLEAN)
     rc = M.main([str(hf), "--md", "--quiet"])
     assert rc == 0
-    md = REPO / "reports" / "focus-order-audit.md"
-    js = REPO / "reports" / "focus-order-audit.json"
+    md = tmp_path / "reports" / "focus-order-audit.md"
+    js = tmp_path / "reports" / "focus-order-audit.json"
     assert md.is_file() and js.is_file()
     text = md.read_text(encoding="utf-8")
     assert "# Interactive-card keyboard focus-order audit" in text

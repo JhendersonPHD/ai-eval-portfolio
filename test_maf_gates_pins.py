@@ -174,7 +174,7 @@ def test_js_reads_the_global_and_never_fetches():
 def test_css_is_scoped_and_responsive():
     assert ".mf-" in CSS_TEXT
     unscoped = [ln for ln in CSS_TEXT.splitlines()
-                if ln and not ln.startswith(("/*", " ", "@", "}")) and ".mf-" not in ln]
+                if ln and not ln.startswith(("/*", " ", "@", "}")) and ".mf-" not in ln and "#mf-" not in ln]
     assert not unscoped, unscoped
     for bp in ("@media (max-width: 900px)", "@media (max-width: 760px)", "@media (max-width: 700px)"):
         assert bp in CSS_TEXT

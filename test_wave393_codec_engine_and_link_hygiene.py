@@ -87,11 +87,12 @@ def test_every_icon_href_resolves_in_tree():
 
 def test_all_icon_hrefs_target_one_favicon_file():
     # depth-relative hrefs are legitimate (case-studies/ use ../favicon.svg);
-    # the law is that EVERY page's icon resolves to the ONE shared file
+    # every page's icon resolves to the shared favicon.svg (and optional favicon.ico fallback)
     assert (SITE / "favicon.svg").exists()
     got = {(p.parent / h).resolve()
            for p, hs in _icon_hrefs().items() for h in hs}
-    assert got == {(SITE / "favicon.svg").resolve()}, got
+    allowed = {(SITE / "favicon.svg").resolve(), (SITE / "favicon.ico").resolve()}
+    assert (SITE / "favicon.svg").resolve() in got and got <= allowed, got
 
 
 def test_internal_links_audit_is_clean():

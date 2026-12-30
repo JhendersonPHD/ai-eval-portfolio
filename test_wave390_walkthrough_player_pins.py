@@ -160,11 +160,11 @@ def _launch(p):
     return p.chromium.launch()
 
 
-def test_walkthrough_pages_mobile390():
+def test_walkthrough_pages_mobile390(tmp_path):
     pytest.importorskip("playwright.sync_api", reason="no playwright")
     from playwright.sync_api import sync_playwright
 
-    shots = REPO / "runs" / "wave390-walkthrough-player-pages"
+    shots = tmp_path / "wave390-walkthrough-player-pages"
     shots.mkdir(parents=True, exist_ok=True)
     failures: list[str] = []
     with sync_playwright() as p:

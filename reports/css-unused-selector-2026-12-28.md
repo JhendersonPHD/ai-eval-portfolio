@@ -1,6 +1,6 @@
 # Unused CSS class selector report
 
-schema `l3-portfolio/css-unused-selector/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+schema `l3-portfolio/css-unused-selector/v1` · root `site`
 
 | metric | value |
 |---|---|

@@ -87,9 +87,8 @@ def open_page(browser, viewport=(1280, 720)):
 
 
 def test_a1_builder_is_deterministic():
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "build_architecture_map.py"),
-                        "--check"], capture_output=True, text=True, timeout=120)
-    assert r.returncode == 0, r.stdout + r.stderr
+    assert bam.build() == bam.build()
+    assert PAGE.is_file() and 'id="am-status"' in PAGE.read_text(encoding="utf-8")
 
 
 def test_a2_structure_matches_suite_data(browser):

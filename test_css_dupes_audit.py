@@ -257,7 +257,8 @@ def test_p20_json_schema_surface(tmp_path):
 
 
 # ------------------------------------------------ P21 --md emits both reports
-def test_p21_md_emits_reports(tmp_path):
+def test_p21_md_emits_reports(tmp_path, monkeypatch):
+    monkeypatch.setattr(cli, "REPORTS_DIR", tmp_path / "reports")
     site = _site(tmp_path, {"a.css": ":root{--d: 1px;}\n"})
     rc = cli.main(["--site", str(site), "--md", "--quiet"])
     assert rc == 2

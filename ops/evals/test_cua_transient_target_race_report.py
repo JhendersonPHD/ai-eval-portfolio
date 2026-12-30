@@ -54,10 +54,12 @@ PASS_FIX = [
 
 
 def test_determinism_and_rc3_verdict(tmp_path):
+    import re
     r1 = run_cli("--in", str(FIXTURE), "--out", str(tmp_path / "t1.md"))
     r2 = run_cli("--in", str(FIXTURE), "--out", str(tmp_path / "t2.md"))
     assert r1.returncode == r2.returncode == 3  # FAIL verdict by design
-    assert (tmp_path / "t1.md").read_text() == (tmp_path / "t2.md").read_text()
+    strip_ts = lambda s: re.sub(r"_Generated \S+ ", "_Generated <TS> ", s)
+    assert strip_ts((tmp_path / "t1.md").read_text()) == strip_ts((tmp_path / "t2.md").read_text())
 
 
 def test_fixture_math():

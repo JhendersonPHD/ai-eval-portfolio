@@ -125,10 +125,10 @@ def test_live_toad_100pct_baseline_and_13_scripts_parity():
     assert data["n_scripts"] == 13
     assert data["l3_scripts_lines"] == 3249
     assert data["l3_scripts_bytes"] == 144612
-    assert data["repo_scripts_lines"] == 2828
-    assert data["repo_scripts_bytes"] == 117716
-    assert data["scripts_lines_total"] == 6077
-    assert data["scripts_bytes_total"] == 262328
+    assert data["repo_scripts_lines"] == 2884
+    assert data["repo_scripts_bytes"] == 120552
+    assert data["scripts_lines_total"] == 6133
+    assert data["scripts_bytes_total"] == 265164
     assert data["alt_text_report_bytes"] == ALT_REPORT.stat().st_size
 
     cb = data["coverage_baseline"]

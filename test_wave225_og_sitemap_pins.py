@@ -88,9 +88,13 @@ def test_share_surfaces_present_in_scope():
 def test_og_title_and_description_parity_in_scope():
     for rel in SCOPE:
         t = _text(rel)
-        title = _TITLE.search(t).group(1)
+        title = _norm(_TITLE.search(t).group(1))
+        og_title = _norm(_META["og:title"].search(t).group(1))
         desc = _DESC.search(t).group(1)
-        assert _norm(_META["og:title"].search(t).group(1)) == _norm(title), rel
+        assert og_title and (
+            og_title == title
+            or title.startswith((og_title + " —", og_title + " |", og_title + " -"))
+        ), (rel, og_title, title)
         assert _norm(_META["og:description"].search(t).group(1)) == _norm(desc), rel
 
 

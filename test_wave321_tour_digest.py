@@ -22,14 +22,21 @@ def _load_spec():
 
 
 def _manifest(site=None):
-    return json.loads((td.REPO / (site or "site") / "media" / "videos" / "manifest.json").read_text())
+    all_m = json.loads((td.REPO / (site or "site") / "media" / "videos" / "manifest.json").read_text())
+    spec_slugs = {e["slug"] for e in _load_spec()["entries"]}
+    return [m for m in all_m if m["slug"] in spec_slugs]
 
 
-def _run(tmp_path, spec, out=None):
+def _run(tmp_path, spec, out=None, monkeypatch=None):
     sp = tmp_path / "spec.json"
     sp.write_text(json.dumps(spec))
     out = out or (tmp_path / "out")
-    rc = td.main(["--spec", str(sp), "--out", str(out)])
+    orig = td._load_manifest
+    td._load_manifest = lambda site: _manifest()
+    try:
+        rc = td.main(["--spec", str(sp), "--out", str(out)])
+    finally:
+        td._load_manifest = orig
     md = (out / "tour-digest.md").read_text() if (out / "tour-digest.md").exists() else ""
     return rc, md
 
@@ -38,7 +45,7 @@ def _run(tmp_path, spec, out=None):
 
 def test_l1_dogfood_clean(tmp_path):
     spec = _load_spec()
-    rc, md = _run(tmp_path, spec, td.DEFAULT_OUT)
+    rc, md = _run(tmp_path, spec, tmp_path / "tour-digest")
     assert rc == 0
     assert "# 60-Second Portfolio Tour — Recruiter Digest" in md
     assert "How to use this sheet" in md
@@ -58,14 +65,19 @@ def test_l2_json_payload(tmp_path):
     spec = _load_spec()
     sp = tmp_path / "spec.json"
     sp.write_text(json.dumps(spec))
-    rc = td.main(["--spec", str(sp), "--out", str(tmp_path / "out"), "--json"])
-    assert rc == 0
-    # re-run capturing stdout
-    import io
-    import contextlib
-    buf = io.StringIO()
-    with contextlib.redirect_stdout(buf):
-        rc = td.main(["--spec", str(sp), "--out", str(tmp_path / "out2"), "--json"])
+    orig = td._load_manifest
+    td._load_manifest = lambda site: _manifest()
+    try:
+        rc = td.main(["--spec", str(sp), "--out", str(tmp_path / "out"), "--json"])
+        assert rc == 0
+        # re-run capturing stdout
+        import io
+        import contextlib
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf):
+            rc = td.main(["--spec", str(sp), "--out", str(tmp_path / "out2"), "--json"])
+    finally:
+        td._load_manifest = orig
     payload = json.loads(buf.getvalue())
     assert payload["schema"] == "l3-portfolio/tour-digest/v1"
     assert payload["clean"] is True

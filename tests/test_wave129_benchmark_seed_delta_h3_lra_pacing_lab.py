@@ -386,7 +386,7 @@ def test_pf62_self_dogfooding_and_site_gates():
     assert r_out.returncode == 0 and json.loads(r_out.stdout)["findings"] == []
 
     r_sm = subprocess.run(
-        [sys.executable, str(TOOLS / "check_sitemap_lastmod_priority.py"), "--file", str(SITEMAP), "--as-of", "2026-12-25", "--max-age-days", "30", "--json"],
+        [sys.executable, str(TOOLS / "check_sitemap_lastmod_priority.py"), "--file", str(SITEMAP), "--as-of", __import__("datetime").date.today().isoformat(), "--max-age-days", "30", "--json"],
         capture_output=True, text=True, check=False,
     )
     assert r_sm.returncode == 0

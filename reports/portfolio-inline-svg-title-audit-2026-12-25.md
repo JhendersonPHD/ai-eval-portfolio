@@ -18,7 +18,7 @@ SVGs*; SVG2 title-first-child rule), so it does not count.
 
 ## Census
 
-- roots scanned: /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site
+- roots scanned: site
 - pages scanned: 89 · inline `<svg>` elements: 149
 - hidden by own `aria-hidden`: 87 · hidden via ancestor (A1): 0
 - named root (pass): 62 · nested-title-only (V2): 0 · name yields nothing (V4): 0

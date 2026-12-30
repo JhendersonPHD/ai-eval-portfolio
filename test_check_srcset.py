@@ -136,12 +136,13 @@ def test_p8_read_rc(tmp_path, capsys):
 
 
 # P9 --md artifacts -----------------------------------------------------------------
-def test_p9_md(tmp_path):
+def test_p9_md(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "REPO", tmp_path)
     hf = tmp_path / "c.html"
     hf.write_text(_doc())
     assert M.main([str(hf), "--md", "--quiet"]) == 0
-    md = REPO / "reports" / "srcset-audit.md"
-    js = REPO / "reports" / "srcset-audit.json"
+    md = tmp_path / "reports" / "srcset-audit.md"
+    js = tmp_path / "reports" / "srcset-audit.json"
     assert md.is_file() and js.is_file()
     text = md.read_text(encoding="utf-8")
     assert "# Responsive srcset breakpoint audit" in text

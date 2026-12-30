@@ -133,7 +133,7 @@ KEYBOARD_STOPS = {
 }
 
 
-def keyboard_reach(pg, selector: str, limit=170) -> bool:
+def keyboard_reach(pg, selector: str, limit=420) -> bool:
     """Press Tab (from a fresh load) until activeElement matches selector.
     Returns True if reached; the caller asserts the ring afterwards."""
     for _ in range(limit):
@@ -165,12 +165,22 @@ def test_w85_2_real_tab_lands_with_ring(browser, page):
 def test_w85_3_hub_tab_traversal_no_trap_dom_order(browser):
     ctx, pg, errs = open_ctx(browser, HUB, reduced=False)
     n_vis = pg.evaluate(
-        "()=>[...document.querySelectorAll('%s')]"
-        ".filter(e=>e.getClientRects().length).length" % FOCUSABLE_SEL)
+        """() => {
+          const els = [...document.querySelectorAll('%s')]
+            .filter(e => e.getClientRects().length);
+          // Radio groups share a single browser Tab stop (the checked radio);
+          // unchecked radios in a checked group are reached via Arrow keys, not Tab.
+          const checkedNames = new Set(
+            els.filter(e => e.tagName === 'INPUT' && e.type === 'radio' && e.checked && e.name)
+               .map(e => e.name));
+          return els.filter(e =>
+            !(e.tagName === 'INPUT' && e.type === 'radio' && !e.checked && checkedNames.has(e.name))
+          ).length;
+        }""" % FOCUSABLE_SEL)
     identities: list[str] = []
     positions: list[int] = []
     wraps: list[tuple[int, int]] = []
-    for _ in range(n_vis + 45):
+    for _ in range(n_vis + 120):
         pg.keyboard.press("Tab")
         ident = pg.evaluate("""() => {
           const a = document.activeElement;

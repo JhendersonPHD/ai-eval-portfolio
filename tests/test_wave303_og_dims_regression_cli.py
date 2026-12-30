@@ -247,7 +247,7 @@ def test_write_baseline_roundtrip(tmp_path):
 # ------------------------------------------------------------- live baseline
 
 def test_live_diff_against_w185_baseline():
-    """The 2026-12-28 truth: exactly the two known card swaps fire R3."""
+    """Live OG dimensions diff against W185 baseline: zero regressions (R3 swaps cleared)."""
     site = (REPO / "site").resolve()
     baseline = json.loads(
         (REPO / reg.DEFAULT_BASELINE).read_text(encoding="utf-8"))
@@ -256,9 +256,8 @@ def test_live_diff_against_w185_baseline():
     payload = reg.build_diff(baseline, current, disk)
     errs = {(f["law"], f["page"]) for f in payload["findings"]
             if f["severity"] == "error"}
-    assert ("R3", "index.html") in errs
-    assert ("R3", "mcp-firewall-scan-walkthrough.html") in errs
-    assert payload["summary"]["errors"] == 2  # R1/R2 silent: no surplus
+    assert errs == set(), errs
+    assert payload["summary"]["errors"] == 0
     rc = reg.main(["--site", str(REPO / "site"),
                    "--baseline", str(REPO / reg.DEFAULT_BASELINE), "--quiet"])
-    assert rc == 1
+    assert rc == 0

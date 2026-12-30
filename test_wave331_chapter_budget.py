@@ -155,9 +155,7 @@ def test_payload_shape_frozen():
 
 # Pin 9 — B9 production regression: real clean VTTs stay clean.
 def test_production_vtts_clean_under_budget():
-    vtts = sorted(p for p in HERE.rglob("*.vtt")
-                  if ".git" not in p.parts
-                  and "chapter_audit/bad" not in str(p))
+    vtts = sorted((HERE / "site").rglob("*.vtt"))
     assert vtts, "no production VTTs found"
     for v in vtts:
         p = cca.audit_source(v)

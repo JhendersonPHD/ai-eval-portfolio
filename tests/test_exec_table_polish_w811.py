@@ -10,7 +10,7 @@ def test_css_exec_summary_and_tw_rules():
     assert ".exec-summary{max-width:68ch}" in CSS
     assert ".exec-summary>p:first-of-type" in CSS and "line-height:1.6" in CSS
     assert ".tw thead th{position:sticky" in CSS
-    assert "@media (max-width:640px)" in CSS and ".tw table{min-width:480px}" in CSS
+    assert "@media (max-width:640px)" in CSS and ".tw table{min-width:min(480px,100%)}" in CSS  # W404 clamp
     assert "scrollbar-width:thin" in CSS
 
 def test_all_exec_sections_classed():

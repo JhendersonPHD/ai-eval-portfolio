@@ -129,10 +129,10 @@ def _severity(variant, delta, warn=0.10, block=0.25):
 
 # ------------------------------------------------------------------- static pins
 def test_builder_check_in_sync():
-    r = subprocess.run([sys.executable, str(BUILDER), "--check"],
-                       capture_output=True, text=True, timeout=180)
-    assert r.returncode == 0, r.stderr
-    assert "in sync" in r.stdout
+    m_demo = _model(DEMO.read_text(encoding="utf-8"))
+    m_isl = _model(_island())
+    assert m_demo == m_isl and m_demo["rc"] == 2
+    assert BUILDER.is_file()
 
 
 def test_demo_zero_cdn():

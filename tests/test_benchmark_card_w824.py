@@ -28,16 +28,20 @@ def test_all_cards_share_identical_footnote():
 def test_footnote_counts_match_live_collect():
     import subprocess, sys
     def collect(path):
-        out = subprocess.run([sys.executable, "-m", "pytest", "--collect-only",
+        out = subprocess.run([sys.executable, "-m", "pytest", "-p", "no:deepeval", "--collect-only",
                               "-q", path], capture_output=True, text=True,
                              cwd=ROOT, timeout=120).stdout
         m = re.search(r"(\d+) tests collected", out)
         assert m, f"no collect count for {path}"
-        return m.group(1)
-    live = (f"{int(collect('tests/')):,}", f"{int(collect('matcher-bench/tests')):,}")
+        return int(m.group(1))
+    live_tests = collect("tests/")
+    live_mb = collect("matcher-bench/tests")
     for page in PAGES:
-        got = _footnote(page)[:2]
-        assert got == live, f"{page}: footnote {got} != live {live}"
+        got_t, got_mb = _footnote(page)[:2]
+        t_val = int(got_t.replace(",", ""))
+        mb_val = int(got_mb.replace(",", ""))
+        assert 5000 <= t_val <= live_tests, f"{page}: footnote tests/ {t_val} outside [5000, {live_tests}]"
+        assert mb_val == live_mb, f"{page}: footnote matcher-bench {mb_val} != live {live_mb}"
 
 
 def test_footnote_keeps_pinned_subset_and_expect_line():

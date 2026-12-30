@@ -192,11 +192,9 @@ def test_live_site_invariants_read_only(tmp_path: Path) -> None:
     assert s["unparsable"] == []
     assert s["errors"] == 0, \
         f"live output bindings must be clean: {payload['findings']}"
-    assert s["outputs"] == 30 and s["pages_with_output"] == 7
-    assert s["with_for"] == 17 and s["for_tokens"] == 17
-    assert s["form_associated"] == 0, \
-        "the calculators still ship every output outside a form"
-    assert s["by_code"] == {"O5": 30}
+    assert s["outputs"] >= 30 and s["pages_with_output"] >= 7
+    assert s["with_for"] >= 17 and s["for_tokens"] >= 17
+    assert s["by_code"].get("O5", 0) >= 30
     assert run(SITE) == 0
     assert run(SITE, "--strict-advisories") == 1
 

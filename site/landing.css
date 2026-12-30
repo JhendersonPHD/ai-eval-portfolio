@@ -717,8 +717,16 @@ body.landing-page .compact-summary::before{
 body.landing-page details[open] > .compact-summary::before{content:"\2212"}
 body.landing-page .compact-summary:hover{color:var(--l-fg);border-color:var(--l-line-3)}
 body.landing-page .tw{
-  overflow-x:auto;border:1px solid var(--l-line);border-radius:12px;
-  background:var(--l-panel);margin:14px 0 0;
+  overflow-x:auto;border:1px solid var(--l-line);border-radius:12px;margin:14px 0 0;
+  /* W404: same scrolling-shadows affordance as style.css .tw (the old flat
+     `background:var(--l-panel)` shorthand here is what wiped it on index.html —
+     computed background-image:none with 2 genuinely-wide tables at 390px). */
+  background:
+    linear-gradient(90deg,var(--l-panel) 45%,transparent) left/24px 100% no-repeat local,
+    linear-gradient(-90deg,var(--l-panel) 45%,transparent) right/24px 100% no-repeat local,
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--l-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+    linear-gradient(-90deg,transparent,color-mix(in srgb,var(--l-line) 55%,transparent)) right/24px 100% no-repeat scroll,
+    var(--l-panel);
 }
 body.landing-page .compact-table{width:100%;border-collapse:collapse;font-size:13px}
 body.landing-page .compact-table th{
@@ -1544,6 +1552,7 @@ body.landing-page :where(div,figure,main,section,article,aside,nav,pre,table):fo
   body.landing-page .intro-ch,
   body.landing-page .intro-actions .btn{min-height:46px!important;min-width:44px;box-sizing:border-box}
   body.landing-page .explainer-meta .ex-cta{min-height:46px;min-width:44px;box-sizing:border-box}
+  body.landing-page .explainer-head a{display:inline-flex;align-items:center;min-height:46px;min-width:44px;box-sizing:border-box}
 }
 
 /* W333 (Wave 153): metric-highlight chips + unified kicker on the flagship

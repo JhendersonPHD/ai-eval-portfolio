@@ -102,7 +102,7 @@ def test_playwright_modal_escape_focus_and_tap_targets():
     url = (SITE / "index.html").as_uri()
     errors = []
     with sync_playwright() as p:
-        browser = p.chromium.launch()
+        browser = p.chromium.launch(args=["--allow-file-access-from-files"])
         pg = browser.new_page(viewport=MOBILE_VIEWPORT)
         pg.on("console",
               lambda m: errors.append(m.text) if m.type == "error" else None)

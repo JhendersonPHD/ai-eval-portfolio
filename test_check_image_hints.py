@@ -187,11 +187,12 @@ def test_main_rc_paths(tmp_path):
 
 
 # P13 ---------------------------------------------------------------------
-def test_md_artifact():
+def test_md_artifact(tmp_path, monkeypatch):
+    monkeypatch.setattr(IH, "REPORTS_DIR", tmp_path / "reports")
     assert IH.main([str(EXAMPLE), "--md", "--quiet"]) == 1
-    md = (HERE / "reports" / "image-hints-audit.md").read_text(
+    md = (tmp_path / "reports" / "image-hints-audit.md").read_text(
         encoding="utf-8")
-    js = json.loads((HERE / "reports" / "image-hints-audit.json").read_text(
+    js = json.loads((tmp_path / "reports" / "image-hints-audit.json").read_text(
         encoding="utf-8"))
     assert "hero_lazy_loaded @ L13" in md
     assert "images_seen=4" in md

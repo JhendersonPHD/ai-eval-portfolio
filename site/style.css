@@ -17,9 +17,8 @@
      Darkened to the nearest values that clear the floor with headroom
      (worst pair now 5.06:1); dark theme untouched. */
   --accent:#1d4ed8; --accent2:#5b21b6; --ok:#065f46; --warn:#8a4b00;
-  /* Wave 194: .skip-link text #0b0d12 on light --accent was 2.9:1; white is 6.7:1. */
-  .skip-link{color:#ffffff}
 }
+/* Wave 194: .skip-link light-theme contrast rule lives alongside .skip-link below. */
 *{box-sizing:border-box}
 a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}
 /* Wave 143: containers and figures that receive keyboard focus (the
@@ -38,7 +37,7 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
    video join the list. */
 :where(div,figure,main,section,article,aside,nav,pre,table,span,video,iframe):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skip-link{position:fixed;top:-120px;left:12px;z-index:999;min-height:48px;padding:11px 16px;display:inline-flex;align-items:center;background:var(--accent);color:#0b0d12;font-weight:700;font-size:14px;border-radius:9px;text-decoration:none;box-shadow:0 6px 20px rgba(0,0,0,.35)}
-[data-theme=light] .skip-link{color:#fff}
+[data-theme=light] .skip-link{color:#ffffff}
 .skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid var(--fg);outline-offset:2px}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 [id]{scroll-margin-top:76px}
@@ -404,16 +403,43 @@ h2{font-size:clamp(24px,3.2vw,33px);letter-spacing:-.025em;margin:0 0 12px;font-
 .skill h4{margin:0 0 6px;font-size:15.5px;font-weight:700}
 .skill h3{margin:0 0 6px;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
 .skill p{margin:0;color:var(--muted);font-size:14px;line-height:1.58}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;min-height:44px;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
 .tw:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
-.tw table{min-width:560px}
-/* Keep the header row visible while a wide table scrolls horizontally on
-   mobile, so column meaning survives the scroll. */
+/* W404 (2026-12-30): the floor was a BLANKET 560px, so a two-column table
+   that renders fine at 352px was forced into a horizontal swipe for no
+   reason — measured 147 .tw overflowing at 390px, of which 82 were purely
+   artificial (their natural width already fit). min(560px,100%) keeps the
+   readability floor on wide viewports and lets it collapse to the container
+   on narrow ones (css.dev responsive-table guide: min-width will always keep
+   a table at least that wide, which is exactly the bug). */
+.tw table{min-width:min(560px,100%)}
+/* Scroll affordance (W404), the canonical scrolling-shadows pair: two opaque
+   --panel COVERS pinned to the CONTENT edges (`local`) and two --line SHADOWS
+   pinned to the VIEWPORT edges (`scroll`). A cover is only on-screen when the
+   content edge is at the box edge, so it hides that side's shadow exactly when
+   there is nothing more to scroll. Start: left hidden, right cue shown. End:
+   right hidden, left cue shown. Non-overflowing table: both covers on-screen,
+   no cue. Pure CSS, zero JS, zero layout shift. */
+.tw{background:
+   linear-gradient(90deg,var(--panel) 45%,transparent) left/24px 100% no-repeat local,
+   linear-gradient(-90deg,var(--panel) 45%,transparent) right/24px 100% no-repeat local,
+   linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 55%,transparent)) left/24px 100% no-repeat scroll,
+   linear-gradient(-90deg,transparent,color-mix(in srgb,var(--line) 55%,transparent)) right/24px 100% no-repeat scroll,
+   var(--panel)}
+/* Column meaning survives the horizontal scroll: the header row pins to the
+   top of the scrollport. NOTE (W404 measurement): a wrapper with overflow-x
+   only and no vertical overflow has a scrollport as tall as its content, so
+   top:0 is a no-op until a max-height is set; the rule is kept for
+   long tables inside .tw.max-h and costs nothing otherwise. The mobile
+   LEFT-pinned row header below is what actually keeps identity attached. */
 .tw thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
 .ocm-wrap,.rifpm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}
 .ocm-wrap thead th,.rifpm-wrap thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
 @media (max-width:640px){
-  .tw table{min-width:480px}
+  /* W404: same clamp as the desktop floor. A blanket 480px at a 390px
+     viewport guarantees a swipe even for a 3-column table whose content is
+     300px wide; min(480px,100%) keeps the floor only where it is needed. */
+  .tw table{min-width:min(480px,100%)}
   .tw th,.tw td{padding:9px 10px}
   /* Row identity survives the horizontal scroll: the first column of row
      headers (scope="row") pins left, so a stage/label stays attached to its

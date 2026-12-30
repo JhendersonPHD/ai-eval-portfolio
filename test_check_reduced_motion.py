@@ -173,12 +173,13 @@ def test_p8_read_rc(tmp_path, capsys):
 
 
 # P9 --md artifacts -------------------------------------------------------------------
-def test_p9_md(tmp_path):
+def test_p9_md(tmp_path, monkeypatch):
+    monkeypatch.setattr(M, "REPO", tmp_path)
     hf = tmp_path / "c.css"
     hf.write_text(_doc())
     assert M.main([str(hf), "--md", "--quiet"]) == 0
-    md = REPO / "reports" / "reduced-motion-audit.md"
-    js = REPO / "reports" / "reduced-motion-audit.json"
+    md = tmp_path / "reports" / "reduced-motion-audit.md"
+    js = tmp_path / "reports" / "reduced-motion-audit.json"
     assert md.is_file() and js.is_file()
     text = md.read_text(encoding="utf-8")
     assert "# Reduced-motion media-query audit" in text

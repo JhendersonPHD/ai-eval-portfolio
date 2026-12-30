@@ -4,7 +4,10 @@ import re
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
-PAGES = sorted((ROOT / "site").glob("*.html")) + sorted((ROOT / "site" / "case-studies").glob("*.html"))
+PAGES = [
+    p for p in sorted((ROOT / "site").glob("*.html")) + sorted((ROOT / "site" / "case-studies").glob("*.html"))
+    if p.name != "page.html"
+]
 
 
 def test_every_table_has_a_scroll_wrapper():

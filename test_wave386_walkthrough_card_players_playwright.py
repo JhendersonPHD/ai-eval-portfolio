@@ -92,10 +92,10 @@ def test_builder_fragment_declares_lazy_contract():
 # ---------------- Playwright smoke (real Chromium, mobile 390) ---------------
 
 @pytest.mark.skipif(shutil.which("ffprobe") is None, reason="no ffprobe")
-def test_walkthrough_cards_mobile390():
+def test_walkthrough_cards_mobile390(tmp_path):
     from playwright.sync_api import sync_playwright
 
-    shots = REPO / "runs" / "wave386-walkthrough-cards"
+    shots = tmp_path / "wave386-walkthrough-cards"
     shots.mkdir(parents=True, exist_ok=True)
     failures: list[str] = []
     with sync_playwright() as p:

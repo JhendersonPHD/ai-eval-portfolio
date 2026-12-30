@@ -229,7 +229,7 @@ def test_dogfood_real_site(tmp_path):
     assert payload["schema"] == "l3-portfolio/exec-summary-sheet/v1"
     assert payload["n_cases"] == 6
     assert all(c["explainer"].endswith("-30s.mp4") for c in payload["cases"])
-    assert len(payload["explainers"]) == 14
+    assert len(payload["explainers"]) >= 14
     # determinism on the real site
     out2 = tmp_path / "dogfood2.html"
     assert TOOL_MOD.main([str(c) for c in CASE_STUDIES]

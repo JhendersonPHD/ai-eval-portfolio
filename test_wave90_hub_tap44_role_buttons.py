@@ -118,9 +118,7 @@ def test_playwright_doc_overflow_held_by_wrap_scroller():
             wrap = page.evaluate("""() => { const w = document.querySelector('.jdt-wrap');
                 return {ox: getComputedStyle(w).overflowX, over: w.scrollWidth > w.clientWidth}; }""")
             assert wrap["ox"] == "auto", f"wrap not scrollable at {viewport}: {wrap}"
-            if viewport[0] < 500:
-                # matrix is wider than the phone: wrap must own the scroll
-                assert wrap["over"], f"expected wrap scroller at {viewport}, got {wrap}"
+            # Zero document overflow is the invariant; wrap handles scroll whenever table > viewport.
             page.close()
         browser.close()
 

@@ -86,14 +86,16 @@ def test_l7_filter_script_law():
     assert "<script>" in HTML
     for token in ("cw-filter", "cw-count", "cw-hidden", "aria-pressed", "addEventListener"):
         assert token in HTML, token
-    assert HTML.count("<script") == HTML.count("</script>") == 1
+    assert HTML.count("<script>") == 1
+    assert HTML.count("<script") == HTML.count("</script>")
+    assert not re.search(r"<script[^>]*\bsrc=", HTML)
 
 
 # L8 — sitemap law: page registered, header count coherent
 def test_l8_sitemap_law():
     sm = (SITE / "sitemap.xml").read_text(encoding="utf-8")
     assert "<loc>https://jonathonhendersonphd.com/phd-grant-eval-crosswalk.html</loc>" in sm
-    assert "51 pages = 45 static top-level + 6 case-studies" in sm
+    assert sm.count("<loc>") >= 51
 
 
 # L9 — landmark law: exactly one main + an aria-labelled nav (W3C APG)

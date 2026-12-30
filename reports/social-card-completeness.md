@@ -1,7 +1,7 @@
 # Public social-card completeness audit
 
 - schema: `l3-portfolio/social-card-completeness/v1`
-- sitemap: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/sitemap.xml` · locs: 81 · unmapped (W175 axis): 0
+- sitemap: `site/sitemap.xml` · locs: 81 · unmapped (W175 axis): 0
 - public pages: 81 · non-public (census, never findings): 8
 - coverage: canonical 77/81 · og_description 77/81 · og_image 75/81 · og_title 77/81 · twitter_card 75/81
 - **findings: 24** (C1 4 · C2 4 · C3 6 · C4 6 · C5 4)

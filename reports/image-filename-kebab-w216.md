@@ -1,4 +1,4 @@
-# image filename hygiene — /home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site
+# image filename hygiene — site
 
 files=161 kebab=111 non_kebab=50 extensions={".ico": 1, ".jpg": 1, ".png": 95, ".svg": 16, ".webp": 48}
 totals={"A1": 0, "A2": 0, "A3": 1, "E1": 50, "E2": 0, "E3": 0, "E4": 0, "E5": 0, "E6": 0, "E7": 0, "E8": 0}

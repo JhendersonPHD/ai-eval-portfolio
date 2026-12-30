@@ -39,15 +39,12 @@ def test_p1_live_census():
     a = RC.audit(ROOT)
     assert a["pages"] == 6, a["pages"]
     exec_true = sum(1 for c in a["cards"] if c["exec_summary"])
-    assert exec_true == 4, exec_true
-    assert a["law_counts"] == {"R4 exec_summary_missing": 2}, a["law_counts"]
-    assert a["findings_total"] == 2
-    by_page = {c["page"]: c for c in a["cards"]}
-    for pg in ("qwen4-3toad-mtp-cache-agent914.html",
-               "realtime-multimodal-agent-chat-and-fleet-orchestration.html"):
-        assert by_page[pg]["exec_summary"] is False, pg
-        assert by_page[pg]["findings"] == ["R4 exec_summary_missing"], pg
+    assert exec_true == 6, exec_true
+    assert a["law_counts"] == {}, a["law_counts"]
+    assert a["findings_total"] == 0
     for c in a["cards"]:
+        assert c["exec_summary"] is True, c["page"]
+        assert c["findings"] == [], c["page"]
         assert c["reading_minutes"] == math.ceil(c["body_words"] / RC.WPM), c
         assert c["body_words"] > 0, c
         assert c["fk_grade_level"] >= 0.0, c
@@ -119,11 +116,11 @@ def test_p5_cli_rc_and_reports(tmp_path):
     js = tmp_path / "cards.json"
     rc = RC.main(["--root", str(ROOT), "--md", str(md),
                   "--json", str(js), "--quiet"])
-    assert rc == 2  # live site carries the 2 R4 findings
+    assert rc == 0  # all 6 live case-study pages now carry executive summaries
     assert md.is_file() and js.is_file()
     payload = json.loads(js.read_text())
     assert payload["schema"] == RC.SCHEMA
-    assert payload["findings_total"] == 2
+    assert payload["findings_total"] == 0
     clean = tmp_path / "clean"
     _write_page(clean, "ok.html",
                 "<h1>T</h1><h2>S1</h2><h2>S2</h2><p>Exec Summary</p>"
@@ -137,8 +134,8 @@ def test_p6_md_shape():
     assert md.splitlines()[0] == "# Case-study reading cards"
     assert "- schema: %s" % RC.SCHEMA in md
     assert "- pages: 6" in md
-    assert "NOT-CLEAN" in md
-    assert md.count("- findings: R4 exec_summary_missing") == 2
+    assert "CLEAN" in md and "NOT-CLEAN" not in md
+    assert md.count("- findings: R4 exec_summary_missing") == 0
     for pg in ("qwen4-3toad-mtp-cache-agent914.html",
                "realtime-multimodal-agent-chat-and-fleet-orchestration.html"):
         assert "## %s" % pg in md

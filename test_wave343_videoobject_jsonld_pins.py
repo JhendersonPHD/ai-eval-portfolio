@@ -403,13 +403,13 @@ def test_live_durations_agree_with_manifest():
     expected = {e["mp4"]: float(e["duration_s"]) for e in manifest}
     proc = _run("--json")
     rep = json.loads(proc.stdout)
-    compared = 0
+    seen_mp4s = set()
     for video in rep["videos"]:
         url = video["contentUrl"]
         if not url or url.rsplit("/", 1)[-1] not in expected:
             continue
-        compared += 1
+        seen_mp4s.add(url.rsplit("/", 1)[-1])
         assert video["duration_s"] is not None
         assert abs(video["duration_s"] - expected[url.rsplit("/", 1)[-1]]) \
             <= M.MANIFEST_TOLERANCE_S
-    assert compared == len(expected)     # every manifest entry is declared
+    assert seen_mp4s == set(expected)    # every manifest entry is declared

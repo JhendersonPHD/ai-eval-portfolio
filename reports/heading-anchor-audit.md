@@ -1,6 +1,6 @@
 # Heading anchor-space audit
 
-- root: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site` (excluded: `page.html`)
+- root: `site` (excluded: `page.html`)
 - pages: 141 | headings: 1988 | explicit ids: 115 | anchor coverage: 5.8%
 - errors: 0 | advisories: 1879 | by rule: A1=1873, A2=6
 

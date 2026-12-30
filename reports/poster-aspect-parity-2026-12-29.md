@@ -1,7 +1,7 @@
 # Explainer poster aspect parity — l3-portfolio/poster-aspect-parity/v1
 
-- manifest: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/media/videos/manifest.json`
-- media dir: `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site/media/videos`
+- manifest: `site/media/videos/manifest.json`
+- media dir: `site/media/videos`
 - cards: 24
 - target ratio: 1.777778 ± 0.01 relative
 - **findings: 26** · advisories: 24

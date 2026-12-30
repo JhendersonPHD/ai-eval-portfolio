@@ -1,6 +1,6 @@
 # HTML id collision & IDREF contract report
 
-schema `l3-portfolio/html-id-collision/v1` · root `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio/site`
+schema `l3-portfolio/html-id-collision/v1` · root `site`
 
 | metric | value |
 |---|---|

@@ -189,7 +189,7 @@ def test_live_site_census_invariants():
     assert res["broken"] == []
     assert res["pages"] == len(list(Path(CIL.DEFAULT_SITE).rglob("*.html")))
     skips = res["skips"]
-    assert set(skips) <= {"fragment", "skip:data", "skip:https",
+    assert set(skips) <= {"fragment", "skip:data", "skip:http", "skip:https",
                           "skip:js-expression", "skip:mailto"}
     assert res["refs_checked"] + sum(skips.values()) == res["refs_total"]
 

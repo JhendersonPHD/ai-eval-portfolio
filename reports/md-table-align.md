@@ -1,4 +1,4 @@
-# Markdown leaderboard table alignment audit — `/home/jonathon/Work2027/l3-portfolio/ai-eval-portfolio`
+# Markdown leaderboard table alignment audit — `.`
 
 Schema `l3-portfolio/md-table-align/v1` · 579 file(s) · 992 table(s) · 15750 row(s) · 4306 column(s) · 1359 numeric-shaped column(s) · 1296 bare-numeric column(s)
 

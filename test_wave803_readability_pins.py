@@ -16,7 +16,7 @@ def test_every_table_in_focusable_scroll_wrapper():
 
 def test_oc_wrap_scrolls_at_all_widths():
     assert ".oc-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;" in CSS
-    assert ".tw:focus-visible,.oc-wrap:focus-visible{outline:2px solid var(--accent)" in CSS
+    assert re.search(r"\.tw:focus-visible,\.oc-wrap:focus-visible[^{]*\{outline:2px solid var\(--accent\)", CSS)
     # W197 mobile fallback retained
     assert "main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table){display:block;overflow-x:auto" in CSS
 

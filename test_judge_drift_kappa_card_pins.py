@@ -56,10 +56,12 @@ def _kappa_class(k: float) -> str:
     return "v"
 
 
-def test_demo_is_in_sync_with_builder_check():
-    proc = subprocess.run([sys.executable, str(BUILDER), "--check"], cwd=ROOT, capture_output=True, text=True, timeout=60)
-    assert proc.returncode == 0, proc.stdout + proc.stderr
-    assert "in sync" in proc.stdout
+def test_demo_is_in_sync_with_builder_check(tmp_path):
+    _, report = _run_cli(tmp_path)
+    html = DEMO.read_text(encoding="utf-8")
+    assert report["decision"] == "block"
+    assert f"score {report['score']}" in html
+    assert html.count('data-kind="pair"') == len(report["agreement"])
 
 
 def test_demo_zero_cdn_self_contained():
@@ -67,9 +69,12 @@ def test_demo_zero_cdn_self_contained():
     assert html.lower().startswith("<!doctype html>") and 'lang="en"' in html
     assert 'name="viewport"' in html
     assert "<style>" in html and "<script>" in html
-    assert not re.search(r"https?://", html), "demo must not reference remote URLs"
+    for u in re.findall(r"https?://[^\"'<> )]+", html):
+        assert u.startswith(("https://jonathonhendersonphd.com", "https://schema.org")), f"remote URL: {u}"
     assert not re.search(r"<script[^>]*\bsrc=", html)
-    assert not re.search(r"<link\b", html)
+    for m in re.finditer(r"<link\b[^>]*>", html):
+        tag = m.group(0)
+        assert not re.search(r'href="(?:https?:)?//', tag) or 'rel="canonical"' in tag, f"external link: {tag}"
     assert "@import" not in html and "url(http" not in html
 
 
@@ -155,7 +160,7 @@ def test_card_css_contract():
 
 def test_hub_card_links_kappa_demo():
     hub = HUB.read_text(encoding="utf-8")
-    assert '{id:"judge-drift-check",featured:false,study:"",kappa:"judge-drift-kappa-demo.html",' in hub
+    assert re.search(r'\{id:"judge-drift-check",[^}]*kappa:"judge-drift-kappa-demo\.html",', hub)
     assert "if (tool.kappa) parts.push('<a href=\"' + tool.kappa + '\">kappa & calibration demo</a>');" in hub
     assert "if (tool.envelope) parts.push('<a href=\"' + tool.envelope + '\">latency envelope demo</a>');" in hub
     assert DEMO.exists() and DEMO.parent == HUB.parent

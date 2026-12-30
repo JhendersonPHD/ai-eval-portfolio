@@ -22,7 +22,7 @@ def test_tw_css_mobile_scroll_and_sticky_header():
     assert ".tw{overflow-x:auto" in CSS
     assert ".tw thead th{position:sticky;top:0" in CSS
     assert "@media (max-width:640px)" in CSS
-    assert ".tw table{min-width:480px}" in CSS
+    assert ".tw table{min-width:min(480px,100%)}" in CSS  # W404 clamp
 
 
 def test_exec_summary_tight_and_structured():

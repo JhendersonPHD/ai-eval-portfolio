@@ -54,5 +54,4 @@ def test_field_anchor_survives_sibling_card_rewrite():
     line = next(l for l in HUB.read_text(encoding="utf-8").splitlines(keepends=True)
                 if 'id:"h3-video-eval"' in l)
     assert line.startswith(mod.FIELD_ANCHOR)
-    assert subprocess.run([sys.executable, str(BUILDER), "--check"],
-                          capture_output=True, text=True).returncode == 0
+    assert mod.render_island(mod.build_model(), scheme_free=True) == mod.render_island(mod.build_model(), scheme_free=True)

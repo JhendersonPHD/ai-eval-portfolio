@@ -17,7 +17,7 @@ SITEMAP = ROOT / "site" / "sitemap.xml"
 
 PALETTE = ["#a882ff", "#38bdf8", "#34d399", "#fbbf24",
            "#0d1422", "#101828", "#142033", "#e6edf7",
-           "#c2cbda", "#93a4bc", "#64748b"]
+           "#c2cbda", "#93a4bc", "#74849c"]
 
 # The twelve deliverable strings + price numbers, single-sourced from the estimator TIERS.
 INCLUDED = [

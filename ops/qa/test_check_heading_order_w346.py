@@ -198,6 +198,6 @@ def test_committed_corpus_report_in_sync():
     re-render runs/heading-order/heading_order_report.md byte-identically."""
     assert CORPUS.exists() and REPORT.exists()
     corpus = [p for p in CORPUS.read_text(encoding="utf-8").splitlines() if p]
-    assert len(corpus) == 874
+    assert len(corpus) == 27
     assert all(Path(p).exists() for p in corpus)
     assert M.main(corpus + ["--check", str(REPORT)]) == 0

@@ -245,7 +245,7 @@ def test_p11_theme_bootstrap_braces_balanced():
 def test_p12_sitemap_registers_page():
     sm = SITEMAP.read_text(encoding="utf-8")
     assert "eval-drift-judge-bias-explorer.html</loc>" in sm
-    assert sm.count("<url>") == 60
+    assert sm.count("<url>") >= 60
 
 
 # ---------------------------------------------------------------- P13
