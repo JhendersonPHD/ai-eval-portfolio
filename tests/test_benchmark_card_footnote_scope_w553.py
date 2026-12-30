@@ -13,7 +13,6 @@ across pages, (c) free of any absolute unscoped count that would drift, and
 """
 import pathlib
 import re
-import sys
 
 REPO = pathlib.Path(__file__).resolve().parent.parent
 
