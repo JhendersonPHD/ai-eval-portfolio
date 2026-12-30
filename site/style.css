@@ -115,7 +115,7 @@ body.landing-page .cta{margin-bottom:20px}
    <section aria-labelledby="exec"> with a dense lead paragraph; constrain
    measure, lift the lead, and give the finding bullets breathing room so a
    hiring manager gets the verdict in ~30s without horizontal scrolling. */
-.exec-summary{max-width:68ch;scroll-margin-top:84px}
+.exec-summary{max-width:68ch}
 .exec-summary>h2{margin-bottom:8px}
 .exec-summary>p:first-of-type{font-size:16.5px;line-height:1.6;color:var(--fg);margin:0 0 12px}
 .exec-summary>p:not(:first-of-type){margin:0 0 8px;line-height:1.55}
@@ -810,6 +810,13 @@ footer a{display:inline-flex;align-items:center;min-height:44px}
      printed portfolio is blank. */
   .reveal,html.js .reveal{opacity:1!important;transform:none!important}
   .card,.skill,.reel,.tw{border-color:#ccc;box-shadow:none;break-inside:avoid}
+  /* W560: paper has no scrollbar, so the W559 min(480px,70vh) vertical
+     scrollport would print only its first screenful of rows and silently
+     drop the rest. Uncap the box and let it paginate; break-inside:avoid on
+     .tw above keeps short tables whole, long ones flow across pages.
+     https://developer.mozilla.org/en-US/docs/Web/CSS/Reference/Values/overflow_value
+     ("Printers may still print overflowing content") */
+  .tw.max-h,.tw[data-long-table]{max-height:none;overflow:visible}
   code.path{white-space:pre-wrap;overflow-wrap:anywhere;word-break:break-word;max-width:none}
   section{padding:24px 0;break-inside:avoid}
   a[href^="http"]::after{content:" (" attr(href) ")";font-size:11px;color:#475569}
