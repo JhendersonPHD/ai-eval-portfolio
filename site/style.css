@@ -1623,6 +1623,17 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table) thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
   .exec-summary{padding:12px 14px;margin:16px auto}
 }
+
+/* Wave 397: body{overflow-x:hidden} clips page-wide overflow at every width,
+   so at 641-900px a table wider than the column got truncated with no scroll
+   path — the W197 fallback above fires only <=640px. Same law one band up,
+   scroll-owner variant: the TABLE keeps its table layout; overflow is given to
+   the nearest element that actually receives it (scroll wrapper, card region,
+   or a direct block parent). display/position changes on the table itself
+   would defeat that propagation. */
+@media (min-width:641px) and (max-width:900px){
+  main :is([class$="-table-scroll"],[class$="-table-wrap"],.ocm-wrap,.rifpm-wrap,.tw,.oc-wrap,.ar-scroll,.ck-table-wrap,div:has(> table),section:has(> table)){overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain}
+}
 .exec-summary a{overflow-wrap:anywhere}
 .exec-summary code{overflow-wrap:anywhere;word-break:break-word}
 .exec-summary{border-left:3px solid var(--accent)}

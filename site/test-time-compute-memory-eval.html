@@ -70,13 +70,13 @@
 
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
-    <p>Measured directly from <strong>307 live <code>Qwen4-35B-A3B</code> completions</strong> (<code>559,927</code> total tokens, bounded concurrency <code>≤ 2</code>, <code>$0.00</code> local cluster spend) and preserved in <code>ci_replay_fixture.json</code> for bit-for-bit deterministic offline CI replay.</p>
+    <p>Measured directly from <strong>307 live <code>Qwen4-35B-A3B</code> completions</strong> (<code>559,927</code> total tokens, bounded concurrency <code>≤ 2</code>, <code>$0.00</code> local cluster spend). Preserved in <code>ci_replay_fixture.json</code> for bit-for-bit deterministic offline CI replay.</p>
     <ul>
       <li><strong>Stochastic <code>pass@1</code> beats greedy by +9.0 pp (-17.0% tok/correct):</strong> <code>47.9%</code> (<code>1,883</code> tok/correct) vs greedy <code>38.9%</code> (<code>2,268</code> tok/correct).</li>
       <li><strong>Non-oracle Verifier Best-of-N strictly Pareto-dominates naive <code>majority@k</code> at <code>k=2</code> and <code>k=4</code>:</strong> <code>verifier_bon@2</code> <strong>61.1%</strong> vs <code>majority@2</code> 55.6% (+5.5 pp). <code>verifier_bon@4</code> <strong>70.2%</strong> vs <code>majority@4</code> 65.4% (+4.8 pp, <strong>96.7% Coding</strong> at half the token cost of <code>majority@8</code>), while capturing a real non-oracle verifier false positive on <code>code_expr_trunc_zero</code>.</li>
       <li><strong>Horizontal scaling cannot rescue sequential truncation:</strong> <strong>57/75 (76.0%)</strong> stochastic failures hit <code>token_budget_truncated</code> at <code>max_tokens=960</code> (59/75 <code>finish_reason="length"</code>).</li>
       <li><strong>Context rot hits multi-hop state accumulation at 8k:</strong> raw exact match is <code>75% (2k) / 100% (4k)</code>. It drops to a flat <strong>50.0% cliff</strong> at <code>8k / 16k / 32k</code> (<code>65.0%</code> overall; <code>7/7</code> failures on <code>budget_usd</code> arithmetic). Two-stage <code>compacted_scratchpad</code> lifts accuracy to <strong>90.0%</strong> (<strong>100.0% at 32k</strong>), cutting 32k tokens <strong>46.52×</strong> and wall latency <strong>13.3×</strong> while honestly exposing a <strong>5.0% stale-fold risk</strong>.</li>
-      <li><strong>Structured tool-error scratchpads slash tokens 3.29× at 100% recovery:</strong> <code>12/12</code> recovery with <code>0</code> repeat-error loops across 4 error classes, reducing mean episode tokens <code>4,982 → 1,512</code> (<code>-69.6%</code>).</li>
+      <li><strong>Structured tool-error scratchpads slash tokens 3.29× at 100% recovery:</strong> <code>12/12</code> recovery with <code>0</code> repeat-error loops across 4 error classes. It reduces mean episode tokens <code>4,982 → 1,512</code> (<code>-69.6%</code>).</li>
     </ul>
   <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
