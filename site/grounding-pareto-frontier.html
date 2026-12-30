@@ -46,6 +46,9 @@ svg { background: var(--panel); border: 1px solid var(--line);
 .pt-dom { fill: none; stroke: var(--dim); stroke-width: 1.5;
   stroke-dasharray: 3 2; }
 circle:focus, circle:hover { stroke: var(--ok); stroke-width: 2.5; }
+/* Wave 318: keyboard focus distinct from hover — 3.5px accent ring
+   clears WCAG 1.4.11 3:1 on --panel; :focus-visible only. */
+circle:focus-visible { stroke: var(--acc); stroke-width: 3.5; outline: none; }
 .axis { stroke: var(--line); stroke-width: 1; }
 .grid { stroke: var(--line); stroke-width: 0.5; stroke-dasharray: 2 4; }
 .tick { fill: var(--dim); font-size: 10px; }
