@@ -12,7 +12,7 @@ def test_every_table_wrapped_in_focusable_tw():
     for p in PAGES:
         t = p.read_text(encoding="utf-8")
         tables = len(re.findall(r"<table\b", t))
-        wrapped = len(re.findall(r'<div class="tw" tabindex="0"><table\b', t))
+        wrapped = len(re.findall(r'<div class="tw" tabindex="0"[^>]*>\s*<table\b', t))
         assert tables > 0 and wrapped == tables, (p.name, tables, wrapped)
 
 
