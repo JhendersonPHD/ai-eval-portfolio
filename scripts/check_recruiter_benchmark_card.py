@@ -52,7 +52,10 @@ def check_page(text, reference_text):
         issues.append("no <pre> command block")
     elif [ln for pre in pres for ln in pre.splitlines() if ln.strip()] != COMMANDS:
         issues.append("command block differs from the shared 3 commands")
-    for expect in ("SUMMARY: 5 not-reproducible", "498 passed (0 failed, 0 network calls)",
+    # W904: "14 reproduced" completes the SUMMARY Expect pair on the
+    # standalone card too (W901 pinned it on the four audit-90s pages).
+    for expect in ("SUMMARY: 5 not-reproducible", "14 reproduced",
+                   "498 passed (0 failed, 0 network calls)",
                    "PREFLIGHT AUDIT: findings listed"):
         if expect not in text:
             issues.append(f"Expect line missing: {expect}")
