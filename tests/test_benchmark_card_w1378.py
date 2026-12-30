@@ -1,5 +1,5 @@
 """Wave 1378: copy-all command must equal the displayed audit <pre> on all
-4 benchmark pages; footnote pinned to live collect 5,431 + 5."""
+4 benchmark pages; footnote pinned to live collect 5,438 + 5."""
 import html, re
 from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
@@ -26,5 +26,5 @@ def test_copy_all_matches_displayed_pre_all_pages():
 def test_footnote_5429_and_expect_line():
     for name in PAGES:
         h = (ROOT / "site" / name).read_text()
-        assert "5,431 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30" in h, name
+        assert "5,438 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30" in h, name
     assert "498 passed (0 failed, 0 network calls)" in (ROOT / "site" / "index.html").read_text()
