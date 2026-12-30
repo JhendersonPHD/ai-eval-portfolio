@@ -27,7 +27,7 @@ def test_exec_summary_six_moves_in_order_and_budget():
 
 def test_exec_summary_numbers_preserved_and_air_gap():
     block = _exec()
-    for num in ["36", "CS 01", "CS 36", "14/14", "498", "5,704", "2026-12-30"]:
+    for num in ["36", "CS 01", "CS 36", "14/14", "498", "5,720", "2026-12-30"]:
         assert num in block, num
     assert not re.search(r"\b\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3}\b", block)
     assert "ZWork" not in block and "Probate" not in block and "GlassThorn" not in block
