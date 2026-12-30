@@ -71,6 +71,7 @@
 
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> sampling plus a verifier beats both greedy decoding and majority vote — at lower token cost. Compaction turns an 8k context-rot cliff into 100% accuracy at 32k. Structured error notes cut tokens 3.29x.</p>
     <p>Measured directly from <strong>307 live <code>Qwen4-35B-A3B</code> completions</strong> (<code>559,927</code> total tokens, bounded concurrency <code>≤ 2</code>, <code>$0.00</code> local cluster spend). Preserved in <code>ci_replay_fixture.json</code> for bit-for-bit deterministic offline CI replay.</p>
     <ul>
       <li><strong>Stochastic <code>pass@1</code> beats greedy by +9.0 pp (-17.0% tok/correct):</strong> <code>47.9%</code> (<code>1,883</code> tok/correct) vs greedy <code>38.9%</code> (<code>2,268</code> tok/correct).</li>

@@ -847,3 +847,27 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+
+/* Wave 554: style.css is not linked on this page — .tw wrappers existed as
+   unstyled divs (inline overflow-x:auto only). Match the site-wide mobile
+   table pattern from style.css: contained overscroll, thin scrollbar,
+   focus ring, width clamp, sticky header. */
+.tw {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+}
+.tw:focus-visible {
+  outline: 2px solid var(--l-cy);
+  outline-offset: 2px;
+}
+.tw table {
+  min-width: min(480px, 100%);
+}
+.tw thead th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--l-panel-2);
+}
