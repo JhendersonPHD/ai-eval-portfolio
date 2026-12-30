@@ -15,9 +15,17 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
-         "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
+         "site/recruiter-pack.html", "site/eval-reproduction-guide.html",
+         "site/recruiter-benchmark-card.html"]
 WRAP_RE = re.compile(r'<div[^>]*class="[^"]*\b(?:tw|scroll-region)\b[^"]*"[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="[^"]+"[^>]*>')
 RFC1918_RE = re.compile(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\.\d+\b")
+# W418: the standalone printable card is an index to the four audit-90s cards,
+# not a portfolio page: it opens with a plain-language summary paragraph under
+# <section aria-label="Executive summary"> instead of the id="exec" lead block,
+# so the lead-phrase rule does not apply to it. It still gets the table audit
+# plus a whole-page air-gap sweep. Adding a page here without adding it here
+# re-arms the false 'no id="exec" section' failure.
+LEAD_EXEMPT_PAGES = {"site/recruiter-benchmark-card.html"}
 
 
 def issues_for(text, page):
@@ -26,6 +34,10 @@ def issues_for(text, page):
         window = text[max(0, m.start() - 400):m.start()]
         if not WRAP_RE.search(window):
             out.append(f"{page}: bare <table> at offset {m.start()} (no focusable labelled scroll region)")
+    if page in LEAD_EXEMPT_PAGES:
+        if "GlassThorn" in text or RFC1918_RE.search(text):
+            out.append(f"{page}: page breaks L2/L3 air-gap")
+        return out
     ei = text.find('id="exec"')
     if ei < 0:
         out.append(f"{page}: no id=\"exec\" section")

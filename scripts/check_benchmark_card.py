@@ -11,6 +11,9 @@ Stdlib only. Exit 0 = aligned, 1 = drift (prints one line per issue).
 import argparse, html, json, re, subprocess, sys
 from pathlib import Path
 
+# card-coverage-exception: PAGES here is the four inline audit-90s cards;
+# site/recruiter-benchmark-card.html has no id="audit-90s" region, so it is
+# audited below via check_recruiter_benchmark_card (W546) instead of CARD_RE.
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
 CARD_RE = re.compile(r'<(?:div|section) id="audit-90s".*?(?=<section|<main|</main>)', re.S)
