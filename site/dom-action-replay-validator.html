@@ -53,7 +53,7 @@ caption{caption-side:top;text-align:left;color:#8b949e;font-size:13px;padding-bo
 pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 14px;font-size:12.5px;overflow-x:auto;line-height:1.55}
 footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #30363d;padding-top:12px}
 @media (max-width: 480px){body{margin:12px}.bar-track{width:110px}pre{font-size:11.5px}table{font-size:12px}}
-.tw{overflow-x:auto}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:480px}.tw thead th{position:sticky;top:0;z-index:1}
 
 .exec-summary{max-width:68ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line,#30363d);border-left:3px solid var(--acc,#58a6ff);border-radius:10px;background:var(--panel,#161b22)}
 .exec-summary h2{margin:0 0 8px;font-size:1.05rem}
@@ -74,12 +74,17 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
   <section class="exec-summary" aria-labelledby="exec">
     <h2 id="exec">Executive Summary</h2>
     <p>Replay of trace <code>synthetic-replay-001</code> (9 steps) fails: all 9 steps carry defects, including 1 missing target.</p>
+    <p><strong>What:</strong> every DOM action of an agent session replayed against its recorded page, each step graded for target resolution, timing, and order.</p>
     <ul>
       <li><strong>Verdict: FAIL</strong> — 9 defects across 9 steps; the envelope census below mirrors <code>result.json</code> verbatim.</li>
       <li><strong>Missing target:</strong> 1 step addressed an element that was not present.</li>
       <li><strong>Provenance:</strong> schema <code>l3-portfolio/dom-action-replay-validator/v2</code>, built from <code>runs/dom-action-replay-validator/</code>.</li>
     </ul>
-  <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
+    <p><strong>Evidence:</strong> the envelope census below mirrors <code>result.json</code> verbatim — every step, target and defect type, machine-checked.</p>
+  <p><strong>So what:</strong> a silent UI change breaks the agent two weeks later; this validator turns that failure into a named, replayable defect.</p>
+  <p><strong>Boundary:</strong> synthetic traces on a fixed fixture set — live-website drift and multi-tab flows are not covered.</p>
+  <p><strong>Boundary:</strong> one synthetic trace (9 steps); the census mirrors <code>result.json</code> verbatim, so re-running the harness reproduces the same FAIL.</p>
+    <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
 <h2>Replay census</h2>
 <p class="verdict fail">verdict: FAIL</p>
