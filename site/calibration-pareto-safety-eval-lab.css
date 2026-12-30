@@ -1000,10 +1000,14 @@ input[type="range"] {
    style.css / landing.css). W819 needs a `.tw{...overflow-x}` rule here:
    sibling b24a0bc stripped the inline overflow-x:auto off both wrappers of
    this page, but the lab CSS never carried the rule. */
-.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;
+/* W410: anywhere counts toward min-content (CSS Text 3 / MDN overflow-wrap),
+   so long id tokens in cells cannot push a column past a 390px viewport. */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;overflow-wrap:anywhere;
   background:
     linear-gradient(90deg,var(--cps-panel) 45%,transparent) left/24px 100% no-repeat local,
     linear-gradient(-90deg,var(--cps-panel) 45%,transparent) right/24px 100% no-repeat local,
     linear-gradient(90deg,transparent,color-mix(in srgb,var(--cps-line) 55%,transparent)) left/24px 100% no-repeat scroll,
     linear-gradient(-90deg,transparent,color-mix(in srgb,var(--cps-line) 55%,transparent)) right/24px 100% no-repeat scroll,
     var(--cps-panel)}
+/* W301: long id tokens in print-table cells must break, not push columns past 390px. */
+.cps-print-table{overflow-wrap:anywhere}

@@ -999,4 +999,8 @@ input[type="range"] {
 /* W404: .tw scroll region (b24a0bc stripped the inline overflow-x:auto
    off these wrappers without a CSS rule; same convention as
    benchmark-repro-oss-lab.css:998). */
-.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain}
+/* W410: anywhere counts toward min-content (CSS Text 3 / MDN overflow-wrap),
+   so long id tokens in cells cannot push a column past a 390px viewport. */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;overflow-wrap:anywhere}
+/* W301: long id tokens in print-table cells must break, not push columns past 390px. */
+.ccp-print-table{overflow-wrap:anywhere}
