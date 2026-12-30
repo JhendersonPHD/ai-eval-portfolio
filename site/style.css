@@ -1454,6 +1454,14 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 @media (hover:none),(pointer:coarse){.vs-kbd-hint{display:none}}
 @media (prefers-reduced-motion:reduce){.vs-kbd-hint{transition:none}}
 
+/* Play-overlay disc clickability + hide-while-playing (preserves W319/W329/W331 pins) */
+.play-overlay{transition:opacity .18s ease}
+.play-overlay .po-disc{pointer-events:auto;cursor:pointer}
+.video-shell > video{cursor:pointer}
+.video-shell[data-playing] .play-overlay,.video-shell[data-playing] .duration-badge{opacity:0;pointer-events:none}
+.video-shell[data-playing] .play-overlay .po-disc{pointer-events:none}
+@media (prefers-reduced-motion:reduce){.play-overlay{transition:none}}
+
 /* ---------------- W334 (Wave 154) recruiter-PDF print polish ----------------
    Every rule here was driven by a live print-emulation measurement of the six
    site/case-studies pages, not by reading the stylesheet. Measured defects:

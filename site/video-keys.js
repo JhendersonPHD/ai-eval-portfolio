@@ -35,6 +35,28 @@
     v.addEventListener("pause", function () { mark(false); });
     v.addEventListener("ended", function () { mark(false); });
     mark(!v.paused && !v.ended);
+    var togglePlay = function () {
+      if (v.paused || v.ended) {
+        var p = v.play();
+        if (p && p.catch) { p.catch(function () {}); }
+      } else {
+        v.pause();
+      }
+    };
+    var disc = shell.querySelector(".po-disc");
+    if (disc) {
+      disc.addEventListener("click", function (ev) {
+        ev.preventDefault();
+        ev.stopPropagation();
+        togglePlay();
+      });
+    }
+    v.addEventListener("click", function (ev) {
+      var rect = v.getBoundingClientRect();
+      if (rect.height > 80 && ev.clientY > rect.bottom - 56) { return; }
+      ev.preventDefault();
+      togglePlay();
+    });
     var hint = document.createElement("span");
     hint.className = "vs-kbd-hint";
     hint.id = "vs-kbd-hint-" + i;
