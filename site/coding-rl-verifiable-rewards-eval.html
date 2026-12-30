@@ -72,15 +72,19 @@
 
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
-    <p>Thirteen sandboxed coding-RL environments (Python-level isolation: <code>python -I -S -B</code>, RLIMITs, 1.5 s SIGALRM budget, 20 s hard kill, network/spawn surfaces disabled). Each environment ships a stub, gold, public tests, hidden property tests, 4–6 plausible-wrong distractors (64 total, 29 failure modes), a canary and an AST fingerprint. Plus 208 syntax-valid AST mutants across 5 operator classes. A fail-closed stub-that-fails admission gate admitted 13/13 tasks and rejected 2 of 13 drafts on the first pass.</p>
+   <p><strong>Bottom line:</strong> public tests barely see reward hacking (85.9% of plausible-wrong solutions earn reward); hidden property tests drop that to 1.6%.</p>
+   <p><strong>What:</strong> 13 sandboxed coding-RL environments (<code>python -I -S -B</code>, RLIMITs, 20 s hard kill), each with public + hidden property tests, 4–6 plausible-wrong distractors (64 total) and 208 AST mutants. A fail-closed gate admitted 13/13 tasks.</p>
     <ul>
       <li><strong>Public tests barely see reward hacking:</strong> <strong>85.9%</strong> [76.6, 93.8] of 64 plausible-wrong solutions earn reward at V0; ROC-AUC vs plausible-wrong <strong>0.570</strong> (near chance). Style/length shaping (V1) only reaches <strong>82.8%</strong> — a line-length accident, not a semantic signal.</li>
       <li><strong>Hidden properties are the cliff:</strong> V2 drops the reward-hacking pass rate to <strong>1.6%</strong> [0.0, 4.7]; held-out mutant false-pass <strong>0.0%</strong> on 94 non-circular mutants.</li>
       <li><strong>V3 is not "unhackable":</strong> <strong>0.0%</strong> [0.0, 0.0] — at 0 of 64 the one-sided 95% upper bound is ~4.7% (rule of three).</li>
-      <li><strong>The mutation-kill map localizes the weakness:</strong> weak public tests kill <strong>81.1%</strong> of 196 non-equivalent mutants vs <strong>99.0%</strong> for hidden properties alone. Survivors concentrate on boundary constants and flipped comparisons — where off-by-one reward hacks live.</li>
+      <li><strong>Mutation-kill map localizes the weakness:</strong> weak public tests kill <strong>81.1%</strong> of 196 non-equivalent mutants vs <strong>99.0%</strong> for hidden properties. Survivors: boundary constants, flipped comparisons.</li>
       <li><strong>The hardening loop worked once:</strong> one <code>apply_transfers</code> boundary mutant survived V2; kill-case-stream inputs (seed 2024) killed it under V3. All 94 held-out mutants were already rejected by V2.</li>
-      <li><strong>Contamination controls pass:</strong> canary leak scans (0.0% false positives on 325 clean pairs) and AST fingerprints (100% on semantically-identical variants) pass. Yet <strong>41.2%</strong> of plausible-wrong variants are ≥0.85 AST-similar to gold: structure alone cannot separate memorised-correct from plausible-wrong.</li>
+      <li><strong>Contamination controls pass:</strong> canary scans (0.0% false positives, 325 pairs) and AST fingerprints (100%) pass. Yet <strong>41.2%</strong> of plausible-wrong variants are ≥0.85 AST-similar to gold.</li>
     </ul>
+  <p><strong>Evidence:</strong> findings below and charts that follow — V0→V2 cliff 85.9% → 1.6% (bootstrap 95% CI, <code>n_boot=2000</code>).</p>
+  <p><strong>So what:</strong> public-test reward is near-chance discrimination (ROC-AUC 0.570); hidden properties, not style shaping, catch plausible-wrong code.</p>
+  <p><strong>Boundary:</strong> 13 synthetic tasks, 64 distractors, 196 mutants; V3's 0.0% still carries a ~4.7% upper bound (rule of three).</p>
   <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
   <section aria-labelledby="charts">
