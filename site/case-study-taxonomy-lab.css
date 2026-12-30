@@ -775,14 +775,27 @@ kbd {
   background: var(--cst-panel-3);
 }
 
+/* W407: .cst-table-wrap joins the site .tw scroll law (style.css:405-434,
+   w554/w557 convention) — contained overscroll, thin scrollbar, touch
+   momentum, visible focus ring on the keyboard-scrollable region. */
 .cst-table-wrap {
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
   padding: 0 14px 14px;
+}
+.cst-table-wrap:focus-visible {
+  outline: 2px solid var(--cst-cy);
+  outline-offset: 2px;
 }
 
 .cst-table {
   width: 100%;
-  min-width: 560px;
+  /* W407: W404 clamp law (style.css:414) — a table narrower than the
+     viewport must NOT be forced into a horizontal swipe. */
+  min-width: min(560px, 100%);
   border-collapse: collapse;
   font-size: 0.83rem;
 }
@@ -807,6 +820,10 @@ kbd {
   font-weight: 700;
   background: var(--cst-panel-3);
   white-space: nowrap;
+  /* W407: sticky header row (style.css:434); --cst-panel-3 is opaque. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .cst-table td {
@@ -1011,8 +1028,9 @@ kbd {
     min-height: 48px;
   }
 
+  /* W407: same clamp law at the phone tier (style.css:414). */
   .cst-table {
-    min-width: 480px;
+    min-width: min(480px, 100%);
   }
 }
 

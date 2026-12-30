@@ -702,13 +702,27 @@ kbd {
   content: "\2212";
 }
 
+/* W407: .csr-table-scroll joins the site .tw scroll law (style.css:405-434,
+   w554/w557 convention) — contained overscroll, thin scrollbar, touch
+   momentum, plus a visible focus ring on the keyboard-scrollable region. */
 .csr-table-scroll {
   overflow-x: auto;
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
   border-top: 1px solid var(--csr-line);
+}
+.csr-table-scroll:focus-visible {
+  outline: 2px solid var(--csr-cy);
+  outline-offset: 2px;
 }
 
 .csr-table {
   width: 100%;
+  /* W407: W404 clamp law (style.css:414) — no forced swipe for a table
+     that already fits the viewport. */
+  min-width: min(560px, 100%);
   border-collapse: collapse;
   font-size: 0.84rem;
 }
@@ -736,6 +750,10 @@ kbd {
   font: 700 0.76rem/1.3 var(--csr-mono);
   text-transform: uppercase;
   letter-spacing: 0.04em;
+  /* W407: sticky header row (style.css:434); --csr-panel is opaque. */
+  position: sticky;
+  top: 0;
+  z-index: 1;
 }
 
 .csr-table td code {
@@ -820,6 +838,14 @@ kbd {
   .csr-grid-2,
   .csr-cli-grid {
     grid-template-columns: 1fr;
+  }
+}
+
+/* W407: phone-tier clamp parity (mirrors the 480px tier in
+   case-study-taxonomy-lab.css and the w557 convention). */
+@media (max-width: 560px) {
+  .csr-table {
+    min-width: min(480px, 100%);
   }
 }
 
