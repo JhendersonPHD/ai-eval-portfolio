@@ -93,6 +93,13 @@ Errors (rc 1):
                               the page to keep vertical scrolling while a
                               ``top``-sticky header pins to the VIEWPORT is
                               the exact mistake: the wrapper captured it.
+                              W563: a size written as ``min()``, ``max()`` or
+                              ``clamp()`` with at least one concrete length
+                              argument (``max-height:min(70vh,520px)`` — the
+                              form site/style.css ships) counts as declared;
+                              sizes that resolve only through custom
+                              properties (``min(var(--a),var(--b))``) stay
+                              invisible and keep warning.
  E2 invalid_overflow_keyword  an explicit ``overflow``/``overflow-x``/
                               ``overflow-y``/``overflow-inline``/
                               ``overflow-block`` declaration whose value is
@@ -232,10 +239,18 @@ VALID_OV = SCROLLABLE | NONCONTAINER | frozenset(("overlay",))
 GLOBAL_KEYWORDS = frozenset(("inherit", "initial", "unset", "revert",
                              "revert-layer"))
 FUNC_VALUE_RE = re.compile(r"(?:var|env|calc|attr)\s*\(", re.I)
+# min()/max()/clamp() ARE size answers when an argument is a real length
+# (site/style.css ships max-width:min(210px,42vw) and min-width:min(560px,
+# 100%)): axis_size_constrained must read them, unlike the var()/calc()
+# values that stay invisible. A length token MUST appear inside the parens,
+# so min(var(--a),var(--b)) remains an unknown and keeps warning.
 SIZE_VALUE_RE = re.compile(
-    r"^(?:[+-]?(?:\d+(?:\.\d+)?|\.\d+)"
+    r"^(?:(?:min|max|clamp)\s*\([^)]*"
+    r"(?:\d+(?:\.\d+)?(?:px|%|em|rem|vh|vw|vmin|vmax|ch|ex|pt|pc|in|cm|mm|q)"
+    r"|\b0\b)[^)]*\)"
+    r"|[+-]?(?:\d+(?:\.\d+)?|\.\d+)"
     r"(?:px|%|em|rem|vh|vw|vmin|vmax|ch|ex|pt|pc|in|cm|mm|q)"
-    r"|0|fit-content|max-content|min-content)\b", re.I)
+    r"|0|fit-content|max-content|min-content)(?![\w-])", re.I)
 STICKY_VALUES = ("sticky", "-webkit-sticky")
 
 
