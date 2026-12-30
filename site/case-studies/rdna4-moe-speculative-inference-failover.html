@@ -107,6 +107,14 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--fg);"><strong>What it built:</strong> A memory-placement and speculative-decoding configuration that moves 19.8 GiB of lookup tables from scarce system RAM onto fast NVMe SSD storage across three GPUs.</p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> Instead of crashing and locking up the server, three affordable machines stay responsive and push <strong>1,234.9 tokens/second</strong> &mdash; eliminating expensive cloud bills for heavy AI evaluation runs.</p>
     </div>
+    <section class="exec-summary" aria-label="Executive summary in plain language">
+      <h2>In 15 seconds</h2>
+      <p><strong>What:</strong> A memory-placement fix that moves 19.8&nbsp;GiB of model lookup tables off scarce system RAM onto NVMe SSD, so three budget GPUs stop crashing under heavy evaluation loads.</p>
+      <p><strong>Evidence:</strong> The fleet sustains 1,234.9 tokens/second aggregate (370.6 peak) with at least 11.76&nbsp;GiB of system memory still free, and fails over instead of locking up when a node drops.</p>
+      <p><strong>Boundary:</strong> Measured on three 32&nbsp;GB consumer cards in one lab, not cloud hardware.</p>
+      <p><strong>Next:</strong> Replay the protocol via the <a href="../eval-reproduction-guide.html">reproduction guide</a> or audit claims in the <a href="../proof-matrix.html">proof matrix</a>.</p>
+    </section>
+
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
   <video id="cs22-explainer" poster="../media/videos/rdna4-moe-speculative-inference-failover-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
@@ -247,7 +255,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
     </ul>
 
     <h2>Measured Results &mdash; KV Geometry, Prefix-Cache &amp; In-VRAM Vision Breakthroughs</h2>
-    <div class="tw"><table>
+    <div class="tw" tabindex="0"><table>
       <thead>
         <tr>
           <th scope="col">Benchmark Dimension</th>
@@ -345,7 +353,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
     </table></div>
 
     <h2>Measured Results &mdash; Live 2026-12-05 3-Node Fleet Telemetry (<code>Node-A / Node-B / Node-C</code>)</h2>
-    <div class="tw"><table>
+    <div class="tw" tabindex="0"><table>
       <thead>
         <tr>
           <th scope="col">Node / Fleet</th>

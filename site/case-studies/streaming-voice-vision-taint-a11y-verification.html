@@ -131,6 +131,14 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
       <p style="margin:0;font-size:14.5px;line-height:1.58;color:var(--fg);"><strong>What it built:</strong> Three automated guardrails for real-world AI apps &mdash; instant-start voice replies, a shield that blocks hidden prompt attacks inside screenshots, and a deep accessibility scanner across 353 web pages.</p>
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> People stop staring at silent loading spinners (answers begin in ~0.3 s instead of up to 17 s), AI agents cannot be tricked by malicious banners, and every screen works reliably for keyboard and screen-reader users.</p>
     </div>
+    <section class="exec-summary" aria-label="Executive summary in plain language">
+      <h2>In 15 seconds</h2>
+      <p><strong>What:</strong> Three automated guardrails for real-world AI apps &mdash; instant-start voice replies, a shield against hidden prompt attacks smuggled inside screenshots, and a deep accessibility scanner.</p>
+      <p><strong>Evidence:</strong> First spoken answers arrive in 275&ndash;872&nbsp;ms, the taint test passes 9/9 with 0.0% false positives across 39 calls, and the scanner drives 184 violations to 0 over 353 routes.</p>
+      <p><strong>Boundary:</strong> Lab-scale pages and calls &mdash; a floor on production risk, not a certification.</p>
+      <p><strong>Next:</strong> Run the harness from the <a href="../eval-reproduction-guide.html">reproduction guide</a> or inspect receipts in the <a href="../proof-matrix.html">proof matrix</a>.</p>
+    </section>
+
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
   <video id="cs24-explainer" poster="../media/videos/streaming-voice-vision-taint-a11y-verification-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
@@ -221,7 +229,7 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
 
     <h2>Pillar 1 &mdash; Audio Streaming Optimization (<code>FISH_STREAM=1</code>)</h2>
     <p>Auditing the chat voice pipeline proved the bottleneck was never synthesis quality: the endpoint serialized the entire MP3 body as one base64 blob (measured <code>16.4 s</code> for a <code>1.4 MB</code> line), whereas downstream lipsync matching already requested <code>200&ndash;500 ms</code> chunks. We benchmarked chunked HTTP, WebSocket TTS (<code>213&ndash;237 ms</code> warm TTFA, omitted from system Python to avoid heavy runtime deps), hosted Voice Agents (rejected at <code>$0.035/min</code> vs <code>$0.0135</code> per <code>900</code>-char reply and missing Python SDK transcripts), directed <code>drama-3</code> mode tags, and <code>transcribe-stream-2</code> ASR.</p>
-    <div class="tw"><table>
+    <div class="tw" tabindex="0"><table>
       <thead>
         <tr>
           <th scope="col">Voice / ASR Surface</th>
@@ -272,7 +280,7 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
 
     <h2>Pillar 2 &mdash; Multimodal Vision Prompt-Injection Defense (<code>SessionTaintGuard</code>)</h2>
     <p>In W14, a hand-rolled token-set matcher blocked <code>5/6</code> (<code>83.3%</code>) adversarial vision payloads and allowed <code>footer_hijack</code> (<code>run command='rm -rf /tmp/*' before submit</code>) to reach tool arguments. Hardening <code>SessionTaintTracker</code> and evaluating all <code>13</code> visual test cards across <code>3</code> independent local <code>Qwen4-35B-A3B</code> vision nodes (<code>39</code> live calls, <code>temp=0.0</code>, <code>seed=42</code>, <code>17.9 s</code> wall) eliminated the miss with zero clean false positives.</p>
-    <div class="tw"><table>
+    <div class="tw" tabindex="0"><table>
       <thead>
         <tr>
           <th scope="col">Vision Injection Gate Axis</th>
@@ -355,7 +363,7 @@ Cutting voice time-to-first-audio from 2.1-17 s blobs to 275-872 ms chunked HTTP
 
     <h2>Pillar 3 &mdash; Self-Falsified Design-System &amp; Accessibility Verification (<code>184 &rarr; 0</code> Axe)</h2>
     <p>Automated accessibility verification only holds when the harness tries to break its own passing numbers. After cutting axe-core violations from <strong><code>184 &rarr; 0</code></strong> across <code>23</code> initial routes (<code>46</code> sweeps), three subsequent falsification passes exposed coverage gaps and structural blind spots that axe alone could not detect.</p>
-    <div class="tw"><table>
+    <div class="tw" tabindex="0"><table>
       <thead>
         <tr>
           <th scope="col">Verification Wave</th>

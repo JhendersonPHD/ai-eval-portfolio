@@ -82,6 +82,14 @@
       <p style="margin:6px 0 0;font-size:14px;line-height:1.55;color:var(--fg2);"><strong>Why it matters:</strong> Speech recognition becomes <strong>18.5&times; faster</strong> (2.7 s &rarr; 144 ms), video stays silky smooth at <strong>37 FPS</strong>, and background automation never burns the user&rsquo;s live quota.</p>
     </div>
 
+    <section class="exec-summary" aria-label="Executive summary in plain language">
+      <h2>In 15 seconds</h2>
+      <p><strong>What:</strong> A real-time AI chat pipeline where speech-to-text, voice, and live avatar video each run in isolated compute lanes beside 26 scheduled agent workers.</p>
+      <p><strong>Evidence:</strong> Listening latency drops from 2.7&nbsp;s to 144&nbsp;ms (up to 16.7&times; faster), avatar video holds 37.05&nbsp;FPS, and background automation never spends the user&rsquo;s live quota.</p>
+      <p><strong>Boundary:</strong> One operator&rsquo;s GPU fleet under real session load &mdash; not a synthetic throughput demo.</p>
+      <p><strong>Next:</strong> Follow the <a href="../eval-reproduction-guide.html">reproduction guide</a> or verify each claim in the <a href="../proof-matrix.html">proof matrix</a>.</p>
+    </section>
+
     <figure class="arch-box">
   <svg viewBox="0 0 760 220" role="img" aria-label="Decoupled real-time multimodal pipeline across Audio CUDA STT node, CPU speaker verification, Dedicated 32GB Video Diffusion node, and 26-slot Continuous Fleet">
     <defs><marker id="arr26" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="var(--accent)"/></marker></defs>
@@ -174,7 +182,7 @@
 
     <h2>Pillar 2 &mdash; Dedicated 32 GB GPU 4-Step DiT Video Pipeline</h2>
     <p>A dedicated 32 GB R9700 compute node (<code>GPU-Node-D</code>) executes 4-step Diffusion Transformer synthesis (<code>SoulX-FlashHead</code> lite) across <code>16</code> pre-encoded persona latent caches inside <code>5.023 GiB</code> allocated (<code>6.477 GiB</code> reserved) VRAM. Measured steady streaming performance reaches <strong><code>37.05</code> FPS</strong> with <strong><code>647.7 ms</code> steady chunk</strong> and <strong><code>672.7 ms</code> first-chunk</strong> turnaround, while the primary display/edge workstation GPU remains at <strong><code>0%</code> compute load</strong>.</p>
-    <div class="tw"><table class="cs26-table">
+    <div class="tw" tabindex="0"><table class="cs26-table">
       <thead><tr><th scope="col">Pipeline Stage</th><th scope="col">Baseline Bottleneck</th><th scope="col">Isolated Architecture</th><th scope="col">Measured Improvement</th></tr></thead>
       <tbody>
         <tr><td><strong>Speech-to-Text (5.01 s clip)</strong></td><td><code>2,667.1 ms</code> CPU Whisper + mixed-format wait</td><td>CUDA <code>large-v3-turbo</code> FP16 + FP32 LayerNorm + PyAV</td><td><strong><code>144.0 ms</code></strong> direct / <code>156.9 ms</code> proxied (<strong>11&times;&ndash;16.7&times;</strong>)</td></tr>
@@ -188,7 +196,7 @@
     <section class="lat-block" id="latency-budget" aria-labelledby="lat-heading">
       <h2 class="lat-h" id="lat-heading">Turn Latency Budget &mdash; Stage by Stage</h2>
       <p class="lat-sub">Where the milliseconds of one spoken turn actually go, measured per stage on the isolated pipeline. Sums the same defaults the simulator below drives; <strong>excludes upstream LLM TTFT and network RTT</strong> (see limitations).</p>
-      <div class="tw"><table class="lat-table">
+      <div class="tw" tabindex="0"><table class="lat-table">
         <caption class="lat-cap">Per-stage latency budget of one real-time multimodal turn (speech in &rarr; first avatar frame out), measured 2026-12 on GPU-Node-T (CUDA STT), GPU-Node-D (32 GB DiT) and streaming HTTP TTS.</caption>
         <thead><tr><th scope="col">Stage</th><th scope="col">Before (shared / naive path)</th><th scope="col">Isolated pipeline (measured)</th><th scope="col">Compute cost</th><th scope="col">Source</th></tr></thead>
         <tbody>
