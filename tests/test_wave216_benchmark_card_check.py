@@ -8,7 +8,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 from scripts.check_benchmark_card import check_page, check_root, PAGES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
-GOOD = ('<div id="audit-90s"><pre>python3 run_all_benchmarks.py --summary\n'
+GOOD = ('<div id="audit-90s"><h2>3 Commands</h2><span>all 3 verification commands</span><pre>python3 run_all_benchmarks.py --summary\n'
         'pytest -q &amp;&amp; pytest -q matcher-bench/tests\n'
         'python3 ../build/preflight_publish_audit.py --dry-run</pre>'
         'data-copy-cmd="python3 run_all_benchmarks.py --summary&#10;pytest -q &amp;&amp; pytest -q matcher-bench/tests&#10;python3 ../build/preflight_publish_audit.py --dry-run"'

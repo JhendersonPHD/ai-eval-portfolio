@@ -61,6 +61,13 @@ def check_page(text):
         combined = "\n".join(pres)
         if combined not in copies:
             issues.append("no data-copy-cmd joins all visible <pre> commands in order")
+        cmd_lines = [ln for pre in pres for ln in pre.splitlines() if ln.strip()]
+        if len(cmd_lines) != 3:
+            issues.append(f"card claims 3 commands but has {len(cmd_lines)} command lines")
+        if "3 Commands" not in card:
+            issues.append("card heading '3 Commands' missing")
+        if "all 3 verification commands" not in card:
+            issues.append("Copy-All label 'all 3 verification commands' missing")
     if pres:
         pm0 = PRE_RE.search(card)
         ft = re.compile(r"Footnote:.*\d{4}-\d{2}-\d{2}", re.S)
