@@ -85,3 +85,10 @@
 @media (prefers-reduced-motion:reduce){
   *{animation:none!important;transition:none!important}
 }
+
+/* Wave 1454: single-wrapper .tw scroll law (d3c477ab / check_tw_single_wrapper.py).
+   Exactly ONE .tw ancestor per table; the wrapper owns the scrollport. */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;border:1px solid #223047;border-radius:12px;margin:16px 0}
+.tw:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
+.tw table{border-collapse:collapse;min-width:560px}
+.tw thead th{position:sticky;top:0;z-index:1;background:#0f1722}
