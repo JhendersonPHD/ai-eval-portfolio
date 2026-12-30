@@ -158,6 +158,65 @@ def _type_ok(value: Any) -> bool:
         )
     return False
 
+def _type_names(value: Any) -> set:
+    """Set of @type strings for a well-formed @type value, else empty."""
+    if isinstance(value, str) and value.strip():
+        return {value.strip()}
+    if isinstance(value, list) and value and all(
+            isinstance(x, str) and x.strip() for x in value):
+        return {x.strip() for x in value}
+    return set()
+
+
+def _validate_typed(node: Dict[str, Any], prefix: str,
+                    findings: List[Tuple[str, int, str, str]], bi: int,
+                    rel: str) -> None:
+    """Required-field checks for the @types walkthrough pages actually use.
+
+    ``prefix`` locates the node in findings (e.g. ``graph[2]`` or ``node``).
+    Only types with a checked contract here are inspected; unknown types
+    pass. BreadcrumbList positions must be exactly 1..n in list order.
+    """
+    types = _type_names(node.get("@type"))
+    if not types:
+        return
+    def need(field: str) -> None:
+        if not isinstance(node.get(field), str) or not node[field].strip():
+            findings.append((rel, bi, "missing-field", f"{prefix}.{field}"))
+    if "SoftwareApplication" in types or "WebApplication" in types:
+        need("name")
+    if "VideoObject" in types:
+        need("name")
+        need("contentUrl")
+    if "BreadcrumbList" in types:
+        items = node.get("itemListElement")
+        if not isinstance(items, list) or not items:
+            findings.append((rel, bi, "missing-field", f"{prefix}.itemListElement"))
+            return
+        for i, el in enumerate(items):
+            if not isinstance(el, dict) or "ListItem" not in _type_names(el.get("@type")):
+                findings.append((rel, bi, "bad-item", f"{prefix}.itemListElement[{i}]"))
+                continue
+            pos = el.get("position")
+            if isinstance(pos, bool) or not isinstance(pos, int) or pos != i + 1:
+                findings.append((rel, bi, "bad-position",
+                                 f"{prefix}.itemListElement[{i}].position"))
+            if not el.get("item"):
+                findings.append((rel, bi, "missing-field",
+                                 f"{prefix}.itemListElement[{i}].item"))
+    if "HowTo" in types:
+        steps = node.get("step")
+        if not isinstance(steps, list) or not steps:
+            findings.append((rel, bi, "missing-field", f"{prefix}.step"))
+            return
+        for i, st in enumerate(steps):
+            if not isinstance(st, dict) or "HowToStep" not in _type_names(st.get("@type")):
+                findings.append((rel, bi, "bad-step", f"{prefix}.step[{i}]"))
+                continue
+            if not (isinstance(st.get("name"), str) and st["name"].strip()) \
+                    and not (isinstance(st.get("text"), str) and st["text"].strip()):
+                findings.append((rel, bi, "missing-field", f"{prefix}.step[{i}].name/text"))
+
 
 def check_anchors(site: Path) -> Dict[str, Any]:
     """Walk ``site/**/*.html`` and measure the anchor contract:
@@ -273,6 +332,7 @@ def check_jsonld(site: Path) -> Dict[str, Any]:
                 if graph is None and "@type" in node:
                     if _type_ok(node["@type"]):
                         typed += 1
+                        _validate_typed(node, "node", findings, bi, rel)
                     else:
                         findings.append((rel, bi, "bad-type",
                                          repr(node["@type"])[:60]))
@@ -280,6 +340,9 @@ def check_jsonld(site: Path) -> Dict[str, Any]:
                 if graph is None:
                     findings.append((rel, bi, "node-missing-type", ""))
                     continue
+                if "@type" in node and not _type_ok(node["@type"]):
+                    findings.append((rel, bi, "bad-type",
+                                     repr(node["@type"])[:60]))
                 graphs += 1
                 if not isinstance(graph, list):
                     findings.append((rel, bi, "graph-not-list",
@@ -298,6 +361,7 @@ def check_jsonld(site: Path) -> Dict[str, Any]:
                         continue
                     if _type_ok(entry["@type"]):
                         typed += 1
+                        _validate_typed(entry, f"graph[{gi}]", findings, bi, rel)
                     else:
                         findings.append((rel, bi, "entry-bad-type",
                                          "graph[%d] %s" % (
