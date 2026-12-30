@@ -136,10 +136,9 @@ def test_p15_main_no_sources_rc2():
 def test_p16_main_json_payload(tmp_path):
     f = tmp_path / "d.md"
     f.write_text("# A\n\n# B\n")
-    assert HH.main([str(f), "--json", "--quiet"]) == 1
-    payload = json.loads(
-        (TOOL.parent.parent / "reports" / "heading-hierarchy-audit.json")
-        .read_text())
+    out_prefix = tmp_path / "heading-hierarchy-audit"
+    assert HH.main([str(f), "--json", "--quiet", "--out", str(out_prefix)]) == 1
+    payload = json.loads(out_prefix.with_suffix(".json").read_text())
     assert payload["schema"] == "l3-portfolio/heading-hierarchy/v1"
     assert set(payload["census"]) == {
         "docs_total", "headings_total", "h1_total", "multiple_h1_docs",

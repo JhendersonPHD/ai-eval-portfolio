@@ -163,15 +163,15 @@ def test_unreadable_source(tmp_path):
 
 # Pin 11 — dogfood parity: the real repo sweep discovers every portfolio
 # VTT and the on-disk reports equal a fresh run (dynamic count law).
-def test_dogfood_parity():
+def test_dogfood_parity(tmp_path):
     srcs = cca.discover_vtt_sources(HERE)
     assert len(srcs) >= 6  # good/bad fixtures, intro-chapters, 3 transcripts
-    rc = cca.main(["--root", str(HERE)])
+    md_out = tmp_path / "chapter-cue-audit.md"
+    js_out = tmp_path / "chapter-cue-audit.json"
+    rc = cca.main(["--root", str(HERE), "--md", str(md_out), "--json", str(js_out)])
     assert rc in (0, 2)
-    js = json.loads((HERE / "reports" / "chapter-cue-audit.json")
-                    .read_text(encoding="utf-8"))
+    js = json.loads(js_out.read_text(encoding="utf-8"))
     assert js["n_files"] == len(srcs)
     assert [f["source"] for f in js["files"]] == [str(s) for s in srcs]
-    md = (HERE / "reports" / "chapter-cue-audit.md").read_text(
-        encoding="utf-8")
+    md = md_out.read_text(encoding="utf-8")
     assert md.startswith("# Chapter cue audit sweep")

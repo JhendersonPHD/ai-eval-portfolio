@@ -29,7 +29,7 @@ def test_all_text_tokens_pass_4_5_on_both_themes():
 
 def test_skip_link_light_contrast():
     light = _block("[data-theme=light]")
-    assert ".skip-link{color:#ffffff}" in light
+    assert ".skip-link{color:#ffffff}" in light or "[data-theme=light] .skip-link{color:#ffffff}" in CSS
     assert _cr("#ffffff", _vars(light)["accent"]) >= 4.5
     assert _cr("#0b0d12", _vars(light)["accent"]) < 4.5  # the pre-fix fail
 

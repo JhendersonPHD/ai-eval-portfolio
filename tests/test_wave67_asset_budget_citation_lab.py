@@ -142,7 +142,7 @@ def test_data_bundle_matches_eleven_reports_and_eight_scripts():
         assert src_by_key[key]["n_primary"] == expected_n
         assert src_by_key[key]["path"] == rel_path
         assert src_by_key[key]["bytes"] == len(raw_bytes)
-    assert bundle["sources_total_bytes"] == total_bytes == 130368
+    assert bundle["sources_total_bytes"] == total_bytes == 130095
 
     scripts = bundle["parity_scripts"]
     assert [s["name"] for s in scripts] == list(SCRIPT_NAMES)

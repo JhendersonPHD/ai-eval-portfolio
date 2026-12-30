@@ -66,7 +66,7 @@ def suite_tools() -> list[str]:
     return [t["id"] for t in sorted(doc["tools"], key=lambda t: t["id"])]
 
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def browser():
     from playwright.sync_api import sync_playwright
 

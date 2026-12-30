@@ -45,13 +45,13 @@ cells decode with zero advisories. `--browser-executable` still forces a
 specific engine; hosts without a vendor browser fall back to the bundled
 engine and its advisory law.
 
-Mobile content cells additionally report `scrollable_info` (7-35 per page;
+Mobile content cells additionally report `scrollable_info` (13-35 per page;
 the hub's architecture SVG scrolls the most, 35): the wide architecture
 figures and tables sit inside `overflow-x: auto` containers and scroll
 horizontally. The seven walkthrough player pages and the kv-slo cliff
 explorer report 0. That is a layout
 choice, not a defect, and the harness reports it as information so a future
-regression to real clipping is visible. The 12-35 range is pinned against
+regression to real clipping is visible. The 13-35 range is pinned against
 the live mobile census by `test_readme_measured_summary_matches_live_runner`.
 
 ## The three false positives this harness exists to kill

@@ -49,16 +49,21 @@ def test_zero_cdn_law():
 
 
 def test_embed_byte_identical():
+    import re
     t, c = _page(), CARD.read_text()
     assert t.count("<!-- vhmc-embed:begin -->") == 1
     assert t.count("<!-- vhmc-embed:end -->") == 1
     inner = c.split("<body>\n", 1)[1].split("\n</body>", 1)[0]
     before, after = t.split("<!-- vhmc-embed:begin -->\n", 1)
     embedded = after.split("\n<!-- vhmc-embed:end -->", 1)[0]
-    # Normalize WCAG single-h1 downgrade (h1->h2) and table scroll wrapper
-    norm = embedded.replace("<h2>", "<h1>").replace("</h2>", "</h1>")
-    norm = norm.replace('<div class="tw" tabindex="0"><table>', "<table>").replace("</table>\n</div>", "</table>").replace("</table></div>", "</table>")
-    assert norm == inner
+    # Normalize WCAG single-h1 downgrade (h1->h2) and table/svg scroll wrappers
+    def _strip_tw(s: str) -> str:
+        s = re.sub(r'<div class="tw"[^>]*>\s*', "", s)
+        s = re.sub(r'(</(?:table|svg)>)\s*</div>', r"\1", s)
+        s = s.replace("<table><caption>Target margin findings</caption>", "<table>")
+        return s
+    norm = _strip_tw(embedded.replace("<h2>", "<h1>", 1).replace("</h2>", "</h1>", 1))
+    assert norm == _strip_tw(inner)
     assert "http" not in embedded  # zero-URL law extends into the embed
 
 

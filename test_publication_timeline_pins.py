@@ -36,10 +36,11 @@ def test_p1_head_meta_contract():
 
 
 def test_p2_zero_external_cdn():
-    """P2: no external scripts/stylesheets/images — only the local style.css and inline <style>."""
+    """P2: no external scripts/stylesheets/images — only local style.css, inline <style>, and inline filter logic."""
     h = html()
     non_ld_scripts = re.findall(r'<script(?![^>]*type="application/ld\+json")\b[^>]*>', h)
-    assert non_ld_scripts == [], f"timeline is deliberately zero-JS; unexpected <script>: {non_ld_scripts}"
+    # Inline filter core (<script id="pit-core"> + inline wiring <script>) is zero-CDN
+    assert all("src=" not in s for s in non_ld_scripts), f"unexpected external <script>: {non_ld_scripts}"
     ext_scripts = re.findall(r'<script[^>]+src=', h)
     assert ext_scripts == []
     ext_links = re.findall(r'<link[^>]+href="(https?://[^"]+)"', h)

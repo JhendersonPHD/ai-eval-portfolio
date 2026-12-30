@@ -368,16 +368,16 @@ def test_live_sitemap_census_pinned(tmp_path: Path) -> None:
     assert r.returncode == 0, r.stdout + r.stderr
     res = json.loads(out.read_text(encoding="utf-8"))
     assert res["schema"] == "l3-portfolio/sitemap-lastmod-audit/v1"
-    assert res["entries"] == 139
+    assert res["entries"] == 147
     assert res["origin"] == "jonathonhendersonphd.com"
     assert res["host_case"] == "insensitive"
     assert res["future_check"] == "off"
     assert res["findings"] == []
     assert res["by_law"] == {}
-    assert res["by_advisory"] == {"child_order_deviation": 1}
+    assert res["by_advisory"] == {"child_order_deviation": 9}
     assert res["census"] == {
-        "entries": 139, "locs_seen": 139, "lastmods_seen": 139,
-        "lines_from_parser": True, "distinct_identity_keys": 139,
-        "hosts": 1, "lastmod_kinds": {"date": 139, "datetime": 0, "nozone": 0, "invalid": 0},
+        "entries": 147, "locs_seen": 147, "lastmods_seen": 147,
+        "lines_from_parser": True, "distinct_identity_keys": 147,
+        "hosts": 1, "lastmod_kinds": {"date": 147, "datetime": 0, "nozone": 0, "invalid": 0},
         "schemes": 1, "extension_children": {"video (foreign ns)": 24},
     }

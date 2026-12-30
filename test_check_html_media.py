@@ -332,20 +332,20 @@ def test_small_inline_svgs_are_not_oversized():
 
 # ----------------------------------------------------------------- 8. R6
 
-def test_page_missing_breakpoints_flags():
-    rep = _audit(SITE, "<style>img{max-width:100%;}</style>")
+def test_page_missing_breakpoints_flags(tmp_path):
+    rep = _audit(tmp_path, "<style>img{max-width:100%;}</style>")
     hit = [x for x in rep["violations"] if x["rule"] == "page_missing_breakpoints"]
     assert hit and hit[0]["severity"] == "error"
 
 
-def test_page_with_breakpoint_passes():
-    rep = _audit(SITE, "<style>@media (max-width:600px){img{width:100%;}}</style>")
+def test_page_with_breakpoint_passes(tmp_path):
+    rep = _audit(tmp_path, "<style>@media (max-width:600px){img{width:100%;}}</style>")
     assert "page_missing_breakpoints" not in _rules(rep)
 
 
-def test_breakpoints_are_reported():
-    rep = _audit(SITE, "<style>@media (max-width:600px){i{a:b}}\n"
-                       "@media (max-width:900px){i{c:d}}</style>")
+def test_breakpoints_are_reported(tmp_path):
+    rep = _audit(tmp_path, "<style>@media (max-width:600px){i{a:b}}\n"
+                           "@media (max-width:900px){i{c:d}}</style>")
     assert rep["breakpoints"] == ["@media (max-width:600px)", "@media (max-width:900px)"]
 
 

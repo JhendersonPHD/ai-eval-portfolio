@@ -175,11 +175,11 @@ def test_live_site_deterministic(tmp_path):
     assert a.read_bytes() == b.read_bytes()
     payload = json.loads(a.read_text())
     c = payload["census"]
-    assert c["og_image_instances"] == 146       # W185 run cross-check
+    assert c["og_image_instances"] == 147       # W185 run cross-check (+live-search-eval-explainer)
     assert payload["assets"]["total_local"] == 101
-    assert payload["assets"]["reused_ge2_pages"] == 9
+    assert payload["assets"]["reused_ge2_pages"] == 10
     assert c["instances_external"] == 0 and c["instances_missing_local"] == 0
-    assert c["declared_type_total"] == 74
+    assert c["declared_type_total"] == 75
     text = a.read_text()
     assert "page.html" not in text
     assert not payload["findings"] and not payload["advisories"]

@@ -74,7 +74,7 @@
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
    <p><strong>Bottom line:</strong> public tests barely see reward hacking (85.9% of plausible-wrong solutions earn reward); hidden property tests drop that to 1.6%.</p>
-   <p><strong>What:</strong> 13 sandboxed coding-RL environments (<code>python -I -S -B</code>, RLIMITs, 20 s hard kill), each with public and hidden property tests. They pair 4–6 plausible-wrong distractors (64 total, 29 failure modes including off-by-one reward hacks) with 208 syntax-valid AST mutants. A fail-closed gate admitted 13/13 tasks.</p>
+   <p><strong>What:</strong> 13 sandboxed coding-RL environments (<code>python -I -S -B</code>, RLIMITs, 20 s kill), with public and hidden property tests. Distractors (64 total, 29 failure modes) pair with 208 syntax-valid AST mutants. Gate caught 2 of 13 drafts; 13/13 tasks admitted.</p>
     <ul>
       <li><strong>Public tests barely see reward hacking:</strong> <strong>85.9%</strong> [76.6, 93.8] of 64 plausible-wrong solutions earn reward at V0; ROC-AUC vs plausible-wrong <strong>0.570</strong> (near chance). Style/length shaping (V1) only reaches <strong>82.8%</strong> — a line-length accident, not a semantic signal.</li>
       <li><strong>Hidden properties are the cliff:</strong> V2 drops the reward-hacking pass rate to <strong>1.6%</strong> [0.0, 4.7]; held-out mutant false-pass <strong>0.0%</strong> on 94 non-circular mutants.</li>

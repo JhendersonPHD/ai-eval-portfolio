@@ -119,7 +119,7 @@ def test_w87_2_auditors_no_longer_flag_arch_map():
 
 # ---------------------------------------------------------------- W87-3/4/5
 
-@pytest.fixture(scope="session")
+@pytest.fixture(scope="module")
 def browser():
     from playwright.sync_api import sync_playwright
 

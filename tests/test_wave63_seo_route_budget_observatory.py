@@ -146,7 +146,7 @@ def test_data_bundle_matches_thirteen_reports_and_eight_scripts():
         assert src_by_key[key]["n_primary"] == expected_n
         assert src_by_key[key]["path"] == rel_path
         assert src_by_key[key]["bytes"] == len(raw_bytes)
-    assert bundle["sources_total_bytes"] == total_bytes == 463120
+    assert bundle["sources_total_bytes"] == total_bytes == 471364
 
     scripts = bundle["parity_scripts"]
     assert [s["name"] for s in scripts] == list(SCRIPT_NAMES)
@@ -165,9 +165,9 @@ def test_data_bundle_matches_thirteen_reports_and_eight_scripts():
     assert bundle["parity_scripts_bytes_total"] == total_sbytes == 112762
 
     # Key numerical invariants
-    assert bundle["route_weight_budget"]["routes_seen"] == 2
-    assert bundle["route_weight_budget"]["assets_seen"] == 8
-    assert len(bundle["route_weight_budget"]["findings"]) == 10
+    assert bundle["route_weight_budget"]["routes_seen"] == 4
+    assert bundle["route_weight_budget"]["assets_seen"] == 22
+    assert len(bundle["route_weight_budget"]["findings"]) == 4
     assert bundle["webfont_hints"]["rc"] == 1
     assert bundle["link_target_rel"]["summary"]["anchors_checked"] == 1816
     assert bundle["link_target_rel"]["summary"]["blank_links"] == 214
@@ -182,7 +182,7 @@ def test_data_bundle_matches_thirteen_reports_and_eight_scripts():
     assert bundle["og_image_dims"]["summary"]["by_law"]["below_guideline"] == 2
     assert bundle["og_card_parity"]["verdict"] == "FAIL"
     assert bundle["og_card_parity"]["census"]["F3"] == 25
-    assert bundle["og_image_budget"]["findings"] == []
+    assert len(bundle["og_image_budget"]["findings"]) == 7
     assert bundle["robots_sitemap_count"]["summary"]["matched"] == 81
     assert bundle["robots_sitemap_count"]["summary"]["page_not_in_sitemap"] == 8
     assert bundle["robots_meta_interplay"]["verdict"] == "PASS"

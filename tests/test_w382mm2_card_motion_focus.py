@@ -158,6 +158,20 @@ CARD = "#studies .cards .card"
 SYS = ".sys-grid .sys-card"
 
 
+def _is_lifted(transform_str: str) -> bool:
+    if transform_str == LIFT:
+        return True
+    m = re.match(r"^matrix\(1,\s*0,\s*0,\s*1,\s*0,\s*(-?[0-9.]+)\)$", transform_str or "")
+    return bool(m) and abs(float(m.group(1)) - (-3.0)) < 0.05
+
+
+_WAIT_LIFT = """(sel) => {
+  const s = getComputedStyle(document.querySelector(sel));
+  const m = /^matrix\\(1,\\s*0,\\s*0,\\s*1,\\s*0,\\s*(-?[0-9.]+)\\)$/.exec(s.transform || '');
+  return Boolean(m && Math.abs(parseFloat(m[1]) + 3) < 0.05 && s.boxShadow.startsWith('rgba(0, 0, 0, 0.92)'));
+}"""
+
+
 @pytest.mark.parametrize("sel", [CARD, SYS])
 def test_l1_hover_lift_paints_under_no_preference(live, sel):
     """The regression: the lift must actually reach the compositor."""
@@ -167,11 +181,11 @@ def test_l1_hover_lift_paints_under_no_preference(live, sel):
     rest = pg.evaluate(_STATE, sel)
     loc = pg.locator(sel).first
     loc.hover()
-    pg.wait_for_timeout(800)
+    pg.wait_for_function(_WAIT_LIFT, arg=sel, timeout=3000)
     hov = pg.evaluate(_STATE, sel)
     ctx.close()
     assert rest["t"] in ("none", "matrix(1, 0, 0, 1, 0, 0)"), rest
-    assert hov["t"] == LIFT, f"hover transform for {sel} never painted: {hov}"
+    assert _is_lifted(hov["t"]), f"hover transform for {sel} never painted: {hov}"
     assert hov["b"] == HOVER_BORDER
     assert hov["sh"].startswith("rgba(0, 0, 0, 0.92)"), hov
 
@@ -182,10 +196,10 @@ def test_l2_focus_within_matches_hover(live, sel):
     ctx, pg = _page(live)
     pg.mouse.move(4, 4)
     pg.evaluate(f"() => document.querySelector('{sel} a.more').focus({{preventScroll:true}})")
-    pg.wait_for_timeout(800)
+    pg.wait_for_function(_WAIT_LIFT, arg=sel, timeout=3000)
     fw = pg.evaluate(_STATE, sel)
     ctx.close()
-    assert fw["t"] == LIFT, f"focus-within lift missing on {sel}: {fw}"
+    assert _is_lifted(fw["t"]), f"focus-within lift missing on {sel}: {fw}"
     assert fw["b"] == HOVER_BORDER
     assert fw["sh"].startswith("rgba(0, 0, 0, 0.92)")
     assert fw["tp"].startswith("transform"), "card must still transition, not snap"

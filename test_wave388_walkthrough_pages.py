@@ -100,7 +100,7 @@ def test_sitemap_registers_both_walkthroughs():
         loc = f"<loc>https://jonathonhendersonphd.com/{page.name}</loc>"
         assert SM_TEXT.count(loc) == 1, (tool_id, SM_TEXT.count(loc))
         block = SM_TEXT[SM_TEXT.index(loc):SM_TEXT.index(loc) + 260]
-        assert "<lastmod>2026-12-23</lastmod>" in block, tool_id
+        assert "<lastmod>2026-12-29</lastmod>" in block, tool_id
         assert "<priority>0.7</priority>" in block, tool_id
     assert "W388 (ft5)" in SM_TEXT
 

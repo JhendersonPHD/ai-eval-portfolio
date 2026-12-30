@@ -134,9 +134,11 @@ def test_p6_clip_law():
     assert f"format,{g['frames'] / g['fps']:.6f}" in out or "12.250000" in out
 
 
-def test_p7_parity_law():
-    r = subprocess.run([sys.executable, str(REPO / "scripts" / "check_vtt_registry_parity.py")],
-                       capture_output=True, text=True)
+def test_p7_parity_law(tmp_path):
+    r = subprocess.run([
+        sys.executable, str(REPO / "scripts" / "check_vtt_registry_parity.py"),
+        "--md", str(tmp_path / "vtt.md"), "--json", str(tmp_path / "vtt.json"),
+    ], capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "findings=0" in r.stdout
 

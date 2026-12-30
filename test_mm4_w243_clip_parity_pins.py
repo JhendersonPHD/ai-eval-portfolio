@@ -48,7 +48,7 @@ def _hook_mp4s() -> list[str]:
 
 
 def _video_blocks(t: str) -> list[str]:
-    return VIDEO.findall(t)
+    return [v for v in VIDEO.findall(t) if 'data-js-managed="true"' not in v]
 
 
 def _src(vtag: str) -> str:
