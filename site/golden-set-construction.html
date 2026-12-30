@@ -150,7 +150,8 @@ per-restores the framework&#x27;s role: metric protocol, test-case structure, th
 pytest-native runner, and uniform aggregation. It makes <strong>no model calls</strong> —
 no API key, no GPU, no fleet — so a reviewer can clone the repo and run the
 whole gate in seconds:</p>
-<pre><code>python3 -m venv .venv &amp;&amp; . .venv/bin/activate
+<pre><code>cd runs/eval-pipeline-production
+python3 -m venv .venv &amp;&amp; . .venv/bin/activate
 pip install -r requirements-eval.txt          # DeepEval 4.3.6, ~22 s clean install
 python3 -m pytest test_gate_golden_set.py -v  # 11 passed in ~0.03 s
 python3 -m pytest test_golden_set.py -v       # 11 passed in ~0.02 s (stdlib-only guard suite)
