@@ -50,8 +50,25 @@ def check_page(text, reference_text):
             for p in PRE_RE.findall(text)]
     if not pres:
         issues.append("no <pre> command block")
+    elif len(pres) != 1:
+        issues.append(f"expected exactly one <pre> command block, found {len(pres)}")
     elif [ln for pre in pres for ln in pre.splitlines() if ln.strip()] != COMMANDS:
         issues.append("command block differs from the shared 3 commands")
+    else:
+        # W914: Expect/Footnote proximity, as on the four audit-90s
+        # cards (check_benchmark_card.py) — presence alone let an
+        # Expect drift to the page footer while still passing.
+        tail = text[PRE_RE.search(text).end():PRE_RE.search(text).end() + 1200]
+        if not re.search(r"Expect:\s+(?:<code>[^<]|[^<])", tail):
+            issues.append("no non-empty Expect line within 1200 chars after <pre>")
+        for expect in ("SUMMARY: 5 not-reproducible", "14 reproduced",
+                       "498 passed (0 failed, 0 network calls)",
+                       "PREFLIGHT AUDIT: findings listed"):
+            if expect not in tail:
+                issues.append(f"Expect line not within 1200 chars after <pre>: {expect}")
+        if not re.search(r"Footnote:.*\d{4}-\d{2}-\d{2}",
+                         text[PRE_RE.search(text).end():PRE_RE.search(text).end() + 8000], re.S):
+            issues.append("no dated Footnote within 8000 chars after <pre>")
     # W904: "14 reproduced" completes the SUMMARY Expect pair on the
     # standalone card too (W901 pinned it on the four audit-90s pages).
     for expect in ("SUMMARY: 5 not-reproducible", "14 reproduced",
