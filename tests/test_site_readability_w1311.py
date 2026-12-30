@@ -8,8 +8,8 @@ CSS = (SITE / "style.css").read_text(encoding="utf-8")
 
 def test_all_index_tables_wrapped_for_mobile_scroll():
     for m in re.finditer(r"<table", INDEX):
-        assert 'class="tw"' in INDEX[max(0, m.start() - 200):m.start()] or \
-               'class="oc-wrap"' in INDEX[max(0, m.start() - 200):m.start()], \
+        ctx = INDEX[max(0, m.start() - 200):m.start()]
+        assert re.search(r'class="[^"]*\b(tw|oc-wrap)\b', ctx), \
             f"unwrapped table at offset {m.start()}"
 
 
