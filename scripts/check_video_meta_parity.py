@@ -52,11 +52,48 @@ L6 sitemap-video — sitemap.xml declares the video namespace
 L7 robots — robots.txt declares the absolute sitemap URL and the ``*`` group
    does not disallow /media/videos/ (every referenced URL must be crawlable).
    kinds: robots_sitemap_missing, robots_media_disallowed
+L8 manifest media keys (Wave 401) — every entry carries non-empty ``mp4`` /
+   ``poster`` KEYS, each key is a bare basename (never a path), no key is
+   shared by two entries, and ``mp4`` == ``slug`` + ``.mp4``. The stem law
+   pins the join ``_embed_slugs`` already assumes when it matches an embedded
+   ``media/videos/<stem>.mp4`` against ``manifest_slugs``. File existence and
+   byte sizes stay owned by ``port_media_manifest_cli.py`` (E7/E9/E11) and
+   ``media_poster_paths_cli.py`` (M2) — this script grades keys, not bytes.
+   kinds: manifest_key_missing, manifest_key_not_basename,
+          manifest_key_duplicate, manifest_key_stem_mismatch
+L9 VideoObject JSON-LD parity (Wave 401) — ``index.html`` declares exactly
+   one ``VideoObject`` per manifest entry, keyed by
+   ``contentUrl == SITE_BASE/media/videos/<mp4>``, with ``thumbnailUrl``
+   containing the entry's poster URL, ``name`` starting with the manifest
+   ``title``, and ``duration`` an ISO 8601 duration within
+   ``DURATION_TOLERANCE_S`` of ``duration_s`` (the tolerance
+   ``check_videoobject_jsonld.py`` V11 already uses). Grounding:
+   https://developers.google.com/search/docs/appearance/structured-data/video
+   (name / thumbnailUrl / uploadDate required; description / duration /
+   contentUrl recommended) and https://schema.org/VideoObject.
+   kinds: videoobject_missing, videoobject_duplicate,
+          videoobject_field_mismatch, videoobject_duration_mismatch
+
+Advisories (reported, never blocking — exit code unchanged)
+----------------------------------------------------------
+``videoobject_description_drift``  index.html node ``description`` differs
+   from the manifest description the sitemap publishes (L6). Description is a
+   *recommended* property and L6 already grades it at the sitemap layer, so a
+   drift is surfaced with both strings rather than failing the chain.
+``videoobject_unmanifested``       index.html declares a VideoObject whose
+   mp4 is absent from the manifest (e.g. the portfolio intro video).
+
+``scan()`` also emits the read-only ``explainer_backlog`` census: every
+``<article>`` card on index.html whose deep-dive target has no manifest entry
+and no embedded mp4, plus manifest deep dives that no card links. It is data,
+not a violation — the missing 30s explainers are production work, not drift.
 
 Exit codes: ``0`` clean, ``2`` violations, ``1`` usage/IO error.
-CLI: ``--root PATH`` (default ``site/``), ``--json``, ``--inject``.
+CLI: ``--root PATH`` (default ``site/``), ``--json``, ``--inject``,
+``--explainers`` (print the explainer backlog).
 Importable: ``extract_page_facts``, ``sitemap_facts``, ``robots_facts``,
-``videoobject_descriptions``, ``scan``, ``inject``, ``main``.
+``videoobject_descriptions``, ``videoobject_nodes``, ``iso8601_seconds``,
+``index_cards``, ``scan``, ``inject``, ``main``.
 """
 from __future__ import annotations
 
@@ -78,6 +115,9 @@ VIDEO_HEIGHT = "720"
 INDEX_VIDEO_SLUG = "hero-project-overview-30s"
 VO_NAME_SUFFIX = " (30-Second Explainer)"
 TWITTER_CARD_OK = "summary_large_image"
+# Same tolerance check_videoobject_jsonld.py V11 uses when it grades a node's
+# duration against manifest duration_s, so the two scripts never disagree.
+DURATION_TOLERANCE_S = 0.5
 
 REPO = Path(__file__).resolve().parents[1]
 DEFAULT_SITE = REPO / "site"
@@ -218,6 +258,98 @@ def videoobject_descriptions(index_html: str) -> Dict[str, str]:
                 if name:
                     out[name] = str(node.get("description", ""))
     return out
+
+
+def videoobject_nodes(index_html: str) -> List[Dict[str, Any]]:
+    """Every ``VideoObject`` node in the page's JSON-LD, in document order.
+
+    Returns ``[{"line": int, "node": dict}, ...]``. ``videoobject_descriptions``
+    keeps its name->description shape for ``inject()``; this one keeps the whole
+    node so L9 can grade contentUrl / thumbnailUrl / duration / uploadDate.
+    """
+    out: List[Dict[str, Any]] = []
+    for m in _LD_BLOCK_RE.finditer(index_html):
+        try:
+            data = json.loads(m.group(1))
+        except json.JSONDecodeError:
+            continue
+        nodes: List[Any] = []
+        if isinstance(data, list):
+            nodes = data
+        elif isinstance(data, dict):
+            graph = data.get("@graph")
+            nodes = graph if isinstance(graph, list) else [data]
+        block_line = index_html.count("\n", 0, m.start()) + 1
+        block_text = m.group(1)
+        for node in nodes:
+            if not (isinstance(node, dict)
+                    and node.get("@type") == "VideoObject"):
+                continue
+            line = block_line
+            cu = node.get("contentUrl")
+            if isinstance(cu, str) and cu:
+                at = block_text.find(cu)
+                if at >= 0:
+                    line = block_line + block_text.count("\n", 0, at)
+            out.append({"line": line, "node": node})
+    return out
+
+
+_ISO8601_RE = re.compile(
+    r"^P(?:(?P<d>\d+)D)?(?:T(?:(?P<h>\d+)H)?(?:(?P<m>\d+)M)?"
+    r"(?:(?P<s>\d+(?:\.\d+)?)S)?)?$")
+
+
+def iso8601_seconds(value: str) -> Optional[float]:
+    """Total seconds of an ISO 8601 duration (``PT30S``, ``PT1M30S``,
+    ``PT12.25S``, ``P1DT2H``). ``None`` when the string is not a duration or
+    carries no time component at all."""
+    if not isinstance(value, str):
+        return None
+    m = _ISO8601_RE.match(value.strip())
+    if not m:
+        return None
+    if not any(m.group(k) is not None for k in ("d", "h", "m", "s")):
+        return None
+    total = 0.0
+    for key, mult in (("d", 86400.0), ("h", 3600.0), ("m", 60.0), ("s", 1.0)):
+        raw = m.group(key)
+        if raw is not None:
+            total += float(raw) * mult
+    return total
+
+
+_CARD_RE = re.compile(r"<article\b[^>]*>(.*?)</article>", re.S | re.I)
+_LOCAL_HTML_RE = re.compile(r"""href=["']?([^"'\s>]+)""", re.I)
+_NUM_LABEL_RE = re.compile(
+    r'class=["\']?[^"\'>]*\bnum\b[^"\'>]*["\']?[^>]*>([^<]*)<', re.I)
+
+
+def index_cards(index_html: str) -> List[Dict[str, Any]]:
+    """Every ``<article>`` card on index.html with its local ``.html`` targets.
+
+    ``{"line", "targets", "embeds_video", "label", "flagship"}`` — the raw
+    material for the explainer-backlog census. Cards that only link off-site or
+    to an anchor carry no targets and are skipped by the census.
+    """
+    cards: List[Dict[str, Any]] = []
+    for m in _CARD_RE.finditer(index_html):
+        opening = index_html[m.start():m.start() + m.group(0).find(">") + 1]
+        body = m.group(1)
+        targets: List[str] = []
+        for href in _LOCAL_HTML_RE.findall(body):
+            if href.endswith(".html") and "://" not in href and "#" not in href:
+                if href not in targets:
+                    targets.append(href)
+        label = _NUM_LABEL_RE.search(body)
+        cards.append({
+            "line": index_html.count("\n", 0, m.start()) + 1,
+            "targets": targets,
+            "embeds_video": ".mp4" in body and "media/videos/" in body,
+            "label": label.group(1).strip() if label else "",
+            "flagship": "data-flagship" in opening,
+        })
+    return cards
 
 
 def sitemap_facts(text: str) -> Dict[str, Any]:
@@ -502,8 +634,142 @@ def scan(site: Path) -> Dict[str, Any]:
             add("robots.txt", dline, "robots_media_disallowed",
                 f"User-agent: * Disallow: {d} blocks {probe}")
 
+    # L8 manifest media keys — key shape only; bytes/existence stay owned by
+    # port_media_manifest_cli.py (E7/E9/E11) and media_poster_paths_cli.py (M2).
+    for e in manifest:
+        slug = str(e.get("slug", ""))
+        for key in ("mp4", "poster"):
+            val = e.get(key)
+            if not isinstance(val, str) or not val.strip():
+                add("media/videos/manifest.json", 0, "manifest_key_missing",
+                    f"{slug}: no {key} key")
+            elif "/" in val or "\\" in val:
+                add("media/videos/manifest.json", 0,
+                    "manifest_key_not_basename",
+                    f"{slug}: {key} {val!r} is a path, expected a bare "
+                    "basename under media/videos/")
+        mp4_key = e.get("mp4")
+        if isinstance(mp4_key, str) and mp4_key.strip() and slug:
+            if mp4_key != slug + ".mp4":
+                add("media/videos/manifest.json", 0,
+                    "manifest_key_stem_mismatch",
+                    f"{slug}: mp4 {mp4_key!r} != slug + '.mp4' "
+                    f"({slug}.mp4) — _embed_slugs joins on this stem")
+    for key in ("mp4", "poster"):
+        counts = Counter(str(e.get(key, "")) for e in manifest)
+        for val, n in sorted(counts.items()):
+            if val and n > 1:
+                add("media/videos/manifest.json", 0, "manifest_key_duplicate",
+                    f"{key} {val!r} claimed by {n} manifest entries")
+
+    # L9 VideoObject JSON-LD parity (index.html is the only page carrying the
+    # node set; deep dives declare og:video, graded by L2).
+    advisories: List[Dict[str, Any]] = []
+    index_path = site / "index.html"
+    index_text = index_path.read_text(encoding="utf-8") \
+        if index_path.exists() else ""
+    vo_nodes = videoobject_nodes(index_text)
+    by_content: Dict[str, List[Dict[str, Any]]] = {}
+    for item in vo_nodes:
+        cu = item["node"].get("contentUrl")
+        if isinstance(cu, str) and cu:
+            by_content.setdefault(cu, []).append(item)
+    manifest_urls = {SITE_BASE + "/media/videos/" + str(e["mp4"]): e
+                     for e in manifest}
+    for e in manifest:
+        slug = str(e["slug"])
+        mp4_url = SITE_BASE + "/media/videos/" + str(e["mp4"])
+        hits = by_content.get(mp4_url, [])
+        if not hits:
+            add("index.html", 0, "videoobject_missing",
+                f"{slug}: no VideoObject with contentUrl {mp4_url}")
+            continue
+        if len(hits) > 1:
+            add("index.html", hits[1]["line"], "videoobject_duplicate",
+                f"{slug}: {len(hits)} VideoObject nodes share contentUrl "
+                f"{mp4_url}")
+        node = hits[0]["node"]
+        line = hits[0]["line"]
+        name = str(node.get("name", ""))
+        if not name.startswith(str(e["title"])):
+            add("index.html", line, "videoobject_field_mismatch",
+                f"{slug}: name {name!r} does not start with manifest title "
+                f"{str(e['title'])!r}")
+        thumb = node.get("thumbnailUrl")
+        thumb_s = " ".join(thumb) if isinstance(thumb, list) else str(thumb or "")
+        if str(e["poster"]) not in thumb_s:
+            add("index.html", line, "videoobject_field_mismatch",
+                f"{slug}: thumbnailUrl {thumb_s!r} does not carry poster "
+                f"{str(e['poster'])!r}")
+        if not str(node.get("uploadDate", "")).strip():
+            add("index.html", line, "videoobject_field_mismatch",
+                f"{slug}: uploadDate absent (Google-required property)")
+        raw_dur = node.get("duration")
+        secs = iso8601_seconds(str(raw_dur)) if raw_dur else None
+        want = float(e["duration_s"])
+        if secs is None:
+            add("index.html", line, "videoobject_duration_mismatch",
+                f"{slug}: duration {raw_dur!r} is not an ISO 8601 duration")
+        elif abs(secs - want) > DURATION_TOLERANCE_S:
+            add("index.html", line, "videoobject_duration_mismatch",
+                f"{slug}: duration {raw_dur!r} = {secs}s vs manifest "
+                f"duration_s {want}s (tolerance {DURATION_TOLERANCE_S}s)")
+        node_desc = str(node.get("description", "")).strip()
+        man_desc = str(e.get("description", "")).strip()
+        if man_desc and node_desc != man_desc:
+            advisories.append({
+                "file": "index.html", "line": line,
+                "kind": "videoobject_description_drift",
+                "detail": f"{slug}: index.html VideoObject description "
+                          f"differs from the manifest description L6 "
+                          f"publishes — node={node_desc[:80]!r} "
+                          f"manifest={man_desc[:80]!r}",
+            })
+    for cu, items in sorted(by_content.items()):
+        if cu not in manifest_urls:
+            advisories.append({
+                "file": "index.html", "line": items[0]["line"],
+                "kind": "videoobject_unmanifested",
+                "detail": f"VideoObject contentUrl {cu} has no manifest "
+                          "entry (ungraded by L1/L2/L6)",
+            })
+
+    # Read-only census: cards on index.html with no 30s explainer, plus
+    # manifest deep dives no card links. Data, never a violation.
+    deep_dives = {str(e.get("deep_dive", "")) for e in manifest}
+    cards = index_cards(index_text)
+    carded: set = set()
+    backlog: Dict[str, Dict[str, Any]] = {}
+    for card in cards:
+        for target in card["targets"]:
+            carded.add(target)
+            if target in deep_dives or card["embeds_video"]:
+                continue
+            row = backlog.setdefault(target, {
+                "target": target, "line": card["line"], "labels": [],
+                "case_study": False,
+            })
+            if card["label"] and card["label"] not in row["labels"]:
+                row["labels"].append(card["label"])
+            if re.match(r"^CS\s*\d+$", card["label"]):
+                row["case_study"] = True
+    explainer_backlog = {
+        "cards_total": len(cards),
+        "cards_embedding_video": sum(1 for c in cards if c["embeds_video"]),
+        "card_targets": len(carded),
+        "missing_explainer": [backlog[k] for k in sorted(backlog)],
+        "missing_explainer_case_studies": sorted(
+            k for k, r in backlog.items() if r["case_study"]),
+        "uncarded_deep_dives": sorted(d for d in deep_dives
+                                      if d and d not in carded),
+        "flagship_cards": sorted(
+            (c["label"] or "?") for c in cards if c["flagship"]),
+    }
+
     violations.sort(key=lambda v: (v["file"], v["line"], v["kind"], v["detail"]))
     by_kind = Counter(v["kind"] for v in violations)
+    advisories.sort(key=lambda v: (v["file"], v["line"], v["kind"],
+                                   v["detail"]))
     return {
         "schema": SCHEMA,
         "root": str(site),
@@ -511,8 +777,11 @@ def scan(site: Path) -> Dict[str, Any]:
         "manifest_entries": len(manifest),
         "pages_with_og_video": pages_with_og,
         "sitemap_video_blocks": len(sm["videos"]),
+        "index_videoobjects": len(vo_nodes),
         "violations": violations,
         "by_kind": dict(sorted(by_kind.items())),
+        "advisories": advisories,
+        "explainer_backlog": explainer_backlog,
     }
 
 
@@ -764,6 +1033,9 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="one-shot idempotent repair (manifest descriptions, "
                          "og:video blocks, image parity, sitemap video "
                          "entries)")
+    ap.add_argument("--explainers", action="store_true",
+                    help="print the read-only index-card explainer backlog "
+                         "census (never changes the exit code)")
     args = ap.parse_args(argv)
     root = Path(args.root)
     if not root.is_dir():
@@ -799,12 +1071,33 @@ def main(argv: Optional[List[str]] = None) -> int:
     else:
         for v in payload["violations"]:
             print(f"{v['file']}:{v['line']} {v['kind']} — {v['detail']}")
+        for a in payload["advisories"]:
+            print(f"advisory {a['file']}:{a['line']} {a['kind']} — "
+                  f"{a['detail']}")
         print(f"files={payload['files']} "
               f"manifest_entries={payload['manifest_entries']} "
               f"pages_with_og_video={payload['pages_with_og_video']} "
               f"sitemap_video_blocks={payload['sitemap_video_blocks']} "
+              f"index_videoobjects={payload['index_videoobjects']} "
               f"violations={len(payload['violations'])} "
+              f"advisories={len(payload['advisories'])} "
               f"by_kind={payload['by_kind']}")
+        if args.explainers:
+            eb = payload["explainer_backlog"]
+            print(f"explainer_backlog: cards={eb['cards_total']} "
+                  f"cards_embedding_video={eb['cards_embedding_video']} "
+                  f"card_targets={eb['card_targets']} "
+                  f"missing_explainer={len(eb['missing_explainer'])} "
+                  f"case_studies={len(eb['missing_explainer_case_studies'])} "
+                  f"uncarded_deep_dives={len(eb['uncarded_deep_dives'])}")
+            for row in eb["missing_explainer"]:
+                labels = ",".join(row["labels"]) or "-"
+                print(f"  missing {row['target']} (index.html:"
+                      f"{row['line']}) label={labels}")
+            for rel in eb["uncarded_deep_dives"]:
+                print(f"  uncarded deep_dive {rel}")
+            for label in eb["flagship_cards"]:
+                print(f"  flagship card {label}")
     return 2 if payload["violations"] else 0
 
 

@@ -101,8 +101,8 @@ def test_l3_scripts_live_toad_tolerance_and_15_parity_scripts():
     assert data["pii_paths"] == 0
     assert data["l3_scripts_total"] >= 74
     assert data["n_parity_scripts"] == 15
-    assert data["parity_scripts_lines_total"] == 7486
-    assert data["parity_scripts_bytes_total"] == 315285
+    assert data["parity_scripts_lines_total"] == 7798
+    assert data["parity_scripts_bytes_total"] == 330538
     assert data["census_note"]["includes_untracked_fragment"] == "site/page.html"
 
     by_name = {s["name"]: s for s in data["parity_scripts"]}

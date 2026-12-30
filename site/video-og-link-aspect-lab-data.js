@@ -1,7 +1,10 @@
 // Generated read-only data bundle for site/video-og-link-aspect-lab.html (PF-39 / W83-2).
 // Sources: 5 l3-portfolio Python CLIs (W162, W309, W310, W163, W278) + 10 repo auditors.
-// Total: 15 scripts, 7,486 lines, 315,285 bytes. All home paths and mailto strings redacted.
+// Total: 15 scripts, 7,798 lines, 330,538 bytes. All home paths and mailto strings redacted.
 // Line comments ONLY: zero block comments in this file.
+// W401 resync: check_video_meta_parity.py grew 793->1105 lines / 33832->49085 bytes
+// (L8 manifest mp4/poster key laws + L9 index.html VideoObject JSON-LD parity +
+// read-only explainer-backlog census). Totals recomputed over the same 15 scripts.
 window.VIDEO_OG_LINK_ASPECT_DATA = {
   "schema": "l3-portfolio/video-og-link-aspect-lab-data/v1",
   "feature_id": "PF-39",
@@ -10,8 +13,8 @@ window.VIDEO_OG_LINK_ASPECT_DATA = {
   "pii_paths": 0,
   "l3_scripts_total": 105,
   "n_parity_scripts": 15,
-  "parity_scripts_lines_total": 7486,
-  "parity_scripts_bytes_total": 315285,
+  "parity_scripts_lines_total": 7798,
+  "parity_scripts_bytes_total": 330538,
   "census_note": {
     "html_files_scanned": 122,
     "includes_untracked_fragment": "site/page.html",
@@ -76,13 +79,13 @@ window.VIDEO_OG_LINK_ASPECT_DATA = {
     {
       "name": "check_video_meta_parity.py",
       "dir": "scripts",
-      "wave_tag": "W141",
-      "lines": 793,
-      "bytes": 33832,
-      "rc": 2,
-      "status": "FINDINGS",
+      "wave_tag": "W141+W401",
+      "lines": 1105,
+      "bytes": 49085,
+      "rc": 0,
+      "status": "CLEAN",
       "cmd": "python3 scripts/check_video_meta_parity.py --json",
-      "purpose": "Checks og:video, twitter, poster, and sitemap video metadata parity."
+      "purpose": "Checks og:video, twitter, poster, sitemap video metadata, manifest mp4/poster keys, and index.html VideoObject JSON-LD parity; reports the explainer backlog census."
     },
     {
       "name": "check_video_poster_caption_parity.py",
