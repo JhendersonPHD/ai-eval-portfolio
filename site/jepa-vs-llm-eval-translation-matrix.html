@@ -899,6 +899,15 @@
       </div>
     </div>
   </section>
+  <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+    <h2 id="exec">In 15 seconds</h2>
+    <p><strong>Bottom line:</strong> Five ways evaluating JEPA world models breaks standard LLM eval playbooks — measured on four real backbones, zero fabricated scores.</p>
+    <p><strong>What:</strong> An interactive, zero-CDN artifact comparing token-space LLM judging against latent-space probes for I-JEPA, V-JEPA 2, DINOv2 and CLIP, covering collapse, cone, shortcut and drift failures that look green on naive MSE/cosine.</p>
+    <p><strong>Evidence:</strong> Committed <code>jepa_real_results.json</code> (<code>raw_sha256: a1bf62f81a44</code>, seed=42, 1000 bootstrap resamples per estimate) renders the measured results table below; revisions are pinned in <code>model_revisions.json</code>.</p>
+    <p><strong>Boundary:</strong> Four frozen backbones on one workstation, dated snapshots — not live telemetry. Latent-space diagnostics catch what token judges cannot read, but they are probes, not ground truth.</p>
+    <p><strong>So what:</strong> A reviewer can switch between the five breakpoints and see why a standard LLM judge passes silently, then check the measured numbers behind each claim.</p>
+    <p><strong>Next:</strong> Open the <a href="#switcher">failure-mode switcher</a>, then inspect the measured results table.</p>
+  </section>
 
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
@@ -1179,7 +1188,7 @@
         </div>
       </div>
 
-      <div class="table-scroll" tabindex="0" role="region" aria-label="table-scroll table, scrollable">
+      <div class="tw" tabindex="0" role="region" aria-label="Measured results table, scrollable">
         <table class="metrics" id="resultsTable">
           <caption class="metrics-cap">Per-repository embedding-quality probe results at the pinned SHA: RankMe, Arrow-of-Time, Clutter SNR, raw-versus-whitened cosine, and the resulting verdict</caption>
           <thead>
@@ -1248,8 +1257,7 @@
       </div>
     </div>
     <div class="panel">
-      <div class="table-scroll" style="margin-bottom:18px;" tabindex="0" role="region" aria-label="table-scroll table, scrollable">
-        <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+        <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto;margin-bottom:18px">
 <table class="metrics"><caption>LLM JEPA Translation Matrix Verified Citations</caption>
           <thead>
             <tr>
@@ -1293,7 +1301,6 @@
           </tbody>
         </table>
 </div>
-      </div>
 
       <ol class="ref-list">
         <li><strong>I-JEPA:</strong> Assran et al. (2023), <em>Self-Supervised Learning from Images with a Joint-Embedding Predictive Architecture</em>. <code>arXiv:2301.08243</code></li>

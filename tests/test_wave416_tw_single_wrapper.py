@@ -281,14 +281,13 @@ def test_real_site_has_zero_nested_tw_wrappers() -> None:
 
 
 def test_real_site_nested_scrollport_drift_is_recorded() -> None:
-    """W416 measurement: exactly 5 tables put a single `.tw` inside a second
-    scroll container (3 in cua-dpr-sticky-explorer, plus jepa-vs-llm and
-    rag-fuzz). Pinned so a fix is visible and new instances are caught."""
+    """W416 measured 5 tables that put a single `.tw` inside a second scroll
+    container (3 in cua-dpr-sticky-explorer, plus jepa-vs-llm and rag-fuzz).
+    W419 removed the redundant outer wrapper on all 5 — the `.tw` is now the
+    only scroll owner — so N2 must stay at 0 and any new instance is red."""
     j = Path("/tmp") / "w416_site_tw_drift.json"
     _run(["--root", str(SITE), "--json-out", str(j)])
     rep = json.loads(j.read_text(encoding="utf-8"))
     drift = {f["page"] for f in rep["findings"] if f["law"] == "N2"}
-    assert drift == {"cua-dpr-sticky-explorer.html",
-                     "jepa-vs-llm-eval-translation-matrix.html",
-                     "rag-fuzz-payload-matrix-explorer.html"}, drift
-    assert rep["census"]["tables_nested_scrollport"] == 5
+    assert drift == set(), drift
+    assert rep["census"]["tables_nested_scrollport"] == 0
