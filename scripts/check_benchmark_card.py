@@ -29,12 +29,17 @@ def check_page(text):
     m = COUNT_RE.search(card)
     if not m:
         issues.append("footnote collect-count (N in tests/ + M in tests/, measured DATE) missing")
-    pre = PRE_RE.search(card)
-    copy = COPY_RE.search(card)
-    if not pre or not copy:
+    pres = [html.unescape(re.sub(r'</?code>', '', p)).strip() for p in PRE_RE.findall(card)]
+    copies = [html.unescape(c).strip() for c in COPY_RE.findall(card)]
+    if not pres or not copies:
         issues.append("visible <pre> or data-copy-cmd missing")
-    elif re.sub(r'</pre>', '', re.sub(r'</?code>', '', html.unescape(pre.group(0)) if False else html.unescape(pre.group(1)))).strip() not in (html.unescape(copy.group(1)).strip(), html.unescape(copy.group(1)).splitlines()[0].strip()):
-        issues.append("visible <pre> commands != data-copy-cmd commands")
+    else:
+        for idx, pre_text in enumerate(pres):
+            if pre_text not in copies:
+                issues.append(f"visible <pre> #{idx} commands not in any data-copy-cmd")
+        combined = "\n".join(pres)
+        if combined not in copies:
+            issues.append("no data-copy-cmd joins all visible <pre> commands in order")
     if "SUMMARY: 3 not-reproducible" not in card or "14 reproduced" not in card:
         issues.append("Expect SUMMARY line (3 not-reproducible / 14 reproduced) missing")
     for leak in ("GlassThorn", "192.168."):

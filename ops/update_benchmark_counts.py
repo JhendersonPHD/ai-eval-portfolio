@@ -26,7 +26,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
-FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ 5 in matcher-bench/tests, measured )")
+FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ )(\d+)( in matcher-bench/tests, measured )")
 
 
 def live_count() -> str:
@@ -40,21 +40,39 @@ def live_count() -> str:
     return f"{int(m.group(1)):,}"
 
 
-def sync_text(text: str, count: str) -> str:
-    return FOOT_RE.sub(lambda m: count + m.group(2), text)
+def live_matcher_count() -> str:
+    """Re-collect matcher-bench/tests and return its comma-formatted count."""
+    if not (ROOT / "matcher-bench" / "tests").is_dir():
+        return "5"  # tmp_path fixtures in tests: no matcher tree to collect
+    out = subprocess.run(
+        [sys.executable, "-m", "pytest", "--collect-only", "-q", "matcher-bench/tests"],
+        cwd=ROOT, capture_output=True, text=True, timeout=300).stdout
+    m = re.search(r"(\d+) tests collected", out)
+    if not m:
+        raise SystemExit(f"cannot parse matcher collect output: {out[-300:]}")
+    return f"{int(m.group(1)):,}"
+
+
+def sync_text(text: str, count: str, matcher: str | None = None) -> str:
+    def repl(m):
+        return count + m.group(2) + (matcher if matcher is not None else m.group(3)) + m.group(4)
+    return FOOT_RE.sub(repl, text)
 
 
 def main(argv) -> int:
     check = "--check" in argv
-    supplied = None
+    supplied = supplied_matcher = None
     if "--live" in argv:
         supplied = argv[argv.index("--live") + 1]
+    if "--matcher-live" in argv:
+        supplied_matcher = argv[argv.index("--matcher-live") + 1]
     count = supplied or live_count()
+    matcher = supplied_matcher or live_matcher_count()
     drifted = []
     for page in PAGES:
         path = ROOT / page
         original = path.read_text(encoding="utf-8")
-        updated = sync_text(original, count)
+        updated = sync_text(original, count, matcher)
         if updated == original:
             continue
         drifted.append(page)
@@ -63,7 +81,7 @@ def main(argv) -> int:
             tmp.write_text(updated, encoding="utf-8")
             tmp.replace(path)
     status = "DRIFT" if drifted else "IN SYNC"
-    print(f"{status}: live collect = {count} | pages changed: "
+    print(f"{status}: live collect = {count} in tests/ + {matcher} in matcher-bench/tests | pages changed: "
           f"{', '.join(drifted) if drifted else 'none'}")
     return 1 if (check and drifted) else 0
 
