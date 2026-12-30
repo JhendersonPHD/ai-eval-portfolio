@@ -153,7 +153,7 @@ rc=2</div>
     <h3>POS &mdash; A/B position-swap flips</h3>
     <p>A <em>swap pair</em> is one <code>(rater, item)</code> judged in BOTH presentation orders; a <em>flip</em> is a difference between the two canonical choices (tie transitions count). <code>choice</code> is always a canonical response id, never a display position, so a judgment reads the same regardless of order.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+<table class="wt-tbl"><caption>POS A/B position-swap flips</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
       <tr><td><code>POS-001</code> block</td><td>flip rate &gt; 25%</td><td><span class="wt-sev" data-s="block">fixture: 4/11 = 36.4%</span></td></tr>
       <tr><td><code>POS-002</code> warn</td><td>flip rate &gt; 10%</td><td>fired &rarr; subsumed by the block</td></tr>
       <tr><td>rater detail</td><td><code>judge-alpha</code></td><td>flips 3 of 5 swap pairs &mdash; pure position bias</td></tr>
@@ -164,7 +164,7 @@ rc=2</div>
     <h3>VERB &mdash; verbosity bias</h3>
     <p>A rater that keeps picking the longer response is measuring length, not quality.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+<table class="wt-tbl"><caption>VERB verbosity bias</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
       <tr><td><code>VERB-001</code> block</td><td>longer-win &ge; 80% of &ge; 5 non-tie judgments</td><td><span class="wt-sev" data-s="block">fixture: human-marco 7/7</span></td></tr>
       <tr><td><code>VERB-002</code> warn</td><td>longer-win &ge; 65% of &ge; 3 non-tie judgments</td><td>1 verbosity signal in the receipt line</td></tr>
     </tbody></table>
@@ -174,7 +174,7 @@ rc=2</div>
     <h3>REL &mdash; Krippendorff's alpha reliability</h3>
     <p>Alpha is the panel's agreement corrected for chance. Below 2/3 it is <em>unreliable</em>; below 0.80 merely decent.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+<table class="wt-tbl"><caption>REL Krippendorff's alpha reliability</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
       <tr><td><code>REL-001</code> block</td><td>alpha &lt; 2/3</td><td><span class="wt-sev" data-s="block">pooled 45/107 &asymp; 0.421</span></td></tr>
       <tr><td><code>REL-002</code> warn</td><td>alpha &lt; 0.80</td><td>fired &rarr; subsumed by the block</td></tr>
       <tr><td>mean pairwise kappa</td><td>0.430</td><td>moderate agreement across rater pairs</td></tr>
@@ -185,7 +185,7 @@ rc=2</div>
     <h3>CAL &mdash; calibration drift across checkpoints</h3>
     <p>Checkpoints are ordered by first appearance; the first one seen is the drift baseline. <code>&Delta;alpha</code> is a checkpoint's alpha minus the baseline's.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th scope="col">Checkpoint</th><th scope="col">Alpha</th><th scope="col">&Delta;alpha</th><th scope="col">Verdict</th></tr></thead><tbody>
+<table class="wt-tbl"><caption>CAL calibration drift across checkpoints</caption><thead><tr><th scope="col">Checkpoint</th><th scope="col">Alpha</th><th scope="col">&Delta;alpha</th><th scope="col">Verdict</th></tr></thead><tbody>
       <tr><td>baseline</td><td>&minus;17/107 &asymp; &minus;0.159</td><td>n/a</td><td>below chance &mdash; the panel disagrees</td></tr>
       <tr><td>run-2</td><td>1.0</td><td>+1.159</td><td><span class="wt-sev" data-s="block">CAL-001</span> &mdash; |&Delta;alpha| &ge; 0.30</td></tr>
     </tbody></table>
@@ -196,7 +196,7 @@ rc=2</div>
     <h3>RUB &mdash; rubric-swap sensitivity</h3>
     <p>Canonical labels are re-derived under four policies: <code>ab-order</code> (default), <code>ba-order</code>, <code>file-order</code>, <code>drop-ties</code>. If the labelling policy alone moves agreement enough to matter, the reliability number is not stable.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+<table class="wt-tbl"><caption>RUB rubric-swap sensitivity</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
       <tr><td><code>RUB-001</code> block</td><td>band shift or |&Delta;alpha| &ge; 0.25</td><td><span class="wt-sev" data-s="block">drop-ties &Delta;alpha &minus;0.921</span></td></tr>
       <tr><td><code>RUB-002</code> warn</td><td>|&Delta;alpha| &ge; 0.10</td><td>rubric max-delta 0.921 in the receipt line</td></tr>
     </tbody></table>
@@ -206,7 +206,7 @@ rc=2</div>
     <h3>BOOT &mdash; bootstrap CI width</h3>
     <p><code>--bootstrap N</code> adds deterministic 95% CIs (<code>--seed</code> overrides the default seed <code>20261223</code>; negative N is a usage error, rc 64). <code>BOOT-001</code> warns when the alpha CI straddles the tentative band (0.667): the interval is too wide to trust the band.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th scope="col">Fixture</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+<table class="wt-tbl"><caption>BOOT bootstrap CI width</caption><thead><tr><th scope="col">Fixture</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
       <tr><td>tutor panel (<code>fixtures/tutor_panel.json</code>)</td><td>alpha 0.296</td><td>unreliable, 3 raters &rarr; 3 rater pairs</td></tr>
       <tr><td><code>--bootstrap 200</code> alpha CI</td><td>[&minus;0.25, 1.0]</td><td><span class="wt-sev" data-s="medium">BOOT-001</span> &mdash; straddles 0.667</td></tr>
     </tbody></table>

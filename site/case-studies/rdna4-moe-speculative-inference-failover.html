@@ -256,6 +256,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
 
     <h2>Measured Results &mdash; KV Geometry, Prefix-Cache &amp; In-VRAM Vision Breakthroughs</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: KV Geometry and In-VRAM Vision Breakthroughs"><table>
+        <caption class="tw-cap">Key-value geometry, prefix-cache and in-VRAM vision dimensions: baseline configuration, tuned production fleet value, and the measured delta.</caption>
       <thead>
         <tr>
           <th scope="col">Benchmark Dimension</th>
@@ -266,85 +267,85 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       </thead>
       <tbody>
         <tr>
-          <td><strong>Per-Card / 3-Node KV Geometry</strong></td>
+          <th scope="row"><strong>Per-Card / 3-Node KV Geometry</strong></th>
           <td><code>200K &times; 4</code> (<code>2.26 GiB</code> unaddressable)</td>
           <td><strong><code>163,840 (160K) &times; 6</code></strong> (<code>983,040</code> tok/card)</td>
           <td><strong><code>18</code> streams / <code>2.95M</code> KV tok · <code>479 MiB</code> unaddr</strong></td>
         </tr>
         <tr>
-          <td><strong>Turn-2 Prefix-Cache Latency (10,612 tok)</strong></td>
+          <th scope="row"><strong>Turn-2 Prefix-Cache Latency (10,612 tok)</strong></th>
           <td><code>checkpoint_slots: 0</code> &rarr; <code>1,327.0 ms</code> (<code>0</code> cached)</td>
           <td><strong><code>28</code> Gated-DeltaNet snapshots (<code>1.92 GiB</code>) + <code>nearest</code></strong></td>
           <td><strong><code>123.8 ms</code> (<code>10,240</code> cached = <code>10.7&times;</code> faster)</strong></td>
         </tr>
         <tr>
-          <td><strong>Native In-VRAM Multimodal Vision</strong></td>
+          <th scope="row"><strong>Native In-VRAM Multimodal Vision</strong></th>
           <td>External VLM hop / CPU offload</td>
           <td><strong><code>852 MiB</code> ViT tower resident in 32 GB VRAM</strong></td>
           <td><strong><code>126.8 ms</code> E2E vision answer</strong></td>
         </tr>
         <tr>
-          <td><strong>Host RAM Headroom (15.49 GiB Ceiling)</strong></td>
+          <th scope="row"><strong>Host RAM Headroom (15.49 GiB Ceiling)</strong></th>
           <td><code>19.8 GiB</code> pinned PLE (<code>amdkfd</code> eviction)</td>
           <td><strong><code>970 MiB</code> pinned + <code>1.92 GiB</code> snapshots</strong></td>
           <td><strong><code>&ge; 8.0 GiB</code> free (<code>&ge; 11.76 GiB</code> idle)</strong></td>
         </tr>
         <tr>
-          <td><strong>Prefix-Hash Sticky Affinity (<code>prefix-hash-sticky-v1</code>)</strong></td>
+          <th scope="row"><strong>Prefix-Hash Sticky Affinity (<code>prefix-hash-sticky-v1</code>)</strong></th>
           <td>Round-robin cross-node cache miss (<code>2/4 = 50%</code> reuse &middot; <code>462.9 ms</code> median Turn-2 TTFT)</td>
           <td><strong><code>6/6</code> (<code>100%</code>) consecutive hits</strong> &middot; OTel closed-loop <strong><code>4/4</code> (<code>100%</code>)</strong> (<code>6,080</code> cached tok)</td>
           <td><strong><code>462.9 ms &rarr; 116.1 ms</code> (<code>4.0&times;</code> median) &middot; <code>Node-B</code> <code>1,005.7 ms &rarr; 110.2 ms</code> (<code>9.1&times;</code>)</strong></td>
         </tr>
         <tr>
-          <td><strong>Production Quality &amp; Latency Gate</strong></td>
+          <th scope="row"><strong>Production Quality &amp; Latency Gate</strong></th>
           <td>Unverified quantized degradation</td>
           <td><strong><code>100K</code> NIAH <code>5/5</code> &middot; Code <code>10/10</code> pass@1 &middot; Tools <code>10/10</code> &middot; Vision <code>4/4</code></strong></td>
           <td><strong><code>48 ms</code> p50 TTFT &middot; <code>100%</code> pass</strong></td>
         </tr>
         <tr>
-          <td><strong>Unbuffered SSE Gateway Streaming (<code>TCP_NODELAY</code> + <code>read1</code>)</strong></td>
+          <th scope="row"><strong>Unbuffered SSE Gateway Streaming (<code>TCP_NODELAY</code> + <code>read1</code>)</strong></th>
           <td>Buffered proxy flush jitter / chunk coalescing</td>
           <td><strong><code>41</code> unbuffered SSE chunks flushed immediately via <code>TCP_NODELAY</code> + <code>read1</code></strong></td>
           <td><strong><code>53.2 ms</code> first-SSE-token gateway TTFT</strong></td>
         </tr>
         <tr>
-          <td><strong><code>n=24</code> (<code>72</code>-Span) OTel Statistical Diagnosis</strong></td>
+          <th scope="row"><strong><code>n=24</code> (<code>72</code>-Span) OTel Statistical Diagnosis</strong></th>
           <td>Small-sample <code>n=4</code> claim masking transient load spillover</td>
           <td><strong><code>12/12</code> same-node hits vs <code>0/12</code> cross-node (<code>Fisher exact p = 7.4&times;10<sup>&minus;7</sup></code>)</strong></td>
           <td><strong>Caught <code>depth+1</code> spillover misses (<code>p = 0.002</code>) under background multimodal load &rarr; verified router tuning</strong></td>
         </tr>
         <tr>
-          <td><strong>Act-3 Tuned Sticky Retention (<code>depth &lt; 5</code> of <code>6</code> VRAM Slots)</strong></td>
+          <th scope="row"><strong>Act-3 Tuned Sticky Retention (<code>depth &lt; 5</code> of <code>6</code> VRAM Slots)</strong></th>
           <td><code>depth &le; min+1</code> spillover evicted sticky turns under 3-card Vision load</td>
           <td><strong><code>12/12</code> (<code>100%</code>) live same-node retention + <code>12/12</code> (<code>100%</code>) Turn-2 prefix-cache hits</strong></td>
           <td><strong>Closed-loop 3-Act fix verified under active 3-card Vision load (<code>0</code> spillover misses)</strong></td>
         </tr>
         <tr>
-          <td><strong>3-GPU Vision Rubric Calibration &amp; <code>4/4 &times; 3-Mode</code> Gateway E2E</strong></td>
+          <th scope="row"><strong>3-GPU Vision Rubric Calibration &amp; <code>4/4 &times; 3-Mode</code> Gateway E2E</strong></th>
           <td>Uncalibrated discrete bucket splits (<code>34.7%</code> jitter at <code>&le;3</code>-pt boundary)</td>
           <td><strong>Cross-GPU <code>pstdev = 0.94</code> pts &middot; <code>100%</code> continuous-veto agreement across <code>3</code> RDNA4 GPUs</strong></td>
           <td><strong><code>4/4</code> model selectors verified E2E across Text, SSE Streaming &amp; In-VRAM Vision</strong></td>
         </tr>
         <tr>
-          <td><strong><code>119,475</code>-Token 2-Needle Cross-Document Synthesis (Multi-Node Local Pool)</strong></td>
+          <th scope="row"><strong><code>119,475</code>-Token 2-Needle Cross-Document Synthesis (Multi-Node Local Pool)</strong></th>
           <td>Unbounded host-RAM prefill spike (&gt;<code>12 GiB</code> OOM risk)</td>
           <td><strong><code>4/4</code> (<code>100%</code>) synthesis accuracy at <code>2,041&ndash;2,904 tok/s</code> prefill</strong></td>
           <td><strong>Flat <code>7,466 MiB</code> host RAM under <code>12 GiB</code> container guard</strong></td>
         </tr>
         <tr>
-          <td><strong><code>154,067</code>-Token Context Ceiling Proof (<code>94.0%</code> of <code>163,840</code> Window)</strong></td>
+          <th scope="row"><strong><code>154,067</code>-Token Context Ceiling Proof (<code>94.0%</code> of <code>163,840</code> Window)</strong></th>
           <td>Context collapse or container OOM near 160K ceiling</td>
           <td><strong><code>3/3</code> (<code>100%</code>) 3-needle synthesis (<code>10%</code>/<code>50%</code>/<code>90%</code> depth) @ <code>2,845 tok/s</code> cold prefill</strong></td>
           <td><strong>Flat <code>7,462 MiB</code> host <code>MemAvailable</code> &middot; <code>0</code> restarts under <code>12 GiB</code> guard</strong></td>
         </tr>
         <tr>
-          <td><strong>Open WebUI Enterprise Multi-Turn Streaming + <code>SessionTaintGuard</code> E2E</strong></td>
+          <th scope="row"><strong>Open WebUI Enterprise Multi-Turn Streaming + <code>SessionTaintGuard</code> E2E</strong></th>
           <td>Single-turn static smoke check without RAG/tool taint</td>
           <td><strong><code>4/4</code> enterprise UI model selectors verified in 2-turn streaming RAG + tool-calling (<code>120.9 ms</code> Turn-2 p50 TTFT, <code>16&ndash;25</code> SSE chunks)</strong></td>
           <td><strong><code>4/4</code> (<code>100%</code>) sleeper-hijack block &middot; <code>0%</code> false-positive rate</strong></td>
         </tr>
         <tr>
-          <td><strong>Sub-ms Fused G2P + Prosody Real-Time Avatar Matcher</strong></td>
+          <th scope="row"><strong>Sub-ms Fused G2P + Prosody Real-Time Avatar Matcher</strong></th>
           <td><code>-0.068</code> lexical &rarr; <code>+0.162</code> G2P-only correlation</td>
           <td><strong><code>+0.571</code> fused correlation @ <code>0.001 ms</code> cached p95</strong></td>
           <td><strong><code>11/11</code> smooth boundaries across a <code>12</code>-clause streamed session</strong></td>
@@ -354,6 +355,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
 
     <h2>Measured Results &mdash; Live 2026-12-05 3-Node Fleet Telemetry (<code>Node-A / Node-B / Node-C</code>)</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: 3-Node Fleet Telemetry (2026-12-05)"><table>
+        <caption class="tw-cap">Live 2026-12-05 per-node telemetry: single-stream decode, time-to-first-token and draft acceptance, 4-stream aggregate, and free host RAM.</caption>
       <thead>
         <tr>
           <th scope="col">Node / Fleet</th>
@@ -365,28 +367,28 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       </thead>
       <tbody>
         <tr>
-          <td><strong>Node-A</strong> (<code>gfx1201</code> 32 GB)</td>
+          <th scope="row"><strong>Node-A</strong> (<code>gfx1201</code> 32 GB)</th>
           <td><strong><code>370.6 tok/s</code></strong> (<code>340.3</code> E2E)</td>
           <td><code>36.1 ms</code> &middot; <strong><code>80.8%</code></strong> (160/198)</td>
           <td><strong><code>488.7 tok/s</code></strong> (<code>617.5</code> decode sum)</td>
           <td><strong><code>11.94 GiB</code> free</strong> (<code>3.55 GiB</code> used)</td>
         </tr>
         <tr>
-          <td><strong>Node-B</strong> (<code>gfx1201</code> 32 GB)</td>
+          <th scope="row"><strong>Node-B</strong> (<code>gfx1201</code> 32 GB)</th>
           <td><strong><code>346.6 tok/s</code></strong> (<code>314.5</code> E2E)</td>
           <td><code>52.1 ms</code> &middot; <code>74.9%</code> (170/227)</td>
           <td><strong><code>402.7 tok/s</code></strong> (<code>523.6</code> decode sum)</td>
           <td><strong><code>11.90 GiB</code> free</strong> (<code>0.01 MiB</code> swap)</td>
         </tr>
         <tr>
-          <td><strong>Node-C</strong> (<code>gfx1201</code> 32 GB)</td>
+          <th scope="row"><strong>Node-C</strong> (<code>gfx1201</code> 32 GB)</th>
           <td><strong><code>278.7 tok/s</code></strong> (<code>255.2</code> E2E)</td>
           <td><code>60.7 ms</code> &middot; <code>72.2%</code> (169/234)</td>
           <td><strong><code>343.5 tok/s</code></strong> (<code>448.3</code> decode sum)</td>
           <td><strong><code>11.76 GiB</code> free</strong> (<code>0.01 MiB</code> swap)</td>
         </tr>
         <tr>
-          <td><strong>3-Node Fleet Total / Mean</strong></td>
+          <th scope="row"><strong>3-Node Fleet Total / Mean</strong></th>
           <td><strong><code>332.0 tok/s</code> mean</strong> (<strong><code>995.9 tok/s</code></strong> sum)</td>
           <td><code>36.1–60.7 ms</code> &middot; <code>72.2–80.8%</code></td>
           <td><strong><code>1,234.9 tok/s</code> E2E</strong> (<code>2,400</code> tok)</td>

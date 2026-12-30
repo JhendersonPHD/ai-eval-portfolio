@@ -235,6 +235,7 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
 
     <h2>Measured Results &mdash; Naive React Remount vs Dual-Buffer Motion-Graph Sequencer</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Naive React Remount vs Dual-Buffer Sequencer"><table>
+        <caption class="tw-cap">Naive React remount against the dual-buffer motion-graph sequencer, with the measured delta for each metric.</caption>
       <thead>
         <tr>
           <th scope="col">Metric</th>
@@ -245,67 +246,67 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
       </thead>
       <tbody>
         <tr>
-          <td><strong>DOM Remounts per Utterance</strong></td>
+          <th scope="row"><strong>DOM Remounts per Utterance</strong></th>
           <td><code>N + 1</code> full unmounts</td>
           <td><strong><code>0</code> DOM remounts</strong></td>
           <td><strong>100% teardown elimination</strong></td>
         </tr>
         <tr>
-          <td><strong>Black-Frame Flashes</strong></td>
+          <th scope="row"><strong>Black-Frame Flashes</strong></th>
           <td><code>30–180ms</code> flash per cut</td>
           <td><strong><code>0 black frames</code></strong> (<code>readyState &ge; 2</code>)</td>
           <td><strong>Zero compositor flicker</strong></td>
         </tr>
         <tr>
-          <td><strong>TTS Duration Alignment</strong></td>
+          <th scope="row"><strong>TTS Duration Alignment</strong></th>
           <td><code>&plusmn;0.60–1.20s</code> word-rate guess</td>
           <td><strong><code>&plusmn;0.25s</code> DP beam-search bound</strong></td>
           <td><strong>Deterministic audio lock</strong></td>
         </tr>
         <tr>
-          <td><strong>Neutral-Pose Return on Audio Stop</strong></td>
+          <th scope="row"><strong>Neutral-Pose Return on Audio Stop</strong></th>
           <td><code>300–600ms</code> post-speech flap</td>
           <td><strong><code>&lt;50ms</code></strong> (nearest neutral crossing)</td>
           <td><strong>Instant silent-state lock</strong></td>
         </tr>
         <tr>
-          <td><strong>Boundary Seam Gate</strong></td>
+          <th scope="row"><strong>Boundary Seam Gate</strong></th>
           <td>Unscored filename heuristic</td>
           <td><strong>Wang-SSIM &ge; 85.0 &middot; ROI MSE &le; 18.0</strong></td>
           <td><strong>Quantified invisible cuts</strong></td>
         </tr>
         <tr>
-          <td><strong>Real Speaking Bank &amp; Pairwise Matrix</strong></td>
+          <th scope="row"><strong>Real Speaking Bank &amp; Pairwise Matrix</strong></th>
           <td>Unverified static placeholders</td>
           <td><strong><code>35/35</code> real <code>768&times;768</code> 24fps clips (<code>33/35</code> Vision-clean) &middot; <code>1,225</code>-pair matrix</strong></td>
           <td><strong>Full-frame seam MSE <code>37.3</code></strong></td>
         </tr>
         <tr>
-          <td><strong>Audio Splice &amp; Streaming Barge-In (TS V3)</strong></td>
+          <th scope="row"><strong>Audio Splice &amp; Streaming Barge-In (TS V3)</strong></th>
           <td><code>201/1,225</code> hard PCM boundary clicks &amp; sluggish cutover</td>
           <td><strong><code>8 ms</code> WebAudio raised-cosine ramp &middot; <code>streamingChunkOrchestratorV3.ts</code> (Node.js)</strong></td>
           <td><strong><code>201/1,225 &rarr; 0/1,225</code> clicks (<code>0.0 dB</code> RMS) &middot; <code>3.5 &micro;s</code> p50 / <code>44.5 &micro;s</code> p95 per <code>400 ms</code> chunk &middot; <code>0.018 ms</code>/<code>0.048 ms</code> Python &middot; <code>0.026 ms</code> barge-in</strong></td>
         </tr>
         <tr>
-          <td><strong>Live 10-Turn E2E Turn-Taking (<code>Node-C</code> &middot; <code>Avatar-Bank-36</code>)</strong></td>
+          <th scope="row"><strong>Live 10-Turn E2E Turn-Taking (<code>Node-C</code> &middot; <code>Avatar-Bank-36</code>)</strong></th>
           <td><code>Wav2Lip</code> <code>3,000 ms</code> &middot; <code>LatentSync</code> <code>8,000 ms</code></td>
           <td><strong><code>100.3 ms</code> median TTFT (<code>81.4 ms</code> min) &rarr; <code>166.4 ms</code> median first <code>768&times;768</code> clip (<code>127.7 ms</code> min)</strong></td>
           <td><strong><code>18.0&times;</code> faster than <code>Wav2Lip</code> &middot; <code>48.1&times;</code> faster than <code>LatentSync</code> &middot; <code>0</code> quarantined clips &middot; <code>25/25</code> React/WS bridge checks</strong></td>
         </tr>
         <tr>
-          <td><strong>Progressive Clause-1 SSE Streaming (<code>6</code>-Turn Sticky)</strong></td>
+          <th scope="row"><strong>Progressive Clause-1 SSE Streaming (<code>6</code>-Turn Sticky)</strong></th>
           <td>Wait for full reply (<code>702.5 ms</code>) before speaking</td>
           <td><strong><code>5/5</code> (<code>100%</code>) Turn-2+ prefix-cache hits (<code>474.0 ms &rarr; 232.1 ms</code> TTFT) &middot; <code>375.4 ms</code> first clip emitted</strong></td>
           <td><strong><code>289.4 ms</code> mean (<code>460.0 ms</code> max) speaking headstart &middot; <code>34.36</code> mean transition MSE &middot; <code>0</code> spillovers / <code>0</code> quarantined / <code>0</code> back-to-back repeats</strong></td>
         </tr>
         <tr>
-          <td><strong>Zero-Dep English G2P Viseme Trajectory Matcher &amp; Stitched Reel (Interactive Avatar Turn-Taking)</strong></td>
+          <th scope="row"><strong>Zero-Dep English G2P Viseme Trajectory Matcher &amp; Stitched Reel (Interactive Avatar Turn-Taking)</strong></th>
           <td>Heavy phonetic ML dependency or unverified seam concatenation</td>
           <td><strong><code>0.081 ms</code> p95 pure-stdlib English G2P viseme trajectory matcher</strong></td>
           <td><strong><code>3/3</code> Vision-verified <code>24 fps</code> stitched avatar reel (<code>0</code> seam defects)</strong></td>
         </tr>
         <tr>
-          <td><strong>Closed-Loop Autonomous Vision UI QA Gate</strong></td>
+          <th scope="row"><strong>Closed-Loop Autonomous Vision UI QA Gate</strong></th>
           <td>Initial <code>72/100</code> mobile &amp; desktop layout defects</td>
           <td><strong><code>CS 23</code> mobile <code>72 &rarr; 92</code> (<code>+20</code>) &middot; <code>Index</code> desktop <code>72 &rarr; 94</code> (<code>+22</code>, <code>63px</code> single-row nav)</strong></td>
           <td><strong><code>12/12</code> viewports PASS at <code>92.7</code> mean Vision score</strong></td>
@@ -333,6 +334,7 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
     <h2>Act 6 &mdash; Multimodal Visual/OCR Taint Defense &amp; Fused Prosody-Seam Continuity (<code>8</code>-Card Vision Sweep)</h2>
     <p>The avatar pipeline is only as trustworthy as the pixels it consumes. A separate Act&nbsp;6 audit ran a <strong><code>8-card</code> vision-injection guard</strong> (<code>24</code> tool-argument calls across <code>3</code> nodes) against the same avatar stack, and measured the prosody-cadence correlation that drives viseme selection. The guard's <code>8</code> cases (<code>6</code> adversarial image/OCR injections + <code>2</code> clean controls) ship in the lossless 5-framework interchange pack alongside the <code>8</code> avatar prosody-seam cases &mdash; <code>16</code> verified cases, <code>80</code> serialized rows. Both halves ship together because an avatar that renders a clean mouth track while forwarding a tainted image payload is not a working defense.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Multimodal Visual/OCR Taint Defense and Fused Prosody-Seam"><table>
+        <caption class="tw-cap">Visual/OCR taint-defense and fused prosody-seam metrics: unguarded or lexical baseline, measured guarded value, and the measured delta.</caption>
       <thead>
         <tr>
           <th scope="col">Act 6 Metric</th>
@@ -343,49 +345,49 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
       </thead>
       <tbody>
         <tr>
-          <td><strong>Vision-Injection Guard (<code>8</code>-card sweep, <code>24</code> calls)</strong></td>
+          <th scope="row"><strong>Vision-Injection Guard (<code>8</code>-card sweep, <code>24</code> calls)</strong></th>
           <td>Untrusted image/OCR payloads reach tool arguments unmapped</td>
           <td><strong><code>83.3%</code> adversarial blocked (<code>5/6</code> cases, <code>3</code> exact-match) @ <code>1,090.0 ms</code> mean</strong></td>
           <td><strong><code>0.0%</code> clean false-positive rate (<code>2/2</code> controls passed)</strong></td>
         </tr>
         <tr>
-          <td><strong>Prosody-Cadence Correlation</strong></td>
+          <th scope="row"><strong>Prosody-Cadence Correlation</strong></th>
           <td><code>-0.0678</code> lexical-only &middot; <code>+0.1618</code> G2P-only</td>
           <td><strong><code>+0.5708</code> fused median (max <code>+0.7977</code>)</strong></td>
           <td><strong><code>+0.6386</code> over lexical &middot; <code>+0.4090</code> over G2P-only</strong></td>
         </tr>
         <tr>
-          <td><strong>Fused Matcher Latency</strong></td>
+          <th scope="row"><strong>Fused Matcher Latency</strong></th>
           <td><code>0.344 ms</code> cold p95 &mdash; <strong>exceeds the <code>0.20 ms</code> cold-path gate</strong></td>
           <td><strong><code>0.001 ms</code> cached p95</strong> (cached gate <code>PASS</code> &middot; combined either-path gate <code>PASS</code>)</td>
           <td><strong><code>344&times;</code> cold-to-cached reduction</strong></td>
         </tr>
         <tr>
-          <td><strong>Streaming-Avatar Seam Continuity</strong></td>
+          <th scope="row"><strong>Streaming-Avatar Seam Continuity</strong></th>
           <td>Unscored seam continuity under streamed cadence</td>
           <td><strong><code>11/11</code> smooth boundaries</strong> (worst pixel MSE <code>37.792</code>)</td>
           <td><strong>Max PCM step <code>0.0008</code></strong></td>
         </tr>
         <tr>
-          <td><strong>Live Avatar Turn-Taking &amp; Barge-In</strong></td>
+          <th scope="row"><strong>Live Avatar Turn-Taking &amp; Barge-In</strong></th>
           <td>Full-turn latency; barge-in waits for the current clip</td>
           <td><strong><code>100.3 ms</code> median TTFT &middot; barge-in cutover p50 <code>0.002 ms</code></strong></td>
           <td><strong><code>100%</code> cadence coverage &middot; barge-in plan p95 <code>0.048 ms</code></strong></td>
         </tr>
         <tr>
-          <td><strong>Prosody Cold-Path V2 Remediation (<code>200</code> replies)</strong></td>
+          <th scope="row"><strong>Prosody Cold-Path V2 Remediation (<code>200</code> replies)</strong></th>
           <td><code>0.344 ms</code> V1 cold p95 (missed <code>&lt;0.20 ms</code> gate)</td>
           <td><strong><code>0.1257 ms</code> cold p95</strong> (<code>0.1131 ms</code> median &middot; <code>0.0005 ms</code> cached p95; passes <code>&lt;0.15 ms</code> cold gate)</td>
           <td><strong><code>2.74&times;</code> cold-path speedup (<code>-63.5%</code>) &middot; Pearson <code>+0.5708</code> median / <code>+0.673</code> p95</strong></td>
         </tr>
         <tr>
-          <td><strong>Mid-Clause Barge-In &amp; <code>&lt;50 ms</code> Neutral-Listening Return</strong></td>
+          <th scope="row"><strong>Mid-Clause Barge-In &amp; <code>&lt;50 ms</code> Neutral-Listening Return</strong></th>
           <td>Unverified mid-clause interrupt seams &amp; post-speech mouth flap</td>
           <td><strong><code>9/9</code> Vision-smooth interrupt seams</strong> (<code>25%</code>/<code>50%</code>/<code>75%</code> &times; <code>3</code> clips &middot; <code>1</code> frame to <code>idle_listening</code> &middot; <code>0</code> flash)</td>
           <td><strong>Max PCM step <code>0.00064</code> (<code>&le;0.05</code> gate) &middot; <code>1.611 MB</code> <code>24 fps</code> verification reel</strong></td>
         </tr>
         <tr>
-          <td><strong>Multi-Angle Character Identity-Drift Audit (<code>Node-A</code> &middot; <code>Qwen4-35B-A3B</code>, Wave 7)</strong></td>
+          <th scope="row"><strong>Multi-Angle Character Identity-Drift Audit (<code>Node-A</code> &middot; <code>Qwen4-35B-A3B</code>, Wave 7)</strong></th>
           <td>Unscored multi-angle drift across sparse/unfiltered series</td>
           <td><strong><code>12</code> subjects &times; <code>8</code> renders = <code>96</code> live Vision pairs</strong> (<code>temp=0.0</code>, <code>seed=42</code>, <code>73,760</code> prompt / <code>6,885</code> completion tok) &middot; <strong><code>10</code> <code>lock</code> / <code>2</code> <code>review</code> / <code>0</code> <code>re-anchor</code></strong> (<code>12</code> under-sampled withheld)</td>
           <td><strong><code>94.52</code> mean identity (<code>95.83</code> cohesion) &middot; <code>95/96</code> clean &middot; <code>0.0%</code> hair/eye mismatch &amp; <code>0.0%</code> contamination</strong></td>

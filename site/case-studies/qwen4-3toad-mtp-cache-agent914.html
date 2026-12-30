@@ -196,6 +196,7 @@
     <p>The pool serves one <code>Qwen4-35B-A3B</code> MoE per node (<code>davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2</code>, <code>radiance</code> engine <code>2.5.0</code>, <code>42,790,420,480</code> weight bytes, canonical id <code>qwen4-35b-a3b-uncensored</code>) with a <code>163,840</code>-token context, <code>i8</code> KV dtype, <code>6</code> sequences per card, <code>983,040</code> simultaneous KV tokens per card and <code>18</code> concurrent fleet streams (<code>2,949,120</code> fleet KV tokens). Drafting is adaptive (<code>draft_window: adaptive</code>, <code>checkpoint_draft_window: true</code>, <code>28</code> auto slots) and thinking is off (<code>enable_thinking: false</code>), so the measured <code>reasoning_tokens: 0</code> on every sampled completion is expected rather than lucky.</p>
     <p>Two acceptance regimes must not be conflated, and publishing both is the point. The <strong>benchmark harness</strong> measured DFlash2 draft acceptance at <code>80.8%</code> on the fastest node (<code>draft_n</code> <code>198</code>, <code>160</code> accepted); the <strong>live server gauge</strong> reported MTP acceptance in the <code>42&ndash;45%</code> band across 24 samples under real mixed traffic. A benchmark's acceptance rate is a property of the workload it was handed; the only number that survives contact with production traffic is the live gauge.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: MTP Speculative Decoding on a Local 3-Node Pool"><table>
+        <caption class="tw-cap">MTP speculative decoding on the local 3-node pool: the 2026-12-05 benchmark-harness value, the 2026-12-12/13 live-gauge value, and why both are published.</caption>
       <thead>
         <tr>
           <th scope="col">MTP / Speculative Decoding Axis</th>
@@ -206,37 +207,37 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong>Draft acceptance rate</strong></td>
+          <th scope="row"><strong>Draft acceptance rate</strong></th>
           <td><code>80.8%</code> Node-A &middot; <code>74.9%</code> Node-B &middot; <code>72.2%</code> Node-C</td>
           <td><strong><code>43.61%</code> pool mean</strong> (Node-A <code>43.20%</code> &middot; Node-B <code>45.39%</code> &middot; Node-C <code>42.25%</code>)</td>
           <td>The harness runs a fixed 200-token generation; the gauge runs real sessions with a different token mix</td>
         </tr>
         <tr>
-          <td><strong>Draft proposal window</strong></td>
+          <th scope="row"><strong>Draft proposal window</strong></th>
           <td><code>draft_n</code> <code>198&ndash;297</code> per stream (single-stream <code>198/227/234</code>)</td>
           <td>Server-side <code>draft_window: adaptive</code>, <code>28</code> checkpoint slots (auto)</td>
           <td>Window size is negotiated, not fixed &mdash; a static window would over-claim on long drafts</td>
         </tr>
         <tr>
-          <td><strong>Peak decode throughput</strong></td>
+          <th scope="row"><strong>Peak decode throughput</strong></th>
           <td><code>370.6</code> tok/s peak 1-stream &middot; <code>332.0</code> tok/s fleet mean &middot; <code>1,234.9</code> tok/s 4-stream E2E</td>
           <td><code>554.2</code> tok/s peak observed live decode across the 24 samples</td>
           <td>Live peak exceeds the harness peak because the gauge samples instantaneous rate, not a per-request average</td>
         </tr>
         <tr>
-          <td><strong>Per-stream acceptance spread (4-stream run)</strong></td>
+          <th scope="row"><strong>Per-stream acceptance spread (4-stream run)</strong></th>
           <td><code>38.8&ndash;92.5%</code> across the 12 measured streams</td>
           <td>Pool mean <code>43.61%</code> under mixed traffic</td>
           <td>A single-stream number hides the spread; the same node's streams varied by more than 2&times;</td>
         </tr>
         <tr>
-          <td><strong>Queueing behaviour</strong></td>
+          <th scope="row"><strong>Queueing behaviour</strong></th>
           <td>4-stream runs: <code>4</code> concurrent, no queue measured</td>
           <td><strong>max HTTP queue depth <code>8</code></strong>, max <code>1</code> request waiting, max <code>6</code> active connections</td>
           <td>Queue depth is the first number that degrades before latency does</td>
         </tr>
         <tr>
-          <td><strong>Failure surface</strong></td>
+          <th scope="row"><strong>Failure surface</strong></th>
           <td><code>0</code> scrape errors across 3 nodes</td>
           <td><strong><code>0</code> errors</strong> in 24 samples; every sample <code>up: true</code></td>
           <td>Zero-error telemetry is a property of the sampled window, not a guarantee</td>
@@ -272,6 +273,7 @@
     <h2>Pillar 2 &mdash; Prefix / Prompt Caching and KV Accounting</h2>
     <p>Caching is where a local pool either pays for itself or does not. The prefix cache is <code>2,560</code> MiB per node with <code>prefix_resume: nearest</code> and <code>checkpoint_draft_window: true</code>; the measured payoff is on the <strong>second turn</strong> of a conversation, where the shared prompt prefix is replayed from cache instead of being re-prefilled: <code>1,327.0 ms &rarr; 123.8 ms</code>, a <code>10.7&times;</code> reduction. Prefill beyond <code>512</code> tokens (<code>long_prefill_token_threshold</code>) is the trigger that makes the cache worth having, and the client-side budget that motivates it is <code>118,000</code> tokens (<code>omp_autocompact_pct: 72</code>).</p>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Prefix / Prompt Caching and KV Accounting"><table>
+        <caption class="tw-cap">Prefix-cache and key-value accounting for the pool: each measured value with the artifact it came from.</caption>
       <thead>
         <tr>
           <th scope="col">Cache / KV Accounting Axis</th>
@@ -281,37 +283,37 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong>Pool prefix-cache hit rate (mean / range)</strong></td>
+          <th scope="row"><strong>Pool prefix-cache hit rate (mean / range)</strong></th>
           <td><strong><code>93.04%</code></strong> (Node-A <code>90.86%</code> &middot; Node-B <code>93.84%</code> &middot; Node-C <code>94.41%</code>)</td>
           <td>live gauge, 24 samples</td>
         </tr>
         <tr>
-          <td><strong>Token-level hit ratio (lifetime counters)</strong></td>
+          <th scope="row"><strong>Token-level hit ratio (lifetime counters)</strong></th>
           <td>Node-A <code>89.56%</code> &middot; Node-B <code>90.88%</code> &middot; Node-C <code>88.07%</code></td>
           <td><code>cache_hit_tokens</code> &divide; (<code>cache_hit_tokens</code> + <code>new_prompt_tokens</code>)</td>
         </tr>
         <tr>
-          <td><strong>Cumulative cached prompt tokens (Node-A)</strong></td>
+          <th scope="row"><strong>Cumulative cached prompt tokens (Node-A)</strong></th>
           <td><code>1,118,475,840</code> cached &middot; <code>130,398,703</code> new &middot; <code>25,025,055</code> output</td>
           <td>lifetime counters on the last sample</td>
         </tr>
         <tr>
-          <td><strong>KV cache occupancy (pool mean / max)</strong></td>
+          <th scope="row"><strong>KV cache occupancy (pool mean / max)</strong></th>
           <td><code>68.2%</code> mean &middot; <code>85.4%</code> observed max (Node-A)</td>
           <td>live gauge <code>kv_cache_pct</code></td>
         </tr>
         <tr>
-          <td><strong>Second-turn prefill, uncached &rarr; cached</strong></td>
+          <th scope="row"><strong>Second-turn prefill, uncached &rarr; cached</strong></th>
           <td><strong><code>1,327.0 ms &rarr; 123.8 ms</code></strong> (<code>10.7&times;</code>)</td>
           <td>benchmark config <code>turn2_cache_ms_before/after</code></td>
         </tr>
         <tr>
-          <td><strong>Prefill throughput (cold)</strong></td>
+          <th scope="row"><strong>Prefill throughput (cold)</strong></th>
           <td><code>8,320&ndash;8,688</code> tok/s cold &middot; <code>409.4</code> tok/s peak decode</td>
           <td>benchmark prefill block</td>
         </tr>
         <tr>
-          <td><strong>KV geometry</strong></td>
+          <th scope="row"><strong>KV geometry</strong></th>
           <td><code>983,040</code> tokens per card &middot; <code>2,949,120</code> fleet &middot; <code>163,840</code> max context &middot; <code>i8</code> dtype</td>
           <td>benchmark config block</td>
         </tr>
@@ -348,6 +350,7 @@
     <p>The pool is graded by a regression harness that scores three different things and refuses to blend them. <code>raw_vlm</code> is the model's own predicted box. <code>vlm_spatial_snap</code> is the production click path: the model's box snapped to the measured CDP/AT-SPI geometry by distance, with a tightest-enclosing-box rule and a bounded label-similarity bonus. <code>dom_rung0_ceiling</code> is a DOM text lookup with no model involved &mdash; a ceiling, not a model score. The gates are fixed thresholds: click floor <code>0.55</code>, click target <code>0.62</code>, max drop vs baseline <code>0.05</code>, centre floor <code>0.60</code>, IoU floor <code>0.25</code>, max IoU drop <code>0.05</code>, schema floor <code>0.95</code>, found floor <code>0.95</code>, mean latency ceiling <code>8,000 ms</code>. The drop gates compare against a pinned baseline wave (wave 9, 2026-12-06), not against the previous wave.</p>
     <p>This methodology earned two hard corrections, and both are published here because the corrections are the evidence. <strong>Leak 1 (waves 19&ndash;22):</strong> the runner's <code>snap_prediction</code> had a <code>target_dom</code> branch that resolved the target string against the measured DOM (<code>match_gt</code> semantics) and returned that box <em>as</em> the VLM's own box whenever the target string existed in the DOM. The runner's audit comment records the intended blast radius as waves 19&ndash;21; the committed artifacts show it more widely &mdash; wave 19 already scored <code>102/114</code> rows <code>pred == gt</code> (click <code>0.895</code>), and waves 20, 21 and 22 scored <code>114 of 114</code>, <code>132 of 132</code> and <code>144/144</code> &mdash; i.e. every row tautological, click <code>1.000</code>, IoU <code>0.648</code> then <code>1.000</code>. <strong>Leak 2 (waves 25&ndash;27):</strong> a later the rung-0 rescue path re-introduced the same class of GT-peek into <code>vlm_spatial_snap</code>, scoring <code>144/144</code> rows <code>1.000</code> across all three nodes for three consecutive waves; wave 28 retracted it and the primary metric is GT-blind again. Wave 23 is where the fix landed &mdash; the runner moved to <code>1.1.0</code> and scored the three metrics separately &mdash; but the artifacts it inherited still carried wave 20&ndash;22's leaked rows until wave 23's own re-measure. Leak 2 hit the <em>snap</em> metric only: the <code>raw_vlm</code> scores in waves 25&ndash;27 were already clean (<code>0.667&ndash;0.792</code> click, <code>0.408&ndash;0.471</code> IoU), which is exactly why publishing the metric split is what made the second leak visible at all. Every number in the table below is labelled with which metric it is, and the leaked rows are labelled as leaked.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Evaluation Methodology: Three Scored Metrics, Never Conflated"><table>
+        <caption class="tw-cap">Computer-use regression waves, one row per dated wave: graded rows per node, click accuracy, schema/found counts, mean IoU and mean latency, with leaked waves labelled as leaked.</caption>
       <thead>
         <tr>
           <th scope="col">Wave (date) &middot; metric</th>
@@ -360,7 +363,7 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong>Wave 9 (2026-12-06) &middot; baseline</strong></td>
+          <th scope="row"><strong>Wave 9 (2026-12-06) &middot; baseline</strong></th>
           <td><code>32</code></td>
           <td><code>0.594 / 0.594 / 0.562</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -368,7 +371,7 @@
           <td><code>1,674 / 1,335 / 1,723</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 2 (2026-12-07) &middot; snapped</strong></td>
+          <th scope="row"><strong>Wave 2 (2026-12-07) &middot; snapped</strong></th>
           <td><code>32</code> (96 rows)</td>
           <td><code>0.625 / 0.812 / 0.750</code></td>
           <td><code>0.906 / 1.000 / 1.000</code></td>
@@ -376,7 +379,7 @@
           <td><code>18,551 / 1,401 / 1,756</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 7 (2026-12-09) &middot; snapped</strong></td>
+          <th scope="row"><strong>Wave 7 (2026-12-09) &middot; snapped</strong></th>
           <td><code>38</code> (114 rows)</td>
           <td><code>0.684 / 0.684 / 0.658</code></td>
           <td><code>1.000 / 0.947 / 0.947</code></td>
@@ -384,7 +387,7 @@
           <td><code>1,511 / 1,658 / 1,628</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 19 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked (partial)</span></strong></td>
+          <th scope="row"><strong>Wave 19 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked (partial)</span></strong></th>
           <td><code>38</code> (114 rows; <code>102/114</code> rows <code>pred == gt</code>)</td>
           <td><code>0.895 / 0.895 / 0.895</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -392,7 +395,7 @@
           <td><code>1,536 / 1,066 / 2,643</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 20 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></td>
+          <th scope="row"><strong>Wave 20 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></th>
           <td><code>38</code> (114 rows; <code>114 of 114</code> rows <code>pred == gt</code>)</td>
           <td><code>1.000 / 1.000 / 1.000</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -400,7 +403,7 @@
           <td><code>1,462 / 1,050 / 1,018</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 21 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></td>
+          <th scope="row"><strong>Wave 21 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></th>
           <td><code>44</code> (132 rows; <code>132 of 132</code> rows <code>pred == gt</code>)</td>
           <td><code>1.000 / 1.000 / 1.000</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -408,7 +411,7 @@
           <td><code>2,131 / 1,462 / 1,832</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 22 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></td>
+          <th scope="row"><strong>Wave 22 (2026-12-10) &middot; <span style="color:var(--warn)">oracle-leaked</span></strong></th>
           <td><code>48</code> (144 rows; <code>144/144</code> rows <code>pred == gt</code>)</td>
           <td><code>1.000 / 1.000 / 1.000</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -416,7 +419,7 @@
           <td><code>1,620 / 1,239 / 1,996</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 23 (2026-12-10) &middot; raw_vlm</strong></td>
+          <th scope="row"><strong>Wave 23 (2026-12-10) &middot; raw_vlm</strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><code>0.646 / 0.646 / 0.625</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -424,7 +427,7 @@
           <td><code>982 / 1,152 / 2,718</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 23 (2026-12-10) &middot; vlm_spatial_snap</strong></td>
+          <th scope="row"><strong>Wave 23 (2026-12-10) &middot; vlm_spatial_snap</strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><code>0.938 / 0.938 / 0.917</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -432,7 +435,7 @@
           <td><code>982 / 1,152 / 2,718</code></td>
         </tr>
         <tr>
-          <td><strong>Wave&nbsp;25 (2026-12-10) &middot; raw_vlm <span style="color:var(--warn)">(clean raw, leaked snap)</span></strong></td>
+          <th scope="row"><strong>Wave&nbsp;25 (2026-12-10) &middot; raw_vlm <span style="color:var(--warn)">(clean raw, leaked snap)</span></strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><code>0.792 / 0.792 / 0.729</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -440,7 +443,7 @@
           <td><code>925 / 988 / 1,290</code></td>
         </tr>
         <tr>
-          <td><strong>Waves 25&ndash;27 (2026-12-10/11) &middot; vlm_spatial_snap <span style="color:var(--warn)">oracle-leaked (leak 2, retracted at wave 28)</span></strong></td>
+          <th scope="row"><strong>Waves 25&ndash;27 (2026-12-10/11) &middot; vlm_spatial_snap <span style="color:var(--warn)">oracle-leaked (leak 2, retracted at wave 28)</span></strong></th>
           <td><code>48</code> (144 rows each; <code>144/144</code> rows <code>pred == gt</code> in all three waves)</td>
           <td><code>1.000 / 1.000 / 1.000</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -448,7 +451,7 @@
           <td>see per-wave artifacts</td>
         </tr>
         <tr>
-          <td><strong>Waves 26&ndash;27 (2026-12-10/11) &middot; raw_vlm</strong></td>
+          <th scope="row"><strong>Waves 26&ndash;27 (2026-12-10/11) &middot; raw_vlm</strong></th>
           <td><code>48</code> (144 rows each)</td>
           <td>wave 26 <code>0.688 / 0.708 / 0.667</code> &middot; wave 27 <code>0.688 / 0.667 / 0.688</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -456,7 +459,7 @@
           <td>see per-wave artifacts</td>
         </tr>
         <tr>
-          <td><strong>Wave 28 (2026-12-10) &middot; raw_vlm <span style="color:var(--ok)">(clean)</span></strong></td>
+          <th scope="row"><strong>Wave 28 (2026-12-10) &middot; raw_vlm <span style="color:var(--ok)">(clean)</span></strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><code>0.625 / 0.667 / 0.688</code></td>
           <td><code>1.000 / 0.979 / 1.000</code></td>
@@ -464,7 +467,7 @@
           <td><code>1,629 / 2,306 / 1,578</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 32 (2026-12-11) &middot; raw_vlm</strong></td>
+          <th scope="row"><strong>Wave 32 (2026-12-11) &middot; raw_vlm</strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><code>0.667 / 0.667 / 0.667</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -472,7 +475,7 @@
           <td><code>1,547 / 3,330 / 3,016</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 32 (2026-12-11) &middot; vlm_spatial_snap</strong></td>
+          <th scope="row"><strong>Wave 32 (2026-12-11) &middot; vlm_spatial_snap</strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><strong><code>0.958 / 0.938 / 0.979</code></strong></td>
           <td><code>1.000 / 1.000</code></td>
@@ -480,7 +483,7 @@
           <td><code>1,547 / 3,330 / 3,016</code></td>
         </tr>
         <tr>
-          <td><strong>Wave 32 (2026-12-11) &middot; dom_rung0_ceiling</strong></td>
+          <th scope="row"><strong>Wave 32 (2026-12-11) &middot; dom_rung0_ceiling</strong></th>
           <td><code>48</code> (144 rows)</td>
           <td><code>1.000 / 1.000 / 1.000</code></td>
           <td><code>1.000 / 1.000</code></td>
@@ -495,6 +498,7 @@
     <h2>Pillar 4 &mdash; Agent914: The Agent Runtime That Consumes the Pool</h2>
     <p>Agent914 is the personal agent runtime built on top of this pool. Its service layer runs four verbs &mdash; <code>cycle</code>, <code>nudge</code>, <code>opener</code>, <code>checkin</code> &mdash; against a model served from the local pool (<code>Qwen4-35B-A3B</code> or <code>Qwen3.8</code>), reaching the pool through a 7-entry candidate endpoint list (a local router front plus node backends) and probing <code>/v1/models</code> with a 4-second timeout to pick the first live backend and model id. The design constraint is explicit in the service contract: it never sends email, never spends money, never publishes, and it is <em>a prompt, not an action</em>.</p>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Agent914: The Agent Runtime That Consumes the Pool"><table>
+        <caption class="tw-cap">Agent914 agent-runtime architecture axes, each with its measured or declared value and source.</caption>
       <thead>
         <tr>
           <th scope="col">Agent914 Architecture Axis</th>
@@ -504,67 +508,67 @@
       </thead>
       <tbody>
         <tr>
-          <td><strong>Service verbs</strong></td>
+          <th scope="row"><strong>Service verbs</strong></th>
           <td><code>cycle</code> &middot; <code>nudge</code> &middot; <code>opener</code> &middot; <code>checkin</code> &middot; <code>status</code></td>
           <td>service module usage contract</td>
         </tr>
         <tr>
-          <td><strong>Check-in windows</strong></td>
+          <th scope="row"><strong>Check-in windows</strong></th>
           <td><code>midmorning</code> (09:00&ndash;11:00) &middot; <code>afternoon</code> (13:00&ndash;16:00) &middot; <code>wrap</code> (19:00&ndash;21:00) &middot; opener window 08:00&ndash;12:00</td>
           <td><code>CHECKIN_SLOTS</code> / <code>OPEN_WINDOW</code></td>
         </tr>
         <tr>
-          <td><strong>Backend selection</strong></td>
+          <th scope="row"><strong>Backend selection</strong></th>
           <td>7 candidate endpoints &middot; <code>/v1/models</code> probe, 4 s timeout &middot; first live backend wins &middot; 180 s generation timeout</td>
           <td>endpoint tuple + probe function</td>
         </tr>
         <tr>
-          <td><strong>Model ids served</strong></td>
+          <th scope="row"><strong>Model ids served</strong></th>
           <td><code>Qwen4-35B-A3B</code> &middot; <code>Qwen3.8</code></td>
           <td><code>AGENT914_MODELS</code></td>
         </tr>
         <tr>
-          <td><strong>Service cycles since 2026-11-29</strong></td>
+          <th scope="row"><strong>Service cycles since 2026-11-29</strong></th>
           <td><strong><code>231</code> cycles</strong> (log window 2026-11-29 &rarr; 2026-12-14)</td>
           <td>service log cycle census</td>
         </tr>
         <tr>
-          <td><strong>Messages actually sent</strong></td>
+          <th scope="row"><strong>Messages actually sent</strong></th>
           <td><code>19</code> nudges &middot; <code>15</code> check-ins &middot; <code>3</code> work-start openers</td>
           <td>service log send census</td>
         </tr>
         <tr>
-          <td><strong>Suppressed by idempotency</strong></td>
+          <th scope="row"><strong>Suppressed by idempotency</strong></th>
           <td><code>182</code> nudges &ldquo;not due&rdquo; &middot; <code>29</code> nudges suppressed by the 24 h per-item cooldown &middot; <code>53</code> check-in &ldquo;already sent today&rdquo; skips (+<code>1</code> separate opener skip)</td>
           <td>service log suppression census</td>
         </tr>
         <tr>
-          <td><strong>Failure surface</strong></td>
+          <th scope="row"><strong>Failure surface</strong></th>
           <td><strong><code>3</code> WARN</strong> across the whole log (2 non-zero return codes, all recovered)</td>
           <td>service log WARN census</td>
         </tr>
         <tr>
-          <td><strong>Idempotency rules</strong></td>
+          <th scope="row"><strong>Idempotency rules</strong></th>
           <td>per-day send suppression for openers and check-ins &middot; <code>24 h</code> per-item nudge cooldown &middot; identical-prompt repeat limit <code>1</code> &middot; <code>6 h</code> global nudge gate</td>
           <td>service module constants</td>
         </tr>
         <tr>
-          <td><strong>Persona registry</strong></td>
+          <th scope="row"><strong>Persona registry</strong></th>
           <td><code>23</code> personas &middot; 14 distinct voice ids &middot; 11 distinct default styles &middot; 5 persona types (<code>business</code>, <code>comedy</code>, <code>focus</code>, <code>routing</code>, <code>therapist</code>) &middot; 8 canonical schema keys</td>
           <td>registry snapshot + schema pin test</td>
         </tr>
         <tr>
-          <td><strong>Declared schema exception</strong></td>
+          <th scope="row"><strong>Declared schema exception</strong></th>
           <td><code>1</code> declared exception: the routing persona carries two extra transport fields (<code>hostMachine</code>, <code>sshHost</code>) beyond the 8 canonical keys</td>
           <td>registry snapshot exception list</td>
         </tr>
         <tr>
-          <td><strong>Voice catalogue</strong></td>
+          <th scope="row"><strong>Voice catalogue</strong></th>
           <td><code>25</code> agent &rarr; voice mappings (reference id, emotion, speed)</td>
           <td>voice catalogue snapshot</td>
         </tr>
         <tr>
-          <td><strong>Owner-gated channels</strong></td>
+          <th scope="row"><strong>Owner-gated channels</strong></th>
           <td><code>4</code> gates, all <code>awaiting_owner</code> &middot; <code>3/8</code> escalation channels covered, <code>5</code> uncovered &middot; <code>19</code> assertions, <code>0</code> errors &middot; checklist pinned at wave 42 in <code>dry_run</code> mode</td>
           <td>coverage pin</td>
         </tr>
@@ -577,14 +581,15 @@
   <h3>Pool Budget Calculator &mdash; 3-Node Qwen4-35B-A3B Capacity Model</h3>
   <p style="font-size:13.5px;color:var(--fg2);margin:0 0 12px">Scale the measured per-node envelope. Every default is a measured value from the source artifacts; the computed outputs are arithmetic on those defaults, not new measurements.</p>
   <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Pool Budget Calculator (3-Node Capacity Model)"><table class="cs25-table">
+        <caption class="tw-cap">Inputs to the 3-node pool capacity model: the measured default and the range each input accepts.</caption>
     <thead><tr><th scope="col">Input</th><th scope="col">Default (measured)</th><th scope="col">Range</th></tr></thead>
     <tbody>
-      <tr><td><strong>Nodes in pool</strong></td><td><code>3</code></td><td><code>1&ndash;3</code></td></tr>
-      <tr><td><strong>Streams per node</strong></td><td><code>4</code> (4-stream measured run)</td><td><code>1&ndash;6</code> (<code>max_num_seqs</code>)</td></tr>
-      <tr><td><strong>Peak 1-stream decode (tok/s)</strong></td><td><code>370.6</code> (Node-A, 80.8% accept)</td><td><code>200&ndash;400</code></td></tr>
-      <tr><td><strong>4-stream aggregate E2E (tok/s/node)</strong></td><td><code>488.7</code> (Node-A)</td><td><code>300&ndash;500</code></td></tr>
-      <tr><td><strong>Prefix cache hit rate (%)</strong></td><td><code>93.04</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
-      <tr><td><strong>MTP draft acceptance (%)</strong></td><td><code>43.61</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
+      <tr><th scope="row"><strong>Nodes in pool</strong></th><td><code>3</code></td><td><code>1&ndash;3</code></td></tr>
+      <tr><th scope="row"><strong>Streams per node</strong></th><td><code>4</code> (4-stream measured run)</td><td><code>1&ndash;6</code> (<code>max_num_seqs</code>)</td></tr>
+      <tr><th scope="row"><strong>Peak 1-stream decode (tok/s)</strong></th><td><code>370.6</code> (Node-A, 80.8% accept)</td><td><code>200&ndash;400</code></td></tr>
+      <tr><th scope="row"><strong>4-stream aggregate E2E (tok/s/node)</strong></th><td><code>488.7</code> (Node-A)</td><td><code>300&ndash;500</code></td></tr>
+      <tr><th scope="row"><strong>Prefix cache hit rate (%)</strong></th><td><code>93.04</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
+      <tr><th scope="row"><strong>MTP draft acceptance (%)</strong></th><td><code>43.61</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
     </tbody>
   </table></div>
   <p style="margin:16px 0 8px"><label for="cs25-nodes">Nodes</label>

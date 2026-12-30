@@ -83,7 +83,7 @@ pre{max-width:100%;overflow-x:auto}
 </div>
 
 <h2>Node mapping — the CS 25 identity rule, re-applied</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Node mapping — the CS 25 identity rule, re-applied</caption>
 <tr><th scope="col">Label</th><th scope="col">Identity rule</th><th scope="col">Single-stream decode</th><th scope="col">Fixed-harness MTP acceptance</th></tr>
 <tr><td><strong>Node-A</strong></td><td>Highest single-stream decode</td><td><code>370.6 tok/s</code></td><td><code>80.8%</code></td></tr>
 <tr><td><strong>Node-B</strong></td><td>Second-highest</td><td><code>346.6 tok/s</code></td><td><code>74.9%</code></td></tr>
@@ -92,7 +92,7 @@ pre{max-width:100%;overflow-x:auto}
 <p>Fleet single-stream sum <code>995.9 tok/s</code>; four-stream aggregate <code>1,234.9 tok/s</code>; distributed KV budget <code>983,040 tokens/card</code> (<code>2,949,120</code> fleet-wide, i8 cache, 2,560 MiB prefix cache per node).</p>
 
 <h2>The six SLOs</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The six SLOs</caption>
 <tr><th scope="col">SLO</th><th scope="col">Definition</th><th scope="col">Node-A</th><th scope="col">Node-B</th><th scope="col">Node-C</th></tr>
 <tr><td>SLO-1</td><td>chat-path TTFT p95 ≤ 3,000 ms</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td></tr>
 <tr><td>SLO-2</td><td>TPOT p95 ≤ 30 ms</td><td>24.1 ✅</td><td><strong>42.8 ❌</strong></td><td>23.7 ✅</td></tr>
@@ -104,7 +104,7 @@ pre{max-width:100%;overflow-x:auto}
 <p>Published design decisions: SLO-1 uses the chat-path contention curve (lifetime p95 — 7,327.5 / 4,373.1 / 2,451.6 ms — is dominated by 148k ladder prefill and is reported separately); SLO-6 counts faults, not the chunked-prefill and prefix-cut <em>indicators</em> (61,185 / 3,588 / 4,843 chunks-capped events mark where long contexts were absorbed silently).</p>
 
 <h2>Latency percentiles (lifetime histograms, capture 2026-12-18)</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Latency percentiles (lifetime histograms, capture 2026-12-18)</caption>
 <tr><th scope="col">Metric</th><th scope="col">Node</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th><th scope="col">n</th></tr>
 <tr><td>TTFT (ms)</td><td>A</td><td>237.1</td><td>7,327.5</td><td>36,417.6</td><td>197,844</td></tr>
 <tr><td>TTFT (ms)</td><td>B</td><td>249.6</td><td>4,373.1</td><td>26,027.8</td><td>18,614</td></tr>
@@ -120,7 +120,7 @@ pre{max-width:100%;overflow-x:auto}
 <figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy" decoding="async" width="2700" height="828"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
 
 <h2>The concurrency curve — 5.2× aggregate vs 10.4× tail</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The concurrency curve — 5.2× aggregate vs 10.4× tail</caption>
 <tr><th scope="col">Concurrency</th><th scope="col">TTFT p50 (ms)</th><th scope="col">TTFT p95 (ms)</th><th scope="col">ITL p50 (ms)</th><th scope="col">Aggregate decode (tok/s)</th><th scope="col">Per-stream (tok/s)</th><th scope="col">Errors</th></tr>
 <tr><td>1</td><td>251.4</td><td>251.4</td><td>13.7</td><td>146.4</td><td>146.4</td><td>0</td></tr>
 <tr><td>3</td><td>306.4</td><td>713.0</td><td>15.4</td><td>419.0</td><td>139.7</td><td>0</td></tr>
@@ -130,7 +130,7 @@ pre{max-width:100%;overflow-x:auto}
 <figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy" decoding="async" width="1440" height="900"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
 
 <h2>Long-context memory scaling — 148k ladder + 156k ceiling</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Long-context memory scaling — 148k ladder + 156k ceiling</caption>
 <tr><th scope="col">Prompt tokens</th><th scope="col">TTFT (ms)</th><th scope="col">Decode (tok/s)</th><th scope="col">Needle correct</th></tr>
 <tr><td>51,761</td><td>21,032.5</td><td>107.0</td><td>✅</td></tr>
 <tr><td>77,553</td><td>31,600.8</td><td>18.6</td><td>✅</td></tr>
@@ -141,7 +141,7 @@ pre{max-width:100%;overflow-x:auto}
 <figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy" decoding="async" width="1440" height="900"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
 
 <h2>MTP speculative decoding — ceiling vs operating point vs lifetime</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>MTP speculative decoding — ceiling vs operating point vs lifetime</caption>
 <tr><th scope="col">Node</th><th scope="col">Fixed harness (2026-12-05)</th><th scope="col">Live gauge (CS 25)</th><th scope="col">Lifetime cumulative (2026-12-18)</th><th scope="col">Current gauge</th><th scope="col">Adaptive draft depth</th></tr>
 <tr><td>Node-A</td><td>80.8%</td><td>43.20%</td><td>43.21% (79.0M / 182.9M)</td><td>43.2%</td><td>5.75</td></tr>
 <tr><td>Node-B</td><td>74.9%</td><td>45.39%</td><td>47.72% (6.7M / 14.0M)</td><td>47.7%</td><td>2.0</td></tr>
@@ -151,7 +151,7 @@ pre{max-width:100%;overflow-x:auto}
 <figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy" decoding="async" width="1620" height="900"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
 
 <h2>Masked faults &amp; indicators</h2>
-<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Masked faults indicators</caption>
 <tr><th scope="col">Node</th><th scope="col">Client disconnects</th><th scope="col">Other faults</th><th scope="col">Total</th><th scope="col">Density / Mtok</th><th scope="col">Chunks-capped (indicator)</th><th scope="col">Prefix-hit cuts (indicator)</th></tr>
 <tr><td>Node-A</td><td>2,003</td><td>0</td><td>2,003</td><td>15.0</td><td>61,185</td><td>113,526</td></tr>
 <tr><td>Node-B</td><td>35</td><td>0</td><td>35</td><td>3.1</td><td>3,588</td><td>12,787</td></tr>

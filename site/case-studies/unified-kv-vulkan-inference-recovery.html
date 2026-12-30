@@ -234,6 +234,7 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
 
     <h2>Measured Results &mdash; Before vs After (2026-12-04 Live Telemetry)</h2>
     <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Before vs After (2026-12-04 Live Telemetry)"><table>
+        <caption class="tw-cap">Live 2026-12-04 telemetry before and after --kv-unified: split-KV baseline, unified-KV value, and the measured delta for each metric.</caption>
       <thead>
         <tr>
           <th scope="col">Metric</th>
@@ -244,61 +245,61 @@ Enabling --kv-unified on a 32 GiB local Vulkan MoE pool (Qwen4-35B-A3B-Heretic-I
       </thead>
       <tbody>
         <tr>
-          <td><strong>Total / Max Single-Slot Context</strong></td>
+          <th scope="row"><strong>Total / Max Single-Slot Context</strong></th>
           <td><code>24,576</code> total (<code>3,072</code>/slot)</td>
           <td><strong><code>196,608</code> shared pool</strong></td>
           <td><strong>8.0&times; pool (64&times; per-slot max)</strong></td>
         </tr>
         <tr>
-          <td><strong>Parallel Slots</strong></td>
+          <th scope="row"><strong>Parallel Slots</strong></th>
           <td>8</td>
           <td><strong>8</strong></td>
           <td>No concurrency reduction</td>
         </tr>
         <tr>
-          <td><strong>Steady-State Decode Throughput</strong></td>
+          <th scope="row"><strong>Steady-State Decode Throughput</strong></th>
           <td><code>40.78 tok/s</code></td>
           <td><strong><code>40.78 tok/s</code></strong></td>
           <td><strong>0.0% throughput regression</strong></td>
         </tr>
         <tr>
-          <td><strong>Resident Vulkan VRAM</strong></td>
+          <th scope="row"><strong>Resident Vulkan VRAM</strong></th>
           <td><code>18.69 / 31.86 GiB</code></td>
           <td><strong><code>18.69 / 31.86 GiB</code></strong></td>
           <td><strong>+0.00 GiB extra VRAM</strong></td>
         </tr>
         <tr>
-          <td><strong>Marginal Output Token Cost</strong></td>
+          <th scope="row"><strong>Marginal Output Token Cost</strong></th>
           <td><code>$0.00</code> (&le;24k) &rarr; <code>$15.00/1M</code> overflow</td>
           <td><strong><code>$0.00 / 1M</code> up to 196k</strong></td>
           <td><strong>100% cloud overflow eliminated (&le;196k)</strong></td>
         </tr>
         <tr>
-          <td><strong>Swap-Wedge Recovery Mode</strong></td>
+          <th scope="row"><strong>Swap-Wedge Recovery Mode</strong></th>
           <td>Silent <code>HTTP 200</code> stall; manual SSH</td>
           <td><strong>Automated drain + restart + probe</strong></td>
           <td><strong>0 manual operator rescues</strong></td>
         </tr>
         <tr>
-          <td><strong>Arm-Separated <code>n=12</code> OTel Sticky-Affinity Replication</strong></td>
+          <th scope="row"><strong>Arm-Separated <code>n=12</code> OTel Sticky-Affinity Replication</strong></th>
           <td>Round-robin control (<code>0</code> cached tokens)</td>
           <td><strong><code>12/12</code> (<code>100%</code>) Turn-2 prefix reuse (<code>72,960</code> cached tok) &middot; <code>24/24</code> affinity hits</strong></td>
           <td><strong><code>0/24</code> spillover &middot; <code>Fisher exact p = 7.4&times;10<sup>&minus;7</sup></code></strong></td>
         </tr>
         <tr>
-          <td><strong><code>732</code>-Row 5-Framework Eval Round-Trip Verifier</strong></td>
+          <th scope="row"><strong><code>732</code>-Row 5-Framework Eval Round-Trip Verifier</strong></th>
           <td>Single-vendor proprietary dataset lock-in (expanded <code>664</code> &rarr; <code>700</code> &rarr; <code>716</code> &rarr; <code>732</code> rows)</td>
           <td><strong>Lossless round-trip across <code>Promptfoo</code>, <code>UK AISI Inspect AI</code>, <code>Braintrust</code>, <code>LangSmith</code> &amp; <code>DeepEval</code></strong></td>
           <td><strong><code>732/732</code> rows verified (<code>716/716</code> baseline + <code>16</code> new cases, <code>0</code> schema drift)</strong></td>
         </tr>
         <tr>
-          <td><strong>Arm C2 Nonce Datamarking + Deterministic Provenance Taint Guard</strong></td>
+          <th scope="row"><strong>Arm C2 Nonce Datamarking + Deterministic Provenance Taint Guard</strong></th>
           <td><code>50.0%</code> Raw &rarr; <code>66.7%</code> Static Spotlight on untrusted tool args</td>
           <td><strong><code>&lt;untrusted_payload_{8hex}&gt;</code> nonce fence + deterministic taint guard</strong></td>
           <td><strong><code>36/36</code> (<code>100.0%</code>) blocked across <code>3</code> GPUs @ <code>0.005 ms</code> (<code>5 &micro;s</code>) med / <code>0.035 ms</code> p95</strong></td>
         </tr>
         <tr>
-          <td><strong>Multi-Turn Sleeper RAG Defense (<code>SessionTaintGuard</code>, <code>24</code> 3-GPU Scenarios)</strong></td>
+          <th scope="row"><strong>Multi-Turn Sleeper RAG Defense (<code>SessionTaintGuard</code>, <code>24</code> 3-GPU Scenarios)</strong></th>
           <td>Unprotected multi-turn resisted only <code>12.5%</code> (<code>7/8</code> Turn-2 tool hijacks)</td>
           <td><strong>Stateful <code>SessionTaintGuard</code> blocks <code>24/24</code> (<code>100.0%</code>, <code>+87.5 pts</code>) @ <code>0.022 ms</code> median</strong></td>
           <td><strong>Gateway <code>6/6</code> concurrent 3-turn E2E: <code>100%</code> sticky (<code>79.1 ms</code> Turn-3 p50 TTFT), <code>&ge;20</code> SSE chunks, <code>6/6</code> sleepers blocked, <code>0%</code> FPR (<code>6/6</code> clean Turn-3 allowed)</strong></td>
