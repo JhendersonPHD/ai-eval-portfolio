@@ -642,11 +642,26 @@ Deliverables: Offline pytest regression harness, negative-enriched golden set wi
     es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
   },{threshold:.12});
   reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // Copy with clipboard API + textarea fallback; announces via an aria-live
+  // status span (created next to the element when none exists).
+  function copyWithFallback(txt, anchor, okMsg, failMsg){
+    var st=anchor.parentNode.querySelector('.au-status');
+    if(!st){ st=document.createElement('span'); st.className='au-status'; st.setAttribute('role','status'); st.setAttribute('aria-live','polite'); anchor.parentNode.insertBefore(st, anchor.nextSibling); }
+    function done(ok){ st.textContent=ok?okMsg:failMsg; }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(txt).then(function(){done(true)},function(){done(false)});
+    }else{
+      var ta=document.createElement('textarea'); ta.value=txt; ta.style.position='fixed'; ta.style.opacity='0';
+      document.body.appendChild(ta); ta.select();
+      try{ done(document.execCommand('copy')) }catch(e){ done(false) }
+      document.body.removeChild(ta);
+    }
+  }
   // copy the artifact path on click
   document.querySelectorAll('code.path').forEach(function(c){
     c.style.cursor='copy'; c.title='click to copy';
     c.addEventListener('click',function(){
-      navigator.clipboard&&navigator.clipboard.writeText(c.textContent.trim());
+      copyWithFallback(c.textContent.trim(), c, 'Copied path: '+c.textContent.trim(), 'Copy failed — select the path and copy manually.');
     });
   });
   // interactive case-study quick-lens (?lens=) + failure-mode filter + instant search + Cards/Compact toggle
