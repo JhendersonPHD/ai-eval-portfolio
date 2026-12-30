@@ -719,11 +719,21 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
       vidEl.controls=true;
       vidEl.playsInline=true;
       vidEl.preload='none';
+      vidEl.setAttribute('width','1280');
+      vidEl.setAttribute('height','720');
+      vidEl.style.aspectRatio='1280/720';
       vidEl.poster='media/PORTFOLIO-INTRO-VIDEO-2026-12-10-poster.webp';
       var srcNode=document.createElement('source');
       srcNode.src=introSrc;
       srcNode.type='video/mp4';
       vidEl.appendChild(srcNode);
+      var capNode=document.createElement('track');
+      capNode.kind='captions';
+      capNode.srclang='en';
+      capNode.label='English';
+      capNode.default=true;
+      capNode.src='media/captions/'+introSrc.split('/').pop().replace(/\.mp4$/,'')+'.en.vtt';
+      vidEl.appendChild(capNode);
       stage.appendChild(vidEl);
     }
     svgStage=mkEl('div');
