@@ -66,13 +66,31 @@ pip install judge-drift-check          # or: uv tool install judge-drift-check
 ```bash
 # 1. Check installed version (`judge-drift-check 0.4.0`)
 judge-drift-check --version
+```
 
+## Expected output — step 2 (fixture, rc=2)
+
+```bash
 # 2. Run the bundled demo fixture (no setup, proves the install works; rc=2)
 judge-drift-check --fixture --out report.html
+```
 
+```text
+BLOCK: 11 swap pairs, 4 flips (36.4%), alpha 0.421 unreliable, mean kappa 0.430, rubric max-delta 0.921, verbosity signals 1 | score 204 | report report.html
+```
+
+## Expected output — step 3 (bootstrap, rc=2)
+
+```bash
 # 3. Add deterministic bootstrap 95% CIs for alpha and kappa (rc=2)
 judge-drift-check --fixture --out report.html --bootstrap 200
+```
 
+```text
+BLOCK: 11 swap pairs, 4 flips (36.4%), alpha 0.421 unreliable, alpha 95% CI [-0.250, 1.000], mean kappa 0.430, rubric max-delta 0.921, verbosity signals 1 | score 214 | report report.html
+```
+
+```bash
 # 3b. Compact zero-CDN agreement summary chart (forest plot + CI whiskers, rc=2)
 judge-drift-check --fixture --summary-out summary.html --bootstrap 200
 
