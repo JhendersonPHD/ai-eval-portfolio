@@ -127,6 +127,7 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var on=(b.getAttribute('data-lens')===activeLens);
         b.classList.toggle('active',on);
         b.setAttribute('aria-pressed',on?'true':'false');
+        b.setAttribute('aria-label','Filter: '+(b.getAttribute('data-lens')||'all')+', '+(on?'active':'not active'));
       });
     }
     function applyStudyFilter(){
@@ -174,6 +175,14 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
       }
       if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length+' studies';}
       var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q||activeCat!=='all');
+      if(fcount&&shown===0&&isFiltered){
+        var parts=[];
+        if(activeLens!=='all'){parts.push('lens: '+activeLens);}
+        if(activeFm!=='all'){parts.push('failure mode: '+activeFm);}
+        if(activeCat!=='all'){parts.push('category: '+activeCat);}
+        if(q){parts.push('search: "'+q+'"');}
+        fcount.textContent='No studies match '+parts.join(', ')+'. Clear a filter or search term to see all '+fcards.length+' studies.';
+      }
       var shownFlags=0;
       fflags.forEach(function(fl){
         var key=fl.getAttribute('data-flagship')||'';
