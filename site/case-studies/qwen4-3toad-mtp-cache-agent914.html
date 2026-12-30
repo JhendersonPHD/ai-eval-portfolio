@@ -195,7 +195,7 @@
     <h2>Pillar 1 &mdash; MTP Speculative Decoding on a Local 3-Node Pool</h2>
     <p>The pool serves one <code>Qwen4-35B-A3B</code> MoE per node (<code>davetha/Qwen4-35B-A3B-Uncensored-Radiance-IQ4R-V4-DFlash2</code>, <code>radiance</code> engine <code>2.5.0</code>, <code>42,790,420,480</code> weight bytes, canonical id <code>qwen4-35b-a3b-uncensored</code>) with a <code>163,840</code>-token context, <code>i8</code> KV dtype, <code>6</code> sequences per card, <code>983,040</code> simultaneous KV tokens per card and <code>18</code> concurrent fleet streams (<code>2,949,120</code> fleet KV tokens). Drafting is adaptive (<code>draft_window: adaptive</code>, <code>checkpoint_draft_window: true</code>, <code>28</code> auto slots) and thinking is off (<code>enable_thinking: false</code>), so the measured <code>reasoning_tokens: 0</code> on every sampled completion is expected rather than lucky.</p>
     <p>Two acceptance regimes must not be conflated, and publishing both is the point. The <strong>benchmark harness</strong> measured DFlash2 draft acceptance at <code>80.8%</code> on the fastest node (<code>draft_n</code> <code>198</code>, <code>160</code> accepted); the <strong>live server gauge</strong> reported MTP acceptance in the <code>42&ndash;45%</code> band across 24 samples under real mixed traffic. A benchmark's acceptance rate is a property of the workload it was handed; the only number that survives contact with production traffic is the live gauge.</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: MTP Speculative Decoding on a Local 3-Node Pool"><table>
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: MTP Speculative Decoding on a Local 3-Node Pool"><div class="tw" tabindex="0"><table>
         <caption class="tw-cap">MTP speculative decoding on the local 3-node pool: the 2026-12-05 benchmark-harness value, the 2026-12-12/13 live-gauge value, and why both are published.</caption>
       <thead>
         <tr>
@@ -243,7 +243,7 @@
           <td>Zero-error telemetry is a property of the sampled window, not a guarantee</td>
         </tr>
       </tbody>
-    </table></div>
+    </table></div></div>
 
     <figure class="arch-box">
   <svg viewBox="0 0 800 214" role="img" aria-label="Measured prefix-cache hit rate and MTP speculative acceptance per node across 24 live telemetry samples">
@@ -272,7 +272,7 @@
 
     <h2>Pillar 2 &mdash; Prefix / Prompt Caching and KV Accounting</h2>
     <p>Caching is where a local pool either pays for itself or does not. The prefix cache is <code>2,560</code> MiB per node with <code>prefix_resume: nearest</code> and <code>checkpoint_draft_window: true</code>; the measured payoff is on the <strong>second turn</strong> of a conversation, where the shared prompt prefix is replayed from cache instead of being re-prefilled: <code>1,327.0 ms &rarr; 123.8 ms</code>, a <code>10.7&times;</code> reduction. Prefill beyond <code>512</code> tokens (<code>long_prefill_token_threshold</code>) is the trigger that makes the cache worth having, and the client-side budget that motivates it is <code>118,000</code> tokens (<code>omp_autocompact_pct: 72</code>).</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Prefix / Prompt Caching and KV Accounting"><table>
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Prefix / Prompt Caching and KV Accounting"><div class="tw" tabindex="0"><table>
         <caption class="tw-cap">Prefix-cache and key-value accounting for the pool: each measured value with the artifact it came from.</caption>
       <thead>
         <tr>
@@ -318,7 +318,7 @@
           <td>benchmark config block</td>
         </tr>
       </tbody>
-    </table></div>
+    </table></div></div>
     <p>A cache hit rate is meaningless without a denominator, and a gauge that reports a percentage without one invites the reader to assume the percentage is of requests. It is not: it is the server's own counter pair, and the same artifact also carries <code>new_prompt_tokens</code>, so both the request-shaped and the token-shaped readings can be recomputed. Both are published above. The gap between the two readings &mdash; <code>93.04%</code> on the gauge counter pair versus <code>88.07&ndash;90.88%</code> on the lifetime token ratio &mdash; is itself the honest number.</p>
 
     <figure class="arch-box">
@@ -349,7 +349,7 @@
     <h2>Pillar 3 &mdash; Evaluation Methodology: Three Scored Metrics, Never Conflated</h2>
     <p>The pool is graded by a regression harness that scores three different things and refuses to blend them. <code>raw_vlm</code> is the model's own predicted box. <code>vlm_spatial_snap</code> is the production click path: the model's box snapped to the measured CDP/AT-SPI geometry by distance, with a tightest-enclosing-box rule and a bounded label-similarity bonus. <code>dom_rung0_ceiling</code> is a DOM text lookup with no model involved &mdash; a ceiling, not a model score. The gates are fixed thresholds: click floor <code>0.55</code>, click target <code>0.62</code>, max drop vs baseline <code>0.05</code>, centre floor <code>0.60</code>, IoU floor <code>0.25</code>, max IoU drop <code>0.05</code>, schema floor <code>0.95</code>, found floor <code>0.95</code>, mean latency ceiling <code>8,000 ms</code>. The drop gates compare against a pinned baseline wave (wave 9, 2026-12-06), not against the previous wave.</p>
     <p>This methodology earned two hard corrections, and both are published here because the corrections are the evidence. <strong>Leak 1 (waves 19&ndash;22):</strong> the runner's <code>snap_prediction</code> had a <code>target_dom</code> branch that resolved the target string against the measured DOM (<code>match_gt</code> semantics) and returned that box <em>as</em> the VLM's own box whenever the target string existed in the DOM. The runner's audit comment records the intended blast radius as waves 19&ndash;21; the committed artifacts show it more widely &mdash; wave 19 already scored <code>102/114</code> rows <code>pred == gt</code> (click <code>0.895</code>), and waves 20, 21 and 22 scored <code>114 of 114</code>, <code>132 of 132</code> and <code>144/144</code> &mdash; i.e. every row tautological, click <code>1.000</code>, IoU <code>0.648</code> then <code>1.000</code>. <strong>Leak 2 (waves 25&ndash;27):</strong> a later the rung-0 rescue path re-introduced the same class of GT-peek into <code>vlm_spatial_snap</code>, scoring <code>144/144</code> rows <code>1.000</code> across all three nodes for three consecutive waves; wave 28 retracted it and the primary metric is GT-blind again. Wave 23 is where the fix landed &mdash; the runner moved to <code>1.1.0</code> and scored the three metrics separately &mdash; but the artifacts it inherited still carried wave 20&ndash;22's leaked rows until wave 23's own re-measure. Leak 2 hit the <em>snap</em> metric only: the <code>raw_vlm</code> scores in waves 25&ndash;27 were already clean (<code>0.667&ndash;0.792</code> click, <code>0.408&ndash;0.471</code> IoU), which is exactly why publishing the metric split is what made the second leak visible at all. Every number in the table below is labelled with which metric it is, and the leaked rows are labelled as leaked.</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Evaluation Methodology: Three Scored Metrics, Never Conflated"><table>
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Evaluation Methodology: Three Scored Metrics, Never Conflated"><div class="tw" tabindex="0"><table>
         <caption class="tw-cap">Computer-use regression waves, one row per dated wave: graded rows per node, click accuracy, schema/found counts, mean IoU and mean latency, with leaked waves labelled as leaked.</caption>
       <thead>
         <tr>
@@ -491,13 +491,13 @@
           <td><code>1,547 / 3,330 / 3,016</code></td>
         </tr>
       </tbody>
-    </table></div>
+    </table></div></div>
     <p>Four notes the table forces. First, the rows per node grew <code>32 &rarr; 38 &rarr; 44 &rarr; 48</code> across the window, so the improved numbers were measured on a <em>larger</em> denominator, not a smaller one. Second, the leaked rows are published <em>because</em> they were wrong: waves 19&ndash;22 and 25&ndash;27 are in this table as evidence, and hiding them would hide the methodology's own two corrections. Third, the honest post-fix raw-model number is stable in a narrow band &mdash; wave 28 (<code>0.625&ndash;0.688</code>) and wave 32 (<code>0.667</code> on all three nodes) &mdash; and the <em>snap</em> metric sits at <code>0.938&ndash;0.979</code>; the gain is in the snap, which is a routing and geometry win, not a model win, and claiming otherwise would be the exact mistake this harness exists to catch. Fourth, the leak census is mechanical, not editorial: it is the fraction of graded rows whose predicted box is byte-identical to the ground-truth box, recomputed from the committed artifacts. A wave that reports <code>1.000</code> click with <code>1.000</code> IoU on every row is not a model result, it is a shortcut, and the harness now says so.</p>
     <p>The same pool also runs a long-horizon consensus sweep over generated media: <code>822</code> images discovered, <code>39,341</code> inspected across <code>45</code> cycles, per-node completed <code>12,617 / 13,325 / 13,399</code>, verdicts <code>18,182</code> pass / <code>20,431</code> review / <code>728</code> quarantine, <code>13</code> errors, and <code>97.23%</code> cross-node agreement over <code>866</code> unique images covered by all three nodes (<code>386</code> unanimous pass, <code>34</code> consensus quarantine).</p>
 
     <h2>Pillar 4 &mdash; Agent914: The Agent Runtime That Consumes the Pool</h2>
     <p>Agent914 is the personal agent runtime built on top of this pool. Its service layer runs four verbs &mdash; <code>cycle</code>, <code>nudge</code>, <code>opener</code>, <code>checkin</code> &mdash; against a model served from the local pool (<code>Qwen4-35B-A3B</code> or <code>Qwen3.8</code>), reaching the pool through a 7-entry candidate endpoint list (a local router front plus node backends) and probing <code>/v1/models</code> with a 4-second timeout to pick the first live backend and model id. The design constraint is explicit in the service contract: it never sends email, never spends money, never publishes, and it is <em>a prompt, not an action</em>.</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Agent914: The Agent Runtime That Consumes the Pool"><table>
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Agent914: The Agent Runtime That Consumes the Pool"><div class="tw" tabindex="0"><table>
         <caption class="tw-cap">Agent914 agent-runtime architecture axes, each with its measured or declared value and source.</caption>
       <thead>
         <tr>
@@ -573,14 +573,14 @@
           <td>coverage pin</td>
         </tr>
       </tbody>
-    </table></div>
+    </table></div></div>
     <p>The architectural claim this study makes about Agent914 is narrow and testable: <strong>it is a prompt-producing loop with explicit idempotency and an explicit owner boundary</strong>, and its correctness evidence is the log census above rather than a subjective claim that the agent is helpful. The <code>182</code> not-due plus <code>29</code> cooldown-suppressed nudges (211 total) matter as much as the 19 sent ones: an agent that fires every cycle would look busier and be worse. The <code>54</code> check-in skips are the same discipline on a different verb. The persona system is snapshotted separately so that the failover rung can apply the same voice to the same agent id regardless of which node answers.</p>
 
     
 <div class="cs25-sim">
   <h3>Pool Budget Calculator &mdash; 3-Node Qwen4-35B-A3B Capacity Model</h3>
   <p style="font-size:13.5px;color:var(--fg2);margin:0 0 12px">Scale the measured per-node envelope. Every default is a measured value from the source artifacts; the computed outputs are arithmetic on those defaults, not new measurements.</p>
-  <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Pool Budget Calculator (3-Node Capacity Model)"><table class="cs25-table">
+  <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Pool Budget Calculator (3-Node Capacity Model)"><div class="tw" tabindex="0"><table class="cs25-table">
         <caption class="tw-cap">Inputs to the 3-node pool capacity model: the measured default and the range each input accepts.</caption>
     <thead><tr><th scope="col">Input</th><th scope="col">Default (measured)</th><th scope="col">Range</th></tr></thead>
     <tbody>
@@ -591,7 +591,7 @@
       <tr><th scope="row"><strong>Prefix cache hit rate (%)</strong></th><td><code>93.04</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
       <tr><th scope="row"><strong>MTP draft acceptance (%)</strong></th><td><code>43.61</code> (pool mean)</td><td><code>0&ndash;100</code></td></tr>
     </tbody>
-  </table></div>
+  </table></div></div>
   <p style="margin:16px 0 8px"><label for="cs25-nodes">Nodes</label>
      <input id="cs25-nodes" type="range" min="1" max="3" step="1" value="3">
      <label for="cs25-streams">Streams / node</label>

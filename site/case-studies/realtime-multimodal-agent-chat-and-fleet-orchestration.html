@@ -182,7 +182,7 @@
 
     <h2>Pillar 2 &mdash; Dedicated 32 GB GPU 4-Step DiT Video Pipeline</h2>
     <p>A dedicated 32 GB R9700 compute node (<code>GPU-Node-D</code>) executes 4-step Diffusion Transformer synthesis (<code>SoulX-FlashHead</code> lite) across <code>16</code> pre-encoded persona latent caches inside <code>5.023 GiB</code> allocated (<code>6.477 GiB</code> reserved) VRAM. Measured steady streaming performance reaches <strong><code>37.05</code> FPS</strong> with <strong><code>647.7 ms</code> steady chunk</strong> and <strong><code>672.7 ms</code> first-chunk</strong> turnaround, while the primary display/edge workstation GPU remains at <strong><code>0%</code> compute load</strong>.</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Dedicated 32 GB GPU 4-Step DiT Video Pipeline"><table class="cs26-table">
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Dedicated 32 GB GPU 4-Step DiT Video Pipeline"><div class="tw" tabindex="0"><table class="cs26-table">
         <caption class="tw-cap">The 4-step diffusion-transformer video pipeline stage by stage: baseline bottleneck, isolated architecture, and the measured improvement.</caption>
       <thead><tr><th scope="col">Pipeline Stage</th><th scope="col">Baseline Bottleneck</th><th scope="col">Isolated Architecture</th><th scope="col">Measured Improvement</th></tr></thead>
       <tbody>
@@ -191,13 +191,13 @@
         <tr><th scope="row"><strong>DiT Avatar Video</strong></th><td>Shared workstation GPU contention</td><td>Dedicated <code>GPU-Node-D</code> 4-step DiT + preloaded latents</td><td><strong><code>37.05 FPS</code></strong> (<code>647.7 ms</code> chunk, <code>5.023 GiB</code> VRAM)</td></tr>
         <tr><th scope="row"><strong>Fleet Orchestration</strong></th><td>Unpaced cron retries &amp; micro-test churn loops</td><td>26-slot heterogeneous router + 8 paused anti-loop slots</td><td><code>0</code> background interactive burn; daily parity enforced</td></tr>
       </tbody>
-    </table></div>
+    </table></div></div>
 
     
     <section class="lat-block" id="latency-budget" aria-labelledby="lat-heading">
       <h2 class="lat-h" id="lat-heading">Turn Latency Budget &mdash; Stage by Stage</h2>
       <p class="lat-sub">Where the milliseconds of one spoken turn actually go, measured per stage on the isolated pipeline. Sums the same defaults the simulator below drives; <strong>excludes upstream LLM TTFT and network RTT</strong> (see limitations).</p>
-      <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Turn Latency Budget — Stage by Stage"><table class="lat-table">
+      <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table: Turn Latency Budget — Stage by Stage"><div class="tw" tabindex="0"><table class="lat-table">
         <caption class="lat-cap">Per-stage latency budget of one real-time multimodal turn (speech in &rarr; first avatar frame out), measured 2026-12 on GPU-Node-T (CUDA STT), GPU-Node-D (32 GB DiT) and streaming HTTP TTS.</caption>
         <thead><tr><th scope="col">Stage</th><th scope="col">Before (shared / naive path)</th><th scope="col">Isolated pipeline (measured)</th><th scope="col">Compute cost</th><th scope="col">Source</th></tr></thead>
         <tbody>
@@ -207,7 +207,7 @@
           <tr><th scope="row">Avatar steady-state chunk</th><td>Sub-real-time under contention</td><td><code>647.7 ms</code> per chunk = <strong><code>37.05</code> FPS</strong> sustained</td><td>Display GPU stays at <code>0%</code> compute</td><td><code>case-study-26-&#8230;-fleet-orchestration.md</code></td></tr>
           <tr class="lat-derived"><th scope="row">End-to-end turn (STT + TTS + 1st chunk)</th><td>&ge; <code>2,667.1 ms</code> before STT alone lands</td><td><code>144.0 + 275 + 672.7 = 1,091.7 ms</code> &mdash; <strong>derived sum, not a direct measurement</strong></td><td>Three isolated planes, no cross-modality stall</td><td>Arithmetic on the rows above; see simulator</td></tr>
         </tbody>
-      </table></div>
+      </table></div></div>
       <p class="lat-note">Baseline TTS figures (blob wait, 275 ms TTFA) come from the CS 24 streaming-voice study running the same Fish Audio endpoint; STT and DiT figures come from the CS 26 study artifact. Stage times are single-sample medians for a 5.01 s clean utterance &mdash; not diarization WER, not unbuffered network delivery, and not inclusive of LLM time-to-first-token.</p>
     </section>
 <div class="cs26-sim">
