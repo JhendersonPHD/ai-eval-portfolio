@@ -38,7 +38,7 @@ def test_standalone_footnote_matches_four_pages():
 def test_standalone_expect_and_commands_match():
     import html as _html
     text = _html.unescape((ROOT / "site/recruiter-benchmark-card.html").read_text(encoding="utf-8"))
-    assert "SUMMARY: 3 not-reproducible · 14 reproduced" in text
+    assert "SUMMARY: 5 not-reproducible · 14 reproduced" in text
     assert "498 passed (0 failed, 0 network calls)" in text
     for cmd in ("python3 run_all_benchmarks.py --summary",
                "pytest -q && pytest -q matcher-bench/tests",

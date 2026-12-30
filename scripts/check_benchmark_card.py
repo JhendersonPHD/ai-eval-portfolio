@@ -142,6 +142,24 @@ def check_root(root, live=None):
         if stale:
             for page in results:
                 results[page].append(f"footnote collect-count {stale} is stale: live collect is {want[0]} in tests/ + {want[1]} in matcher-bench/tests")
+    standalone = root / "site/recruiter-benchmark-card.html"
+    if standalone.exists():
+        try:
+            if str(Path(__file__).resolve().parent) not in sys.path:
+                sys.path.insert(0, str(Path(__file__).resolve().parent))
+            from check_recruiter_benchmark_card import check_page as check_standalone
+            results["site/recruiter-benchmark-card.html"] = check_standalone(
+                standalone.read_text(encoding="utf-8"),
+                (root / "site/index.html").read_text(encoding="utf-8"))
+        except ImportError:
+            results["site/recruiter-benchmark-card.html"] = ["check_recruiter_benchmark_card import failed"]
+        if live is not None:
+            m = COUNT_RE.search(standalone.read_text(encoding="utf-8"))
+            if m and m.groups()[:2] != (f"{live[0]:,}", str(live[1])):
+                results["site/recruiter-benchmark-card.html"].append(
+                    f"footnote collect-count {m.groups()[:2]} is stale: live collect is {live[0]:,} in tests/ + {live[1]} in matcher-bench/tests")
+    else:
+        results["site/recruiter-benchmark-card.html"] = ["file missing"]
     for rel in check_commands(root):
         for page in results:
             results[page].append(f"card command path missing: {rel}")
