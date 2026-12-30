@@ -67,8 +67,11 @@ def check_page(text):
             issues.append("no dated Footnote within 8000 chars after first <pre> command block")
     for pm in PRE_RE.finditer(card):
         tail = card[pm.end():pm.end() + 1200]
-        if "Expect:" not in tail:
-            issues.append("no Expect line within 1200 chars after a <pre> command block")
+        if not re.search(r"Expect:\s+(?:<code>[^<]|[^<])", tail):
+            issues.append("no non-empty Expect line within 1200 chars after a <pre> command block")
+    first_pre = PRE_RE.search(card)
+    if first_pre and "SUMMARY:" not in card[first_pre.end():first_pre.end() + 1200]:
+        issues.append("no SUMMARY Expect within 1200 chars after first <pre> command block")
     if "498 passed (0 failed, 0 network calls)" not in card:
         issues.append("Expect 498 passed line missing")
     for leak in ("GlassThorn", "192.168.", "10.0.", "172.16."):
