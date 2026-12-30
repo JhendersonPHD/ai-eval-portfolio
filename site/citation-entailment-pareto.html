@@ -59,8 +59,8 @@
 
   <section class="exec-summary" aria-labelledby="exec">
     <h2 id="exec">Executive Summary</h2>
-    <p>A search/RAG answer is only as good as the claims it cites — and <em>more retrieved context is not automatically better context</em>. This study fixes a deterministic lexical-entailment proxy over 4 cached queries (32 passages). It scores 24 claims (16 gold, 8 planted) at depths d=1..8, and traces the accuracy–latency–token Pareto frontier. Stdlib-only, deterministic: two builds are byte-identical (md5 <code>5f1caeabc62c09663bda5f7327c2038c</code>).</p>
-    <p><strong>What:</strong> A deterministic lexical-entailment proxy scores 24 claims (16 gold, 8 planted) at depths d=1..8 over 4 cached queries, tracing the Pareto frontier.</p>
+    <p><strong>Bottom line:</strong> More retrieval depth is not automatically better context — depths 2–4 pay +64% latency for no accuracy gain, and gold recall reaches 1.0 only at d=8.</p>
+    <p><strong>What:</strong> A deterministic lexical-entailment proxy over 4 cached queries (32 passages) scores 24 claims (16 gold, 8 planted) at depths d=1..8, tracing the accuracy–latency–token Pareto frontier. Stdlib-only and deterministic: two builds are byte-identical (md5 <code>5f1caeabc62c09663bda5f7327c2038c</code>).</p>
     <p><strong>Evidence:</strong> Gold recall reaches 1.0 only at d=8; frontier skips d2–d4; unsupported-claim floor bottoms at 8/24 = 0.3333.</p>
     <p><strong>So what:</strong> Depths 2–4 pay +64% latency for no accuracy gain.</p>
     <p><strong>Boundary:</strong> Lexical proxy, 4 cached queries, stdlib-only; not neural or live search.</p>
