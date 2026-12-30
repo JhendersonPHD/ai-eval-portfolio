@@ -560,6 +560,14 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
       }
     });
   });
+  // skip-link: make <main id="main"> focusable so keyboard focus lands
+  // (and stays visible via style.css main[id=main]:focus) instead of
+  // dropping to <body> on every one of the 46 skip-link pages.
+  var mainEl=document.querySelector('main#main');
+  if(mainEl&&!mainEl.hasAttribute('tabindex')){ mainEl.setAttribute('tabindex','-1'); }
+  document.querySelectorAll('a.skip-link[href="#main"]').forEach(function(link){
+    link.addEventListener('click',function(){ if(mainEl){ mainEl.focus({preventScroll:true}); } });
+  });
 })();
 
 
@@ -658,8 +666,8 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
     var introMeta=introHost.getAttribute('data-intro-meta')||'90.0s · 5 chapters · storyboard preview';
     var CHAPTERS=[
       {id:'ch1',range:'0:00-0:15',start:0,end:15,label:'Thesis & Scale',title:'01 · Staff/Principal AI Eval Thesis & Proof-by-Files',
-       copy:'Every claim traces to a runnable offline script or committed run artifact. 3,638 sessions and 389,669 messages across 20 lanes — with all 3 aggregate-only stubs (CS 01, CS 02, CS 04) disclosed honestly. Intro Scenes S1 (88/100 ACCEPT) & S2 (85/100 ACCEPT, drift none) passed Qwen4-35B-A3B Vision QA.',
-       kpis:[['36 Studies (3 Stubs)','CS 01-36 denominator disclosed'],['14/14 Byte-Identical','run_all_benchmarks.py --summary'],['498 Offline Checks','zero-credential pytest checks (not findings)']],
+       copy:'Every claim traces to a runnable offline script or committed run artifact. 3,638 sessions and 389,669 messages across 20 lanes — with all 5 aggregate-only stubs (CS 01, CS 02, CS 04, CS 05, CS 06) disclosed honestly. Intro Scenes S1 (88/100 ACCEPT) & S2 (85/100 ACCEPT, drift none) passed Qwen4-35B-A3B Vision QA.',
+       kpis:[['36 Studies (5 Stubs)','CS 01-36 denominator disclosed'],['14/14 Byte-Identical','run_all_benchmarks.py --summary'],['498 Offline Checks','zero-credential pytest checks (not findings)']],
        bars:[{label:'Offline Harnesses Repro',v:100,valText:'14/14 byte-identical',tone:'ok'},{label:'Case Studies With Artifact',v:100,valText:'36/36 (3 stubs noted)',tone:'ok'},{label:'CI Suite Determinism',v:100,valText:'498/498 pass (0 keys)',tone:'accent'}],
        links:[['60s Proof Matrix','proof-matrix.html'],['2026 Recruiter Pack','recruiter-pack.html']]},
       {id:'ch2',range:'0:15-0:35',start:15,end:35,label:'CS 14 · Gateway & Routing',title:'02 · CS 14 Multi-Provider Routing & 28-Backend MCP Gateway',

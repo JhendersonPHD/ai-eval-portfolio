@@ -38,6 +38,10 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
    video join the list. */
 :where(div,figure,main,section,article,aside,nav,pre,table,span,video,iframe):focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .skip-link:focus,.skip-link:focus-visible{top:12px;outline:2px solid var(--fg);outline-offset:2px}
+/* W314: programmatic skip-link focus is :focus, not :focus-visible — keep the
+   landing outline visible on both themes (accent on dark, fg on light). */
+main[id=main]:focus{outline:2px solid var(--accent);outline-offset:2px}
+[data-theme=light] main[id=main]:focus{outline-color:var(--fg)}
 html{scroll-behavior:smooth;scroll-padding-top:76px}
 [id]{scroll-margin-top:76px}
 body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.65 var(--sans);
