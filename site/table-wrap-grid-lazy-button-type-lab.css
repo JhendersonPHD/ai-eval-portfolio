@@ -1013,3 +1013,10 @@ input[type="range"] {
     color: var(--twg-fg);
   }
 }
+
+/* W218: bare-table mobile scroll (same law as style.css:1580) — lab pages
+   load only their own CSS, so the shared rule never reached them. */
+@media (max-width:640px){
+  main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px currentColor}
+  main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table) thead th{position:sticky;top:0;z-index:1}
+}
