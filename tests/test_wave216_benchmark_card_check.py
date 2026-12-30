@@ -13,7 +13,7 @@ GOOD = ('<div id="audit-90s"><pre>python3 run_all_benchmarks.py --summary\n'
         'python3 ../build/preflight_publish_audit.py --dry-run</pre>'
         'data-copy-cmd="python3 run_all_benchmarks.py --summary&#10;pytest -q &amp;&amp; pytest -q matcher-bench/tests&#10;python3 ../build/preflight_publish_audit.py --dry-run"'
         'Expect: <code>SUMMARY: 3 not-reproducible &middot; 14 reproduced</code> &middot; <code>498 passed (0 failed, 0 network calls)</code>'
-        'Footnote: (5,220 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30)</div><section>')
+        'Footnote: 498 is the pinned offline-check subset verified 2026-12-30; (5,220 in tests/ + 5 in matcher-bench/tests, measured 2026-12-30)</div><section>')
 
 def test_real_cards_aligned():
     assert check_root(ROOT) == {p: [] for p in PAGES}

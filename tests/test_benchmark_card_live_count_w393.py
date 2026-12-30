@@ -24,7 +24,7 @@ CARD = """<main><section id="audit-90s">
 <button data-copy-cmd="python3 run_all_benchmarks.py --summary&#10;pytest -q &amp;&amp; pytest -q matcher-bench/tests">all</button>
 <p>Expect: <code>SUMMARY: 3 not-reproducible &middot; 14 reproduced</code></p>
 <p><code>498 passed (0 failed, 0 network calls)</code></p>
-<p>Footnote: bare pytest -q collects ({count} in tests/ + 5 in matcher-bench/tests, measured 2026-12-30).</p>
+<p>Footnote: 498 is the pinned offline-check subset verified 2026-12-30; bare pytest -q collects ({count} in tests/ + 5 in matcher-bench/tests, measured 2026-12-30).</p>
 </section></main>"""
 
 

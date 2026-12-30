@@ -30,6 +30,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html"]
 FOOT_RE = re.compile(r"(\d[\d,]*)( in tests/ \+ )(\d+)( in matcher-bench/tests, measured )(\d{4}-\d{2}-\d{2})")
+VERIFIED_RE = re.compile(r"(498 is the pinned offline-check subset verified )(\d{4}-\d{2}-\d{2})")
 
 
 def live_count() -> str:
@@ -57,9 +58,18 @@ def live_matcher_count() -> str:
 
 
 def sync_text(text: str, count: str, matcher: str | None = None, today: str | None = None) -> str:
+    """Rewrite the collect-count footnote. When a `today` stamp is given,
+    the `498 … verified <date>` literal moves WITH the `measured <date>`
+    literal: check_benchmark_card (W289 law) fails any card whose two dates
+    differ, so refreshing only one makes the sanctioned updater itself the
+    drift source at every UTC midnight (reproduced W406: sync --today
+    2026-12-31 left verified 2026-12-30 -> checker DRIFT on all 4 pages)."""
     def repl(m):
         return count + m.group(2) + (matcher if matcher is not None else m.group(3)) + m.group(4) + (today or m.group(5))
-    return FOOT_RE.sub(repl, text)
+    out = FOOT_RE.sub(repl, text)
+    if today:
+        out = VERIFIED_RE.sub(lambda m: m.group(1) + today, out)
+    return out
 
 
 def main(argv) -> int:
