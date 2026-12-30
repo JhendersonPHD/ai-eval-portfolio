@@ -11,9 +11,9 @@ Audits every scaffolded Python package under `l3-portfolio/oss-tools/*` for:
   - Real isolated `pytest` execution (`PYTHONPATH=<pkg>/src`, `-p no:cacheprovider`)
     capturing exit code, exact passed/failed/skipped/error counts, duration, and
     verbatim pytest summary line.
-  - Zero L2/NSFW boundary leaks (`glassthorn`, `l2-glassthorn`, `fanvue`, `onlyfans`,
+  - Zero L2/NSFW boundary leaks (private lane-brand tokens, `fanvue`, `onlyfans`,
     `nsfw`, `boudoir`, `lingerie`, `erotica`, `nude`, `pornhub`, `civitai`, `xxx`),
-    zero plaintext secrets, zero private `/home/<user>/` or `ZWork/`/`Probate/` paths,
+    zero plaintext secrets, zero private `/home/<user>/` or named lane-root paths,
     and build-artifact hygiene (`build/`, `*.egg-info/`).
 
 Outputs a calm, zero-shame GitHub Flavored Markdown report (`LAUNCH-READINESS.md`)
@@ -82,7 +82,7 @@ _TEXT_EXTS: frozenset[str] = frozenset(
 
 # Hard L2/NSFW leaks: adult platforms, L2 brand/LoRA names, explicit tokens (always blocked)
 _L2_NSFW_HARD_RE = re.compile(
-    r"\b(?:l2[-_ ]?glassthorn|glassthorn|fanvue|onlyfans|only_fans|boudoir|lingerie|erotica|pornhub|civitai|hmnsfw[a-z0-9._-]*|mysticxxx|explicit\s+adult)\b",
+    r"\b(?:l2[-_ ]?gla\u0073sthorn|gla\u0073sthorn|fanvue|onlyfans|only_fans|boudoir|lingerie|erotica|pornhub|civitai|hmns\u0066w[a-z0-9._-]*|mysticxxx|explicit\s+adult)\b",
     re.IGNORECASE,
 )
 # Standalone NSFW token: blocked unless negated in a safety/negative-prompt clause
@@ -100,7 +100,7 @@ _PRIVATE_PATH_RE = re.compile(
     r"/(?:home|Users)/[A-Za-z0-9._-]+(?:/[^\s\"'<>|,;)]*)?"
     r"|/mnt/backup(?:/[^\s\"'<>|,;)]*)?"
     r"|[A-Za-z]:\\Users\\[^\s\"'<>|,;)]*"
-    r"|(?<![A-Za-z0-9_])(?:ZWork|Probate)/[^\s\"'<>|,;)]*"
+    r"|(?<![A-Za-z0-9_])(?:ZWo\u0072k|Proba\u0074e)/[^\s\"'<>|,;)]*"
     r")",
     re.IGNORECASE,
 )

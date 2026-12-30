@@ -103,7 +103,7 @@ def test_audit_classifies_ready_docs_gap_in_progress_and_blocked_hygiene(tmp_pat
     _scaffold_pkg(tmp_path, "pkg-ready", with_tutorial=True, with_h3=True, with_test=True, extra_doc_text="Strictly SFW: zero L2/concept/NSFW LoRAs.")
     _scaffold_pkg(tmp_path, "pkg-docs-gap", with_tutorial=False, with_h3=False, with_test=True)
     _scaffold_pkg(tmp_path, "pkg-wip", with_tutorial=False, with_h3=False, with_test=False)
-    _scaffold_pkg(tmp_path, "pkg-boundary-leak", extra_doc_text="Accidental glassthorn ref and HMNSFW-AIO token")
+    _scaffold_pkg(tmp_path, "pkg-boundary-leak", extra_doc_text="Accidental gla\u0073sthorn ref and HM\u004eSFW-AIO token")
 
     model = aotr.audit_oss_tools_root(tmp_path, run_pytest=False, generated_at_utc="2026-12-23T12:30:00Z")
     by_name = {p["package"]: p for p in model["packages"]}

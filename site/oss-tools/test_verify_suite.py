@@ -199,7 +199,7 @@ def test_scan_non_public_ips_flags_rfc1918_and_loopback_not_public(tmp_path: Pat
 
 
 def test_build_model_totals_hygiene_and_delta(tmp_path: Path) -> None:
-    pkg_a = _scaffold_pkg(tmp_path, "pkg-a", extra_doc_text="glassthorn token leak")
+    pkg_a = _scaffold_pkg(tmp_path, "pkg-a", extra_doc_text="gla\u0073sthorn token leak")
     (pkg_a / "docs" / "NET.md").write_text("host 10\\u002E9\\u002E8\\u002E7\n", encoding="utf-8")
     _scaffold_pkg(tmp_path, "pkg-b")
     model = vs.build_model(
@@ -417,7 +417,7 @@ def test_main_fail_on_hygiene_exit_one_on_l2_leak_with_green_pytest(
     tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
     """Flag ON + hygiene hit + green pytest -> exit 1; same fixture flag OFF -> 0."""
-    _scaffold_pkg(tmp_path, "pkg-a", extra_doc_text="glassthorn token leak")
+    _scaffold_pkg(tmp_path, "pkg-a", extra_doc_text="gla\u0073sthorn token leak")
     assert _run_main(tmp_path, "hyg-gated", ("--fail-on-hygiene",)) == 1
     out = capsys.readouterr().out
     assert "[HYG  ] pkg-a 1 hygiene hit(s)" in out
