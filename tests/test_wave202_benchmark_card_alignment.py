@@ -18,6 +18,6 @@ def test_third_command_path_resolves_and_is_uniform():
 
 def test_recruiter_footnote_dated_and_path_explained():
     html = (ROOT / "site/recruiter-pack.html").read_text(encoding="utf-8")
-    assert "as of 2026-12-29" in html
+    assert "as of 2026-12-30" in html
     assert "script lives in ../build/" in html
     assert "GlassThorn" not in html.split('id="audit-90s"')[1].split("</section>")[0]
