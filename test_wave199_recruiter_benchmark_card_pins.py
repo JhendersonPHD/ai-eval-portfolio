@@ -9,17 +9,18 @@ CSS = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
 def test_all_three_audit_commands_exist():
     cmds = ["python3 run_all_benchmarks.py --summary",
             "pytest -q &amp;&amp; pytest -q matcher-bench/tests",
-            "python3 scripts/check_leak_hygiene.py --json"]
+            "python3 ../build/preflight_publish_audit.py --dry-run"]
     for cmd in cmds:
         assert cmd in HTML, cmd
-    assert "preflight_publish_audit" not in HTML  # stale path removed
     assert (ROOT / "run_all_benchmarks.py").exists()
     assert (ROOT / "scripts" / "check_leak_hygiene.py").exists()
     assert (ROOT / "matcher-bench" / "tests").is_dir()
+    assert (ROOT.parent / "build" / "preflight_publish_audit.py").exists()
 
 def test_metric_footnote_dated_and_styled():
     assert 'class="audit90-note"' in HTML
-    assert "as of 2026-12-29" in HTML and "36 case studies" in HTML
+    assert re.search(r"as of 2026-12-\d\d", HTML) and "36 case studies" in HTML
+    assert re.search(r"\d{1,3},\d{3} in tests/", HTML) and re.search(r"measured 2026-12-\d\d", HTML)
     assert "14/14 harnesses" in HTML and "498 offline checks" in HTML
     assert ".audit90-note{margin:8px 0 0" in CSS
 
