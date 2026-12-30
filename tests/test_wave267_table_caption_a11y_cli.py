@@ -186,9 +186,11 @@ def test_recursive_root_and_inputlaw(tmp_path: Path) -> None:
     assert a.read_bytes() == b.read_bytes()
     assert "## Findings" in a.read_text()
 
-    # the live repo corpus stays green-shaped: it runs, and reports the two
-    # real empty headers the corpus is known to ship
+    # the live repo corpus stays clean: every table is labelled and every
+    # header cell has content, so the audit exits 0 on the real site. (W391
+    # cleared the last T1/T5 findings; a regression here re-opens them.)
     live, lrc = report(REPO / "site")
     assert live["census"]["pages"] >= 89   # grows with each case study
     assert live["schema"] == "l3-portfolio/table-caption-a11y/v1"
-    assert lrc == 1                      # unlabelled tables exist in the corpus
+    assert live["findings"] == [], live["findings"][:3]
+    assert lrc == 0
