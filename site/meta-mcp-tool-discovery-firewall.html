@@ -81,6 +81,16 @@ Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and neg
 Evaluated a 23-server / 292-tool Meta-MCP gateway against 60 adversarial and negative-control cases: 100% attack recall (vs 0% naive), 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production). | https://jonathonhendersonphd.com/meta-mcp-tool-discovery-firewall.html</pre>
   </details>
 </div></header>
+ <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> a 23-server / 292-tool Meta-MCP gateway with a context-integrity firewall reaches 100% attack recall (vs 0% naive) with 0% benign false positives, at 3.76 ms p95 latency.</p>
+    <p><strong>What:</strong> evaluated the Meta-MCP gateway against 60 adversarial and negative-control cases, comparing the hardened firewall against a naive router.</p>
+    <p><strong>Evidence:</strong> 100% attack recall vs 0% naive, 0% benign false positives, 3.76 ms p95 latency, and 92.47% per-turn schema token reduction (13.52M tokens saved in live production).</p>
+    <p><strong>So what:</strong> the firewall blocks attacks without blocking search — hardening costs latency and tokens, not recall; the naive router passes the benign cases and misses every attack.</p>
+    <p><strong>Boundary:</strong> 60 cases on one gateway; live-production token savings are measured on this fleet, not a general claim.</p>
+    <p><strong>Next:</strong> re-run <code>python3 run_all_benchmarks.py --only cs10</code> to regenerate the committed artifact.</p>
+  </section>
+
 
 <section class="video-explainer"><div class="wrap">
   <video poster="media/videos/meta-mcp-tool-discovery-firewall-30s.webp" preload="none" controls playsinline width="1280" height="720">
