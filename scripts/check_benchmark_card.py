@@ -102,6 +102,16 @@ def check_page(text):
         issues.append("no SUMMARY Expect within 1200 chars after first <pre> command block")
     if "498 passed (0 failed, 0 network calls)" not in card:
         issues.append("Expect 498 passed line missing")
+    # W901: pin the full Expect triplet's VALUES on all four pages, not
+    # just SUMMARY presence. check_recruiter_benchmark_card.py pinned
+    # "SUMMARY: 5 not-reproducible" but only for the standalone card;
+    # the four audit-90s pages could drift 5->3 (or lose the preflight
+    # Expect) while still passing. Separator between the two SUMMARY
+    # halves varies (&middot; vs raw middot), so check halves separately.
+    for expect in ("SUMMARY: 5 not-reproducible", "14 reproduced",
+                   "PREFLIGHT AUDIT: findings listed"):
+        if expect not in card:
+            issues.append(f"Expect line missing: {expect}")
     for leak in ("GlassThorn", "192.168.", "10.0.", "172.16."):
         if leak in card:
             issues.append(f"L2 air-gap leak in card: {leak}")
