@@ -7,8 +7,8 @@ CSS = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
 INDEX = (ROOT / "site" / "index.html").read_text(encoding="utf-8")
 
 def test_bare_tables_scroll_but_wrapped_tables_keep_table_semantics():
-    block = CSS[CSS.index("main > table, main section > table"):CSS.index(".exec-summary{padding:12px 14px")]
-    assert "main > table" in block and "main section > table" in block
+    block = CSS[CSS.index("main table:not(.tw table)"):CSS.index(".exec-summary{padding:12px 14px")]
+    assert "main table:not(.tw table)" in block and ":not(.oc-wrap table)" in block
     assert "main table{" not in block  # old blanket rule would block-ify .tw tables
     assert "overflow-x:auto" in block and "scrollbar-width:thin" in block
     assert "box-shadow:inset -14px 0 14px" in block  # scroll cue
