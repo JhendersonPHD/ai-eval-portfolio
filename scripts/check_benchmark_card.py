@@ -40,6 +40,14 @@ def check_page(text):
         combined = "\n".join(pres)
         if combined not in copies:
             issues.append("no data-copy-cmd joins all visible <pre> commands in order")
+    if pres:
+        first_tail = card[PRE_RE.search(card).end():PRE_RE.search(card).end() + 8000]
+        if not re.search(r"Footnote:.*\d{4}-\d{2}-\d{2}", first_tail, re.S):
+            issues.append("no dated Footnote within 8000 chars after first <pre> command block")
+    for pm in PRE_RE.finditer(card):
+        tail = card[pm.end():pm.end() + 1200]
+        if "Expect:" not in tail:
+            issues.append("no Expect line within 1200 chars after a <pre> command block")
     if "498 passed (0 failed, 0 network calls)" not in card:
         issues.append("Expect 498 passed line missing")
     for leak in ("GlassThorn", "192.168.", "10.0.", "172.16."):
