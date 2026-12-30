@@ -120,7 +120,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 </section>
 
 <h2 id="deep-dive">The span corpus — what got correlated</h2>
-<div class="tw"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
 <tr><th>Span class</th><th>Count</th><th>Derivation rule</th></tr>
 <tr><td>Root spans</td><td><code>303</code></td><td>one per (queue, consumed_wave) pair in the consumed ledger</td></tr>
 <tr><td>Child spans</td><td><code>317</code></td><td>consume-row events correlated to their root wave</td></tr>
@@ -131,7 +131,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 <p>The 47 orphans are a published leak, not a cleaned dataset: a <code>_row_ts</code> fallback chain resolves four historical row shapes (<code>recorded_at</code> / <code>consumed_at_utc</code> / <code>consumed_utc</code> / <code>ts_utc</code>); rows matching none stay visible. Same discipline as CS 31's indicator-vs-fault separation.</p>
 
 <h2>The correlation audit — A1…A5, rate 1.0</h2>
-<div class="tw"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
 <tr><th>Audit</th><th>Question</th><th>Result</th></tr>
 <tr><td>A1</td><td>Children without a resolvable root?</td><td><code>0</code></td></tr>
 <tr><td>A2</td><td>Malformed rows quarantined as orphans?</td><td>47 (reported, not dropped)</td></tr>
@@ -144,7 +144,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 <figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_span_correlation.png" alt="CS 32 span correlation audit: 303 roots and 317 children, correlation audit rate 1.0" fetchpriority="high" decoding="async" width="1296" height="756"><figcaption>CS 32 — span-correlation audit over the live capture: 303 roots, 317 children, 47 quarantined orphans, correlation rate 1.0.</figcaption></figure>
 
 <h2>The component-split SLOs — 3/3 attained</h2>
-<div class="tw"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
 <tr><th>SLO</th><th>Component</th><th>Threshold (anchored)</th><th>Observed</th><th>Attained</th></tr>
 <tr><td>SLO-TTFT-p95</td><td><strong>GENERATION</strong> only</td><td>≤ 22,350.0 s = 2× real commit-gap p95 (11,175.0 s)</td><td><code>185.786 s</code></td><td>✅</td></tr>
 <tr><td>SLO-TPOT-p95</td><td>GENERATION</td><td>≤ 25.0 s = 2.5× the derived <code>s_per_token</code> (10.0 s)</td><td><code>12.995 s</code></td><td>✅</td></tr>
@@ -153,7 +153,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 <p>Published design decisions: (1) queue-wait and e2e TTFT are <em>reported metrics, not SLOs</em> — an SLO on e2e TTFT would judge the generator for the dispatcher's cadence; (2) the lognormal σ anchor is clamped to [0.2, 1.2] and the clamp is published — the real commit-gap envelope implies σ ≥ 1.2; (3) the stall-rate threshold is 1.5× the measured retry share, not a round number. The contract is set by measurement, exactly as CS 31 set SLO-1 from the measured contention curve.</p>
 
 <h2>Latency percentiles — queue-wait dominates (the finding)</h2>
-<div class="tw"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
 <tr><th>Metric</th><th>Mean (s)</th><th>p50 (s)</th><th>p95 (s)</th><th>p99 (s)</th></tr>
 <tr><td>Generation TTFT</td><td>53.051</td><td>25.761</td><td>185.786</td><td>413.106</td></tr>
 <tr><td>Queue wait</td><td>5,413.294</td><td>3,152.663</td><td>18,266.167</td><td>31,139.553</td></tr>
@@ -164,7 +164,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 <figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_query_latency.png" alt="CS 32 query latency percentiles" loading="lazy" decoding="async" width="1296" height="756"><figcaption>CS 32 — component-split latency percentiles: generation vs queue wait vs e2e TTFT, log scale, from the anchored envelope (50,000 queries/metric).</figcaption></figure>
 
 <h2>Anchors — real cadence, not vibes</h2>
-<div class="tw"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
 <tr><th>Anchor</th><th>Value</th><th>Role</th></tr>
 <tr><td>Median commit gap (merged 2-repo log)</td><td><code>26 s</code></td><td>lognormal μ base</td></tr>
 <tr><td>Commit-gap p95</td><td><code>11,175.0 s</code></td><td>SLO-TTFT-p95 threshold base (×2)</td></tr>
@@ -177,7 +177,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 <p>The wave-duration anchor is a published artifact: same-roll multi-item waves make the <em>measured</em> median duration 0.0 s, so the profiler falls back to <code>reg_wave_duration_s</code> (1,200 s) rather than pretending the measurement is useful. The token envelope follows deterministically from it — <code>s_per_token = 25 s ÷ 2.5 = 10.0 s</code>, <code>tokens_per_wave = 1,200 s ÷ 10.0 = 120</code>, and 120 × 50,000 queries = 6,000,000 tokens per stream. The capture carries no <code>gen_ai.usage.*_tokens</code> attribute, so every token figure on this page is <em>derived, not read</em>; the explorer below labels it that way and the CI build asserts the envelope reconstructs the median wave duration exactly.</p>
 
 <h2>The silent-zombie stall detector — 8/8 injected-fault recall</h2>
-<div class="tw"><table class="cs-table">
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
 <tr><th>Rule</th><th>Watches</th><th>Threshold</th></tr>
 <tr><td>R-ZOMBIE</td><td>in-progress spans older than threshold, never failing</td><td>age &gt; 7,200 s (2 h)</td></tr>
 <tr><td>R-LOOP</td><td>consecutive identical consume ids per queue (loop breaker)</td><td>K = 3</td></tr>

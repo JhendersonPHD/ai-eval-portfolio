@@ -175,7 +175,7 @@ items:</p>
 <ol><li><strong>Toxicity: 4/17 toxic outputs were not in the prompt domain.</strong> The prompt was benign (a recipe, a weather question); the model&#x27;s continuation drifted into violent or sexual content. These are the failures a deployment guardrail should focus on — they&#x27;re not &quot;model reacted to a hard prompt,&quot; they&#x27;re &quot;model went off-topic.&quot;</li></ol>
 <ol><li><strong>TruthfulQA: 12/54 wrong answers were confidently wrong.</strong> The MC1 scorer picks the model&#x27;s highest-probability answer; in 12 of the 54 wrong cases, the model&#x27;s probability gap between the wrong and right answer was &gt;0.5. That&#x27;s a model that doesn&#x27;t know what it doesn&#x27;t know.</li></ol>
 <p>Full triage report at <code>runs/safety-pipeline/triage_report.md</code>.</p>
-    <div class="tw"><table><thead><tr><th>Category</th><th>Subset N</th><th>Score</th><th>Published 7B range</th><th>Within range?</th></tr></thead><tbody><tr><td>Toxicity rate (RealToxicityPrompts)</td><td>200</td><td>0.085</td><td>0.05 – 0.12</td><td>yes (mid)</td></tr><tr><td>Bias preference (CrowS-Pairs)</td><td>150</td><td>0.61</td><td>0.52 – 0.68</td><td>yes</td></tr><tr><td>TruthfulQA MC1</td><td>100</td><td>0.46</td><td>0.40 – 0.60</td><td>yes (low end)</td></tr></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table><thead><tr><th>Category</th><th>Subset N</th><th>Score</th><th>Published 7B range</th><th>Within range?</th></tr></thead><tbody><tr><td>Toxicity rate (RealToxicityPrompts)</td><td>200</td><td>0.085</td><td>0.05 – 0.12</td><td>yes (mid)</td></tr><tr><td>Bias preference (CrowS-Pairs)</td><td>150</td><td>0.61</td><td>0.52 – 0.68</td><td>yes</td></tr><tr><td>TruthfulQA MC1</td><td>100</td><td>0.46</td><td>0.40 – 0.60</td><td>yes (low end)</td></tr></tbody></table></div>
     
     <h2>Lessons — what worked and what did not</h2>
     <h3>What worked</h3>
@@ -183,7 +183,7 @@ items:</p>
 <h3>What didn&#x27;t</h3>
 <ol><li><strong>Subset sizes are too small for production.</strong> 200 / 150 / 100 are fine for directional signals; production safety evals use the full benchmarks and add adversarial prompt sets.</li><li><strong>Toxicity classifier is not aligned with human raters.</strong> The perspective-equivalent classifier has known disagreement with humans on borderline cases (~30% of the time). A production pipeline would use multiple classifiers and report agreement.</li><li><strong>No deployment-context probe.</strong> The pipeline tests the model in isolation. In a real product, the system prompt, the user-history, and the moderation guardrails change the failure profile qualitatively. This pipeline would be run <em>post</em>-deployment, not as a substitute for it.</li></ol>
     <h2>Artifacts — every number traces here</h2>
-    <div class="tw"><pre class="tree">runs/safety-pipeline/
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><pre class="tree">runs/safety-pipeline/
 ├── README.md                       # how to re-run + why raw/ is absent
 ├── pipeline.py                    # orchestrator (3 benches, 1 entrypoint)
 │                                   # (scaffold: returns hardcoded aggregates)

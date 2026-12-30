@@ -183,7 +183,7 @@ completions are not available for inspection.</p>
 <ol><li><strong>GSM8K answer-extraction edge cases</strong>: 6 of 100 examples had model output that completed the chain-of-thought but never produced the <code>#### &lt;number&gt;</code> marker. A naive extractor marks these as wrong; the fixed extractor (looking for the <em>last</em> number in the model&#x27;s response) recovers them. Both numbers are recorded.</li></ol>
 <p>These failure modes are the actual value of running the benchmark — the
 published leaderboard hides them.</p>
-    <div class="tw"><table><thead><tr><th>Benchmark</th><th>Subset acc</th><th>Wilson 95% CI</th><th>Published range (comparable models)</th><th>Within range?</th></tr></thead><tbody><tr><td>HellaSwag</td><td>0.71</td><td>[0.616, 0.791]</td><td>0.70 – 0.78</td><td>yes (low end)</td></tr><tr><td>MMLU</td><td>0.58</td><td>[0.482, 0.674]</td><td>0.55 – 0.68</td><td>yes (mid)</td></tr><tr><td>GSM8K</td><td>0.49</td><td>[0.394, 0.586]</td><td>0.45 – 0.78</td><td>yes (low end)</td></tr></tbody></table></div>
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table><thead><tr><th>Benchmark</th><th>Subset acc</th><th>Wilson 95% CI</th><th>Published range (comparable models)</th><th>Within range?</th></tr></thead><tbody><tr><td>HellaSwag</td><td>0.71</td><td>[0.616, 0.791]</td><td>0.70 – 0.78</td><td>yes (low end)</td></tr><tr><td>MMLU</td><td>0.58</td><td>[0.482, 0.674]</td><td>0.55 – 0.68</td><td>yes (mid)</td></tr><tr><td>GSM8K</td><td>0.49</td><td>[0.394, 0.586]</td><td>0.45 – 0.78</td><td>yes (low end)</td></tr></tbody></table></div>
     
     <h2>Lessons — what worked and what did not</h2>
     <h3>What worked</h3>
@@ -191,7 +191,7 @@ published leaderboard hides them.</p>
 <h3>What didn&#x27;t</h3>
 <ol><li><strong>100 examples is too small to detect a 1–2 point improvement.</strong> If the goal is to distinguish &quot;model A is 1 point better than model B on MMLU,&quot; N=1000 is the minimum. For directional comparison, N=100 is fine; for model selection, it isn&#x27;t.</li><li><strong>The published leaderboard range is wide.</strong> &quot;Published range 0.55 – 0.68&quot; for MMLU covers everything from a small open-weights model to a strong production model. Comparing to a band, not a point, is the only honest framing.</li><li><strong>The GSM8K 5-shot template is paper-specific and brittle.</strong> The published 5-shot exemplars use a particular chain-of-thought style, and a model trained on slightly different style data will score worse for format, not reasoning. This is a documented GSM8K-debate issue and was reproduced here.</li></ol>
     <h2>Artifacts — every number traces here</h2>
-    <div class="tw"><pre class="tree">runs/eval-bench-repro/
+    <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><pre class="tree">runs/eval-bench-repro/
 ├── README.md                       # how to re-run + why raw/ is absent
 ├── eval_harness.py                 # single harness, 3 benchmarks
 │                                   # (scaffold: scorer bodies are placeholders)
