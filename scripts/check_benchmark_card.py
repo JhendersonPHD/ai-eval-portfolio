@@ -52,7 +52,7 @@ def check_commands(root):
     """Every command path in the card must exist: run_all_benchmarks.py in
     the repo root, preflight_publish_audit.py in ../build/ (the card's
     third command runs from ai-eval-portfolio/, script lives in ../build/)."""
-    root = Path(root)
+    root = Path(root).resolve()  # a relative --root must not break the ../build check
     missing = []
     if not (root / "run_all_benchmarks.py").is_file():
         missing.append("run_all_benchmarks.py")
