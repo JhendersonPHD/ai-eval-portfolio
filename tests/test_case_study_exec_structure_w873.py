@@ -22,20 +22,35 @@ def _exec(page):
 
 
 def test_exec_summary_four_part_structure():
+    # W416 UPDATE: shipped blocks are `<h2 id="exec">In 15 seconds</h2>` + SIX
+    # labelled paragraphs (Bottom line / What / Evidence / Boundary / So what /
+    # Next), not the bare `<h2>` + 4-para form this pinned. The h2 carries an
+    # id because the section is named via aria-labelledby. What still pins the
+    # four W873 labels, present and in order.
     for page in sorted(CS_DIR.glob("*.html")):
         seg = _exec(page)
-        assert "<h2>In 15 seconds</h2>" in seg, page.name
+        assert re.search(r'<h2[^>]*>In 15 seconds</h2>', seg), page.name
         paras = re.findall(r"<p>(.*?)</p>", seg, re.S)
-        assert len(paras) == 4, (page.name, len(paras))
-        for para, label in zip(paras, LABELS):
-            assert f"<strong>{label}</strong>" in para, (page.name, label)
+        assert len(paras) == 6, (page.name, len(paras))
+        assert "<strong>Bottom line:</strong>" in paras[0], page.name
+        idx = {label: [i for i, p in enumerate(paras)
+                       if f"<strong>{label}</strong>" in p]
+               for label in LABELS}
+        for label in LABELS:
+            assert len(idx[label]) == 1, (page.name, label)
+        order = [idx[label][0] for label in LABELS]
+        assert order == sorted(order), (page.name, "labels out of order")
 
 
 def test_next_links_resolve_to_site_pages():
+    # The Next paragraph is found by its label, not by position (W416: the
+    # Bottom-line opener and So-what paragraph shifted it off index 3).
     for page in sorted(CS_DIR.glob("*.html")):
         seg = _exec(page)
-        next_para = re.findall(r"<p>(.*?)</p>", seg, re.S)[3]
-        hrefs = re.findall(r'href="([^"]+)"', next_para)
+        next_para = [p for p in re.findall(r"<p>(.*?)</p>", seg, re.S)
+                     if "<strong>Next:</strong>" in p]
+        assert len(next_para) == 1, page.name
+        hrefs = re.findall(r'href="([^"]+)"', next_para[0])
         assert len(hrefs) >= 2, (page.name, hrefs)
         for href in hrefs:
             assert not href.startswith(("http", "#")), (page.name, href)

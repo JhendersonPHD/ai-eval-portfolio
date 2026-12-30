@@ -34,9 +34,11 @@ assert len(PAGES) == 6, f"expected 6 case studies, found {len(PAGES)}"
 MOBILE_W = 390
 VIEWPORT = {"width": MOBILE_W, "height": 844}
 
+# W416: shipped pages name the block aria-labelledby="exec" (h2 text), not the
+# old aria-label form; accept either so the pin sees the real block.
 EXEC_RE = re.compile(
-    r'<section class="exec-summary" aria-label="Executive summary in plain language">'
-    r"(.*?)</section>",
+    r'<section\b[^>]*\bclass="[^"]*\bexec-summary\b[^"]*"'
+    r'[^>]*\baria-(?:label|labelledby)="[^"]+"[^>]*>(.*?)</section>',
     re.S,
 )
 
@@ -93,7 +95,9 @@ def test_s4_exec_summary_structure_and_length():
         block = m.group(1)
         words = len(_text(block).split())
         assert words <= 110, f"{f.name}: exec-summary {words} words (>110)"
-        assert "<h2>In 15 seconds</h2>" in block, f"{f.name}: heading missing"
+        # W416: shipped heading carries id="exec" (it names the section via
+        # aria-labelledby); pin the text, tolerate attributes.
+        assert re.search(r'<h2[^>]*>In 15 seconds</h2>', block), f"{f.name}: heading missing"
         for label in ("What:", "Evidence:", "Boundary:", "Next:"):
             assert f"<strong>{label}</strong>" in block, f"{f.name}: {label} missing"
         assert "../eval-reproduction-guide.html" in block, f"{f.name}: guide link missing"
@@ -243,7 +247,13 @@ def test_l1_tables_focusable_and_page_fits_mobile(live, name):
             assert t["focused"], f"{name} wrapper {i}: focus() did not land"
             assert t["overflowX"] == "auto", f"{name} wrapper {i}: overflow-x={t['overflowX']}"
         scrollable = [t for t in tws if t["scrollable"]]
-        assert scrollable, f"{name}: no wrapper overflows at 390px (contract stale)"
+        # W416 UPDATE: dropped the "at least one wrapper must overflow" pin.
+        # Since 2e839dbe/W404 gave .tw `max-width: min(560px, 100%)`, well-built
+        # narrow tables FIT 390px, so overflow-by-design is zero — measured live
+        # 2026-12-30: 5/6 pages report 0 overflowing wrappers (realtime: 1).
+        # The pin asserted the mobile bug we fixed. The real law remains: page
+        # fits 390px, every wrapper is a tabbable auto-overflow scrollport, and
+        # any wrapper that DOES overflow scrolls programmatically.
         for t in scrollable:
             assert t["canScroll"], "overflowing wrapper refuses programmatic scroll"
     finally:

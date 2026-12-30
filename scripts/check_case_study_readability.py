@@ -51,9 +51,16 @@ from pathlib import Path
 SCHEMA = "l3-portfolio/case-study-readability/v1"
 SKIP_TAGS = {"head", "script", "style", "noscript", "template", "svg", "title"}
 SENT_SPLIT_RE = re.compile(r"[.!?]+(?=\s+[A-Z0-9\"'(]|\s*$)")
+# W416 fix: this demanded aria-label="Executive summary in plain language",
+# a form ZERO pages on site use — all 44 exec blocks are
+# `<section class="exec-summary" aria-labelledby="exec">` (name comes from the
+# <h2 id="exec">), so exec_block_grade returned None for every real page and
+# the E1 law could never fire outside a fixture. Now: any exec-summary section
+# that declares an accessible name via aria-label OR aria-labelledby.
 EXEC_RE = re.compile(
-    r'<section class="exec-summary"[^>]*aria-label="Executive summary in '
-    r'plain language"[^>]*>(.*?)</section>', re.S)
+    r'<section\b[^>]*\bclass="[^"]*\bexec-summary\b[^"]*"'
+    r'[^>]*\baria-(?:label|labelledby)="[^"]+"'
+    r'[^>]*>(.*?)</section>', re.S)
 
 _SCORER: object | None = None
 

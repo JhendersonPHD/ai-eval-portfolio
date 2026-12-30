@@ -44,9 +44,13 @@ BLOCK_WORD_CEILING = 110
 # https://www.w3.org/WAI/WCAG22/Understanding/reading-level.html
 WCAG_315_GRADE = 9.0
 
+# W416: every real page names the block with aria-labelledby="exec" (the h2
+# carries the text); the old aria-label="Executive summary in plain language"
+# form matches ZERO shipped pages, so this pin could never see the block.
+# Accept either accessible-name form.
 BLOCK_RE = re.compile(
-    r'<section class="exec-summary" '
-    r'aria-label="Executive summary in plain language">(.*?)</section>',
+    r'<section\b[^>]*\bclass="[^"]*\bexec-summary\b[^"]*"'
+    r'[^>]*\baria-(?:label|labelledby)="[^"]+"[^>]*>(.*?)</section>',
     re.S,
 )
 LABEL_BODY_RE = re.compile(r"<strong>(\w+:)</strong>(.*?)</p>", re.S)
@@ -125,7 +129,10 @@ def test_exec_summary_figures_are_still_grounded_on_their_page():
 def test_exec_summary_keeps_the_15_second_contract():
     for name in CASE_STUDIES:
         _, block = _block(name)
-        assert '<h2>In 15 seconds</h2>' in block, f"{name}: heading changed"
+        # W416: shipped heading is `<h2 id="exec">In 15 seconds</h2>` (the id
+        # serves the section name via aria-labelledby); pin the text, allow it.
+        assert re.search(r'<h2[^>]*>In 15 seconds</h2>', block), \
+            f"{name}: heading changed"
         for label in LABELS:
             n = len(re.findall(rf"<strong>{re.escape(label)}</strong>", block))
             assert n == 1, f"{name}: label {label} seen {n}x, want exactly 1"

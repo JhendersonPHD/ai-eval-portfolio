@@ -1,5 +1,5 @@
 // jsonld-sitemap-readability-lab-data.js -- PF-43 / W91-2 read-only live audit snapshot.
-// Captured 2026-12-25 across 16 stdlib CLI auditors in scripts/ (5,379 lines, 224,044 bytes).
+// Captured 2026-12-25 across 16 stdlib CLI auditors in scripts/ (5,386 lines, 224,501 bytes; W416 widened check_case_study_readability.py EXEC_RE).
 // Pure JSON data assignment; zero network calls, zero local filesystem paths, zero PII.
 window.JSONLD_SITEMAP_READABILITY_DATA = {
   "schema": "l3-portfolio/jsonld-sitemap-readability-lab-data/v1",
@@ -8,8 +8,8 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
   "generated_date": "2026-12-25",
   "pii_paths": 0,
   "n_scripts": 16,
-  "scripts_lines_total": 5379,
-  "scripts_bytes_total": 224044,
+  "scripts_lines_total": 5386,
+  "scripts_bytes_total": 224501,
   "coverage_baseline": {
     "repo_scripts_min_floor": 190,
     "wired_in_pf43": 16
@@ -2157,12 +2157,12 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
       "name": "check_case_study_readability.py",
       "group": "readability",
       "wave": "W177",
-      "lines": 322,
-      "bytes": 12585,
+      "lines": 329,
+      "bytes": 13042,
       "rc": 2,
       "desc": "Case-study word count, 200 wpm read-time & >40w sentence auditor",
       "cmd": "python3 scripts/check_case_study_readability.py --quiet",
-      "summary": "6 case-studies pages: 98 R1 (>40w) findings, 3 A1 (>15m) advisories; E1 exec-summary FK-grade ceiling 9.0 -> 0 (blocks score 5.8-8.0)"
+      "summary": "6 case-studies pages: 98 R1 (>40w) findings, 3 A1 (>15m) advisories; E1 exec-summary FK-grade ceiling 9.0 -> 0 (W416: EXEC_RE now matches the aria-labelledby form every real page uses, so the law actually measures — blocks score 5.32-8.16)"
     },
     {
       "name": "check_case_study_reading_cards.py",

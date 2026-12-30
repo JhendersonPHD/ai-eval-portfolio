@@ -99,11 +99,11 @@
 
     <section class="exec-summary" aria-labelledby="exec">
       <h2 id="exec">In 15 seconds</h2>
-      <p><strong>Bottom line:</strong> Separate compute lanes cut listening latency 2.7&nbsp;s &rarr; 144&nbsp;ms while avatar holds 37.05&nbsp;FPS and 26 workers run beside the live session.</p>
-      <p><strong>What:</strong> A live AI chat app runs speech-to-text, voice, and avatar video in separate compute lanes. 26 scheduled agent workers run beside them.</p>
-      <p><strong>Evidence:</strong> Listening latency drops from 2.7&nbsp;s to 144&nbsp;ms (up to 16.7&times; faster). Avatar video holds 37.05&nbsp;FPS. Background automation never spends the user&rsquo;s live quota.</p>
+      <p><strong>Bottom line:</strong> Separate compute lanes cut listening latency 2.7&nbsp;s &rarr; 144&nbsp;ms. The avatar holds 37.05&nbsp;FPS beside 26 live workers.</p>
+      <p><strong>What:</strong> A live AI chat app runs speech-to-text, voice, and avatar video in separate lanes, beside 26 scheduled agent workers.</p>
+      <p><strong>Evidence:</strong> Latency drops 2.7&nbsp;s &rarr; 144&nbsp;ms (16.7&times; faster). Avatar video holds 37.05&nbsp;FPS. Background automation never spends the live quota.</p>
       <p><strong>Boundary:</strong> One operator&rsquo;s GPU fleet under real session load &mdash; not a synthetic throughput demo.</p>
-      <p><strong>So what:</strong> Splitting the lanes keeps the live session fast while 26 workers run beside it.</p>
+      <p><strong>So what:</strong> Splitting the lanes keeps the live session fast at zero extra quota.</p>
       <p><strong>Next:</strong> Follow the <a href="../eval-reproduction-guide.html">reproduction guide</a> or verify each claim in the <a href="../proof-matrix.html">proof matrix</a>.</p>
     </section>
 

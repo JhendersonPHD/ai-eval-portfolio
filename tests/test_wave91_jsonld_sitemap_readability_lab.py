@@ -106,8 +106,10 @@ def test_live_toad_tolerance_and_16_scripts_parity():
     assert data["wave"] == "W91-2"
     assert data["pii_paths"] == 0
     assert data["n_scripts"] == 16
-    assert data["scripts_lines_total"] == 5379
-    assert data["scripts_bytes_total"] == 224044
+    # W416: check_case_study_readability.py EXEC_RE widened (aria-label-only ->
+    # aria-label|aria-labelledby), so the script grew +7 lines / +457 bytes.
+    assert data["scripts_lines_total"] == 5386
+    assert data["scripts_bytes_total"] == 224501
     assert data["coverage_baseline"]["repo_scripts_min_floor"] == 190
     assert data["coverage_baseline"]["wired_in_pf43"] == 16
     assert data["census_note"]["includes_untracked_fragment"] == "site/page.html"

@@ -15,9 +15,9 @@
     wrap:anywhere must exempt; a hyphenated path is breakable and never a
     token. rc-neutral like A1/A2; --strict-advisories promotes to rc 1.
 Real-site pins: readability --root site --glob case-studies/*.html keeps
-E1 at 0 (the 6 shipped blocks score 5.8-8.0); scroll-wrap --root site keeps
-W1 at 0 and now reports A3 on the long-ID lab tables. tmp_path fixtures
-only; no site/*.html is written and nothing is copied.
+E1 at 0 (the 6 shipped blocks score 5.3-8.2); scroll-wrap --root site keeps
+W1 at 0. tmp_path fixtures only; no site/*.html is written and nothing is
+copied.
 """
 from __future__ import annotations
 
@@ -247,7 +247,7 @@ def test_real_site_readability_keeps_e1_zero() -> None:
     assert rc == 2  # R1 long-sentence findings still present
 
 
-def test_real_site_scroll_w1_zero_a3_present() -> None:
+def test_real_site_scroll_w1_zero_a3_zero_since_w410() -> None:
     j = Path("/tmp") / "w400_site_scroll.json"
     rc, out, _ = _run(SCROLL, "w400_scroll",
                       ["--root", str(ROOT / "site"), "--json-out", str(j)])
@@ -255,5 +255,18 @@ def test_real_site_scroll_w1_zero_a3_present() -> None:
     assert rc == 0, out
     assert rep["census"]["by_law"].get("W1", 0) == 0
     assert rep["census"]["tables_wide"] == rep["census"]["tables_wrapped"]
-    assert rep["census"]["by_law"].get("A3", 0) >= 1  # long-ID lab tables
+    # W416 UPDATE: this pin demanded A3 >= 1 ("long-ID lab tables"). That was
+    # true at wave 400. Wave 410 commit 2e839dbe added
+    # `.tw{overflow-wrap:anywhere}` to site/style.css (line 415), and
+    # overflow-wrap:anywhere IS a min-content-shrinking break rule, so every
+    # long-token cell inside a .tw wrapper is now correctly EXEMPT. The law is
+    # satisfied site-wide, no longer violated — asserting A3 >= 1 would demand
+    # a regression. The A3 law itself stays pinned by the tmp_path fixtures
+    # above (fires at --min-token 24, clean at 40, break-word does NOT exempt,
+    # anywhere DOES).
+    assert rep["census"]["by_law"].get("A3", 0) == 0
     assert rep["knobs"]["min_token"] == 40
+    # the exemption is real, not an extraction failure: the break rule is on
+    # the wrapper, and long tokens still exist inside wrapped cells.
+    css = (ROOT / "site" / "style.css").read_text(encoding="utf-8")
+    assert "overflow-wrap:anywhere" in css.split(".tw{", 1)[1].split("}", 1)[0]
