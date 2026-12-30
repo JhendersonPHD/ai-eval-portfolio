@@ -460,7 +460,10 @@ def test_budget_note_scopes_the_single_sample_caveat():
 
 
 def test_budget_table_is_inside_a_scroll_wrap():
-    assert re.search(r'<div class="tw" tabindex="0"><table class="lat-table">', PAGE_HTML), \
+    # W832 hardened the wrapper with role=region + aria-label between this
+    # test's writing and HEAD; the law is the .tw+tabindex wrapper itself.
+    assert re.search(r'<div class="tw" tabindex="0" role="region"[^>]*>'
+                     r'\s*<table class="lat-table">', PAGE_HTML), \
         "wide table needs the .tw overflow wrapper like every other table here"
 
 
