@@ -58,7 +58,7 @@
     <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
   </nav>
 </div></div>
-<main id="main">
+<main id="main" tabindex="-1">
 <header class="hero"><div class="wrap">
   <span class="eyebrow"><i></i>Case study 06 &middot; Golden-set construction</span>
   <h1>Building a Negative-Enriched Golden Set and Wiring It Into a Runnable Gate</h1>
@@ -79,8 +79,8 @@ A 45-case golden set (23 positive / 21 reject, every label validated independent
     <p><strong>Bottom line:</strong> a golden set only gates anything if its labels are trustworthy. A 45-case set (23 positive / 21 reject) with every label validated independently of the judge by ArcFace cosine and zero overlap. It is wired into a DeepEval gate whose pass threshold is derived from measured variance (0.1611), not typed as 0.0.</p>
     <p><strong>What:</strong> built a negative-enriched golden set and wired it into a runnable DeepEval gate, so a pass means the judge agreed with independently validated labels, not with itself.</p>
     <p><strong>Evidence:</strong> 45 cases (23 positive / 21 reject), every label validated independently of the judge by ArcFace cosine, zero overlap; gate threshold 0.1611 derived from measured variance.</p>
-    <p><strong>So what:</strong> negative cases and independent label validation are what stop a gate from passing everything; a threshold typed as 0.0 hides the variance instead of measuring it.</p>
     <p><strong>Boundary:</strong> 45 cases is a small, hand-built set — the gate proves the pipeline, not a universal judge accuracy claim.</p>
+    <p><strong>So what:</strong> negative cases and independent label validation are what stop a gate from passing everything; a threshold typed as 0.0 hides the variance instead of measuring it.</p>
     <p><strong>Next:</strong> re-run <code>python3 runs/eval-pipeline-production/build_golden_set.py --check</code> (see the <a href="eval-reproduction-guide.html">reproduction guide</a>) to verify the golden set still passes its own audit.</p>
   </section>
 

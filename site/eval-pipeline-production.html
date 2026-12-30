@@ -78,7 +78,7 @@
     <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
   </nav>
 </div></div>
-<main id="main">
+<main id="main" tabindex="-1">
 <header class="hero"><div class="wrap">
   <span class="eyebrow"><i></i>Case study 05 &middot; Production eval</span>
   <h1>Auditing a Production Eval Gate Against Negatives</h1>
@@ -99,8 +99,8 @@ A production identity gate accepted 646 of 646 positives. Built the missing nega
     <p><strong>Bottom line:</strong> a production identity gate accepted 646 of 646 positives — and 20 of 20 negatives (100% false-accept) once a negative class was built. The fix drove false-accepts to 0%, at a real cost: true-accepts fell from 23/23 to 20/23 (strict JSON) / 17/23 (one-line).</p>
     <p><strong>What:</strong> audited a production eval gate against a missing negative class, traced the false-accepts to a leading prompt. Re-ran the gate with the prompt fixed — measuring both sides of the tradeoff, not just the headline rate.</p>
     <p><strong>Evidence:</strong> 646 of 646 positives accepted; 100% false-accept rate (20/20) before the fix, 0% after; true-accepts 23/23 &rarr; 20/23 strict JSON / 17/23 one-line.</p>
-    <p><strong>So what:</strong> a gate scored only on positives cannot fail — it proves nothing. Negative cases are what make a pass mean something, and the fix is a tradeoff, not a free win.</p>
     <p><strong>Boundary:</strong> one production identity gate and its negative set — the method (build the missing class, measure both rates) transfers; the specific rates do not.</p>
+    <p><strong>So what:</strong> a gate scored only on positives cannot fail — it proves nothing. Negative cases are what make a pass mean something, and the fix is a tradeoff, not a free win.</p>
     <p><strong>Next:</strong> re-run the gate on the negative set and confirm false-accepts still read 0% before trusting any new prompt change (<a href="proof-matrix.html">proof matrix</a>).</p>
   </section>
 <section class="video-explainer"><div class="wrap">

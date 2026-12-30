@@ -72,7 +72,7 @@
     </nav>
   </div>
 </header>
-<main id="main" class="wrap" style="max-width:960px;padding:28px 20px 64px">
+<main id="main" tabindex="-1" class="wrap" style="max-width:960px;padding:28px 20px 64px">
   <p class="eyebrow">Case Study 27 · World Models &amp; Representation Diagnostics · Offline Reproducible</p>
   <h1>JEPA World Models &amp; Latent-Space Prediction: Collapse Guards, Distractor Factorization &amp; EMA Ablation vs. Pixel Reconstruction</h1>
   <p><strong>Date:</strong> 2026-12-18 · <strong>Seed:</strong> <code>20261218</code> · <strong>Digest:</strong> <code>raw_sha256: 802060cbbd5c</code> · <strong>Full Markdown:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-27-jepa-world-model-latent-prediction-eval.md">case-study-27-jepa-world-model-latent-prediction-eval.md</a> · <strong>Artifact:</strong> <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/tree/main/runs/jepa-world-model-eval">runs/jepa-world-model-eval/</a></p>
@@ -96,8 +96,8 @@
       <li><strong>Head vs total FLOPs disclosure:</strong> Latent predictor head costs <strong>2,048 vs 5,120</strong> forward FLOPs (<strong>0.4000×</strong>). Total forward FLOPs including the EMA target encoder are <strong>12,288 vs 10,240</strong> (<strong>+20.0%</strong>) at this tiny MLP scale.</li>
     </ul>
   <p><strong>Evidence:</strong> findings below and the 4-panel chart that follows (deterministic, <code>seed=20261218</code>, <code>n=360</code> test).</p>
-  <p><strong>So what:</strong> a good linear-probe score can hide a collapsed embedding; report embedding std and RankMe beside accuracy.</p>
   <p><strong>Boundary:</strong> tiny NumPy MLP (<code>64 → 32 → 16</code>), synthetic transitions only; FLOPs ratios are at this scale, not production backbones.</p>
+  <p><strong>So what:</strong> a good linear-probe score can hide a collapsed embedding; report embedding std and RankMe beside accuracy.</p>
   <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
   <section aria-labelledby="charts">

@@ -59,7 +59,7 @@
     <button class="tbtn theme" onclick="__toggleTheme()" aria-label="Toggle theme">&#9681;</button>
   </nav>
 </div></div>
-<main id="main">
+<main id="main" tabindex="-1">
 <header class="hero"><div class="wrap">
   <span class="eyebrow"><i></i>Case study 07 &middot; Judge consistency</span>
   <h1>Can Your Judge Make the Same Call Twice? (And How to Catch a Degenerate One)</h1>
@@ -80,8 +80,8 @@
     <p><strong>Bottom line:</strong> a multimodal judge that looks perfect on one binary field (po = 1.000) is degenerate — it rejects 0 of the 48 pairs it should reject. It also scores 0% exact agreement on four free-text fields across 36 run-pairs. A stability metric on a degenerate classifier is not evidence of a usable gate.</p>
     <p><strong>What:</strong> ran the same judge three times per clip on 12 clips (4 reference characters × 3 videos) and scored inter-run agreement per-video and per-pair. Then ran a discrimination check on pairs the judge should reject.</p>
     <p><strong>Evidence:</strong> 36 run-pairs; 0% exact agreement on four free-text fields; binary field po = 1.000 with kappa = 0.0, rejecting 0 of 48 cross-character pairs.</p>
-    <p><strong>So what:</strong> po alone hides degeneracy — an always-yes judge scores perfectly. kappa = 0.0 here means the agreement number cannot tell a good judge from an always-yes one, so the metric needs a discrimination check, not a higher threshold.</p>
     <p><strong>Boundary:</strong> one local open-weights VLM (qwen3-vl-8b-abliterated, Q4_K_M) on 12 clips — the finding is about the measurement method, not a universal claim about every judge.</p>
+    <p><strong>So what:</strong> po alone hides degeneracy — an always-yes judge scores perfectly. kappa = 0.0 here means the agreement number cannot tell a good judge from an always-yes one, so the metric needs a discrimination check, not a higher threshold.</p>
     <p><strong>Next:</strong> re-run the <a href="#jdc-kappa-preview">judge-drift check preview</a> on this page and confirm the degenerate binary field still reports kappa = 0.0 before wiring any judge into a gate.</p>
   </section>
 <section><div class="wrap">
