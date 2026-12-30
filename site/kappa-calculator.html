@@ -110,7 +110,8 @@
 
         <fieldset class="kc-fieldset">
           <legend>2&times;2 confusion matrix (rows = Rater A, cols = Rater B)</legend>
-          <table class="kc-matrix-entry">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="kc-matrix-entry">
             <thead>
               <tr>
                 <th scope="col">A \ B</th>
@@ -131,6 +132,7 @@
               </tr>
             </tbody>
           </table>
+</div>
           <p class="kc-hint">Diagonal cells (highlighted) are exact agreements; off-diagonal cells are disagreements. Non-negative integers only.</p>
         </fieldset>
       </div>
@@ -336,7 +338,8 @@
   }
 
   function renderMatrixTable(res) {
-    var html = '<table class="kc-summary-table"><thead><tr><th scope="col">A \\ B</th>';
+    var html = '<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="kc-summary-table"><thead><tr><th scope="col">A \\ B</th>';
     for (var c = 0; c < res.k; c++) {
       html += '<th scope="col">' + esc(res.labels[c]) + '</th>';
     }
@@ -353,7 +356,8 @@
     for (var cc = 0; cc < res.k; cc++) {
       html += '<td class="is-total">' + res.colSums[cc] + '</td>';
     }
-    html += '<td class="is-total"><strong>' + res.n + '</strong></td></tr></tbody></table>';
+    html += '<td class="is-total"><strong>' + res.n + '</strong></td></tr></tbody></table>
+</div>';
     matrixOut.innerHTML = html;
   }
 
