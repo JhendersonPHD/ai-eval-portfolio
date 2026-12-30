@@ -2,8 +2,9 @@
 
 W544 graded the six case-study exec blocks; the four SITE pages
 (index, architecture, proof-matrix, eval-reproduction-guide) were never
-scored and measured Flesch-Kincaid 9.3–12.1 on 2026-12-29 — above the
-WCAG 2.2 SC 3.1.5 AAA bar (grade <= 9.0) the case studies already meet.
+scored and measured Flesch-Kincaid 9.3-12.47 on 2026-12-29 (re-measured with
+git show against the pre-wave commits) — above the WCAG 2.2 SC 3.1.5 AAA bar
+(grade <= 9.0) the case studies already meet.
 https://www.w3.org/WAI/WCAG22/Understanding/reading-level.html
 
 This test pins, via the repo scorer (scripts/check_readability.py):
