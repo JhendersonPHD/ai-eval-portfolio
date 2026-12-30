@@ -146,7 +146,7 @@ uvx agent-zombie-trace otel.jsonl --out report.html</div>
   <div class="wt-panel" data-panel="ver" hidden>
     <h3>Law 5 — verdict ladder</h3>
     <p>Verdict = <strong>worst across traces</strong>: <span class="wt-sev" data-s="zombie">zombie</span> &gt; <span class="wt-sev" data-s="retry">retry</span> &gt; <span class="wt-sev" data-s="clean">clean</span>. Mirrored in the exit code: <code>0</code> clean, <code>1</code> retry, <code>2</code> zombie, <code>64</code> usage.</p>
-    <div class="tw" tabindex="0" role="region" aria-label="Exit code verdict table, scrollable"><table class="wt-tbl"><th scope="col"ead><tr><th scope="col">rc</th><th scope="col">Verdict</th><th scope="col">Meaning</th></tr></thead><tbody>
+    <div class="tw" tabindex="0" role="region" aria-label="Exit code verdict table, scrollable"><table class="wt-tbl"><thead><tr><th scope="col">rc</th><th scope="col">Verdict</th><th scope="col">Meaning</th></tr></thead><tbody>
       <tr><td><code>0</code></td><td><span class="wt-sev" data-s="clean">clean</span></td><td>no loop runs &mdash; every sibling set is distinct or below the loop floor</td></tr>
       <tr><td><code>1</code></td><td><span class="wt-sev" data-s="retry">retry</span></td><td>visible retry loops (&ge; 3 consecutive same-name siblings, some span errored or produced output)</td></tr>
       <tr><td><code>2</code></td><td><span class="wt-sev" data-s="zombie">zombie</span></td><td>at least one silent-zombie loop (&ge; 3 consecutive same-name siblings, all OK, all <code>output_tokens == 0</code>)</td></tr>
