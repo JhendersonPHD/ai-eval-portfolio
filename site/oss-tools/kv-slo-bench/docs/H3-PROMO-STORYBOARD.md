@@ -9,12 +9,10 @@ character-swap or style-transfer LoRAs.
 ## Grounding (verbatim from the lane, not invented)
 
 - Turbo LoRA name + strength-1.0 law: the lane's `tests/test_trigger_strength_parity_wave287.py:155`.
-- 4-step ref2v config precedent: the lane's `scripts/pilot_1208b_wave1.py`
-  `C1_refpic_turbo4` = `guide="refvideo", steps=4, cfg=1.0, turbo=True`.
+- 4-step ref2v config precedent: `guide="refvideo", steps=4, cfg=1.0, turbo=True`.
 - Canvas/length law from the live 5 s smoke: the lane's `outbox/e2e-5s-smoke/comfy_dryrun_workflow.json`
   → 832x480, 24 fps, length 124 frames (≈5.17 s per shot).
-- Host flags (koopa-class): `--disable-dynamic-vram --bf16-vae --reserve-vram 1 --use-ck-attention`
-  (the lane's `notes/1208swap-research-2026-12-08.md`).
+- Host flags (ComfyUI VRAM profile): `--disable-dynamic-vram --bf16-vae --reserve-vram 1 --use-ck-attention`.
 - Citations: https://docs.comfy.org/tutorials/video/minimax/minimax-h3 ,
   https://www.runcomfy.com/comfyui-workflows/minimax-h3-comfyui-4-step-reference-to-video-audio
 

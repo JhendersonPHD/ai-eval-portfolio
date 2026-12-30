@@ -15,10 +15,7 @@ detector sweep -> Pareto verdict.
   the lane's `outbox/e2e-5s-smoke/comfy_dryrun_workflow.json`
   -> 832x480 (width L36, height L20), length 124 frames (L21),
   fps 24.0 (L186).
-- Host flags (koopa-class) + wall-time precedent:
-  the lane's `notes/1208swap-research-2026-12-08.md:20-24`
-  (`--disable-dynamic-vram --bf16-vae --reserve-vram 1 --use-ck-attention`;
-  pilot B: 448x768, 73 frames, 4 steps = 50.7 s wall).
+- Host flags (ComfyUI VRAM profile) + wall-time precedent: `--disable-dynamic-vram --bf16-vae --reserve-vram 1 --use-ck-attention` (448x768, 73 frames, 4 steps = 50.7 s wall).
 - Citations: https://docs.comfy.org/tutorials/video/minimax/minimax-h3 ,
   https://www.runcomfy.com/comfyui-workflows/minimax-h3-comfyui-4-step-reference-to-video-audio
 
