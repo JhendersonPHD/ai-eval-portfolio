@@ -54,6 +54,13 @@ pre{background:#161b22;border:1px solid #30363d;border-radius:8px;padding:12px 1
 footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #30363d;padding-top:12px}
 @media (max-width: 480px){body{margin:12px}.bar-track{width:110px}pre{font-size:11.5px}table{font-size:12px}}
 .tw{overflow-x:auto}
+
+.exec-summary{max-width:68ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line,#30363d);border-left:3px solid var(--acc,#58a6ff);border-radius:10px;background:var(--panel,#161b22)}
+.exec-summary h2{margin:0 0 8px;font-size:1.05rem}
+.exec-summary p:first-of-type{font-size:16px;line-height:1.6;margin:0 0 10px}
+.exec-summary ul{margin:0;padding-left:20px;line-height:1.55}
+.exec-summary li{margin-bottom:6px}
+@media (max-width:640px){.exec-summary{padding:12px 14px}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -63,6 +70,16 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
 <main>
 <h1>DOM Action Replay Validator</h1>
 <p class="kicker">trace <code>synthetic-replay-001</code> &middot; schema <code>l3-portfolio/dom-action-replay-validator/v2</code> &middot; report.md sha256 <code>eb0e6fee7fe6</code>&hellip; &middot; built from <code>runs/dom-action-replay-validator/</code></p>
+
+  <section class="exec-summary" aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>Replay of trace <code>synthetic-replay-001</code> (9 steps) fails: all 9 steps carry defects, including 1 missing target.</p>
+    <ul>
+      <li><strong>Verdict: FAIL</strong> — 9 defects across 9 steps; the envelope census below mirrors <code>result.json</code> verbatim.</li>
+      <li><strong>Missing target:</strong> 1 step addressed an element that was not present.</li>
+      <li><strong>Provenance:</strong> schema <code>l3-portfolio/dom-action-replay-validator/v2</code>, built from <code>runs/dom-action-replay-validator/</code>.</li>
+    </ul>
+  </section>
 
 <h2>Replay census</h2>
 <p class="verdict fail">verdict: FAIL</p>

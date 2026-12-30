@@ -38,10 +38,11 @@ def test_inline_style_pages_carry_tw_rules():
         assert '<div class="tw" tabindex="0"' in t, name
 
 def test_exec_summary_pages_unchanged_count():
-    # 10 exec-summary sections: 9 case-study pages + index landing summary;
-    # exec-brief tool page is not a case study and stays unclassed.
+    # 13 exec-summary sections: 10 case-study pages + index landing summary
+    # + 3 inline-style pages (W817); exec-brief tool page is not a case
+    # study and stays unclassed.
     n = 0
     for f in sorted(glob.glob(str(SITE / "*.html"))):
         t = open(f, encoding="utf-8", errors="ignore").read()
         if re.search(r'<section[^>]*class="exec-summary"', t): n += 1
-    assert n == 10, n
+    assert n == 13, n

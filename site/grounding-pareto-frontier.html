@@ -58,7 +58,14 @@ footer { margin-top: 3rem; border-top: 1px solid var(--line);
   main { padding: 16px 10px 32px; }
   th, td { padding: 4px 6px; font-size: 0.85rem; }
 }
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:480px}.tw thead th{position:sticky;top:0;z-index:1}</style>
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:480px}.tw thead th{position:sticky;top:0;z-index:1}
+.exec-summary{max-width:68ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line,#30363d);border-left:3px solid var(--acc,#58a6ff);border-radius:10px;background:var(--panel,#161b22)}
+.exec-summary h2{margin:0 0 8px;font-size:1.05rem}
+.exec-summary p:first-of-type{font-size:16px;line-height:1.6;margin:0 0 10px}
+.exec-summary ul{margin:0;padding-left:20px;line-height:1.55}
+.exec-summary li{margin-bottom:6px}
+@media (max-width:640px){.exec-summary{padding:12px 14px}}
+</style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
@@ -71,6 +78,16 @@ trade-off between inference <b>latency</b> (lower is better) and
 <b>task success rate</b> (higher is better) across 6 configs.
 The green polyline is the Pareto frontier; hollow dashed circles are
 dominated configs.</p>
+
+  <section class="exec-summary" aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p>6 synthetic grounding configs were measured over 400 trials each; only 3 sit on the Pareto frontier, and the cheapest config (310 ms) succeeds only 47% of the time.</p>
+    <ul>
+      <li><strong>Frontier (3):</strong> turbo-loc 310 ms / 47%, balanced-loc 520 ms / 79%, precise-loc 1150 ms / 94% — each trades latency for success.</li>
+      <li><strong>Dominated (3):</strong> regression-v2, cheap-quick, and mid-slow are each beaten on both axes by a frontier config.</li>
+      <li><strong>Scope:</strong> synthetic UI-element localization, trace <code>synthetic-grounding-pareto-001</code> — no live model or API key involved.</li>
+    </ul>
+  </section>
 
 <div class="strip" role="group" aria-label="census">
 <span class="pill">configs <b>6</b></span>
