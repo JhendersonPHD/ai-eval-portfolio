@@ -176,14 +176,19 @@ def test_5_basename_matching_and_sheets(tmp_path):
 
 def test_6_real_tree_smoke():
     rc = mod.main([])
-    assert rc == 1  # 6 case-study pages embed manifest mp4s, 0 VideoObjects
+    # W531 (mm4): CS 24 shipped its VideoObject node, so 5 of the 6 case-study
+    # pages that embed a manifest mp4 still lack one. The remaining 5 are real
+    # work items, not a fixture artefact.
+    assert rc == 1
     out = mod.render_json(*_real_args())
     assert out == mod.render_json(*_real_args())  # deterministic
     doc = json.loads(out)
     c = doc["counts"]
     assert c["pages"] == 6 and c["embedded_mp4s"] == 6
-    assert c["by_kind"]["videoobject_missing"] == 6
-    assert c["findings"] == 6
+    assert c["by_kind"]["videoobject_missing"] == 5
+    assert c["findings"] == 5
+    assert "streaming-voice-vision-taint-a11y-verification.html" not in {
+        v["page"] for v in doc["violations"]}
     kinds = [(v["page"], v["mp4"], v["kind"]) for v in doc["violations"]]
     assert kinds == sorted(kinds)  # sorted sheet law
 

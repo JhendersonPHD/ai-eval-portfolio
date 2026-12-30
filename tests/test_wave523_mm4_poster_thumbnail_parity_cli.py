@@ -185,6 +185,51 @@ def test_q5_ld_vs_video_poster_diverge(tmp_path: Path) -> None:
     assert any(f["law"].startswith("Q5") for f in payload["findings"]), payload
 
 
+def test_q5_relative_poster_from_nested_page_is_not_a_mismatch(tmp_path: Path) -> None:
+    """A case-study page lives one level down: its poster is written
+    ``../media/videos/clip-a.webp`` while JSON-LD writes the absolute site URL.
+    Both name ONE file, so Q5 must stay silent. Regression for W531, where the
+    un-normalised comparison flagged every such page."""
+    site = make_site(tmp_path, ld=GOOD_LD)
+    (site / "case-studies").mkdir()
+    (site / "case-studies" / "study.html").write_text(
+        f"<html><head>{GOOD_LD}</head><body>"
+        '<video src="../media/videos/clip-a.mp4"'
+        ' poster="../media/videos/clip-a.webp"></video>'
+        "</body></html>",
+        encoding="utf-8",
+    )
+    spec = spec_line(tmp_path, "clip-a", 1280, 720)
+    r = run(["--page-root", str(site), "--poster-spec", str(spec), "--json"])
+    assert r.returncode == 0, r.stdout
+    assert json.loads(r.stdout)["findings"] == []
+
+
+def test_q5_nested_page_relative_poster_to_another_file_still_fires(
+    tmp_path: Path,
+) -> None:
+    """Normalising ``..`` must not blind Q5: a nested page whose poster
+    resolves to a DIFFERENT file of the same stem still fires."""
+    site = make_site(tmp_path, ld=GOOD_LD)
+    (site / "case-studies").mkdir()
+    (site / "case-studies" / "media" / "thumbs").mkdir(parents=True)
+    (site / "case-studies" / "media" / "thumbs" / "clip-a.webp").write_bytes(
+        vp8l_bytes(640, 360)
+    )
+    (site / "case-studies" / "study.html").write_text(
+        f"<html><head>{GOOD_LD}</head><body>"
+        '<video src="../media/videos/clip-a.mp4"'
+        ' poster="media/thumbs/clip-a.webp"></video>'
+        "</body></html>",
+        encoding="utf-8",
+    )
+    spec = spec_line(tmp_path, "clip-a", 1280, 720)
+    r = run(["--page-root", str(site), "--poster-spec", str(spec), "--json"])
+    assert r.returncode == 1, r.stdout
+    payload = json.loads(r.stdout)
+    assert [f["law"] for f in payload["findings"]] == ["Q5 cross_source_mismatch"]
+
+
 def test_q5_ld_vs_og_image_diverge(tmp_path: Path) -> None:
     site = make_site(
         tmp_path,

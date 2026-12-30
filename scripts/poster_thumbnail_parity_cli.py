@@ -329,8 +329,18 @@ def audit(
             spec_by_stem[stem] = ent
 
     def canon(url: str, page: Optional[Path]) -> Optional[str]:
+        # Q5 asks whether two metadata sources name the SAME file, so compare
+        # normalised targets. A case-study page writes its poster relatively
+        # (``../media/videos/x.webp`` from ``site/case-studies/``) while JSON-LD
+        # writes the absolute site URL; both resolve to one file, yet the
+        # un-normalised strings differed and every case-study page read as a
+        # false Q5 (measured 2026-12-29, W531). ``resolve()`` collapses ``..``
+        # and follows symlinks; it is non-strict, so a missing file still
+        # normalises and Q1 keeps owning existence.
         t = local_path(url, page, media_root)
-        return rel_to_base(t, media_root) if t is not None else None
+        if t is None:
+            return None
+        return rel_to_base(t.resolve(), media_root.resolve())
 
     used_spec_stems: set = set()
     thumb_to_vids: Dict[str, set] = {}
