@@ -1656,3 +1656,15 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   .exec-summary h2{font-size:16px}
   .exec-summary>p:first-of-type{font-size:15px;line-height:1.55}
 }
+
+/* Wave 547: right-edge scroll affordance on table WRAPPERS at phone width.
+   The <=640px rule at line ~1622 fades bare scrolling tables, but .tw and
+   the .oc-wrap/.ck-table-wrap/*-table-scroll/*-table-wrap/.ar-scroll wrappers
+   only had a 1px border — a half-cut column looked like a rendering glitch.
+   Same inset shadow as bare tables; wrappers are the scroll container
+   (overflow-x:auto), so the fade stays pinned to the viewport edge while
+   content moves under it. Keyboard: wrappers are tabbable (tabindex=0),
+   focus + arrow keys scroll them without a pointer. */
+@media (max-width:640px){
+  .tw,.oc-wrap,.ck-table-wrap,.ar-scroll,[class$="-table-scroll"],[class$="-table-wrap"]{box-shadow:inset -14px 0 14px -14px var(--muted)}
+}
