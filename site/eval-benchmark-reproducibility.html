@@ -79,6 +79,16 @@ Ran published benchmarks on a fixed 100-example subset with seed 42 and reported
 Ran published benchmarks on a fixed 100-example subset with seed 42 and reported the band honestly — then found two harness bugs that moved the score by 17 points. | https://jonathonhendersonphd.com/eval-benchmark-reproducibility.html</pre>
   </details>
 </div></header>
+ <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> published benchmark scores do not transfer on faith — on a fixed 100-example held-out subset (seed 42), two silent harness bugs moved the score by 17 points.</p>
+    <p><strong>What:</strong> ran published benchmarks on a fixed 100-example subset with seed 42 and reported the band honestly, instead of cherry-picking a single number.</p>
+    <p><strong>Evidence:</strong> the 17-point swing came from two harness bugs, not from the model — the defect was in measurement, not capability.</p>
+    <p><strong>So what:</strong> a reproducible score needs a fixed subset, a fixed seed, and a harness audit; any one of the three missing, the number is a claim, not a result.</p>
+    <p><strong>Boundary:</strong> 100 examples is a held-out sample, not the full benchmark — bands, not point scores, are the honest unit here.</p>
+    <p><strong>Next:</strong> re-run the 3-command audit (see the 90-second verification card) to regenerate the committed artifacts.</p>
+  </section>
+
 <section class="video-explainer"><div class="wrap">
   <video poster="media/videos/eval-benchmark-reproducibility-30s.webp" preload="none" controls playsinline width="1280" height="720">
     <source src="media/videos/eval-benchmark-reproducibility-30s.mp4" type="video/mp4">
