@@ -21,6 +21,16 @@ def long_sentences(text, max_words=35):
                 out.append({"words": len(s.split()), "preview": s[:110]})
     return out
 
+def exec_summary_issues(text):
+    """Wave 296: an exec-summary without a number is adjectives, not
+    evidence — every block must cite at least one digit."""
+    out = []
+    for m in EXEC_RE.finditer(text):
+        plain = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(0))))
+        if not re.search(r"\d", plain):
+            out.append({"words": len(plain.split()), "preview": plain[:110]})
+    return out
+
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
@@ -31,16 +41,19 @@ def main(argv=None):
     if not root.is_dir():
         print(f"not a directory: {root}", file=sys.stderr)
         return 2
-    bad = []
+    bad, no_digit = [], []
     for p in sorted(root.rglob("*.html")):
-        for f in long_sentences(p.read_text(encoding="utf-8", errors="ignore"),
-                                args.max_words):
+        text = p.read_text(encoding="utf-8", errors="ignore")
+        for f in long_sentences(text, args.max_words):
             bad.append({"page": str(p), **f})
+        for f in exec_summary_issues(text):
+            no_digit.append({"page": str(p), **f})
     for b in bad:
         print(f"{b['page']}: {b['words']} words — {b['preview']}")
     print(f"checked {len(list(root.rglob('*.html')))} file(s), "
-          f"{len(bad)} exec-summary sentence(s) over {args.max_words} words")
-    return 1 if bad else 0
+          f"{len(bad)} exec-summary sentence(s) over {args.max_words} words, "
+          f"{len(no_digit)} exec-summary block(s) without a number")
+    return 1 if bad or no_digit else 0
 
 
 if __name__ == "__main__":
