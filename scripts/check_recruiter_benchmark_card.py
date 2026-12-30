@@ -1,0 +1,84 @@
+#!/usr/bin/env python3
+"""Recruiter benchmark-card page check (Wave 300).
+
+The standalone printable card (site/recruiter-benchmark-card.html) must stay
+in lockstep with the four audit-90s cards: same collect-count footnote as
+site/index.html, same 3 commands, same Expect lines, links to all four
+pages, one <h1> with no heading-level skips, and no L2 air-gap leaks.
+Stdlib only. Exit 0 = aligned, 1 = drift (one line per issue).
+"""
+import argparse, html, re, sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from check_benchmark_card import COUNT_RE, PRE_RE  # noqa: E402
+
+PAGE = "site/recruiter-benchmark-card.html"
+REFERENCE = "site/index.html"
+LINKS = ["index.html#audit-90s", "proof-matrix.html#audit-90s",
+         "recruiter-pack.html#audit-90s",
+         "eval-reproduction-guide.html#audit-90s"]
+COMMANDS = ["python3 run_all_benchmarks.py --summary",
+            "pytest -q && pytest -q matcher-bench/tests",
+            "python3 ../build/preflight_publish_audit.py --dry-run"]
+
+
+def check_page(text, reference_text):
+    issues = []
+    h1s = re.findall(r"<h1[\s>]", text, re.I)
+    if len(h1s) != 1:
+        issues.append(f"expected exactly one <h1>, found {len(h1s)}")
+    levels = [int(x) for x in re.findall(r"<h([1-6])[\s>]", text, re.I)]
+    for prev, cur in zip(levels, levels[1:]):
+        if cur > prev + 1:
+            issues.append(f"heading level skip h{prev} -> h{cur}")
+    ref = COUNT_RE.search(reference_text)
+    mine = COUNT_RE.search(text)
+    if not ref:
+        issues.append("reference page has no collect-count footnote")
+    elif not mine:
+        issues.append("card page has no collect-count footnote")
+    elif mine.groups() != ref.groups():
+        issues.append(f"footnote {mine.groups()} != index.html {ref.groups()}")
+    pinned = re.search(r"498 is the pinned offline-check subset verified "
+                       r"(\d{4}-\d{2}-\d{2})", text)
+    if not pinned:
+        issues.append("pinned-subset verified date missing")
+    elif mine and pinned.group(1) != mine.group(3):
+        issues.append(f"pinned date {pinned.group(1)} != measured date {mine.group(3)}")
+    pres = [html.unescape(re.sub(r"</?code>", "", p)).strip()
+            for p in PRE_RE.findall(text)]
+    if not pres:
+        issues.append("no <pre> command block")
+    elif [ln for pre in pres for ln in pre.splitlines() if ln.strip()] != COMMANDS:
+        issues.append("command block differs from the shared 3 commands")
+    for expect in ("SUMMARY: 3 not-reproducible", "498 passed (0 failed, 0 network calls)",
+                   "PREFLIGHT AUDIT: findings listed"):
+        if expect not in text:
+            issues.append(f"Expect line missing: {expect}")
+    for link in LINKS:
+        if f'href="{link}"' not in text:
+            issues.append(f"link missing: {link}")
+    for leak in ("GlassThorn", "192.168.", "10.0.", "172.16."):
+        if leak in text:
+            issues.append(f"L2 air-gap leak: {leak}")
+    if "<caption>" not in text or 'role="region"' not in text:
+        issues.append("locations table needs <caption> and scroll region")
+    return issues
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
+    args = ap.parse_args(argv)
+    root = Path(args.root)
+    issues = check_page((root / PAGE).read_text(encoding="utf-8"),
+                        (root / REFERENCE).read_text(encoding="utf-8"))
+    for issue in issues:
+        print(f"{PAGE}: {issue}")
+    print(f"{PAGE}: {'OK' if not issues else f'{len(issues)} issue(s)'}")
+    return 0 if not issues else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
