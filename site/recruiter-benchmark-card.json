@@ -1,0 +1,53 @@
+{
+  "air_gap_leaks": [],
+  "audit_90s_pages": [
+    "eval-reproduction-guide.html#audit-90s",
+    "index.html#audit-90s",
+    "proof-matrix.html#audit-90s",
+    "recruiter-pack.html#audit-90s"
+  ],
+  "commands": [
+    "python3 run_all_benchmarks.py --summary",
+    "pytest -q && pytest -q matcher-bench/tests",
+    "python3 ../build/preflight_publish_audit.py --dry-run"
+  ],
+  "expect": [
+    "SUMMARY: 5 not-reproducible \u00b7 14 reproduced",
+    "498 passed (0 failed, 0 network calls)",
+    "PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)"
+  ],
+  "footnote": {
+    "matcher_bench_collected": 5,
+    "measured_date": "2026-12-30",
+    "tests_collected": 5771
+  },
+  "generated_by": "scripts/build_recruiter_benchmark_card_json.py",
+  "heading_outline": [
+    {
+      "level": 1,
+      "text": "Recruiter Benchmark Card"
+    },
+    {
+      "level": 2,
+      "text": "Executive summary"
+    },
+    {
+      "level": 2,
+      "text": "Where the card appears"
+    },
+    {
+      "level": 2,
+      "text": "The 3 commands"
+    },
+    {
+      "level": 2,
+      "text": "Metric footnotes and air-gap"
+    }
+  ],
+  "pinned_subset": {
+    "passed": 498,
+    "verified_date": "2026-12-30"
+  },
+  "schema_version": 1,
+  "source": "site/recruiter-benchmark-card.html"
+}
