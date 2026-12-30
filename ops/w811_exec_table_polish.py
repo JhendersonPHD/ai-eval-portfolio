@@ -27,9 +27,14 @@ class Bare(HTMLParser):
         lines = self.text.splitlines(keepends=True)
         return sum(len(l) for l in lines[:line - 1]) + col
 
+TW_RULES = (".tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;"
+            "overscroll-behavior-x:contain;margin:16px 0}"
+            ".tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}"
+            ".tw table{min-width:480px}.tw thead th{position:sticky;top:0;z-index:1}")
+
 def transform(path: Path) -> int:
     t = path.read_text(encoding="utf-8", errors="ignore")
-    if "style.css" not in t: return 0
+    if "<table" not in t and 'aria-labelledby="exec"' not in t: return 0
     orig = t
     # 1. exec-summary class on <section aria-labelledby="exec">
     t = re.sub(r'<section aria-labelledby="exec"(?![^>]*class=)',
@@ -45,6 +50,10 @@ def transform(path: Path) -> int:
         if end == -1: continue
         end += len("</table>")
         t = t[:start] + '<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table">' + t[start:end] + "</div>" + t[end:]
+    # 4. W813: inline-<style> pages get the same .tw scroll rules (style.css
+    #    pages already carry them). Insert before the first </style>.
+    if "<style>" in t and ".tw{" not in t:
+        t = t.replace("</style>", TW_RULES + "</style>", 1)
     if t != orig:
         path.write_text(t, encoding="utf-8"); return 1
     return 0
