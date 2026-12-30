@@ -26,6 +26,9 @@
 <script type="application/ld+json">
 {"@context": "https://schema.org", "@type": "TechArticle", "headline": "CS 23 — Zero-Flicker Viseme Motion-Graph & Dual-Buffer Avatar Sequencer: 0 DOM Remounts, 0 Black Frames & \u003c50ms Neutral-Pose Return", "description": "Replacing naive React \u003cvideo key={clip}\u003e remounts and heuristic setTimeout clip chains with neutral-anchor frame locking, a Wang-SSIM / lower-face ROI MSE transition matrix C[i,j], dynamic-programming duration/viseme beam search (±0.25s), and a persistent dual-slot requestVideoFrameCallback player eliminates 30–180ms GPU compositor black-frames and achieves 0 DOM remounts, 0 black frames, and \u003c50ms neutral-pose return on TTS audio stop.", "url": "https://jonathonhendersonphd.com/case-studies/zero-flicker-viseme-motion-graph-avatar.html", "datePublished": "2026-12-05", "dateModified": "2026-12-05", "author": {"@type": "Person", "name": "Jonathon Henderson", "url": "https://jonathonhendersonphd.com/"}, "about": ["Zero-Flicker Viseme Motion-Graph", "Wang-SSIM Lower-Face ROI Seam Scoring", "Dynamic Programming Duration Beam Search", "requestVideoFrameCallback Dual-Buffer Compositor"]}
 </script>
+<script type="application/ld+json">
+{"@context": "https://schema.org", "@type": "VideoObject", "name": "Zero Black Frames Between Clips", "description": "CS 23 in 30 seconds: neutral-anchor seam scoring plus a persistent dual-buffer player delivers 0 DOM remounts, 0 black frames, sub-50 ms neutral-pose return and sync skew down 98.1% to 45.2 ms.", "thumbnailUrl": "https://jonathonhendersonphd.com/media/videos/zero-flicker-viseme-motion-graph-avatar-30s.webp", "uploadDate": "2026-12-22T02:29:11-08:00", "duration": "PT30S", "contentUrl": "https://jonathonhendersonphd.com/media/videos/zero-flicker-viseme-motion-graph-avatar-30s.mp4"}
+</script>
 <style>
 .proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:10px;margin:0 0 22px}
 .ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
@@ -126,14 +129,21 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
     </div>
     <section class="video-explainer" aria-label="30-second visual explainer">
   <div class="video-shell">
-  <video poster="../media/videos/zero-flicker-viseme-motion-graph-avatar-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
+  <video id="cs23-explainer" poster="../media/videos/zero-flicker-viseme-motion-graph-avatar-30s.webp" preload="none" controls playsinline loading="lazy" decoding="async" width="1280" height="720" style="aspect-ratio:1280/720">
     <source src="../media/videos/zero-flicker-viseme-motion-graph-avatar-30s.mp4" type="video/mp4">
+    <track kind="captions" src="../media/captions/zero-flicker-viseme-motion-graph-avatar-30s.en.vtt" srclang="en" label="English" default>
     Your browser cannot play this video. File: media/videos/zero-flicker-viseme-motion-graph-avatar-30s.mp4
   </video>
     <span class="play-overlay" aria-hidden="true"><span class="po-disc"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg></span></span>
     <span class="duration-badge">0:30</span>
   </div>
-  <div class="ve-meta"><span class="ve-kicker">Case Study 23</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+  <div class="ve-chapters" role="group" aria-label="Explainer chapter jump links">
+    <button type="button" class="ve-chip" data-seek="0" data-video="cs23-explainer" aria-label="Jump to 0:00 — 01 · THE FLASH"><span class="ve-chip-t">0:00</span>THE FLASH</button>
+    <button type="button" class="ve-chip" data-seek="7.5" data-video="cs23-explainer" aria-label="Jump to 0:08 — 02 · THE SEAM SCORER"><span class="ve-chip-t">0:08</span>THE SEAM SCORER</button>
+    <button type="button" class="ve-chip" data-seek="15" data-video="cs23-explainer" aria-label="Jump to 0:15 — 03 · THE PLAYER"><span class="ve-chip-t">0:15</span>THE PLAYER</button>
+    <button type="button" class="ve-chip" data-seek="22.5" data-video="cs23-explainer" aria-label="Jump to 0:23 — 04 · MEASURED"><span class="ve-chip-t">0:23</span>MEASURED</button>
+  </div>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 23</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a><a class="ve-cta ve-cta-alt" href="#viseme-transition-proof">Viseme Transition Proof &rarr;</a></div>
 </section>
     <section class="pb-strip" id="deep-dive" aria-label="Plain-English summary — problem, what was built, measured impact">
       <div class="pb-card pb-problem">
@@ -294,6 +304,23 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
         </tr>
       </tbody>
     </table></div>
+
+    <section id="viseme-transition-proof" aria-label="Viseme transition proof — seam-gate and splice evidence transcribed from the measured-results table">
+      <h3>Viseme Transition Proof &mdash; <code>0</code> Black Frames, <code>0/1,225</code> Splice Clicks</h3>
+      <p>Every figure below is transcribed from the Measured Results table above: the naive <code>&lt;video key={clip}&gt;</code> baseline against the motion-graph + dual-slot <code>rVFC</code> player, measured on a <code>35/35</code> real <code>768&times;768</code> 24fps speaking bank.</p>
+      <div class="proof-strip">
+        <div class="ps-card"><span class="ps-k">Boundary seam gate</span><span class="ps-v">Wang-SSIM &ge; 85.0 &middot; ROI MSE &le; 18.0</span><span class="ps-s">Lower-face ROI transition matrix <code>C[i,j]</code>; a cut is only allowed on a scored neutral frame, never on a filename heuristic.</span></div>
+        <div class="ps-card"><span class="ps-k">Pairwise seam matrix</span><span class="ps-v">1,225 pairs &middot; MSE 37.3</span><span class="ps-s"><code>35/35</code> real clips (<code>33/35</code> Vision-clean) scored pairwise; full-frame seam MSE <code>37.3</code>.</span></div>
+        <div class="ps-card"><span class="ps-k">Audio splice clicks</span><span class="ps-v">201/1,225 &rarr; 0/1,225</span><span class="ps-s"><code>8 ms</code> WebAudio raised-cosine ramp across every clip boundary, <code>0.0 dB</code> RMS at the seam.</span></div>
+        <div class="ps-card"><span class="ps-k">Black-frame flashes</span><span class="ps-v">30&ndash;180ms &rarr; 0</span><span class="ps-s">Standby slot pre-primed to <code>readyState &ge; 2</code> before the swap; <code>N + 1</code> full unmounts &rarr; <code>0</code> DOM remounts.</span></div>
+      </div>
+      <div class="proof-strip">
+        <div class="ps-card"><span class="ps-k">G2P viseme matcher</span><span class="ps-v">0.081 ms p95</span><span class="ps-s">Pure-stdlib English G2P viseme trajectory matcher; <code>3/3</code> Vision-verified 24fps stitched reels with <code>0</code> seam defects.</span></div>
+        <div class="ps-card"><span class="ps-k">TTS duration lock</span><span class="ps-v">&plusmn;0.25s bound</span><span class="ps-s">Dynamic-programming beam search replaces the <code>&plusmn;0.60&ndash;1.20s</code> word-rate guess.</span></div>
+        <div class="ps-card"><span class="ps-k">Neutral-pose return</span><span class="ps-v">300&ndash;600ms &rarr; &lt;50ms</span><span class="ps-s">Audio stop snaps to the nearest neutral crossing instead of flapping after speech ends.</span></div>
+      </div>
+      <p class="pf4-verify-note"><strong>What this does not claim:</strong> the seam gate is a scored threshold over a curated bank of neutral-anchored <code>1&ndash;3s</code> 2D clips, not per-frame neural re-rendering &mdash; <code>33/35</code> clips passed the Vision check, and the <code>&plusmn;0.25s</code> figure is a beam-search bound rather than a guarantee for every phrase.</p>
+    </section>
 
     <h2>Act 6 &mdash; Multimodal Visual/OCR Taint Defense &amp; Fused Prosody-Seam Continuity (<code>8</code>-Card Vision Sweep)</h2>
     <p>The avatar pipeline is only as trustworthy as the pixels it consumes. A separate Act&nbsp;6 audit ran a <strong><code>8-card</code> vision-injection guard</strong> (<code>24</code> tool-argument calls across <code>3</code> nodes) against the same avatar stack, and measured the prosody-cadence correlation that drives viseme selection. The guard's <code>8</code> cases (<code>6</code> adversarial image/OCR injections + <code>2</code> clean controls) ship in the lossless 5-framework interchange pack alongside the <code>8</code> avatar prosody-seam cases &mdash; <code>16</code> verified cases, <code>80</code> serialized rows. Both halves ship together because an avatar that renders a clean mouth track while forwarding a tainted image payload is not a working defense.</p>
@@ -1193,6 +1220,7 @@ python3 scripts/generate_project_overview_videos.py --only zero-flicker-viseme-m
 <script src="../video-keys.js" defer></script>
 <script src="../video-chapters.js" defer></script>
 <script src="../chapter-ticks.js" defer></script>
+<script src="../chapter-jumps.js" defer></script>
 <script src="../pf4-verify.js" defer></script>
 </body>
 </html>
