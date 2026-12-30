@@ -114,6 +114,17 @@
     }
   }
 
+  /* ---------- W930: budget overflow / citation-goal warning copy ---------- */
+  function budgetOverflowWarning(over, total, ceilingKiB) {
+    if (!over) return "Budget clear: all " + total + " media assets are within the " + ceilingKiB + " KiB cap.";
+    return "Budget overflow: " + over + " of " + total + " media assets exceed the " + ceilingKiB + " KiB cap. Raise the cap to clear the warning, or lower it only if you intend more OVER rows.";
+  }
+
+  function citationGoalWarning(targetPct, currentPct, gapClaims, neededClaims, coveredClaims) {
+    if (gapClaims === 0) return "Citation goal met: " + currentPct.toFixed(2) + "% coverage meets the " + targetPct.toFixed(1) + "% target (" + coveredClaims + " covered claims).";
+    return "Citation budget: the " + targetPct.toFixed(1) + "% target needs " + neededClaims + " covered claims, but only " + coveredClaims + " are covered — a gap of +" + gapClaims + " claims.";
+  }
+
   function makeSvg(w, h, titleText) {
     var svg = svgEl("svg", {
       viewBox: "0 0 " + w + " " + h,
@@ -998,6 +1009,7 @@
     byId("bb-ceiling-slider").addEventListener("input", function (ev) {
       state.bbCeilingKiB = Number(ev.target.value) || 150;
       renderByteBudget();
+      setStatus("bb-status", budgetOverflowWarning(getOverCeilingAssets().length, DATA.asset_budget_linter.assets, state.bbCeilingKiB));
     });
 
     document.querySelectorAll("[data-so-law]").forEach(function (btn) {
@@ -1027,6 +1039,9 @@
     byId("ec-target-slider").addEventListener("input", function (ev) {
       state.ecTargetPct = Number(ev.target.value) || 5.0;
       renderExplainerCite();
+      var bc = DATA.benchmark_citation;
+      var needed = Math.ceil((state.ecTargetPct / 100) * bc.summary.claim_count);
+      setStatus("ec-status", citationGoalWarning(state.ecTargetPct, bc.summary.coverage_pct, Math.max(0, needed - bc.summary.covered_claims), needed, bc.summary.covered_claims));
     });
     byId("ec-search").addEventListener("input", function (ev) {
       state.ecSearch = ev.target.value || "";
