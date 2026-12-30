@@ -42,6 +42,12 @@ def check_page(text, reference_text):
         issues.append(f"footnote {mine.groups()} != index.html {ref.groups()}")
     pinned = re.search(r"498 is the pinned offline-check subset verified "
                        r"(\d{4}-\d{2}-\d{2})", text)
+    # W916: the card states the collect count twice (exec Boundary +
+    # Footnote); the first-match compare above let a stale second
+    # mention pass. Every mention must agree, not just the first.
+    all_counts = COUNT_RE.findall(text)
+    if len(set(all_counts)) != 1:
+        issues.append(f"collect-count mentions disagree: {all_counts}")
     if not pinned:
         issues.append("pinned-subset verified date missing")
     elif mine and pinned.group(1) != mine.group(3):
