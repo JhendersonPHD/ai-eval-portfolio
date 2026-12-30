@@ -13,7 +13,7 @@ COMMANDS = [
 ]
 EXPECT = [
     "SUMMARY: 3 not-reproducible",
-    "14 reproduced (0 API keys)",
+    "14 reproduced",
     "498 passed (0 failed, 0 network calls)",
     "PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)",
 ]

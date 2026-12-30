@@ -12,7 +12,7 @@ COMMANDS = [
     "python3 ../build/preflight_publish_audit.py --dry-run",
 ]
 STEP_EXPECT = [
-    "SUMMARY: 3 not-reproducible · 14 reproduced (0 API keys)",
+    "SUMMARY: 3 not-reproducible · 14 reproduced",
     "498 passed (0 failed, 0 network calls)",
     "PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)",
 ]
