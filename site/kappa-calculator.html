@@ -56,6 +56,15 @@
   <header class="kc-head">
     <span class="kc-kicker">Interactive Reliability Lab</span>
     <h1>Cohen&rsquo;s &kappa; Calculator &amp; Paradox Lab</h1>
+  <section class="exec-summary" aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> Cohen&rsquo;s &kappa; corrects raw agreement for chance, but high agreement can still yield &kappa; near 0 when one class dominates.</p>
+    <p><strong>What:</strong> This 100% client-side lab computes &kappa;, observed agreement p<sub>o</sub>, expected agreement p<sub>e</sub>, and a seeded bootstrap 95% CI from pasted labels or a 2&times;2 matrix.</p>
+    <p><strong>Evidence:</strong> The prevalence-paradox preset shows p<sub>o</sub>=1.000 with p<sub>e</sub>=1.000, giving &kappa;=0.000 despite perfect agreement.</p>
+    <p><strong>So what:</strong> Report &kappa; alongside prevalence, never as a lone accuracy score.</p>
+    <p><strong>Boundary:</strong> Two raters, categorical labels, browser-only; no statistical significance test beyond the bootstrap CI.</p>
+    <p><strong>Next:</strong> Load a preset, then paste your own two label columns to compare.</p>
+  </section>
     <p>Paste two label columns (CSV, TSV, or whitespace) or enter a 2&times;2 confusion matrix directly.
     Computes Cohen&rsquo;s &kappa;, observed agreement <code>p_o</code>, expected agreement <code>p_e</code>,
     a deterministic seeded bootstrap 95% CI, and a plain-English interpretation &mdash; including an explicit
@@ -338,7 +347,7 @@
   }
 
   function renderMatrixTable(res) {
-    var html = '<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto"><table class="kc-summary-table"><thead><tr><th scope="col">A \\ B</th>';
+    var html = '<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto"><table class="kc-summary-table" aria-label="Confusion matrix summary by rater pair"><thead><tr><th scope="col">A \\ B</th>';
     for (var c = 0; c < res.k; c++) {
       html += '<th scope="col">' + esc(res.labels[c]) + '</th>';
     }
