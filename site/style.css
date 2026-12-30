@@ -438,6 +438,22 @@ h2{font-size:clamp(24px,3.2vw,33px);letter-spacing:-.025em;margin:0 0 12px;font-
    long tables inside .tw.max-h and costs nothing otherwise. The mobile
    LEFT-pinned row header below is what actually keeps identity attached. */
 .tw thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
+/* W559 (2026-12-30): the W404 comment above promised long tables a
+   .tw.max-h scrollport, but no such rule ever existed (grep: only this
+   comment mentioned it, zero users) — so `position:sticky;top:0` on
+   .tw thead th was inert: an overflow-x-only wrapper has a content-tall
+   scrollport. Now every case-study table with >=11 rows carries
+   data-long-table="1" on its .tw wrapper and gets a capped vertical
+   scrollport, so the header row — and on phones the pinned first
+   column (z-index 2/3) — stays on-screen while the body scrolls inside
+   the box. min(480px,70vh) keeps the box shorter than a phone viewport
+   so page scroll and in-table scroll never fight (Chrome
+   modern-web-guidance responsive-table guide; Stanford fixTableHead;
+   LogRocket 500px cap pattern). The wrapper is already tabindex="0",
+   so arrow keys scroll both axes; overscroll-behavior-y:contain stops
+   the inner scroll from chaining the page. The class form is kept as
+   the alias the W404 comment advertises. */
+.tw.max-h,.tw[data-long-table]{max-height:min(480px,70vh);overflow-y:auto;overscroll-behavior-y:contain}
 .ocm-wrap,.rifpm-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}
 .ocm-wrap thead th,.rifpm-wrap thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
 @media (max-width:640px){
