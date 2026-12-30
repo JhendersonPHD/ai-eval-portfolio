@@ -15,14 +15,17 @@ def test_card_page_aligned_with_index():
 
 
 def test_footnote_drift_flagged():
-    drifted = PAGE.replace("5,669 in tests/", "5,668 in tests/")
+    import re as _re
+    m = _re.search(r"(\d[\d,]*) in tests/", PAGE)
+    assert m, "no collect-count footnote in card page"
+    drifted = PAGE.replace(m.group(1) + " in tests/", "9,999 in tests/")
     assert any("footnote" in i for i in check_page(drifted, REF))
 
 
 def test_missing_link_and_heading_skip_flagged():
     broken = PAGE.replace('href="proof-matrix.html#audit-90s"', 'href="proof-matrix.html"')
-    broken = broken.replace("<h2>Executive summary</h2>",
-                            "<h3>Executive summary</h3>")
+    broken = broken.replace('<h2 id="exec">In 15 seconds</h2>',
+                            '<h3 id="exec">In 15 seconds</h3>')
     issues = check_page(broken, REF)
     assert any("proof-matrix" in i for i in issues)
     assert any("skip" in i for i in issues)

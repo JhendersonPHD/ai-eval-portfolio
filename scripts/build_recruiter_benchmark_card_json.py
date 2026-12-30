@@ -40,9 +40,15 @@ def extract(text):
                for c in re.findall(r"<code>(.*?)</code>", m_expect.group(1), re.S)]
     if len(expects) != len(commands):
         raise ValueError(f"Expect has {len(expects)} entries, commands have {len(commands)}")
-    m_count = COUNT_RE.search(text)
-    if not m_count:
+    # W920: every collect-count mention must agree (Boundary + Footnote),
+    # mirroring the W916 checker law. First-match only let the JSON
+    # silently keep 5,904 while both HTML mentions said 5,954.
+    counts = COUNT_RE.findall(text)
+    if not counts:
         raise ValueError("collect-count footnote missing in card page")
+    if len(set(counts)) != 1:
+        raise ValueError(f"collect-count mentions disagree: {counts}")
+    m_count = counts[0]
     m_pinned = PINNED_RE.search(text)
     if not m_pinned:
         raise ValueError("pinned-subset verified date missing in card page")
@@ -53,9 +59,9 @@ def extract(text):
         "commands": commands,
         "expect": expects,
         "footnote": {
-            "tests_collected": int(m_count.group(1).replace(",", "")),
-            "matcher_bench_collected": int(m_count.group(2)),
-            "measured_date": m_count.group(3),
+            "tests_collected": int(m_count[0].replace(",", "")),
+            "matcher_bench_collected": int(m_count[1]),
+            "measured_date": m_count[2],
         },
         "pinned_subset": {
             "passed": int(m_pinned.group(1)),

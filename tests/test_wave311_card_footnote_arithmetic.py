@@ -34,4 +34,4 @@ def test_live_five_pages_agree():
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_card_footnote_arithmetic.py")],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "498 pinned, 5904+5 collect" in r.stdout
+    assert "498 pinned, 5954+5 collect" in r.stdout
