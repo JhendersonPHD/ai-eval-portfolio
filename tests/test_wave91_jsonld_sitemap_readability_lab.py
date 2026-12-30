@@ -5,7 +5,7 @@ Sitemap Parity, Readability & Feed Audit Lab
 Offline, stdlib-only checks covering:
 - Live-Toad `>=` tolerance (`>= 190` non-test `scripts/*.py`) plus explicit
   membership of all 16 read-only stdlib CLI auditors
-- Exact line-count (`5,306`) and byte-size (`220,780`) parity for all 16 scripts
+- Exact line-count (`5,379`) and byte-size (`224,044`) parity for all 16 scripts
 - `//` line comments ONLY in `-data.js` (zero `/*` or `*/` block comments)
 - Explicit census provenance note documenting `site/page.html` inclusion
 - Zero `/home/`, `/dev/shm/`, raw `mailto:`, RFC1918, or CGNAT IP leaks
@@ -106,8 +106,8 @@ def test_live_toad_tolerance_and_16_scripts_parity():
     assert data["wave"] == "W91-2"
     assert data["pii_paths"] == 0
     assert data["n_scripts"] == 16
-    assert data["scripts_lines_total"] == 5306
-    assert data["scripts_bytes_total"] == 220780
+    assert data["scripts_lines_total"] == 5379
+    assert data["scripts_bytes_total"] == 224044
     assert data["coverage_baseline"]["repo_scripts_min_floor"] == 190
     assert data["coverage_baseline"]["wired_in_pf43"] == 16
     assert data["census_note"]["includes_untracked_fragment"] == "site/page.html"

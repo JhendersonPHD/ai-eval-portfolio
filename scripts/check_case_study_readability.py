@@ -16,6 +16,14 @@ Laws — findings (rc=2):
      (default 40) words; reported with word count + 60-char preview.
   C1 case_study_under_200_words — fewer than 200 visible words: a
      skeleton page, not a case study.
+  E1 exec_summary_grade_over_ceiling — an `exec-summary` block (the W544
+     plain-language 15-second contract, section class="exec-summary"
+     aria-label="Executive summary in plain language") whose Flesch-Kincaid
+     grade exceeds --exec-grade (default 9.0 = the WCAG 2.2 SC 3.1.5
+     lower-secondary floor, https://www.w3.org/WAI/WCAG22/Understanding/
+     reading-level.html). Grade comes from scripts/check_readability.py —
+     the SAME scorer test_wave544 pins, so CLI and test can never drift.
+     Absent block = no law (landing pages legitimately have none).
 
 Advisory (rc-independent):
   A1 reading_time_over_cap — reading time above --cap-min (default 15
@@ -43,6 +51,42 @@ from pathlib import Path
 SCHEMA = "l3-portfolio/case-study-readability/v1"
 SKIP_TAGS = {"head", "script", "style", "noscript", "template", "svg", "title"}
 SENT_SPLIT_RE = re.compile(r"[.!?]+(?=\s+[A-Z0-9\"'(]|\s*$)")
+EXEC_RE = re.compile(
+    r'<section class="exec-summary"[^>]*aria-label="Executive summary in '
+    r'plain language"[^>]*>(.*?)</section>', re.S)
+
+_SCORER: object | None = None
+
+
+def scorer():
+    """Lazy importlib load of the sibling readability scorer (the exact
+    module test_wave544 grades with; no stdout, stdlib-only)."""
+    global _SCORER
+    if _SCORER is None:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location(
+            "check_readability_for_case_studies",
+            Path(__file__).resolve().parent / "check_readability.py")
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)  # type: ignore[union-attr]
+        _SCORER = mod
+    return _SCORER
+
+
+def exec_block_grade(html_text: str) -> float | None:
+    """FK grade of the exec-summary block's visible text, None if absent."""
+    m = EXEC_RE.search(html_text)
+    if not m:
+        return None
+    s = scorer()
+    text = s.clean_text(m.group(1))  # type: ignore[attr-defined]
+    words = s.tokenize_words(text)  # type: ignore[attr-defined]
+    sentences = s.split_sentences(text) or [text]
+    if not words:
+        return None
+    syl = sum(s.count_syllables(w) for w in words)  # type: ignore[attr-defined]
+    return round(s.flesch_kincaid_grade(  # type: ignore[attr-defined]
+        len(words), len(sentences), syl), 2)
 
 
 class _VisibleText(HTMLParser):
@@ -76,7 +120,8 @@ def split_sentences(text: str) -> list[str]:
     out.append(text[start:])
     return [p.strip() for p in out if p.strip()]
 
-def page_metrics(html_text: str, wpm: int, long_words: int, cap_min: int) -> dict:
+def page_metrics(html_text: str, wpm: int, long_words: int, cap_min: int,
+                 exec_grade: float = 9.0) -> dict:
     p = _VisibleText()
     p.feed(html_text)
     visible = " ".join(" ".join(p.parts).split())
@@ -112,15 +157,18 @@ def page_metrics(html_text: str, wpm: int, long_words: int, cap_min: int) -> dic
         "long_sentence_flags": long_flags,
         "under_200_words": word_count < 200,
         "over_cap": reading_min > cap_min,
+        "exec_grade": exec_block_grade(html_text),
+        "exec_grade_ceiling": exec_grade,
     }
 
 
-def audit(root: Path, glob: str, wpm: int, long_words: int, cap_min: int) -> dict:
+def audit(root: Path, glob: str, wpm: int, long_words: int, cap_min: int,
+          exec_grade: float = 9.0) -> dict:
     pages = sorted(root.glob(glob))
     rows, findings, advisories = [], [], []
     for f in pages:
         m = page_metrics(f.read_text(encoding="utf-8", errors="replace"),
-                         wpm, long_words, cap_min)
+                         wpm, long_words, cap_min, exec_grade)
         m["page"] = f.relative_to(root).as_posix()
         rows.append(m)
         for fl in m["long_sentence_flags"]:
@@ -137,6 +185,13 @@ def audit(root: Path, glob: str, wpm: int, long_words: int, cap_min: int) -> dic
                 "page": m["page"],
                 "words": m["word_count"],
             })
+        if m["exec_grade"] is not None and m["exec_grade"] > exec_grade:
+            findings.append({
+                "law": "E1",
+                "page": m["page"],
+                "exec_grade": m["exec_grade"],
+                "grade_ceiling": exec_grade,
+            })
         if m["over_cap"]:
             advisories.append({
                 "law": "A1",
@@ -151,6 +206,7 @@ def audit(root: Path, glob: str, wpm: int, long_words: int, cap_min: int) -> dic
         "wpm": wpm,
         "long_sentence_words": long_words,
         "cap_min": cap_min,
+        "exec_grade_ceiling": exec_grade,
         "pages_scanned": len(rows),
         "rows": rows,
         "findings": findings,
@@ -172,14 +228,16 @@ def render_md(report: dict) -> str:
         f"- findings {len(report['findings'])}  advisories "
         f"{len(report['advisories'])}  by_law {report['by_law']}",
         "",
-        "| page | words | read | sentences | avg w/s | longest | h1/h2/h3 |",
-        "|---|---|---|---|---|---|---|",
+        "| page | words | read | sentences | avg w/s | longest | exec | h1/h2/h3 |",
+        "|---|---|---|---|---|---|---|---|",
     ]
     for r in report["rows"]:
         lines.append(
             f"| `{r['page']}` | {r['word_count']} | {r['reading_time_min']}m "
             f"| {r['sentence_count']} | {r['avg_sentence_words']} "
-            f"| {r['longest_sentence_words']} | {r['h1']}/{r['h2']}/{r['h3']} |"
+            f"| {r['longest_sentence_words']} "
+            f"| {'-' if r['exec_grade'] is None else r['exec_grade']} "
+            f"| {r['h1']}/{r['h2']}/{r['h3']} |"
         )
     lines.append("")
     if report["findings"]:
@@ -189,6 +247,13 @@ def render_md(report: dict) -> str:
                 lines.append(
                     f"- R1 `{f['page']}` sentence #{f['sentence_index']} "
                     f"({f['words']} words): \"{f['preview']}\""
+                )
+            elif f["law"] == "E1":
+                lines.append(
+                    f"- E1 `{f['page']}`: exec-summary FK grade "
+                    f"{f['exec_grade']} > ceiling {f['grade_ceiling']} "
+                    f"(WCAG 3.1.5) — rewrite the 15-second pitch in plain "
+                    f"language"
                 )
             else:
                 lines.append(f"- C1 `{f['page']}`: {f['words']} words (< 200)")
@@ -211,6 +276,9 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--wpm", default=200, type=int)
     ap.add_argument("--long-sentence-words", default=40, type=int)
     ap.add_argument("--cap-min", default=15, type=int)
+    ap.add_argument("--exec-grade", default=9.0, type=float,
+                    help="FK grade ceiling for exec-summary blocks "
+                         "(WCAG 2.2 SC 3.1.5 lower-secondary = 9.0)")
     ap.add_argument("--json", type=Path, default=None)
     ap.add_argument("--md", type=Path, default=None)
     ap.add_argument("--quiet", action="store_true")
@@ -223,8 +291,13 @@ def main(argv: list[str] | None = None) -> int:
         print("check_case_study_readability: --wpm and --long-sentence-words must be > 0",
               file=sys.stderr)
         return 1
+    if args.exec_grade <= 0:
+        print("check_case_study_readability: --exec-grade must be > 0",
+              file=sys.stderr)
+        return 1
 
-    report = audit(args.root, args.glob, args.wpm, args.long_sentence_words, args.cap_min)
+    report = audit(args.root, args.glob, args.wpm, args.long_sentence_words,
+                   args.cap_min, args.exec_grade)
     md = render_md(report)
     if args.md:
         args.md.parent.mkdir(parents=True, exist_ok=True)

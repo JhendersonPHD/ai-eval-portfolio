@@ -57,6 +57,24 @@ Advisories (rc-neutral; --strict-advisories promotes them to rc 1):
                               caption out of view and the CSS2 table
                               formatting context handles clipping
                               unreliably; move it to a wrapping div.
+ A3 unbreakable_cell_token    a cell holds an unbreakable token of
+                              >= --min-token characters (an ID, path or URL
+                              with no space or hyphen — browsers may break
+                              after a hyphen-minus, so hyphenated paths are
+                              clean) while neither the cell nor any ancestor
+                              declares a min-content-shrinking break rule —
+                              ``overflow-wrap``/``word-wrap``:``anywhere``,
+                              ``word-break``:``break-all``/``anywhere`` or
+                              ``hyphens:auto``. ``overflow-wrap:break-word``
+                              does NOT exempt: per CSS Text 3 it breaks at
+                              render but is not considered for min-content
+                              intrinsic width, so the table still stretches
+                              past 320px (MDN overflow-wrap). Even inside a scroll
+                              wrapper this forces the table past its intrinsic
+                              min-content width, so the page reflows
+                              horizontally on a phone (WCAG 2.2 SC 1.4.10
+                              reflow, 320 CSS px min width). Checked on EVERY
+                              table, narrow ones included.
 
 Deliberately NOT owned here, with the owner named: caption/scope/label
 semantics (W341, W267), header-section structure (W285), duplicate ids
@@ -115,6 +133,87 @@ CLASS_TOKEN_RE = re.compile(r"\.([A-Za-z][A-Za-z0-9_-]*)")
 RULE_SPLIT_RE = re.compile(r"}")
 WORD_RE = re.compile(r"[a-z]+")
 CSS_COMMENT_RE = re.compile(r"/\*.*?\*/", re.S)
+# A3: an unbreakable token in a cell — long ID/path/URL with no break
+# opportunity. Hyphen and space EXCLUDED from the class: browsers may
+# break a line after a hyphen-minus, so hyphenated paths do wrap.
+LONG_TOKEN_RE = re.compile(r"[A-Za-z0-9_./:%?&#+=@]{20,}")
+# Only declarations that shrink min-content intrinsic width exempt a cell.
+# overflow-wrap:break-word is deliberately ABSENT (CSS Text 3: breaks at
+# render but NOT considered for min-content — table still stretches past
+# 320px; MDN overflow-wrap). word-break:keep-all forbids breaking, absent.
+BREAK_DECL_RE = re.compile(
+    r"\b(?:overflow-wrap|word-wrap)\s*:\s*anywhere\b"
+    r"|\bword-break\s*:\s*(?:break-all|anywhere)\b"
+    r"|\bhyphens\s*:\s*auto\b", re.I)
+
+
+def break_classes_from_css(css_text: str) -> Set[str]:
+    """Class tokens whose rules declare a word-break property (A3)."""
+    out: Set[str] = set()
+    css_text = CSS_COMMENT_RE.sub(" ", css_text)
+    for chunk in RULE_SPLIT_RE.split(css_text):
+        if "{" not in chunk:
+            continue
+        selector, _, decls = chunk.partition("{")
+        if not BREAK_DECL_RE.search(decls):
+            continue
+        for sel in selector.split(","):
+            for m in CLASS_TOKEN_RE.finditer(sel):
+                out.add(m.group(1))
+    return out
+
+
+def page_break_classes(page: Path, html_text: str, root: Path,
+                       cache: Dict[Path, Set[str]]) -> Set[str]:
+    """Mirror of page_css_classes for word-break rules (A3 exemption)."""
+    classes: Set[str] = set()
+    for m in re.finditer(r"<link\b[^>]*>", html_text, re.I):
+        tag = m.group(0)
+        if not re.search(r"\brel\s*=\s*[\"']?stylesheet", tag, re.I):
+            continue
+        href = re.search(r"""\bhref\s*=\s*["']([^"']+)["']""", tag, re.I)
+        if not href:
+            continue
+        url = href.group(1)
+        if url.startswith(("http://", "https://", "//", "mailto:")):
+            continue  # offline: remote CSS cannot be read, never exempts
+        target = (page.parent / url).resolve()
+        if target not in cache:
+            try:
+                under_root = root.resolve() in target.parents or target == root.resolve()
+            except OSError:
+                under_root = False
+            text = ""
+            if under_root and target.is_file():
+                text = target.read_text(encoding="utf-8", errors="replace")
+            cache[target] = break_classes_from_css(text)
+        classes |= cache[target]
+    for m in re.finditer(r"<style\b[^>]*>(.*?)</style\s*>", html_text, re.I | re.S):
+        classes |= break_classes_from_css(m.group(1))
+    return classes
+
+
+
+def unbreakable_tokens(node: Node, min_len: int) -> List[str]:
+    """Tokens in cell text >= min_len that contain no break opportunity."""
+    hits: List[str] = []
+    for tok in LONG_TOKEN_RE.findall(subtree_text(node)):
+        if len(tok) >= min_len:
+            hits.append(tok)
+    return hits
+
+
+def break_declared_upchain(start: Node, page_classes: Set[str]) -> bool:
+    """Inline word-break style / break-class on a cell or any ancestor
+    (the declaration cascades down, so one rule wraps every cell)."""
+    node = start
+    while node is not None:
+        if BREAK_DECL_RE.search(node.style()):
+            return True
+        if node.classes() & page_classes:
+            return True
+        node = node.parent
+    return False
 
 
 class InputLaw(Exception):
@@ -375,6 +474,34 @@ def judge_table(table: Node, page: Path, page_classes: Set[str],
     return findings
 
 
+def judge_cells(table: Node, page: Path, break_classes: Set[str],
+                min_token: int) -> List[dict]:
+    """A3: unbreakable cell token with no word-break declaration anywhere on
+    the ancestor chain. Runs on every non-presentation table, narrow ones
+    included — a single long ID stretches a 3-column table past 320 px."""
+    findings: List[dict] = []
+    if table.attrs.get("role", "").lower() in ("presentation", "none"):
+        return findings
+    seen: set = set()
+    for cell in collect_cells(table):
+        for tok in unbreakable_tokens(cell, min_token):
+            if tok in seen:
+                continue
+            if break_declared_upchain(cell, break_classes):
+                continue
+            seen.add(tok)
+            findings.append({
+                "law": "A3", "page": str(page), "line": cell.line,
+                "detail": (f"cell holds an unbreakable {len(tok)}-char token "
+                           f"\"{tok[:48]}{'…' if len(tok) > 48 else ''}\" and "
+                           f"no overflow-wrap/word-break/hyphens on the cell "
+                           f"or any ancestor; the table cannot shrink below "
+                           f"this token, forcing horizontal reflow on a phone "
+                           f"(WCAG 2.2 SC 1.4.10)"),
+            })
+    return findings
+
+
 def sfw_guard(text: str, banned: frozenset) -> None:
     for tok in WORD_RE.findall(text.lower()):
         if tok in banned:
@@ -398,11 +525,12 @@ def walk_html(root: Path, excludes: List[str]) -> List[Path]:
 
 
 def run(root: Path, min_cols: int, min_width_px: int,
-        excludes: List[str], banned: frozenset) -> dict:
+        excludes: List[str], banned: frozenset, min_token: int = 40) -> dict:
     files = walk_html(root, excludes)
     if not files:
         raise InputLaw(f"no *.html under {root}")
     cache: Dict[Path, Set[str]] = {}
+    break_cache: Dict[Path, Set[str]] = {}
     findings: List[dict] = []
     census = {"files_scanned": 0, "tables_total": 0,
               "tables_wide": 0, "tables_exempt_presentation": 0,
@@ -416,6 +544,7 @@ def run(root: Path, min_cols: int, min_width_px: int,
         sfw_guard(str(page.relative_to(root)), banned)
         _, tables = build_tree(html_text)
         page_classes = page_css_classes(page, html_text, root, cache)
+        page_break = page_break_classes(page, html_text, root, break_cache)
         wide_here = 0
         for t in tables:
             census["tables_total"] += 1
@@ -429,19 +558,21 @@ def run(root: Path, min_cols: int, min_width_px: int,
                 wide_here += 1
                 sfw_guard(subtree_text(t), banned)
             found = judge_table(t, page, page_classes, min_cols, min_width_px)
+            found += judge_cells(t, page, page_break, min_token)
             for f in found:
                 sfw_guard(f["detail"], banned)
             findings.extend(found)
         census["tables_wide"] += wide_here
     census["tables_wrapped"] = (census["tables_wide"]
                                 - sum(1 for f in findings if f["law"] == "W1"))
-    for law in ("W1", "A1", "A2"):
+    for law in ("W1", "A1", "A2", "A3"):
         n = sum(1 for f in findings if f["law"] == law)
         if n:
             census["by_law"][law] = n
     findings.sort(key=lambda f: (f["page"], f["line"], f["law"], f["detail"]))
     return {"schema": SCHEMA, "root": root.as_posix(),
             "knobs": {"min_cols": min_cols, "min_width_px": min_width_px,
+                      "min_token": min_token,
                       "excludes": sorted(excludes)},
             "census": census, "findings": findings}
 
@@ -452,7 +583,8 @@ def to_md(report: dict) -> str:
         "# Table scroll-wrap audit (`l3-portfolio/table-scroll-wrap/v1`)",
         "",
         f"root `{report['root']}` | knobs min_cols={report['knobs']['min_cols']}"
-        f" min_width_px={report['knobs']['min_width_px']}",
+        f" min_width_px={report['knobs']['min_width_px']}"
+        f" min_token={report['knobs'].get('min_token', 40)}",
         f"files {c['files_scanned']} | tables {c['tables_total']}"
         f" (wide {c['tables_wide']}, wrapped {c['tables_wrapped']},"
         f" presentation-exempt {c['tables_exempt_presentation']})",
@@ -466,10 +598,11 @@ def to_md(report: dict) -> str:
         for f in report["findings"]:
             lines.append(f"| {f['law']} | {f['page']} | {f['line']} | {f['detail']} |")
         lines.append("")
-        lines.append("W1 = error (unwrapped wide table); A1/A2 advisory (keyboard-focusable"
-                     " wrapper / overflow on the table itself). Wide = cols >= min_cols or"
-                     " declared px >= min_width_px. Presentation tables exempt; site/page.html"
-                     " never read.")
+        lines.append("W1 = error (unwrapped wide table); A1/A2/A3 advisory"
+                     " (keyboard-focusable wrapper / overflow on the table"
+                     " itself / unbreakable cell token). Wide = cols >="
+                     " min_cols or declared px >= min_width_px. Presentation"
+                     " tables exempt; site/page.html never read.")
     lines.append("")
     return "\n".join(lines)
 
@@ -480,6 +613,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--exclude", action="append", default=[])
     ap.add_argument("--min-cols", type=int, default=6)
     ap.add_argument("--min-width-px", type=int, default=640)
+    ap.add_argument("--min-token", type=int, default=40,
+                    help="A3: unbreakable cell-token length that trips the "
+                         "advisory (default 40; scanner floor is 20)")
     ap.add_argument("--strict-advisories", action="store_true")
     ap.add_argument("--json", action="store_true")
     ap.add_argument("--md-out")
@@ -487,8 +623,9 @@ def main(argv: Optional[List[str]] = None) -> int:
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args(argv)
 
-    if args.min_cols < 1 or args.min_width_px < 1:
-        print("InputLaw: --min-cols and --min-width-px must be >= 1", file=sys.stderr)
+    if args.min_cols < 1 or args.min_width_px < 1 or args.min_token < 1:
+        print("InputLaw: --min-cols, --min-width-px and --min-token must be >= 1",
+              file=sys.stderr)
         return 2
     root = Path(args.root)
     if not root.is_dir():
@@ -503,7 +640,8 @@ def main(argv: Optional[List[str]] = None) -> int:
         print(f"InputLaw: {exc}", file=sys.stderr)
         return 2
     try:
-        report = run(root, args.min_cols, args.min_width_px, args.exclude, banned)
+        report = run(root, args.min_cols, args.min_width_px, args.exclude,
+                     banned, args.min_token)
     except InputLaw as exc:
         print(f"InputLaw: {exc}", file=sys.stderr)
         return 2
@@ -515,7 +653,7 @@ def main(argv: Optional[List[str]] = None) -> int:
     payload = json.dumps(report, indent=1, sort_keys=True) + "\n"
     md = to_md(report)
     errors = sum(1 for f in report["findings"] if f["law"] == "W1")
-    advisories = sum(1 for f in report["findings"] if f["law"] in ("A1", "A2"))
+    advisories = sum(1 for f in report["findings"] if f["law"] in ("A1", "A2", "A3"))
     if args.md_out:
         Path(args.md_out).write_text(md, encoding="utf-8")
     if args.json_out:
