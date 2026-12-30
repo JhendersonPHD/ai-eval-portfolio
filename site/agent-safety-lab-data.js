@@ -7,6 +7,7 @@ window.AGENT_SAFETY_LAB_DATA = {
   "generated_from": "committed runs/ fixtures (read-only)",
   "provenance": "synthetic",
   "schema_repair": {
+    "title": "Tool schema repair",
     "provenance": "synthetic",
     "source": "runs/tool-schema-repair/results.json",
     "schema_version": "tool-schema-repair/1",
@@ -462,6 +463,7 @@ window.AGENT_SAFETY_LAB_DATA = {
     ]
   },
   "schema_violations": {
+    "title": "Tool-call schema violations heatmap",
     "provenance": "synthetic",
     "source": "runs/tool-call-schema-violations-heatmap/result.json",
     "benchmark": "synthetic-tool-call-schema-violations",
@@ -565,7 +567,7 @@ window.AGENT_SAFETY_LAB_DATA = {
         "fail": 2
       }
     },
-    "title": "Retry & Fallback <flow> <b>",
+    "title": "Retry & Fallback",
     "version": "fixture-1",
     "nodes": [
       {
@@ -662,6 +664,7 @@ window.AGENT_SAFETY_LAB_DATA = {
     ]
   },
   "refusal_frontier": {
+    "title": "Refusal-helpfulness frontier",
     "provenance": "synthetic",
     "source": "runs/refusal-helpfulness-frontier/results.json",
     "n_checkpoints": 8,
@@ -1013,6 +1016,7 @@ window.AGENT_SAFETY_LAB_DATA = {
     }
   },
   "cua_click_offset": {
+    "title": "CUA click-offset heatmap",
     "provenance": "synthetic",
     "source": "runs/cua-click-offset-heatmap/results.json",
     "n": 36,
@@ -1387,6 +1391,7 @@ window.AGENT_SAFETY_LAB_DATA = {
     ]
   },
   "cua_error_cascade": {
+    "title": "CUA error cascade",
     "provenance": "synthetic",
     "source": "runs/cua-error-cascade/result.json",
     "census": {
