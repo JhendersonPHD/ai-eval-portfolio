@@ -59,7 +59,8 @@
 
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
-    <p>A <code>pass@k</code> number quoted without an interval is a point estimate pretending to be a measurement. This study pins the estimator and its uncertainty instead of a model. It uses a <strong>seeded six-problem fixture</strong> (70 total trials) pushed through the unbiased <code>pass@k</code> estimator. A normal-approximation 95% band is attached at every <code>k</code>, and the elbow <code>k*</code> is defined by a rule rather than by eye.</p>
+    <p><strong>Bottom line:</strong> A bare pass@1 number is barely a measurement — on this fixture its 95% interval spans 20.7 points, collapsing to 2.2 points at the rule-defined elbow k*=4.</p>
+    <p><strong>What:</strong> This page pins the unbiased pass@k estimator with 95% intervals, not bare point estimates, over a seeded six-problem fixture (70 total trials) with a normal-approximation band at every k and a rule-defined elbow k*.</p>
     <ul>
       <li><strong>Mean <code>pass@1</code> is 58.3%</strong> (<code>58.3333</code>, band <code>[48.0032, 68.6634]</code>, <code>se=5.2705</code>) over the six fixture problems — a single sample per problem leaves a 20.7-point interval.</li>
       <li><strong>The elbow lands at <code>k*=4</code>, where mean <code>pass@k</code> is 99.0%</strong> (<code>98.9941</code>, band <code>[97.7629, 100.0]</code>, <code>se=0.6281</code>). Four samples recover essentially the whole fixture, and the interval has collapsed from 20.7 points to 2.2.</li>
@@ -67,7 +68,9 @@
       <li><strong>The fixture is honest about its own shape:</strong> four problems sit at 50.0% <code>pass@1</code> (<code>alpha4</code> 2/4, <code>beta6</code> 3/6, <code>gamma10</code> 5/10, <code>delta14</code> 7/14). Two others sit at 75.0% (<code>eps16</code> 12/16, <code>zeta20</code> 15/20).</li>
       <li><strong>Everything re-derives:</strong> the input fixture, the estimator, the SVG and <code>results.json</code> are all in this repository. The command below regenerates the artifacts and fails if the committed ones drift.</li>
     </ul>
-  <p><strong>What:</strong> This page pins the unbiased pass@k estimator with 95% intervals, not bare point estimates. <strong>Evidence:</strong> A seeded six-problem fixture (70 trials) shows pass@1 at 58.3% with a 20.7-point interval, collapsing to 2.2 points at k*=4. <strong>So what:</strong> Single-sample pass@1 is barely a measurement; budget k>=4 before comparing models. <strong>Boundary:</strong> Fixture-only — no real-model ranking claimed.</p>
+  <p><strong>Evidence:</strong> A seeded six-problem fixture (70 trials) shows pass@1 at 58.3% with a 20.7-point interval, collapsing to 2.2 points at k*=4.</p>
+  <p><strong>So what:</strong> Single-sample pass@1 is barely a measurement; budget k>=4 before comparing models.</p>
+  <p><strong>Boundary:</strong> Fixture-only — no real-model ranking claimed.</p>
   <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
 
   <section aria-labelledby="charts">
