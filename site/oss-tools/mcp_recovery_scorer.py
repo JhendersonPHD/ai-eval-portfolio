@@ -5,6 +5,10 @@ Standalone, stdlib-only, offline. Scores recorded MCP tool-call episodes
 (one episode = one task, ordered attempts) and reports first-try success,
 eventual success, recovery after a failed first attempt, schema-error
 recovery, retry rate, and mean attempts — per error kind as well as overall.
+Episodes may carry ``tool`` and attempts ``latency_ms``; retry attempts
+(index >= 1) feed per-tool latency percentiles (nearest-rank p50/p90/p99,
+plus count/mean/min/max) under ``per_tool_retry_latency`` (tool-less
+episodes group as ``"unknown"``).
 
 Input JSON: a list of episodes, or {"episodes": [...]}. Each episode:
 
@@ -38,6 +42,9 @@ def _rate(num: int, den: int) -> float:
 def _validate(episode: object, index: int) -> list[dict]:
     if not isinstance(episode, dict):
         raise ValueError(f"episodes[{index}]: not an object")
+    tool = episode.get("tool")
+    if tool is not None and (not isinstance(tool, str) or not tool.strip()):
+        raise ValueError(f"episodes[{index}].tool: non-empty string required")
     attempts = episode.get("attempts")
     if not isinstance(attempts, list) or not attempts:
         raise ValueError(f"episodes[{index}].attempts: non-empty list required")
@@ -49,7 +56,29 @@ def _validate(episode: object, index: int) -> list[dict]:
             if kind not in ERROR_KINDS:
                 raise ValueError(
                     f"episodes[{index}].attempts[{j}].error_kind: one of {list(ERROR_KINDS)}")
+        lat = a.get("latency_ms")
+        if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float)) or lat < 0):
+            raise ValueError(f"episodes[{index}].attempts[{j}].latency_ms: non-negative number required")
     return attempts
+
+
+def _percentile(sorted_values: list, pct: float) -> float:
+    """Nearest-rank percentile: value at ceil(pct/100 * n) (1-based)."""
+    rank = max(1, -(-int(pct) * len(sorted_values) // 100))  # ceil(pct*n/100)
+    return round(float(sorted_values[rank - 1]), 4)
+
+
+def _latency_summary(values: list) -> dict:
+    vals = sorted(values)
+    return {
+        "count": len(vals),
+        "mean": round(sum(vals) / len(vals), 4),
+        "min": round(float(vals[0]), 4),
+        "max": round(float(vals[-1]), 4),
+        "p50": _percentile(vals, 50),
+        "p90": _percentile(vals, 90),
+        "p99": _percentile(vals, 99),
+    }
 
 
 def score_episodes(episodes: object, max_attempts: int = 3) -> dict:
@@ -62,9 +91,13 @@ def score_episodes(episodes: object, max_attempts: int = 3) -> dict:
     schema_first = schema_recovered = 0
     attempts_total = 0
     per_kind: dict[str, dict] = {}
+    per_tool_latency: dict[str, list] = {}
     for i, ep in enumerate(episodes):
         attempts = _validate(ep, i)[:max_attempts]
         attempts_total += len(attempts)
+        for a in attempts[1:]:
+            if a.get("latency_ms") is not None:
+                per_tool_latency.setdefault(ep.get("tool") or "unknown", []).append(a["latency_ms"])
         first_ok = attempts[0]["ok"]
         eventual_ok = any(a["ok"] for a in attempts)
         first_try += first_ok
@@ -103,6 +136,9 @@ def score_episodes(episodes: object, max_attempts: int = 3) -> dict:
             k: {"count": v["count"], "recovered": v["recovered"],
                 "recovery_rate": _rate(v["recovered"], v["count"])}
             for k, v in sorted(per_kind.items())
+        },
+        "per_tool_retry_latency": {
+            k: _latency_summary(v) for k, v in sorted(per_tool_latency.items())
         },
     }
 
