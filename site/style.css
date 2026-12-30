@@ -1643,3 +1643,16 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 
 /* Wave 199: recruiter-pack metric footnote */
 .audit90-note{margin:8px 0 0;font-size:12.5px;color:var(--muted);line-height:1.5}
+
+/* Wave 1373: unify every scroll-table wrapper (not just .tw/.oc-wrap) so
+   sticky headers, panel chrome and focus rings behave identically across
+   case studies; exec-summary gets scroll-margin for anchor jumps and a
+   smaller heading at <=640px. No layout change above 640px except chrome
+   parity for *-table-scroll/*-table-wrap/.ocm-wrap/.rifpm-wrap. */
+[class$="-table-scroll"],[class$="-table-wrap"],.ocm-wrap,.rifpm-wrap{border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0}
+[class$="-table-scroll"] thead th,[class$="-table-wrap"] thead th,.ocm-wrap thead th,.rifpm-wrap thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
+.exec-summary{scroll-margin-top:24px}
+@media (max-width:640px){
+  .exec-summary h2{font-size:16px}
+  .exec-summary>p:first-of-type{font-size:15px;line-height:1.55}
+}
