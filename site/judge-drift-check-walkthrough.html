@@ -118,6 +118,15 @@
     <li class="wt-chip">stdlib-only &middot; MIT &middot; deterministic</li>
   </ul>
 </header>
+<section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> Flags silent judge drift with exit codes 0 (no drift signals), 1 (warn signals present), and 2 (blocks), so CI can gate on the verdict.</p>
+    <p><strong>What:</strong> A stdlib-only check that watches judge calibration and agreement signals and reports drift before scores quietly degrade.</p>
+    <p><strong>Evidence:</strong> The verdict ladder below maps each exit code to its signal state; the page walks the fixture end to end with real CLI output.</p>
+    <p><strong>So what:</strong> A judge can keep answering while its calibration drifts, so drift needs its own gate instead of a spot check.</p>
+    <p><strong>Next:</strong> Run the fixture below and compare your judge's exit code against the verdict ladder.</p>
+</section>
+
 
 <section class="hk12" aria-labelledby="hk12-judge-drift-check">
 <h2 id="hk12-judge-drift-check">12-second social hook — judge-drift-check</h2>
