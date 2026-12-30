@@ -56,7 +56,17 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
   var io=new IntersectionObserver(function(es){
     es.forEach(function(e){ if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);} });
   },{threshold:.12});
-  reveals.forEach(function(el){ if(!el.classList.contains('in')){io.observe(el);} });
+  // W382: keyboard focus must never land on an un-revealed card. Below the
+  // fold a `.reveal` sits at opacity .96 / translateY(12px) until the
+  // IntersectionObserver fires, so Tab-ing into a card focused a link that was
+  // offset from its resting box and could not take the focus lift cleanly.
+  // Reveal on focusin through the same no-anim path used above the fold.
+  document.addEventListener('focusin',function(ev){
+    var t=ev.target;
+    if(!t||!t.closest){return;}
+    var card=t.closest('.cards .card,.sys-grid .sys-card');
+    if(card&&!card.classList.contains('in')){revealNow(card);}
+  });
   // copy the artifact path on click
   document.querySelectorAll('code.path').forEach(function(c){
     c.style.cursor='copy'; c.title='click to copy';
@@ -124,6 +134,15 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
       // W255: eval-category (skill) dimension — UI owned by landing.js,
       // state pushed through data-cat-active on the cards grid.
       var activeCat=(cardsGrid&&cardsGrid.getAttribute('data-cat-active'))||'all';
+      // W382: a filter can hide the card the keyboard is standing on. Chromium
+      // then leaves focus on a detached anchor (measured: an unrelated <a>), so
+      // the next Tab restarts from the top of the document. Remember the host
+      // card before the toggles and rescue it after.
+      var focusHost=null;
+      var ae=document.activeElement;
+      if(ae&&ae!==document.body&&ae.closest){
+        focusHost=ae.closest('.cards .card,.sys-grid .sys-card');
+      }
       var shown=0;
       fcards.forEach(function(card){
         var lenses=(card.getAttribute('data-lens')||'all').split(' ');
@@ -147,6 +166,12 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var matchCat=(activeCat==='all'||(row.getAttribute('data-cat')||'all')===activeCat);
         row.classList.toggle('hidden',!(matchLens&&matchFm&&matchQ&&matchCat));
       });
+      if(focusHost&&focusHost.classList.contains('hidden')){
+        var rescue=(cardsGrid&&cardsGrid.querySelector('.card:not(.hidden) a.more'))||fsearch;
+        if(rescue&&rescue.focus){
+          try{rescue.focus({preventScroll:true});}catch(_fe){rescue.focus();}
+        }
+      }
       if(fcount){fcount.textContent='Showing '+shown+' of '+fcards.length+' studies';}
       var isFiltered=(activeLens!=='all'||activeFm!=='all'||!!q||activeCat!=='all');
       var shownFlags=0;

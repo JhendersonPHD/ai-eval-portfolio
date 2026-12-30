@@ -672,9 +672,7 @@ body.landing-page .card{
   background:linear-gradient(180deg,var(--l-panel-2),color-mix(in srgb,var(--l-panel) 70%,transparent));
   transition:transform .4s var(--l-ease),border-color .4s var(--l-ease),box-shadow .4s var(--l-ease);
 }
-body.landing-page .card:hover{
-  transform:translateY(-3px);border-color:var(--l-line-2);box-shadow:var(--l-shadow);
-}
+body.landing-page .card:hover{border-color:var(--l-line-2);box-shadow:var(--l-shadow)}
 body.landing-page .card .top{display:flex;align-items:center;gap:8px;margin:0 0 7px}
 body.landing-page .card .ico{
   width:24px;height:24px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;
@@ -743,9 +741,9 @@ body.landing-page .sys-card{
   position:relative;display:flex;flex-direction:column;
   padding:13px 14px;border-radius:var(--l-r);border:1px solid var(--l-line);
   background:linear-gradient(180deg,var(--l-panel),var(--l-bg-2));
-  transition:transform .4s var(--l-ease),border-color .4s var(--l-ease);
+  transition:transform .4s var(--l-ease),border-color .4s var(--l-ease),box-shadow .4s var(--l-ease);
 }
-body.landing-page .sys-card:hover{transform:translateY(-3px);border-color:var(--l-line-2)}
+body.landing-page .sys-card:hover{border-color:var(--l-line-2);box-shadow:var(--l-shadow)}
 body.landing-page .sys-tag{
   font-family:var(--l-mono);font-size:10px;letter-spacing:.07em;
   color:var(--l-cy);margin:0 0 6px;
@@ -1735,6 +1733,40 @@ body.landing-page .me-pill:focus-visible{
 body.landing-page .pi-card:focus-within,
 body.landing-page .rc-card:focus-within{
   border-color:var(--l-line-3);
+}
+/* ---------------------------------- W382: card hover/focus motion gate ---
+   The old `.card:hover{transform:translateY(-3px)}` (0,3,1) could never win
+   against `html.js body.landing-page .reveal.in{transform:none}` (0,4,2), so
+   once a card was revealed the lift silently stopped painting - only the
+   border and shadow survived. Measured on the live page: hover transform
+   `none` under no-preference. The gated block below restores it with a
+   selector that outranks the reveal rule, and gives keyboard focus the same
+   lift as the pointer.
+
+   Gated on `(hover:hover)` because a tap on a touch screen latches :hover
+   and the card would stay lifted after the finger leaves, and on
+   `no-preference` because the lift is pure motion: under `reduce` the card
+   still gets the border/shadow feedback (the ungated rules directly below)
+   with no transform and no transition. */
+@media (hover:hover) and (prefers-reduced-motion: no-preference){
+  html.js body.landing-page .cards .card.reveal.in:hover,
+  html.js body.landing-page .cards .card.reveal.in:focus-within,
+  html.js body.landing-page .cards .card:hover,
+  html.js body.landing-page .cards .card:focus-within,
+  html.js body.landing-page .sys-grid .sys-card.reveal.in:hover,
+  html.js body.landing-page .sys-grid .sys-card.reveal.in:focus-within,
+  html.js body.landing-page .sys-grid .sys-card:hover,
+  html.js body.landing-page .sys-grid .sys-card:focus-within{
+    transform:translateY(-3px);
+  }
+}
+body.landing-page .card:focus-within,
+body.landing-page .sys-card:focus-within{
+  border-color:var(--l-line-2);box-shadow:var(--l-shadow);
+}
+body.landing-page .card .more:focus-visible,
+body.landing-page .sys-card .more:focus-visible{
+  outline:2px solid var(--l-cy);outline-offset:2px;
 }
 @media (prefers-reduced-motion: reduce){
   body.landing-page .pi-card:hover,
