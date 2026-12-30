@@ -121,7 +121,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 
 <h2 id="deep-dive">The span corpus — what got correlated</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Span class</th><th>Count</th><th>Derivation rule</th></tr>
+<tr><th scope="col">Span class</th><th scope="col">Count</th><th scope="col">Derivation rule</th></tr>
 <tr><td>Root spans</td><td><code>303</code></td><td>one per (queue, consumed_wave) pair in the consumed ledger</td></tr>
 <tr><td>Child spans</td><td><code>317</code></td><td>consume-row events correlated to their root wave</td></tr>
 <tr><td>Portfolio-build spans</td><td><code>8</code></td><td><code>feat(csNN)</code> commits in the nested portfolio repo</td></tr>
@@ -132,7 +132,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 
 <h2>The correlation audit — A1…A5, rate 1.0</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Audit</th><th>Question</th><th>Result</th></tr>
+<tr><th scope="col">Audit</th><th scope="col">Question</th><th scope="col">Result</th></tr>
 <tr><td>A1</td><td>Children without a resolvable root?</td><td><code>0</code></td></tr>
 <tr><td>A2</td><td>Malformed rows quarantined as orphans?</td><td>47 (reported, not dropped)</td></tr>
 <tr><td>A3</td><td>Child windows escaping their root's window?</td><td><code>0</code></td></tr>
@@ -145,7 +145,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 
 <h2>The component-split SLOs — 3/3 attained</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>SLO</th><th>Component</th><th>Threshold (anchored)</th><th>Observed</th><th>Attained</th></tr>
+<tr><th scope="col">SLO</th><th scope="col">Component</th><th scope="col">Threshold (anchored)</th><th scope="col">Observed</th><th scope="col">Attained</th></tr>
 <tr><td>SLO-TTFT-p95</td><td><strong>GENERATION</strong> only</td><td>≤ 22,350.0 s = 2× real commit-gap p95 (11,175.0 s)</td><td><code>185.786 s</code></td><td>✅</td></tr>
 <tr><td>SLO-TPOT-p95</td><td>GENERATION</td><td>≤ 25.0 s = 2.5× the derived <code>s_per_token</code> (10.0 s)</td><td><code>12.995 s</code></td><td>✅</td></tr>
 <tr><td>SLO-stall-rate</td><td>RETRY discipline</td><td>≤ 0.04533 = 1.5× real retry share (0.03022 = 11/364)</td><td><code>0.03002</code></td><td>✅</td></tr>
@@ -154,7 +154,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 
 <h2>Latency percentiles — queue-wait dominates (the finding)</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Metric</th><th>Mean (s)</th><th>p50 (s)</th><th>p95 (s)</th><th>p99 (s)</th></tr>
+<tr><th scope="col">Metric</th><th scope="col">Mean (s)</th><th scope="col">p50 (s)</th><th scope="col">p95 (s)</th><th scope="col">p99 (s)</th></tr>
 <tr><td>Generation TTFT</td><td>53.051</td><td>25.761</td><td>185.786</td><td>413.106</td></tr>
 <tr><td>Queue wait</td><td>5,413.294</td><td>3,152.663</td><td>18,266.167</td><td>31,139.553</td></tr>
 <tr><td>E2E TTFT</td><td>5,466.345</td><td>3,208.186</td><td>18,335.732</td><td>31,234.674</td></tr>
@@ -165,7 +165,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 
 <h2>Anchors — real cadence, not vibes</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Anchor</th><th>Value</th><th>Role</th></tr>
+<tr><th scope="col">Anchor</th><th scope="col">Value</th><th scope="col">Role</th></tr>
 <tr><td>Median commit gap (merged 2-repo log)</td><td><code>26 s</code></td><td>lognormal μ base</td></tr>
 <tr><td>Commit-gap p95</td><td><code>11,175.0 s</code></td><td>SLO-TTFT-p95 threshold base (×2)</td></tr>
 <tr><td>Lognormal σ</td><td><code>1.2</code> (clamped from ≥1.2)</td><td>envelope width</td></tr>
@@ -178,7 +178,7 @@ Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-1
 
 <h2>The silent-zombie stall detector — 8/8 injected-fault recall</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Rule</th><th>Watches</th><th>Threshold</th></tr>
+<tr><th scope="col">Rule</th><th scope="col">Watches</th><th scope="col">Threshold</th></tr>
 <tr><td>R-ZOMBIE</td><td>in-progress spans older than threshold, never failing</td><td>age &gt; 7,200 s (2 h)</td></tr>
 <tr><td>R-LOOP</td><td>consecutive identical consume ids per queue (loop breaker)</td><td>K = 3</td></tr>
 <tr><td>R-RETRY</td><td>queue head is a promote-after-skip retry item</td><td>head flag</td></tr>

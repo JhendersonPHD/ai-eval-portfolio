@@ -84,7 +84,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>Node mapping — the CS 25 identity rule, re-applied</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Label</th><th>Identity rule</th><th>Single-stream decode</th><th>Fixed-harness MTP acceptance</th></tr>
+<tr><th scope="col">Label</th><th scope="col">Identity rule</th><th scope="col">Single-stream decode</th><th scope="col">Fixed-harness MTP acceptance</th></tr>
 <tr><td><strong>Node-A</strong></td><td>Highest single-stream decode</td><td><code>370.6 tok/s</code></td><td><code>80.8%</code></td></tr>
 <tr><td><strong>Node-B</strong></td><td>Second-highest</td><td><code>346.6 tok/s</code></td><td><code>74.9%</code></td></tr>
 <tr><td><strong>Node-C</strong></td><td>Lowest</td><td><code>278.7 tok/s</code></td><td><code>72.2%</code></td></tr>
@@ -93,7 +93,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>The six SLOs</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>SLO</th><th>Definition</th><th>Node-A</th><th>Node-B</th><th>Node-C</th></tr>
+<tr><th scope="col">SLO</th><th scope="col">Definition</th><th scope="col">Node-A</th><th scope="col">Node-B</th><th scope="col">Node-C</th></tr>
 <tr><td>SLO-1</td><td>chat-path TTFT p95 ≤ 3,000 ms</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td></tr>
 <tr><td>SLO-2</td><td>TPOT p95 ≤ 30 ms</td><td>24.1 ✅</td><td><strong>42.8 ❌</strong></td><td>23.7 ✅</td></tr>
 <tr><td>SLO-3</td><td>queue time p95 ≤ 1,000 ms</td><td>823.1 ✅</td><td>419.5 ✅</td><td>295.7 ✅</td></tr>
@@ -105,7 +105,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>Latency percentiles (lifetime histograms, capture 2026-12-18)</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Metric</th><th>Node</th><th>p50</th><th>p95</th><th>p99</th><th>n</th></tr>
+<tr><th scope="col">Metric</th><th scope="col">Node</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th><th scope="col">n</th></tr>
 <tr><td>TTFT (ms)</td><td>A</td><td>237.1</td><td>7,327.5</td><td>36,417.6</td><td>197,844</td></tr>
 <tr><td>TTFT (ms)</td><td>B</td><td>249.6</td><td>4,373.1</td><td>26,027.8</td><td>18,614</td></tr>
 <tr><td>TTFT (ms)</td><td>C</td><td>225.5</td><td>2,451.6</td><td>17,381.0</td><td>26,582</td></tr>
@@ -121,7 +121,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>The concurrency curve — 5.2× aggregate vs 10.4× tail</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Concurrency</th><th>TTFT p50 (ms)</th><th>TTFT p95 (ms)</th><th>ITL p50 (ms)</th><th>Aggregate decode (tok/s)</th><th>Per-stream (tok/s)</th><th>Errors</th></tr>
+<tr><th scope="col">Concurrency</th><th scope="col">TTFT p50 (ms)</th><th scope="col">TTFT p95 (ms)</th><th scope="col">ITL p50 (ms)</th><th scope="col">Aggregate decode (tok/s)</th><th scope="col">Per-stream (tok/s)</th><th scope="col">Errors</th></tr>
 <tr><td>1</td><td>251.4</td><td>251.4</td><td>13.7</td><td>146.4</td><td>146.4</td><td>0</td></tr>
 <tr><td>3</td><td>306.4</td><td>713.0</td><td>15.4</td><td>419.0</td><td>139.7</td><td>0</td></tr>
 <tr><td>6</td><td>1,055.5</td><td>1,415.2</td><td>18.7</td><td>540.6</td><td>90.1</td><td>0</td></tr>
@@ -131,7 +131,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>Long-context memory scaling — 148k ladder + 156k ceiling</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Prompt tokens</th><th>TTFT (ms)</th><th>Decode (tok/s)</th><th>Needle correct</th></tr>
+<tr><th scope="col">Prompt tokens</th><th scope="col">TTFT (ms)</th><th scope="col">Decode (tok/s)</th><th scope="col">Needle correct</th></tr>
 <tr><td>51,761</td><td>21,032.5</td><td>107.0</td><td>✅</td></tr>
 <tr><td>77,553</td><td>31,600.8</td><td>18.6</td><td>✅</td></tr>
 <tr><td>103,352</td><td>35,746.4</td><td>171.7</td><td>✅</td></tr>
@@ -142,7 +142,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>MTP speculative decoding — ceiling vs operating point vs lifetime</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Node</th><th>Fixed harness (2026-12-05)</th><th>Live gauge (CS 25)</th><th>Lifetime cumulative (2026-12-18)</th><th>Current gauge</th><th>Adaptive draft depth</th></tr>
+<tr><th scope="col">Node</th><th scope="col">Fixed harness (2026-12-05)</th><th scope="col">Live gauge (CS 25)</th><th scope="col">Lifetime cumulative (2026-12-18)</th><th scope="col">Current gauge</th><th scope="col">Adaptive draft depth</th></tr>
 <tr><td>Node-A</td><td>80.8%</td><td>43.20%</td><td>43.21% (79.0M / 182.9M)</td><td>43.2%</td><td>5.75</td></tr>
 <tr><td>Node-B</td><td>74.9%</td><td>45.39%</td><td>47.72% (6.7M / 14.0M)</td><td>47.7%</td><td>2.0</td></tr>
 <tr><td>Node-C</td><td>72.2%</td><td>42.25%</td><td>44.05% (11.2M / 25.5M)</td><td>44.1%</td><td>5.0</td></tr>
@@ -152,7 +152,7 @@ pre{max-width:100%;overflow-x:auto}
 
 <h2>Masked faults &amp; indicators</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table">
-<tr><th>Node</th><th>Client disconnects</th><th>Other faults</th><th>Total</th><th>Density / Mtok</th><th>Chunks-capped (indicator)</th><th>Prefix-hit cuts (indicator)</th></tr>
+<tr><th scope="col">Node</th><th scope="col">Client disconnects</th><th scope="col">Other faults</th><th scope="col">Total</th><th scope="col">Density / Mtok</th><th scope="col">Chunks-capped (indicator)</th><th scope="col">Prefix-hit cuts (indicator)</th></tr>
 <tr><td>Node-A</td><td>2,003</td><td>0</td><td>2,003</td><td>15.0</td><td>61,185</td><td>113,526</td></tr>
 <tr><td>Node-B</td><td>35</td><td>0</td><td>35</td><td>3.1</td><td>3,588</td><td>12,787</td></tr>
 <tr><td>Node-C</td><td>37</td><td>0</td><td>37</td><td>2.0</td><td>4,843</td><td>15,411</td></tr>

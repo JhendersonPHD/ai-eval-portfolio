@@ -145,7 +145,7 @@ rc=2</div>
   <div class="wt-panel" data-panel="base">
     <h3>jepa-base &mdash; stable under occlusion</h3>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th>Metric</th><th>Value</th><th>Reading</th></tr></thead><tbody>
+<table class="wt-tbl"><th scope="col"ead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Reading</th></tr></thead><tbody>
       <tr><td><code>cos@80</code></td><td>0.86</td><td>embeddings stay aligned at 80% occlusion</td></tr>
       <tr><td><code>drift</code> (worst)</td><td>0.14</td><td>1 &minus; cosine, half-up at 0.01</td></tr>
       <tr><td><code>eff_rank</code> base &rarr; end</td><td>5.09 &rarr; 4.71</td><td>effective rank held across 0&ndash;70% occlusion</td></tr>
@@ -156,7 +156,7 @@ rc=2</div>
   <div class="wt-panel" data-panel="weak" hidden>
     <h3>jepa-weak &mdash; directional drift AND rank loss</h3>
     <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable">
-<table class="wt-tbl"><thead><tr><th>Metric</th><th>Value</th><th>Reading</th></tr></thead><tbody>
+<table class="wt-tbl"><th scope="col"ead><tr><th scope="col">Metric</th><th scope="col">Value</th><th scope="col">Reading</th></tr></thead><tbody>
       <tr><td><code>cos@80</code></td><td>0.41</td><td>embeddings drift far from the unoccluded reference</td></tr>
       <tr><td><code>drift</code> (worst)</td><td>0.59</td><td>below <code>--pass-cos 0.80</code> &rarr; cosine law fails</td></tr>
       <tr><td><code>rank_ratio</code></td><td>0.65</td><td><span class="wt-sev" data-s="block">block</span> &mdash; worst model governs the session exit code</td></tr>
