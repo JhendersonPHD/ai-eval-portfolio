@@ -1099,7 +1099,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .ar-hit:focus-visible,.ar-hit:focus{outline:2px solid var(--accent);outline-offset:2px}
 .ar-row text,.ar-row rect:not(.ar-hit){pointer-events:none}
 .ar-trace-layout{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,.9fr);gap:16px;align-items:start}
-.ar-trace-scroll{max-height:420px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
+.ar-trace-scroll{max-height:420px;overflow-x:auto;overflow-y:auto;border:1px solid var(--line);border-radius:10px;background:var(--bg2)}
 .ar-trace-table{width:100%;border-collapse:separate;border-spacing:0 4px;font-size:12.5px}
 .ar-trace-table th{position:sticky;top:0;z-index:2;background:var(--panel2);padding:8px 10px;text-align:left}
 .ar-trace-table td{padding:3px 8px;vertical-align:middle}
@@ -1644,7 +1644,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .ck-table-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin:16px 0;scrollbar-width:thin;overscroll-behavior-x:contain}
 .ck-table-wrap thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
 .oc-wrap thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
-.tw:focus-visible,.oc-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tw:focus-visible,.oc-wrap:focus-visible,.ck-table-wrap:focus-visible,.ar-scroll:focus-visible,.ocm-wrap:focus-visible,.rifpm-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 /* Wave 1324: per-page *-table-scroll / *-table-wrap wrappers (tabindex=0) get the same focus ring. */
 [class$="-table-scroll"]:focus-visible,[class$="-table-wrap"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .exec-summary p:last-child{margin-bottom:0}
@@ -1677,5 +1677,14 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    content moves under it. Keyboard: wrappers are tabbable (tabindex=0),
    focus + arrow keys scroll them without a pointer. */
 @media (max-width:640px){
-  .tw,.oc-wrap,.ck-table-wrap,.ar-scroll,[class$="-table-scroll"],[class$="-table-wrap"]{box-shadow:inset -14px 0 14px -14px var(--muted)}
+  .tw,.oc-wrap,.ck-table-wrap,.ar-scroll,.ocm-wrap,.rifpm-wrap,[class$="-table-scroll"],[class$="-table-wrap"]{box-shadow:inset -14px 0 14px -14px var(--muted)}
 }
+
+/* Wave 550: the W547 fade list and the W803 focus-ring list (line 1647)
+   missed the two named wrappers .ocm-wrap (oss-tools-hub) and .rifpm-wrap
+   (the rag-fuzz matrix explorer ships its own inline stylesheet, patched
+   there too). scroll-state() was evaluated for edge-aware fades and
+   REJECTED: container scroll-state queries are Chrome/Edge 133+/144+,
+   Firefox unsupported, not Baseline (caniuse
+   wf-container-scroll-state-queries) — the static inset shadow stays the
+   whole law. */
