@@ -119,7 +119,7 @@ Your browser cannot play this video. File: media/hooks/h3-video-eval-hook-12s.mp
 <button class="wt-fambtn" type="button" data-fam="audio" aria-pressed="false">Audio energy envelope</button>
 <button class="wt-fambtn" type="button" data-fam="motion" aria-pressed="false">Mouth-region motion</button>
 </div>
-<div class="wt-panel" data-panel="audio" hidden>
+<div class="wt-panel" data-panel="audio" tabindex="0" role="region" aria-label="Walkthrough panel: audio desync" hidden>
 <h3>Audio: RMS envelope of the mono mix</h3>
 <svg class="wt-svg" viewBox="0 0 640 150" role="img" aria-label="Audio energy envelope: bursts aligned to utterances">
 <text x="20" y="22" font-size="12">per-frame RMS — speech bursts, silence gaps</text>
@@ -131,7 +131,7 @@ Your browser cannot play this video. File: media/hooks/h3-video-eval-hook-12s.mp
 <text x="60" y="145" font-size="11">8-bit / 16-bit / 24-bit / 32-bit PCM all supported; stereo mixes to mono.</text>
 </svg>
 </div>
-<div class="wt-panel" data-panel="motion" hidden>
+<div class="wt-panel" data-panel="motion" tabindex="0" role="region" aria-label="Walkthrough panel: motion smear" hidden>
 <h3>Motion: mean |pixel change| inside the mouth box</h3>
 <svg class="wt-svg" viewBox="0 0 640 150" role="img" aria-label="Mouth-region motion: mean absolute pixel change per frame">
 <text x="20" y="22" font-size="12">per-frame mean abs change — mouth box, P6 PPM frames</text>
@@ -153,7 +153,7 @@ Your browser cannot play this video. File: media/hooks/h3-video-eval-hook-12s.mp
 <button class="wt-fambtn" type="button" data-fam="zero" aria-pressed="false">lag = 0 — in sync</button>
 <button class="wt-fambtn" type="button" data-fam="pos" aria-pressed="false">lag &gt; 0 — mouth lags</button>
 </div>
-<div class="wt-panel" data-panel="neg" hidden>
+<div class="wt-panel" data-panel="neg" tabindex="0" role="region" aria-label="Walkthrough panel: mouth leads audio" hidden>
 <h3>Mouth leads the audio</h3>
 <svg class="wt-svg" viewBox="0 0 640 140" role="img" aria-label="Lag negative: motion curve shifted left of the audio curve">
 <path d="M40 100 Q100 40 160 100 T280 100 T400 100 T520 100" fill="none" stroke="#7fd6a5" stroke-width="2"/>
@@ -161,7 +161,7 @@ Your browser cannot play this video. File: media/hooks/h3-video-eval-hook-12s.mp
 <text x="40" y="130" font-size="11">audio (green) peaks before motion (amber): negative lag.</text>
 </svg>
 </div>
-<div class="wt-panel" data-panel="zero" hidden>
+<div class="wt-panel" data-panel="zero" tabindex="0" role="region" aria-label="Walkthrough panel: in sync" hidden>
 <h3>In sync</h3>
 <svg class="wt-svg" viewBox="0 0 640 140" role="img" aria-label="Lag zero: motion curve aligned with the audio curve">
 <path d="M40 100 Q100 40 160 100 T280 100 T400 100 T520 100" fill="none" stroke="#7fd6a5" stroke-width="2"/>
@@ -169,7 +169,7 @@ Your browser cannot play this video. File: media/hooks/h3-video-eval-hook-12s.mp
 <text x="40" y="130" font-size="11">both curves aligned: lag 0, the target state for lip-sync.</text>
 </svg>
 </div>
-<div class="wt-panel" data-panel="pos" hidden>
+<div class="wt-panel" data-panel="pos" tabindex="0" role="region" aria-label="Walkthrough panel: mouth lags audio" hidden>
 <h3>Mouth lags the audio</h3>
 <svg class="wt-svg" viewBox="0 0 640 140" role="img" aria-label="Lag positive: motion curve shifted right of the audio curve">
 <path d="M40 100 Q100 40 160 100 T280 100 T400 100 T520 100" fill="none" stroke="#7fd6a5" stroke-width="2"/>
@@ -187,15 +187,15 @@ Your browser cannot play this video. File: media/hooks/h3-video-eval-hook-12s.mp
 <button class="wt-fambtn" type="button" data-fam="frame_freeze" aria-pressed="false">frame_freeze</button>
 <button class="wt-fambtn" type="button" data-fam="mouth_seam" aria-pressed="false">mouth_seam</button>
 </div>
-<div class="wt-panel" data-panel="temporal_flicker" hidden>
+<div class="wt-panel" data-panel="temporal_flicker" tabindex="0" role="region" aria-label="Walkthrough panel: temporal flicker" hidden>
 <h3><span class="wt-sev" data-v="flicker">flicker</span> whole-frame change spikes</h3>
 <p class="wt-note">Whole-frame mean absolute change per frame; a spike is an outlier change — above <code>mean + sigma·std</code> of the series body.</p>
 </div>
-<div class="wt-panel" data-panel="frame_freeze" hidden>
+<div class="wt-panel" data-panel="frame_freeze" tabindex="0" role="region" aria-label="Walkthrough panel: frame freeze" hidden>
 <h3><span class="wt-sev" data-v="freeze">freeze</span> runs of identical frames</h3>
 <p class="wt-note">Runs of consecutive identical frames; a stalled avatar shows up here as a long run.</p>
 </div>
-<div class="wt-panel" data-panel="mouth_seam" hidden>
+<div class="wt-panel" data-panel="mouth_seam" tabindex="0" role="region" aria-label="Walkthrough panel: mouth seam" hidden>
 <h3><span class="wt-sev" data-v="seam">seam</span> mouth-region outliers</h3>
 <p class="wt-note">Outliers of the mouth-region motion series — sudden seam jumps around the mouth box.</p>
 </div>
