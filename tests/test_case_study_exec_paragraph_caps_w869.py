@@ -25,8 +25,11 @@ def test_exec_paragraphs_stay_short():
     for page in sorted(CS_DIR.glob("*.html")):
         paras = _exec_paras(page)
         assert len(paras) >= 2, page.name
-        assert "What:" in paras[0] and "Evidence:" in paras[1], page.name
-        for para in paras[:2]:
+        # W934: shipped form opens with an optional "Bottom line:" hook
+        # (W873 pins it); What:/Evidence: are the next two paragraphs.
+        body = paras[1:] if paras and paras[0].startswith("Bottom line:") else paras
+        assert "What:" in body[0] and "Evidence:" in body[1], page.name
+        for para in body[:2]:
             assert len(para.split()) <= 35, f"{page.name}: {len(para.split())} words"
             assert para.count(". ") + 1 <= 4, f"{page.name}: too many sentences"
 
