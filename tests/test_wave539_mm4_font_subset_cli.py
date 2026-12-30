@@ -94,6 +94,18 @@ def test_w1_uncovered_used_weight_and_a1_near_miss():
     assert laws(m) == ["A1", "W1"]
 
 
+def test_zero_webfont_system_stack_is_clean():
+    """The real site case: zero-CDN, no @font-face, only system families.
+    Weight coverage is a webfont law, so a system-only model must stay clean."""
+    m = {"fonts": [], "used_weights": [400, 700], "preloads": [],
+         "stacks": [{"name": "--sans",
+                     "list": ["-apple-system", "BlinkMacSystemFont", "Segoe UI",
+                              "Inter", "Roboto", "system-ui", "sans-serif"]}],
+         "pages": [{"stack_refs": ["--sans"]}]}
+    assert laws(m) == []
+
+
+
 def test_w2_shipped_face_never_used():
     m = clean_model()
     m["fonts"][0]["faces"].append({"weight": 900, "file": "inter-900.woff2"})

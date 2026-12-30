@@ -61,7 +61,8 @@ LAWS.
 
 ERRORS (move the exit code):
 ``W1 used_weight_without_face``   used weight has no static face and no
-                                  variable range covering it (faux synthesis).
+                                  variable range covering it (faux synthesis);
+                                  only fires when a webfont is declared.
 ``W2 shipped_face_never_used``    static face weight outside used_weights and
                                   outside every variable range (subset waste).
 ``W3 variable_plus_static_overlap`` family is variable with weight_range AND
@@ -69,8 +70,8 @@ ERRORS (move the exit code):
                                   already covers (double payload on one axis).
 ``P1 preload_as_not_font``        preload row with as != "font" (browser
                                   mis-prioritises / second fetch).
-``P2 preload_missing_crossorigin`` font preload without crossorigin (the 2x
-                                  download; web.dev law above).
+``P2 preload_missing_crossorigin`` font preload without crossorigin: fonts
+                                  second unmatched download (web.dev law).
 ``P3 orphan_preload``             preload href matches no shipped face file.
 ``P4 duplicate_preload``          two preload rows share one href.
 ``P5 preload_over_budget``        >2 preloads reference one family (above-the-
@@ -165,8 +166,12 @@ def audit(model: Dict[str, Any]) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
         return False
 
     # ---- W1/W2 weight/subset drift -------------------------------------
+    # Weight coverage is a webfont law only: with zero declared webfonts the
+    # stack resolves to system faces, which serve every CSS weight natively
+    # (the site's zero-CDN -apple-system case).
+    has_webfont = any(f.get("kind") != "system" for f in by_family.values())
     for w in sorted(set(used)):
-        if not covered(w):
+        if has_webfont and not covered(w):
             findings.append(_law("E", "W1", str(w), "no static face and no variable weight_range covers this used weight; browser faux-synthesises"))
     face_weights = {}  # family -> [weights]
     face_files = {}    # href-lower -> (family, weight, ext)
@@ -196,7 +201,7 @@ def audit(model: Dict[str, Any]) -> Tuple[List[Dict[str, str]], Dict[str, Any]]:
                     if isinstance(wt, (int, float)) and lo <= wt <= hi:
                         findings.append(_law("E", "W3", f"{fam}:{wt}", "static face inside the variable weight_range; double payload on one axis"))
     # A1: near-miss weight typos
-    if used:
+    if used and has_webfont:
         shipped_nums = {wt for ws in face_weights.values() for wt in ws if isinstance(wt, (int, float))}
         for w in sorted(set(used)):
             if covered(w):
