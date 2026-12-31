@@ -9,6 +9,7 @@ Exit 0 = all pass, 1 = any issue, 2 = usage error.
 """
 import argparse, html, re, sys
 from pathlib import Path
+HEADING_TIERS = {"Executive Summary", "In 15 seconds", "In 30 seconds", "In 60 seconds"}
 
 MAX_LEAD_CHARS = 200
 PLACEHOLDERS = ("TODO", "TBD", "Lorem", "XXX")
@@ -43,6 +44,10 @@ def main(argv=None):
             print(f"{name}: lead does not start with 'Bottom line:'"); issues += 1
         elif len(txt) > MAX_LEAD_CHARS:
             print(f"{name}: lead {len(txt)} chars > {MAX_LEAD_CHARS}"); issues += 1
+        h = re.search(r'<h2[^>]*>(.*?)</h2>', block, re.S)
+        heading = html.unescape(re.sub(r'<[^>]+>', '', h.group(1))).strip() if h else ""
+        if heading not in HEADING_TIERS:
+            print(f"{name}: exec-summary heading {heading!r} not in {sorted(HEADING_TIERS)}"); issues += 1
         txt_all = html.unescape(re.sub(r'<[^>]+>', '', block))
         if not re.search(r'\d', txt_all) and '<a ' not in block:
             print(f"{name}: no evidence (digit or link) in exec-summary"); issues += 1

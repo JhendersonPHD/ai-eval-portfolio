@@ -40,3 +40,11 @@ def test_checker_flags_placeholder(tmp_path):
     r = subprocess.run([sys.executable, str(SCRIPT), "--site-dir", str(tmp_path)],
                        cwd=ROOT, capture_output=True, text=True)
     assert r.returncode == 1 and "TODO" in r.stdout
+
+
+def test_checker_flags_unknown_heading(tmp_path):
+    (tmp_path / "h.html").write_text(
+        '<section class="exec-summary"><h2>Summary</h2><p>Bottom line: 42 tests pass.</p></section>')
+    r = subprocess.run([sys.executable, str(SCRIPT), "--site-dir", str(tmp_path)],
+                       cwd=ROOT, capture_output=True, text=True)
+    assert r.returncode == 1 and "heading" in r.stdout
