@@ -1,0 +1,39 @@
+"""Wave 997: recruiter benchmark card — counts, commands, footnote aligned.
+
+Live-verified 2026-12-31: bare `pytest --collect-only -q` = 24,507;
+matcher-bench/tests = 5; run_all_benchmarks --summary =
+"SUMMARY: 5 not-reproducible · 14 reproduced". Footnote was stale
+(6,781 / 6,786) until this wave.
+"""
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent
+PAGES = [
+    "site/index.html",
+    "site/proof-matrix.html",
+    "site/recruiter-pack.html",
+    "site/eval-reproduction-guide.html",
+    "site/recruiter-benchmark-card.html",
+]
+COMMANDS = [
+    "python3 run_all_benchmarks.py --summary",
+    "pytest -q && pytest -q matcher-bench/tests",
+    "python3 ../build/preflight_publish_audit.py --dry-run",
+]
+
+
+def test_footnote_counts_aligned_on_all_pages():
+    for page in PAGES:
+        text = (ROOT / page).read_text(encoding="utf-8")
+        assert "24,507 in tests/ + 5 in matcher-bench/tests" in text, page
+        assert "= 24,512 total" in text, page
+        assert "6,781" not in text and "6,786" not in text, page
+
+
+def test_commands_and_expect_line_on_all_pages():
+    for page in PAGES:
+        text = (ROOT / page).read_text(encoding="utf-8")
+        for cmd in COMMANDS:
+            assert cmd in text, f"{page}: missing {cmd!r}"
+        assert "SUMMARY: 5 not-reproducible" in text, page
+        assert "498 passed" in text, page
