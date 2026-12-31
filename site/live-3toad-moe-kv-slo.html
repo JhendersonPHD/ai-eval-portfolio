@@ -105,7 +105,7 @@ pre{max-width:100%;overflow-x:auto}
 <p>Published design decisions: SLO-1 uses the chat-path contention curve (lifetime p95 — 7,327.5 / 4,373.1 / 2,451.6 ms — is dominated by 148k ladder prefill and is reported separately); SLO-6 counts faults, not the chunked-prefill and prefix-cut <em>indicators</em> (61,185 / 3,588 / 4,843 chunks-capped events mark where long contexts were absorbed silently).</p>
 
 <h2>Latency percentiles (lifetime histograms, capture 2026-12-18)</h2>
-<div class="tw max-h" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Latency percentiles (lifetime histograms, capture 2026-12-18)</caption>
+<div class="tw max-h" tabindex="0" role="region" aria-label="Scrollable data table"><div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="cs-table"><caption>Latency percentiles (lifetime histograms, capture 2026-12-18)</caption>
 <tr><th scope="col">Metric</th><th scope="col">Node</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th><th scope="col">n</th></tr>
 <tr><td>TTFT (ms)</td><td>A</td><td>237.1</td><td>7,327.5</td><td>36,417.6</td><td>197,844</td></tr>
 <tr><td>TTFT (ms)</td><td>B</td><td>249.6</td><td>4,373.1</td><td>26,027.8</td><td>18,614</td></tr>
@@ -116,7 +116,7 @@ pre{max-width:100%;overflow-x:auto}
 <tr><td>Queue (ms)</td><td>A</td><td>165.7</td><td>823.1</td><td>17,965.2</td><td>197,914</td></tr>
 <tr><td>Queue (ms)</td><td>B</td><td>162.4</td><td>419.5</td><td>742.8</td><td>18,614</td></tr>
 <tr><td>Queue (ms)</td><td>C</td><td>155.6</td><td>295.7</td><td>501.1</td><td>26,583</td></tr>
-</table></div>
+</table></div></div>
 <p><em>Measurement notes, published with the leak:</em> histograms export seconds (converted to ms; the first run's “0.237 ms” was a unit trap, now CI-pinned); radiance exports identical TPOT and ITL histograms (single-token decode steps — equality by construction); quantiles interpolate linearly inside the bracketing bucket, +Inf targets return the largest finite boundary.</p>
 <figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy" decoding="async" width="2700" height="828"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
 
