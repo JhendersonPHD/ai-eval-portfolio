@@ -3,13 +3,14 @@
 
 Distinct from W403 (498 footnote), W400 (copy lines visible), W405
 (kappa math): the printable recruiter-benchmark-card.html must name
-four MIT CLIs with their exact --demo outputs, and each CLI file must
+five MIT CLIs with their exact --demo outputs, and each CLI file must
 exist, be executable, and carry "MIT-licensed" in its docstring — so
 the card's proof line can never drift from the tools it cites.
 Stdlib only. Exit 0 = aligned, 1 = drift, 2 = usage.
 """
 import argparse
 import os
+import re
 import sys
 from pathlib import Path
 
@@ -17,7 +18,8 @@ CARD = "recruiter-benchmark-card.html"
 TOOLS = [("judge_kappa_gate.py", "kappa=0.5238"),
          ("retry_latency_budget.py", "p90=4500.0ms"),
          ("pass_at_k_gate.py", "pass@3=0.3542"),
-         ("wilson_ci_gate.py", "Wilson CI [0.7149, 0.9166]")]
+         ("wilson_ci_gate.py", "Wilson CI [0.7149, 0.9166]"),
+         ("f1_gate.py", "F1=0.7755")]
 
 
 def check_card(text: str) -> list[str]:
@@ -46,6 +48,43 @@ def check_tool(root: Path, name: str) -> list[str]:
     return issues
 
 
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six"}
+
+
+def check_count(html: str, n: int) -> list[str]:
+    """Proof bullets, spelled-out counts and len(TOOLS) must agree (W453).
+
+    pass@k joined the card at W409 and Wilson at W412 while the intro
+    still said "Two ... CLIs" and the close still said "Both are
+    MIT-licensed" — nothing compared the prose count to the bullets.
+    The law: the proof section has exactly n <li> bullets and both
+    spelled-out numbers ("Four ... CLIs", "All four are MIT-licensed")
+    name n.
+    """
+    issues = []
+    m = re.search(r"<h2>MIT OSS tool proof</h2>(.*?)</section>", html, re.S)
+    if not m:
+        return ["proof section not found for count check"]
+    sec = m.group(1)
+    bullets = len(re.findall(r"^<li>", sec, re.M))
+    if bullets != n:
+        issues.append(f"proof section has {bullets} <li> bullets, TOOLS names {n}")
+    want = WORDS.get(n, str(n))
+    intro = re.search(r"<p>([A-Za-z]+) MIT-licensed", sec)
+    if not intro:
+        issues.append("intro prose count line not found")
+    elif intro.group(1).lower() != want:
+        issues.append(f"intro says '{intro.group(1)} MIT-licensed' "
+                      f"but {n} tools cited (want '{want}')")
+    close = re.search(r"<p>All ([a-z]+) are MIT-licensed", sec)
+    if not close:
+        issues.append("'All <count> are MIT-licensed' close line not found")
+    elif close.group(1) != want:
+        issues.append(f"close says 'All {close.group(1)} are' "
+                      f"but {n} tools cited (want '{want}')")
+    return issues
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
@@ -56,7 +95,11 @@ def main(argv=None):
         return 2
     rc = 0
     card = root / "site" / CARD
-    issues = check_card(card.read_text(encoding="utf-8")) if card.is_file() else ["card missing"]
+    if card.is_file():
+        text = card.read_text(encoding="utf-8")
+        issues = check_card(text) + check_count(text, len(TOOLS))
+    else:
+        issues = ["card missing"]
     print(("OK  " if not issues else "DRIFT ") + f"site/{CARD}")
     for i in issues:
         print(f"  - {i}")
