@@ -9,7 +9,12 @@ from check_benchmark_card_five_way_snippets import check_page  # noqa: E402
 CARD = json.loads((ROOT / "site" / "recruiter-benchmark-card.json").read_text())
 C1, C2, C3 = CARD["commands"]
 E1, E2, E3 = CARD["expect"]
-FOOT = "(6,171 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31)"
+fn = CARD["footnote"]
+# W437: derived, not the frozen literal "(6,171 in tests/ + 5 ...)". The
+# sanctioned updater rewrites the JSON footnote with the pages every re-stamp;
+# a literal here turns red on every census bump (sibling drift law).
+FOOT = (f"({fn['tests_collected']:,} in tests/ + {fn['matcher_bench_collected']} "
+        f"in matcher-bench/tests, measured {fn['measured_date']})")
 
 
 def _combined():

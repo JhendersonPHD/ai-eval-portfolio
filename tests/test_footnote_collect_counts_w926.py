@@ -44,3 +44,35 @@ def test_no_claim_no_issue(tmp_path):
     (tmp_path / "tests").mkdir()
     (tmp_path / "matcher-bench" / "tests").mkdir(parents=True)
     assert m.check(tmp_path) == []
+
+
+def test_grace_absorbs_sibling_growth(tmp_path):
+    # W437: a stamp slightly BELOW live (siblings added tests after stamping)
+    # is honest and must be GREEN within GRACE; equal-or-above is inflated.
+    # Exact equality would red every restamp within minutes.
+    d = tmp_path / "site"
+    d.mkdir()
+    tdir = tmp_path / "tests"
+    tdir.mkdir()
+    (tmp_path / "matcher-bench" / "tests").mkdir(parents=True)
+    for i in range(30):  # fixed live census: 30 in tests/, 1 in matcher
+        (tdir / f"test_n{i}.py").write_text("def test_n(): pass\n")
+    (tmp_path / "matcher-bench" / "tests" / "test_b.py").write_text(
+        "def test_b(): pass\n")
+    assert m.collect_count(tmp_path, "tests/") == 30
+    for name in m.PAGES:
+        (d / name).write_text(
+            "Footnote: collects more (10 in tests/ + 1 in matcher-bench/tests, "
+            "measured 2026-12-31)")  # 30-10=20, inside GRACE 120
+    assert m.check(tmp_path) == []
+    assert len(m.check(tmp_path, grace=0)) == len(m.PAGES)  # stale-low at 0
+    for name in m.PAGES:
+        (d / name).write_text(
+            "Footnote: collects more (31 in tests/ + 1 in matcher-bench/tests, "
+            "measured 2026-12-31)")  # inflated > live
+    assert len(m.check(tmp_path)) == len(m.PAGES)
+    for name in m.PAGES:
+        (d / name).write_text(
+            "Footnote: collects more (200 in tests/ + 9 in matcher-bench/tests, "
+            "measured 2026-12-31)")  # far stale-low + inflated matcher
+    assert len(m.check(tmp_path)) == len(m.PAGES)

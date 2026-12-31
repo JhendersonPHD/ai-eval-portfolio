@@ -27,7 +27,13 @@ def test_exec_summary_four_parts_in_order():
 
 def test_exec_summary_numbers_are_page_verified():
     body = _exec_summary()
-    for token in ("36", "14/14", "498", "6,171", "2026-12-31"):
+    # W437: census + date tokens derive from the live page footnote, not frozen
+    # literals — ops/update_benchmark_counts.py re-stamps them on every sibling
+    # wave, and literals turned this test red on each bump.
+    m = re.search(r"\(([\d,]+) in tests/ \+ (\d+) in matcher-bench/tests, "
+                  r"measured (\d{4}-\d{2}-\d{2})\)", HTML)
+    assert m, "recruiter-pack.html has no collect-census footnote"
+    for token in ("36", "14/14", "498", m.group(1), m.group(3)):
         assert token in body, token
         assert token in HTML, f"{token} must already appear on the page"
     assert 'href="proof-matrix.html"' in body
