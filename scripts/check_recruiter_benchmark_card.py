@@ -52,6 +52,14 @@ def check_page(text, reference_text):
         issues.append("pinned-subset verified date missing")
     elif mine and pinned.group(1) != mine.group(3):
         issues.append(f"pinned date {pinned.group(1)} != measured date {mine.group(3)}")
+    # W1499: every verified/measured date on the page must be the one
+    # pinned date (a second stale date in prose passed the first-match
+    # compare above).
+    dates = set(re.findall(r"(?:verified|measured) (\d{4}-\d{2}-\d{2})", text))
+    if len(dates) > 1:
+        issues.append(f"verified/measured dates disagree: {sorted(dates)}")
+    elif dates and pinned and dates != {pinned.group(1)}:
+        issues.append(f"verified/measured dates {sorted(dates)} != pinned date {pinned.group(1)}")
     pres = [html.unescape(re.sub(r"</?code>", "", p)).strip()
             for p in PRE_RE.findall(text)]
     if not pres:
@@ -68,10 +76,11 @@ def check_page(text, reference_text):
         issues.append("Copy-All button (id=recruiter-card-copy-all) missing")
     elif pres and len(pres) == 1 and html.unescape(copy.group(1)).strip() != pres[0]:
         issues.append("Copy-All data-copy-cmd differs from displayed <pre>")
-    else:
-        # W914: Expect/Footnote proximity, as on the four audit-90s
+    if pres and len(pres) == 1:
+        # W914/W1499: Expect/Footnote proximity, as on the four audit-90s
         # cards (check_benchmark_card.py) — presence alone let an
-        # Expect drift to the page footer while still passing.
+        # Expect drift to the page footer while still passing. Runs
+        # even when Copy-All is missing (was nested in its else).
         tail = text[PRE_RE.search(text).end():PRE_RE.search(text).end() + 1200]
         if not re.search(r"Expect:\s+(?:<code>[^<]|[^<])", tail):
             issues.append("no non-empty Expect line within 1200 chars after <pre>")
