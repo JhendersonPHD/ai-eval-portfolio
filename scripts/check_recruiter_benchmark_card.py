@@ -23,7 +23,7 @@ COMMANDS = ["python3 run_all_benchmarks.py --summary",
             "python3 ../build/preflight_publish_audit.py --dry-run"]
 
 
-def check_page(text, reference_text):
+def check_page(text, reference_text, live=None):
     issues = []
     h1s = re.findall(r"<h1[\s>]", text, re.I)
     if len(h1s) != 1:
@@ -40,6 +40,11 @@ def check_page(text, reference_text):
         issues.append("card page has no collect-count footnote")
     elif mine.groups() != ref.groups():
         issues.append(f"footnote {mine.groups()} != index.html {ref.groups()}")
+    if live is not None and mine:
+        want = (f"{live[0]:,}", str(live[1]))
+        if mine.groups()[:2] != want:
+            issues.append(f"footnote collect-count {mine.groups()[:2]} is stale: "
+                          f"live collect is {want[0]} in tests/ + {want[1]} in matcher-bench/tests")
     pinned = re.search(r"498 is the pinned offline-check subset verified "
                        r"(\d{4}-\d{2}-\d{2})", text)
     # W916: the card states the collect count twice (exec Boundary +
@@ -113,10 +118,16 @@ def check_page(text, reference_text):
 def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--root", default=str(Path(__file__).resolve().parents[1]))
+    ap.add_argument("--live", action="store_true",
+                    help="re-measure pytest --collect-only counts and pin the footnote against them")
     args = ap.parse_args(argv)
     root = Path(args.root)
+    live = None
+    if args.live:
+        from check_benchmark_card import live_counts  # noqa: E402
+        live = live_counts(root)
     issues = check_page((root / PAGE).read_text(encoding="utf-8"),
-                        (root / REFERENCE).read_text(encoding="utf-8"))
+                        (root / REFERENCE).read_text(encoding="utf-8"), live=live)
     for issue in issues:
         print(f"{PAGE}: {issue}")
     print(f"{PAGE}: {'OK' if not issues else f'{len(issues)} issue(s)'}")
