@@ -1961,3 +1961,13 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
     background:var(--panel);
     box-shadow:inset -1px 0 0 var(--line)}
 }
+
+/* Wave 407 (ft7): the Bottom line keeps its lead size on phones. The
+   max-width:640px block at ~line 498 dropped
+   .exec-summary>p:first-of-type to 15.5px — body size — so on a phone
+   the verdict read as one more paragraph. Restore the desktop lead
+   size (16.5px) here, appended last so cascade wins; the h2 step-down
+   (W1494) is untouched. */
+@media (max-width:640px){
+  .exec-summary>p:first-of-type{font-size:16.5px;line-height:1.6}
+}
