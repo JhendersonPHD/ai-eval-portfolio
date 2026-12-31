@@ -18,7 +18,7 @@ import subprocess
 import sys
 from pathlib import Path
 
-FOOTNOTE = re.compile(r"(\d[\d,]*)\s+in\s+tests/\s*\+\s*(\d[\d,]*)\s+in\s+(\S+)")
+FOOTNOTE = re.compile(r"(\d[\d,]*)\s+in\s+tests/\s*\+\s*(\d[\d,]*)\s+in\s+([^\s<]+)")
 COLLECTED = re.compile(r"(\d[\d,]*)\s+tests?\s+collected")
 
 
@@ -31,11 +31,13 @@ def run_collect(cmd, timeout=180):
         r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
     except (OSError, subprocess.SubprocessError):
         return None
-    m = COLLECTED.search(r.stdout + r.stderr)
-    return parse_count(m.group(1)) if m else None
+    matches = COLLECTED.findall(r.stdout + r.stderr)
+    return parse_count(matches[-1]) if matches else None
 
 
 def check_docs(docs, live):
+    if isinstance(live, bool) or not isinstance(live, int) or live < 0:
+        raise ValueError("live: non-negative int required")
     out = []
     for doc in docs:
         try:
@@ -64,13 +66,15 @@ def main(argv=None):
         rows = check_docs(args.docs, live)
     except ValueError as exc:
         print(f"collect-drift: error: {exc}", file=sys.stderr)
-        return 2
     if args.json:
-        print(json.dumps({"live": live, "rows": rows}, indent=2))
+        print(json.dumps({"live": live, "checked": len(rows), "rows": rows}, indent=2))
     else:
         for r in rows:
             print(f"{r['file']}: stamped {r['stamped']:,} vs live {live:,} "
                   f"({'DRIFT' if r['drift'] else 'OK'}) + {r['suite_stamped']:,} in {r['suite']}")
+    if not rows:
+        print("NO FOOTNOTES", file=sys.stderr)
+        return 2
     return 1 if any(r["drift"] for r in rows) else 0
 
 

@@ -43,7 +43,7 @@ def test_no_footnote_no_rows(tmp_path):
     doc = tmp_path / "page.html"
     doc.write_text("<p>no footnote here</p>")
     r = run(["--collect-cmd", "printf '6781 tests collected'", "--docs", str(doc)])
-    assert r.returncode == 0 and r.stdout == ""
+    assert r.returncode == 2 and "NO FOOTNOTES" in r.stderr
 
 
 def test_no_leaks():
