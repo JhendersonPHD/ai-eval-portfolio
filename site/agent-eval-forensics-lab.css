@@ -587,6 +587,15 @@ pre {
 .af-table-scroll {
   overflow-x: auto;
   -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  scrollbar-width: thin;
+  /* W599: a scroll container only stops handing leftover scroll delta to its
+     parent when the container ITSELF declares overscroll-behavior (MDN
+     overscroll-behavior-x); the default `auto` lets a swipe that reaches the
+     right edge keep scrolling the document sideways. Same law as style.css:426
+     (.tw) and calibration-pareto-safety-eval-lab.css:1005. */
+  overscroll-behavior-x: contain;
+  overflow-wrap: anywhere;
   margin-top: 10px;
 }
 
