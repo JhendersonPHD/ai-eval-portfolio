@@ -132,13 +132,25 @@
 
   function setStatus(id, msg) {
     var el = document.getElementById(id);
-    if (el) el.textContent = msg;
+    if (!el) return;
+    if (el.textContent === msg) {
+      /* Identical text on an aria-live region is not re-announced by AT:
+         clear first, then restore on the next tick so repeat activations
+         (skip link pressed twice, same export twice) still speak. */
+      el.textContent = "";
+      window.setTimeout(function () {
+        el.textContent = msg;
+      }, 30);
+      return;
+    }
+    el.textContent = msg;
   }
 
   /* ---------- W929: skip-link feedback + reduced-motion note ---------- */
   var SKIP_FEEDBACK_TEXT = "Skipped to accessibility workbenches — focus moved to the main landmark.";
   var SKIP_MISSING_TEXT = "Skip link target not found — main landmark missing.";
-  var REDUCED_MOTION_NOTE = "Reduced motion preferred on this device: the @media (prefers-reduced-motion: reduce) guard applies (WCAG 2.3.3). The simulator below still shows the R1 baseline from reduced-motion-audit.json.";
+  var REDUCED_MOTION_NOTE = "Reduced motion is on for this device: a11y-landmark-motion-lab.css disables animation, transitions, and smooth scrolling under @media (prefers-reduced-motion: reduce) (WCAG 2.3.3). The LAB 02 table below still lists the R1 baseline recorded in reduced-motion-audit.json — it is a static audit fixture, not live motion.";
+  var REDUCED_MOTION_OFF_NOTE = "Reduced motion is off for this device: the motion guard in a11y-landmark-motion-lab.css is inactive, so animations and transitions run as authored.";
 
   function reducedMotionPreferred() {
     return typeof window.matchMedia === "function" &&
@@ -149,20 +161,45 @@
     return reducedMotionPreferred() ? REDUCED_MOTION_NOTE : "";
   }
 
+  /* Only in-page fragment hrefs are fed to querySelector: an empty, absent, or
+     otherwise malformed href would throw a SyntaxError and kill the handler
+     before any announcement. */
+  function resolveSkipTarget(skip) {
+    var href = skip.getAttribute("href");
+    if (typeof href !== "string" || !/^#[A-Za-z][A-Za-z0-9_:.-]*$/.test(href)) return null;
+    return document.querySelector(href);
+  }
+
   function wireSkipLink() {
     var skip = document.querySelector(".alm-skip");
     if (!skip) return;
     skip.addEventListener("click", function (ev) {
-      var target = document.querySelector(skip.getAttribute("href"));
+      var target = resolveSkipTarget(skip);
+      ev.preventDefault();
       if (!target) {
         setStatus("lm-status", SKIP_MISSING_TEXT);
         return;
       }
-      ev.preventDefault();
       target.setAttribute("tabindex", "-1");
       target.focus();
       setStatus("lm-status", SKIP_FEEDBACK_TEXT);
     });
+  }
+
+  /* fm-status lives inside the LAB 02 panel, which is hidden unless that tab is
+     active; motion-status sits in the page header so the preference state is
+     always visible and announced. */
+  function announceMotionPreference() {
+    var note = reducedMotionNote();
+    setStatus("motion-status", note || REDUCED_MOTION_OFF_NOTE);
+    setStatus("fm-status", note || REDUCED_MOTION_OFF_NOTE);
+  }
+
+  function wireMotionPreferenceChanges() {
+    if (typeof window.matchMedia !== "function") return;
+    var mq = window.matchMedia("(prefers-reduced-motion: reduce)");
+    if (!mq || typeof mq.addEventListener !== "function") return;
+    mq.addEventListener("change", announceMotionPreference);
   }
 
   function trunc(str, maxLen) {
@@ -1155,6 +1192,8 @@
   wireSkipLink();
   var motionNote = reducedMotionNote();
   if (motionNote) setStatus("fm-status", motionNote);
+  setStatus("motion-status", motionNote || REDUCED_MOTION_OFF_NOTE);
+  wireMotionPreferenceChanges();
   initSheetChips();
   renderLab1();
   renderLab2();

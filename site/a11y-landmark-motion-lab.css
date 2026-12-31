@@ -112,6 +112,14 @@ kbd {
   transform: translateY(0);
 }
 
+/* Skip-link landing point: focus() on the main landmark is programmatic, so
+   :focus-visible is not guaranteed to match. Give sighted keyboard users a
+   visible cue at the destination, not only the announced status. */
+#alm-main:focus {
+  outline: 2px solid var(--alm-cy);
+  outline-offset: 4px;
+}
+
 .alm-wrap {
   max-width: 1240px;
   margin: 0 auto;
