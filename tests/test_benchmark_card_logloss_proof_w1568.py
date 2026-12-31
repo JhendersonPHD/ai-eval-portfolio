@@ -17,17 +17,17 @@ CARD = ROOT / "site/recruiter-benchmark-card.html"
 
 def test_eleven_proof_entries_and_checker_clean():
     claims = chk._claims(chk._section(CARD.read_text()))
-    assert len(claims) == 12
+    assert len(claims) == 13
     assert ("python3 site/oss-tools/logloss_gate.py --demo", ["Log-loss 0.1643"]) in claims
     assert chk.check(ROOT) == []
 
 
 def test_card_copy_says_eleven_and_logloss():
     html = CARD.read_text()
-    assert "Twelve MIT-licensed" in html
-    assert "All twelve are MIT-licensed" in html
+    assert "Thirteen MIT-licensed" in html
+    assert "All thirteen are MIT-licensed" in html
     assert "log-loss" in html
-    assert "Eleven MIT-licensed" not in html and "All eleven are" not in html
+    assert "Twelve MIT-licensed" not in html and "All twelve are" not in html
 
 
 def test_logloss_demo_quote_is_live():

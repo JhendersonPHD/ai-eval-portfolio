@@ -83,8 +83,8 @@ benchmark summary is recomputed locally by <code>run_all_benchmarks.py</code>.</
 </section>
 <section aria-label="MIT OSS tool proof">
 <h2>MIT OSS tool proof</h2>
-<p>Twelve MIT-licensed, stdlib-only CLIs in <code>site/oss-tools/</code> back the
-judge-agreement, latency, pass@k, confidence-interval, F1, ranking, calibration, Brier-score, log-loss, bootstrap, MCC and paired McNemar claims on this card —
+<p>Thirteen MIT-licensed, stdlib-only CLIs in <code>site/oss-tools/</code> back the
+judge-agreement, latency, pass@k, confidence-interval, F1, ranking, calibration, Brier-score, log-loss, bootstrap, MCC, paired McNemar and ROUGE-L claims on this card —
 re-run them offline, no API keys:</p>
 <ul>
 <li><code>python3 site/oss-tools/judge_kappa_gate.py --demo</code> — Cohen's
@@ -113,8 +113,11 @@ percentile CI (deterministic LCG, B=2000); demo prints
 coefficient from confusion counts; demo prints <code>MCC=0.5604</code> (below the 0.6 floor).</li>
 <li><code>python3 site/oss-tools/mcnemar_gate.py --demo</code> — paired McNemar
 chi-square with Yates correction; demo prints <code>chi2=4.2667 p=0.0389</code> (significant at alpha 0.05).</li>
+<li><code>python3 site/oss-tools/rouge_l_gate.py --demo</code> — ROUGE-L
+longest-common-subsequence F1 over prediction/reference pairs; demo prints
+<code>mean_f1=0.5833</code> (above the 0.5 floor).</li>
 </ul>
-<p>All twelve are MIT-licensed and zero-leak: outputs carry counts and numbers only,
+<p>All thirteen are MIT-licensed and zero-leak: outputs carry counts and numbers only,
 never task ids.</p>
 </section>
 </main>

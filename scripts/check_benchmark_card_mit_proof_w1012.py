@@ -12,7 +12,7 @@ import argparse, ast, json, re, subprocess, sys
 from pathlib import Path
 
 STDLIB_OK = {"__future__", "argparse", "json", "math", "sys", "pathlib",
-             "collections", "statistics", "random", "typing"}
+             "collections", "statistics", "random", "typing", "re"}
 LEAK_KEYS = {"task_id", "prompt", "id", "text", "input"}
 
 
@@ -64,8 +64,8 @@ def check(root: Path) -> list[str]:
     if not section:
         return ["MIT OSS tool proof section missing"]
     claims = _claims(section)
-    if len(claims) != 12:
-        issues.append(f"expected 12 MIT proof entries, found {len(claims)}")
+    if len(claims) != 13:
+        issues.append(f"expected 13 MIT proof entries, found {len(claims)}")
     for cmd, quoted in claims:
         parts = cmd.split()
         if len(parts) < 2 or parts[0] != "python3" or not parts[1].startswith("site/oss-tools/"):
