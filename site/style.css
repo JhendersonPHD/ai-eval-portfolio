@@ -2001,3 +2001,13 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
   main table:not(.tw table):not(.oc-wrap table):not(.ck-table-wrap table):not(.ar-scroll table):not(.ocm-wrap table):not(.rifpm-wrap table):not([class$="-table-scroll"] table):not([class$="-table-wrap"] table) thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
 }
 .exec-summary>p:first-of-type{background:var(--panel2);border-radius:8px;padding:10px 12px}
+
+/* Wave 1566 (et1): mobile exec-summary container surface. On phones
+   the verdict block is only an accent rail (W342) — on a narrow
+   screen it blends into body copy. Give the CONTAINER (not just the
+   first-of-type paragraph, W1563) a panel2 surface + border + padding
+   at <=640px only, so the whole Bottom line / Next block reads as
+   one distinct card. Desktop unchanged. Appended last. */
+@media (max-width:640px){
+  .exec-summary{background:var(--panel2);border:1px solid var(--line2);border-radius:10px;padding:12px 14px;margin:0 0 16px}
+}
