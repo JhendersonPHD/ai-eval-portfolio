@@ -136,7 +136,9 @@ def test_cli_max_attempts_zero_exits_2_via_validation(tmp_path, capsys):
     f.write_text(json.dumps([{"attempts": [{"ok": True}]}]))
     assert mrs.main(["--input", str(f), "--max-attempts", "0"]) == 2
     err = capsys.readouterr().err
-    assert "max_attempts must be >= 1" in err and "Traceback" not in err
+    # W1557 reworded this to "must be an int >= 1"; the contract is a clean
+    # validation error naming the flag with rc 2 and no traceback, not the wording.
+    assert "max_attempts" in err and ">= 1" in err and "Traceback" not in err
 
 
 def test_cli_max_attempts_non_integer_argparse_exit2(capsys):

@@ -666,7 +666,7 @@ def render_launch_readiness_markdown(model: Mapping[str, Any]) -> str:
     lines.extend(["", "## Real `pytest` Execution Receipts", ""])
     for p in packages:
         pt = p["pytest"]
-        cmd_hint = f"PYTHONPATH=src pytest -q tests"
+        cmd_hint = "PYTHONPATH=src pytest -q tests"
         lines.append(
             f"- **`{p['package']}`** (`{p['verdict_badge']}`): `{_md_cell(pt['summary_line'], max_len=120)}` "
             f"(rc=`{pt['returncode']}`, files=`{len(pt['test_files'])}`, cmd=`{cmd_hint}`)"
@@ -755,23 +755,30 @@ def build_arg_parser() -> argparse.ArgumentParser:
 
 def main(argv: Sequence[str] | None = None) -> int:
     args = build_arg_parser().parse_args(argv)
-    model = audit_oss_tools_root(
-        args.root,
-        run_pytest=not args.skip_pytest,
-        timeout_s=args.timeout,
-        title=args.title,
-        generated_at_utc=args.generated_at,
-    )
+    # W594: bad --root / --output destinations are a usage error, not a crash:
+    # one clean line on stderr, exit 2, no traceback (matching judge_kappa_gate
+    # and check_footnote_scope_truth). Pin: test_cli_output_contract_w594.py.
+    try:
+        model = audit_oss_tools_root(
+            args.root,
+            run_pytest=not args.skip_pytest,
+            timeout_s=args.timeout,
+            title=args.title,
+            generated_at_utc=args.generated_at,
+        )
 
-    if args.format == "json":
-        rendered = _assert_leak_free(json.dumps(model, indent=2, allow_nan=False) + "\n")
-    else:
-        rendered = render_launch_readiness_markdown(model)
+        if args.format == "json":
+            rendered = _assert_leak_free(json.dumps(model, indent=2, allow_nan=False) + "\n")
+        else:
+            rendered = render_launch_readiness_markdown(model)
 
-    if args.output is not None:
-        _write_atomic(args.output, rendered)
-    else:
-        sys.stdout.write(rendered)
+        if args.output is not None:
+            _write_atomic(args.output, rendered)
+        else:
+            sys.stdout.write(rendered)
+    except (ValueError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
 
     if args.strict_exit and model["summary"]["package_count"] == 0:
         return 2

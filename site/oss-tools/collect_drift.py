@@ -65,7 +65,10 @@ def main(argv=None):
     try:
         rows = check_docs(args.docs, live)
     except ValueError as exc:
+        # W594: fell through with `rows` unbound -> UnboundLocalError
+        # traceback + exit 1, contradicting the documented clean rc 2.
         print(f"collect-drift: error: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps({"live": live, "checked": len(rows), "rows": rows}, indent=2))
     else:

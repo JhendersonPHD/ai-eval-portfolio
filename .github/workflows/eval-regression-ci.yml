@@ -54,8 +54,14 @@ jobs:
       - name: Verify long-table scrollports
         run: python3 scripts/check_long_table_scrollport.py
 
+      - name: Verify footnote collect-scope truth vs live collects
+        run: python3 scripts/check_footnote_scope_truth_w592.py --live
+
       - name: Assert zero mutation of committed artifacts
         run: test -z "$(git status --porcelain)"
 
       - name: Run standalone matcher-bench unit suite
         run: python3 -m pytest -q matcher-bench/tests
+
+      - name: Run MIT oss-tools test suite
+        run: python3 -m pytest -q site/oss-tools

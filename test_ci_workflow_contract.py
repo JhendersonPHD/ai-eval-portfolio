@@ -125,6 +125,71 @@ def test_ci_runs_the_case_study_jsonld_canonical_audit_step() -> None:
     )
 
 
+def test_ci_runs_the_footnote_scope_truth_live_gate_step() -> None:
+    """W594: the collect-scope truth gate runs against LIVE collects in CI.
+
+    scripts/check_footnote_scope_truth_w592.py only compares stamps to real
+    `pytest --collect-only` numbers with --live; without --live it is a
+    self-consistency check on the page text and cannot catch the W997 defect
+    class (a "6,7xx in tests/" stamp that is actually the bare rootdir count).
+    Wiring it without --live would be a green step that proves nothing, so this
+    pin requires the --live flag, the named script, and no failure masking.
+    """
+    doc = yaml.safe_load(CI_WORKFLOW.read_text(encoding="utf-8"))
+    steps = [
+        step
+        for job in doc["jobs"].values()
+        for step in job.get("steps", [])
+        if isinstance(step, dict) and isinstance(step.get("run"), str)
+    ]
+    matching = [s for s in steps if "check_footnote_scope_truth_w592.py" in s["run"]]
+    assert matching, "CI workflow has no step running check_footnote_scope_truth_w592.py"
+    for step in matching:
+        assert "--live" in step["run"], (
+            "the scope-truth step must run --live, else it never compares to real collects"
+        )
+        assert step.get("continue-on-error") is not True, (
+            "the scope-truth step must not mask its own failure"
+        )
+        assert not _MASK_RE.search(step["run"]), (
+            f"the scope-truth step masks failure via {step['run']!r}"
+        )
+    assert (REPO / "scripts" / "check_footnote_scope_truth_w592.py").is_file(), (
+        "CI references a scope-truth gate script that does not exist"
+    )
+
+
+def test_ci_runs_the_mit_oss_tools_suite_step() -> None:
+    """W594: the MIT oss-tools pytest suite runs as a dedicated CI step.
+
+    Before this step, the site/oss-tools tests (the subprocess output-contract
+    and zero-leak batteries for the MIT CLIs) only ran locally, which is how
+    collect_drift.py and audit_oss_tools_readiness.py shipped with real rc/
+    traceback defects their own tests would have caught. The step must invoke
+    the suite path, not a hand-maintained file list that silently rots.
+    """
+    doc = yaml.safe_load(CI_WORKFLOW.read_text(encoding="utf-8"))
+    steps = [
+        step
+        for job in doc["jobs"].values()
+        for step in job.get("steps", [])
+        if isinstance(step, dict) and isinstance(step.get("run"), str)
+    ]
+    matching = [s for s in steps if re.search(r"pytest\s+-q\s+site/oss-tools\b", s["run"])]
+    assert matching, "CI workflow has no step running the site/oss-tools pytest suite"
+    for step in matching:
+        assert step.get("continue-on-error") is not True, (
+            "the oss-tools suite step must not mask its own failure"
+        )
+        assert not _MASK_RE.search(step["run"]), (
+            f"the oss-tools suite step masks failure via {step['run']!r}"
+        )
+        assert "site/oss-tools" in step["run"]
+    assert (REPO / "site" / "oss-tools").is_dir(), (
+        "CI references a site/oss-tools suite directory that does not exist"
+    )
+
+
 def test_pages_workflow_exists_and_preserves_nojekyll() -> None:
     assert PAGES_WORKFLOW.is_file(), f"Missing Pages workflow: {PAGES_WORKFLOW}"
     doc = yaml.safe_load(PAGES_WORKFLOW.read_text(encoding="utf-8"))
