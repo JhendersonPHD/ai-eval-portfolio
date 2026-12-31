@@ -26,9 +26,10 @@ def _has_scroll_region(window):
     order (the old WRAP_RE required class→tabindex→role→aria-label)."""
     for m in DIV_RE.finditer(window):
         tag = m.group(0)
-        if (re.search(r'class="[^"]*\b(?:tw|scroll-region)\b[^"]*"', tag)
-                and 'tabindex="0"' in tag and 'role="region"' in tag
-                and re.search(r'aria-label="[^"]+"', tag)):
+        if (re.search(r"""class=(?:"[^"]*\b(?:tw|scroll-region|table-wrap)\b[^"]*"|'[^']*\b(?:tw|scroll-region|table-wrap)\b[^']*')""", tag)
+                and re.search(r"""tabindex=(?:"0"|'0')""", tag)
+                and re.search(r"""role=(?:"region"|'region')""", tag)
+                and re.search(r"""aria-label=(?:"[^"]+"|'[^']+')""", tag)):
             return True
     return False
 RFC1918_RE = re.compile(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\.\d+\b")
