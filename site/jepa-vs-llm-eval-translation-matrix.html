@@ -815,7 +815,10 @@
   @media (prefers-reduced-motion: reduce) {
     * { transition: none !important; animation: none !important; }
   }
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}
+/* W439: scrolling-shadows cue, port of style.css W404 pair (NN/g mobile-tables: indicate h-scroll). var(--bg-elev) covers pin local, var(--line) shadows pin scroll. */
+.tw{background:linear-gradient(90deg,var(--bg-elev) 45%,transparent) left/24px 100% no-repeat local,linear-gradient(-90deg,var(--bg-elev) 45%,transparent) right/24px 100% no-repeat local,linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 55%,transparent)) left/24px 100% no-repeat scroll,linear-gradient(-90deg,transparent,color-mix(in srgb,var(--line) 55%,transparent)) right/24px 100% no-repeat scroll,var(--bg-elev)}
+.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}
   /* W218: bare-table mobile scroll (lab pages load only their own CSS). */
   @media (max-width:640px){
     main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain}
@@ -1196,8 +1199,7 @@
         </div>
       </div>
 
-      <div class="tw" tabindex="0" role="region" aria-label="Measured results table, scrollable">
-        <table class="metrics" id="resultsTable">
+      <div class="tw" tabindex="0" role="region" aria-label="Measured results table, scrollable"><table class="metrics" id="resultsTable">
           <caption class="metrics-cap">Per-repository embedding-quality probe results at the pinned SHA: RankMe, Arrow-of-Time, Clutter SNR, raw-versus-whitened cosine, and the resulting verdict</caption>
           <thead>
             <tr>
@@ -1211,7 +1213,7 @@
             </tr>
           </thead>
           <tbody id="resultsBody"></tbody>
-        </table>
+        </table></div>
       </div>
 
       <div id="loadedChartWrap">
@@ -1265,8 +1267,7 @@
       </div>
     </div>
     <div class="panel">
-        <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto;margin-bottom:18px">
-<table class="metrics"><caption>LLM JEPA Translation Matrix Verified Citations</caption>
+        <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto;margin-bottom:18px"><table class="metrics"><caption>LLM JEPA Translation Matrix Verified Citations</caption>
           <thead>
             <tr>
               <th scope="col">LLM Eval Metric</th>
@@ -1307,7 +1308,7 @@
               <td><code>arXiv:2301.08243</code>, <code>arXiv:2602.11389</code></td>
             </tr>
           </tbody>
-        </table>
+        </table></div>
 </div>
 
       <ol class="ref-list">
