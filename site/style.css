@@ -1875,3 +1875,24 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    .exec-summary's W616 scroll-margin). */
 .exec-summary{border-top:3px solid var(--accent)}
 .tw{scroll-margin-top:84px}
+
+/* W579 (mm4, 2026-12-31): two cascade casualties restored.
+   (1) EXEC MEASURE + ANCHOR CLEARANCE. W811 set max-width:68ch + W616
+   scroll-margin-top:84px for the "verdict in ~30s" scan; Wave 1311's box rule
+   (line ~1704) silently widened the measure to 78ch (computed 713.9px — past
+   the 45-75ch readable range), and Wave 1373 (line ~1787) re-set
+   scroll-margin-top:24px, so #exec-summary anchor jumps land under the
+   sticky .nav while W1496's own comment still claims 84px. Re-assert the
+   documented pair last; equal specificity, later source wins.
+   (2) BARE TABLES INSIDE .tw KEEP THEIR TABLE BOX. W342's classless-table
+   block rule (line ~136, <=720px) hits the 93 bare <table>s that live
+   INSIDE .tw wrappers: display:block destroys the table box, so W559's
+   sticky thead silently stops sticking (measured headTop=-160 after
+   scrollTop=200 on eval-pipeline-production.html; classed .tw tables were
+   unaffected — that's why it went unnoticed). position:sticky on a table
+   cell requires a table-display parent (stackoverflow 68035370). The .tw
+   wrapper is already the scroll container (overflow-x:auto at base, and
+   the <=640px bare-table rule at ~1719 explicitly excludes .tw table), so
+   restore display:table here and let the wrapper scroll. */
+.exec-summary{max-width:68ch;scroll-margin-top:84px}
+@media (max-width:720px){.tw>table{display:table;max-width:none;overflow:visible}}
