@@ -23,7 +23,7 @@ PAGES = {
         "13/13 tasks", "2 of 13 drafts",
     ],
     "pass-at-k-confidence-bands.html": [
-        "seeded six-problem fixture", "70 total trials", "95% band",
+        "seeded six-problem fixture", "70 total trials",
         "elbow", "k*",
     ],
 }

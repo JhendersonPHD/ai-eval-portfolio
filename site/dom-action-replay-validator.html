@@ -64,6 +64,8 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
 .exec-summary ul{margin:0;padding-left:20px;line-height:1.55}
 .exec-summary li{margin-bottom:6px}
 @media (max-width:640px){.exec-summary{padding:12px 14px}.exec-summary h2{font-size:16px}}
+.tw.max-h,.tw[data-long-table]{max-height:min(480px,70vh);overflow-y:auto;overscroll-behavior-y:contain}
+@media print{.tw.max-h,.tw[data-long-table]{max-height:none;overflow:visible}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -112,7 +114,7 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
 <p class="banner">findings truncated: top 3 of 9 shown, 6 dropped — verbatim from the Markdown report. The envelope carries <code>top_n=3</code>, <code>findings_kept=3</code>, <code>findings_dropped=6</code>; this page renders ALL 9 envelope findings below.</p>
 
 <h2>Findings (all 9 envelope rows)</h2>
-<div class="tw max-h" tabindex="0" role="region" aria-label="Scrollable data table"><div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table id="findings">
+<div class="tw max-h" tabindex="0" role="region" aria-label="Table, scrollable"><table id="findings">
 <caption>Every row mirrors result.json findings verbatim; the defect cell is a status pill and every row carries its <code>data-defect</code> filter key.</caption>
 <thead>
 <tr><th scope="col">order</th><th scope="col">step_id</th><th scope="col">timestamp</th><th scope="col">defect</th><th scope="col">detail</th></tr>
@@ -128,8 +130,7 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
 <tr data-defect="duplicate_timestamp"><td>8</td><td>s8</td><td>500</td><td><span class="pill p-dup">duplicate_timestamp</span></td><td>shares timestamp 500 with s7</td></tr>
 <tr data-defect="unreachable"><td>9</td><td>s8</td><td>500</td><td><span class="pill p-unreach">unreachable</span></td><td>dependency cycle via s7</td></tr>
 </tbody>
-</table></div></div>
-</div>
+</table></div>
 
 <h2>Defect census (Markdown report parity)</h2>
 <div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table>

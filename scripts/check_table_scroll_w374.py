@@ -8,6 +8,24 @@ from pathlib import Path
 TABLE_RE = re.compile(r"<table[\s>]|</table>")
 
 
+ATTR = re.compile(r"""([\w-]+)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))""")
+
+
+def _is_tw_region(tag):
+    """True when the open tag is a `.tw` scroll region.
+
+    The `tw` class is matched as a class *token*, not the literal substring
+    `class="tw"`: a capped scrollport is written `class="tw max-h"` (W588),
+    and the substring form reported every such table as bare even though it
+    is wrapped. Same contract as the docstring: `.tw` + tabindex=0 +
+    role=region.
+    """
+    attrs = {k: (a or b or c) for k, _q, a, b, c in ATTR.findall(tag)}
+    classes = attrs.get("class", "").split()
+    return ("tw" in classes and attrs.get("tabindex") == "0"
+            and attrs.get("role") == "region")
+
+
 def check(text):
     issues, depth = [], 0
     for m in TABLE_RE.finditer(text):
@@ -20,8 +38,7 @@ def check(text):
         depth = 1
         pre = text[max(0, m.start() - 400):m.start()].rstrip()
         last_tag = pre.rsplit("<", 1)[-1]
-        if not ('class="tw"' in last_tag and 'tabindex="0"' in last_tag
-                and 'role="region"' in last_tag):
+        if not _is_tw_region(last_tag):
             issues.append(f"bare <table> at offset {m.start()}")
     return issues
 

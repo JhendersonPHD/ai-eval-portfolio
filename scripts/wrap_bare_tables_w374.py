@@ -8,6 +8,20 @@ from pathlib import Path
 OPEN = '<div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens">'
 TABLE_RE = re.compile(r"<table[\s>]|</table>")
 
+# Same scroll-region predicate as check_table_scroll_w374.py. W588 had to fix
+# both copies: a capped scrollport is written `class="tw max-h"`, and the old
+# `class="tw"` substring test made this script wrap an already-wrapped table a
+# second time, stacking two scrollports.
+_ATTR = re.compile(r"""([\w-]+)\s*=\s*("([^"]*)"|'([^']*)'|([^\s>]+))""")
+
+
+def is_tw_region(tag):
+    """True when an open tag is a `.tw` + tabindex=0 + role=region scrollport."""
+    attrs = {k: (a or b or c) for k, _q, a, b, c in _ATTR.findall(tag)}
+    return ("tw" in attrs.get("class", "").split()
+            and attrs.get("tabindex") == "0"
+            and attrs.get("role") == "region")
+
 
 def wrap(text):
     out, pos, depth, opened, changed = [], 0, 0, False, 0
@@ -25,7 +39,7 @@ def wrap(text):
             continue
         depth = 1
         pre = text[pos:m.start()].rstrip()
-        if 'class="tw"' in pre.rsplit("<", 1)[-1] and 'role="region"' in pre.rsplit("<", 1)[-1]:
+        if is_tw_region(pre.rsplit("<", 1)[-1]):
             continue
         out.append(text[pos:m.start()])
         out.append(OPEN)

@@ -73,6 +73,8 @@ footer{color:#8b949e;font-size:12.5px;margin-top:36px;border-top:1px solid #3036
 .tw thead th{position:sticky;top:0;z-index:1}
 pre{overflow-x:auto}
 code{overflow-wrap:anywhere}
+.tw.max-h,.tw[data-long-table]{max-height:min(480px,70vh);overflow-y:auto;overscroll-behavior-y:contain}
+@media print{.tw.max-h,.tw[data-long-table]{max-height:none;overflow:visible}}
 </style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
@@ -132,8 +134,7 @@ code{overflow-wrap:anywhere}
 </div>
 </section>
 <h2>Target margin findings</h2>
-<div class="tw max-h" tabindex="0" role="region" aria-label="Scrollable data table">
-<div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table><caption>Target margin findings</caption>
+<div class="tw max-h" tabindex="0" role="region" aria-label="Table, scrollable"><table><caption>Target margin findings</caption>
 <thead><tr><th scope="col">#</th><th scope="col">target</th><th scope="col">label</th><th scope="col">x</th><th scope="col">y</th><th scope="col">width</th><th scope="col">height</th><th scope="col">min dim</th><th scope="col">margin vs 24px</th><th scope="col">margin vs 44px</th><th scope="col">class</th><th scope="col">bleed</th><th scope="col">spacing</th></tr></thead>
 <tbody>
 <tr><td>1</td><th scope="row">t-hero</th><td>hero CTA</td><td>20</td><td>20</td><td>120</td><td>60</td><td>60</td><td>+36</td><td>+16</td><td>aaa</td><td>no</td><td>no</td></tr>
@@ -147,7 +148,6 @@ code{overflow-wrap:anywhere}
 <tr><td>9</td><th scope="row">t-dense-b</th><td>dense pair b</td><td>166</td><td>150</td><td>16</td><td>16</td><td>16</td><td>-8</td><td>-28</td><td>fail</td><td>no</td><td>no</td></tr>
 </tbody>
 </table></div>
-</div>
 <!-- vhmc-embed:end -->
 
 <h2>Margin census summary</h2>
