@@ -115,6 +115,27 @@ def check_page(text):
                    "PREFLIGHT AUDIT: findings listed"):
         if expect not in card:
             issues.append(f"Expect line missing: {expect}")
+    # W373: each Expect must follow the <pre> block carrying its own
+    # command, and Expect positions must increase in command order.
+    # Presence alone let a swapped Expect pair pass while pairing the
+    # pytest count with the benchmark summary.
+    if pres:
+        pairs = [("run_all_benchmarks.py", "SUMMARY:"),
+                 ("pytest -q", "498 passed"),
+                 ("preflight_publish_audit.py", "PREFLIGHT AUDIT:")]
+        expect_positions = []
+        for cmd, expect in pairs:
+            cmd_pos = -1
+            for pm in PRE_RE.finditer(card):
+                if cmd in html.unescape(pm.group(1)):
+                    cmd_pos = pm.end()
+                    break
+            pos = card.find(expect, cmd_pos) if cmd_pos != -1 else -1
+            if pos == -1:
+                issues.append(f"Expect {expect!r} not after its command {cmd!r}")
+            expect_positions.append(pos)
+        if -1 not in expect_positions and not (expect_positions[0] < expect_positions[1] < expect_positions[2]):
+            issues.append(f"Expect segments out of command order: {expect_positions}")
     for leak in ("GlassThorn", "192.168.", "10.0.", "172.16."):
         if leak in card:
             issues.append(f"L2 air-gap leak in card: {leak}")

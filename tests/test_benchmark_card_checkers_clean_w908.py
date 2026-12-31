@@ -34,8 +34,12 @@ def test_all_five_cards_pass_their_checkers():
 
 
 def test_checker_flags_pinned_date_mismatch():
+    import datetime, re
     main = _load("check_benchmark_card")
     text = (ROOT / "site/index.html").read_text(encoding="utf-8")
-    mutated = text.replace("verified 2026-12-30", "verified 2026-12-29", 1)
+    m = re.search(r"verified (\d{4}-\d{2}-\d{2})", text)
+    assert m, "no pinned verified date on index.html"
+    prev = (datetime.date.fromisoformat(m.group(1)) - datetime.timedelta(days=1)).isoformat()
+    mutated = text.replace(f"verified {m.group(1)}", f"verified {prev}", 1)
     assert mutated != text
     assert any("pinned-subset verified date" in i for i in _issues(main.check_page(mutated)))
