@@ -13,16 +13,7 @@ from pathlib import Path
 
 MAX_WORDS = 35
 BASELINE = {
-    "site/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html": 40,
-    "site/audit.html": 39,
-    "site/eval-pipeline-production.html": 44,
-    "site/golden-set-construction.html": 53,
     "site/grounding-pareto-frontier.html": 36,
-    "site/judge-inter-run-consistency.html": 53,
-    "site/judge-prompt-variant-matrix.html": 52,
-    "site/live-search-eval-explainer.html": 39,
-    "site/multi-agent-falsification-gates.html": 38,
-    "site/playground.html": 44,
 }
 BL_RE = re.compile(r"<strong>Bottom line:</strong>(.*?)</p>", re.S)
 
