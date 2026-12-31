@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Wave 1544: every exec-summary lead must start with 'Bottom line:' and stay <= 200 chars.
+"""Wave 1544/1545: exec-summary clarity gate.
+
+Every exec-summary must: lead with 'Bottom line:' (<= 200 chars), carry
+evidence (a digit or a link), and contain no TODO/TBD/Lorem/XXX placeholders.
 
 Usage: python3 scripts/check_exec_summary_leads.py [--site-dir site]
-Exit 0 = all leads pass, 1 = any issue, 2 = usage error.
+Exit 0 = all pass, 1 = any issue, 2 = usage error.
 """
 import argparse, html, re, sys
 from pathlib import Path
 
 MAX_LEAD_CHARS = 200
+PLACEHOLDERS = ("TODO", "TBD", "Lorem", "XXX")
 
 
 def leads(site_dir):
@@ -16,12 +20,13 @@ def leads(site_dir):
         if 'class="exec-summary"' not in t:
             continue
         m = re.search(r'class="exec-summary".*?</section>', t, re.S)
-        first = re.search(r'<p[^>]*>(.*?)</p>', m.group(0), re.S) if m else None
+        block = m.group(0) if m else ""
+        first = re.search(r'<p[^>]*>(.*?)</p>', block, re.S)
         if not first:
-            yield p.name, None, "no lead <p> in exec-summary"
+            yield p.name, None, "no lead <p> in exec-summary", block
             continue
         txt = html.unescape(re.sub(r'<[^>]+>', '', first.group(1))).strip()
-        yield p.name, txt, None
+        yield p.name, txt, None, block
 
 
 def main(argv=None):
@@ -31,14 +36,20 @@ def main(argv=None):
     if not Path(args.site_dir).is_dir():
         print(f"site dir not found: {args.site_dir}"); return 2
     issues = 0
-    for name, txt, err in leads(args.site_dir):
+    for name, txt, err, block in leads(args.site_dir):
         if err:
-            print(f"{name}: {err}"); issues += 1
-        elif not txt.startswith("Bottom line:"):
+            print(f"{name}: {err}"); issues += 1; continue
+        if not txt.startswith("Bottom line:"):
             print(f"{name}: lead does not start with 'Bottom line:'"); issues += 1
         elif len(txt) > MAX_LEAD_CHARS:
             print(f"{name}: lead {len(txt)} chars > {MAX_LEAD_CHARS}"); issues += 1
-    print(f"{issues} issue(s) across exec-summary pages" if issues else "OK: all exec-summary leads are Bottom-line first and <= 200 chars")
+        txt_all = html.unescape(re.sub(r'<[^>]+>', '', block))
+        if not re.search(r'\d', txt_all) and '<a ' not in block:
+            print(f"{name}: no evidence (digit or link) in exec-summary"); issues += 1
+        for ph in PLACEHOLDERS:
+            if ph in txt_all:
+                print(f"{name}: placeholder '{ph}' in exec-summary"); issues += 1
+    print(f"{issues} issue(s) across exec-summary pages" if issues else "OK: all exec-summary leads are Bottom-line first, <= 200 chars, evidenced, placeholder-free")
     return 1 if issues else 0
 
 
