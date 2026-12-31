@@ -8,7 +8,7 @@ window.SITE_SEARCH_INDEX = {
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
     "Wave 17-132 flagship hubs, interactive evaluation labs (PF-12..PF-63) & reference pages"
   ],
-  "count": 119,
+  "count": 114,
   "entries": [
     {
       "id": "home",
@@ -303,12 +303,11 @@ window.SITE_SEARCH_INDEX = {
     {
       "id": "client-kit",
       "title": "Executive Client & Recruiter Conversion Kit",
-      "summary": "Curated role and risk playlists, an 8-point AI eval-readiness diagnostic, pre-filled SOW handoff, and print-ready 2-page briefing for hiring managers and audit buyers.",
+      "summary": "Curated role and risk playlists, an 8-point AI eval-readiness diagnostic, MIT OSS tool and reproducer links, and print-ready 2-page briefing for hiring managers and engineering leads.",
       "tags": [
         "client kit",
         "recruiter",
         "diagnostic",
-        "sow",
         "print",
         "conversion",
         "hiring",
@@ -368,22 +367,6 @@ window.SITE_SEARCH_INDEX = {
       "category": "Labs"
     },
     {
-      "id": "audit",
-      "title": "5-Day AI Eval & Silent-Failure Architecture Audit ($4,500)",
-      "summary": "Fixed-scope $4,500 5-Day AI Evaluation and Silent-Failure Architecture Audit backed by offline deterministic pytest gates, Wilson CIs, and a 2-page engineering readout.",
-      "tags": [
-        "audit",
-        "$4,500",
-        "consulting",
-        "sow",
-        "silent failure",
-        "roi",
-        "engagement"
-      ],
-      "href": "audit.html",
-      "category": "Audit & Hiring"
-    },
-    {
       "id": "recruiter-pack",
       "title": "Executive Recruiter Pack — 36 Studies → 2026 Hiring Rubric",
       "summary": "Print-ready 2-page hiring-committee briefing mapping 36 quantified AI evaluation, multi-agent orchestration, local GPU inference, voice, vision safety, and a11y case studies to Staff/Principal rubrics.",
@@ -398,65 +381,6 @@ window.SITE_SEARCH_INDEX = {
         "briefing"
       ],
       "href": "recruiter-pack.html",
-      "category": "Audit & Hiring"
-    },
-    {
-      "id": "audit-scope-estimator",
-      "title": "Audit Scope Estimator — Starter / Production / Retainer",
-      "summary": "Interactive scope estimator: answer three questions (pages, audit depth, cadence) to get recommended engagement scope and deliverables.",
-      "tags": [
-        "audit",
-        "scope",
-        "estimator",
-        "pricing",
-        "retainer",
-        "calculator"
-      ],
-      "href": "audit-scope-estimator.html",
-      "category": "Audit & Hiring"
-    },
-    {
-      "id": "audit-sow",
-      "title": "1-Page SOW & Day-1 Kickoff Sheet — $4,500 5-Day Audit",
-      "summary": "Ready-to-sign 1-page Mutual Statement of Work and Day-1 Read-Only Access Checklist for the $4,500 5-Day AI Reliability Audit.",
-      "tags": [
-        "audit",
-        "sow",
-        "statement of work",
-        "kickoff",
-        "checklist",
-        "contract"
-      ],
-      "href": "audit-sow.html",
-      "category": "Audit & Hiring"
-    },
-    {
-      "id": "audit-sample-deliverable",
-      "title": "Sample Day-5 AI Reliability Audit Readout",
-      "summary": "Anonymized interactive sample Day-5 deliverable from the $4,500 5-Day AI Eval & Reliability Audit showing findings, severity, and remediation.",
-      "tags": [
-        "audit",
-        "sample",
-        "deliverable",
-        "readout",
-        "report"
-      ],
-      "href": "audit-sample-deliverable.html",
-      "category": "Audit & Hiring"
-    },
-    {
-      "id": "audit-sprint",
-      "title": "72-Hour AI Agent, MCP & Guardrail Red-Team Audit Sprint",
-      "summary": "72-hour, NDA-safe, offline AI agent, MCP, and guardrail red-team audit sprint.",
-      "tags": [
-        "audit",
-        "sprint",
-        "72-hour",
-        "red-team",
-        "mcp",
-        "guardrail"
-      ],
-      "href": "audit-sprint.html",
       "category": "Audit & Hiring"
     },
     {

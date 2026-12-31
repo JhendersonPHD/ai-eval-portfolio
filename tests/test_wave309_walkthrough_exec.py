@@ -51,6 +51,3 @@ def test_live_walkthrough_census_and_audit_split():
     assert len(pages) == 7
     for page in pages:
         assert check_text(page.read_text(encoding="utf-8"), page.name) == [], page.name
-    audit = (ROOT / "site" / "audit.html").read_text(encoding="utf-8")
-    assert long_sentences(audit) == []
-    assert "$4,500" in audit and "26 documented studies" in audit

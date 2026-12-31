@@ -470,7 +470,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
     <ul>
       <li><strong>Measured source of truth:</strong> <code>runs/moe-kv-slo-eval/results.json</code> (keys <code>masked_faults</code>, <code>slo_attainment</code>, <code>fleet_rollup</code>, capture 2026-12-18) plus <code>case-studies/case-study-31-live-3toad-moe-kv-slo.md</code> and <code>case-studies/case-study-25-qwen4-3toad-mtp-cache-agent914.md</code>. This page is hand-maintained; there is no <code>build_cs22.py</code> generator in this repository.</li>
       <li><strong>Interactive Calculator:</strong> <a href="../playground.html#cs22-rdna4-speculative"><code>playground.html#cs22-rdna4-speculative</code></a> (verified via Playwright at <code>1280&times;900</code> and <code>320&times;844</code>).</li>
-      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Inference &amp; Swap-Wedge Recovery)</a> &middot; <a href="qwen4-3toad-mtp-cache-agent914.html">CS 25 (Qwen4 3-Toad MTP Prefix Cache &mdash; same fleet, pool-mean acceptance)</a> &middot; <a href="zero-flicker-viseme-motion-graph-avatar.html">CS 23 (Zero-Flicker Viseme Motion-Graph Avatar)</a> &middot; <a href="../videos.html#rdna4-moe-speculative-inference-failover-30s">this explainer in the Video Hub</a> &middot; <a href="../multi-provider-quota-routing.html">CS 14 (Multi-Provider Quota Routing)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">Template 06 (2-Week On-Site SOW)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../audit.html">5-Day AI Eval Audit</a> &middot; <a href="../audit-sow.html">1-Page SOW</a> &middot; <a href="../audit-sample-deliverable.html">Sample Day-5 Readout</a>.</li>
+      <li><strong>Related Case Studies &amp; On-Site Practice:</strong> <a href="unified-kv-vulkan-inference-recovery.html">CS 21 (Unified-KV Vulkan Inference &amp; Swap-Wedge Recovery)</a> &middot; <a href="qwen4-3toad-mtp-cache-agent914.html">CS 25 (Qwen4 3-Toad MTP Prefix Cache &mdash; same fleet, pool-mean acceptance)</a> &middot; <a href="zero-flicker-viseme-motion-graph-avatar.html">CS 23 (Zero-Flicker Viseme Motion-Graph Avatar)</a> &middot; <a href="../videos.html#rdna4-moe-speculative-inference-failover-30s">this explainer in the Video Hub</a> &middot; <a href="../multi-provider-quota-routing.html">CS 14 (Multi-Provider Quota Routing)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md" target="_blank" rel="noopener">Template 04 (3-D Pareto &amp; CUA)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua" target="_blank" rel="noopener">On-Site Playbook (Part 4)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index</a> &middot; <a href="../oss-tools-hub.html">OSS Tools</a>.</li>
     </ul>
   </article>
 </div></section>
@@ -885,8 +885,8 @@ python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative
         pgLink.textContent=(pill.getAttribute('data-pg-label')||sm.pg_label||'Open Playground Sandbox')+' →';
       }
       if(sowLink){
-        sowLink.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
-        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Configure $4,500 SOW')+' →';
+        sowLink.setAttribute('href','../oss-tools-hub.html#'+(pill.getAttribute('data-sow')||sm.sow||'multi-router'));
+        sowLink.textContent=(pill.getAttribute('data-sow-label')||sm.sow_label||'Explore MIT OSS Tools')+' →';
       }
     }
     pills.forEach(function(pill){
@@ -1013,7 +1013,7 @@ python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative
         pgA.textContent=(pill.getAttribute('data-pg-label')||'Open Live Sandbox')+' →';
       }
       if(sowA){
-        sowA.setAttribute('href','audit-sow.html?preset='+(pill.getAttribute('data-sow')||'multi-router'));
+        sowA.setAttribute('href','../oss-tools-hub.html#'+(pill.getAttribute('data-sow')||'multi-router'));
       }
     }
     pills.forEach(function(p){ p.addEventListener('click',function(){ applyMs(p); }); });

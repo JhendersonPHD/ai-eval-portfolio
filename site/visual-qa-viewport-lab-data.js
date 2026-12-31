@@ -50,7 +50,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
       "path": "runs/visual-qa-playwright/results.json",
       "lab": "taxonomy-cls",
       "n_primary": 32,
-      "n_label": "32 sweeps (16 pages \u00d7 2 vp)",
+      "n_label": "32 sweeps (16 pages × 2 vp)",
       "verdict": "CLEAN",
       "provenance": "site-audit"
     },
@@ -68,7 +68,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
       "path": "runs/multi-viewport-cls-scorecard/results.json",
       "lab": "taxonomy-cls",
       "n_primary": 9,
-      "n_label": "9 route\u00d7viewport rows",
+      "n_label": "9 route×viewport rows",
       "verdict": "2 POOR / 3 NI",
       "provenance": "synthetic"
     },
@@ -238,7 +238,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
         "sample_violations": [
           {
             "desc": "a",
-            "text": "\u2190 Portfolio",
+            "text": "← Portfolio",
             "width": 79.7,
             "height": 20
           },
@@ -267,116 +267,6 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
             "height": 15.7
           }
         ]
-      },
-      {
-        "page": "audit.html",
-        "clean": true,
-        "width": 390,
-        "height": 11069,
-        "page_overflow": false,
-        "tap_checked": 70,
-        "tap_passed": 70,
-        "tap_violations_count": 0,
-        "tap_violation_tags": [],
-        "uncontained_count": 0,
-        "scrollable_count": 8,
-        "console_errors_count": 0,
-        "sample_violations": []
-      },
-      {
-        "page": "audit-sample-deliverable.html",
-        "clean": true,
-        "width": 390,
-        "height": 8660,
-        "page_overflow": false,
-        "tap_checked": 48,
-        "tap_passed": 48,
-        "tap_violations_count": 0,
-        "tap_violation_tags": [],
-        "uncontained_count": 0,
-        "scrollable_count": 1,
-        "console_errors_count": 0,
-        "sample_violations": []
-      },
-      {
-        "page": "audit-scope-estimator.html",
-        "clean": false,
-        "width": 390,
-        "height": 1561,
-        "page_overflow": false,
-        "tap_checked": 11,
-        "tap_passed": 0,
-        "tap_violations_count": 11,
-        "tap_violation_tags": [
-          "a",
-          "button",
-          "input"
-        ],
-        "uncontained_count": 0,
-        "scrollable_count": 0,
-        "console_errors_count": 0,
-        "sample_violations": [
-          {
-            "desc": "input#ase-pages",
-            "text": "6",
-            "width": 114.9,
-            "height": 42.8
-          },
-          {
-            "desc": "input#ase-d-surface",
-            "text": "surface",
-            "width": 17,
-            "height": 18
-          },
-          {
-            "desc": "input#ase-d-ux",
-            "text": "ux",
-            "width": 18,
-            "height": 18
-          },
-          {
-            "desc": "input#ase-d-perf",
-            "text": "perf",
-            "width": 18,
-            "height": 18
-          },
-          {
-            "desc": "input#ase-d-a11y",
-            "text": "a11y",
-            "width": 18,
-            "height": 18
-          }
-        ]
-      },
-      {
-        "page": "audit-sow.html",
-        "clean": true,
-        "width": 390,
-        "height": 9367,
-        "page_overflow": false,
-        "tap_checked": 62,
-        "tap_passed": 62,
-        "tap_violations_count": 0,
-        "tap_violation_tags": [],
-        "uncontained_count": 0,
-        "scrollable_count": 7,
-        "console_errors_count": 0,
-        "sample_violations": []
-      },
-      {
-        "page": "audit-sprint.html",
-        "clean": true,
-        "width": 390,
-        "height": 9951,
-        "page_overflow": false,
-        "tap_checked": 22,
-        "tap_passed": 22,
-        "tap_violations_count": 0,
-        "tap_violation_tags": [],
-        "uncontained_count": 0,
-        "scrollable_count": 0,
-        "console_errors_count": 0,
-        "sample_violations": []
       },
       {
         "page": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
@@ -577,7 +467,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
         "sample_violations": [
           {
             "desc": "a",
-            "text": "\u2190 Portfolio index",
+            "text": "← Portfolio index",
             "width": 113.9,
             "height": 19
           },
@@ -788,7 +678,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
         "sample_violations": [
           {
             "desc": "a",
-            "text": "\u2190 eval portfolio",
+            "text": "← eval portfolio",
             "width": 119.3,
             "height": 22
           }
@@ -1622,7 +1512,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
         "sample_violations": [
           {
             "desc": "a",
-            "text": "\u2190 OSS Tools Hub",
+            "text": "← OSS Tools Hub",
             "width": 126.4,
             "height": 16
           }
@@ -1862,7 +1752,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
         "sample_violations": [
           {
             "desc": "a",
-            "text": "\u2190 Portfolio index",
+            "text": "← Portfolio index",
             "width": 113.9,
             "height": 19
           },
@@ -2071,7 +1961,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
   },
   "theme_contrast_matrix": {
     "schema": "l3-portfolio/theme-contrast-results/v1",
-    "title": "Portfolio dark theme \u2014 WCAG contrast matrix",
+    "title": "Portfolio dark theme — WCAG contrast matrix",
     "self_contrast": {
       "panel_bg": "#0d1b2a",
       "panel_fg": "#e6edf3",
@@ -2633,7 +2523,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
   "palette_contrast_repair": {
     "schema": "l3-portfolio/palette-contrast-results/v1",
     "source_sha256": "3e6a1d54126e1bbcf5ac916c8947c0ff364e065392c7d65879e0d8c2365f422c",
-    "title": "Portfolio dark theme \u2014 contrast repair matrix",
+    "title": "Portfolio dark theme — contrast repair matrix",
     "canvas": "bg",
     "canvas_hex": "#0d1b2a",
     "colors": [
@@ -4069,7 +3959,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
   },
   "screenshot_crop_coverage": {
     "schema": "l3-portfolio/screenshot-crop-coverage/v1",
-    "title": "Checkout page grounding coverage \u2014 desk | tab | phone",
+    "title": "Checkout page grounding coverage — desk | tab | phone",
     "n_elements": 13,
     "n_viewports": 3,
     "bucket_census": {
@@ -4363,7 +4253,7 @@ window.VISUAL_QA_VIEWPORT_LAB_DATA = {
       }
     ],
     "schema": "l3-portfolio/screenshot-diff-region-digest/v1",
-    "title": "Checkout page visual regression \u2014 regions",
+    "title": "Checkout page visual regression — regions",
     "verdict": "FAIL"
   },
   "pixel_diff_threshold_sweep": {

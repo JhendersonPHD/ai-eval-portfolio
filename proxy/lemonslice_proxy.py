@@ -138,14 +138,14 @@ PORTFOLIO_KB: List[Dict[str, Any]] = [
         "src": "meta-mcp-tool-discovery-firewall.html",
     },
     {
-        "k": ["audit", "4500", "$4,500", "price", "cost", "consult", "engagement", "sow", "hire"],
-        "q": "What does the $4,500 AI Eval Audit deliver?",
+        "k": ["oss", "tools", "github", "mit", "open-source", "cli", "repro", "benchmarks"],
+        "q": "What MIT-licensed open-source AI eval tools and benchmarks are included?",
         "a": (
-            "Five read-only days and a 60-case adversarial pytest gate run offline against your repo. "
-            "You receive a gap breakdown, load-bearing architecture map, negative results written down "
-            "honestly, and a day-5 executive readout."
+            "All 36 case studies and 14/14 byte-exact offline repro harnesses ship with MIT-licensed "
+            "Python CLIs (mcp-firewall-scan, agent-zombie-trace, rag-injection-fuzz, kv-slo-bench, "
+            "cua-ruler-bench) and zero-credential pytest gates — with negative results documented honestly."
         ),
-        "src": "audit.html",
+        "src": "oss-tools-hub.html",
     },
 ]
 
@@ -221,7 +221,7 @@ def answer_grounded(question: str) -> Dict[str, str]:
             "That question is outside the quick index. Ask about Jonathon's PhD, plain-English "
             "impact, quota routing (CS 14/19), CUA click accuracy (CS 16), voice/vision defense "
             "(CS 24/26), the local GPU fleet (CS 21–25), frontier CS 27–36 (JEPA, RLVR, OTel, RAG), "
-            "LLM judges (CS 07–09), or the $4,500 audit."
+            "LLM judges (CS 07–09), or MIT open-source eval tools."
         ),
         "src": "index.html#studies",
     }

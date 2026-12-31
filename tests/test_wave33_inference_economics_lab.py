@@ -209,8 +209,6 @@ def test_search_index_sync_crosslinks_sitemap_and_llms():
         assert f'href="{lab_href}"' in home, f"index.html missing link to {lab_href}"
     assert home.count('data-owner-url=""') >= 2
 
-    audit = AUDIT_HTML.read_text(encoding="utf-8")
-    assert 'href="inference-economics-lab.html"' in audit
 
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     root = ET.fromstring(SITEMAP.read_text(encoding="utf-8"))

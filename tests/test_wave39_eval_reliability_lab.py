@@ -207,9 +207,6 @@ def test_search_index_and_cross_site_registration():
     for lab_href in ("cua-grounding-lab.html", "security-redaction-lab.html", "eval-reliability-lab.html"):
         assert f'href="{lab_href}"' in index_html, f"index.html missing link to {lab_href}"
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    assert 'href="security-redaction-lab.html"' in audit_html
-    assert 'href="eval-reliability-lab.html"' in audit_html
 
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     root = ET.fromstring(SITEMAP.read_text(encoding="utf-8"))

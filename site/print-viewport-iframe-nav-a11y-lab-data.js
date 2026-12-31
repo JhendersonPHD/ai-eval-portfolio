@@ -171,7 +171,7 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
         "role": "text",
         "law": "P1",
         "worst_surface": "--s-bg",
-        "ratio": 1.00,
+        "ratio": 1.0,
         "provenance": "Live site/eval-monitor-studio.css (L77, P1_print_text_below_aa)",
         "detail": "1.00:1 on dark bg and fails white paper — P1 error across entire registry"
       }
@@ -276,14 +276,62 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "advisories": 0,
       "rc": 1,
       "pages_with_findings": [
-        { "file": "index.html", "q1": 14, "q5": 14, "total": 28, "detail": "14 <video> cards carry loading=lazy and decoding=async (HTMLImageElement-only IDL)" },
-        { "file": "case-studies/qwen4-3toad-mtp-cache-agent914.html", "q1": 1, "q5": 1, "total": 2, "detail": "L144 <video loading=lazy decoding=async> (use preload=none)" },
-        { "file": "case-studies/rdna4-moe-speculative-inference-failover.html", "q1": 1, "q5": 1, "total": 2, "detail": "L112 <video loading=lazy decoding=async> (use preload=none)" },
-        { "file": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html", "q1": 1, "q5": 1, "total": 2, "detail": "L129 <video loading=lazy decoding=async> (use preload=none)" },
-        { "file": "case-studies/streaming-voice-vision-taint-a11y-verification.html", "q1": 1, "q5": 1, "total": 2, "detail": "L118 <video loading=lazy decoding=async> (use preload=none)" },
-        { "file": "case-studies/unified-kv-vulkan-inference-recovery.html", "q1": 1, "q5": 1, "total": 2, "detail": "L114 <video loading=lazy decoding=async> (use preload=none)" },
-        { "file": "case-studies/zero-flicker-viseme-motion-graph-avatar.html", "q1": 1, "q5": 1, "total": 2, "detail": "L109 <video loading=lazy decoding=async> (use preload=none)" },
-        { "file": "jepa-vs-llm-eval-translation-matrix.html", "q1": 1, "q5": 1, "total": 2, "detail": "Embedded <video> carries dead loading/decoding hints" }
+        {
+          "file": "index.html",
+          "q1": 14,
+          "q5": 14,
+          "total": 28,
+          "detail": "14 <video> cards carry loading=lazy and decoding=async (HTMLImageElement-only IDL)"
+        },
+        {
+          "file": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "L144 <video loading=lazy decoding=async> (use preload=none)"
+        },
+        {
+          "file": "case-studies/rdna4-moe-speculative-inference-failover.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "L112 <video loading=lazy decoding=async> (use preload=none)"
+        },
+        {
+          "file": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "L129 <video loading=lazy decoding=async> (use preload=none)"
+        },
+        {
+          "file": "case-studies/streaming-voice-vision-taint-a11y-verification.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "L118 <video loading=lazy decoding=async> (use preload=none)"
+        },
+        {
+          "file": "case-studies/unified-kv-vulkan-inference-recovery.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "L114 <video loading=lazy decoding=async> (use preload=none)"
+        },
+        {
+          "file": "case-studies/zero-flicker-viseme-motion-graph-avatar.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "L109 <video loading=lazy decoding=async> (use preload=none)"
+        },
+        {
+          "file": "jepa-vs-llm-eval-translation-matrix.html",
+          "q1": 1,
+          "q5": 1,
+          "total": 2,
+          "detail": "Embedded <video> carries dead loading/decoding hints"
+        }
       ]
     },
     "srcset_builder": {
@@ -294,16 +342,106 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "info": 1,
       "rc": 1,
       "assets": [
-        { "id": "hero-eval-radar", "declared": "1200x675", "ratio": "16:9", "loading": "eager", "fp": "high", "violations": 0, "warnings": 1, "detail": "LCP hero with 2 art-direction sources, sizes=auto, 0 violations" },
-        { "id": "decorative-divider", "declared": "2400x120", "ratio": "20:1", "loading": "auto", "fp": "none", "violations": 0, "warnings": 0, "detail": "Decorative alt='' with aria-hidden=true, 0 violations" },
-        { "id": "auto-not-first", "declared": "1600x900", "ratio": "16:9", "loading": "lazy", "fp": "none", "violations": 1, "warnings": 0, "detail": "sizes='100vw, auto' violates SPEC Law 7 (auto must be first)" },
-        { "id": "aspect-lie", "declared": "1200x675", "ratio": "16:9", "loading": "lazy", "fp": "high", "violations": 1, "warnings": 3, "detail": "Declared aspect disagrees + fetchpriority=high on non-first asset" },
-        { "id": "srcset-width-drift", "declared": "800x600", "ratio": "4:3", "loading": "lazy", "fp": "none", "violations": 2, "warnings": 1, "detail": "srcset Nw descriptor disagrees with candidate intrinsic width" },
-        { "id": "density-only-sizes", "declared": "640x640", "ratio": "1:1", "loading": "lazy", "fp": "none", "violations": 2, "warnings": 0, "detail": "sizes attribute attached to density-only (Nx) srcset (Law 6)" },
-        { "id": "dupe-id-a (#1)", "declared": "1000x1000", "ratio": "1:1", "loading": "lazy", "fp": "none", "violations": 2, "warnings": 0, "detail": "Duplicate asset id collides across figure/figcaption ids (Law 11)" },
-        { "id": "dupe-id-a (#2)", "declared": "1000x1000", "ratio": "1:1", "loading": "lazy", "fp": "none", "violations": 2, "warnings": 0, "detail": "Second duplicate asset id triggering duplicate_asset_id" },
-        { "id": "orphan-no-fallback", "declared": "800x450", "ratio": "16:9", "loading": "auto", "fp": "none", "violations": 2, "warnings": 0, "detail": "Neither src nor sources provided (Law 9 fallback violation)" },
-        { "id": "no-dimensions", "declared": "0x0", "ratio": "none", "loading": "auto", "fp": "none", "violations": 5, "warnings": 0, "detail": "Missing width/height breaks CLS reservation & sizes=auto (Laws 2,3,7)" }
+        {
+          "id": "hero-eval-radar",
+          "declared": "1200x675",
+          "ratio": "16:9",
+          "loading": "eager",
+          "fp": "high",
+          "violations": 0,
+          "warnings": 1,
+          "detail": "LCP hero with 2 art-direction sources, sizes=auto, 0 violations"
+        },
+        {
+          "id": "decorative-divider",
+          "declared": "2400x120",
+          "ratio": "20:1",
+          "loading": "auto",
+          "fp": "none",
+          "violations": 0,
+          "warnings": 0,
+          "detail": "Decorative alt='' with aria-hidden=true, 0 violations"
+        },
+        {
+          "id": "auto-not-first",
+          "declared": "1600x900",
+          "ratio": "16:9",
+          "loading": "lazy",
+          "fp": "none",
+          "violations": 1,
+          "warnings": 0,
+          "detail": "sizes='100vw, auto' violates SPEC Law 7 (auto must be first)"
+        },
+        {
+          "id": "aspect-lie",
+          "declared": "1200x675",
+          "ratio": "16:9",
+          "loading": "lazy",
+          "fp": "high",
+          "violations": 1,
+          "warnings": 3,
+          "detail": "Declared aspect disagrees + fetchpriority=high on non-first asset"
+        },
+        {
+          "id": "srcset-width-drift",
+          "declared": "800x600",
+          "ratio": "4:3",
+          "loading": "lazy",
+          "fp": "none",
+          "violations": 2,
+          "warnings": 1,
+          "detail": "srcset Nw descriptor disagrees with candidate intrinsic width"
+        },
+        {
+          "id": "density-only-sizes",
+          "declared": "640x640",
+          "ratio": "1:1",
+          "loading": "lazy",
+          "fp": "none",
+          "violations": 2,
+          "warnings": 0,
+          "detail": "sizes attribute attached to density-only (Nx) srcset (Law 6)"
+        },
+        {
+          "id": "dupe-id-a (#1)",
+          "declared": "1000x1000",
+          "ratio": "1:1",
+          "loading": "lazy",
+          "fp": "none",
+          "violations": 2,
+          "warnings": 0,
+          "detail": "Duplicate asset id collides across figure/figcaption ids (Law 11)"
+        },
+        {
+          "id": "dupe-id-a (#2)",
+          "declared": "1000x1000",
+          "ratio": "1:1",
+          "loading": "lazy",
+          "fp": "none",
+          "violations": 2,
+          "warnings": 0,
+          "detail": "Second duplicate asset id triggering duplicate_asset_id"
+        },
+        {
+          "id": "orphan-no-fallback",
+          "declared": "800x450",
+          "ratio": "16:9",
+          "loading": "auto",
+          "fp": "none",
+          "violations": 2,
+          "warnings": 0,
+          "detail": "Neither src nor sources provided (Law 9 fallback violation)"
+        },
+        {
+          "id": "no-dimensions",
+          "declared": "0x0",
+          "ratio": "none",
+          "loading": "auto",
+          "fp": "none",
+          "violations": 5,
+          "warnings": 0,
+          "detail": "Missing width/height breaks CLS reservation & sizes=auto (Laws 2,3,7)"
+        }
       ]
     },
     "srcset_auditor": {
@@ -312,10 +450,26 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "violations": 9,
       "rc": 2,
       "by_kind": [
-        { "kind": "non_ascending_widths", "count": 3, "detail": "desc.png [800,400], dup.png [400,400,800], multi.png [800,400]" },
-        { "kind": "missing_sizes", "count": 3, "detail": "nosizes.png, multi.png, p|ipe.png (w-descriptor without sizes)" },
-        { "kind": "missing_aspect", "count": 2, "detail": "noaspect.png, multi.png (width/height absent -> CLS risk)" },
-        { "kind": "missing_descriptor", "count": 1, "detail": "bare.png candidate has no w/x descriptor" }
+        {
+          "kind": "non_ascending_widths",
+          "count": 3,
+          "detail": "desc.png [800,400], dup.png [400,400,800], multi.png [800,400]"
+        },
+        {
+          "kind": "missing_sizes",
+          "count": 3,
+          "detail": "nosizes.png, multi.png, p|ipe.png (w-descriptor without sizes)"
+        },
+        {
+          "kind": "missing_aspect",
+          "count": 2,
+          "detail": "noaspect.png, multi.png (width/height absent -> CLS risk)"
+        },
+        {
+          "kind": "missing_descriptor",
+          "count": 1,
+          "detail": "bare.png candidate has no w/x descriptor"
+        }
       ]
     },
     "image_hints": {
@@ -328,10 +482,30 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "advisories_count": 1,
       "rc": 1,
       "items": [
-        { "law": "I1 hero_lazy_loaded", "line": 13, "sev": "error", "detail": "/img/hero-observatory.webp is hero (first <img>) with loading=lazy" },
-        { "law": "I3 hero_fetchpriority_missing", "line": 13, "sev": "error", "detail": "/img/hero-observatory.webp lacks fetchpriority=high (LCP starts late)" },
-        { "law": "I2 fold_image_missing_decoding_async", "line": 16, "sev": "error", "detail": "/img/card-b.webp below fold lacks decoding=async" },
-        { "law": "A1 lazy_with_fetchpriority_high", "line": 17, "sev": "advisory", "detail": "/img/card-c.webp sets both loading=lazy and fetchpriority=high" }
+        {
+          "law": "I1 hero_lazy_loaded",
+          "line": 13,
+          "sev": "error",
+          "detail": "/img/hero-observatory.webp is hero (first <img>) with loading=lazy"
+        },
+        {
+          "law": "I3 hero_fetchpriority_missing",
+          "line": 13,
+          "sev": "error",
+          "detail": "/img/hero-observatory.webp lacks fetchpriority=high (LCP starts late)"
+        },
+        {
+          "law": "I2 fold_image_missing_decoding_async",
+          "line": 16,
+          "sev": "error",
+          "detail": "/img/card-b.webp below fold lacks decoding=async"
+        },
+        {
+          "law": "A1 lazy_with_fetchpriority_high",
+          "line": 17,
+          "sev": "advisory",
+          "detail": "/img/card-c.webp sets both loading=lazy and fetchpriority=high"
+        }
       ]
     },
     "webfont_hints": {
@@ -343,10 +517,30 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "advisories_count": 1,
       "rc": 1,
       "items": [
-        { "law": "W1 font_preload_missing_crossorigin", "line": 14, "sev": "error", "detail": "heading.woff2 preload lacks crossorigin -> double-fetched in CORS mode" },
-        { "law": "W2 fontface_missing_font_display", "line": 21, "sev": "error", "detail": "@font-face Heading Web omits font-display -> ~3s FOIT" },
-        { "law": "W3 fontface_display_non_swap", "line": 28, "sev": "error", "detail": "@font-face Display Web uses font-display: block -> FOIT" },
-        { "law": "A1 font_preload_missing_type", "line": 14, "sev": "advisory", "detail": "heading.woff2 preload omits type='font/woff2'" }
+        {
+          "law": "W1 font_preload_missing_crossorigin",
+          "line": 14,
+          "sev": "error",
+          "detail": "heading.woff2 preload lacks crossorigin -> double-fetched in CORS mode"
+        },
+        {
+          "law": "W2 fontface_missing_font_display",
+          "line": 21,
+          "sev": "error",
+          "detail": "@font-face Heading Web omits font-display -> ~3s FOIT"
+        },
+        {
+          "law": "W3 fontface_display_non_swap",
+          "line": 28,
+          "sev": "error",
+          "detail": "@font-face Display Web uses font-display: block -> FOIT"
+        },
+        {
+          "law": "A1 font_preload_missing_type",
+          "line": 14,
+          "sev": "advisory",
+          "detail": "heading.woff2 preload omits type='font/woff2'"
+        }
       ]
     }
   },
@@ -373,7 +567,6 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
         "index.html",
         "proof-matrix.html",
         "interview-mode.html",
-        "audit-sprint.html",
         "tradeoff-calculator.html",
         "pass-at-k-confidence-bands.html",
         "adversarial-guardrail-rag-eval.html",
@@ -420,8 +613,22 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "advisories": 1,
       "rc": 1,
       "docs": [
-        { "name": "clean.md", "headings": 4, "h1": 1, "findings": 0, "advisories": 0, "status": "PASS" },
-        { "name": "messy.md", "headings": 7, "h1": 2, "findings": 3, "advisories": 1, "status": "FAIL (M1/S1/E1 + A1)" }
+        {
+          "name": "clean.md",
+          "headings": 4,
+          "h1": 1,
+          "findings": 0,
+          "advisories": 0,
+          "status": "PASS"
+        },
+        {
+          "name": "messy.md",
+          "headings": 7,
+          "h1": 2,
+          "findings": 3,
+          "advisories": 1,
+          "status": "FAIL (M1/S1/E1 + A1)"
+        }
       ]
     },
     "toc_depth": {
@@ -431,9 +638,37 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "advisories_default": 3,
       "rc": 2,
       "docs": [
-        { "name": "clean.md", "headings": 6, "max_level": 3, "non_depth_findings": 0, "deep_levels": [], "advisories": 0, "detail": "Clean H1->H2->H3 hierarchy; 6 headings, 0 findings" },
-        { "name": "defective.md", "headings": 14, "max_level": 5, "non_depth_findings": 5, "deep_levels": [4, 4, 5], "advisories": 3, "detail": "D1 H2->H4 skip, D2 duplicate 'Results' x2, D4 multi-H1, D5 empty heading, D6 levels [4,4,5]" },
-        { "name": "no_h1.md", "headings": 2, "max_level": 3, "non_depth_findings": 1, "deep_levels": [], "advisories": 0, "detail": "D3 h1_missing (outline root absent; skip law defers to D3)" }
+        {
+          "name": "clean.md",
+          "headings": 6,
+          "max_level": 3,
+          "non_depth_findings": 0,
+          "deep_levels": [],
+          "advisories": 0,
+          "detail": "Clean H1->H2->H3 hierarchy; 6 headings, 0 findings"
+        },
+        {
+          "name": "defective.md",
+          "headings": 14,
+          "max_level": 5,
+          "non_depth_findings": 5,
+          "deep_levels": [
+            4,
+            4,
+            5
+          ],
+          "advisories": 3,
+          "detail": "D1 H2->H4 skip, D2 duplicate 'Results' x2, D4 multi-H1, D5 empty heading, D6 levels [4,4,5]"
+        },
+        {
+          "name": "no_h1.md",
+          "headings": 2,
+          "max_level": 3,
+          "non_depth_findings": 1,
+          "deep_levels": [],
+          "advisories": 0,
+          "detail": "D3 h1_missing (outline root absent; skip law defers to D3)"
+        }
       ]
     },
     "toc_nav_builder": {
@@ -452,9 +687,24 @@ window.PRINT_VIEWPORT_IFRAME_NAV_DATA = {
       "findings": 0,
       "rc": 0,
       "routes": [
-        { "label": "Case studies", "chain": "Home > Cases > H3 overview", "crumbs": 3, "jsonld": "BreadcrumbList (3 ListItems)" },
-        { "label": "Evals", "chain": "Home > Evals > Retrieval eval > Wave 330", "crumbs": 4, "jsonld": "BreadcrumbList (4 ListItems)" },
-        { "label": "About", "chain": "Home > About", "crumbs": 2, "jsonld": "BreadcrumbList (2 ListItems)" }
+        {
+          "label": "Case studies",
+          "chain": "Home > Cases > H3 overview",
+          "crumbs": 3,
+          "jsonld": "BreadcrumbList (3 ListItems)"
+        },
+        {
+          "label": "Evals",
+          "chain": "Home > Evals > Retrieval eval > Wave 330",
+          "crumbs": 4,
+          "jsonld": "BreadcrumbList (4 ListItems)"
+        },
+        {
+          "label": "About",
+          "chain": "Home > About",
+          "crumbs": 2,
+          "jsonld": "BreadcrumbList (2 ListItems)"
+        }
       ]
     }
   },

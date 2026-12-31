@@ -12,7 +12,6 @@ PAGES = [
     "index.html",
     "proof-matrix.html",
     "recruiter-pack.html",
-    "audit.html",
     "golden-set-construction.html",
     "case-study-readability-lab.html",
     "eval-benchmark-reproducibility.html",

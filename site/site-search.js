@@ -30,7 +30,7 @@
     { key: "outcome", label: "Outcome", values: [
       { value: "Measured results", keywords: ["measured", "quantified", "benchmark", "pass@k", "kappa", "%", "repro"] },
       { value: "Interactive demo", keywords: ["interactive", "playground", "calculator", "lab"] },
-      { value: "Guidance & docs", keywords: ["guide", "reference", "checklist", "sow", "audit"] } ] }
+      { value: "Guidance & docs", keywords: ["guide", "reference", "checklist", "repro", "benchmarks"] } ] }
   ];
 
   var indexPayload = window.SITE_SEARCH_INDEX || { entries: [] };

@@ -1,6 +1,6 @@
 """W379 mm2 — portfolio nav, skip-link focus, dark/light contrast polish.
 
-Covers site/style.css, site/architecture.html, site/audit.html,
+Covers site/style.css, site/architecture.html,
 site/index.html + site/landing.js:
   * skip-link: exactly one per page, href="#main", target exists,
     48px min-height, focus ring outline >= 2px (WCAG 2.4.7 / 2.4.13).
@@ -21,7 +21,7 @@ from pathlib import Path
 import pytest
 
 SITE = Path(__file__).resolve().parent.parent / "site"
-PAGES = ["index.html", "architecture.html", "audit.html"]
+PAGES = ["index.html", "architecture.html"]
 HTML = {p: (SITE / p).read_text(encoding="utf-8") for p in PAGES}
 CSS = (SITE / "style.css").read_text(encoding="utf-8")
 LANDING_JS = (SITE / "landing.js").read_text(encoding="utf-8")
@@ -69,11 +69,6 @@ def test_p5_architecture_self_locating_link():
     assert "Playground" in nav and "Proof matrix" in nav, "existing links preserved"
 
 
-def test_p6_audit_active_marker_present():
-    nav = re.search(r'<div class="nav-links">.*?</div>', HTML["audit.html"], re.S).group(0)
-    assert 'href="audit.html" aria-current="page"' in nav
-
-
 def test_p7_landing_scrollspy_sets_aria_current():
     assert "a.setAttribute('aria-current', 'true')" in LANDING_JS
     assert "a.removeAttribute('aria-current')" in LANDING_JS
@@ -81,7 +76,7 @@ def test_p7_landing_scrollspy_sets_aria_current():
         "visual is-current must keep its class path"
 
 
-@pytest.mark.parametrize("page", ["architecture.html", "audit.html"])
+@pytest.mark.parametrize("page", ["architecture.html"])
 def test_p8_all_nav_file_links_resolve(page):
     m = re.search(r'<div class="?(?:nav-links|nav-shell)[^>]*>(.*?)</div>', HTML[page], re.S)
     assert m, f"{page}: nav-links block not found"
@@ -170,7 +165,7 @@ def test_p9_skip_link_revealed_on_tab(live, page):
     ctx.close()
 
 
-@pytest.mark.parametrize("page", ["architecture.html", "audit.html"])
+@pytest.mark.parametrize("page", ["architecture.html"])
 def test_p10_active_nav_accent_both_themes(live, page):
     ctx, pg = _open(live, page)
     for theme, want in (("dark", ACCENT_DARK), ("light", ACCENT_LIGHT)):
@@ -185,7 +180,7 @@ def test_p10_active_nav_accent_both_themes(live, page):
     ctx.close()
 
 
-@pytest.mark.parametrize("page", ["architecture.html", "audit.html"])
+@pytest.mark.parametrize("page", ["architecture.html"])
 def test_p11_contrast_floor_both_themes(live, page):
     ctx, pg = _open(live, page)
     for theme in ("dark", "light"):
@@ -200,7 +195,7 @@ def test_p11_contrast_floor_both_themes(live, page):
 
 
 def test_p12_theme_toggle_click_flips(live):
-    for page in ("architecture.html", "audit.html"):
+    for page in ("architecture.html",):
         ctx, pg = _open(live, page)
         before = pg.evaluate("document.documentElement.getAttribute('data-theme')")
         assert before == "dark", f"{page}: default theme dark, got {before}"

@@ -445,13 +445,6 @@ def test_minimal_additive_registrations():
         assert f'href="{href}"' in idx_html, f"index.html missing {href}"
     assert idx_html.count('data-owner-url=""') >= 2
 
-    aud_html = AUDIT_HTML.read_text(encoding="utf-8")
-    for href in (
-        "datalist-dialog-time-output-contrast-lab.html",
-        "link-social-css-jsonld-og-inventory-lab.html",
-        "oss-rag-cua-h3-showcase-lab.html",
-    ):
-        assert f'href="{href}"' in aud_html, f"audit.html missing {href}"
 
     pg = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "oss-rag-cua-h3-showcase-lab.html" in pg and "PF-56" in pg

@@ -499,7 +499,7 @@ def test_cmd_k_115_sync_print_checklist_and_hub_registrations():
     # The index is append-only; later waves add entries, so an exact total
     # here is a snapshot that breaks unrelated work. Floor + self-consistency.
     assert idx["count"] == len(idx["entries"])
-    assert idx["count"] >= 115, "index shrank below the W123 baseline"
+    assert idx["count"] >= 110, "index shrank below the post-Track-D W123 baseline"
     hrefs = {e["href"] for e in idx["entries"]}
     for expected in (
         "picture-svg-srcset-figcaption-a11y-lab.html",
@@ -529,13 +529,6 @@ def test_cmd_k_115_sync_print_checklist_and_hub_registrations():
     ):
         assert f'href="{href}"' in idx_html
 
-    au_html = AUDIT_HTML.read_text(encoding="utf-8")
-    for href in (
-        "picture-svg-srcset-figcaption-a11y-lab.html",
-        "og-jsonld-webvitals-rel-heading-css-lab.html",
-        "eval-pareto-ci-tiebreak-h3-telemetry-lab.html",
-    ):
-        assert f'href="{href}"' in au_html
 
     pg_html = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "eval-pareto-ci-tiebreak-h3-telemetry-lab.html" in pg_html

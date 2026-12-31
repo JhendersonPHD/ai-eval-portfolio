@@ -250,9 +250,6 @@ def test_search_index_sync_82_and_cross_site_links():
     for href in ("cli-mobile-telemetry-lab.html", "case-study-taxonomy-lab.html", "static-site-observatory.html"):
         assert f'href="{href}"' in index_html
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    assert 'href="case-study-taxonomy-lab.html"' in audit_html
-    assert 'href="static-site-observatory.html"' in audit_html
 
     pg = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert 'href="static-site-observatory.html"' in pg

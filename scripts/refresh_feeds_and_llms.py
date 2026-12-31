@@ -97,8 +97,8 @@ LLMS_TEMPLATE = """\
 # Jonathon Henderson, PhD — AI Evaluation & Agentic Reliability Engineer
 
 > Deterministic, evidence-backed AI evaluation and agentic reliability portfolio
-> (__COUNT__ quantified case studies + interactive zero-backend simulators + fixed-scope
-> $4,500 5-Day AI Eval & Reliability Audit). Every headline number traces to a
+> (__COUNT__ quantified case studies + interactive zero-backend simulators + MIT-licensed
+> offline evaluation CLIs & reproducible harnesses). Every headline number traces to a
 > committed offline reproducer under `runs/` in the repository; negative results ship.
 
 ## Profile
@@ -106,26 +106,25 @@ LLMS_TEMPLATE = """\
 - Focus: Staff/Senior AI Evaluation Engineering, LLM/VLM judge calibration, agentic
   tool-call & computer-use grounding gates, multi-provider router failover, and
   offline pytest/DeepEval regression suites.
-- Availability: Open to Staff/Senior AI Evaluation & Reliability roles and fixed-scope
-  B2B reliability audits (remote-capable).
+- Availability: Open to Staff/Senior AI Evaluation & Reliability engineering roles
+  (remote-capable).
 - Contact: jhendersonphd@gmail.com
 - Source Repository: https://github.com/JhendersonPHD/ai-eval-portfolio
-- On-Site Playbook Linked Index (CS 01-CS __MAXCS__): https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md
-- On-Site Enterprise AI Evaluation Practice Playbook: https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md
-- Playbook Templates (01-06): https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/01-day1-vpc-intake-and-otel-schema.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/02-golden-set-curation-and-wilson-gate.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/03-judge-calibration-and-degeneracy-gate.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md
+- Published Linked Index (CS 01-CS __MAXCS__): https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md
+- Evaluation Practice Reference Playbook: https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md
+- Engineering Templates (01-05): https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/01-day1-vpc-intake-and-otel-schema.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/02-golden-set-curation-and-wilson-gate.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/03-judge-calibration-and-degeneracy-gate.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/04-pareto-agentic-cua-harness-spec.md | https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/05-owasp-agentic-redteam-and-release-gates.md
 
-## $4,500 5-Day AI Eval & Reliability Audit
-- Terms: $4,500 fixed fee · 5 business days · 100% read-only (zero production writes) ·
-  one executive readout + runnable offline regression gate, no retainer.
-- Scope: 60-case adversarial and negative-control corpus replayed against your LLM,
-  RAG, computer-use agent, or multi-model router surface; ranked failure telemetry with
-  95% Wilson confidence intervals; copy-paste remediation patches.
-- [Audit Overview & Engagement Scope](https://jonathonhendersonphd.com/audit.html): Fixed-scope $4,500 5-day audit overview, failure modes caught, and deliverables.
-- [Interactive 1-Page Statement of Work (SOW)](https://jonathonhendersonphd.com/audit-sow.html): Pre-fillable 1-page Letter SOW with stack presets (`?stack=coding|rag|router&company=...`).
-- [Sample Day-5 Executive Readout](https://jonathonhendersonphd.com/audit-sample-deliverable.html): Full anonymized Day-5 readout across Coding/CUA Agent, Regulated RAG, and Multi-Model Router stacks (`?stack=coding|rag|router&company=...`).
-- [Published On-Site Practice Linked Index (CS 01-CS __MAXCS__)](https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md): Bidirectional index linking all __COUNT__ studies to the 6-part On-Site Enterprise AI Evaluation Practice Playbook and 6 clone-ready templates (`docs/templates/01..06`).
-- [On-Site Enterprise AI Evaluation Practice Playbook](https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md): Air-gapped VPC SOP, OTel `gen_ai.*` intake, Wilson CIs, Cohen's kappa / Krippendorff's alpha calibration, 3-D Pareto, OWASP ASI01-ASI10 gates, and $25K-$45K 2-week SOW kit.
-- [2-Week On-Site SOW & Day-10 Handover Template](https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md): Ready-to-customize 10-day VPC engagement agreement.
+## Open-Source AI-Eval Tools & Reproducible Harnesses
+- License & Reproducibility: MIT-licensed Python CLIs · 14/14 byte-exact offline harnesses ·
+  fixed seeds · zero credentials or external API keys required · negative results published.
+- Scope: Deterministic evaluation suites covering LLM/VLM judge calibration, Meta-MCP
+  injection firewalls, computer-use coordinate grounding, multi-provider router failover,
+  and OpenTelemetry GenAI stall detection with 95% Wilson confidence intervals.
+- [MIT OSS Tools Hub](https://jonathonhendersonphd.com/oss-tools-hub.html): Installable zero-key Python CLIs (`mcp-firewall-scan`, `agent-zombie-trace`, `rag-injection-fuzz`, `kv-slo-bench`, `cua-ruler-bench`, `matcher-bench`) with self-contained HTML reports.
+- [Interactive Benchmark Playgrounds](https://jonathonhendersonphd.com/benchmark-playgrounds.html): Zero-backend in-browser simulators and benchmark visualizers backed by committed run artifacts.
+- [30-Second Technical Explainer Videos](https://jonathonhendersonphd.com/videos.html): Concise offline-rendered technical walkthroughs across flagship AI evaluation studies.
+- [Published Linked Index (CS 01-CS __MAXCS__)](https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md): Bidirectional index linking all __COUNT__ studies to engineering references and operational templates (`docs/templates/01..05`).
+- [AI Evaluation Practice Reference](https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md): Open-source reference covering air-gapped OTel `gen_ai.*` intake, Wilson CIs, Cohen's kappa / Krippendorff's alpha calibration, 3-D Pareto analysis, and OWASP ASI01-ASI10 release gates.
 
 ## Case Studies (__COUNT__ Quantified Studies)
 __CS_BLOCK__
@@ -139,7 +138,7 @@ __CS_BLOCK__
 - [Production Architecture Tour](https://jonathonhendersonphd.com/architecture.html): End-to-end architecture walkthrough of the evaluation harness and verification gates.
 - [Eval Reproduction Guide](https://jonathonhendersonphd.com/eval-reproduction-guide.html): Plain-English guide to reproducing every flagship AI-eval harness offline — one-command regeneration, per-project pytest steps, and the determinism law (seed 42, timestamp-free artifacts, byte-identical re-renders).
 - [Agent-Readable Index (JSON-LD)](https://jonathonhendersonphd.com/agent-index.html): Structured Schema.org JSON-LD catalog of all portfolio artifacts.
-- [Full Portfolio Digest (llms-full.txt)](https://jonathonhendersonphd.com/llms-full.txt): Expanded machine-readable digest of all __COUNT__ case studies, reproducer paths, measured deltas, and $4,500 5-Day Audit scope.
+- [Full Portfolio Digest (llms-full.txt)](https://jonathonhendersonphd.com/llms-full.txt): Expanded machine-readable digest of all __COUNT__ case studies, reproducer paths, measured deltas, and MIT open-source tools.
 - [XML Sitemap](https://jonathonhendersonphd.com/sitemap.xml): Generated canonical index of all published HTML pages.
 - [Crawler Policy (robots.txt)](https://jonathonhendersonphd.com/robots.txt): Allows search and citation bots (GPTBot, OAI-SearchBot, ClaudeBot, Claude-SearchBot, PerplexityBot); disallows training-corpus collectors (Google-Extended, CCBot, anthropic-ai).
 """

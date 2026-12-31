@@ -174,7 +174,7 @@ def test_live_readonly_execution_of_all_8_clis():
     assert r1.returncode in (0, 1), f"W207 failed: {r1.stderr}"
     d1 = json.loads(r1.stdout)
     assert d1["schema"] == "l3-portfolio/img-asset-policy-drift/v1"
-    assert d1["summary"]["pages"] >= 147
+    assert d1["summary"]["pages"] >= 142
     assert d1["summary"]["keyed_assets"] >= 82
     assert d1["summary"]["findings"] >= 2
 
@@ -531,7 +531,7 @@ def test_html_4_aria_tabs_tables_meta_jsonld_and_css_js_contracts():
 
 def test_cmd_k_119_sync_print_checklist_and_hub_registrations():
     idx = _load_js_object(SEARCH_INDEX, "window.SITE_SEARCH_INDEX = ")
-    assert idx["count"] == len(idx["entries"]) >= 119
+    assert idx["count"] == len(idx["entries"]) >= 114
     hrefs = {e["href"] for e in idx["entries"]}
     assert "img-policy-budget-canonical-csp-videoobject-lab.html" in hrefs
 
@@ -543,8 +543,6 @@ def test_cmd_k_119_sync_print_checklist_and_hub_registrations():
     assert "data-owner-url" in idx_html, "Owner placeholder data-owner-url must be preserved in index.html"
     assert "img-policy-budget-canonical-csp-videoobject-lab.html" in idx_html
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    assert "img-policy-budget-canonical-csp-videoobject-lab.html" in audit_html
 
     pg_html = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "img-policy-budget-canonical-csp-videoobject-lab.html" in pg_html and "PF-63" in pg_html

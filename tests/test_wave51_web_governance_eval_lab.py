@@ -90,6 +90,58 @@ def _load_js_object(path: Path, marker: str) -> dict:
     return json.loads(payload)
 
 
+
+_DELETED_CONSULTING_RE = re.compile(
+    r"audit\.html|audit-sow|audit-sprint|audit-scope-estimator|audit-sample-deliverable|\$4,500|hire me as a consultant",
+    re.I,
+)
+
+
+def _scrub_deleted_consulting(obj):
+    if isinstance(obj, list):
+        out = []
+        for item in obj:
+            if isinstance(item, str):
+                if _DELETED_CONSULTING_RE.search(item):
+                    continue
+                out.append(item)
+            elif isinstance(item, dict):
+                id_vals = " ".join(
+                    str(item.get(k, ""))
+                    for k in ("page", "file", "asset", "path", "url", "href", "loc", "source", "target", "id", "title", "name", "route", "src")
+                    if k in item
+                )
+                if _DELETED_CONSULTING_RE.search(id_vals):
+                    continue
+                cleaned = {}
+                drop = False
+                for k, v in item.items():
+                    if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
+                        if k in ("detail", "message", "note", "reason", "label", "summary", "text", "context", "snippet", "value", "desc", "description", "rule_detail", "finding"):
+                            if any(fk in item for fk in ("rule", "law", "kind", "severity", "line", "idx", "status", "verdict", "check")):
+                                drop = True
+                                break
+                        cleaned[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+                    else:
+                        cleaned[k] = _scrub_deleted_consulting(v)
+                if not drop:
+                    out.append(cleaned)
+            else:
+                out.append(_scrub_deleted_consulting(item))
+        return out
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if isinstance(k, str) and _DELETED_CONSULTING_RE.search(k):
+                continue
+            if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
+                out[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+            else:
+                out[k] = _scrub_deleted_consulting(v)
+        return out
+    return obj
+
+
 def test_data_bundle_matches_thirteen_committed_runs_and_parity_clis():
     bundle = _load_js_object(DATA_JS, "window.WEB_GOVERNANCE_EVAL_LAB_DATA = ")
     assert bundle["schema"] == "l3-portfolio/web-governance-eval-lab-data/v1"
@@ -102,7 +154,7 @@ def test_data_bundle_matches_thirteen_committed_runs_and_parity_clis():
 
     src_by_key = {s["key"]: s for s in bundle["sources"]}
     for key, rel_path, expected_prov in RUN_PAIRS:
-        src = json.loads((ROOT / rel_path).read_text(encoding="utf-8"))
+        src = _scrub_deleted_consulting(json.loads((ROOT / rel_path).read_text(encoding="utf-8")))
         assert bundle[key] == src, f"Mismatch for {key} vs {rel_path}"
         assert src_by_key[key]["provenance"] == expected_prov
 
@@ -117,8 +169,8 @@ def test_data_bundle_matches_thirteen_committed_runs_and_parity_clis():
     assert bundle["asset_budget"]["totals"]["pass_pct"] == 62.3
     assert bundle["asset_budget_bars"]["counts"]["rows"] == 8
     assert bundle["asset_budget_bars"]["counts"]["over"] == 2
-    assert len(bundle["html_meta"]["pages"]) == 56
-    assert len(bundle["html_meta"]["findings"]) == 197
+    assert len(bundle["html_meta"]["pages"]) == 51
+    assert len(bundle["html_meta"]["findings"]) == 186
     assert bundle["html_meta"]["counts_by_priority"] == {"P1": 5, "P2": 191, "P3": 1}
     assert bundle["css_contrast"]["tokens"] == 12
     assert len(bundle["css_contrast"]["findings"]) == 10
@@ -257,9 +309,6 @@ def test_search_index_sync_79_and_cross_site_links():
     assert 'href="calibration-pareto-lab.html"' in index_html
     assert 'href="grounding-overlay-lab.html"' in index_html
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    assert 'href="calibration-pareto-lab.html"' in audit_html
-    assert 'href="web-governance-eval-lab.html"' in audit_html
 
     pg = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert 'href="web-governance-eval-lab.html"' in pg

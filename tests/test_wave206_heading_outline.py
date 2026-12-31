@@ -6,7 +6,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 CORE = ["site/index.html", "site/proof-matrix.html", "site/recruiter-pack.html",
-        "site/audit.html", "site/architecture.html",
+        "site/architecture.html",
         "site/eval-reproduction-guide.html", "site/client-kit.html"]
 
 class Headings(HTMLParser):

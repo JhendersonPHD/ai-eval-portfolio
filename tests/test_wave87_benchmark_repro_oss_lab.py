@@ -287,13 +287,6 @@ def test_search_sync_97_and_minimal_site_registrations():
         assert lab in idx_html
     assert 'data-owner-url=""' in idx_html
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    for lab in (
-        "video-og-link-aspect-lab.html",
-        "mobile-cls-weight-a11y-lab.html",
-        "benchmark-repro-oss-lab.html",
-    ):
-        assert lab in audit_html
 
     pg_text = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "benchmark-repro-oss-lab.html" in pg_text

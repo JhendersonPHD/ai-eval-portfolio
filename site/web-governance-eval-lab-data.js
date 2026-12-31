@@ -239,51 +239,6 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
         "ratio": 12.3
       },
       {
-        "asset": "site/audit-sample-deliverable.html",
-        "kind": "html",
-        "bytes": 69623,
-        "budget": 30720,
-        "verdict": "over",
-        "over_by": 38903,
-        "ratio": 226.6
-      },
-      {
-        "asset": "site/audit-scope-estimator.html",
-        "kind": "html",
-        "bytes": 16596,
-        "budget": 30720,
-        "verdict": "within",
-        "over_by": 0,
-        "ratio": 54.0
-      },
-      {
-        "asset": "site/audit-sow.html",
-        "kind": "html",
-        "bytes": 69195,
-        "budget": 30720,
-        "verdict": "over",
-        "over_by": 38475,
-        "ratio": 225.2
-      },
-      {
-        "asset": "site/audit-sprint.html",
-        "kind": "html",
-        "bytes": 30923,
-        "budget": 30720,
-        "verdict": "over",
-        "over_by": 203,
-        "ratio": 100.7
-      },
-      {
-        "asset": "site/audit.html",
-        "kind": "html",
-        "bytes": 59743,
-        "budget": 30720,
-        "verdict": "over",
-        "over_by": 29023,
-        "ratio": 194.5
-      },
-      {
         "asset": "site/case-studies/qwen4-3toad-mtp-cache-agent914.html",
         "kind": "html",
         "bytes": 83524,
@@ -1228,11 +1183,6 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
       "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
       "agent-index.html",
       "architecture.html",
-      "audit-sample-deliverable.html",
-      "audit-scope-estimator.html",
-      "audit-sow.html",
-      "audit-sprint.html",
-      "audit.html",
       "case-studies/qwen4-3toad-mtp-cache-agent914.html",
       "case-studies/rdna4-moe-speculative-inference-failover.html",
       "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
@@ -1433,94 +1383,6 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
         "page": "architecture.html",
         "line": 1,
         "found": "title=86 chars: Production Architecture Tour — Eight AI Systems & Live Benchmarks — Jonathon Henderson",
-        "fix": "shorten <title> to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "title_too_long",
-        "page": "audit-sample-deliverable.html",
-        "line": 6,
-        "found": "title=67 chars: Sample Day-5 AI Reliability Audit Readout — Jonathon Henderson, PhD",
-        "fix": "shorten <title> to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "meta_description_too_long",
-        "page": "audit-sample-deliverable.html",
-        "line": 7,
-        "found": "meta_description=251 chars: Anonymized interactive sample Day-5 deliverable from the $4,500 5-Day AI Eval & Reliability Audit...",
-        "fix": "shorten the meta description to <= 160 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "og_title_too_long",
-        "page": "audit-sample-deliverable.html",
-        "line": 9,
-        "found": "og_title=67 chars: Sample Day-5 AI Reliability Audit Readout — Jonathon Henderson, PhD",
-        "fix": "shorten og:title to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "og_description_too_long",
-        "page": "audit-sample-deliverable.html",
-        "line": 10,
-        "found": "og_description=185 chars: Anonymized interactive sample Day-5 deliverable: Executive Scorecard, Top-5 Falsified Silent Fail...",
-        "fix": "shorten og:description to <= 160 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "title_too_long",
-        "page": "audit-scope-estimator.html",
-        "line": 6,
-        "found": "title=86 chars: Audit Scope Estimator — pick Starter / Production / Retainer | Jonathon Henderson, PhD",
-        "fix": "shorten <title> to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "meta_description_too_long",
-        "page": "audit-scope-estimator.html",
-        "line": 7,
-        "found": "meta_description=254 chars: Interactive scope estimator: answer three questions (pages, audit depth, cadence) and get a recom...",
-        "fix": "shorten the meta description to <= 160 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "title_too_long",
-        "page": "audit-sow.html",
-        "line": 6,
-        "found": "title=68 chars: 1-Page SOW & Day-1 Kickoff Sheet — $4,500 5-Day AI Reliability Audit",
-        "fix": "shorten <title> to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "og_title_too_long",
-        "page": "audit-sow.html",
-        "line": 9,
-        "found": "og_title=68 chars: 1-Page SOW & Day-1 Kickoff Sheet — $4,500 5-Day AI Reliability Audit",
-        "fix": "shorten og:title to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "title_too_long",
-        "page": "audit-sprint.html",
-        "line": 6,
-        "found": "title=76 chars: 72-Hour AI Agent, MCP & Guardrail Red-Team Audit Sprint — Jonathon Henderson",
-        "fix": "shorten <title> to <= 60 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "meta_description_too_long",
-        "page": "audit-sprint.html",
-        "line": 7,
-        "found": "meta_description=213 chars: 72-hour, NDA-safe, offline AI agent, MCP and guardrail red-team audit sprint. Fixed-scope $2,500 ...",
-        "fix": "shorten the meta description to <= 160 characters"
-      },
-      {
-        "priority": 2,
-        "kind": "title_too_long",
-        "page": "audit.html",
-        "line": 6,
-        "found": "title=79 chars: 5-Day AI Eval & Silent-Failure Architecture Audit ($4,500) — Jonathon Henderson",
         "fix": "shorten <title> to <= 60 characters"
       },
       {
@@ -2998,11 +2860,6 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
       "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html",
       "agent-index.html",
       "architecture.html",
-      "audit-sample-deliverable.html",
-      "audit-scope-estimator.html",
-      "audit-sow.html",
-      "audit-sprint.html",
-      "audit.html",
       "case-studies/qwen4-3toad-mtp-cache-agent914.html",
       "case-studies/rdna4-moe-speculative-inference-failover.html",
       "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",

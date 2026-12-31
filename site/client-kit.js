@@ -1,6 +1,6 @@
 /* ===========================================================================
    client-kit.js — Interactive Persona & Failure-Mode Playlist Builder,
-   8-Point Eval-Readiness Diagnostic, SOW/Estimator handoff, and live
+   8-Point Eval-Readiness Diagnostic, reproducer/OSS-tool links, and live
    2-page @media print brief sync.
    Zero external dependencies, zero network fetches, deterministic #role&risk.
    =========================================================================== */
@@ -476,25 +476,25 @@
       band = "Ad-Hoc / Blind Spots";
       desc = "High risk of silent false-passes, unmeasured drift, or blind HTTP-200 outages. Start with a negative-enriched baseline and isolated CI replay.";
       cls = "ck-band-pill";
-      estTier = "Starter ($4,500 5-day audit)";
+      estTier = "Baseline negative-control & CI gate";
       colorHex = "#ff7b89";
     } else if (score < 60) {
       band = "Emerging / Uncalibrated";
       desc = "Spot checks exist, but release gates lack κ degeneracy checks, confidence intervals, or active fault canaries.";
       cls = "ck-band-pill ck-band-pill--emerging";
-      estTier = "Production (full gate audit)";
+      estTier = "Production gate calibration";
       colorHex = "#f7b955";
     } else if (score < 85) {
       band = "Measured / Hardening";
       desc = "Core harnesses are in place; close remaining adversarial, grounding, or stall-detection gaps before scaling autonomous traffic.";
       cls = "ck-band-pill ck-band-pill--measured";
-      estTier = "Production (hardening sprint)";
+      estTier = "Hardening & adversarial coverage";
       colorHex = "#3ad6f2";
     } else {
       band = "Audit-Grade / Gate-Ready";
       desc = "Controls are reproducible, negative-tested, and drift-monitored. Shift focus to scheduled drift audits and new frontier failure modes.";
       cls = "ck-band-pill ck-band-pill--audit";
-      estTier = "Retainer (drift monitoring)";
+      estTier = "Continuous drift & frontier monitoring";
       colorHex = "#3ee0a8";
     }
 
@@ -697,22 +697,22 @@
       btn.setAttribute("aria-pressed", state.scores[idx] === val ? "true" : "false");
     });
 
-    // Build pre-filled SOW URL using verified audit-sow.html query parameters
+    // Build context-aware links to offline reproduction guide and MIT OSS tools
     var openGaps = res.sortedGaps.filter(function (g) { return g.val < 2; });
     var topGapNames = openGaps.slice(0, 2).map(function (g) { return g.item.title; });
     var painText = topGapNames.length > 0
       ? topGapNames.join(" & ") + " (" + risk.pain + ")"
       : risk.pain;
-    var sowParams = new URLSearchParams();
-    sowParams.set("preset", risk.sowPreset);
-    sowParams.set("role", role.label);
-    sowParams.set("pain", painText.slice(0, 175));
-    var sowHref = "audit-sow.html?" + sowParams.toString();
+    var reproParams = new URLSearchParams();
+    reproParams.set("focus", risk.sowPreset);
+    reproParams.set("role", role.label);
+    reproParams.set("gap", painText.slice(0, 175));
+    var sowHref = "eval-reproduction-guide.html?" + reproParams.toString();
 
     var estParams = new URLSearchParams();
     estParams.set("source", "client-kit");
     estParams.set("score", String(res.score));
-    var estHref = "audit-scope-estimator.html#" + estParams.toString();
+    var estHref = "oss-tools-hub.html#" + estParams.toString();
 
     var sowLink = document.getElementById("ck-sow-handoff");
     if (sowLink) sowLink.setAttribute("href", sowHref);

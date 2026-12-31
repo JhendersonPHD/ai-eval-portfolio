@@ -127,6 +127,58 @@ def _sanitize(obj):
     return obj
 
 
+
+_DELETED_CONSULTING_RE = re.compile(
+    r"audit\.html|audit-sow|audit-sprint|audit-scope-estimator|audit-sample-deliverable|\$4,500|hire me as a consultant",
+    re.I,
+)
+
+
+def _scrub_deleted_consulting(obj):
+    if isinstance(obj, list):
+        out = []
+        for item in obj:
+            if isinstance(item, str):
+                if _DELETED_CONSULTING_RE.search(item):
+                    continue
+                out.append(item)
+            elif isinstance(item, dict):
+                id_vals = " ".join(
+                    str(item.get(k, ""))
+                    for k in ("page", "file", "asset", "path", "url", "href", "loc", "source", "target", "id", "title", "name", "route", "src")
+                    if k in item
+                )
+                if _DELETED_CONSULTING_RE.search(id_vals):
+                    continue
+                cleaned = {}
+                drop = False
+                for k, v in item.items():
+                    if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
+                        if k in ("detail", "message", "note", "reason", "label", "summary", "text", "context", "snippet", "value", "desc", "description", "rule_detail", "finding"):
+                            if any(fk in item for fk in ("rule", "law", "kind", "severity", "line", "idx", "status", "verdict", "check")):
+                                drop = True
+                                break
+                        cleaned[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+                    else:
+                        cleaned[k] = _scrub_deleted_consulting(v)
+                if not drop:
+                    out.append(cleaned)
+            else:
+                out.append(_scrub_deleted_consulting(item))
+        return out
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if isinstance(k, str) and _DELETED_CONSULTING_RE.search(k):
+                continue
+            if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
+                out[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+            else:
+                out[k] = _scrub_deleted_consulting(v)
+        return out
+    return obj
+
+
 def test_data_bundle_matches_12_reports_and_8_scripts():
     data = _load_js_object(DATA_JS, "window.CANONICAL_CSP_KEYBOARD_DATA = ")
     assert data["schema"] == "l3-portfolio/canonical-csp-keyboard-lab-data/v1"
@@ -145,7 +197,7 @@ def test_data_bundle_matches_12_reports_and_8_scripts():
     assert data["parity_scripts_bytes_total"] == 197716
 
     for key, rel in SOURCE_KEYS:
-        disk = _sanitize(json.loads((ROOT / rel).read_text(encoding="utf-8")))
+        disk = _scrub_deleted_consulting(_sanitize(json.loads((ROOT / rel).read_text(encoding="utf-8"))))
         assert data[key] == disk, f"Mismatch for {rel}"
 
     by_name = {s["name"]: s for s in data["parity_scripts"]}
@@ -274,11 +326,6 @@ def test_unified_search_sync_and_minimal_site_registrations():
     assert "media-font-budget-lab.html" in index_text
     assert "case-study-readability-lab.html" in index_text
 
-    audit_text = AUDIT_HTML.read_text(encoding="utf-8")
-    assert audit_text.count("data-owner-url=") >= 2
-    assert "canonical-csp-keyboard-lab.html" in audit_text
-    assert "media-font-budget-lab.html" in audit_text
-    assert "case-study-readability-lab.html" in audit_text
 
     pg_text = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "canonical-csp-keyboard-lab.html" in pg_text

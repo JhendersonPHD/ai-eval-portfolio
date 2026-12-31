@@ -3,7 +3,7 @@
 > **Parent Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 3](../onsite-enterprise-ai-eval-practice.md#part-3-judge-calibration)  
 > **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 36)](../INDEX.md)  
 > **Interactive Sandbox:** [Judge Rubric & Cluster-Bootstrap Playground](../../site/playground.html#rubric)  
-> **Engagement Templates:** [5-Day Remote Audit](../../site/audit.html) · [1-Page Mutual SOW](../../site/audit-sow.html) · [Sample Day-5 Readout](../../site/audit-sample-deliverable.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
+> **Engagement Templates:** [MIT OSS Tools Hub](../../site/oss-tools-hub.html) · [Offline Reproduction Guide](../../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
 
 ---
 

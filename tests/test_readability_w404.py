@@ -57,7 +57,6 @@ def test_scroll_affordance_declared():
 MOBILE_PAGES = [
     "index.html",
     "eval-pipeline-production.html",
-    "audit.html",
     "golden-set-construction.html",
     "case-study-readability-lab.html",
 ]

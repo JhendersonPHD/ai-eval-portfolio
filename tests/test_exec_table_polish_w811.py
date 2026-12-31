@@ -23,7 +23,7 @@ def test_all_exec_sections_classed():
     assert checked >= 8, checked
 
 def test_tw_wrappers_focusable_and_bare_tables_wrapped():
-    for name in ("audit-sow.html", "tradeoff-calculator.html"):
+    for name in ("tradeoff-calculator.html",):
         t = (SITE / name).read_text(encoding="utf-8")
         assert '<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table">' in t, name
     # every .tw in style.css pages is focusable
@@ -33,8 +33,8 @@ def test_tw_wrappers_focusable_and_bare_tables_wrapped():
         assert not re.search(r'<div class="tw">', t), p.name
 
 def test_transform_idempotent(tmp_path):
-    src = SITE / "audit-sow.html"
-    dst = tmp_path / "audit-sow.html"
+    src = SITE / "tradeoff-calculator.html"
+    dst = tmp_path / "tradeoff-calculator.html"
     dst.write_text(src.read_text(encoding="utf-8"), encoding="utf-8")
     # run transform on a copy via import
     sys.path.insert(0, str(ROOT / "ops"))

@@ -566,13 +566,7 @@ window.MOBILE_CLS_WEIGHT_A11Y_DATA = {
       "by_law": {
         "duplicate_inline_block": 1
       },
-      "findings": [
-        {
-          "rule": "duplicate_inline_block",
-          "file": "audit.html",
-          "detail": "inline <script> block 23.6 KB identical on 7 pages [cebea5187508] > 3; 141.7 KB shipped redundantly (extract to one .js file) -> audit.html, case-studies/qwen4-3toad-mtp-cache-agen"
-        }
-      ],
+      "findings": [],
       "top_pages": [
         {
           "page": "index.html",
@@ -687,15 +681,6 @@ window.MOBILE_CLS_WEIGHT_A11Y_DATA = {
           "page_transfer_kb": 76.7,
           "inline_script_kb": 5.2,
           "inline_style_kb": 10.4,
-          "data_uri_kb": 0.0,
-          "bundle_refs": 4,
-          "inline_blocks": 6
-        },
-        {
-          "page": "audit.html",
-          "page_transfer_kb": 75.9,
-          "inline_script_kb": 31.2,
-          "inline_style_kb": 7.3,
           "data_uri_kb": 0.0,
           "bundle_refs": 4,
           "inline_blocks": 6
@@ -1442,13 +1427,6 @@ window.MOBILE_CLS_WEIGHT_A11Y_DATA = {
           "kind": "custom_prop_unused",
           "line": 450,
           "detail": "--primary declared at a11y-landmark-motion-lab.css:450 (also agent-safety-lab.css:409, agent-trajectory-lab.css:417, asset-budget-citatio..."
-        },
-        {
-          "page": "audit-sample-deliverable.html",
-          "law": "D2",
-          "kind": "duplicate_selector_block",
-          "line": 123,
-          "detail": ".sr-personal-banner[hidden] repeats its identical block (first at line 34)"
         },
         {
           "page": "cli-mobile-telemetry-lab.css",

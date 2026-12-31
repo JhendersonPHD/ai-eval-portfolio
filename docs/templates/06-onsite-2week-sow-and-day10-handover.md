@@ -2,7 +2,7 @@
 
 > **Parent Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 6](../onsite-enterprise-ai-eval-practice.md#part-6-sow-kit)  
 > **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 36)](../INDEX.md)  
-> **Commercial Sibling Templates:** [5-Day Remote Audit ($4,500)](../../site/audit.html) · [Interactive 1-Page Remote SOW](../../site/audit-sow.html) · [Sample Day-5 Executive Readout](../../site/audit-sample-deliverable.html) · [60-Second Proof Matrix](../../site/proof-matrix.html)
+> **Commercial Sibling Templates:** [MIT OSS Tools Hub](../../site/oss-tools-hub.html) · [Offline Reproduction Guide](../../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [60-Second Proof Matrix](../../site/proof-matrix.html)
 
 ---
 
@@ -11,7 +11,7 @@
 
 | Tier | Format & Duration | Fixed Fee | Primary Artifacts & Portfolio Foundation |
 |---|---|---|---|
-| **Tier 1 — Rapid Remote Audit** *(Live Offer)* | Remote · 5 Business Days · 100% Read-Only | **$4,500** (`50%` kickoff / `50%` Day-5) | 60-case adversarial + negative-control proof matrix & offline `pytest` reproducers ([`audit.html`](../../site/audit.html) · [`audit-sow.html`](../../site/audit-sow.html) · [`audit-sample-deliverable.html`](../../site/audit-sample-deliverable.html)) |
+| **Tier 1 — Rapid Remote Audit** *(Live Offer)* | Remote · 5 Business Days · 100% Read-Only | **$4,500** (`50%` kickoff / `50%` Day-5) | 60-case adversarial + negative-control proof matrix & offline `pytest` reproducers ([MIT OSS Tools Hub](../../site/oss-tools-hub.html) · [Offline Reproduction Guide](../../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../../site/proof-matrix.html)) |
 | **Tier 2 — On-Site Enterprise Practice Sprint** *(This Template)* | **On-Site / VPC Enclave · 2 Weeks (10 Business Days)** | **$25,000 – $45,000** (`50%` Day-1 / `50%` Day-10) | Full 4-bucket golden set (`300–500` cases), SME + local judge $\kappa$ calibration, 3-D Pareto harness, OWASP Agentic red-team gates, CI workflow, NIST/EU AI Act evidence bundle |
 | **Tier 3 — Monthly Gate Retainer** *(Optional Follow-On)* | Quarterly recalibration & incident-to-golden-set mining | **$6,000 – $10,000 / mo** | Continuous regret mining, new model cutover 2×2 matrices ([`CS 09`](../../case-studies/judge-prompt-variant-matrix.md)), drift monitoring |
 

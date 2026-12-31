@@ -310,13 +310,6 @@ def test_search_sync_94_and_minimal_site_registrations():
     assert "svg-css-print-a11y-lab.html" in idx_html
     assert 'data-owner-url=""' in idx_html
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    for lab in (
-        "crawl-canonical-jsonld-lab.html",
-        "og-cue-sheet-js-budget-lab.html",
-        "svg-css-print-a11y-lab.html",
-    ):
-        assert lab in audit_html
 
     pg_text = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "svg-css-print-a11y-lab.html" in pg_text

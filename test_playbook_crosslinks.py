@@ -406,7 +406,7 @@ def test_linked_index_and_six_templates_zero_broken_links() -> None:
         assert f"../site/case-studies/{hp.name}" in index_text, (
             f"docs/INDEX.md missing flagship HTML link ../site/case-studies/{hp.name}"
         )
-    for surf in ("../site/audit.html", "../site/audit-sow.html", "../site/audit-sample-deliverable.html", "../site/proof-matrix.html"):
+    for surf in ("../site/oss-tools-hub.html", "../site/eval-reproduction-guide.html", "../site/proof-matrix.html"):
         assert surf in index_text, f"docs/INDEX.md missing surface link {surf}"
 
     errors = audit_markdown_links_and_placeholders([DOCS_INDEX] + template_files, repo_root=REPO)
@@ -429,10 +429,10 @@ def test_all_case_studies_link_bidirectionally_with_playbook_and_engagement_temp
         assert "../docs/onsite-enterprise-ai-eval-practice.md#" in txt, (
             f"{md_path.name} missing On-Site Playbook section cross-link"
         )
-        assert "../site/audit.html" in txt, f"{md_path.name} missing 5-Day Audit template link"
-        assert "../site/audit-sow.html" in txt, f"{md_path.name} missing 1-Page SOW link"
-        assert "../site/audit-sample-deliverable.html" in txt, (
-            f"{md_path.name} missing Sample Day-5 Readout link"
+        assert "../site/oss-tools-hub.html" in txt, f"{md_path.name} missing MIT OSS Tools Hub link"
+        assert "../site/eval-reproduction-guide.html" in txt, f"{md_path.name} missing Offline Reproduction Guide link"
+        assert "../site/proof-matrix.html" in txt, (
+            f"{md_path.name} missing Proof Matrix link"
         )
         assert "../docs/templates/06-onsite-2week-sow-and-day10-handover.md" in txt, (
             f"{md_path.name} missing 2-Week On-Site SOW template link"
@@ -454,8 +454,8 @@ def test_all_case_studies_link_bidirectionally_with_playbook_and_engagement_temp
             f"Linked Index missing back-link to site/case-studies/{html_path.name}"
         )
 
-    for tmpl in ("../site/audit.html", "../site/audit-sow.html", "../site/audit-sample-deliverable.html", "../site/proof-matrix.html"):
-        assert tmpl in playbook_text, f"Playbook missing engagement template link {tmpl}"
+    for tmpl in ("../site/oss-tools-hub.html", "../site/eval-reproduction-guide.html", "../site/proof-matrix.html"):
+        assert tmpl in playbook_text, f"Playbook missing surface link {tmpl}"
 
     # Verify consistent CS 14 (9-pool, 63/63) & CS 16 (CUA grounding 44.17%/44.2% -> 98.33%/98.3%)
     # references across README, Master Playbook, Linked Index, and Templates 04 & 06.
@@ -516,35 +516,25 @@ def test_built_site_study_pages_crosslink_engagement_templates() -> None:
         assert hp.is_file(), f"Missing built study page: {hp}"
         _, hrefs, _ = _extract_html_ids_and_hrefs(hp)
         expected_tmpl = STUDY_TO_TEMPLATE[slug]
-        assert "audit.html" in hrefs, f"{hp.name} missing audit.html link"
-        assert "audit-sow.html" in hrefs, f"{hp.name} missing audit-sow.html link"
-        assert "audit-sample-deliverable.html" in hrefs, f"{hp.name} missing audit-sample-deliverable.html link"
+        assert "oss-tools-hub.html" in hrefs, f"{hp.name} missing oss-tools-hub.html link"
+        assert "eval-reproduction-guide.html" in hrefs, f"{hp.name} missing eval-reproduction-guide.html link"
         assert any("docs/onsite-enterprise-ai-eval-practice.md#" in h for h in hrefs), (
-            f"{hp.name} missing On-Site Playbook cross-link"
+            f"{hp.name} missing Playbook cross-link"
         )
         assert any(f"docs/templates/{expected_tmpl}" in h for h in hrefs), (
             f"{hp.name} missing standalone template link docs/templates/{expected_tmpl}"
         )
         assert any("docs/INDEX.md" in h for h in hrefs), f"{hp.name} missing docs/INDEX.md link"
-        assert any("06-onsite-2week-sow-and-day10-handover.md" in h for h in hrefs), (
-            f"{hp.name} missing Template 06 2-week SOW link"
-        )
         assert not any(h.startswith(("/", "../")) for h in hrefs), (
             f"{hp.name} contains non-relative subpath link"
         )
 
     for hp in sorted((SITE_DIR / "case-studies").glob("*.html")):
         _, hrefs, _ = _extract_html_ids_and_hrefs(hp)
-        assert "../audit.html" in hrefs, f"case-studies/{hp.name} missing ../audit.html"
-        assert "../audit-sow.html" in hrefs, f"case-studies/{hp.name} missing ../audit-sow.html"
-        assert "../audit-sample-deliverable.html" in hrefs, f"case-studies/{hp.name} missing ../audit-sample-deliverable.html"
         assert any("docs/onsite-enterprise-ai-eval-practice.md#" in h for h in hrefs), (
-            f"case-studies/{hp.name} missing On-Site Playbook cross-link"
+            f"case-studies/{hp.name} missing Playbook cross-link"
         )
         assert any("docs/INDEX.md" in h for h in hrefs), f"case-studies/{hp.name} missing docs/INDEX.md link"
-        assert any("docs/templates/06-onsite-2week-sow-and-day10-handover.md" in h for h in hrefs), (
-            f"case-studies/{hp.name} missing Template 06 2-week SOW link"
-        )
         # Flagship pages whose primary standalone template is 05 (mirrors
         # STUDY_TO_TEMPLATE for the case-study-24 / case-study-25 writeups).
         expected_sub_tmpl = (
@@ -556,55 +546,9 @@ def test_built_site_study_pages_crosslink_engagement_templates() -> None:
             f"case-studies/{hp.name} missing template {expected_sub_tmpl}"
         )
 
-    audit_hp = SITE_DIR / "audit.html"
-    _, audit_hrefs, _ = _extract_html_ids_and_hrefs(audit_hp)
-    assert "audit-sow.html" in audit_hrefs
-    assert "audit-sample-deliverable.html" in audit_hrefs
-    assert "proof-matrix.html" in audit_hrefs
-    assert any("docs/onsite-enterprise-ai-eval-practice.md" in h for h in audit_hrefs)
-    assert any("docs/INDEX.md" in h for h in audit_hrefs)
-    for tmpl in EXPECTED_TEMPLATES:
-        assert any(f"docs/templates/{tmpl}" in h for h in audit_hrefs), f"audit.html missing {tmpl}"
-    for slug in top_studies:
-        assert f"{slug}.html" in audit_hrefs, f"audit.html missing case study link {slug}.html"
-    for hp in sorted((SITE_DIR / "case-studies").glob("*.html")):
-        assert f"case-studies/{hp.name}" in audit_hrefs, f"audit.html missing flagship link case-studies/{hp.name}"
-
-    expected_sow_studies = (
-        "eval-pipeline-production.html",
-        "meta-mcp-tool-discovery-firewall.html",
-        "multi-provider-quota-routing.html",
-        "coordinate-ruler-perceptual-gate.html",
-        "test-suite-production-ledger-pollution-gate.html",
-        "case-studies/streaming-voice-vision-taint-a11y-verification.html",
-    )
-    expected_sample_studies = (
-        "eval-pipeline-production.html",
-        "judge-prompt-variant-comparison.html",
-        "meta-mcp-tool-discovery-firewall.html",
-        "vlm-computer-use-grounding.html",
-        "multi-provider-quota-routing.html",
-        "coordinate-ruler-perceptual-gate.html",
-        "silent-gateway-quota-rot-and-canary-failover.html",
-        "test-suite-production-ledger-pollution-gate.html",
-        "case-studies/streaming-voice-vision-taint-a11y-verification.html",
-    )
-    for page_name, req_studies in (
-        ("audit-sow.html", expected_sow_studies),
-        ("audit-sample-deliverable.html", expected_sample_studies),
-    ):
-        _, p_hrefs, _ = _extract_html_ids_and_hrefs(SITE_DIR / page_name)
-        assert any("audit.html#onsite-practice" in h for h in p_hrefs), f"{page_name} missing audit.html#onsite-practice"
-        assert any("docs/onsite-enterprise-ai-eval-practice.md" in h for h in p_hrefs), f"{page_name} missing Master Playbook link"
-        assert any("docs/INDEX.md" in h for h in p_hrefs), f"{page_name} missing docs/INDEX.md link"
-        for tmpl in EXPECTED_TEMPLATES:
-            assert any(f"docs/templates/{tmpl}" in h for h in p_hrefs), f"{page_name} missing {tmpl}"
-        for st_ref in req_studies:
-            assert st_ref in p_hrefs, f"{page_name} missing proving study link {st_ref}"
-
     for page_name in ("proof-matrix.html", "agent-index.html", "recruiter-pack.html", "interview-mode.html", "architecture.html"):
         _, p_hrefs, _ = _extract_html_ids_and_hrefs(SITE_DIR / page_name)
-        assert any("audit.html#onsite-practice" in h for h in p_hrefs), f"{page_name} missing audit.html#onsite-practice"
+        assert "oss-tools-hub.html" in p_hrefs, f"{page_name} missing oss-tools-hub.html link"
         assert any("docs/INDEX.md" in h for h in p_hrefs), f"{page_name} missing docs/INDEX.md link"
         if page_name in ("recruiter-pack.html", "interview-mode.html", "architecture.html"):
             assert any("docs/onsite-enterprise-ai-eval-practice.md" in h for h in p_hrefs), (
@@ -614,7 +558,7 @@ def test_built_site_study_pages_crosslink_engagement_templates() -> None:
     assert "coordinate-ruler-perceptual-gate.html" in arch_hrefs, "architecture.html missing CS 16 CUA Ruler link"
 
     _, idx_hrefs, _ = _extract_html_ids_and_hrefs(SITE_DIR / "index.html")
-    assert "audit.html#onsite-practice" in idx_hrefs, "index.html missing audit.html#onsite-practice CTA link"
+    assert "oss-tools-hub.html" in idx_hrefs, "index.html missing oss-tools-hub.html CTA link"
 
     for feed_name in ("llms.txt", "llms-full.txt"):
         ft = (SITE_DIR / feed_name).read_text(encoding="utf-8")

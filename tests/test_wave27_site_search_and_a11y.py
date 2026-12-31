@@ -34,7 +34,6 @@ MOUNTED_PAGES = [
     "agent-safety-lab.html",
     "release-gate-sim.html",
     "playground.html",
-    "audit.html",
     "recruiter-pack.html",
 ]
 
@@ -47,10 +46,9 @@ REQUIRED_FLAGSHIP_HREFS = [
     "agent-safety-lab.html",
     "release-gate-sim.html",
     "playground.html",
-    "audit.html",
     "recruiter-pack.html",
-    "audit-scope-estimator.html",
-    "audit-sow.html",
+    "oss-tools-hub.html",
+    "eval-reproduction-guide.html",
 ]
 
 RFC1918_RE = re.compile(

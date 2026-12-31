@@ -304,12 +304,12 @@ def test_live_site_census_floor():
 
 def test_live_site_graph_type_inventory():
     types = []
-    for name in ("index.html", "audit-sprint.html"):
+    for name in ("index.html",):
         text = (CAJ.DEFAULT_SITE / name).read_text(encoding="utf-8")
         for m in CAJ._LDJSON_RE.finditer(text):
             doc = json.loads(m.group(1))
             for entry in doc.get("@graph", []):
                 types.append(entry["@type"])
-    for req in ("Person", "WebSite", "CollectionPage", "ItemList", "SoftwareSourceCode", "Service", "OfferCatalog"):
+    for req in ("Person", "WebSite", "CollectionPage", "ItemList", "SoftwareSourceCode"):
         assert req in types, f"Missing {req} in @graph"
     assert types.count("VideoObject") >= 24

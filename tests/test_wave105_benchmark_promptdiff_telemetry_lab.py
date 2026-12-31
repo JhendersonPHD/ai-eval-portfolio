@@ -409,13 +409,6 @@ def test_cmdk_106_sync_print_checklist_and_minimal_additive_registrations():
         assert f'href="{href}"' in ix_text, f"index.html missing {href}"
     assert ix_text.count('data-owner-url=""') >= 2
 
-    au_text = AUDIT_HTML.read_text(encoding="utf-8")
-    for href in (
-        "print-viewport-iframe-nav-a11y-lab.html",
-        "casestudy-jsonld-atom-syndication-lab.html",
-        "benchmark-promptdiff-telemetry-lab.html",
-    ):
-        assert f'href="{href}"' in au_text, f"audit.html missing {href}"
 
     pg_text = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "benchmark-promptdiff-telemetry-lab.html" in pg_text

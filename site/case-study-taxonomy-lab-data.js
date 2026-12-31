@@ -475,8 +475,7 @@ window.CASE_STUDY_TAXONOMY_LAB_DATA = {
             "architecture.html"
           ],
           [
-            "5-Day Audit",
-            "audit.html"
+            "5-Day Audit"
           ],
           [
             "case-study-35-adversarial-guardrail-rag-eval.md",
@@ -511,16 +510,13 @@ window.CASE_STUDY_TAXONOMY_LAB_DATA = {
             "https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md"
           ],
           [
-            "5-Day Remote Audit",
-            "audit.html"
+            "5-Day Remote Audit"
           ],
           [
-            "1-Page Mutual SOW",
-            "audit-sow.html"
+            "1-Page Mutual SOW"
           ],
           [
-            "Sample Day-5 Readout",
-            "audit-sample-deliverable.html"
+            "Sample Day-5 Readout"
           ],
           [
             "Proof Matrix (CS 35)",
@@ -559,8 +555,7 @@ window.CASE_STUDY_TAXONOMY_LAB_DATA = {
             "architecture.html"
           ],
           [
-            "5-Day Audit",
-            "audit.html"
+            "5-Day Audit"
           ],
           [
             "case-study-34-citation-entailment-pareto.md",
@@ -587,16 +582,13 @@ window.CASE_STUDY_TAXONOMY_LAB_DATA = {
             "https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md"
           ],
           [
-            "5-Day Remote Audit",
-            "audit.html"
+            "5-Day Remote Audit"
           ],
           [
-            "1-Page Mutual SOW",
-            "audit-sow.html"
+            "1-Page Mutual SOW"
           ],
           [
-            "Sample Day-5 Readout",
-            "audit-sample-deliverable.html"
+            "Sample Day-5 Readout"
           ],
           [
             "Proof Matrix (CS 34)",
@@ -631,8 +623,7 @@ window.CASE_STUDY_TAXONOMY_LAB_DATA = {
             "interview-mode.html"
           ],
           [
-            "5-Day Audit",
-            "audit.html"
+            "5-Day Audit"
           ],
           [
             "Template 02 — Golden-Set Curation & Wilson CI Gate",
@@ -647,16 +638,13 @@ window.CASE_STUDY_TAXONOMY_LAB_DATA = {
             "https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix"
           ],
           [
-            "5-Day Remote AI Eval Audit",
-            "audit.html"
+            "5-Day Remote AI Eval Audit"
           ],
           [
-            "1-Page Mutual SOW",
-            "audit-sow.html"
+            "1-Page Mutual SOW"
           ],
           [
-            "Sample Day-5 Readout",
-            "audit-sample-deliverable.html"
+            "Sample Day-5 Readout"
           ],
           [
             "2-Week On-Site SOW Template",

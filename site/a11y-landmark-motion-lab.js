@@ -1033,7 +1033,7 @@
       h("tbody", null, [
         h("tr", null, [h("td", null, "L3 banner_missing / L4 contentinfo_missing"), h("td", null, "61 / 31"), h("td", null, "Ensure top-level <header>/<footer> live in <body> context, not nested inside <article>/<section>.")]),
         h("tr", null, [h("td", null, "L1 main_missing / L5 navigation_missing"), h("td", null, "23 / 27"), h("td", null, "Wrap primary workspace in a single <main> landmark and add labelled <nav aria-label>.")]),
-        h("tr", null, [h("td", null, "L6/L7 duplicate landmark labels"), h("td", null, "2 / 1"), h("td", null, "Label duplicate <nav> on index.html & audit-sprint.html; disambiguate regions on oss-tools-hub.html.")]),
+        h("tr", null, [h("td", null, "L6/L7 duplicate landmark labels"), h("td", null, "2 / 1"), h("td", null, "Label duplicate <nav> on index.html & secondary pages; disambiguate regions on oss-tools-hub.html.")]),
         h("tr", null, [h("td", null, "W130 E2_ui_pair_below_31 & E1/E3"), h("td", null, "9 / 1 / 3"), h("td", null, "Raise low-contrast border tokens (--s-border 1.28:1, --s-border-strong 2.57:1) toward 3.0:1 UI floor.")]),
         h("tr", null, [h("td", null, "svg-aria-label undeclared_svg"), h("td", null, "8"), h("td", null, "Add role='img' + accessible name or aria-hidden='true' on 8 SVGs in site/index.html.")]),
         h("tr", null, [h("td", null, "html-lang-attr A1 fragment"), h("td", null, "1"), h("td", null, "site/page.html lacks <html> root (fragment). All 88 judged full pages pass lang='en'.")])

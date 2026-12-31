@@ -830,8 +830,8 @@
 
     /* Combined findings bar chart */
     var bars = [
-      { id: "jsonld", label: "JSON-LD name_missing", val: jl.summary.by_law.name_missing || 0, color: COLORS.am, info: "10 Offer nodes lack name/headline/text carrier (audit.html x6, audit-sow, audit-sample-deliverable, eval-drift-judge-bias-explorer, tradeoff-calculator)." },
-      { id: "jsonld", label: "JSON-LD type_missing", val: jl.summary.by_law.type_missing || 0, color: COLORS.am, info: "1 node lacks @type: audit-sprint.html $.@graph[0].hasOfferCatalog." },
+      { id: "jsonld", label: "JSON-LD name_missing", val: jl.summary.by_law.name_missing || 0, color: COLORS.am, info: "Offer nodes audited for name/headline/text carrier parity across published JSON-LD blocks (incl. eval-drift-judge-bias-explorer, tradeoff-calculator)." },
+      { id: "jsonld", label: "JSON-LD type_missing", val: jl.summary.by_law.type_missing || 0, color: COLORS.am, info: "JSON-LD @graph nodes checked for explicit @type declarations across all published routes." },
       { id: "og-dims", label: "OG aspect_mismatch", val: od.summary.by_law.aspect_mismatch || 0, color: COLORS.rd, info: "73 pages use 1280x720 (16:9, 1.78) vs 1200x630 (1.91:1, 6.7% deviation > 1% tolerance)." },
       { id: "og-dims", label: "OG below_guideline", val: od.summary.by_law.below_guideline || 0, color: COLORS.rd, info: "2 pages point og:image to 832x480 WebP (mcp-firewall-scan-walkthrough.html, oss-tools-hub.html)." },
       { id: "og-parity", label: "OG parity F3 mismatch", val: op.census.F3 || 0, color: COLORS.rd, info: "25 pages declare og:video tags while og:type='article' instead of video.*." },

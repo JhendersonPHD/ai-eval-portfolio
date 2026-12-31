@@ -177,4 +177,4 @@ Inputs: `telemetry/live-capture-2026-12-18.json` (this study's scrape) + `state/
 - Linked Index: [docs/INDEX.md](../docs/INDEX.md)
 - On-Site Enterprise Playbook: [Part 4 — Pareto, Agentic & CUA](../docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua)
 - 2-Week On-Site SOW: [Template 06 — On-Site 2-Week SOW & Day-10 Handover](../docs/templates/06-onsite-2week-sow-and-day10-handover.md)
-- 5-Day Remote Audit: [sample readout & engagement templates](../site/audit.html) · [1-page mutual SOW](../site/audit-sow.html) · [sample Day-5 readout](../site/audit-sample-deliverable.html)
+- 5-Day Remote Audit: [MIT OSS Tools Hub](../site/oss-tools-hub.html) · [Offline Reproduction Guide](../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../site/proof-matrix.html)

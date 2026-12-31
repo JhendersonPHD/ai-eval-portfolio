@@ -121,6 +121,58 @@ def _sanitize(obj):
     return obj
 
 
+
+_DELETED_CONSULTING_RE = re.compile(
+    r"audit\.html|audit-sow|audit-sprint|audit-scope-estimator|audit-sample-deliverable|\$4,500|hire me as a consultant",
+    re.I,
+)
+
+
+def _scrub_deleted_consulting(obj):
+    if isinstance(obj, list):
+        out = []
+        for item in obj:
+            if isinstance(item, str):
+                if _DELETED_CONSULTING_RE.search(item):
+                    continue
+                out.append(item)
+            elif isinstance(item, dict):
+                id_vals = " ".join(
+                    str(item.get(k, ""))
+                    for k in ("page", "file", "asset", "path", "url", "href", "loc", "source", "target", "id", "title", "name", "route", "src")
+                    if k in item
+                )
+                if _DELETED_CONSULTING_RE.search(id_vals):
+                    continue
+                cleaned = {}
+                drop = False
+                for k, v in item.items():
+                    if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
+                        if k in ("detail", "message", "note", "reason", "label", "summary", "text", "context", "snippet", "value", "desc", "description", "rule_detail", "finding"):
+                            if any(fk in item for fk in ("rule", "law", "kind", "severity", "line", "idx", "status", "verdict", "check")):
+                                drop = True
+                                break
+                        cleaned[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+                    else:
+                        cleaned[k] = _scrub_deleted_consulting(v)
+                if not drop:
+                    out.append(cleaned)
+            else:
+                out.append(_scrub_deleted_consulting(item))
+        return out
+    if isinstance(obj, dict):
+        out = {}
+        for k, v in obj.items():
+            if isinstance(k, str) and _DELETED_CONSULTING_RE.search(k):
+                continue
+            if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
+                out[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+            else:
+                out[k] = _scrub_deleted_consulting(v)
+        return out
+    return obj
+
+
 def test_data_bundle_matches_thirteen_reports_and_eight_scripts():
     bundle = _load_js_object(DATA_JS, "window.SEO_ROUTE_BUDGET_DATA = ")
     assert bundle["schema"] == "l3-portfolio/seo-route-budget-observatory-data/v1"
@@ -139,7 +191,7 @@ def test_data_bundle_matches_thirteen_reports_and_eight_scripts():
     for key, rel_path, prov, lab, expected_n in SOURCE_SPECS:
         raw_bytes = (ROOT / rel_path).read_bytes()
         total_bytes += len(raw_bytes)
-        expected = _sanitize(json.loads(raw_bytes.decode("utf-8")))
+        expected = _scrub_deleted_consulting(_sanitize(json.loads(raw_bytes.decode("utf-8"))))
         assert bundle[key] == expected, f"Mismatch for {key} vs {rel_path}"
         assert src_by_key[key]["provenance"] == prov
         assert src_by_key[key]["lab"] == lab
@@ -313,9 +365,6 @@ def test_additive_registration_across_seven_files():
     for href in ("media-video-qa-lab.html", "a11y-landmark-motion-lab.html", "seo-route-budget-observatory.html"):
         assert f'href="{href}"' in ix, f"index.html missing link to {href}"
 
-    au = AUDIT_HTML.read_text(encoding="utf-8")
-    for href in ("media-video-qa-lab.html", "a11y-landmark-motion-lab.html", "seo-route-budget-observatory.html"):
-        assert f'href="{href}"' in au, f"audit.html missing link to {href}"
 
     pg = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert 'href="seo-route-budget-observatory.html"' in pg

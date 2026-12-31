@@ -42,7 +42,6 @@ import pytest
 SITE = Path(__file__).resolve().parent.parent / "site"
 CK_HTML = (SITE / "client-kit.html").read_text(encoding="utf-8")
 CK_CSS = (SITE / "client-kit.css").read_text(encoding="utf-8")
-SD_HTML = (SITE / "audit-sample-deliverable.html").read_text(encoding="utf-8")
 
 
 def _print_block(css: str) -> str:
@@ -61,11 +60,10 @@ def _print_block(css: str) -> str:
 
 
 CK_PRINT = _print_block(CK_CSS)
-SD_PRINT = _print_block(SD_HTML)
 
 
 # ------------------------------------------------------------- static pins
-@pytest.mark.parametrize("block,name", [(CK_PRINT, "client-kit.css"), (SD_PRINT, "audit-sample-deliverable.html")])
+@pytest.mark.parametrize("block,name", [(CK_PRINT, "client-kit.css")])
 def test_p1_print_color_adjust_exact(block, name):
     assert re.search(r"print-color-adjust\s*:\s*exact", block), \
         f"{name}: print fills need print-color-adjust:exact or Chrome drops them"
@@ -91,49 +89,12 @@ def test_p4_client_kit_next_step_cta():
                      CK_HTML, re.S)
     assert len(box) == 1, "exactly one next-step box"
     body = " ".join(box[0].split())
-    assert "$4,500" in body and "production" in body, \
-        "next step must name the ask and the read-only guarantee"
-
-
-def test_p5_sample_scorecard_caption():
-    assert SD_HTML.count('class="sr-scorecard-note"') == 3, "one per stack panel"
-    assert re.search(r"\.sr-scorecard-note\s*\{[^}]*font-size", SD_HTML), \
-        "screen rule must size the caption"
-    m = re.search(r"\.sr-scorecard-note\s*\{([^}]*)\}", SD_PRINT)
-    assert m and "font-size" in m.group(1), "print rule must size the caption"
-
-
-def test_p6_sample_page_numbers():
-    assert "@bottom-center" in SD_PRINT, "6-page readout needs page numbers"
-    box = SD_PRINT[SD_PRINT.index("@bottom-center"):]
-    assert "counter(page)" in box and "counter(pages)" in box
-
-
-def test_p7_sample_nav_hidden_by_element():
-    m = re.search(r"\.nav[^{]*\{[^}]*display\s*:\s*none", SD_PRINT)
-    assert m, "nav hide rule missing"
-    assert re.search(r"(^|[,\s])nav([,\s]|$)", m.group(0)), \
-        "markup is <nav>; hiding only .nav leaves the nav bar on paper"
-
-
-def test_p8_sample_print_grid_and_type_pins():
-    for sel in (r"\.sr-scorecard\s*\{[^}]*grid-template-columns\s*:\s*repeat\(4,1fr\)",
-                r"\.sr-kpi \.v\s*\{[^}]*font-size\s*:\s*15pt",
-                r"\.sr-gates\s*\{[^}]*grid-template-columns\s*:\s*1fr"):
-        assert re.search(sel, SD_PRINT), f"missing print rule: {sel}"
-    m = re.search(r"\.sr-sec-sub\s*\{([^}]*)\}", SD_PRINT)
-    assert m and "break-after:avoid" in m.group(1).replace(" ", "")
-
-
-def test_p9_sample_body_orphans_widows():
-    m = re.search(r"body\s*\{([^}]*)\}", SD_PRINT)
-    assert m, "print body rule missing"
-    assert "orphans:2" in m.group(1).replace(" ", "") and "widows:2" in m.group(1).replace(" ", "")
+    assert "run_all_benchmarks.py" in body and "offline" in body, \
+        "next step must name the offline verification command"
 
 
 def test_p10_no_dead_class():
-    for html_, block, cls in ((CK_HTML, CK_PRINT, "ck-p-stat-note"),
-                              (SD_HTML, SD_PRINT, "sr-scorecard-note")):
+    for html_, block, cls in ((CK_HTML, CK_PRINT, "ck-p-stat-note"),):
         assert html_.count(cls) >= 1, f"{cls} styled but never used"
 
 
@@ -171,22 +132,6 @@ def _print_page(br, page):
     pg.emulate_media(media="print")
     pg.wait_for_timeout(150)
     return ctx, pg
-
-
-def test_p11_sample_scorecard_is_four_tracks(live):
-    ctx, pg = _print_page(live, "audit-sample-deliverable.html")
-    try:
-        cols = pg.eval_on_selector(".sr-scorecard",
-                                   "e => getComputedStyle(e).gridTemplateColumns.split(' ').filter(Boolean).length")
-        assert cols == 4, f"4 KPIs must be 4 tracks on paper, got {cols}"
-        fs = pg.eval_on_selector(".sr-kpi .v", "e => parseFloat(getComputedStyle(e).fontSize)")
-        assert 19 <= fs <= 21, f"KPI value should print ~15pt/20px, got {fs}px"
-        note = pg.eval_on_selector(".sr-scorecard-note", "e => getComputedStyle(e).fontSize")
-        assert float(note[:-2]) <= 11.5, f"caption must be small print, got {note}"
-        nav_visible = pg.eval_on_selector("nav", "e => getComputedStyle(e).display")
-        assert nav_visible == "none", "nav must not print"
-    finally:
-        ctx.close()
 
 
 def test_p12_client_kit_prints_two_pages(live):

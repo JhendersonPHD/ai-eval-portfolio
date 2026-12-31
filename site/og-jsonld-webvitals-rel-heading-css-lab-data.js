@@ -244,9 +244,21 @@ window.OG_JSONLD_WEBVITALS_REL_HEADING_CSS_DATA = {
       "videos.html"
     ],
     "duration_probe_nodes": [
-      { "label": "Hook Clip (PT12S)", "iso": "PT12S", "seconds": 12 },
-      { "label": "Explainer (PT30S)", "iso": "PT30S", "seconds": 30 },
-      { "label": "Intro Reel (PT97S)", "iso": "PT1M37S", "seconds": 97 }
+      {
+        "label": "Hook Clip (PT12S)",
+        "iso": "PT12S",
+        "seconds": 12
+      },
+      {
+        "label": "Explainer (PT30S)",
+        "iso": "PT30S",
+        "seconds": 30
+      },
+      {
+        "label": "Intro Reel (PT97S)",
+        "iso": "PT1M37S",
+        "seconds": 97
+      }
     ]
   },
   "webvitals": {
@@ -266,36 +278,264 @@ window.OG_JSONLD_WEBVITALS_REL_HEADING_CSS_DATA = {
       "ratchet_margin": 0.1
     },
     "categories": [
-      { "resourceType": "document", "max_kb": 263, "ratchet_kb": 290, "default_kb": null, "note": "Page HTML document bytes (peak: index.html)" },
-      { "resourceType": "stylesheet", "max_kb": 204, "ratchet_kb": 225, "default_kb": null, "note": "Eager CSS bytes (peak: index.html)" },
-      { "resourceType": "script", "max_kb": 492, "ratchet_kb": 542, "default_kb": 125, "note": "Eager JS bytes (peak: seo-route-budget-observatory.html)" },
-      { "resourceType": "image", "max_kb": 543, "ratchet_kb": 598, "default_kb": null, "note": "Eager above-fold images (peak: index.html)" },
-      { "resourceType": "media", "max_kb": 0, "ratchet_kb": 0, "default_kb": null, "note": "0 KiB eager media (preload=none enforced site-wide)" },
-      { "resourceType": "font", "max_kb": 0, "ratchet_kb": 0, "default_kb": null, "note": "0 KiB webfont bloat (system font stack)" },
-      { "resourceType": "other", "max_kb": 0, "ratchet_kb": 0, "default_kb": null, "note": "0 KiB unclassified eager payloads" },
-      { "resourceType": "total", "max_kb": 1269, "ratchet_kb": 1396, "default_kb": 300, "note": "Full eager navigation transfer (peak: index.html)" }
+      {
+        "resourceType": "document",
+        "max_kb": 263,
+        "ratchet_kb": 290,
+        "default_kb": null,
+        "note": "Page HTML document bytes (peak: index.html)"
+      },
+      {
+        "resourceType": "stylesheet",
+        "max_kb": 204,
+        "ratchet_kb": 225,
+        "default_kb": null,
+        "note": "Eager CSS bytes (peak: index.html)"
+      },
+      {
+        "resourceType": "script",
+        "max_kb": 492,
+        "ratchet_kb": 542,
+        "default_kb": 125,
+        "note": "Eager JS bytes (peak: seo-route-budget-observatory.html)"
+      },
+      {
+        "resourceType": "image",
+        "max_kb": 543,
+        "ratchet_kb": 598,
+        "default_kb": null,
+        "note": "Eager above-fold images (peak: index.html)"
+      },
+      {
+        "resourceType": "media",
+        "max_kb": 0,
+        "ratchet_kb": 0,
+        "default_kb": null,
+        "note": "0 KiB eager media (preload=none enforced site-wide)"
+      },
+      {
+        "resourceType": "font",
+        "max_kb": 0,
+        "ratchet_kb": 0,
+        "default_kb": null,
+        "note": "0 KiB webfont bloat (system font stack)"
+      },
+      {
+        "resourceType": "other",
+        "max_kb": 0,
+        "ratchet_kb": 0,
+        "default_kb": null,
+        "note": "0 KiB unclassified eager payloads"
+      },
+      {
+        "resourceType": "total",
+        "max_kb": 1269,
+        "ratchet_kb": 1396,
+        "default_kb": 300,
+        "note": "Full eager navigation transfer (peak: index.html)"
+      }
     ],
     "pages": [
-      { "page": "index.html", "doc": 263, "css": 204, "js": 261, "img": 543, "total": 1269, "tp": 1, "group": "over" },
-      { "page": "otel-genai-trace-silent-zombie.html", "doc": 27, "css": 115, "js": 422, "img": 97, "total": 660, "tp": 1, "group": "over" },
-      { "page": "videos.html", "doc": 194, "css": 27, "js": 110, "img": 254, "total": 584, "tp": 1, "group": "over" },
-      { "page": "seo-route-budget-observatory.html", "doc": 30, "css": 31, "js": 492, "img": 0, "total": 553, "tp": 1, "group": "over" },
-      { "page": "jsonld-social-schema-lab.html", "doc": 27, "css": 29, "js": 406, "img": 0, "total": 460, "tp": 1, "group": "over" },
-      { "page": "a11y-landmark-motion-lab.html", "doc": 33, "css": 32, "js": 373, "img": 0, "total": 438, "tp": 1, "group": "over" },
-      { "page": "oss-tools-hub.html", "doc": 183, "css": 118, "js": 68, "img": 26, "total": 394, "tp": 1, "group": "over" },
-      { "page": "cli-mobile-telemetry-lab.html", "doc": 30, "css": 30, "js": 317, "img": 0, "total": 376, "tp": 1, "group": "over" },
-      { "page": "web-governance-eval-lab.html", "doc": 33, "css": 33, "js": 296, "img": 0, "total": 362, "tp": 1, "group": "over" },
-      { "page": "semantic-html-csp-lab.html", "doc": 33, "css": 32, "js": 295, "img": 0, "total": 359, "tp": 1, "group": "over" },
-      { "page": "playground.html", "doc": 133, "css": 124, "js": 100, "img": 0, "total": 356, "tp": 1, "group": "over" },
-      { "page": "adversarial-guardrail-rag-eval.html", "doc": 13, "css": 106, "js": 106, "img": 109, "total": 332, "tp": 1, "group": "over" },
-      { "page": "eval-drift-judge-bias-explorer.html", "doc": 13, "css": 198, "js": 121, "img": 0, "total": 330, "tp": 1, "group": "over" },
-      { "page": "visual-qa-viewport-lab.html", "doc": 34, "css": 30, "js": 264, "img": 0, "total": 328, "tp": 1, "group": "over" },
-      { "page": "asset-budget-citation-lab.html", "doc": 31, "css": 32, "js": 254, "img": 0, "total": 316, "tp": 1, "group": "over" },
-      { "page": "case-study-taxonomy-lab.html", "doc": 33, "css": 32, "js": 252, "img": 0, "total": 316, "tp": 1, "group": "over" },
-      { "page": "decoy-roster-identity-gate.html", "doc": 33, "css": 101, "js": 0, "img": 0, "total": 134, "tp": 1, "group": "clean" },
-      { "page": "multi-provider-quota-routing.html", "doc": 32, "css": 101, "js": 0, "img": 0, "total": 133, "tp": 1, "group": "clean" },
-      { "page": "rag-fuzz-playground.html", "doc": 6, "css": 107, "js": 22, "img": 0, "total": 133, "tp": 1, "group": "clean" },
-      { "page": "judge-prompt-variant-matrix.html", "doc": 31, "css": 101, "js": 0, "img": 0, "total": 131, "tp": 1, "group": "clean" }
+      {
+        "page": "index.html",
+        "doc": 263,
+        "css": 204,
+        "js": 261,
+        "img": 543,
+        "total": 1269,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "otel-genai-trace-silent-zombie.html",
+        "doc": 27,
+        "css": 115,
+        "js": 422,
+        "img": 97,
+        "total": 660,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "videos.html",
+        "doc": 194,
+        "css": 27,
+        "js": 110,
+        "img": 254,
+        "total": 584,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "seo-route-budget-observatory.html",
+        "doc": 30,
+        "css": 31,
+        "js": 492,
+        "img": 0,
+        "total": 553,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "jsonld-social-schema-lab.html",
+        "doc": 27,
+        "css": 29,
+        "js": 406,
+        "img": 0,
+        "total": 460,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "a11y-landmark-motion-lab.html",
+        "doc": 33,
+        "css": 32,
+        "js": 373,
+        "img": 0,
+        "total": 438,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "oss-tools-hub.html",
+        "doc": 183,
+        "css": 118,
+        "js": 68,
+        "img": 26,
+        "total": 394,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "cli-mobile-telemetry-lab.html",
+        "doc": 30,
+        "css": 30,
+        "js": 317,
+        "img": 0,
+        "total": 376,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "web-governance-eval-lab.html",
+        "doc": 33,
+        "css": 33,
+        "js": 296,
+        "img": 0,
+        "total": 362,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "semantic-html-csp-lab.html",
+        "doc": 33,
+        "css": 32,
+        "js": 295,
+        "img": 0,
+        "total": 359,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "playground.html",
+        "doc": 133,
+        "css": 124,
+        "js": 100,
+        "img": 0,
+        "total": 356,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "adversarial-guardrail-rag-eval.html",
+        "doc": 13,
+        "css": 106,
+        "js": 106,
+        "img": 109,
+        "total": 332,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "eval-drift-judge-bias-explorer.html",
+        "doc": 13,
+        "css": 198,
+        "js": 121,
+        "img": 0,
+        "total": 330,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "visual-qa-viewport-lab.html",
+        "doc": 34,
+        "css": 30,
+        "js": 264,
+        "img": 0,
+        "total": 328,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "asset-budget-citation-lab.html",
+        "doc": 31,
+        "css": 32,
+        "js": 254,
+        "img": 0,
+        "total": 316,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "case-study-taxonomy-lab.html",
+        "doc": 33,
+        "css": 32,
+        "js": 252,
+        "img": 0,
+        "total": 316,
+        "tp": 1,
+        "group": "over"
+      },
+      {
+        "page": "decoy-roster-identity-gate.html",
+        "doc": 33,
+        "css": 101,
+        "js": 0,
+        "img": 0,
+        "total": 134,
+        "tp": 1,
+        "group": "clean"
+      },
+      {
+        "page": "multi-provider-quota-routing.html",
+        "doc": 32,
+        "css": 101,
+        "js": 0,
+        "img": 0,
+        "total": 133,
+        "tp": 1,
+        "group": "clean"
+      },
+      {
+        "page": "rag-fuzz-playground.html",
+        "doc": 6,
+        "css": 107,
+        "js": 22,
+        "img": 0,
+        "total": 133,
+        "tp": 1,
+        "group": "clean"
+      },
+      {
+        "page": "judge-prompt-variant-matrix.html",
+        "doc": 31,
+        "css": 101,
+        "js": 0,
+        "img": 0,
+        "total": 131,
+        "tp": 1,
+        "group": "clean"
+      }
     ]
   },
   "rel_heading": {
@@ -317,44 +557,155 @@ window.OG_JSONLD_WEBVITALS_REL_HEADING_CSS_DATA = {
       "clean": true
     },
     "rel_laws": [
-      { "code": "E1", "name": "blank_neither_keyword", "severity": "error", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "target=_blank carries neither noopener nor noreferrer (tabnabbing vector)." },
-      { "code": "E2", "name": "rel_duplicate_token", "severity": "error", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "Duplicate rel token multiset (e.g. rel=\"noopener noopener\") hides authoring intent." },
-      { "code": "A1", "name": "noopener_only", "severity": "advisory", "live_hits": 213, "provenance": "Live site-audit (W337, 36 pages)", "detail": "window.opener is severed, but Referer header still leaks page path to third-party origins." },
-      { "code": "A2", "name": "noreferrer_only", "severity": "advisory", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "Spec-safe (noreferrer implies noopener), tracked separately from literal noopener pairs." },
-      { "code": "A3", "name": "rel_token_case", "severity": "advisory", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "Non-lowercase rel token casing (works per WHATWG, non-canonical house style)." }
+      {
+        "code": "E1",
+        "name": "blank_neither_keyword",
+        "severity": "error",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "target=_blank carries neither noopener nor noreferrer (tabnabbing vector)."
+      },
+      {
+        "code": "E2",
+        "name": "rel_duplicate_token",
+        "severity": "error",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "Duplicate rel token multiset (e.g. rel=\"noopener noopener\") hides authoring intent."
+      },
+      {
+        "code": "A1",
+        "name": "noopener_only",
+        "severity": "advisory",
+        "live_hits": 213,
+        "provenance": "Live site-audit (W337, 36 pages)",
+        "detail": "window.opener is severed, but Referer header still leaks page path to third-party origins."
+      },
+      {
+        "code": "A2",
+        "name": "noreferrer_only",
+        "severity": "advisory",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "Spec-safe (noreferrer implies noopener), tracked separately from literal noopener pairs."
+      },
+      {
+        "code": "A3",
+        "name": "rel_token_case",
+        "severity": "advisory",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "Non-lowercase rel token casing (works per WHATWG, non-canonical house style)."
+      }
     ],
     "top_blank_pages": [
-      { "page": "proof-matrix.html", "anchors": 150, "blank": 33, "external_plain": 0 },
-      { "page": "index.html", "anchors": 317, "blank": 21, "external_plain": 0 },
-      { "page": "audit.html", "anchors": 110, "blank": 12, "external_plain": 0 },
-      { "page": "audit-sample-deliverable.html", "anchors": 38, "blank": 10, "external_plain": 0 },
-      { "page": "audit-sow.html", "anchors": 31, "blank": 9, "external_plain": 0 },
-      { "page": "agent-index.html", "anchors": 60, "blank": 8, "external_plain": 2 },
-      { "page": "interview-mode.html", "anchors": 62, "blank": 8, "external_plain": 0 },
-      { "page": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html", "anchors": 28, "blank": 5, "external_plain": 0 },
-      { "page": "meta-mcp-tool-discovery-firewall.html", "anchors": 17, "blank": 5, "external_plain": 0 },
-      { "page": "case-studies/qwen4-3toad-mtp-cache-agent914.html", "anchors": 31, "blank": 4, "external_plain": 0 },
-      { "page": "case-studies/rdna4-moe-speculative-inference-failover.html", "anchors": 26, "blank": 4, "external_plain": 0 },
-      { "page": "coordinate-ruler-perceptual-gate.html", "anchors": 16, "blank": 4, "external_plain": 0 }
+      {
+        "page": "proof-matrix.html",
+        "anchors": 150,
+        "blank": 33,
+        "external_plain": 0
+      },
+      {
+        "page": "index.html",
+        "anchors": 317,
+        "blank": 21,
+        "external_plain": 0
+      },
+      {
+        "page": "agent-index.html",
+        "anchors": 60,
+        "blank": 8,
+        "external_plain": 2
+      },
+      {
+        "page": "interview-mode.html",
+        "anchors": 62,
+        "blank": 8,
+        "external_plain": 0
+      },
+      {
+        "page": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
+        "anchors": 28,
+        "blank": 5,
+        "external_plain": 0
+      },
+      {
+        "page": "meta-mcp-tool-discovery-firewall.html",
+        "anchors": 17,
+        "blank": 5,
+        "external_plain": 0
+      },
+      {
+        "page": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
+        "anchors": 31,
+        "blank": 4,
+        "external_plain": 0
+      },
+      {
+        "page": "case-studies/rdna4-moe-speculative-inference-failover.html",
+        "anchors": 26,
+        "blank": 4,
+        "external_plain": 0
+      },
+      {
+        "page": "coordinate-ruler-perceptual-gate.html",
+        "anchors": 16,
+        "blank": 4,
+        "external_plain": 0
+      }
     ],
     "heading_summary": {
       "files": 141,
       "files_with_jumps": 2,
       "jumps": 2,
       "no_h1_files": 4,
-      "levels_never_used": [6]
+      "levels_never_used": [
+        6
+      ]
     },
     "level_usage": [
-      { "level": "h1", "files": 137 },
-      { "level": "h2", "files": 134 },
-      { "level": "h3", "files": 104 },
-      { "level": "h4", "files": 5 },
-      { "level": "h5", "files": 2 },
-      { "level": "h6", "files": 0 }
+      {
+        "level": "h1",
+        "files": 137
+      },
+      {
+        "level": "h2",
+        "files": 134
+      },
+      {
+        "level": "h3",
+        "files": 104
+      },
+      {
+        "level": "h4",
+        "files": 5
+      },
+      {
+        "level": "h5",
+        "files": 2
+      },
+      {
+        "level": "h6",
+        "files": 0
+      }
     ],
     "heading_jumps": [
-      { "file": "multi-agent-falsification-gates.html", "pair": "h1->h3", "line": 94, "headings": 21, "text": "Interactive - the claim-vs-verifier evidence graph", "absent": "h5, h6" },
-      { "file": "rag-fuzz-multiturn-demo.html", "pair": "h1->h3", "line": 97, "headings": 10, "text": "The fuzz bench WARN / rc 1", "absent": "h2, h6" }
+      {
+        "file": "multi-agent-falsification-gates.html",
+        "pair": "h1->h3",
+        "line": 94,
+        "headings": 21,
+        "text": "Interactive - the claim-vs-verifier evidence graph",
+        "absent": "h5, h6"
+      },
+      {
+        "file": "rag-fuzz-multiturn-demo.html",
+        "pair": "h1->h3",
+        "line": 97,
+        "headings": 10,
+        "text": "The fuzz bench WARN / rc 1",
+        "absent": "h2, h6"
+      }
     ],
     "no_h1_files": [
       "h3-seam-lipsync-explorer.html",
@@ -381,50 +732,276 @@ window.OG_JSONLD_WEBVITALS_REL_HEADING_CSS_DATA = {
       "clean": true
     },
     "laws": [
-      { "code": "F1", "name": "dangling_no_fallback", "severity": "error", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "var(--x) declared on no surface and carrying no fallback -> invalid at computed-value time." },
-      { "code": "F2", "name": "conditional_scope_gap", "severity": "error", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "Token declared only inside @media/@supports/@container while referenced unconditionally outside." },
-      { "code": "A1", "name": "resolved_cross_file", "severity": "advisory", "live_hits": 726, "provenance": "Live site-audit (W338, 17 sheets)", "detail": "Reference satisfied only by another CSS file (silent co-load order dependency)." },
-      { "code": "A2", "name": "declared_outside_css", "severity": "advisory", "live_hits": 10, "provenance": "Live site-audit (W338, 3 sheets)", "detail": "Reference satisfied only by HTML style= attribute or JS setProperty (runtime coupling)." },
-      { "code": "A3", "name": "fallback_only", "severity": "advisory", "live_hits": 0, "provenance": "Synthetic contract probe (0 live)", "detail": "Dangling CSS var carrying a fallback value (renders fallback, never design token)." }
+      {
+        "code": "F1",
+        "name": "dangling_no_fallback",
+        "severity": "error",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "var(--x) declared on no surface and carrying no fallback -> invalid at computed-value time."
+      },
+      {
+        "code": "F2",
+        "name": "conditional_scope_gap",
+        "severity": "error",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "Token declared only inside @media/@supports/@container while referenced unconditionally outside."
+      },
+      {
+        "code": "A1",
+        "name": "resolved_cross_file",
+        "severity": "advisory",
+        "live_hits": 726,
+        "provenance": "Live site-audit (W338, 17 sheets)",
+        "detail": "Reference satisfied only by another CSS file (silent co-load order dependency)."
+      },
+      {
+        "code": "A2",
+        "name": "declared_outside_css",
+        "severity": "advisory",
+        "live_hits": 10,
+        "provenance": "Live site-audit (W338, 3 sheets)",
+        "detail": "Reference satisfied only by HTML style= attribute or JS setProperty (runtime coupling)."
+      },
+      {
+        "code": "A3",
+        "name": "fallback_only",
+        "severity": "advisory",
+        "live_hits": 0,
+        "provenance": "Synthetic contract probe (0 live)",
+        "detail": "Dangling CSS var carrying a fallback value (renders fallback, never design token)."
+      }
     ],
     "cross_file_sheets": [
-      { "file": "meta-mcp-firewall-sim.css", "declared": 0, "referenced": 15, "local": 0, "cross_file": 114, "outside_css": 0 },
-      { "file": "playground.css", "declared": 0, "referenced": 17, "local": 0, "cross_file": 110, "outside_css": 0 },
-      { "file": "ot-span.css", "declared": 1, "referenced": 16, "local": 1, "cross_file": 105, "outside_css": 0 },
-      { "file": "edb.css", "declared": 0, "referenced": 10, "local": 0, "cross_file": 66, "outside_css": 1 },
-      { "file": "gf-atk.css", "declared": 0, "referenced": 12, "local": 0, "cross_file": 58, "outside_css": 2 },
-      { "file": "oss-suite-launcher.css", "declared": 0, "referenced": 13, "local": 0, "cross_file": 52, "outside_css": 0 },
-      { "file": "rag-fuzz-playground.css", "declared": 0, "referenced": 10, "local": 0, "cross_file": 47, "outside_css": 0 },
-      { "file": "h3t.css", "declared": 0, "referenced": 13, "local": 0, "cross_file": 45, "outside_css": 0 },
-      { "file": "ztb.css", "declared": 0, "referenced": 11, "local": 0, "cross_file": 31, "outside_css": 0 },
-      { "file": "hglt.css", "declared": 0, "referenced": 11, "local": 0, "cross_file": 27, "outside_css": 0 },
-      { "file": "azt-card.css", "declared": 1, "referenced": 12, "local": 3, "cross_file": 18, "outside_css": 0 },
-      { "file": "joc.css", "declared": 0, "referenced": 7, "local": 0, "cross_file": 17, "outside_css": 0 }
+      {
+        "file": "meta-mcp-firewall-sim.css",
+        "declared": 0,
+        "referenced": 15,
+        "local": 0,
+        "cross_file": 114,
+        "outside_css": 0
+      },
+      {
+        "file": "playground.css",
+        "declared": 0,
+        "referenced": 17,
+        "local": 0,
+        "cross_file": 110,
+        "outside_css": 0
+      },
+      {
+        "file": "ot-span.css",
+        "declared": 1,
+        "referenced": 16,
+        "local": 1,
+        "cross_file": 105,
+        "outside_css": 0
+      },
+      {
+        "file": "edb.css",
+        "declared": 0,
+        "referenced": 10,
+        "local": 0,
+        "cross_file": 66,
+        "outside_css": 1
+      },
+      {
+        "file": "gf-atk.css",
+        "declared": 0,
+        "referenced": 12,
+        "local": 0,
+        "cross_file": 58,
+        "outside_css": 2
+      },
+      {
+        "file": "oss-suite-launcher.css",
+        "declared": 0,
+        "referenced": 13,
+        "local": 0,
+        "cross_file": 52,
+        "outside_css": 0
+      },
+      {
+        "file": "rag-fuzz-playground.css",
+        "declared": 0,
+        "referenced": 10,
+        "local": 0,
+        "cross_file": 47,
+        "outside_css": 0
+      },
+      {
+        "file": "h3t.css",
+        "declared": 0,
+        "referenced": 13,
+        "local": 0,
+        "cross_file": 45,
+        "outside_css": 0
+      },
+      {
+        "file": "ztb.css",
+        "declared": 0,
+        "referenced": 11,
+        "local": 0,
+        "cross_file": 31,
+        "outside_css": 0
+      },
+      {
+        "file": "hglt.css",
+        "declared": 0,
+        "referenced": 11,
+        "local": 0,
+        "cross_file": 27,
+        "outside_css": 0
+      },
+      {
+        "file": "azt-card.css",
+        "declared": 1,
+        "referenced": 12,
+        "local": 3,
+        "cross_file": 18,
+        "outside_css": 0
+      },
+      {
+        "file": "joc.css",
+        "declared": 0,
+        "referenced": 7,
+        "local": 0,
+        "cross_file": 17,
+        "outside_css": 0
+      }
     ],
     "outside_css_refs": [
-      { "file": "landing.css", "token": "--gx", "line": 312, "detail": "Resolved via inline HTML/JS cursor coordinate setProperty." },
-      { "file": "landing.css", "token": "--gy", "line": 312, "detail": "Resolved via inline HTML/JS cursor coordinate setProperty." },
-      { "file": "landing.css", "token": "--span", "line": 502, "detail": "Resolved via HTML grid-item inline style attribute." },
-      { "file": "landing.css", "token": "--rspan", "line": 502, "detail": "Resolved via HTML grid-item inline style attribute." },
-      { "file": "landing.css", "token": "--w", "line": 1177, "detail": "Resolved via HTML metric-bar width inline style attribute." },
-      { "file": "eval-monitor-studio.css", "token": "--ems-stage-w", "line": 1202, "detail": "Resolved via JS stage-width runtime setProperty." },
-      { "file": "eval-monitor-studio.css", "token": "--ems-stage-delay", "line": 1208, "detail": "Resolved via JS stagger-delay runtime setProperty." },
-      { "file": "gf-atk.css", "token": "--bad", "line": 43, "detail": "2 sites resolved via HTML style block color token." },
-      { "file": "edb.css", "token": "--bad", "line": 65, "detail": "1 site resolved via HTML style block color token." }
+      {
+        "file": "landing.css",
+        "token": "--gx",
+        "line": 312,
+        "detail": "Resolved via inline HTML/JS cursor coordinate setProperty."
+      },
+      {
+        "file": "landing.css",
+        "token": "--gy",
+        "line": 312,
+        "detail": "Resolved via inline HTML/JS cursor coordinate setProperty."
+      },
+      {
+        "file": "landing.css",
+        "token": "--span",
+        "line": 502,
+        "detail": "Resolved via HTML grid-item inline style attribute."
+      },
+      {
+        "file": "landing.css",
+        "token": "--rspan",
+        "line": 502,
+        "detail": "Resolved via HTML grid-item inline style attribute."
+      },
+      {
+        "file": "landing.css",
+        "token": "--w",
+        "line": 1177,
+        "detail": "Resolved via HTML metric-bar width inline style attribute."
+      },
+      {
+        "file": "eval-monitor-studio.css",
+        "token": "--ems-stage-w",
+        "line": 1202,
+        "detail": "Resolved via JS stage-width runtime setProperty."
+      },
+      {
+        "file": "eval-monitor-studio.css",
+        "token": "--ems-stage-delay",
+        "line": 1208,
+        "detail": "Resolved via JS stagger-delay runtime setProperty."
+      },
+      {
+        "file": "gf-atk.css",
+        "token": "--bad",
+        "line": 43,
+        "detail": "2 sites resolved via HTML style block color token."
+      },
+      {
+        "file": "edb.css",
+        "token": "--bad",
+        "line": 65,
+        "detail": "1 site resolved via HTML style block color token."
+      }
     ],
     "dead_tokens": [
-      { "token": "--cyan", "files": 1, "sample_location": "client-kit.css:278", "detail": "Declared in CSS, 0 var(--cyan) references across all 77 CSS files." },
-      { "token": "--ksl-bg", "files": 1, "sample_location": "kv-slo-cliff.css:9,15", "detail": "Declared twice in kv-slo-cliff.css, 0 CSS var() consumers." },
-      { "token": "--l-glow-em", "files": 1, "sample_location": "landing.css:39,63", "detail": "Declared in light/dark landing.css blocks, 0 CSS var() consumers." },
-      { "token": "--primary", "files": 38, "sample_location": "38 lab sheets (e.g. videos-hub.css:563)", "detail": "Legacy print/accent alias declared in 38 stylesheets with 0 CSS var(--primary) calls." }
+      {
+        "token": "--cyan",
+        "files": 1,
+        "sample_location": "client-kit.css:278",
+        "detail": "Declared in CSS, 0 var(--cyan) references across all 77 CSS files."
+      },
+      {
+        "token": "--ksl-bg",
+        "files": 1,
+        "sample_location": "kv-slo-cliff.css:9,15",
+        "detail": "Declared twice in kv-slo-cliff.css, 0 CSS var() consumers."
+      },
+      {
+        "token": "--l-glow-em",
+        "files": 1,
+        "sample_location": "landing.css:39,63",
+        "detail": "Declared in light/dark landing.css blocks, 0 CSS var() consumers."
+      },
+      {
+        "token": "--primary",
+        "files": 38,
+        "sample_location": "38 lab sheets (e.g. videos-hub.css:563)",
+        "detail": "Legacy print/accent alias declared in 38 stylesheets with 0 CSS var(--primary) calls."
+      }
     ],
     "top_local_sheets": [
-      { "file": "landing.css", "declared": 37, "referenced": 42, "local": 747, "cross_file": 1, "outside_css": 5 },
-      { "file": "eval-monitor-studio.css", "declared": 23, "referenced": 25, "local": 272, "cross_file": 0, "outside_css": 2 },
-      { "file": "calibration-pareto-lab.css", "declared": 24, "referenced": 23, "local": 196, "cross_file": 0, "outside_css": 0 },
-      { "file": "client-kit.css", "declared": 24, "referenced": 22, "local": 179, "cross_file": 0, "outside_css": 0 },
-      { "file": "asset-budget-citation-lab.css", "declared": 23, "referenced": 22, "local": 174, "cross_file": 0, "outside_css": 0 },
-      { "file": "static-site-observatory.css", "declared": 23, "referenced": 22, "local": 174, "cross_file": 0, "outside_css": 0 }
+      {
+        "file": "landing.css",
+        "declared": 37,
+        "referenced": 42,
+        "local": 747,
+        "cross_file": 1,
+        "outside_css": 5
+      },
+      {
+        "file": "eval-monitor-studio.css",
+        "declared": 23,
+        "referenced": 25,
+        "local": 272,
+        "cross_file": 0,
+        "outside_css": 2
+      },
+      {
+        "file": "calibration-pareto-lab.css",
+        "declared": 24,
+        "referenced": 23,
+        "local": 196,
+        "cross_file": 0,
+        "outside_css": 0
+      },
+      {
+        "file": "client-kit.css",
+        "declared": 24,
+        "referenced": 22,
+        "local": 179,
+        "cross_file": 0,
+        "outside_css": 0
+      },
+      {
+        "file": "asset-budget-citation-lab.css",
+        "declared": 23,
+        "referenced": 22,
+        "local": 174,
+        "cross_file": 0,
+        "outside_css": 0
+      },
+      {
+        "file": "static-site-observatory.css",
+        "declared": 23,
+        "referenced": 22,
+        "local": 174,
+        "cross_file": 0,
+        "outside_css": 0
+      }
     ]
   }
 };

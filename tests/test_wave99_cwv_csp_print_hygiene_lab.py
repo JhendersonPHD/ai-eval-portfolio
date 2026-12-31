@@ -315,13 +315,6 @@ def test_cmd_k_sync_103_and_all_7_additive_registrations():
         assert f'href="{href}"' in idx_html, f"Missing {href} in index.html"
     assert idx_html.count('data-owner-url=""') >= 2
 
-    aud_html = AUDIT_HTML.read_text(encoding="utf-8")
-    for href in (
-        "svg-picture-zindex-a11y-lab.html",
-        "calibration-pareto-safety-eval-lab.html",
-        "cwv-csp-print-hygiene-lab.html",
-    ):
-        assert f'href="{href}"' in aud_html, f"Missing {href} in audit.html"
 
     pg_text = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "cwv-csp-print-hygiene-lab.html" in pg_text

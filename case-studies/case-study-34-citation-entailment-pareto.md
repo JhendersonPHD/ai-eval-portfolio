@@ -158,4 +158,4 @@ the harness regenerates them byte-identically), `test_citation_entailment_bench.
 - Linked Index: [docs/INDEX.md](../docs/INDEX.md)
 - On-Site Enterprise Playbook: [Part 4 — Latency, Cost & Quality 3-D Pareto](../docs/onsite-enterprise-ai-eval-practice.md#part-4-pareto-agentic-cua)
 - 2-Week On-Site SOW: [Template 06 — On-Site 2-Week SOW & Day-10 Handover](../docs/templates/06-onsite-2week-sow-and-day10-handover.md)
-- 5-Day Remote Audit: [sample readout & engagement templates](../site/audit.html) · [1-page mutual SOW](../site/audit-sow.html) · [sample Day-5 readout](../site/audit-sample-deliverable.html)
+- 5-Day Remote Audit: [MIT OSS Tools Hub](../site/oss-tools-hub.html) · [Offline Reproduction Guide](../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../site/proof-matrix.html)

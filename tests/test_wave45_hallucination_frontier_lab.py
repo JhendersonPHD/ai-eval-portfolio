@@ -221,9 +221,6 @@ def test_search_index_sync_and_cross_site_registration():
     assert 'href="hallucination-frontier-lab.html"' in index_html
     assert index_html.count('data-owner-url=""') >= 2
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    assert 'href="agent-trajectory-lab.html"' in audit_html
-    assert 'href="hallucination-frontier-lab.html"' in audit_html
 
     playground = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert 'href="hallucination-frontier-lab.html"' in playground

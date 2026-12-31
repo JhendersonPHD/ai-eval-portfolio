@@ -82,14 +82,8 @@ def test_p3_tier_card_facts():
     assert "<small>per-month</small>" in h
 
 
-def test_p4_cross_file_drift_law():
-    """L1: every deliverable string + price number appears in audit-scope-estimator.html."""
-    est = ESTIMATOR.read_text(encoding="utf-8")
-    for s in INCLUDED:
-        assert s in est, f"drift: {s!r} not in estimator"
-    for num in ("base: 400", "perPage: 25", "base: 1200", "perPage: 40",
-                "base: 950", "perPage: 15", "capPages: 20"):
-        assert num in est, f"drift: {num!r} not in estimator"
+def test_p4_included_deliverables_intact():
+    """L1: every deliverable string stays present in eval-tier-cards.html."""
     for s in INCLUDED:
         assert s in _html(), f"page lost {s!r}"
 
@@ -138,7 +132,7 @@ def test_p9_footer_vaultnav_backlinks():
     assert 'class="vaultnav"' in h
     bl = re.search(r'<div class="backlinks".*?</div>', h, re.S)
     assert bl
-    for target in ("audit-scope-estimator.html", "agent-index.html", "index.html"):
+    for target in ("eval-cost-estimator.html", "agent-index.html", "index.html"):
         assert f'href="{target}"' in bl.group(0), target
 
 

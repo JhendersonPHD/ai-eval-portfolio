@@ -619,7 +619,7 @@
       var svg1 = makeSvgRoot(
         w1, h1, "svg-ovc-rh-blank",
         "W337 top 12 portfolio pages by target=_blank noopener_only count against interactive advisory cap",
-        "Horizontal bar chart ranking proof-matrix.html (33), index.html (21), audit.html (12), and 9 other pages by target=_blank noopener_only advisory volume against a " + cap + " links/page cap."
+        "Horizontal bar chart ranking proof-matrix.html (33), index.html (21), and sibling portfolio pages by target=_blank noopener_only advisory volume against a " + cap + " links/page cap."
       );
       var left1 = 196;
       var maxW1 = 296;

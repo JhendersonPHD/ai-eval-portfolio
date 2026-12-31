@@ -325,13 +325,6 @@ def test_search_sync_100_and_minimal_site_registrations():
         assert lab in idx_html
     assert idx_html.count('data-owner-url=""') >= 2
 
-    audit_html = AUDIT_HTML.read_text(encoding="utf-8")
-    for lab in (
-        "responsive-srcset-fieldset-lab.html",
-        "jsonld-sitemap-readability-lab.html",
-        "eval-schema-transcript-lab.html",
-    ):
-        assert lab in audit_html
 
     pg_text = PLAYGROUND_HTML.read_text(encoding="utf-8")
     assert "eval-schema-transcript-lab.html" in pg_text

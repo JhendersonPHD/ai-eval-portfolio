@@ -2,7 +2,7 @@
 
 > **Parent Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 1](../onsite-enterprise-ai-eval-practice.md#part-1-intake)  
 > **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 36)](../INDEX.md)  
-> **Engagement Templates:** [5-Day Remote Audit](../../site/audit.html) · [1-Page Mutual SOW](../../site/audit-sow.html) · [Sample Day-5 Readout](../../site/audit-sample-deliverable.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
+> **Engagement Templates:** [MIT OSS Tools Hub](../../site/oss-tools-hub.html) · [Offline Reproduction Guide](../../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
 
 ---
 
@@ -33,7 +33,7 @@ Verify every row with client SecOps **before** staging traces or executing any h
 | **Z04** | **Dedicated eval inference quota / token** separated from production traffic rate-limit buckets (`concurrency <= 4` validated baseline) | Synthetic 1-tool canary returning valid structured payload | [`CS 09`](../../case-studies/judge-prompt-variant-matrix.md) · [`CS 19`](../../case-studies/silent-gateway-quota-rot-and-canary-failover.md) (`80/80` fault recall) | `[ ]` |
 | **Z05** | **Read-only code snapshot + commit SHAs** captured for gateway, orchestrator, MCP catalog, judge prompts, and CI YAML | `git rev-parse HEAD` manifest recorded | [`CS 14`](../../case-studies/multi-provider-quota-routing.md) (SHA-256 ladder pin) | `[ ]` |
 | **Z06** | **Complete MCP / function-calling inventory** (`read` vs `write` scopes, auth boundaries, namespace ownership) | Schema JSON dump audited for collisions & bloat | [`CS 10`](../../case-studies/meta-mcp-tool-discovery-firewall.md) (`23` servers / `292` tools) | `[ ]` |
-| **Z07** | **Domain SME commitment & 7-day wipe SLA confirmation** (`2` raters × `2–4 h` across Days 2–4; zero live customer write keys) | Signed Day-1 read-only confirmation | [`audit-sow.html`](../../site/audit-sow.html) · [Template 06](06-onsite-2week-sow-and-day10-handover.md) | `[ ]` |
+| **Z07** | **Domain SME commitment & 7-day wipe SLA confirmation** (`2` raters × `2–4 h` across Days 2–4; zero live customer write keys) | Signed Day-1 read-only confirmation | [Offline Reproduction Guide](../../site/eval-reproduction-guide.html) · [Template 06](06-onsite-2week-sow-and-day10-handover.md) | `[ ]` |
 
 <a id="injective-dlp"></a>
 ## 3. Two-Layer PII/Secret DLP & Injective Redaction Specification

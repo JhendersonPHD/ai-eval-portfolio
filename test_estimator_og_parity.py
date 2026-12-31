@@ -43,7 +43,7 @@ mod = importlib.util.module_from_spec(_SPEC)
 _SPEC.loader.exec_module(mod)
 
 SITE = HERE / "site"
-PAGES = ("audit-scope-estimator.html", "eval-cost-estimator.html")
+PAGES = ("eval-cost-estimator.html",)
 OG_IMAGE_RE = re.compile(r'<meta property="og:image"[^>]*>')
 
 

@@ -487,9 +487,6 @@ def test_minimal_additive_registrations_and_owner_placeholders():
     assert idx_text.count('data-owner-url=""') >= 2
     assert "owner-link-pending" in idx_text
 
-    aud_text = AUDIT_HTML.read_text(encoding="utf-8")
-    for href in SYNCED_LAB_HREFS:
-        assert f'href="{href}"' in aud_text, f"audit.html missing link to {href}"
 
     pc_text = PRINT_CHECKLIST.read_text(encoding="utf-8")
     for href in SYNCED_LAB_HREFS:

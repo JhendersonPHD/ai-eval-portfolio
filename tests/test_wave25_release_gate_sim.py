@@ -181,8 +181,6 @@ def test_css_and_js_hygiene():
 
 
 def test_audit_crosslink_sitemap_and_llms():
-    audit = AUDIT.read_text(encoding="utf-8")
-    assert 'href="release-gate-sim.html"' in audit
 
     ns = {"s": "http://www.sitemaps.org/schemas/sitemap/0.9"}
     root = ET.fromstring(SITEMAP.read_text(encoding="utf-8"))

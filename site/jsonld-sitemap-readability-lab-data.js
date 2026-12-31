@@ -113,7 +113,7 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "code": "breadcrumb_jsonld_missing",
         "page": "case-studies/qwen4-3toad-mtp-cache-agent914.html",
         "severity": "error",
-        "detail": "3 visible crumb(s) (Home, Case Studies, CS 25 \u2014 Local 3-Node Qwen4 Inference Pool) but no BreadcrumbList JSON-LD node"
+        "detail": "3 visible crumb(s) (Home, Case Studies, CS 25 — Local 3-Node Qwen4 Inference Pool) but no BreadcrumbList JSON-LD node"
       },
       {
         "auditor": "Breadcrumb",
@@ -121,7 +121,7 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "code": "breadcrumb_jsonld_missing",
         "page": "case-studies/rdna4-moe-speculative-inference-failover.html",
         "severity": "error",
-        "detail": "3 visible crumb(s) (Home, Case Studies, CS 22 \u2014 RDNA4 MoE Speculative Inference & Failover) but no BreadcrumbList JSON-LD node"
+        "detail": "3 visible crumb(s) (Home, Case Studies, CS 22 — RDNA4 MoE Speculative Inference & Failover) but no BreadcrumbList JSON-LD node"
       },
       {
         "auditor": "Breadcrumb",
@@ -129,7 +129,7 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "code": "breadcrumb_jsonld_missing",
         "page": "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
         "severity": "error",
-        "detail": "3 visible crumb(s) (Home, Case Studies, CS 26 \u2014 Real-Time Multimodal Agent Chat) but no BreadcrumbList JSON-LD node"
+        "detail": "3 visible crumb(s) (Home, Case Studies, CS 26 — Real-Time Multimodal Agent Chat) but no BreadcrumbList JSON-LD node"
       },
       {
         "auditor": "Breadcrumb",
@@ -137,7 +137,7 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "code": "breadcrumb_jsonld_missing",
         "page": "case-studies/streaming-voice-vision-taint-a11y-verification.html",
         "severity": "error",
-        "detail": "3 visible crumb(s) (Home, Case Studies, CS 24 \u2014 Streaming Voice, Vision Taint & Self-Falsified A11y) but no BreadcrumbList JSON-LD node"
+        "detail": "3 visible crumb(s) (Home, Case Studies, CS 24 — Streaming Voice, Vision Taint & Self-Falsified A11y) but no BreadcrumbList JSON-LD node"
       },
       {
         "auditor": "Breadcrumb",
@@ -145,7 +145,7 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "code": "breadcrumb_jsonld_missing",
         "page": "case-studies/unified-kv-vulkan-inference-recovery.html",
         "severity": "error",
-        "detail": "3 visible crumb(s) (Home, Case Studies, CS 21 \u2014 Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery) but no BreadcrumbList JSON-LD node"
+        "detail": "3 visible crumb(s) (Home, Case Studies, CS 21 — Unified-KV Vulkan Inference & Swap-Wedge Auto-Recovery) but no BreadcrumbList JSON-LD node"
       },
       {
         "auditor": "Breadcrumb",
@@ -153,7 +153,7 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "code": "breadcrumb_jsonld_missing",
         "page": "case-studies/zero-flicker-viseme-motion-graph-avatar.html",
         "severity": "error",
-        "detail": "3 visible crumb(s) (Home, Case Studies, CS 23 \u2014 Zero-Flicker Viseme Motion-Graph Avatar) but no BreadcrumbList JSON-LD node"
+        "detail": "3 visible crumb(s) (Home, Case Studies, CS 23 — Zero-Flicker Viseme Motion-Graph Avatar) but no BreadcrumbList JSON-LD node"
       },
       {
         "auditor": "Breadcrumb",
@@ -485,31 +485,6 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "page": "asset-budget-citation-lab.html",
         "t": 98,
         "d": 379
-      },
-      {
-        "page": "audit-sample-deliverable.html",
-        "t": 67,
-        "d": 251
-      },
-      {
-        "page": "audit-scope-estimator.html",
-        "t": 86,
-        "d": 254
-      },
-      {
-        "page": "audit-sow.html",
-        "t": 68,
-        "d": 154
-      },
-      {
-        "page": "audit-sprint.html",
-        "t": 76,
-        "d": 213
-      },
-      {
-        "page": "audit.html",
-        "t": 79,
-        "d": 116
       },
       {
         "page": "benchmark-playgrounds.html",
@@ -1182,14 +1157,6 @@ window.JSONLD_SITEMAP_READABILITY_DATA = {
         "metric": "lastmod < mtime",
         "severity": "warn",
         "detail": "<lastmod> 2026-12-20 is older than the page file mtime 2026-12-22"
-      },
-      {
-        "category": "lastmod",
-        "code": "L4",
-        "page": "audit-sample-deliverable.html",
-        "metric": "lastmod < mtime",
-        "severity": "warn",
-        "detail": "<lastmod> 2026-12-20 is older than the page file mtime 2026-12-24"
       },
       {
         "category": "meta",

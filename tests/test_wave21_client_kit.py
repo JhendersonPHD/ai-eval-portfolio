@@ -116,8 +116,8 @@ def test_playlist_diagnostic_and_local_targets_exist():
     # Required handoff links and interactive controls
     assert 'id="ck-sow-handoff"' in html
     assert 'id="ck-est-handoff"' in html
-    assert "audit-sow.html?" in js
-    assert "audit-scope-estimator.html#" in js
+    assert "eval-reproduction-guide.html?" in js
+    assert "oss-tools-hub.html#" in js
     assert "window.print()" in js
     assert "buildShareHash" in js and "parseHash" in js
     assert "ArrowRight" in js and "ArrowLeft" in js and "Home" in js and "End" in js

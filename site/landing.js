@@ -491,10 +491,10 @@
       src: 'proof-matrix.html'
     },
     {
-      k: ['audit', '4500', '$4,500', 'price', 'cost', 'consult', 'engagement', 'sow'],
-      q: 'What does the $4,500 audit deliver?',
-      a: 'Five read-only days and a 60-case adversarial pytest gate run against your repo. You get the gaps it opens, which parts of your stack are load-bearing, and a day-5 readout — with the negative results written down rather than buried.',
-      src: 'audit.html'
+      k: ['oss', 'tools', 'github', 'mit', 'open-source', 'cli', 'firewall', 'bench'],
+      q: 'What MIT-licensed open-source tools are published here?',
+      a: 'Installable zero-key Python CLIs for AI evaluation: mcp-firewall-scan, agent-zombie-trace, rag-injection-fuzz, kv-slo-bench, cua-ruler-bench, and matcher-bench — all backed by deterministic offline pytest gates and self-contained HTML reports.',
+      src: 'oss-tools-hub.html'
     },
     {
       k: ['judge', 'kappa', 'κ', 'consistency', 'rubric', 'llm-as-judge', 'prompt'],
@@ -752,7 +752,7 @@
       /* W379 mm2: the visual underline (.is-current) had no AT equivalent, so
          screen-reader users got no scroll-position cue. aria-current="true" on
          the in-page section mirror of the aria-current="page" pattern used by
-         architecture.html / audit.html. */
+         architecture.html / proof-matrix.html. */
       if (cur) a.setAttribute('aria-current', 'true');
       else a.removeAttribute('aria-current');
     });

@@ -2,14 +2,14 @@
 
 > **Parent Playbook:** [On-Site Enterprise AI Evaluation Practice Playbook — Part 2](../onsite-enterprise-ai-eval-practice.md#part-2-golden-sets)  
 > **Linked Index:** [Published Portfolio & Playbook Linked Index (CS 01–CS 36)](../INDEX.md)  
-> **Engagement Templates:** [5-Day Remote Audit](../../site/audit.html) · [1-Page Mutual SOW](../../site/audit-sow.html) · [Sample Day-5 Readout](../../site/audit-sample-deliverable.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
+> **Engagement Templates:** [MIT OSS Tools Hub](../../site/oss-tools-hub.html) · [Offline Reproduction Guide](../../site/eval-reproduction-guide.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [60-Second Proof Matrix](../../site/proof-matrix.html) · [2-Week On-Site SOW Template](06-onsite-2week-sow-and-day10-handover.md)
 
 ---
 
 <a id="four-bucket-stratification"></a>
 ## 1. Four-Bucket Stratification Quota Sheet
 
-Use **`60–100` seed cases** during a 5-day remote audit ([`audit.html`](../../site/audit.html)) or **`300–500` cases** per critical enterprise workflow during a 2-week on-site sprint ([Template 06](06-onsite-2week-sow-and-day10-handover.md)):
+Use **`60–100` seed cases** during a 5-day remote audit ([MIT OSS Tools Hub](../../site/oss-tools-hub.html)) or **`300–500` cases** per critical enterprise workflow during a 2-week on-site sprint ([Template 06](06-onsite-2week-sow-and-day10-handover.md)):
 
 | Bucket | Target Share | Seed Count (`N=100`) | Full Sprint (`N=400`) | Required Contents & Construction Rule | Supporting Case Studies |
 |---|---|---|---|---|---|

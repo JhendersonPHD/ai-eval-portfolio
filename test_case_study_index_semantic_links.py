@@ -605,8 +605,6 @@ def test_query_parameter_links_use_runtime_vocabulary() -> None:
     """
     cs_labels = _cs_labels()
     stack_to_tab = _stack_to_tab()
-    presets = _presets()
-    stack_aliases = _stack_aliases()
     hb_modes = _hb_studies_modes()
     chapters = _chapter_map()
     panels = _playground_panels()
@@ -615,8 +613,6 @@ def test_query_parameter_links_use_runtime_vocabulary() -> None:
     # a shape the checks below would trivially pass.
     assert len(cs_labels) == 36, f"CS_CASE_LABELS has {len(cs_labels)} keys"
     assert len(stack_to_tab) >= 100, f"STACK_TO_TAB has {len(stack_to_tab)} keys"
-    assert len(presets) >= 6, f"PRESETS has {len(presets)} keys"
-    assert len(stack_aliases) >= 40, f"STACK_ALIASES has {len(stack_aliases)} keys"
     assert len(panels) == 14, f"playground exposes {len(panels)} panels"
     assert set(hb_modes) == {"cs14", "cs16", "matcher"}, (
         f"HB_STUDIES keys changed: {sorted(hb_modes)}"
@@ -660,11 +656,6 @@ def test_query_parameter_links_use_runtime_vocabulary() -> None:
                     offenders.append(
                         f"{source} -> {page}?{key}={value}: out-of-range study number"
                     )
-        elif key == "preset":
-            if value.strip().lower() not in presets:
-                offenders.append(
-                    f"{source} -> {page}?{key}={value}: no PRESETS entry"
-                )
         elif key == "bench":
             if value.strip().lower() not in hb_modes:
                 offenders.append(
@@ -699,11 +690,6 @@ def test_query_parameter_links_use_runtime_vocabulary() -> None:
                 offenders.append(
                     f"{source} -> {page}?{key}={value}: no chapter entry"
                 )
-        elif key == "stack":
-            if value.strip().lower() not in stack_aliases and value.strip().lower() not in presets:
-                offenders.append(
-                    f"{source} -> {page}?{key}={value}: no STACK_ALIASES/PRESETS entry"
-                )
         # Unknown parameter keys are NOT an error: the pages accept a
         # documented set (company/role/pain/start/spend/runs/defect) that
         # are free text, not a closed vocabulary.
@@ -732,7 +718,7 @@ def test_query_parameter_vocabulary_is_non_trivially_exercised() -> None:
     links = _query_links()
     assert len(links) >= 10, f"only {len(links)} query-parameter links found"
     keys = {key for _, key, _, _, _ in links}
-    for expected in ("case", "study", "preset", "bench", "mode", "chapter"):
+    for expected in ("case", "study", "bench", "mode", "chapter"):
         assert expected in keys, f"no ?{expected}= link found in the corpus"
 
 
