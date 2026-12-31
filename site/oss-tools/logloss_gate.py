@@ -29,10 +29,82 @@ DEFAULT_MAX_LOGLOSS = 0.6931
 _EPS = 1e-15
 
 
+def _kind(v: object) -> str:
+    """JSON type name of v.
+
+    W597 zero-leak law: a validation error reports the TYPE of the offending
+    field, never its value, so a malformed input document can never echo its
+    content to stderr (CWE-209). Duplicated per file on purpose: every gate is
+    a standalone single-file CLI a reader can copy out of the README.
+    """
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, int):
+        return "int"
+    if isinstance(v, float):
+        return "float"
+    if isinstance(v, str):
+        return "str"
+    if isinstance(v, list):
+        return "list"
+    if isinstance(v, dict):
+        return "dict"
+    return type(v).__name__
+
+
+def _load_input(path: Path) -> object:
+    """Parse a JSON input file without echoing its path or content (CWE-209).
+
+    OSError, UnicodeDecodeError, RecursionError and JSONDecodeError all carry
+    the offending path, bytes or fragment in their default text, so each is
+    replaced by a fixed, value-free message.
+    """
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("input file is not valid UTF-8 text") from None
+    except OSError:
+        raise ValueError("input file could not be read") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"input file is not valid JSON (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("input JSON is nested too deeply") from None
+
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token.
+
+    argparse renders the offending value verbatim ("invalid float value: ...",
+    "invalid choice: ...", "unrecognized arguments: ..."), so a value passed on
+    the command line reaches stderr. Print usage plus a value-free line
+    instead (CWE-209).
+    """
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
+
+
 def _finite_float(v: object, name: str) -> float:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
-        raise ValueError(f"{name} must be a finite number; got {v}")
-    return float(v)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise ValueError(f"{name} must be a finite number; got {_kind(v)}")
+    try:
+        f = float(v)
+    except OverflowError:
+        raise ValueError(
+            f"{name} must be a finite number; got {_kind(v)} beyond float64 range"
+        ) from None
+    if not math.isfinite(f):
+        raise ValueError(f"{name} must be a finite number; got non-finite {_kind(v)}")
+    return f
 
 
 def compute_logloss(samples: list[dict]) -> float:
@@ -44,10 +116,10 @@ def compute_logloss(samples: list[dict]) -> float:
             raise ValueError(f"samples[{i}]: {{'label': 0|1, 'prob': number}} required")
         label = s.get("label")
         if isinstance(label, bool) or label not in (0, 1):
-            raise ValueError(f"samples[{i}]: label must be 0 or 1; got {label}")
+            raise ValueError(f"samples[{i}]: label must be 0 or 1; got {_kind(label)}")
         prob = _finite_float(s.get("prob"), f"samples[{i}].prob")
         if not 0.0 <= prob <= 1.0:
-            raise ValueError(f"samples[{i}]: prob must be within [0, 1]; got {prob}")
+            raise ValueError(f"samples[{i}]: prob must be within [0, 1]; got {_kind(prob)}")
         p = min(max(prob, _EPS), 1.0 - _EPS)
         total += -(int(label) * math.log(p) + (1 - int(label)) * math.log(1.0 - p))
     return total / len(samples)
@@ -56,7 +128,7 @@ def compute_logloss(samples: list[dict]) -> float:
 def score_logloss(data: object, max_logloss: float = DEFAULT_MAX_LOGLOSS) -> dict:
     max_logloss = _finite_float(max_logloss, "max_logloss")
     if not 0.0 <= max_logloss <= 10.0:
-        raise ValueError(f"max_logloss must be within [0, 10]; got {max_logloss}")
+        raise ValueError(f"max_logloss must be within [0, 10]; got {_kind(max_logloss)}")
     samples = data.get("samples") if isinstance(data, dict) else data
     if not isinstance(samples, list) or not samples:
         raise ValueError("input: {'samples': [...]} or a non-empty list of samples required")
@@ -80,7 +152,7 @@ def demo_data() -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Log-loss gate")
+    ap = _ArgParser(description="Log-loss gate")
     ap.add_argument("--input", type=Path, help="samples JSON file")
     ap.add_argument("--demo", action="store_true", help="score built-in demo samples")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
@@ -93,7 +165,7 @@ def main(argv=None) -> int:
         if args.demo:
             data = demo_data()
         elif args.input:
-            data = json.loads(args.input.read_text(encoding="utf-8"))
+            data = _load_input(args.input)
         else:
             ap.print_help(sys.stderr)
             return 2

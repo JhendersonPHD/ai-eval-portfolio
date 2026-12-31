@@ -44,19 +44,93 @@ def _is_int(v: object) -> bool:
 _INT_MAX = 2 ** 53
 
 
+def _kind(v: object) -> str:
+    """JSON type name of v.
+
+    W597 zero-leak law: a validation error reports the TYPE of the offending
+    field, never its value, so a malformed input document can never echo its
+    content to stderr (CWE-209). Duplicated per file on purpose: every gate is
+    a standalone single-file CLI a reader can copy out of the README.
+    """
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, int):
+        return "int"
+    if isinstance(v, float):
+        return "float"
+    if isinstance(v, str):
+        return "str"
+    if isinstance(v, list):
+        return "list"
+    if isinstance(v, dict):
+        return "dict"
+    return type(v).__name__
+
+
+def _load_input(path: Path) -> object:
+    """Parse a JSON input file without echoing its path or content (CWE-209).
+
+    OSError, UnicodeDecodeError, RecursionError and JSONDecodeError all carry
+    the offending path, bytes or fragment in their default text, so each is
+    replaced by a fixed, value-free message.
+    """
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("input file is not valid UTF-8 text") from None
+    except OSError:
+        raise ValueError("input file could not be read") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"input file is not valid JSON (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("input JSON is nested too deeply") from None
+
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token.
+
+    argparse renders the offending value verbatim ("invalid float value: ...",
+    "invalid choice: ...", "unrecognized arguments: ..."), so a value passed on
+    the command line reaches stderr. Print usage plus a value-free line
+    instead (CWE-209).
+    """
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
+
+
 def _finite_float(v: object, name: str) -> float:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
-        raise ValueError(f"{name} must be a finite number; got {v}")
-    return float(v)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise ValueError(f"{name} must be a finite number; got {_kind(v)}")
+    try:
+        f = float(v)
+    except OverflowError:
+        raise ValueError(
+            f"{name} must be a finite number; got {_kind(v)} beyond float64 range"
+        ) from None
+    if not math.isfinite(f):
+        raise ValueError(f"{name} must be a finite number; got non-finite {_kind(v)}")
+    return f
 
 
 def wilson_interval(correct: int, total: int, z: float = DEFAULT_Z) -> tuple[float, float]:
     if not (_is_int(correct) and _is_int(total)):
         raise ValueError("correct and total must be integers")
     if total < 1 or not 0 <= correct <= total:
-        raise ValueError(f"need total>=1 and 0<=correct<=total; got correct={correct} total={total}")
+        raise ValueError(f"need total>=1 and 0<=correct<=total; "
+                         f"got correct={_kind(correct)} total={_kind(total)}")
     if total > _INT_MAX:
-        raise ValueError(f"total must be <= 2**53 ({_INT_MAX}) for exact float math; got {total}")
+        raise ValueError(f"total must be <= 2**53 ({_INT_MAX}) for exact float math; "
+                         f"got {_kind(total)}")
     z = _finite_float(z, "z")
     if z <= 0:
         raise ValueError("z must be a positive number")
@@ -72,7 +146,7 @@ def score_wilson(data: object, z: float = DEFAULT_Z,
     z = _finite_float(z, "z")
     min_lower = _finite_float(min_lower, "min_lower")
     if not 0.0 <= min_lower <= 1.0:
-        raise ValueError(f"min_lower must be within [0, 1]; got {min_lower}")
+        raise ValueError(f"min_lower must be within [0, 1]; got {_kind(min_lower)}")
     aggregates = data if isinstance(data, list) else [data]
     if not aggregates:
         raise ValueError("input: non-empty list or single aggregate required")
@@ -98,7 +172,7 @@ def demo_data() -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Wilson CI gate")
+    ap = _ArgParser(description="Wilson CI gate")
     ap.add_argument("--input", type=Path, help="aggregate JSON file")
     ap.add_argument("--demo", action="store_true", help="score built-in demo aggregate")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
@@ -112,7 +186,7 @@ def main(argv=None) -> int:
         if args.demo:
             data = demo_data()
         elif args.input:
-            data = json.loads(args.input.read_text(encoding="utf-8"))
+            data = _load_input(args.input)
         else:
             ap.print_help(sys.stderr)
             return 2

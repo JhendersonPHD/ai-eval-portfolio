@@ -35,10 +35,82 @@ from pathlib import Path
 DEFAULT_MIN_KAPPA = 0.6
 
 
+def _kind(v: object) -> str:
+    """JSON type name of v.
+
+    W597 zero-leak law: a validation error reports the TYPE of the offending
+    field, never its value, so a malformed input document can never echo its
+    content to stderr (CWE-209). Duplicated per file on purpose: every gate is
+    a standalone single-file CLI a reader can copy out of the README.
+    """
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, int):
+        return "int"
+    if isinstance(v, float):
+        return "float"
+    if isinstance(v, str):
+        return "str"
+    if isinstance(v, list):
+        return "list"
+    if isinstance(v, dict):
+        return "dict"
+    return type(v).__name__
+
+
+def _load_input(path: Path) -> object:
+    """Parse a JSON input file without echoing its path or content (CWE-209).
+
+    OSError, UnicodeDecodeError, RecursionError and JSONDecodeError all carry
+    the offending path, bytes or fragment in their default text, so each is
+    replaced by a fixed, value-free message.
+    """
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("input file is not valid UTF-8 text") from None
+    except OSError:
+        raise ValueError("input file could not be read") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"input file is not valid JSON (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("input JSON is nested too deeply") from None
+
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token.
+
+    argparse renders the offending value verbatim ("invalid float value: ...",
+    "invalid choice: ...", "unrecognized arguments: ..."), so a value passed on
+    the command line reaches stderr. Print usage plus a value-free line
+    instead (CWE-209).
+    """
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
+
+
 def _finite_float(v: object, name: str) -> float:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
-        raise ValueError(f"{name} must be a finite number; got {v}")
-    return float(v)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise ValueError(f"{name} must be a finite number; got {_kind(v)}")
+    try:
+        f = float(v)
+    except OverflowError:
+        raise ValueError(
+            f"{name} must be a finite number; got {_kind(v)} beyond float64 range"
+        ) from None
+    if not math.isfinite(f):
+        raise ValueError(f"{name} must be a finite number; got non-finite {_kind(v)}")
+    return f
 
 
 def _validate_labels(values: object, name: str) -> list[str]:
@@ -66,7 +138,7 @@ def _extract_pairs(data: object) -> list[tuple[str, str]]:
         a = _validate_labels(data["judge_a"], "judge_a")
         b = _validate_labels(data["judge_b"], "judge_b")
         if len(a) != len(b):
-            raise ValueError(f"judge_a/judge_b length mismatch: {len(a)} != {len(b)}")
+            raise ValueError("judge_a and judge_b must have the same length")
         return list(zip(a, b))
     raise ValueError("input: {'judge_a', 'judge_b'} or {'pairs': [[a, b], ...]} required")
 
@@ -74,7 +146,7 @@ def _extract_pairs(data: object) -> list[tuple[str, str]]:
 def score_kappa(data: object, min_kappa: float = DEFAULT_MIN_KAPPA) -> dict:
     min_kappa = _finite_float(min_kappa, "min_kappa")
     if not -1.0 <= min_kappa <= 1.0:
-        raise ValueError(f"min_kappa must be within [-1, 1]; got {min_kappa}")
+        raise ValueError(f"min_kappa must be within [-1, 1]; got {_kind(min_kappa)}")
     pairs = _extract_pairs(data)
     n = len(pairs)
     agree = sum(1 for a, b in pairs if a == b)
@@ -105,7 +177,7 @@ def demo_data() -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Judge-agreement kappa gate")
+    ap = _ArgParser(description="Judge-agreement kappa gate")
     ap.add_argument("--input", type=Path, help="labels JSON file")
     ap.add_argument("--demo", action="store_true", help="score built-in demo labels")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
@@ -118,7 +190,7 @@ def main(argv=None) -> int:
         if args.demo:
             data = demo_data()
         elif args.input:
-            data = json.loads(args.input.read_text(encoding="utf-8"))
+            data = _load_input(args.input)
         else:
             ap.print_help(sys.stderr)
             return 2
