@@ -1852,3 +1852,16 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .exec-summary>p:first-of-type>strong{color:var(--accent)}
 .exec-summary{overflow-wrap:anywhere}
 .tw{scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
+
+/* Wave 1494 et1: exec-summary print integrity + mobile heading scale.
+   The verdict block is the page's first impression; a page break through
+   it (print) or an 18px heading crowding a 390px viewport (mobile) both
+   blur the Bottom line. Keep the block whole in print; step the h2 down
+   one size on phones only. Structure (6 ordered labels, .tw a11y,
+   long-table flags) is pinned by test_wave1494_case_study_readability.py. */
+@media print{
+  .exec-summary{break-inside:avoid;page-break-inside:avoid}
+}
+@media (max-width:640px){
+  .exec-summary h2{font-size:16px}
+}
