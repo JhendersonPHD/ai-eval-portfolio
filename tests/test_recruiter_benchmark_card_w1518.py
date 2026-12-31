@@ -1,6 +1,6 @@
 """Wave 1518: recruiter benchmark card collect-count re-stamp.
 
-Live collect measured 2026-12-31: 6,452 tests in tests/ + 5 in
+Live collect measured 2026-12-31: 6,481 tests in tests/ + 5 in
 matcher-bench/tests (was 6,320). All five audit-90s pages must carry the
 same footnote, the JSON twin must match, and the card stays L2/L3 air-gapped.
 """
@@ -11,7 +11,7 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html",
          "site/recruiter-benchmark-card.html"]
-FOOTNOTE = "6,452 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31"
+FOOTNOTE = "6,481 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31"
 COMMANDS = ["python3 run_all_benchmarks.py --summary",
             "pytest -q && pytest -q matcher-bench/tests",
             "python3 ../build/preflight_publish_audit.py --dry-run"]
@@ -26,7 +26,7 @@ def test_all_five_pages_carry_restamped_footnote():
 
 def test_json_twin_matches_html():
     d = json.loads((ROOT / "site/recruiter-benchmark-card.json").read_text())
-    assert d["footnote"]["tests_collected"] == 6452
+    assert d["footnote"]["tests_collected"] == 6481
     assert d["footnote"]["matcher_bench_collected"] == 5
     assert d["footnote"]["measured_date"] == "2026-12-31"
     assert d["commands"] == COMMANDS
