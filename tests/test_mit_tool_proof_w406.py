@@ -5,11 +5,28 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from check_mit_tool_proof_w406 import check_card, check_tool, main  # noqa: E402
 
 GOOD_CARD = ("MIT OSS tool proof MIT-licensed judge_kappa_gate.py kappa=0.5238 "
-             "retry_latency_budget.py p90=4500.0ms pass_at_k_gate.py pass@3=0.3542 wilson_ci_gate.py Wilson CI [0.7149, 0.9166] f1_gate.py F1=0.7755 auroc_gate.py AUROC 0.875 ece_gate.py ECE=0.08 brier_gate.py Brier 0.025 bootstrap_ci_gate.py Bootstrap CI [0.7400, 0.9400] mcc_gate.py MCC=0.5604 logloss_gate.py Log-loss 0.1643")
+             "retry_latency_budget.py p90=4500.0ms pass_at_k_gate.py pass@3=0.3542 wilson_ci_gate.py Wilson CI [0.7149, 0.9166] f1_gate.py F1=0.7755 auroc_gate.py AUROC 0.875 ece_gate.py ECE=0.08 brier_gate.py Brier 0.025 bootstrap_ci_gate.py Bootstrap CI [0.7400, 0.9400] mcc_gate.py MCC=0.5604 logloss_gate.py Log-loss 0.1643 "
+             "mcnemar_gate.py chi2=4.2667 p=0.0389")
 
 
 def test_good_card_passes():
     assert check_card(GOOD_CARD) == []
+
+
+def test_twelfth_tool_is_load_bearing():
+    """W598: the roster entry added after et1 W1571 must actually be checked.
+
+    Without this, adding mcnemar_gate.py to TOOLS while leaving GOOD_CARD at
+    eleven entries is indistinguishable from a gate that ignores the tool.
+    """
+    stale = GOOD_CARD.replace("mcnemar_gate.py chi2=4.2667 p=0.0389", "")
+    issues = check_card(stale)
+    assert "card does not name mcnemar_gate.py" in issues
+    assert ("card does not cite mcnemar_gate.py demo output "
+            "'chi2=4.2667 p=0.0389'") in issues
+    wrong_quote = GOOD_CARD.replace("chi2=4.2667 p=0.0389", "chi2=9.9999 p=0.9999")
+    assert ("card does not cite mcnemar_gate.py demo output "
+            "'chi2=4.2667 p=0.0389'") in check_card(wrong_quote)
 
 
 def test_missing_tool_and_demo_output():
