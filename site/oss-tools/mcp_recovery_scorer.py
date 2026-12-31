@@ -91,13 +91,21 @@ def _latency_summary(values: list) -> dict:
     vals = sorted(values)
     return {
         "count": len(vals),
-        "mean": round(sum(vals) / len(vals), 4),
+        "mean": _mean(vals),
         "min": round(float(vals[0]), 4),
         "max": round(float(vals[-1]), 4),
         "p50": _percentile(vals, 50),
         "p90": _percentile(vals, 90),
         "p99": _percentile(vals, 99),
     }
+
+
+def _mean(vals: list) -> float:
+    """Finite mean; sum overflow (1e308-scale latencies) is bad input (rc 2)."""
+    mean = sum(vals) / len(vals)
+    if not math.isfinite(mean):
+        raise ValueError("latency values too large: mean overflowed to non-finite")
+    return round(mean, 4)
 
 
 def score_episodes(episodes: object, max_attempts: int = 3) -> dict:
@@ -206,7 +214,8 @@ def main(argv=None) -> int:
         print(f"mcp_recovery_scorer: {exc}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps(result, indent=2))
+        payload = json.dumps(result, indent=2, allow_nan=False)
+        print(payload)
     else:
         print(f"episodes={result['total']} first_try={result['first_try_success_rate']} "
               f"eventual={result['eventual_success_rate']} recovery={result['recovery_rate']} "

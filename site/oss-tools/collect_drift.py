@@ -70,7 +70,8 @@ def main(argv=None):
         print(f"collect-drift: error: {exc}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps({"live": live, "checked": len(rows), "rows": rows}, indent=2))
+        print(json.dumps({"live": live, "checked": len(rows), "rows": rows},
+                         indent=2, allow_nan=False))
     else:
         for r in rows:
             print(f"{r['file']}: stamped {r['stamped']:,} vs live {live:,} "

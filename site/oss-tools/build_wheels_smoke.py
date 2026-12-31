@@ -306,7 +306,8 @@ def write_reports(model: dict[str, Any], json_path: Path, md_path: Path) -> None
     """Leak-gated atomic JSON + MD writes (aotr helpers)."""
     json_path.parent.mkdir(parents=True, exist_ok=True)
     md_path.parent.mkdir(parents=True, exist_ok=True)
-    aotr._write_atomic(json_path, aotr._assert_leak_free(json.dumps(model, indent=2) + "\n"))
+    aotr._write_atomic(json_path, aotr._assert_leak_free(
+        json.dumps(model, indent=2, allow_nan=False) + "\n"))
     aotr._write_atomic(md_path, render_report_md(model))
 
 

@@ -107,7 +107,7 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps(result, indent=1, sort_keys=True))
+        print(json.dumps(result, indent=1, sort_keys=True, allow_nan=False))
     else:
         for name, t in result["tools"].items():
             print(f"{name}: p90={t['p90_ms']}ms count={t['count']} "
