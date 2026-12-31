@@ -130,9 +130,9 @@ Replacing naive React &lt;video key={clip}&gt; remounts and heuristic setTimeout
     </div>
     <section class="exec-summary" id="exec-summary" aria-labelledby="exec">
       <h2 id="exec">In 15 seconds</h2>
-      <p><strong>Bottom line:</strong> Dual-slot swapping gives 0 DOM remounts and 0 black frames; clips return in under 50&nbsp;ms. Audio-clock sync tightened 2,443.3 &rarr; 45.2&nbsp;ms.</p>
+      <p><strong>Bottom line:</strong> Dual-slot swapping gives 0 DOM remounts and 0 black frames; clips return in under 50&nbsp;ms.</p>
       <p><strong>What:</strong> Two compositor slots take turns swapping mouth-shape video clips. The player never leaves the page.</p>
-      <p><strong>Evidence:</strong> The DOM never remounts or flashes black. Black-frame flash per cut falls 30&ndash;180&nbsp;ms &rarr; 0. Clips return in under 50&nbsp;ms. Sync tightens 2,443.3 &rarr; 45.2&nbsp;ms.</p>
+      <p><strong>Evidence:</strong> Black-frame flash per cut falls 30&ndash;180&nbsp;ms &rarr; 0. Clips return in under 50&nbsp;ms. Sync tightens 2,443.3 &rarr; 45.2&nbsp;ms.</p>
       <p><strong>Boundary:</strong> Verified across 650 motion rows and a 203-clip bank in one browser session, not every device.</p>
       <p><strong>So what:</strong> The avatar can change mouth shapes without the page ever blinking.</p>
       <p><strong>Next:</strong> Rerun the measurement via the <a href="../eval-reproduction-guide.html">reproduction guide</a> or audit the <a href="../proof-matrix.html">proof matrix</a>.</p>
@@ -1235,5 +1235,6 @@ python3 scripts/generate_project_overview_videos.py --only zero-flicker-viseme-m
 <script src="../chapter-ticks.js" defer></script>
 <script src="../chapter-jumps.js" defer></script>
 <script src="../pf4-verify.js" defer></script>
+<script src="../scrollport-keys.js" defer></script>
 </body>
 </html>

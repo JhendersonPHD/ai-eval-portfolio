@@ -98,7 +98,7 @@ def test_gate_reports_zero_violations_on_the_real_site():
     r = _gate(SITE)
     assert r.returncode == 0, r.stdout + r.stderr
     assert "violations=0" in r.stdout
-    assert "long=27" in r.stdout, r.stdout  # 17 W567 + 10 W559/W560 carriers
+    assert "long=28" in r.stdout, r.stdout  # 17 W567 + 10 W559/W560 + 1 W422 card
 
 
 def test_gate_fails_a_forgotten_tag(tmp_path):

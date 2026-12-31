@@ -51,7 +51,6 @@ LEDGER = {
     "recruiter-pack.html": 34,
     "exec-brief-grant-evidence-budget-lab.html": 32,
     "jepa-vs-llm-eval-translation-matrix.html": 32,
-    "adversarial-prompt-multimodal-injection-guardrail-precision-recall.html": 30,
     "agent-zombie-trace-walkthrough.html": 30,
     "citation-entailment-pareto.html": 30,
     "eval-benchmark-reproducibility.html": 30,

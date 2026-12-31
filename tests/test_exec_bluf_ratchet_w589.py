@@ -81,7 +81,7 @@ def test_ledger_worst_numbers_are_the_live_measurements():
 def test_ledger_covers_every_over_ceiling_page_exactly():
     offenders = {rel for rel, text in site_pages().items() if ratchet.scan(text)[1]}
     assert offenders == set(ratchet.LEDGER)
-    assert len(ratchet.LEDGER) == 15  # measured 2026-12-30; burn down, never grow
+    assert len(ratchet.LEDGER) == 14  # measured 2026-12-31; burn down, never grow
 
 
 def test_new_offender_fails_and_a_page_at_the_ceiling_passes():
