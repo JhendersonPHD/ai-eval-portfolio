@@ -27,7 +27,7 @@ def test_exec_summary_four_parts_in_order():
 
 def test_exec_summary_numbers_are_page_verified():
     body = _exec_summary()
-    for token in ("36", "14/14", "498", "5,641", "2026-12-30"):
+    for token in ("36", "14/14", "498", "6,171", "2026-12-31"):
         assert token in body, token
         assert token in HTML, f"{token} must already appear on the page"
     assert 'href="proof-matrix.html"' in body
