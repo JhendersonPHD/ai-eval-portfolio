@@ -1905,3 +1905,10 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    body text. Underline + offset, appended last so cascade wins. */
 .exec-summary a{text-decoration:underline;text-underline-offset:2px}
 .exec-summary a:hover{text-decoration-thickness:2px}
+
+/* Wave 1516 et1: exec-summary labels scan as one pattern. Only the
+   Bottom-line paragraph's <strong> was accent (line 1852); the
+   What/Evidence/Boundary/So what/Next labels were plain bold, so the
+   15-second scan pattern broke after the first line. Accent every
+   label strong, appended last so cascade wins. */
+.exec-summary p>strong{color:var(--accent)}
