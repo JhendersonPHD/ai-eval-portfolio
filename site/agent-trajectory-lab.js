@@ -165,6 +165,14 @@
     return (num * 100).toFixed(1) + "%";
   }
 
+  /* W938: cap a visible SVG row label to max chars (ellipsis when cut) so a
+     long id/kind cannot overflow the leftPad gutter; the full value stays
+     in the aria-label. */
+  function truncateLabel(text, max) {
+    var str = String(text);
+    return str.length <= max ? str : str.slice(0, max - 1) + "…";
+  }
+
   function csvEscape(val) {
     var str = String(val === null || val === undefined ? "" : val);
     if (/[",\n\r]/.test(str)) {
@@ -417,7 +425,7 @@
     var rightPad = 70;
     var plotW = W - leftPad - rightPad;
     var H = topPad + Math.max(filtered.length, 1) * rowH + 28;
-    var svg = makeSvg("svg-tl-waterfall", W, H, "Waterfall timeline chart of six sequential agent trajectory steps");
+    var svg = makeSvg("svg-tl-waterfall", W, H, "Waterfall timeline chart of " + filtered.length + " sequential agent trajectory step" + (filtered.length === 1 ? "" : "s"));
 
     var starts = {};
     var cursor = 0;
@@ -452,7 +460,12 @@
         class: "atl-svg-btn",
         role: "button",
         tabindex: "0",
-        "aria-label": st.id + " " + st.kind + " duration " + st.duration_ms + " milliseconds"
+        "aria-pressed": selected,
+        "aria-label": "Step " + (i + 1) + " of " + filtered.length + ": " + st.id + " " + st.kind
+          + ", starts " + starts[st.id] + " ms, ends " + (starts[st.id] + st.duration_ms) + " ms"
+          + ", duration " + st.duration_ms + " milliseconds (" + st.width_pct + "% of timeline)"
+          + (st.tokens !== undefined ? ", " + st.tokens + " tokens" : "")
+          + (selected ? ", selected" : "")
       });
       g.appendChild(s("text", {
         x: leftPad - 8,
@@ -461,7 +474,7 @@
         fill: selected ? C.fg : C.fg2,
         "font-size": 10.5,
         "font-family": "monospace",
-        text: st.id + " " + st.kind
+        text: truncateLabel(st.id + " " + st.kind, 16)
       }));
       g.appendChild(s("rect", {
         x: x,
@@ -475,9 +488,10 @@
         "stroke-width": selected ? 1.5 : 0
       }));
       g.appendChild(s("text", {
-        x: Math.min(x + bw + 6, W - rightPad + 4),
+        x: bw >= 48 ? x + bw - 6 : Math.min(x + bw + 6, W - rightPad + 4),
         y: y + 17,
-        fill: C.fg2,
+        "text-anchor": bw >= 48 ? "end" : "start",
+        fill: bw >= 48 ? C.bg : C.fg2,
         "font-size": 10,
         "font-family": "monospace",
         text: st.duration_ms + "ms"
