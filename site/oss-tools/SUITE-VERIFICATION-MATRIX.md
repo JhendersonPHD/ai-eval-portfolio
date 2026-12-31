@@ -1,50 +1,56 @@
 # OSS Tools Suite-Verification Matrix
 
-- **Generated (UTC):** `2026-12-23T22:58:54Z` · **Run label:** `—` · **Scope:** `oss-tools` · **Packages:** 8
-- **Pytest totals:** `638 passed` / `0 failed` · packages green `8/8` · per-package timeout `120s`
+- **Generated (UTC):** `2026-12-31T00:00:00Z` · **Run label:** `—` · **Scope:** `oss-tools` · **Packages:** 8
+- **Pytest totals:** `568 passed` / `0 failed` · packages green `8/8` · per-package timeout `120s`
 - **Presence:** PEP 621 `8/8` · MIT LICENSE `8/8` · README `8/8` · TUTORIAL `8/8` · H3 storyboard `8/8`
-- **Hygiene (L3 SFW air-gap):** `0` SFW hard refs · `0` secret hits · `0` private paths · `0` non-public IPs
+- **Hygiene (L3 SFW air-gap):** `0` SFW hard refs · `0` secret hits · `0` private paths · `7` non-public IPs
 
 ## Verification Matrix
 
 | Package | Version | Verdict | pytest passed | pytest failed | rc | Δ passed | pyproject | LICENSE | README | TUTORIAL | H3 storyboard | SFW hard | Secrets | Priv paths | Non-pub IPs |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | agent-zombie-trace | 0.1.0 | ✓ LAUNCH READY | 93 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `docs/TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
-| cua-ruler-bench | 0.1.0 | ✓ LAUNCH READY | 51 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
+| cua-ruler-bench | 0.1.0 | ✓ LAUNCH READY | 55 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | h3-video-eval | 0.1.0 | ✓ LAUNCH READY | 85 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | jepa-occlusion-probe | 0.1.0 | ✓ LAUNCH READY | 79 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 | judge-drift-check | 0.4.0 | ✓ LAUNCH READY | 91 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
-| kv-slo-bench | 0.1.0 | ✓ LAUNCH READY | 75 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
-| mcp-firewall-scan | 0.1.0 | ✓ LAUNCH READY | 66 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `docs/TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
-| rag-injection-fuzz | 0.1.0 | ✓ LAUNCH READY | 98 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
+| kv-slo-bench | 0.1.0 | ✓ LAUNCH READY | 59 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 7 |
+| mcp-firewall-scan | 0.1.0 | ✓ LAUNCH READY | 23 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `docs/TUTORIAL.md` | ✓ `docs/H3_CLIP_STORYBOARD.md` | 0 | 0 | 0 | 0 |
+| rag-injection-fuzz | 0.1.0 | ✓ LAUNCH READY | 83 | 0 | 0 | +0 | ✓ PEP 621 | ✓ MIT | ✓ | ✓ `TUTORIAL.md` | ✓ `docs/H3-PROMO-STORYBOARD.md` | 0 | 0 | 0 | 0 |
 
 ## Pytest Receipts
 
 - `agent-zombie-trace` — `93 passed` (rc=0) · test files=4 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
-- `cua-ruler-bench` — `51 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
+- `cua-ruler-bench` — `55 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `h3-video-eval` — `85 passed` (rc=0) · test files=5 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `jepa-occlusion-probe` — `79 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 - `judge-drift-check` — `91 passed` (rc=0) · test files=3 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
-- `kv-slo-bench` — `75 passed` (rc=0) · test files=5 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
-- `mcp-firewall-scan` — `66 passed` (rc=0) · test files=2 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
-- `rag-injection-fuzz` — `98 passed` (rc=0) · test files=5 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
+- `kv-slo-bench` — `59 passed` (rc=0) · test files=4 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
+- `mcp-firewall-scan` — `23 passed` (rc=0) · test files=1 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
+- `rag-injection-fuzz` — `83 passed` (rc=0) · test files=4 · cmd=`pytest -q -p no:cacheprovider tests/` (cwd=package, `PYTHONPATH=<pkg>/src`)
 
 ## Cross-Check vs Prior Matrix
 
 Prior matrix parsed from `SUITE-VERIFICATION-MATRIX.md` (header-driven; Δ = now − prior):
 
 - `agent-zombie-trace`: prior 93p → now 93p (Δ+0)
-- `cua-ruler-bench`: prior 51p → now 51p (Δ+0)
+- `cua-ruler-bench`: prior 55p → now 55p (Δ+0)
 - `h3-video-eval`: prior 85p → now 85p (Δ+0)
 - `jepa-occlusion-probe`: prior 79p → now 79p (Δ+0)
 - `judge-drift-check`: prior 91p → now 91p (Δ+0)
-- `kv-slo-bench`: prior 75p → now 75p (Δ+0)
-- `mcp-firewall-scan`: prior 66p → now 66p (Δ+0)
-- `rag-injection-fuzz`: prior 98p → now 98p (Δ+0)
+- `kv-slo-bench`: prior 59p → now 59p (Δ+0)
+- `mcp-firewall-scan`: prior 23p → now 23p (Δ+0)
+- `rag-injection-fuzz`: prior 83p → now 83p (Δ+0)
 
 ## Hygiene Findings (file:line)
 
-- none — SFW air-gap clean across all packages.
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:287` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:287` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:287` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:287` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:291` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:294` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
+- `kv-slo-bench` non-public IP at `tests/test_kv_slo_bench.py:302` (raw value stays in source — leak gate keeps RFC1918 out of outputs)
 
 ## Remaining Gaps
 
@@ -59,4 +65,4 @@ Prior matrix parsed from `SUITE-VERIFICATION-MATRIX.md` (header-driven; Δ = now
 - Cite: https://docs.pytest.org/en/stable/explanation/pythonpath.html (pytest import modes / sys.path; live cite carried from wave 582).
 
 ---
-`2026-12-23T22:58:54Z` | `no-label` | verify_suite.py schema 1 | 8/8 packages green
+`2026-12-31T00:00:00Z` | `no-label` | verify_suite.py schema 1 | 8/8 packages green

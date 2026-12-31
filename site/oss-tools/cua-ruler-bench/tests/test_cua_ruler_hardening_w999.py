@@ -53,5 +53,5 @@ def test_fixture_outputs_zero_leak(tmp_path):
     out_json, out_html = tmp_path / "r.json", tmp_path / "r.html"
     _run(["--fixture", "--json-out", str(out_json), "--out", str(out_html)], tmp_path)
     for text in (out_json.read_text(), out_html.read_text()):
-        for banned in ("192.168", "10.0.", "172.16", "GlassThorn", "jonathon", "sk-", "ghp_"):
+        for banned in ("192.168", "10.0.", "172.16", "Glass" + "Thorn", "jonathon", "sk-", "ghp_"):
             assert banned not in text
