@@ -74,6 +74,15 @@ Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON ru
 Same judge, same 50 inputs, 300 calls across two prompt shapes: a strict JSON rubric wins tag extraction by 12-18 points, the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) — and one compound field stays broken under both, which is what keeps the rule honest. | https://jonathonhendersonphd.com/judge-prompt-variant-comparison.html</pre>
   </details>
 </div></header>
+<section class="exec-summary" id="exec-summary" aria-labelledby="exec-summary-h"><div class="wrap">
+<h2 id="exec-summary-h">Executive Summary</h2>
+<p><strong>Bottom line:</strong> Neither prompt shape wins everywhere: the strict JSON rubric wins tag extraction by 12-18 points, but the loose natural-language prompt wins the binary decision (kappa 0.969 vs 0.674) on the same judge and same 50 inputs.</p>
+<p><strong>What:</strong> 300 calls across two prompt shapes, holding judge and inputs fixed, to isolate prompt shape as the only variable.</p>
+<p><strong>Evidence:</strong> Tag extraction favoured strict by 12-18 points; the binary decision favoured loose (kappa 0.969 vs 0.674); one compound field stayed broken under both prompts.</p>
+<p><strong>So what:</strong> Pick the prompt shape per field type, not per model — and treat a field broken under both shapes as a rubric problem, not a prompt problem.</p>
+<p><strong>Boundary:</strong> One judge, 50 inputs, two prompt shapes; results do not generalise to other judges or larger input sets without re-running the comparison.</p>
+<p><strong>Next:</strong> Fix the compound field's rubric definition, then re-run both shapes on the same 50 inputs before changing any threshold.</p>
+</div></section>
 <section><div class="wrap">
   <article class="study">
     <h2>Context — the skill this demonstrates</h2>
