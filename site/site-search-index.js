@@ -8,7 +8,7 @@ window.SITE_SEARCH_INDEX = {
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
     "Wave 17-132 flagship hubs, interactive evaluation labs (PF-12..PF-63) & reference pages"
   ],
-  "count": 114,
+  "count": 116,
   "entries": [
     {
       "id": "home",
@@ -2263,6 +2263,46 @@ window.SITE_SEARCH_INDEX = {
         "svg"
       ],
       "href": "img-policy-budget-canonical-csp-videoobject-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "llm-serving-roofline-lab",
+      "title": "LLM Serving Roofline & KV-Cache Simulator Lab",
+      "summary": "Interactive zero-CDN NVFP4, DFlash-2, R9700, and DGX-class inference roofline simulator with live context, concurrency (1..32), prefix-cache hit %, output length, and decode-share sliders computing KV footprint, roofline knee, steady-state tok/s, turns/hr, and TTFT curves with Python CLI parity.",
+      "tags": [
+        "roofline",
+        "nvfp4",
+        "dflash-2",
+        "r9700",
+        "dgx",
+        "kv cache",
+        "ttft",
+        "concurrency",
+        "serving",
+        "interactive",
+        "svg"
+      ],
+      "href": "llm-serving-roofline-lab.html",
+      "category": "Labs"
+    },
+    {
+      "id": "agent-eval-forensics-lab",
+      "title": "Multi-Agent Failure Forensics Inspector & Pytest Generator Lab",
+      "summary": "Interactive zero-CDN anonymized multi-agent failure forensics inspector covering protocol tool-call tag leaks, split-round FP8 scale drift, Goodhart busywork churn, and queue deadlock / counter-reset delta bugs with filterable case cards, 5-axis rubric scorer, and 1-click runnable pytest regression export.",
+      "tags": [
+        "forensics",
+        "multi-agent",
+        "tool tag leak",
+        "fp8 scale drift",
+        "goodhart",
+        "queue deadlock",
+        "counter reset",
+        "pytest",
+        "rubric",
+        "interactive",
+        "svg"
+      ],
+      "href": "agent-eval-forensics-lab.html",
       "category": "Labs"
     }
   ]

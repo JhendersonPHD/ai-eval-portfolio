@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>LLM Serving Roofline &amp; KV-Cache Simulator Lab | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Interactive zero-CDN NVFP4, DFlash-2, R9700, and DGX-class inference roofline simulator with live context, concurrency, prefix-cache, output-length, and decode-share sliders computing KV footprint, roofline knee, tok/s, turns/hr, and TTFT curves.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/llm-serving-roofline-lab.html">
+<meta property="og:title" content="LLM Serving Roofline &amp; KV-Cache Simulator Lab | Jonathon Henderson, Ph.D.">
+<meta property="og:description" content="Interactive zero-CDN NVFP4, DFlash-2, R9700, and DGX-class inference roofline simulator with live context, concurrency, prefix-cache, output-length, and decode-share sliders computing KV footprint, roofline knee, tok/s, turns/hr, and TTFT curves.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/llm-serving-roofline-lab.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/llm-serving-roofline-lab.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="LLM Serving Roofline and KV-Cache Simulator Lab comparing NVFP4, DFlash-2, R9700, and DGX-class inference envelopes.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="LLM Serving Roofline &amp; KV-Cache Simulator Lab | Jonathon Henderson, Ph.D.">
+<meta name="twitter:description" content="Interactive zero-CDN NVFP4, DFlash-2, R9700, and DGX-class inference roofline simulator computing KV cache footprint, compute-vs-bandwidth knee, steady-state tok/s, turns/hr, and TTFT.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/llm-serving-roofline-lab.png">
+<meta name="twitter:image:alt" content="LLM Serving Roofline and KV-Cache Simulator Lab comparing NVFP4, DFlash-2, R9700, and DGX-class inference envelopes.">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="llm-serving-roofline-lab.css">
+<link rel="stylesheet" href="site-search.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"LLM Serving Roofline & KV-Cache Simulator Lab","url":"https://jonathonhendersonphd.com/llm-serving-roofline-lab.html","description":"Interactive zero-CDN NVFP4, DFlash-2, R9700, and DGX-class inference roofline simulator computing KV cache footprint, compute-vs-bandwidth knee, steady-state tok/s, turns/hr, and TTFT curves.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson","url":"https://jonathonhendersonphd.com/"},"isPartOf":{"@type":"WebSite","name":"Jonathon Henderson — AI Evaluation & LLM Pipeline Engineering Portfolio","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="rf-skip" href="#rf-main">Skip to roofline simulator</a>
+<div class="rf-wrap">
+  <nav class="rf-nav" aria-label="LLM Serving Roofline Lab navigation">
+    <div class="rf-nav-links">
+      <a href="index.html">&larr; Portfolio</a>
+      <a href="llm-serving-roofline-lab.html" aria-current="page">Roofline Lab</a>
+      <a href="agent-eval-forensics-lab.html">Forensics Lab</a>
+      <a href="benchmark-playgrounds.html">Benchmark Playgrounds</a>
+      <a href="inference-economics-lab.html">Economics Lab</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+    </div>
+    <div class="rf-nav-right">
+      <button type="button" class="ss-trigger" data-site-search-open aria-haspopup="dialog" aria-controls="site-search-dialog" aria-label="Search portfolio (Cmd+K)" title="Search portfolio (Cmd/Ctrl+K)"><span class="ss-ico-lens" aria-hidden="true"></span><span class="ss-trigger-label">Search</span><kbd class="ss-trigger-kbd">&#8984;K</kbd></button>
+      <span class="rf-offline-pill">4 hardware presets &middot; zero CDN &middot; offline</span>
+    </div>
+  </nav>
+
+  <header class="rf-hero">
+    <p class="rf-kicker">Flagship Interactive Lab &middot; Local &amp; Datacenter Inference Physics</p>
+    <h1>LLM Serving Roofline &amp; KV-Cache Simulator</h1>
+    <p class="rf-lede">Model how context length, concurrency (1&ndash;32 streams), prefix-cache hit rate, output length, and decode batching share move an LLM serving stack across the compute-vs-bandwidth roofline knee. Compare <strong>R9700 + DFlash-2</strong>, <strong>NVFP4 32 GB</strong>, <strong>DGX Spark-Class 128 GB</strong>, and <strong>DGX B200-Class NVFP4</strong> live in your browser with exact Python CLI parity.</p>
+    <ul class="rf-stats" aria-label="Simulator scope summary">
+      <li class="rf-stat"><strong>4 Presets</strong><span>R9700, NVFP4, DGX Spark &amp; B200</span></li>
+      <li class="rf-stat"><strong>5 Live Sliders</strong><span>Context, streams, cache, output, decode</span></li>
+      <li class="rf-stat"><strong>ANALYTICAL</strong><span>Disclosed first-principles model</span></li>
+      <li class="rf-stat"><strong>0 CDN Calls</strong><span>Inline SVG + Python CLI parity</span></li>
+    </ul>
+  </header>
+
+  <main id="rf-main" tabindex="-1">
+    <div class="rf-preset-bar" role="group" aria-label="Select active hardware serving preset">
+      <button type="button" class="rf-preset-btn" data-rf-preset="r9700_dflash2" aria-pressed="true">
+        <span>R9700 + DFlash-2</span>
+        <small>32 GB &middot; 640 GB/s &middot; 35B-A3B MoE</small>
+      </button>
+      <button type="button" class="rf-preset-btn" data-rf-preset="nvfp4_workstation" aria-pressed="false">
+        <span>NVFP4 Workstation</span>
+        <small>32 GB &middot; 1,792 GB/s &middot; Blackwell</small>
+      </button>
+      <button type="button" class="rf-preset-btn" data-rf-preset="dgx_spark_nvfp4" aria-pressed="false">
+        <span>DGX Spark-Class NVFP4</span>
+        <small>128 GB Unified &middot; 273 GB/s</small>
+      </button>
+      <button type="button" class="rf-preset-btn" data-rf-preset="dgx_b200_nvfp4" aria-pressed="false">
+        <span>DGX B200-Class NVFP4</span>
+        <small>180 GB HBM3e &middot; 8,000 GB/s</small>
+      </button>
+    </div>
+
+    <div class="rf-grid">
+      <section class="rf-card" aria-labelledby="rf-controls-h">
+        <div class="rf-card-head">
+          <h2 id="rf-controls-h">Workload Parameters</h2>
+          <span class="rf-badge rf-badge--info">LIVE SWEEP</span>
+        </div>
+        <p class="rf-sub" id="rf-profile-notes">35B-A3B sparse MoE with NVMe PLE offload, unified FP8 KV pool, and DFlash-2 speculative decoding.</p>
+
+        <div class="rf-control">
+          <div class="rf-control-row">
+            <label class="rf-label" for="rf-ctx">Context length</label>
+            <span class="rf-val" id="rf-ctx-val">32,768 tok</span>
+          </div>
+          <input class="rf-range" id="rf-ctx" type="range" min="2048" max="196608" step="2048" value="32768">
+          <div class="rf-scale"><span>2k</span><span>64k</span><span>196k</span></div>
+        </div>
+
+        <div class="rf-control">
+          <div class="rf-control-row">
+            <label class="rf-label" for="rf-conc">Concurrency (active streams)</label>
+            <span class="rf-val" id="rf-conc-val">4 streams</span>
+          </div>
+          <input class="rf-range" id="rf-conc" type="range" min="1" max="32" step="1" value="4">
+          <div class="rf-scale"><span>1</span><span>16</span><span>32</span></div>
+        </div>
+
+        <div class="rf-control">
+          <div class="rf-control-row">
+            <label class="rf-label" for="rf-hit">Prefix cache hit rate</label>
+            <span class="rf-val" id="rf-hit-val">85%</span>
+          </div>
+          <input class="rf-range" id="rf-hit" type="range" min="0" max="98" step="1" value="85">
+          <div class="rf-scale"><span>0%</span><span>50%</span><span>98%</span></div>
+        </div>
+
+        <div class="rf-control">
+          <div class="rf-control-row">
+            <label class="rf-label" for="rf-out">Average output tokens / turn</label>
+            <span class="rf-val" id="rf-out-val">512 tok</span>
+          </div>
+          <input class="rf-range" id="rf-out" type="range" min="64" max="4096" step="64" value="512">
+          <div class="rf-scale"><span>64</span><span>2,048</span><span>4,096</span></div>
+        </div>
+
+        <div class="rf-control">
+          <div class="rf-control-row">
+            <label class="rf-label" for="rf-decode">Decode share / batching priority</label>
+            <span class="rf-val" id="rf-decode-val">70%</span>
+          </div>
+          <input class="rf-range" id="rf-decode" type="range" min="15" max="100" step="5" value="70">
+          <div class="rf-scale"><span>15%</span><span>55%</span><span>100%</span></div>
+        </div>
+
+        <div class="rf-actions">
+          <button type="button" class="rf-btn rf-btn--primary" id="rf-export-json">Export JSON</button>
+          <button type="button" class="rf-btn" id="rf-export-csv">Export CSV</button>
+          <button type="button" class="rf-btn" id="rf-reset-btn">Reset</button>
+        </div>
+        <p class="rf-status" id="rf-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="rf-card" aria-labelledby="rf-readout-h">
+        <div class="rf-card-head">
+          <div>
+            <h2 id="rf-readout-h">Operating-Point Telemetry</h2>
+            <p class="rf-sub">Instant KV-cache memory envelope, roofline regime, steady-state throughput, and turn-capacity metrics for the active preset.</p>
+          </div>
+          <div>
+            <span class="rf-badge rf-badge--warn" id="rf-regime-badge">MEMORY-BOUND</span>
+            <span class="rf-badge rf-badge--ok" id="rf-vram-badge">VRAM HEALTHY</span>
+          </div>
+        </div>
+
+        <div class="rf-kpis" id="rf-kpis"></div>
+
+        <div class="rf-chart-wrap" id="rf-vram-chart"></div>
+        <div class="rf-legend">
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--cy"></i> Active Weights</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--em"></i> Shared Prefix KV</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--am"></i> Per-Stream Unshared KV</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--muted"></i> Runtime Overhead</span>
+        </div>
+      </section>
+    </div>
+
+    <div class="rf-grid-charts">
+      <section class="rf-card" aria-labelledby="rf-roof-h">
+        <h2 id="rf-roof-h">Compute vs. Bandwidth Roofline (Log-Log)</h2>
+        <p class="rf-sub">All four hardware ceilings plotted together; the bright marker tracks your active decode arithmetic intensity against the hardware knee (<code>Peak FLOP/s &divide; Bandwidth</code>).</p>
+        <div class="rf-chart-wrap" id="rf-roofline-chart"></div>
+        <div class="rf-legend">
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--em"></i> R9700 + DFlash-2</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--cy"></i> NVFP4 32 GB</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--am"></i> DGX Spark 128 GB</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--muted"></i> DGX B200 NVFP4</span>
+        </div>
+      </section>
+
+      <section class="rf-card" aria-labelledby="rf-sweep-h">
+        <h2 id="rf-sweep-h">Concurrency 1&ndash;32: Throughput vs. TTFT Tradeoff</h2>
+        <p class="rf-sub">Steady-state aggregate decode tok/s (left axis) vs. time-to-first-token latency in ms (right axis). Shaded red zones mark where KV demand exceeds VRAM and triggers eviction throttling.</p>
+        <div class="rf-chart-wrap" id="rf-sweep-chart"></div>
+        <div class="rf-legend">
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--em"></i> Aggregate tok/s</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--am"></i> TTFT (ms)</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--cy"></i> Selected concurrency</span>
+          <span class="rf-legend-item"><i class="rf-swatch rf-swatch--rd"></i> VRAM eviction zone</span>
+        </div>
+      </section>
+    </div>
+
+    <p class="rf-caveat"><strong>Provenance &amp; modeling boundary:</strong> This workbench executes a deterministic first-principles analytical roofline model (disclosed <code>ANALYTICAL_MODEL</code>) inspired by measured RDNA4 unified-KV and speculative decoding studies (<a href="case-studies/unified-kv-vulkan-inference-recovery.html">CS 21</a>, <a href="case-studies/rdna4-moe-speculative-inference-failover.html">CS 22</a>, <a href="live-3toad-moe-kv-slo.html">CS 31</a>). Use it to reason about KV-cache scaling, prefix-cache deduplication, and bandwidth bottlenecks before running live Prometheus SLO sweeps.</p>
+
+    <section class="rf-repro" aria-labelledby="rf-repro-h">
+      <div class="rf-repro-head">
+        <span class="rf-repro-title" id="rf-repro-h">Reproduce exact numbers locally (Python stdlib CLI)</span>
+        <button type="button" class="rf-btn" id="rf-copy-cli">Copy CLI</button>
+      </div>
+      <pre id="rf-cli">python3 tools/llm_serving_roofline.py --preset r9700_dflash2 --context 32768 --concurrency 4 --prefix-hit 85 --output-tokens 512 --decode-share 0.70 --format markdown</pre>
+    </section>
+
+    <details class="rf-details" open>
+      <summary>Accessible Data Table &mdash; 4-Preset Comparison at Active Workload</summary>
+      <div class="rf-table-scroll" id="rf-table-wrap" tabindex="0" role="region" aria-label="4-preset serving roofline comparison table, scrollable"></div>
+    </details>
+  </main>
+
+  <footer class="rf-foot">
+    <span>Jonathon Henderson, Ph.D. &mdash; AI Evaluation &amp; Inference Systems Portfolio</span>
+    <span class="rf-foot-links">
+      <a href="index.html">Portfolio Home</a>
+      <a href="agent-eval-forensics-lab.html">Agent Forensics Lab</a>
+      <a href="inference-economics-lab.html">Economics Lab</a>
+      <a href="benchmark-playgrounds.html">Benchmark Playgrounds</a>
+      <a href="oss-tools-hub.html">OSS Tools</a>
+    </span>
+  </footer>
+</div>
+
+<script src="llm-serving-roofline-lab.js"></script>
+<script src="site-search-index.js" defer></script>
+<script src="site-search.js" defer></script>
+</body>
+</html>
