@@ -35,6 +35,8 @@ def tokenize(text: str) -> list[str]:
 
 
 def token_f1(prediction: str, gold: str) -> dict:
+    if not isinstance(prediction, str) or not isinstance(gold, str):
+        raise TypeError("prediction and gold must be strings")
     pred_tokens = tokenize(prediction)
     gold_tokens = tokenize(gold)
     if not pred_tokens and not gold_tokens:
@@ -67,8 +69,9 @@ def score_token_f1(data: object, min_f1: float = DEFAULT_MIN_F1) -> dict:
         if not isinstance(pair, dict):
             raise ValueError(f"pair[{i}]: dict required")
         pred, gold = pair.get("prediction"), pair.get("gold")
-        if not isinstance(pred, str) or not isinstance(gold, str):
-            raise ValueError(f"pair[{i}]: prediction and gold must be strings")
+        if not isinstance(pred, str) or not isinstance(gold, str) \
+                or not pred.strip() or not gold.strip():
+            raise ValueError(f"pair[{i}]: prediction and gold must be non-empty strings")
         scores.append(token_f1(pred, gold))
     mean_f1 = round(sum(s["f1"] for s in scores) / len(scores), 4)
     return {"n": len(scores), "mean_f1": mean_f1, "min_f1": min_f1,
@@ -92,8 +95,18 @@ def demo_data() -> list[dict]:
     ]
 
 
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token (CWE-209)."""
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Token-F1 gate")
+    ap = _ArgParser(description="Token-F1 gate")
     ap.add_argument("--input", type=Path, help="pair JSON file (single pair or list)")
     ap.add_argument("--demo", action="store_true", help="score built-in demo pairs")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
