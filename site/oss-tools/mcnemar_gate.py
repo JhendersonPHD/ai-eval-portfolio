@@ -123,8 +123,18 @@ def compute_mcnemar(b: int, c: int) -> tuple[float, float]:
     chi2 = (abs(b - c) - 1) ** 2 / (b + c)
     return chi2, math.erfc(math.sqrt(chi2 / 2))
 
+def compute_exact_mcnemar(b: int, c: int) -> float:
+    """Exact two-sided binomial p-value: 2 * P(X <= min(b, c)), X ~ Bin(b+c, 0.5), capped at 1.0."""
+    b = _count(b, "b")
+    c = _count(c, "c")
+    n = b + c
+    if n == 0:
+        return 1.0
+    tail = sum(math.comb(n, k) for k in range(min(b, c) + 1)) / (2 ** n)
+    return min(1.0, 2 * tail)
 
-def score_mcnemar(data: object, alpha: float = DEFAULT_ALPHA) -> dict:
+
+def score_mcnemar(data: object, alpha: float = DEFAULT_ALPHA, exact: bool = False) -> dict:
     alpha = _finite_float(alpha, "alpha")
     if not 0.0 < alpha < 1.0:
         raise ValueError("alpha must be within (0, 1)")
@@ -136,11 +146,16 @@ def score_mcnemar(data: object, alpha: float = DEFAULT_ALPHA) -> dict:
         raise ValueError("input: {'b': int, 'c': int} or a [b, c] pair required")
     b, c = _count(b, "b"), _count(c, "c")
     chi2, p = compute_mcnemar(b, c)
-    return {
+    if exact:
+        p = compute_exact_mcnemar(b, c)
+    result = {
         "b": b, "c": c, "discordant": b + c,
         "chi2": round(chi2, 4), "p": round(p, 4),
         "alpha": alpha, "significant": p <= alpha,
     }
+    if exact:
+        result["method"] = "exact"
+    return result
 
 
 def demo_data() -> dict:
@@ -154,6 +169,8 @@ def main(argv=None) -> int:
     ap.add_argument("--demo", action="store_true", help="score built-in demo counts")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
     ap.add_argument("--alpha", type=float, default=DEFAULT_ALPHA)
+    ap.add_argument("--exact", action="store_true",
+                    help="exact two-sided binomial p-value instead of chi-square")
     args = ap.parse_args(argv)
     if args.demo and args.input:
         print("--demo and --input are mutually exclusive", file=sys.stderr)
@@ -166,7 +183,7 @@ def main(argv=None) -> int:
         else:
             ap.print_help(sys.stderr)
             return 2
-        result = score_mcnemar(data, args.alpha)
+        result = score_mcnemar(data, args.alpha, exact=args.exact)
         payload = (json.dumps(result, indent=1, sort_keys=True, allow_nan=False)
                    if args.json else None)
     except ValueError as exc:
@@ -176,7 +193,8 @@ def main(argv=None) -> int:
         print(payload)
     else:
         print(f"McNemar b={result['b']} c={result['c']} chi2={result['chi2']} "
-              f"p={result['p']} alpha={result['alpha']}")
+              f"p={result['p']} alpha={result['alpha']}"
+              + (" method=exact" if result.get("method") == "exact" else ""))
         print("SIGNIFICANT" if result["significant"] else "NOT SIGNIFICANT")
     return 0 if result["significant"] else 1
 
