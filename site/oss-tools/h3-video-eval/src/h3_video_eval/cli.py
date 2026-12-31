@@ -63,7 +63,7 @@ def _result_to_json(result: AnalysisResult) -> str:
              "energy": s.energy, "motion": s.motion}
             for s in result.per_frame
         ],
-    })
+    }, allow_nan=False)
 
 
 def _cmd_analyze(args) -> int:

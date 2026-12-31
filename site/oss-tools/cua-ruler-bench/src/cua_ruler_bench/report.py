@@ -228,4 +228,4 @@ def render_html(report: BenchReport) -> str:
 
 
 def render_json(report: BenchReport) -> str:
-    return json.dumps(report.summary(), indent=2, sort_keys=True)
+    return json.dumps(report.summary(), indent=2, sort_keys=True, allow_nan=False)

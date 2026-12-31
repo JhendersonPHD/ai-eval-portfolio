@@ -82,7 +82,7 @@ def stream_chat(
     url = endpoint.rstrip("/") + "/chat/completions"
     request = urllib.request.Request(
         url,
-        data=json.dumps(payload).encode("utf-8"),
+        data=json.dumps(payload, allow_nan=False).encode("utf-8"),
         headers={"Content-Type": "application/json"},
     )
     started = time.monotonic()

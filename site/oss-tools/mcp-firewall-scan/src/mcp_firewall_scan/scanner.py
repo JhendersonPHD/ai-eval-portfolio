@@ -271,7 +271,10 @@ class ToolListScanner:
                     severity="medium",
                     tool=name,
                     message="Object schema declares no properties, so any argument shape is accepted.",
-                    evidence=json.dumps({k: v for k, v in schema.items() if k != "properties"})[:120],
+                    evidence=json.dumps(
+                        {k: v for k, v in schema.items() if k != "properties"},
+                        allow_nan=False,
+                    )[:120],
                     remediation="Declare the accepted properties and mark the required ones.",
                     field_path="$.inputSchema.properties",
                 )

@@ -202,4 +202,4 @@ def render_json(report: BenchReport) -> str:
             for m in report.models
         ],
     }
-    return json.dumps(payload, indent=2, sort_keys=True) + "\n"
+    return json.dumps(payload, indent=2, sort_keys=True, allow_nan=False) + "\n"

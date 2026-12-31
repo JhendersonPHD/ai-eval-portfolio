@@ -171,7 +171,7 @@ def render_html(report: ScanReport) -> str:
         parts.append("<h2>Rug-pull drift</h2>")
         parts.append(
             "<pre style='white-space:pre-wrap;color:var(--mut);font-size:12px'>{}</pre>".format(
-                html.escape(json.dumps(report.drift, indent=2, sort_keys=True))
+                html.escape(json.dumps(report.drift, indent=2, sort_keys=True, allow_nan=False))
             )
         )
 
@@ -185,7 +185,7 @@ def render_html(report: ScanReport) -> str:
 
 
 def render_json(report: ScanReport) -> str:
-    return json.dumps(report.summary(), indent=2, sort_keys=True)
+    return json.dumps(report.summary(), indent=2, sort_keys=True, allow_nan=False)
 
 
 def summary_dict(report: ScanReport) -> Dict[str, Any]:

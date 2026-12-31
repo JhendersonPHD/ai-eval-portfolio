@@ -254,7 +254,7 @@ def matrix_json() -> str:
         },
         "pairs": pairs,
     }
-    return json.dumps(payload, sort_keys=True, indent=2)
+    return json.dumps(payload, sort_keys=True, indent=2, allow_nan=False)
 
 
 _CSS = """
@@ -286,7 +286,10 @@ def matrix_html() -> str:
         for fam in FAMILIES:
             v = p["families"][fam]
             cls = "pass" if v["status"] == "pass" else "warn"
-            data = json.dumps({"pair": [p["chunker"], p["retriever"]], "family": fam, "verdict": v})
+            data = json.dumps(
+                {"pair": [p["chunker"], p["retriever"]], "family": fam, "verdict": v},
+                allow_nan=False,
+            )
             cells.append(
                 '<td class="%s"><button type="button" data-pair=%s>%s</button></td>'
                 % (cls, html.escape(data, quote=True), html.escape(v["status"]))

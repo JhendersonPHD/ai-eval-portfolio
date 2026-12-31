@@ -159,6 +159,7 @@ def _trace_section(trace: TraceSummary, spans, families: Dict[str, str]) -> str:
                 "output_tokens": span.output_tokens,
             },
             sort_keys=True,
+            allow_nan=False,
         )
         rows.append(
             f'<div class="row" data-family="{family}" data-trace="{_esc(trace.trace_id)}">'
@@ -292,4 +293,4 @@ def render_json(report: AnalysisReport, spans) -> str:
         },
         "traces": traces,
     }
-    return json.dumps(doc, indent=2) + "\n"
+    return json.dumps(doc, indent=2, allow_nan=False) + "\n"

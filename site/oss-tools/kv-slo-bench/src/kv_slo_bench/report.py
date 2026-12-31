@@ -357,4 +357,4 @@ def render_html(report: Dict[str, Any]) -> str:
 
 def report_json(report: Dict[str, Any]) -> str:
     """Stable JSON serialization (sorted keys, 2-space indent)."""
-    return json.dumps(report, indent=2, sort_keys=True) + "\n"
+    return json.dumps(report, indent=2, sort_keys=True, allow_nan=False) + "\n"

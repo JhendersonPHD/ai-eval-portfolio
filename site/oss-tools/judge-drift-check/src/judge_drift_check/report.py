@@ -618,4 +618,4 @@ footer {{ margin-top: 36px; font-size: 0.75rem; color: #8a9199; }}
 
 def render_json(report: DriftReport) -> str:
     """Deterministic JSON summary of the full drift report."""
-    return json.dumps(report.as_dict(), indent=2, sort_keys=True) + "\n"
+    return json.dumps(report.as_dict(), indent=2, sort_keys=True, allow_nan=False) + "\n"
