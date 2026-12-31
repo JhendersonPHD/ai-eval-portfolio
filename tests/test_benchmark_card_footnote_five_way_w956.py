@@ -7,8 +7,10 @@ sys.path.insert(0, str(ROOT / "scripts"))
 from check_benchmark_card_footnote_five_way import check_card, check_page  # noqa: E402
 
 CARD = json.loads((ROOT / "site" / "recruiter-benchmark-card.json").read_text())
-GOOD = ('<p>Footnote: bare pytest -q collects more '
-        '(6,317 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31).</p>')
+GOOD = (f'<p>Footnote: bare pytest -q collects more '
+         f'({CARD["footnote"]["tests_collected"]:,} in tests/ + '
+         f'{CARD["footnote"]["matcher_bench_collected"]} in matcher-bench/tests, '
+         f'measured {CARD["footnote"]["measured_date"]}).</p>')
 def test_real_site_clean():
     for name in ["index.html", "proof-matrix.html", "recruiter-pack.html",
                  "eval-reproduction-guide.html", "recruiter-benchmark-card.html"]:
@@ -21,11 +23,11 @@ def test_good_footnote_passes():
 
 
 def test_stale_date_flagged():
-    assert any("measured_date" in i for i in check_page(GOOD.replace("2026-12-31", "2026-12-29"), CARD))
+    assert any("measured_date" in i for i in check_page(GOOD.replace(CARD["footnote"]["measured_date"], "2026-12-29"), CARD))
 
 
 def test_unformatted_count_flagged():
-    assert any("tests_collected" in i for i in check_page(GOOD.replace("6,317", "6242"), CARD))
+    assert any("tests_collected" in i for i in check_page(GOOD.replace(f'{CARD["footnote"]["tests_collected"]:,}', "6242"), CARD))
 
 
 def test_missing_matcher_count_flagged():
