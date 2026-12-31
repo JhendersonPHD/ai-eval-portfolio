@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Retry-latency budget guard (ft7 Wave 402, L3 Portfolio).
+"""Retry-latency budget guard (MIT-licensed, ft7 Wave 402, L3 Portfolio).
 
 Standalone, stdlib-only, offline. Companion to mcp_recovery_scorer:
 scores recorded MCP episodes and checks each tool's retry-attempt
@@ -15,13 +15,17 @@ Only retry attempts (index >= 1) with a numeric latency_ms feed the
 per-tool p90 (nearest-rank). Tool-less episodes group as "unknown".
 Output is zero-leak: task_ids never appear; only tool names, counts,
 and latency numbers. Deterministic: no clock, no randomness.
+
+Output contract: stdout carries ONLY tool names/counts/latencies;
+validation/IO/usage errors go to stderr with exit 2.
 """
 from __future__ import annotations
 
 import argparse
 import json
-import sys
+import math
 from pathlib import Path
+import sys
 
 DEFAULT_BUDGET_MS = 2000.0
 
@@ -32,6 +36,9 @@ def _percentile(sorted_values: list, pct: float) -> float:
 
 
 def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS) -> dict:
+    if isinstance(budget_ms, bool) or not isinstance(budget_ms, (int, float)) \
+            or not math.isfinite(budget_ms) or budget_ms <= 0:
+        raise ValueError("budget_ms: positive finite number required")
     if not isinstance(episodes, list):
         raise ValueError("episodes: list required")
     by_tool: dict[str, list[float]] = {}
@@ -48,8 +55,9 @@ def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS) -> dic
             if not isinstance(a, dict) or not isinstance(a.get("ok"), bool):
                 raise ValueError(f"episodes[{i}].attempts[{j}]: {{'ok': bool}} required")
             lat = a.get("latency_ms")
-            if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float)) or lat < 0):
-                raise ValueError(f"episodes[{i}].attempts[{j}].latency_ms: non-negative number required")
+            if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float))
+                                    or not math.isfinite(lat) or lat < 0):
+                raise ValueError(f"episodes[{i}].attempts[{j}].latency_ms: non-negative finite number required")
             if j >= 1 and lat is not None:
                 by_tool.setdefault(tool or "unknown", []).append(float(lat))
     tools = {}
@@ -59,6 +67,8 @@ def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS) -> dic
         tools[name] = {"count": len(vals), "p90_ms": p90,
                        "over_budget": p90 > budget_ms}
     return {"budget_ms": budget_ms, "tools": tools,
+            "retry_samples": sum(len(v) for v in by_tool.values()),
+            "has_retry_samples": bool(by_tool),
             "all_within_budget": all(not t["over_budget"] for t in tools.values())}
 
 
@@ -103,6 +113,9 @@ def main(argv=None) -> int:
             print(f"{name}: p90={t['p90_ms']}ms count={t['count']} "
                   f"{'OVER' if t['over_budget'] else 'ok'} (budget {result['budget_ms']}ms)")
         print("ALL WITHIN BUDGET" if result["all_within_budget"] else "OVER BUDGET")
+    if not result["has_retry_samples"]:
+        print("NO RETRY SAMPLES", file=sys.stderr)
+        return 2
     return 0 if result["all_within_budget"] else 1
 
 

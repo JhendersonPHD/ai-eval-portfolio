@@ -1,0 +1,34 @@
+import sys
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+from check_mit_tool_proof_w406 import check_card, check_tool, main  # noqa: E402
+
+GOOD_CARD = ("MIT OSS tool proof MIT-licensed judge_kappa_gate.py kappa=0.5238 "
+             "retry_latency_budget.py p90=4500.0ms")
+
+
+def test_good_card_passes():
+    assert check_card(GOOD_CARD) == []
+
+
+def test_missing_tool_and_demo_output():
+    issues = check_card("MIT OSS tool proof MIT-licensed judge_kappa_gate.py")
+    assert "card does not cite judge_kappa_gate.py demo output 'kappa=0.5238'" in issues
+    assert "card does not name retry_latency_budget.py" in issues
+
+
+def test_tool_on_disk(tmp_path):
+    d = tmp_path / "site" / "oss-tools"
+    d.mkdir(parents=True)
+    p = d / "judge_kappa_gate.py"
+    p.write_text('#!/usr/bin/env python3\n"""x (MIT-licensed)."""\n')
+    p.chmod(0o755)
+    assert check_tool(tmp_path, "judge_kappa_gate.py") == []
+    p.chmod(0o644)
+    assert check_tool(tmp_path, "judge_kappa_gate.py") == ["judge_kappa_gate.py not executable"]
+    assert check_tool(tmp_path, "nope.py") == ["nope.py missing"]
+
+
+def test_real_site_ok():
+    assert main([]) == 0

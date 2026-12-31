@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Judge-agreement kappa gate (ft7 Wave 405, L3 Portfolio).
+"""Judge-agreement kappa gate (MIT-licensed, ft7 Wave 405, L3 Portfolio).
 
 Standalone, stdlib-only, offline. Companion to retry_latency_budget
 (W402) and mcp_recovery_scorer: measures Cohen's kappa between two
