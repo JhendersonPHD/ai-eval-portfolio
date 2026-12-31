@@ -43,7 +43,7 @@ def test_zero_leak_id_not_in_output(tmp_path):
     assert r.returncode == 0 and "SECRET-TASK-42" not in r.stdout
     assert set(json.loads(r.stdout)) == {"correct", "total", "proportion",
                                          "lower", "upper", "min_lower",
-                                         "resamples", "seed", "passes"}
+                                         "resamples", "seed", "level", "passes"}
 
 
 def test_demo_cli_and_wilson_comparison():
@@ -52,3 +52,29 @@ def test_demo_cli_and_wilson_comparison():
     assert r.returncode == 0 and "Bootstrap CI [0.7400, 0.9400]" in r.stdout
     # Same 42/50 fixture: bootstrap lower sits above Wilson's 0.7149.
     assert b.bootstrap_interval(42, 50)[0] > w.wilson_interval(42, 50)[0]
+
+
+def test_level_width_ordering():
+    lo90, hi90 = b.bootstrap_interval(42, 50, level=90)
+    lo95, hi95 = b.bootstrap_interval(42, 50, level=95)
+    lo99, hi99 = b.bootstrap_interval(42, 50, level=99)
+    assert (hi90 - lo90) < (hi95 - lo95) < (hi99 - lo99)
+    assert lo95 <= lo90 and hi95 >= hi90
+    assert lo99 <= lo95 and hi99 >= hi95
+
+
+def test_level_95_default_unchanged():
+    assert b.bootstrap_interval(42, 50) == b.bootstrap_interval(42, 50, level=95) == (0.74, 0.94)
+
+
+def test_level_validation_and_cli():
+    with pytest.raises(ValueError):
+        b.bootstrap_interval(42, 50, level=80)
+    r = subprocess.run([sys.executable, "site/oss-tools/bootstrap_ci_gate.py",
+                        "--demo", "--level", "90", "--json"], cwd=ROOT,
+                       capture_output=True, text=True)
+    assert r.returncode == 0 and json.loads(r.stdout)["level"] == 90
+    r = subprocess.run([sys.executable, "site/oss-tools/bootstrap_ci_gate.py",
+                        "--demo", "--level", "80"], cwd=ROOT,
+                       capture_output=True, text=True)
+    assert r.returncode == 2

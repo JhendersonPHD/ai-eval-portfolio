@@ -36,7 +36,7 @@ def _lcg(state: int) -> tuple[int, float]:
 
 
 def bootstrap_interval(correct: int, total: int, resamples: int = DEFAULT_RESAMPLES,
-                       seed: int = DEFAULT_SEED) -> tuple[float, float]:
+                       seed: int = DEFAULT_SEED, level: int = 95) -> tuple[float, float]:
     if not (_is_int(correct) and _is_int(total)):
         raise ValueError("correct and total must be integers")
     if not 0 <= correct <= total:
@@ -47,6 +47,8 @@ def bootstrap_interval(correct: int, total: int, resamples: int = DEFAULT_RESAMP
         raise ValueError("resamples must be an integer >= 100")
     if not _is_int(seed) or seed < 0:
         raise ValueError("seed must be a non-negative integer")
+    if level not in (90, 95, 99):
+        raise ValueError(f"level must be 90, 95 or 99; got {level}")
     p = correct / total
     state = seed
     stats = []
@@ -58,14 +60,15 @@ def bootstrap_interval(correct: int, total: int, resamples: int = DEFAULT_RESAMP
                 hits += 1
         stats.append(hits / total)
     stats.sort()
-    lo = stats[math.floor(0.025 * resamples)]
-    hi = stats[math.ceil(0.975 * resamples) - 1]
+    alpha = (100 - level) / 100
+    lo = stats[math.floor(alpha / 2 * resamples)]
+    hi = stats[math.ceil((1 - alpha / 2) * resamples) - 1]
     return lo, hi
 
 
 def score_bootstrap(data: object, min_lower: float = DEFAULT_MIN_LOWER,
                     resamples: int = DEFAULT_RESAMPLES,
-                    seed: int = DEFAULT_SEED) -> dict:
+                    seed: int = DEFAULT_SEED, level: int = 95) -> dict:
     if isinstance(min_lower, bool) or not isinstance(min_lower, (int, float)) \
             or not math.isfinite(min_lower) or not 0.0 <= min_lower <= 1.0:
         raise ValueError(f"min_lower must be finite in [0, 1]; got {min_lower}")
@@ -73,11 +76,12 @@ def score_bootstrap(data: object, min_lower: float = DEFAULT_MIN_LOWER,
         raise ValueError("input must be a JSON object")
     if "correct" not in data or "total" not in data:
         raise ValueError("input needs 'correct' and 'total'")
-    lo, hi = bootstrap_interval(data["correct"], data["total"], resamples, seed)
+    lo, hi = bootstrap_interval(data["correct"], data["total"], resamples, seed, level)
     return {"correct": data["correct"], "total": data["total"],
             "proportion": data["correct"] / data["total"],
             "lower": lo, "upper": hi, "min_lower": float(min_lower),
-            "resamples": resamples, "seed": seed, "passes": lo >= min_lower}
+            "resamples": resamples, "seed": seed, "level": level,
+            "passes": lo >= min_lower}
 
 
 def demo_data() -> dict:
@@ -92,6 +96,8 @@ def main(argv=None) -> int:
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
     ap.add_argument("--min-lower", type=float, default=DEFAULT_MIN_LOWER)
     ap.add_argument("--resamples", type=int, default=DEFAULT_RESAMPLES)
+    ap.add_argument("--level", type=int, default=95, choices=[90, 95, 99],
+                    help="confidence level (default 95)")
     ap.add_argument("--seed", type=int, default=DEFAULT_SEED)
     args = ap.parse_args(argv)
     if args.demo and args.input:
@@ -104,7 +110,7 @@ def main(argv=None) -> int:
             data = json.loads(Path(args.input).read_text())
         else:
             ap.error("give --demo or --input")
-        result = score_bootstrap(data, args.min_lower, args.resamples, args.seed)
+        result = score_bootstrap(data, args.min_lower, args.resamples, args.seed, args.level)
     except (ValueError, json.JSONDecodeError, OSError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 2
@@ -113,7 +119,7 @@ def main(argv=None) -> int:
     else:
         verdict = "PASS" if result["passes"] else "BELOW FLOOR"
         print(f"Bootstrap CI [{result['lower']:.4f}, {result['upper']:.4f}] "
-              f"p={result['proportion']:.2f} ({result['correct']}/{result['total']}) "
+              f"({result['level']}% p={result['proportion']:.2f} ({result['correct']}/{result['total']}) "
               f"min_lower={result['min_lower']} B={result['resamples']} seed={result['seed']}")
         print(verdict)
     return 0 if result["passes"] else 1
