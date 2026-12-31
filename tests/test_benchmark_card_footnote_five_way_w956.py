@@ -8,7 +8,7 @@ from check_benchmark_card_footnote_five_way import check_card, check_page  # noq
 
 CARD = json.loads((ROOT / "site" / "recruiter-benchmark-card.json").read_text())
 GOOD = ('<p>Footnote: bare pytest -q collects more '
-        '(6,242 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31).</p>')
+        '(6,317 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31).</p>')
 def test_real_site_clean():
     for name in ["index.html", "proof-matrix.html", "recruiter-pack.html",
                  "eval-reproduction-guide.html", "recruiter-benchmark-card.html"]:
@@ -25,7 +25,7 @@ def test_stale_date_flagged():
 
 
 def test_unformatted_count_flagged():
-    assert any("tests_collected" in i for i in check_page(GOOD.replace("6,242", "6242"), CARD))
+    assert any("tests_collected" in i for i in check_page(GOOD.replace("6,317", "6242"), CARD))
 
 
 def test_missing_matcher_count_flagged():

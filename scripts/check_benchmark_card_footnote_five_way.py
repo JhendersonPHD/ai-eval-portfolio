@@ -4,7 +4,7 @@
 Distinct from W950 (visible <pre>/Expect/census mentions) and W953
 (data-copy-cmd values): the Footnote paragraph itself, on all 5
 pages, must carry the JSON footnote's measured_date, formatted
-tests_collected (6,242), and matcher_bench_collected (5) — and the
+tests_collected (6,317), and matcher_bench_collected (5) — and the
 JSON pinned_subset verified_date must equal measured_date.
 Stdlib only. Exit 0 = aligned, 1 = drift.
 """

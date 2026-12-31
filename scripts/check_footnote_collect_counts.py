@@ -6,7 +6,7 @@ The audit-90s Footnote on 5 pages claims bare `pytest -q` collects
 498 and the dates; nothing re-measured N/M, so the footnote drifted
 26 tests stale (5,992 -> 6,018). This measures both scopes live and
 compares every page's claim. Wave 437: exact equality red minutes after
-every restamp (siblings add ~50 tests/6h; 6,242 stamped -> 6,269 live
+every restamp (siblings add ~50 tests/6h; 6,317 stamped -> 6,269 live
 inside one wave), so the staleness law now matches W562 —
 claimed < live - GRACE is stale-low, claimed > live is inflated, GRACE
 (default 120) absorbs sibling growth between stamp and check.
