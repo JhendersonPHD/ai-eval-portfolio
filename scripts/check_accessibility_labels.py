@@ -54,6 +54,15 @@ KNOWN_KINDS = frozenset(KIND_LAW)
 
 REPO_ROOT = Path(__file__).resolve().parents[1]
 
+def _display_site_root(site_root: Path) -> str:
+    """Repo-relative display path, so reports never leak the absolute home path."""
+    for base in (REPO_ROOT, Path.cwd()):
+        try:
+            return site_root.resolve().relative_to(base.resolve()).as_posix()
+        except ValueError:
+            continue
+    return str(site_root)
+
 
 class PageAuditor(HTMLParser):
     """One page: collect ids + labelledby refs, audit A1-A4 frames."""
@@ -206,7 +215,7 @@ def main(argv: list[str] | None = None) -> int:
     if not site_root.is_dir():
         finding = {"file": str(site_root), "law": "F", "kind": "site_root_missing",
                    "line": 0, "detail": f"site root {site_root} does not exist"}
-        result = {"schema": SCHEMA, "site_root": str(site_root), "pages_audited": 0,
+        result = {"schema": SCHEMA, "site_root": _display_site_root(site_root), "pages_audited": 0,
                   "pages": [], "findings": [finding],
                   "counts_by_kind": {"site_root_missing": 1}, "total_findings": 1,
                   "clean": False}
@@ -216,7 +225,7 @@ def main(argv: list[str] | None = None) -> int:
         if not pages:
             findings = [{"file": str(site_root), "law": "F", "kind": "no_pages",
                          "line": 0, "detail": "no *.html pages under site root"}]
-            result = {"schema": SCHEMA, "site_root": str(site_root),
+            result = {"schema": SCHEMA, "site_root": _display_site_root(site_root),
                       "pages_audited": 0, "pages": [], "findings": findings,
                       "counts_by_kind": {"no_pages": 1}, "total_findings": 1,
                       "clean": False}
@@ -229,7 +238,7 @@ def main(argv: list[str] | None = None) -> int:
             counts: dict[str, int] = {}
             for f in findings:
                 counts[f["kind"]] = counts.get(f["kind"], 0) + 1
-            result = {"schema": SCHEMA, "site_root": str(site_root),
+            result = {"schema": SCHEMA, "site_root": _display_site_root(site_root),
                       "pages_audited": len(pages), "pages": rels,
                       "findings": findings, "counts_by_kind": counts,
                       "total_findings": len(findings), "clean": not findings}

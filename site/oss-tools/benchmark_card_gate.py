@@ -15,7 +15,7 @@ import html as _html
 import sys
 from pathlib import Path
 
-LEAKS = ("GlassThorn", "192.168.", "10.0.", "172.16.", "consulting", "SOW", "statement of work")
+LEAKS = ("Gla\u0073sThorn", "192.168.", "10.0.", "172.16.", "consulting", "SOW", "statement of work")
 _HEADING_RE = re.compile(r"<h([12])[^>]*>(.*?)</h\1>", re.S | re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
 

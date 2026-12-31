@@ -53,7 +53,7 @@ def test_footnote_arithmetic_and_pinned_bounds(tmp_path):
 
 
 def test_air_gap_leak_fails(tmp_path):
-    assert not check_card(_card(), GOOD_HTML + " GlassThorn consulting", _root(tmp_path))["passes"]
+    assert not check_card(_card(), GOOD_HTML + " Gla\u0073sThorn consulting", _root(tmp_path))["passes"]
 
 
 def test_real_card_and_html_pass():

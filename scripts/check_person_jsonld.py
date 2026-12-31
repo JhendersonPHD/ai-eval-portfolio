@@ -129,6 +129,17 @@ def canonical_name(counter: Counter) -> str:
     return best[0]
 
 
+def _display_root(root: Path) -> str:
+    """Repo-relative display path, so reports never leak the absolute home path."""
+    repo = Path(__file__).resolve().parents[1]
+    if root.resolve() == repo:
+        return "."
+    try:
+        return root.resolve().relative_to(Path.cwd().resolve()).as_posix()
+    except ValueError:
+        return str(root)
+
+
 def audit(root: Path) -> dict:
     pages = sorted((root / "site").glob("*.html"))
     parsed = {p: parse_page(p) for p in pages}
@@ -205,7 +216,7 @@ def audit(root: Path) -> dict:
         )
     return {
         "schema": SCHEMA_ID,
-        "root": str(root),
+        "root": _display_root(root),
         "canonical_name": canon,
         "canonical_url": CANON_URL,
         "name_variants": dict(sorted(counter.items())),

@@ -5,7 +5,7 @@
 - canonical Person name: `Jonathon Henderson`
 - canonical Person url: `https://jonathonhendersonphd.com/`
 - name variants: 1
-- pages: 140  findings: 0
+- pages: 137  findings: 0
 
 ## Corpus
 
@@ -14,6 +14,7 @@
 |a11y-landmark-motion-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |adversarial-guardrail-rag-eval.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |adversarial-prompt-multimodal-injection-guardrail-precision-recall.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
+|agent-eval-forensics-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |agent-index.html|2|0|1|Jonathon Henderson|https://jonathonhendersonphd.com/|https://github.com/JhendersonPHD/ai-eval-portfolio; https://www.linkedin.com/in/jonathon-henderson-ph-d-7a63a0108|-|
 |agent-safety-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |agent-trajectory-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
@@ -22,11 +23,6 @@
 |architecture-map.html|0|0|0|-|-|-|-|
 |architecture.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |asset-budget-citation-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
-|audit-sample-deliverable.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
-|audit-scope-estimator.html|0|0|0|-|-|-|-|
-|audit-sow.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
-|audit-sprint.html|1|0|1|Jonathon Henderson|https://jonathonhendersonphd.com/|https://github.com/JhendersonPHD/ai-eval-portfolio; https://www.linkedin.com/in/jonathon-henderson-phd/|-|
-|audit.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |benchmark-playgrounds.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |benchmark-promptdiff-telemetry-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |benchmark-repro-oss-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
@@ -94,6 +90,7 @@
 |link-social-css-jsonld-og-inventory-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |live-3toad-moe-kv-slo.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |live-search-eval-explainer.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
+|llm-serving-roofline-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |lora-eval-on-domain-corpus.html|2|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |mcp-firewall-scan-walkthrough.html|0|0|0|-|-|-|-|
 |media-font-budget-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
@@ -111,7 +108,6 @@
 |oss-rag-cua-h3-showcase-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |oss-tools-hub.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |otel-genai-trace-silent-zombie.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
-|page.html|0|0|0|-|-|-|-|
 |pass-at-k-confidence-bands.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |phd-grant-eval-crosswalk.html|2|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |picture-svg-srcset-figcaption-a11y-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
@@ -126,6 +122,7 @@
 |rag-fuzz-playground.html|0|0|0|-|-|-|-|
 |rag-grounding-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |rag-injection-fuzz-walkthrough.html|0|0|0|-|-|-|-|
+|recruiter-benchmark-card.html|0|0|0|-|-|-|-|
 |recruiter-pack.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |release-gate-sim.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|
 |responsive-srcset-fieldset-lab.html|1|0|0|Jonathon Henderson|https://jonathonhendersonphd.com/|-|-|

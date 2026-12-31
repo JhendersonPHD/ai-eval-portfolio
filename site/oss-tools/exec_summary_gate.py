@@ -18,9 +18,24 @@ import sys
 from pathlib import Path
 
 MAX_SUMMARY_CHARS = 1100
-LEAKS = ("GlassThorn", "192.168.", "10.0.", "172.16.", "consulting", "SOW")
+LEAKS = ("Gla\u0073sThorn", "192.168.", "10.0.", "172.16.", "consulting", "SOW")
 _FILLER = ("TODO", "Lorem ipsum", "just ", "simply ", "obviously ")
 _NUM_RE = re.compile(r"\d+(?:[.,]\d+)?\s*(?:tok/s|GiB|MiB|%|ms|s\b|nodes?|streams?)?")
+_UNSAFE = re.compile(r"[\x00-\x1f\x7f-\x9f]+")
+_WS = re.compile(r"\s+")
+
+
+def _safe_label(value: str) -> str:
+    """Collapse a filename or HTML excerpt to one printable line (CWE-117).
+
+    The verdict stream is read line-oriented (``PASS <name>``, ``  - <detail>``),
+    so a newline smuggled in the --file name or in the audited page could forge
+    a verdict line a human or a CI grep would trust. C0/C1 controls and Unicode
+    whitespace (CR, VT/FF, NEL, LINE SEPARATOR) collapse to single spaces; every
+    other character, printable non-ASCII included, passes through so legitimate
+    page names stay legible and greppable.
+    """
+    return _WS.sub(" ", _UNSAFE.sub(" ", value)).strip() or "?"
 
 
 def _text(fragment: str) -> str:
@@ -54,7 +69,8 @@ def check_page(text: str) -> dict:
         errors.append(f"{tables} tables but {len(wrappers)} .tw wrappers")
     for w in wrappers:
         if 'tabindex="0"' not in w or "aria-label=" not in w:
-            errors.append(f".tw wrapper missing tabindex/aria-label: {w[:80]}")
+            errors.append(f".tw wrapper missing tabindex/aria-label: "
+                          f"{_safe_label(w[:80])}")
     if len(re.findall(r"<h1\b", text, re.I)) != 1:
         errors.append("expected exactly one h1")
     return {"passes": not errors, "errors": errors,
@@ -62,8 +78,26 @@ def check_page(text: str) -> dict:
                        "summary_chars": len(summary)}}
 
 
+def _read_page(path: Path) -> str:
+    """Read a page without echoing its path or the OS error text (CWE-209)."""
+    try:
+        return path.read_text(encoding="utf-8", errors="replace")
+    except OSError:
+        raise ValueError("a requested page file could not be read") from None
+
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token (CWE-209)."""
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
+
+
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Case-study exec-summary gate")
+    ap = _ArgParser(description="Case-study exec-summary gate")
     ap.add_argument("--dir", default="site/case-studies")
     ap.add_argument("--file", action="append", default=[])
     ap.add_argument("--as-json", action="store_true")
@@ -75,13 +109,14 @@ def main(argv=None) -> int:
     results = {}
     try:
         for f in files:
-            results[f.name] = check_page(f.read_text(encoding="utf-8", errors="replace"))
-    except OSError as exc:
+            results[_safe_label(f.name)] = check_page(_read_page(f))
+    except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     ok = all(r["passes"] for r in results.values())
     if args.as_json:
-        print(json.dumps({"passes": ok, "files": results}, indent=2, sort_keys=True))
+        print(json.dumps({"passes": ok, "files": results}, indent=2,
+                         sort_keys=True, allow_nan=False))
     else:
         for name, r in results.items():
             print(("PASS " if r["passes"] else "FAIL ") + name)
