@@ -18,15 +18,15 @@ CARD = ROOT / "site/recruiter-benchmark-card.html"
 def test_eleven_proof_entries_and_checker_clean():
     html = CARD.read_text()
     claims = chk._claims(chk._section(html))
-    assert len(claims) == 11  # W1568: logloss joined; MCC landed via other lane  # W1565: brier joined; ece/bootstrap landed via other lanes
+    assert len(claims) == 12  # W1568: logloss joined; MCC landed via other lane  # W1565: brier joined; ece/bootstrap landed via other lanes
     assert ("python3 site/oss-tools/auroc_gate.py --demo", ["AUROC 0.875"]) in claims
     assert chk.check(ROOT) == []
 
 
 def test_card_copy_says_eleven_and_ranking():
     html = CARD.read_text()
-    assert "Eleven MIT-licensed" in html
-    assert "All eleven are MIT-licensed" in html
+    assert "Twelve MIT-licensed" in html
+    assert "All twelve are MIT-licensed" in html
     assert "ranking, calibration" in html
     assert "Ten MIT-licensed" not in html and "Six MIT-licensed" not in html
 

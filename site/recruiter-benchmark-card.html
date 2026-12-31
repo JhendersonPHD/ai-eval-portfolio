@@ -32,7 +32,7 @@
 <p><strong>Bottom line:</strong> One printable page for three verification commands and one dated footnote. The pinned offline-check subset is 498 tests, 0 network calls, verified 2026-12-31.</p>
 <p><strong>What:</strong> The printable index to the identical audit-90s benchmark card on all four audit-90s pages (index, proof-matrix, recruiter-pack, eval-reproduction-guide) — not a fifth copy of the snippet.</p>
 <p><strong>Evidence:</strong> <code>scripts/check_benchmark_card.py</code> checks all four pages for identical footnote, identical visible commands, and the live <code>SUMMARY:</code> Expect line.</p>
-<p><strong>Boundary:</strong> 498 is the pinned offline-check subset only; bare collection counts more (6,901 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,906 total. L3 air-gap: no L2 lane names, no raw LAN addresses.</p>
+<p><strong>Boundary:</strong> 498 is the pinned offline-check subset only; bare collection counts more (6,968 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,973 total. L3 air-gap: no L2 lane names, no raw LAN addresses.</p>
 <p><strong>So what:</strong> A recruiter can re-run three commands and re-verify every count on this page without trusting a hand-written summary.</p>
 <p class="exec-next"><strong>Next:</strong> Open the <a href="eval-reproduction-guide.html">eval reproduction guide</a> for the step-by-step run of the same three commands.</p>
 </section>
@@ -65,7 +65,7 @@ python3 ../build/preflight_publish_audit.py --dry-run</code></pre>
 <code>498 passed (0 failed, 0 network calls)</code> ·
 <code>PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)</code>.</p>
 <p>Footnote: 498 is the pinned offline-check subset verified 2026-12-31; bare
-<code>pytest -q</code> collects more (6,901 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,906 total — re-run the 3 commands to re-verify. All counts above are
+<code>pytest -q</code> collects more (6,968 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,973 total — re-run the 3 commands to re-verify. All counts above are
 scoped to the tests/ suite (plus matcher-bench/tests).</p>
 </section>
 <section aria-label="Metric footnotes and air-gap">
@@ -83,8 +83,8 @@ benchmark summary is recomputed locally by <code>run_all_benchmarks.py</code>.</
 </section>
 <section aria-label="MIT OSS tool proof">
 <h2>MIT OSS tool proof</h2>
-<p>Eleven MIT-licensed, stdlib-only CLIs in <code>site/oss-tools/</code> back the
-judge-agreement, latency, pass@k, confidence-interval, F1, ranking, calibration, Brier-score, log-loss, bootstrap and MCC claims on this card —
+<p>Twelve MIT-licensed, stdlib-only CLIs in <code>site/oss-tools/</code> back the
+judge-agreement, latency, pass@k, confidence-interval, F1, ranking, calibration, Brier-score, log-loss, bootstrap, MCC and paired McNemar claims on this card —
 re-run them offline, no API keys:</p>
 <ul>
 <li><code>python3 site/oss-tools/judge_kappa_gate.py --demo</code> — Cohen's
@@ -111,8 +111,10 @@ percentile CI (deterministic LCG, B=2000); demo prints
 <code>Bootstrap CI [0.7400, 0.9400]</code> for 42/50.</li>
 <li><code>python3 site/oss-tools/mcc_gate.py --demo</code> — Matthews correlation
 coefficient from confusion counts; demo prints <code>MCC=0.5604</code> (below the 0.6 floor).</li>
+<li><code>python3 site/oss-tools/mcnemar_gate.py --demo</code> — paired McNemar
+chi-square with Yates correction; demo prints <code>chi2=4.2667 p=0.0389</code> (significant at alpha 0.05).</li>
 </ul>
-<p>All eleven are MIT-licensed and zero-leak: outputs carry counts and numbers only,
+<p>All twelve are MIT-licensed and zero-leak: outputs carry counts and numbers only,
 never task ids.</p>
 </section>
 </main>
