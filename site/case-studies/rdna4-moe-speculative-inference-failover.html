@@ -126,7 +126,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
       <h2 id="exec">In 15 seconds</h2>
       <p><strong>Bottom line:</strong> Moving 19.8&nbsp;GiB of lookup tables to NVMe stops the crashes. The pool sustains 1,234.9 tokens/s with 11.76&nbsp;GiB RAM free.</p>
       <p><strong>What:</strong> Three budget GPUs crashed under heavy test loads. The fix moves lookup tables off system RAM onto an NVMe SSD.</p>
-      <p><strong>Evidence:</strong> Sustains 1,234.9 tokens/s (370.6 at peak) with at least 11.76&nbsp;GiB RAM free. When a node drops, the pool fails over instead of locking up.</p>
+      <p><strong>Evidence:</strong> Sustains 1,234.9 tokens/s (370.6 at peak) with at least 11.76&nbsp;GiB RAM free. Pinned host RAM falls 19.8&nbsp;GiB &rarr; 970&nbsp;MiB. When a node drops, the pool fails over instead of locking up.</p>
       <p><strong>Boundary:</strong> Three 32&nbsp;GB consumer cards in one lab &mdash; not cloud hardware.</p>
       <p><strong>So what:</strong> The crashes were memory pressure, not compute.</p>
       <p><strong>Next:</strong> Replay via the <a href="../eval-reproduction-guide.html">reproduction guide</a> or audit claims in the <a href="../proof-matrix.html">proof matrix</a>.</p>
