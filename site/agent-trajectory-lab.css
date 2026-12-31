@@ -1050,3 +1050,16 @@ pre {
     color: #333;
   }
 }
+/* W586 (2026-12-31): the .atl-table-scroll cap above (max-height:360px +
+   overflow-y:auto, the page's own vertical scrollport that makes its sticky
+   thead live) had no print partner — paper has no scrollbar, so the printed
+   copy clipped every row past the first ~360px (Chrome modern-web-guidance
+   responsive-table guide; Stanford fixTableHead; same W567 pairing law this
+   repo already applies to .tw[data-long-table]). Placed AFTER the @media print
+   block above so it wins the cascade, mirroring benchmark-repro-oss-lab.css. */
+@media print {
+  .atl-table-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+}

@@ -973,3 +973,16 @@ pre {
     color: #000;
   }
 }
+/* W586 (2026-12-31): .vql-table-scroll carries its own vertical scrollport
+   (max-height:360px + overflow-y:auto above) so its sticky header is live on
+   screen, but the @media print block never uncapped it — paper has no
+   scrollbar, so every row past the first ~360px was silently dropped from the
+   printed report (Chrome modern-web-guidance responsive-table guide; Stanford
+   fixTableHead; the W567 pairing law this repo already applies to
+   .tw[data-long-table]). After the existing print block so it wins the cascade. */
+@media print {
+  .vql-table-scroll {
+    max-height: none;
+    overflow: visible;
+  }
+}
