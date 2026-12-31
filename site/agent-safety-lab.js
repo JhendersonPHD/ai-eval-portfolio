@@ -412,6 +412,7 @@
         btn.addEventListener("click", function () {
           state.sfSelected = btn.getAttribute("data-sf-cp");
           setPressedGroup("[data-sf-cp]", "data-sf-cp", state.sfSelected);
+          setStatus("sf-status", "Showing checkpoint " + state.sfSelected + ".");
           renderSafetyFrontier();
         });
       });
@@ -544,6 +545,7 @@
         btn.addEventListener("click", function () {
           state.asCategory = btn.getAttribute("data-as-cat");
           setPressedGroup("[data-as-cat]", "data-as-cat", state.asCategory);
+          setStatus("as-status", "Showing category " + state.asCategory + ".");
           renderAttackSurface();
         });
       });
@@ -979,6 +981,7 @@
       btn.addEventListener("click", function () {
         state.cuaModel = btn.getAttribute("data-cua-model");
         setPressedGroup("[data-cua-model]", "data-cua-model", state.cuaModel);
+        setStatus("cua-status", "Model filter: " + state.cuaModel + " — cascade re-rendered.");
         renderCuaExplorer();
       });
     });
