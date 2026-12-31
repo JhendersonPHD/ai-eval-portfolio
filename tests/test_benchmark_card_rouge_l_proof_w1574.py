@@ -16,7 +16,7 @@ CARD = ROOT / "site/recruiter-benchmark-card.html"
 
 def test_thirteen_proof_entries_and_checker_clean():
     claims = chk._claims(chk._section(CARD.read_text()))
-    assert len(claims) == 13
+    assert len(claims) == 14
     assert ("python3 site/oss-tools/rouge_l_gate.py --demo",
             ["mean_f1=0.5833"]) in claims
     assert chk.check(ROOT) == []
@@ -24,10 +24,10 @@ def test_thirteen_proof_entries_and_checker_clean():
 
 def test_card_copy_says_thirteen_and_rouge_l():
     html = CARD.read_text()
-    assert "Thirteen MIT-licensed" in html
-    assert "All thirteen are MIT-licensed" in html
+    assert "Fourteen MIT-licensed" in html
+    assert "All fourteen are MIT-licensed" in html
     assert "ROUGE-L" in html
-    assert "Twelve MIT-licensed" not in html and "All twelve are" not in html
+    assert "Thirteen MIT-licensed" not in html and "All thirteen are" not in html
 
 
 def test_rouge_l_demo_quote_is_live():

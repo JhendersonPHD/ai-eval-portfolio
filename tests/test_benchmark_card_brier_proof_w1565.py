@@ -17,17 +17,17 @@ CARD = ROOT / "site/recruiter-benchmark-card.html"
 
 def test_eleven_proof_entries_and_checker_clean():
     claims = chk._claims(chk._section(CARD.read_text()))
-    assert len(claims) == 13  # W1568: logloss joined; MCC landed via other lane
+    assert len(claims) == 14  # W1568: logloss joined; MCC landed via other lane
     assert ("python3 site/oss-tools/brier_gate.py --demo", ["Brier 0.025"]) in claims
     assert chk.check(ROOT) == []
 
 
 def test_card_copy_says_eleven_and_brier():
     html = CARD.read_text()
-    assert "Thirteen MIT-licensed" in html
-    assert "All thirteen are MIT-licensed" in html
+    assert "Fourteen MIT-licensed" in html
+    assert "All fourteen are MIT-licensed" in html
     assert "Brier-score" in html
-    assert "Twelve MIT-licensed" not in html and "All twelve are" not in html
+    assert "Thirteen MIT-licensed" not in html and "All thirteen are" not in html
 
 
 def test_brier_demo_quote_is_live():
