@@ -15,20 +15,20 @@ ROOT = Path(__file__).resolve().parents[1]
 CARD = ROOT / "site/recruiter-benchmark-card.html"
 
 
-def test_six_proof_entries_and_checker_clean():
+def test_nine_proof_entries_and_checker_clean():
     html = CARD.read_text()
     claims = chk._claims(chk._section(html))
-    assert len(claims) == 6
+    assert len(claims) == 9  # W1565: brier joined; ece/bootstrap landed via other lanes
     assert ("python3 site/oss-tools/auroc_gate.py --demo", ["AUROC 0.875"]) in claims
     assert chk.check(ROOT) == []
 
 
-def test_card_copy_says_six_and_ranking():
+def test_card_copy_says_nine_and_ranking():
     html = CARD.read_text()
-    assert "Six MIT-licensed" in html
-    assert "All six are MIT-licensed" in html
-    assert "ranking claims" in html
-    assert "Five MIT-licensed" not in html
+    assert "Nine MIT-licensed" in html
+    assert "All nine are MIT-licensed" in html
+    assert "ranking, calibration" in html
+    assert "Six MIT-licensed" not in html and "Five MIT-licensed" not in html
 
 
 def test_auroc_demo_quote_is_live():

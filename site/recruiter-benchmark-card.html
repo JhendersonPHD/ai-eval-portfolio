@@ -83,8 +83,8 @@ benchmark summary is recomputed locally by <code>run_all_benchmarks.py</code>.</
 </section>
 <section aria-label="MIT OSS tool proof">
 <h2>MIT OSS tool proof</h2>
-<p>Eight MIT-licensed, stdlib-only CLIs in <code>site/oss-tools/</code> back the
-judge-agreement, latency, pass@k, confidence-interval, F1, ranking, calibration and bootstrap claims on this card —
+<p>Nine MIT-licensed, stdlib-only CLIs in <code>site/oss-tools/</code> back the
+judge-agreement, latency, pass@k, confidence-interval, F1, ranking, calibration, Brier-score and bootstrap claims on this card —
 re-run them offline, no API keys:</p>
 <ul>
 <li><code>python3 site/oss-tools/judge_kappa_gate.py --demo</code> — Cohen's
@@ -102,11 +102,13 @@ Mann-Whitney U statistic with tie-averaged ranks; demo prints <code>AUROC 0.875<
 (above the 0.8 floor).</li>
 <li><code>python3 site/oss-tools/ece_gate.py --demo</code> — Expected Calibration
 Error from confidence bins; demo prints <code>ECE=0.08</code> (above the 0.05 ceiling).</li>
+<li><code>python3 site/oss-tools/brier_gate.py --demo</code> — per-sample Brier
+score; demo prints <code>Brier 0.025</code> (below the 0.25 ceiling).</li>
 <li><code>python3 site/oss-tools/bootstrap_ci_gate.py --demo</code> — bootstrap
 percentile CI (deterministic LCG, B=2000); demo prints
 <code>Bootstrap CI [0.7400, 0.9400]</code> for 42/50.</li>
 </ul>
-<p>All seven are MIT-licensed and zero-leak: outputs carry counts and numbers only,
+<p>All nine are MIT-licensed and zero-leak: outputs carry counts and numbers only,
 never task ids.</p>
 </section>
 </main>
