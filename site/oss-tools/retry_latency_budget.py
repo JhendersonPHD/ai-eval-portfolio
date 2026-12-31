@@ -1,0 +1,110 @@
+#!/usr/bin/env python3
+"""Retry-latency budget guard (ft7 Wave 402, L3 Portfolio).
+
+Standalone, stdlib-only, offline. Companion to mcp_recovery_scorer:
+scores recorded MCP episodes and checks each tool's retry-attempt
+p90 latency against a budget (default 2000 ms). Exit 0 = all tools
+within budget, 1 = at least one over, 2 = bad input.
+
+Input JSON: a list of episodes, or {"episodes": [...]}. Each episode:
+    {"task_id": "t1", "tool": "search", "attempts": [
+        {"ok": false, "latency_ms": 120},
+        {"ok": true, "latency_ms": 2400}]}
+
+Only retry attempts (index >= 1) with a numeric latency_ms feed the
+per-tool p90 (nearest-rank). Tool-less episodes group as "unknown".
+Output is zero-leak: task_ids never appear; only tool names, counts,
+and latency numbers. Deterministic: no clock, no randomness.
+"""
+from __future__ import annotations
+
+import argparse
+import json
+import sys
+from pathlib import Path
+
+DEFAULT_BUDGET_MS = 2000.0
+
+
+def _percentile(sorted_values: list, pct: float) -> float:
+    rank = max(1, -(-int(pct) * len(sorted_values) // 100))
+    return round(float(sorted_values[rank - 1]), 4)
+
+
+def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS) -> dict:
+    if not isinstance(episodes, list):
+        raise ValueError("episodes: list required")
+    by_tool: dict[str, list[float]] = {}
+    for i, ep in enumerate(episodes):
+        if not isinstance(ep, dict):
+            raise ValueError(f"episodes[{i}]: not an object")
+        tool = ep.get("tool")
+        if tool is not None and (not isinstance(tool, str) or not tool.strip()):
+            raise ValueError(f"episodes[{i}].tool: non-empty string required")
+        attempts = ep.get("attempts")
+        if not isinstance(attempts, list) or not attempts:
+            raise ValueError(f"episodes[{i}].attempts: non-empty list required")
+        for j, a in enumerate(attempts):
+            if not isinstance(a, dict) or not isinstance(a.get("ok"), bool):
+                raise ValueError(f"episodes[{i}].attempts[{j}]: {{'ok': bool}} required")
+            lat = a.get("latency_ms")
+            if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float)) or lat < 0):
+                raise ValueError(f"episodes[{i}].attempts[{j}].latency_ms: non-negative number required")
+            if j >= 1 and lat is not None:
+                by_tool.setdefault(tool or "unknown", []).append(float(lat))
+    tools = {}
+    for name in sorted(by_tool):
+        vals = sorted(by_tool[name])
+        p90 = _percentile(vals, 90)
+        tools[name] = {"count": len(vals), "p90_ms": p90,
+                       "over_budget": p90 > budget_ms}
+    return {"budget_ms": budget_ms, "tools": tools,
+            "all_within_budget": all(not t["over_budget"] for t in tools.values())}
+
+
+def demo_episodes() -> list:
+    return [
+        {"task_id": "demo-1", "tool": "search", "attempts": [
+            {"ok": False, "latency_ms": 100}, {"ok": True, "latency_ms": 300}]},
+        {"task_id": "demo-2", "tool": "search", "attempts": [
+            {"ok": False, "latency_ms": 100}, {"ok": True, "latency_ms": 500}]},
+        {"task_id": "demo-3", "tool": "fetch", "attempts": [
+            {"ok": False, "latency_ms": 100}, {"ok": True, "latency_ms": 4500}]},
+    ]
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description="Retry-latency budget guard")
+    ap.add_argument("--input", type=Path, help="episodes JSON file")
+    ap.add_argument("--demo", action="store_true", help="score built-in demo episodes")
+    ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
+    ap.add_argument("--budget-ms", type=float, default=DEFAULT_BUDGET_MS)
+    args = ap.parse_args(argv)
+    if args.demo and args.input:
+        print("--demo and --input are mutually exclusive", file=sys.stderr)
+        return 2
+    try:
+        if args.demo:
+            episodes = demo_episodes()
+        elif args.input:
+            data = json.loads(args.input.read_text(encoding="utf-8"))
+            episodes = data["episodes"] if isinstance(data, dict) else data
+        else:
+            ap.print_help(sys.stderr)
+            return 2
+        result = score_budgets(episodes, args.budget_ms)
+    except (ValueError, KeyError, json.JSONDecodeError, OSError) as exc:
+        print(f"error: {exc}", file=sys.stderr)
+        return 2
+    if args.json:
+        print(json.dumps(result, indent=1, sort_keys=True))
+    else:
+        for name, t in result["tools"].items():
+            print(f"{name}: p90={t['p90_ms']}ms count={t['count']} "
+                  f"{'OVER' if t['over_budget'] else 'ok'} (budget {result['budget_ms']}ms)")
+        print("ALL WITHIN BUDGET" if result["all_within_budget"] else "OVER BUDGET")
+    return 0 if result["all_within_budget"] else 1
+
+
+if __name__ == "__main__":
+    sys.exit(main())
