@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
-"""Case-study exec-summary voice guard (Wave 1013).
+"""Case-study + walkthrough exec-summary voice guard (Wave 1013, extended W1016).
 
 Distinct from W1008 (digit in first sentence), W951 (paragraph
 budgets) and W948 (label order): locks the *voice* of the 15-second
-summary on the 6 case studies — no consulting/SOW jargon, no
-first-person pronouns, and no links into the retired site/audit*.html
-family. Stdlib only. Exit 0 = clean, 1 = drift.
+summary on the 6 case studies and 7 walkthrough pages — no
+consulting/SOW jargon, no first-person pronouns, and no links into
+the retired site/audit*.html family. Stdlib only. Exit 0 = clean, 1 = drift.
 """
 import argparse, re, sys
 from pathlib import Path
@@ -43,8 +43,9 @@ def check_file(path: Path) -> list[str]:
 
 def check(root: Path) -> list[str]:
     files = sorted((root / "site/case-studies").glob("*.html"))
+    files += sorted((root / "site").glob("*walkthrough*.html"))
     if not files:
-        return ["no case studies found"]
+        return ["no case studies or walkthroughs found"]
     issues = []
     for f in files:
         issues += check_file(f)

@@ -30,6 +30,13 @@ def test_clean_exec_passes(tmp_path):
                          'down to 970 MiB. <a href="proof-matrix.html">Next</a></p></section>')
     assert chk.check_file(p) == []
 
+def test_walkthroughs_scanned(tmp_path):
+    d = tmp_path / "site"; d.mkdir(parents=True)
+    (d / "demo-walkthrough.html").write_text(
+        '<section class="exec-summary"><p>We leverage synergy. Measured 1.</p></section>')
+    issues = chk.check(tmp_path)
+    assert any("demo-walkthrough.html" in i for i in issues)
+
 
 def test_missing_exec_section(tmp_path):
     p = _write(tmp_path, "<html><body>no exec</body></html>")
