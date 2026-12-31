@@ -15,6 +15,14 @@ Two readability laws, both previously unenforced as one threshold:
    log, script, table, chart, fixture, run, artifact, command, receipt,
    census) — so the exec block reads as claim -> proof -> consequence,
    not a repeated claim.
+
+W435 gate-integrity fix: the exec law used to search the raw string
+`exec-summary.*?</section>`, which is blind to `<div class="exec-summary">`
+blocks with no </section> at all (site/oss-tools/status.html) and starts at
+the FIRST textual occurrence — a CSS selector on 6 pages. It also only ran
+over `site/*.html`, never the 8 nested pages (site/case-studies/*, the six
+flagship exec-summary documents, included). Both holes closed: structural
+open-tag match + rglob.
 Stdlib only. Exit 0 = clean, 1 = drift (one line per issue).
 """
 import argparse, re, sys
@@ -22,6 +30,9 @@ from pathlib import Path
 
 TW_RE = re.compile(r'<div class="([^"]*\btw\b[^"]*)"[^>]*>')
 MIN_ROWS = 10
+EXEC_OPEN_RE = re.compile(
+    r'<(section|div|article)\b[^>]*\bclass="[^"]*\bexec-summary\b[^"]*"[^>]*>',
+    re.I)
 
 
 def _tw_segments(text):
@@ -53,27 +64,32 @@ def _toks(text):
     return set(re.findall(r"[a-z][a-z\-]{2,}", text))
 
 
+def _exec_bodies(text):
+    """Yield the inner HTML of every exec-summary element (W435)."""
+    for m in EXEC_OPEN_RE.finditer(text):
+        close = f"</{m.group(1)}>"
+        end = text.find(close, m.end())
+        yield text[m.end():] if end == -1 else text[m.end():end]
+
+
 def check_exec_distinct(text):
     issues = []
-    sec = re.search(r"exec-summary.*?</section>", text, re.S)
-    if not sec:
-        return issues
-    body = sec.group(0)
-    bottom = re.search(r"<strong>Bottom line:</strong>\s*(.*?)</p>", body, re.S)
-    so_what = re.search(r"<strong>So what:</strong>\s*(.*?)</p>", body, re.S)
-    evidence = re.search(r"<strong>Evidence:</strong>\s*(.*?)</p>", body, re.S)
-    if evidence:
-        txt = _strip(evidence.group(1))
-        if not re.search(r"\d", txt) and not re.search(
-                r"\b(below|logs?|scripts?|tables?|charts?|fixtures?|runs?|"
-                r"artifacts?|commands?|receipts?|census)\b", txt):
-            issues.append("Evidence paragraph is ungrounded: no digit or on-page pointer")
-    if bottom and so_what:
-        bt, st = _toks(_strip(bottom.group(1))), _toks(_strip(so_what.group(1)))
-        if bt and st:
-            jaccard = len(bt & st) / len(bt | st)
-            if jaccard >= 0.45:
-                issues.append(f"So what repeats Bottom line (Jaccard {jaccard:.2f})")
+    for body in _exec_bodies(text):
+        bottom = re.search(r"<strong>Bottom line:</strong>\s*(.*?)</p>", body, re.S)
+        so_what = re.search(r"<strong>So what:</strong>\s*(.*?)</p>", body, re.S)
+        evidence = re.search(r"<strong>Evidence:</strong>\s*(.*?)</p>", body, re.S)
+        if evidence:
+            txt = _strip(evidence.group(1))
+            if not re.search(r"\d", txt) and not re.search(
+                    r"\b(below|logs?|scripts?|tables?|charts?|fixtures?|runs?|"
+                    r"artifacts?|commands?|receipts?|census)\b", txt):
+                issues.append("Evidence paragraph is ungrounded: no digit or on-page pointer")
+        if bottom and so_what:
+            bt, st = _toks(_strip(bottom.group(1))), _toks(_strip(so_what.group(1)))
+            if bt and st:
+                jaccard = len(bt & st) / len(bt | st)
+                if jaccard >= 0.45:
+                    issues.append(f"So what repeats Bottom line (Jaccard {jaccard:.2f})")
     return issues
 
 
@@ -87,11 +103,11 @@ def main(argv=None):
     args = ap.parse_args(argv)
     root = Path(args.root)
     total = 0
-    for page in sorted((root / "site").glob("*.html")):
+    for page in sorted((root / "site").rglob("*.html")):
         for issue in check_page(page.read_text(encoding="utf-8", errors="ignore")):
-            print(f"{page.name}: {issue}")
+            print(f"{page.relative_to(root / 'site')}: {issue}")
             total += 1
-    print(f"checked {len(list((root / 'site').glob('*.html')))} pages, {total} issue(s)")
+    print(f"checked {len(list((root / 'site').rglob('*.html')))} pages, {total} issue(s)")
     return 0 if total == 0 else 1
 
 
