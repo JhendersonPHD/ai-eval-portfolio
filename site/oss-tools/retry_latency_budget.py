@@ -125,7 +125,10 @@ def _percentile(sorted_values: list, pct: float) -> float:
     return round(float(sorted_values[rank - 1]), 4)
 
 
-def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS) -> dict:
+def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS,
+                  percentile: int = 90) -> dict:
+    if isinstance(percentile, bool) or not isinstance(percentile, int) or not 1 <= percentile <= 99:
+        raise ValueError("percentile: integer within [1, 99] required")
     budget_ms = _finite_float(budget_ms, "budget_ms")
     if budget_ms <= 0:
         raise ValueError("budget_ms: positive finite number required")
@@ -157,10 +160,13 @@ def score_budgets(episodes: object, budget_ms: float = DEFAULT_BUDGET_MS) -> dic
     tools = {}
     for name in sorted(by_tool):
         vals = sorted(by_tool[name])
-        p90 = _percentile(vals, 90)
-        tools[name] = {"count": len(vals), "p90_ms": p90,
-                       "over_budget": p90 > budget_ms}
-    return {"budget_ms": budget_ms, "tools": tools,
+        p = _percentile(vals, percentile)
+        entry = {"count": len(vals), f"p{percentile}_ms": p,
+                 "over_budget": p > budget_ms}
+        if percentile == 90:
+            entry["p90_ms"] = p  # back-compat alias for the default
+        tools[name] = entry
+    return {"budget_ms": budget_ms, "percentile": percentile, "tools": tools,
             "retry_samples": sum(len(v) for v in by_tool.values()),
             "has_retry_samples": bool(by_tool),
             "all_within_budget": all(not t["over_budget"] for t in tools.values())}
@@ -183,6 +189,8 @@ def main(argv=None) -> int:
     ap.add_argument("--demo", action="store_true", help="score built-in demo episodes")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
     ap.add_argument("--budget-ms", type=float, default=DEFAULT_BUDGET_MS)
+    ap.add_argument("--percentile", type=int, default=90,
+                    help="nearest-rank percentile to budget against (1-99)")
     args = ap.parse_args(argv)
     if args.demo and args.input:
         print("--demo and --input are mutually exclusive", file=sys.stderr)
@@ -196,7 +204,7 @@ def main(argv=None) -> int:
         else:
             ap.print_help(sys.stderr)
             return 2
-        result = score_budgets(episodes, args.budget_ms)
+        result = score_budgets(episodes, args.budget_ms, args.percentile)
     except (ValueError, KeyError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
@@ -204,7 +212,8 @@ def main(argv=None) -> int:
         print(json.dumps(result, indent=1, sort_keys=True, allow_nan=False))
     else:
         for name, t in result["tools"].items():
-            print(f"{name}: p90={t['p90_ms']}ms count={t['count']} "
+            print(f"{name}: p{result['percentile']}={t[f'p{result['percentile']}_ms']}ms "
+                  f"count={t['count']} "
                   f"{'OVER' if t['over_budget'] else 'ok'} (budget {result['budget_ms']}ms)")
         print("ALL WITHIN BUDGET" if result["all_within_budget"] else "OVER BUDGET")
     if not result["has_retry_samples"]:
