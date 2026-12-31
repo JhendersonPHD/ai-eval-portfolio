@@ -1978,3 +1978,18 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    exec-summaries) a left accent rail + breathing room so the one thing
    to do next scans first after the Bottom line. Appended last. */
 .exec-summary p.exec-next{border-left:3px solid var(--accent);padding-left:12px;margin-top:10px}
+
+/* Wave 1563 (et1): tablet-band bare-table scroll + Bottom-line verdict
+   surface. The W397 641-900px rule only scrolled direct-child tables
+   via :has(> table) — a table nested one div deeper, or in a browser
+   without :has, got body{overflow-x:hidden} clipping with no scroll
+   path. Give bare tables (not already inside a scroll wrapper) the
+   same display:block + overflow-x:auto + sticky thead treatment the
+   <=640px W197 rule gives phones, one band up. Bottom line: give the
+   first-of-type paragraph a panel2 surface + padding so the verdict
+   reads as a distinct block, not body copy (W1491 lead size kept). */
+@media (min-width:641px) and (max-width:900px){
+  main table:not(.tw table):not(.oc-wrap table):not(.ck-table-wrap table):not(.ar-scroll table):not(.ocm-wrap table):not(.rifpm-wrap table):not([class$="-table-scroll"] table):not([class$="-table-wrap"] table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px var(--muted)}
+  main table:not(.tw table):not(.oc-wrap table):not(.ck-table-wrap table):not(.ar-scroll table):not(.ocm-wrap table):not(.rifpm-wrap table):not([class$="-table-scroll"] table):not([class$="-table-wrap"] table) thead th{position:sticky;top:0;z-index:1;background:var(--panel2)}
+}
+.exec-summary>p:first-of-type{background:var(--panel2);border-radius:8px;padding:10px 12px}
