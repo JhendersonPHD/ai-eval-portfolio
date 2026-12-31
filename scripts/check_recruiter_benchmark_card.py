@@ -97,6 +97,13 @@ def check_page(text, reference_text, live=None):
         if not re.search(r"Footnote:.*\d{4}-\d{2}-\d{2}",
                          text[PRE_RE.search(text).end():PRE_RE.search(text).end() + 8000], re.S):
             issues.append("no dated Footnote within 8000 chars after <pre>")
+        # W375: Expect segments must appear in command order after the
+        # single <pre> (SUMMARY -> 498 passed -> PREFLIGHT), as on the
+        # four audit-90s pages (W373) — presence alone let a swapped
+        # pair pass while pairing the pytest count with the summary.
+        positions = [tail.find(e) for e in ("SUMMARY:", "498 passed", "PREFLIGHT AUDIT:")]
+        if -1 not in positions and not (positions[0] < positions[1] < positions[2]):
+            issues.append(f"Expect segments out of command order: {positions}")
     # W904: "14 reproduced" completes the SUMMARY Expect pair on the
     # standalone card too (W901 pinned it on the four audit-90s pages).
     for expect in ("SUMMARY: 5 not-reproducible", "14 reproduced",
