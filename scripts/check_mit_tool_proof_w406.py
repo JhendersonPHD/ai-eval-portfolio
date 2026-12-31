@@ -24,7 +24,8 @@ TOOLS = [("judge_kappa_gate.py", "kappa=0.5238"),
          ("ece_gate.py", "ECE=0.08"),
          ("brier_gate.py", "Brier 0.025"),
          ("bootstrap_ci_gate.py", "Bootstrap CI [0.7400, 0.9400]"),
-         ("mcc_gate.py", "MCC=0.5604")]
+         ("mcc_gate.py", "MCC=0.5604"),
+         ("logloss_gate.py", "Log-loss 0.1643")]
 
 
 def check_card(text: str) -> list[str]:
@@ -53,7 +54,7 @@ def check_tool(root: Path, name: str) -> list[str]:
     return issues
 
 
-WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten"}
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven"}
 
 
 def check_count(html: str, n: int) -> list[str]:
