@@ -1876,6 +1876,7 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .exec-summary{border-top:3px solid var(--accent)}
 .tw{scroll-margin-top:84px}
 
+
 /* W579 (mm4, 2026-12-31): two cascade casualties restored.
    (1) EXEC MEASURE + ANCHOR CLEARANCE. W811 set max-width:68ch + W616
    scroll-margin-top:84px for the "verdict in ~30s" scan; Wave 1311's box rule
@@ -1896,3 +1897,11 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    restore display:table here and let the wrapper scroll. */
 .exec-summary{max-width:68ch;scroll-margin-top:84px}
 @media (max-width:720px){.tw>table{display:table;max-width:none;overflow:visible}}
+
+/* Wave 1509 et1: exec-summary links must read as links without hover.
+   Global a{text-decoration:none} (line 50) leaves the "Next" links
+   colour-only; on touch there is no hover state, so the two outbound
+   links in every case-study verdict block were indistinguishable from
+   body text. Underline + offset, appended last so cascade wins. */
+.exec-summary a{text-decoration:underline;text-underline-offset:2px}
+.exec-summary a:hover{text-decoration-thickness:2px}
