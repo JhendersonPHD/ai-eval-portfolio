@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""MCP retry / schema-error recovery scorer (Wave 1025, L7 et6).
+"""MCP retry / schema-error recovery scorer (MIT-licensed, Wave 1025, L7 et6).
 
 Standalone, stdlib-only, offline. Scores recorded MCP tool-call episodes
 (one episode = one task, ordered attempts) and reports first-try success,
