@@ -85,6 +85,9 @@ def _percentile(sorted_values: list, pct: float) -> float:
 
 
 def _latency_summary(values: list) -> dict:
+    if not values:
+        return {"count": 0, "mean": 0.0, "min": 0.0, "max": 0.0,
+                "p50": 0.0, "p90": 0.0, "p99": 0.0}
     vals = sorted(values)
     return {
         "count": len(vals),
@@ -101,8 +104,8 @@ def score_episodes(episodes: object, max_attempts: int = 3) -> dict:
     """Score episodes; see module docstring for input shape and rules."""
     if not isinstance(episodes, list):
         raise ValueError("episodes must be a list")
-    if max_attempts < 1:
-        raise ValueError("max_attempts must be >= 1")
+    if isinstance(max_attempts, bool) or not isinstance(max_attempts, int) or max_attempts < 1:
+        raise ValueError("max_attempts must be an int >= 1")
     first_try = eventual = recovered = retried = 0
     schema_first = schema_recovered = 0
     attempts_total = 0
