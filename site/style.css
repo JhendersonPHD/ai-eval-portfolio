@@ -133,7 +133,7 @@ body.landing-page .cta{margin-bottom:20px}
 /* W342: mobile table scroll for classless data tables (102 in site/); classed
    tables already carry their own wrappers. Scrolls the table box, not the page. */
 @media (max-width: 720px){
-  table:not([class]){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch}
+  table:not([class]){display:block;max-width:100%;overflow-x:auto;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px var(--muted)}
   table:not([class])>caption{text-align:left}
 }
 .tldr-eval-bar{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(220px,100%),1fr));gap:5px 10px;margin:0 0 8px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--bg2);font-size:11.5px;line-height:1.34;color:var(--fg2)}
@@ -1912,3 +1912,27 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    15-second scan pattern broke after the first line. Accent every
    label strong, appended last so cascade wins. */
 .exec-summary p>strong{color:var(--accent)}
+
+/* Wave 446 (mm2): 4+ column tables had no per-cell floor, so at 375px the
+   `min(480px,100%)` table clamp collapsed every column to the container and
+   the cells crushed instead of the wrapper scrolling. Measured over the 83
+   style.css-linked pages (259 .tw tables, 6278 cells) at 375px: 4277 cells
+   under 10ch of content width, 4176 tokens broken mid-token by
+   overflow-wrap:anywhere (604 of them numeric — "2,626.0" split across
+   lines), worst row 2744px tall, and only 19 of 259 wrappers scrolling.
+   A per-cell floor on the 4+ column tables only (a 2-3 column table mostly
+   fits a phone, and a blanket floor there manufactures a swipe for content
+   that fit — the W404 forcedWide law) restores the scroll affordance:
+   4+ column crushed cells 4446 -> 0, mid-token breaks 4176 -> 954, numeric
+   breaks 604 -> 111, worst row 2744 -> 743, scrollers 19 -> 101, with ZERO
+   artificial scrollers (every scroller's max-content width with the floors
+   zeroed still exceeds its container) and no new page-level overflow.
+   tbody th keeps the smaller 8em floor so the sticky pinned first column
+   stays narrow while the data columns take the width.
+   `screen` scope is deliberate: paper has no scrollbar, so a floor there
+   would clip columns (measured at 794px print: identical row heights with
+   and without these rules). */
+@media screen and (max-width:640px){
+  .tw table:has(thead th:nth-child(4)) tbody td{min-width:11em}
+  .tw table:has(thead th:nth-child(4)) tbody th{min-width:8em}
+}
