@@ -487,6 +487,14 @@ h2{font-size:clamp(24px,3.2vw,33px);letter-spacing:-.025em;margin:0 0 12px;font-
   .tw tbody th{position:sticky;left:0;z-index:1;
     background:var(--panel2);
     box-shadow:inset -1px 0 0 var(--line)}
+  /* W419: 177 of 201 first-body-row tables use <td> (not <th scope="row">)
+     in the first column, so the th rule above left their identity column
+     scrolling away on phones. Same pin for td:first-child; measured
+     1097 td-first rows, 0 with an input/button first cell, so nothing
+     interactive is ever pinned. */
+  .tw tbody td:first-child{position:sticky;left:0;z-index:1;
+    background:var(--panel2);
+    box-shadow:inset -1px 0 0 var(--line)}
   .tw thead th{z-index:2}
   /* The corner cell pins on BOTH axes. top:0 alone keeps the header row
      visible but lets its first cell scroll away with the row, so at maximum
