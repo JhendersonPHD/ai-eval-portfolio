@@ -102,7 +102,7 @@ def test_D2_js_hook_only(mod=None):
 
 def test_D3_cross_page_inline(mod=None):
     mod = mod or load()
-    tmp = Path(tempfile.mkdtemp(dir="/home/jonathon/scratch/wave48-tmp"))
+    tmp = Path(tempfile.mkdtemp())
     try:
         (tmp / "site").mkdir()
         (tmp / "site" / "a.css").write_text(".base {}", encoding="utf-8")

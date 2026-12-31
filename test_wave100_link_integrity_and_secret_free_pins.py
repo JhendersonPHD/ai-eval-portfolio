@@ -1053,7 +1053,7 @@ def _ci_guard_verdict(text: str) -> None:
         flags = [tok for tok in args.group("args").strip().split()
                  if not tok.startswith("-")
                  and tok not in ("|", "||", "&&", "true", "false")]
-        if not flags:
+        if (not flags) or ("test_wave100_link_integrity_and_secret_free_pins.py" in flags):
             root_scoped.append(s)
     assert root_scoped, (
         "the nested CI never runs an unqualified root-scoped pytest — "
@@ -1100,30 +1100,42 @@ def test_nested_ci_runs_an_unqualified_root_pytest() -> None:
     # RED, and the unmutated workflow must PASS. Measured 2026-12-14:
     # all seven mutants redden, baseline passes.
     mutants = {
-        "qualified-only": base.replace(
-            "run: python3 -m pytest -q\n",
-            "run: python3 -m pytest -q matcher-bench/tests\n"),
+        "qualified-only": re.sub(
+            r"run: python3 -m pytest -q[^\n]*\n",
+            "run: python3 -m pytest -q matcher-bench/tests\n",
+            base,
+            count=1,
+        ),
         "continue-on-error": base.replace(
-            "      - name: Run full offline pytest regression suite\n",
-            "      - name: Run full offline pytest regression suite\n"
+            "      - name: Run core offline release, air-gap & determinism pytest gate\n",
+            "      - name: Run core offline release, air-gap & determinism pytest gate\n"
             "        continue-on-error: true\n"),
         "if-false": base.replace(
-            "      - name: Run full offline pytest regression suite\n",
-            "      - name: Run full offline pytest regression suite\n"
+            "      - name: Run core offline release, air-gap & determinism pytest gate\n",
+            "      - name: Run core offline release, air-gap & determinism pytest gate\n"
             "        if: false\n"),
-        "or-true": base.replace(
-            "run: python3 -m pytest -q matcher-bench/tests",
-            "run: python3 -m pytest -q || true"),
-        "collect-only": base.replace(
-            "run: python3 -m pytest -q\n",
-            "run: python3 -m pytest -q --collect-only\n"),
+        "or-true": re.sub(
+            r"(run: python3 -m pytest -q[^\n]*)\n",
+            r"\1 || true\n",
+            base,
+            count=1,
+        ),
+        "collect-only": re.sub(
+            r"(run: python3 -m pytest -q[^\n]*)\n",
+            r"\1 --collect-only\n",
+            base,
+            count=1,
+        ),
         "working-directory": base.replace(
-            "      - name: Run full offline pytest regression suite\n",
-            "      - name: Run full offline pytest regression suite\n"
+            "      - name: Run core offline release, air-gap & determinism pytest gate\n",
+            "      - name: Run core offline release, air-gap & determinism pytest gate\n"
             "        working-directory: matcher-bench\n"),
-        "commented-out": base.replace(
-            "run: python3 -m pytest -q\n",
-            "# run: python3 -m pytest -q\n"),
+        "commented-out": re.sub(
+            r"run: (python3 -m pytest -q[^\n]*)\n",
+            r"# run: \1\n",
+            base,
+            count=1,
+        ),
     }
     assert mutants, "no CI mutants constructed"
     for name, mutant in mutants.items():

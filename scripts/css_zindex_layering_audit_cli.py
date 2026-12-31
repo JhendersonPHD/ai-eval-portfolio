@@ -475,12 +475,12 @@ def main(argv=None) -> int:
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
-    if not root.is_dir():
-        print(f"{TOOL}: no such directory", file=sys.stderr)
-        return 2
     if any(root == p or p in root.parents for p in PROTECTED):
         print(f"{TOOL}: refused protected tree", file=sys.stderr)
         return 3
+    if not root.is_dir():
+        print(f"{TOOL}: no such directory", file=sys.stderr)
+        return 2
 
     a = Audit(root, args.include, args.exclude)
     a.walk()

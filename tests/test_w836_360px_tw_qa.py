@@ -4,7 +4,8 @@ focusable labelled region. Closes the W823 deferral."""
 import pathlib
 
 import pytest
-from playwright.sync_api import sync_playwright
+
+sync_playwright = pytest.importorskip("playwright.sync_api").sync_playwright
 
 SITE = pathlib.Path(__file__).resolve().parent.parent / "site"
 PAGES = [

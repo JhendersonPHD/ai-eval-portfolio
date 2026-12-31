@@ -358,14 +358,14 @@ def run(argv: Optional[Sequence[str]] = None
         ) -> Tuple[int, Dict, List[Dict], List[Dict]]:
     args = build_parser().parse_args(list(argv if argv is not None else sys.argv[1:]))
     root = Path(args.root).resolve()
-    if not root.is_dir():
-        return 2, {"root": str(root), "error": "not a directory"}, [], []
     for banned in BANNED_TREES:
         try:
             root.relative_to(Path(banned).resolve())
             return 2, {"root": str(root), "error": f"refused: inside {banned}"}, [], []
         except ValueError:
             continue
+    if not root.is_dir():
+        return 2, {"root": str(root), "error": "not a directory"}, [], []
 
     census: Dict[str, int] = {"files_scanned": 0, "files_with_markers": 0,
                               "markers": 0, "sfw_refusals": 0}

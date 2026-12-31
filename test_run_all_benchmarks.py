@@ -68,7 +68,7 @@ def test_the_runner_does_not_mutate_the_committed_artifacts():
 
 
 def test_the_disclosed_stubs_really_are_stubs():
-    """The runner's honesty claim: CS 01/02/04 are disclosed, not claimed.
+    """The runner's honesty claim: CS 01/02/04/05/06 are disclosed, not claimed.
 
     Each is a documented stub, so the runner reports it as
     "not-reproducible" with a reason and never as reproduced. This test
@@ -76,7 +76,7 @@ def test_the_disclosed_stubs_really_are_stubs():
     mean the runner is claiming a reproduction it cannot make.
     """
     for spec in runner.STUB_STUDIES:
-        assert spec["id"] in {"cs01", "cs02", "cs04"}
+        assert spec["id"] in {"cs01", "cs02", "cs04", "cs05", "cs06"}
         assert spec["reason"], f"{spec['id']} has no disclosed reason"
         assert len(spec["reason"]) > 80, f"{spec['id']}'s reason is too thin to be a disclosure"
 

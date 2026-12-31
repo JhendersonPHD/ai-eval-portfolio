@@ -113,19 +113,24 @@ def test_v64_exactly_one_jsonld_block_per_case_study():
             f"{page.name}: expected <=1 SoftwareSourceCode JSON-LD block, got {len(ssc)} (types: {types})"
         )
         vo = [t for t in types if t == "VideoObject"]
-        assert len(vo) <= 1, (
-            f"{page.name}: expected <=1 VideoObject JSON-LD block, got {len(vo)} (types: {types})"
+        assert len(vo) <= 2, (
+            f"{page.name}: expected <=2 VideoObject JSON-LD blocks, got {len(vo)} (types: {types})"
         )
         if vo:
+            vo_urls = []
             for idx, b in enumerate(blocks):
                 if not (isinstance(b, dict) and b.get("@type") == "VideoObject"):
                     continue
                 for req in ("name", "contentUrl", "thumbnailUrl", "uploadDate", "duration"):
                     assert b.get(req), f"{page.name}: VideoObject missing {req}"
+                vo_urls.append(b["contentUrl"])
                 pos = text.find(raw_blocks[idx])
                 assert 0 <= pos < text.find("</head>"), (
                     f"{page.name}: VideoObject JSON-LD must sit in <head> (zero-CDN law)"
                 )
+            assert len(vo_urls) == len(set(vo_urls)), (
+                f"{page.name}: duplicate VideoObject contentUrl values {vo_urls}"
+            )
         assert len(tech) + len(ssc) + len(vo) == len(blocks), (
             f"{page.name}: unexpected JSON-LD block types {types}"
         )

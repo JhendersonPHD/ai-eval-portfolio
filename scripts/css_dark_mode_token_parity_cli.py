@@ -328,6 +328,11 @@ def main(argv: Optional[List[str]] = None) -> int:
 
     files: List[Path] = []
     for r in args.root:
+        for pref in PROTECTED_PREFIXES:
+            if r == pref or r.startswith(pref + "/"):
+                return die("refused: protected tree %s" % pref, 3)
+        if _BANNED.search(r):
+            return die("refused: banned token in path", 3)
         p = Path(r)
         if not p.is_dir():
             return die("not a directory: %s" % r, 2)
@@ -335,6 +340,11 @@ def main(argv: Optional[List[str]] = None) -> int:
                      if f.is_file() and f.suffix.lower()
                      in (".css", ".html", ".htm"))
     for r in args.file:
+        for pref in PROTECTED_PREFIXES:
+            if r == pref or r.startswith(pref + "/"):
+                return die("refused: protected tree %s" % pref, 3)
+        if _BANNED.search(r):
+            return die("refused: banned token in path", 3)
         p = Path(r)
         if not p.is_file():
             return die("not a file: %s" % r, 2)

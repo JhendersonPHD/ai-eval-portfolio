@@ -290,12 +290,12 @@ def main(argv: list[str] | None = None) -> int:
     args = ap.parse_args(argv)
 
     root = Path(args.root).resolve()
-    if not root.is_dir():
-        print(f"ERROR: scan root not a directory: {root}", file=sys.stderr)
-        return 2
     if any(root == b or root.is_relative_to(b) for b in BANNED_ROOTS):
         print(f"ERROR: banned tree: {root}", file=sys.stderr)
         return 3
+    if not root.is_dir():
+        print(f"ERROR: scan root not a directory: {root}", file=sys.stderr)
+        return 2
 
     rep = scan(root, args.max_files)
     errs = [f for f in rep["findings"] if f["code"].startswith("E")]
