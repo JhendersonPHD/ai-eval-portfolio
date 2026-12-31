@@ -4,7 +4,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
-[![Tests: 66 passing](https://img.shields.io/badge/tests-66%20passing-10b981.svg)](tests/)
+[![Tests: 23 passing](https://img.shields.io/badge/tests-23%20passing-10b981.svg)](tests/)
 
 Scan an MCP server's `tools/list` schemas for the three failures that only show
 up *after* the model has trusted them: **hidden prompt injection**, **tool

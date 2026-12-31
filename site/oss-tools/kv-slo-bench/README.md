@@ -4,7 +4,7 @@
 [![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab.svg)](pyproject.toml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-10b981.svg)](LICENSE)
 [![Dependencies: 0](https://img.shields.io/badge/dependencies-0%20%28stdlib%29-10b981.svg)](pyproject.toml)
-[![Tests: 75 passing](https://img.shields.io/badge/tests-75%20passing-10b981.svg)](tests/)
+[![Tests: 59 passing](https://img.shields.io/badge/tests-59%20passing-10b981.svg)](tests/)
 
 Zero-dependency Python CLI that benchmarks **TTFT**, **TPOT**, **KV-cache
 pressure**, **prefix-hit degradation** and **SLO violations** for
