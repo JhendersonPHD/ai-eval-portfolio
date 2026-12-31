@@ -10,6 +10,8 @@ body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 1200px;
 h1 { font-size: 1.4rem; } h2 { font-size: 1.1rem; margin-top: 1.6rem; }
 .table-wrap { overflow-x: auto; -webkit-overflow-scrolling: touch; max-width: 100%; touch-action: pan-x pan-y; scrollbar-width: thin; overscroll-behavior-x: contain; }
 .table-wrap thead th { position: sticky; top: 0; background: #f6f8fa; z-index: 1; }
+.table-wrap:focus-visible { outline: 2px solid #0969da; outline-offset: 2px; }
+caption { caption-side: top; text-align: left; font-weight: 600; font-size: 0.8rem; color: #57606a; padding: 0.3rem 0.5rem; }
 table { border-collapse: collapse; width: 100%; min-width: 640px; margin: 0.8rem 0; font-size: 0.85rem; }
 th, td { border: 1px solid #d0d7de; padding: 0.3rem 0.5rem; text-align: left; }
 th { background: #f6f8fa; }
@@ -28,8 +30,9 @@ footer { margin-top: 2rem; color: #57606a; font-size: 0.8rem;
 8</p>
 <ul class="meta"><li>**Pytest totals:** `568 passed` / `0 failed` · packages green `8/8` · per-package timeout `120s`</li><li>**Presence:** PEP 621 `8/8` · MIT LICENSE `8/8` · README `8/8` · TUTORIAL `8/8` · H3 storyboard `8/8`</li><li>**Hygiene (L3 SFW air-gap):** `0` SFW hard refs · `0` secret hits · `0` private paths · `7` non-public IPs</li></ul>
 <h2>Verification Matrix</h2>
-<div class="table-wrap">
+<div class="table-wrap" tabindex="0" role="region" aria-label="Verification matrix, scrollable">
 <table>
+<caption>Per-package launch-readiness verdicts for the eight oss-tools suites: pytest counts, presence checks and L3 air-gap hygiene.</caption>
 <thead><tr><th>Package</th><th>Version</th><th>Verdict</th><th>pytest passed</th><th>pytest failed</th><th>rc</th><th>Δ passed</th><th>pyproject</th><th>LICENSE</th><th>README</th><th>TUTORIAL</th><th>H3 storyboard</th><th>SFW hard</th><th>Secrets</th><th>Priv paths</th><th>Non-pub IPs</th></tr></thead>
 <tbody>
 <tr><td>agent-zombie-trace</td><td>0.1.0</td><td class="ok">✓ LAUNCH READY</td><td>93</td><td>0</td><td>0</td><td class="muted">+0</td><td>✓ PEP 621</td><td>✓ MIT</td><td>✓</td><td>✓ `docs/TUTORIAL.md`</td><td>✓ `docs/H3_CLIP_STORYBOARD.md`</td><td>0</td><td>0</td><td>0</td><td>0</td></tr>
