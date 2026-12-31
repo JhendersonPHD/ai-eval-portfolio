@@ -1838,3 +1838,17 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 @media (max-width:640px){
   .tw:focus-visible,.oc-wrap:focus-visible,.ck-table-wrap:focus-visible,.ar-scroll:focus-visible,.ocm-wrap:focus-visible,.rifpm-wrap:focus-visible,[class$="-table-scroll"]:focus-visible,[class$="-table-wrap"]:focus-visible{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent),inset -14px 0 14px -14px var(--muted)}
 }
+
+/* Wave 1491 et1: exec-summary lead clarity + .tw mobile scroll hygiene.
+   The W1311 generic `.exec-summary p` rule (later in file) overrode the
+   W616 first-of-type lead emphasis, flattening the "Bottom line" into
+   body text. Re-assert the lead at 16.5px/1.65 with an accent label so
+   the verdict scans first. overflow-wrap:anywhere moves from the
+   <=640px-only W321 block to all widths (hashes/paths in exec text).
+   .tw gains the scroll hygiene .ocm-wrap already had (thin scrollbar,
+   momentum scroll, x-overscroll containment) so the W404 edge shadows
+   are not the only affordance on touch devices. */
+.exec-summary>p:first-of-type{font-size:16.5px;line-height:1.65}
+.exec-summary>p:first-of-type>strong{color:var(--accent)}
+.exec-summary{overflow-wrap:anywhere}
+.tw{scrollbar-width:thin;scrollbar-color:var(--line2) transparent;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain}
