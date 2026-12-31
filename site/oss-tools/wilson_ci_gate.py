@@ -15,6 +15,13 @@ Wilson interval (z = 1.96 for 95%):
 
 Input JSON: {"correct": int, "total": int}, or a list of such
 aggregates (summed). total >= 1, 0 <= correct <= total.
+
+W1559 input law: z and min_lower must be finite numbers and the floor
+within [0, 1] (a NaN floor silently fails every gate; a floor outside
+[0, 1] makes the gate vacuous); summed total <= 2**53, the exact
+float64 integer range past which the interval math OverflowError'd.
+--json is written allow_nan=False: strict JSON, never NaN/Infinity.
+
 Output is zero-leak: only correct/total, interval, and the gate
 verdict — never ids. Deterministic: no clock, no randomness.
 """
@@ -34,12 +41,24 @@ def _is_int(v: object) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+_INT_MAX = 2 ** 53
+
+
+def _finite_float(v: object, name: str) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise ValueError(f"{name} must be a finite number; got {v}")
+    return float(v)
+
+
 def wilson_interval(correct: int, total: int, z: float = DEFAULT_Z) -> tuple[float, float]:
     if not (_is_int(correct) and _is_int(total)):
         raise ValueError("correct and total must be integers")
     if total < 1 or not 0 <= correct <= total:
         raise ValueError(f"need total>=1 and 0<=correct<=total; got correct={correct} total={total}")
-    if not isinstance(z, (int, float)) or isinstance(z, bool) or z <= 0:
+    if total > _INT_MAX:
+        raise ValueError(f"total must be <= 2**53 ({_INT_MAX}) for exact float math; got {total}")
+    z = _finite_float(z, "z")
+    if z <= 0:
         raise ValueError("z must be a positive number")
     p = correct / total
     denom = 1 + z * z / total
@@ -50,6 +69,10 @@ def wilson_interval(correct: int, total: int, z: float = DEFAULT_Z) -> tuple[flo
 
 def score_wilson(data: object, z: float = DEFAULT_Z,
                  min_lower: float = DEFAULT_MIN_LOWER) -> dict:
+    z = _finite_float(z, "z")
+    min_lower = _finite_float(min_lower, "min_lower")
+    if not 0.0 <= min_lower <= 1.0:
+        raise ValueError(f"min_lower must be within [0, 1]; got {min_lower}")
     aggregates = data if isinstance(data, list) else [data]
     if not aggregates:
         raise ValueError("input: non-empty list or single aggregate required")
@@ -94,11 +117,13 @@ def main(argv=None) -> int:
             ap.print_help(sys.stderr)
             return 2
         result = score_wilson(data, args.z, args.min_lower)
+        payload = (json.dumps(result, indent=1, sort_keys=True, allow_nan=False)
+                   if args.json else None)
     except (ValueError, json.JSONDecodeError, OSError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    if args.json:
-        print(json.dumps(result, indent=1, sort_keys=True))
+    if payload is not None:
+        print(payload)
     else:
         print(f"Wilson CI [{result['lower']}, {result['upper']}] "
               f"p={result['proportion']} ({result['correct']}/{result['total']}) "

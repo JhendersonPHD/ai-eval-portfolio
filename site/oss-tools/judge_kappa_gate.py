@@ -18,16 +18,27 @@ agree everywhere, else 0.0.
 Output is zero-leak: only n, agreement counts, the confusion matrix
 (label -> label counts) and kappa — never item ids or free text.
 Deterministic: no clock, no randomness.
+
+W1559 input law: the floor must be finite and within [-1, 1] (a NaN
+floor silently fails every gate; kappa itself lives in [-1, 1]).
+--json is written allow_nan=False: strict JSON, never NaN/Infinity.
 """
 from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from collections import Counter
 from pathlib import Path
 
 DEFAULT_MIN_KAPPA = 0.6
+
+
+def _finite_float(v: object, name: str) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise ValueError(f"{name} must be a finite number; got {v}")
+    return float(v)
 
 
 def _validate_labels(values: object, name: str) -> list[str]:
@@ -61,6 +72,9 @@ def _extract_pairs(data: object) -> list[tuple[str, str]]:
 
 
 def score_kappa(data: object, min_kappa: float = DEFAULT_MIN_KAPPA) -> dict:
+    min_kappa = _finite_float(min_kappa, "min_kappa")
+    if not -1.0 <= min_kappa <= 1.0:
+        raise ValueError(f"min_kappa must be within [-1, 1]; got {min_kappa}")
     pairs = _extract_pairs(data)
     n = len(pairs)
     agree = sum(1 for a, b in pairs if a == b)
@@ -113,7 +127,7 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps(result, indent=1, sort_keys=True))
+        print(json.dumps(result, indent=1, sort_keys=True, allow_nan=False))
     else:
         print(f"kappa={result['kappa']} (min {result['min_kappa']}) "
               f"n={result['n']} agreements={result['agreements']} "

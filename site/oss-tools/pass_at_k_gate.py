@@ -16,6 +16,12 @@ Input JSON: a list of {"n": int, "c": int} problems, or
 problem. Output is zero-leak: only problem counts, per-problem
 pass@k values, and the mean — never problem ids or prompts.
 Deterministic: no clock, no randomness.
+
+W1559 input law: the floor must be finite and within [0, 1] (a NaN
+floor silently fails every gate), and n <= _N_MAX — math.comb is
+exact big-int arithmetic and superlinear (n=10**6, c=1, k=5*10**5
+took 11.4s measured). --json is written allow_nan=False: strict JSON,
+never NaN/Infinity.
 """
 from __future__ import annotations
 
@@ -27,14 +33,24 @@ from pathlib import Path
 
 DEFAULT_MIN_PASS_AT_K = 0.5
 
+_N_MAX = 100_000
+
 
 def _is_int(v: object) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+def _finite_float(v: object, name: str) -> float:
+    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
+        raise ValueError(f"{name} must be a finite number; got {v}")
+    return float(v)
+
+
 def pass_at_k(n: int, c: int, k: int) -> float:
     if not (_is_int(n) and _is_int(c) and _is_int(k)):
         raise ValueError("n, c, k must be integers")
+    if n > _N_MAX:
+        raise ValueError(f"n must be <= {_N_MAX} (comb cost guard); got n={n}")
     if n < 1 or not 0 <= c <= n or k < 1 or k > n:
         raise ValueError(f"need n>=1, 0<=c<=n, 1<=k<=n; got n={n} c={c} k={k}")
     if c == 0:
@@ -46,6 +62,9 @@ def pass_at_k(n: int, c: int, k: int) -> float:
 
 def score_pass_at_k(data: object, k: int = 1,
                     min_pass_at_k: float = DEFAULT_MIN_PASS_AT_K) -> dict:
+    min_pass_at_k = _finite_float(min_pass_at_k, "min_pass_at_k")
+    if not 0.0 <= min_pass_at_k <= 1.0:
+        raise ValueError(f"min_pass_at_k must be within [0, 1]; got {min_pass_at_k}")
     problems = data["problems"] if isinstance(data, dict) else data
     if not isinstance(problems, list) or not problems:
         raise ValueError("problems: non-empty list required")
@@ -95,7 +114,7 @@ def main(argv=None) -> int:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps(result, indent=1, sort_keys=True))
+        print(json.dumps(result, indent=1, sort_keys=True, allow_nan=False))
     else:
         print(f"pass@{result['k']}={result['mean_pass_at_k']} "
               f"(min {result['min_pass_at_k']}) n_problems={result['n_problems']}")
