@@ -32,7 +32,7 @@ def test_footnote_counts_aligned_on_all_pages():
 
 def test_commands_and_expect_line_on_all_pages():
     for page in PAGES:
-        text = (ROOT / page).read_text(encoding="utf-8")
+        text = (ROOT / page).read_text(encoding="utf-8").replace("&amp;", "&")
         for cmd in COMMANDS:
             assert cmd in text, f"{page}: missing {cmd!r}"
         assert "SUMMARY: 5 not-reproducible" in text, page
