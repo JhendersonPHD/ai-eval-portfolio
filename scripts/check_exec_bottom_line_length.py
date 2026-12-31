@@ -12,9 +12,7 @@ import argparse, re, sys
 from pathlib import Path
 
 MAX_WORDS = 35
-BASELINE = {
-    "site/grounding-pareto-frontier.html": 36,
-}
+BASELINE = {}  # W1005: last entry (grounding-pareto-frontier 36) shrunk to 35; all pages now <=35
 BL_RE = re.compile(r"<strong>Bottom line:</strong>(.*?)</p>", re.S)
 
 
