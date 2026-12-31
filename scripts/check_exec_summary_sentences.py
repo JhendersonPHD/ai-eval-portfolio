@@ -9,13 +9,25 @@ Usage: check_exec_summary_sentences.py --root site [--max-words 35]
 import argparse, html, re, sys
 from pathlib import Path
 
-EXEC_RE = re.compile(r'<section class="exec-summary".*?</section>', re.S)
+EXEC_OPEN_RE = re.compile(
+    r'<(section|div|article)\b[^>]*\bclass="[^"]*\bexec-summary\b[^"]*"[^>]*>',
+    re.I)
+
+
+def _exec_blocks(text):
+    """Yield exec-summary block text from any structural open tag
+    (W1534: the old `<section class="exec-summary"` literal missed the
+    one `<div class="exec-summary">` on oss-tools/status.html). Segment
+    runs to the first matching close tag; blocks are flat paragraphs."""
+    for m in EXEC_OPEN_RE.finditer(text):
+        close = re.search(rf"</{m.group(1)}>", text[m.end():], re.I)
+        yield text[m.start(): m.end() + close.end()] if close else text[m.start():]
 
 
 def long_sentences(text, max_words=35):
     out = []
-    for m in EXEC_RE.finditer(text):
-        plain = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(0))))
+    for block in _exec_blocks(text):
+        plain = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", block)))
         for s in re.split(r"(?<=[.!?])\s+", plain):
             if len(s.split()) > max_words:
                 out.append({"words": len(s.split()), "preview": s[:110]})
@@ -25,8 +37,8 @@ def exec_summary_issues(text):
     """Wave 296: an exec-summary without a number is adjectives, not
     evidence — every block must cite at least one digit."""
     out = []
-    for m in EXEC_RE.finditer(text):
-        plain = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", m.group(0))))
+    for block in _exec_blocks(text):
+        plain = html.unescape(re.sub(r"\s+", " ", re.sub(r"<[^>]+>", " ", block)))
         if not re.search(r"\d", plain):
             out.append({"words": len(plain.split()), "preview": plain[:110]})
     return out

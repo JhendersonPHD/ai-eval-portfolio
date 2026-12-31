@@ -17,7 +17,20 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html",
          "site/recruiter-benchmark-card.html"]
-WRAP_RE = re.compile(r'<div[^>]*class="[^"]*\b(?:tw|scroll-region)\b[^"]*"[^>]*tabindex="0"[^>]*role="region"[^>]*aria-label="[^"]+"[^>]*>')
+DIV_RE = re.compile(r'<div\b[^>]*>', re.I)
+
+
+def _has_scroll_region(window):
+    """W1534: any <div> in the window carrying tw/scroll-region class
+    plus tabindex="0", role="region" and aria-label — in any attribute
+    order (the old WRAP_RE required class→tabindex→role→aria-label)."""
+    for m in DIV_RE.finditer(window):
+        tag = m.group(0)
+        if (re.search(r'class="[^"]*\b(?:tw|scroll-region)\b[^"]*"', tag)
+                and 'tabindex="0"' in tag and 'role="region"' in tag
+                and re.search(r'aria-label="[^"]+"', tag)):
+            return True
+    return False
 RFC1918_RE = re.compile(r"\b(?:10|192\.168|172\.(?:1[6-9]|2\d|3[01]))\.\d+\.\d+\.\d+\b")
 # W418: the standalone printable card is an index to the four audit-90s cards,
 # not a portfolio page: it opens with a plain-language summary paragraph under
@@ -32,7 +45,7 @@ def issues_for(text, page):
     out = []
     for m in re.finditer(r"<table\b", text):
         window = text[max(0, m.start() - 400):m.start()]
-        if not WRAP_RE.search(window):
+        if not _has_scroll_region(window):
             out.append(f"{page}: bare <table> at offset {m.start()} (no focusable labelled scroll region)")
     if page in LEAD_EXEMPT_PAGES:
         if "GlassThorn" in text or RFC1918_RE.search(text):
