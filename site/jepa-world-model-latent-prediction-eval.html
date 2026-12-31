@@ -87,7 +87,7 @@
 
   <section class="exec-summary" aria-labelledby="exec" id="deep-dive">
     <h2 id="exec">Executive Summary</h2>
-   <p><strong>Bottom line:</strong> naive JEPA silently collapses (embedding std 1.0917 → 0.0155) while a linear probe still looks fine. EMA + VICReg, not the JEPA objective alone, hold up under occlusion and correlated clutter.</p>
+   <p><strong>Bottom line:</strong> naive JEPA silently collapses (embedding std 1.0917 → 0.0155) while a linear probe still looks fine.</p>
    <p><strong>What:</strong> matched-capacity <code>64 → 32 (tanh) → 16</code> encoder across five self-supervised world-model objectives (<code>n=720</code> train / <code>n=360</code> test, pure NumPy, gradient-checked). Tested against V-JEPA 2 Steerability claims and 13 verified 2021–2026 arXiv papers.</p>
     <ul>
       <li><strong>6/6 silent collapse in Naive JEPA:</strong> Removing both VICReg and EMA drops <code>var_std_mean</code> from <strong>1.0917 → 0.0155</strong> at <code>σ=1.0</code> (<code>0.000</code> at <code>σ=2.0</code>). RankMe falls <strong>15.83 → 5.88</strong>, yet a z-scored linear probe still reports <strong>52.5%</strong> at <code>σ=0.5</code>.</li>

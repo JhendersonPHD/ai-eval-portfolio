@@ -102,7 +102,7 @@
 </header>
 <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
     <h2 id="exec">Executive Summary</h2>
-    <p><strong>Bottom line:</strong> agent runs can return HTTP 200 while burning thousands of tokens in silent-zombie loops — every span looks healthy. agent-zombie-trace catches them: 8/8 injected faults caught, recall 1.0 on the fixture.</p>
+    <p><strong>Bottom line:</strong> agent runs can return HTTP 200 while burning thousands of tokens in silent-zombie loops — every span looks healthy. agent-zombie-trace catches them: 8/8 injected faults caught.</p>
     <p><strong>What:</strong> reads an OpenTelemetry spans JSONL export, flags loops of &ge; 3 consecutive same-name siblings that are all OK with output_tokens == 0, and renders a zero-CDN interactive span waterfall. Verdict ladder: zombie &gt; retry &gt; clean (exit codes 0/1/2/64).</p>
     <p><strong>Evidence:</strong> five-rule stall detector, 8/8 injected faults caught, recall 1.0; verdict ladder table below (rc 0 clean, 1 retry, 2 zombie, 64 usage).</p>
     <p><strong>Boundary:</strong> Fixture-scoped: the numbers above are the bundled fixture, not a live run &mdash; re-run on your own data before generalising.</p>

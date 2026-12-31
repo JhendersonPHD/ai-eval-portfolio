@@ -76,7 +76,7 @@ The strict/loose result from one judge, re-run as a 2x2 matrix over two prompt s
 </div></header>
  <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
     <h2 id="exec">Executive Summary</h2>
-    <p><strong>Bottom line:</strong> the strict/loose result from one judge does not generalize as one rule. In a 2x2 prompt x model matrix, the tag effect tracks the PROMPT (wins on both judges, by 15-37 points) but the binary effect tracks the MODEL. A cluster bootstrap over the 10 characters reverses two of the item-level verdicts.</p>
+    <p><strong>Bottom line:</strong> the strict/loose result from one judge does not generalize as one rule. In a 2x2 prompt × model matrix, the tag effect tracks the PROMPT but the binary effect tracks the MODEL.</p>
     <p><strong>What:</strong> re-ran the strict/loose prompt comparison across two prompt shapes and two judge models on 50 items, then re-tested significance with a cluster bootstrap over the 10 characters, since the 50 items are not independent.</p>
     <p><strong>Evidence:</strong> tag effect wins on both judges by 15-37 points; binary effect tracks the model; cluster bootstrap over 10 characters reverses two item-level verdicts.</p>
     <p><strong>Boundary:</strong> two prompt shapes, two judge models, 50 items over 10 characters — enough to show the effect can split by factor, not to rank every prompt and model pair.</p>
@@ -105,7 +105,7 @@ prompt), it generalizes. If it tracks the <strong>row</strong> (the model), it i
     
     <p><strong>The four cells.</strong> Same 50 synthetic inputs, same 5-question rubric (q1–q4 free-text identity
 tags, q5 a binary same/not-same with a justification), 3 runs per input, temperature 0.2.</p>
-<div class='tw' tabindex="0" role="region" aria-label="Scrollable table"><div class="tw" tabindex="0"><div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table><caption>Methodology</caption><thead><tr><th scope="col">cell</th><th scope="col">judge</th><th scope="col">prompt</th><th scope="col">cost</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>local 27B open-weights (<code>Qwen3.8</code>)</td><td>strict JSON rubric</td><td>free (own hardware)</td></tr><tr><td>LOOSE × LOCAL</td><td>local 27B open-weights (<code>Qwen3.8</code>)</td><td>loose natural language</td><td>free (own hardware)</td></tr><tr><td>STRICT × HOSTED</td><td>frontier hosted API (<code>glm-5</code>)</td><td>strict JSON rubric</td><td>subscription quota</td></tr><tr><td>LOOSE × HOSTED</td><td>frontier hosted API (<code>glm-5</code>)</td><td>loose natural language</td><td>subscription quota</td></tr></tbody></table></div></div>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table><caption>Methodology</caption><thead><tr><th scope="col">cell</th><th scope="col">judge</th><th scope="col">prompt</th><th scope="col">cost</th></tr></thead><tbody><tr><td>STRICT × LOCAL</td><td>local 27B open-weights (<code>Qwen3.8</code>)</td><td>strict JSON rubric</td><td>free (own hardware)</td></tr><tr><td>LOOSE × LOCAL</td><td>local 27B open-weights (<code>Qwen3.8</code>)</td><td>loose natural language</td><td>free (own hardware)</td></tr><tr><td>STRICT × HOSTED</td><td>frontier hosted API (<code>glm-5</code>)</td><td>strict JSON rubric</td><td>subscription quota</td></tr><tr><td>LOOSE × HOSTED</td><td>frontier hosted API (<code>glm-5</code>)</td><td>loose natural language</td><td>subscription quota</td></tr></tbody></table></div>
 <p>The two prompt shapes are <strong>held constant across rows</strong> and the two judges <strong>held constant across
 columns</strong>, which is what makes the table readable as an attribution.</p>
 <p><strong>Why 3 runs and not 1.</strong> A single run per input measures the model, not the judge&#x27;s stability.
@@ -218,7 +218,7 @@ confidence intervals.</p>
     
     <div class="pg-pointer"><h3>On-Site Enterprise Practice &amp; Engagement Kit</h3><p>Applied in air-gapped VPC client engagements via <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/03-judge-calibration-and-degeneracy-gate.md" target="_blank" rel="noopener">Template 03 — Judge Calibration &amp; Degeneracy Guard</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/onsite-enterprise-ai-eval-practice.md#part-3-judge-calibration" target="_blank" rel="noopener">On-Site Enterprise AI Evaluation Practice Playbook (Part 3 — Human + LLM-as-a-Judge Calibration)</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/INDEX.md#case-study-matrix" target="_blank" rel="noopener">Published Linked Index (CS 01&ndash;CS 26)</a> &middot; <a href="audit.html">5-Day Remote AI Eval Audit</a> &middot; <a href="audit-sow.html">1-Page Mutual SOW</a> &middot; <a href="audit-sample-deliverable.html">Sample Day-5 Readout</a> &middot; <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/docs/templates/06-onsite-2week-sow-and-day10-handover.md" target="_blank" rel="noopener">2-Week On-Site SOW Template</a>.</p></div>
   </article>
-</div></section>
+</section>
 </main>
 <footer><div class="wrap">
   <span>CS 09 — Does the Prompt Rule Generalize? A 2x2 Prompt x Model Matrix</span>

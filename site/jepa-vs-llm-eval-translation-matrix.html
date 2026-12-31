@@ -833,6 +833,11 @@
   .video-shell[data-playing] .play-overlay,.video-shell[data-playing] .duration-badge{opacity:0;pointer-events:none}
   .video-shell[data-playing] .play-overlay .po-disc{pointer-events:none}
   @media (prefers-reduced-motion:reduce){.play-overlay,.po-disc{transition:none}}
+  /* W447: this page styles itself inline and never linked style.css, so its
+     .exec-summary ran 142ch wide at 1280px. W1311 block, page tokens. */
+  .exec-summary{max-width:78ch;margin:24px auto;padding:16px 18px;border:1px solid var(--line);border-radius:12px;background:var(--card)}
+  .exec-summary h2{margin:0 0 8px;font-size:18px}
+  .exec-summary p{margin:0 0 8px;line-height:1.6}
 </style>
 <script type="application/ld+json">
 {
@@ -912,7 +917,7 @@
   </section>
   <section class="exec-summary" aria-labelledby="exec" id="exec-summary">
     <h2 id="exec">In 15 seconds</h2>
-    <p><strong>Bottom line:</strong> Five ways evaluating JEPA world models breaks standard LLM eval playbooks — measured on four real backbones, zero fabricated scores.</p>
+    <p><strong>Bottom line:</strong> 5 ways evaluating JEPA world models breaks standard LLM eval playbooks — measured on four real backbones, zero fabricated scores.</p>
     <p><strong>What:</strong> An interactive, zero-CDN artifact comparing token-space LLM judging against latent-space probes for I-JEPA, V-JEPA 2, DINOv2 and CLIP, covering collapse, cone, shortcut and drift failures that look green on naive MSE/cosine.</p>
     <p><strong>Evidence:</strong> Committed <code>jepa_real_results.json</code> (<code>raw_sha256: a1bf62f81a44</code>, seed=42, 1000 bootstrap resamples per estimate) renders the measured results table below; revisions are pinned in <code>model_revisions.json</code>.</p>
     <p><strong>Boundary:</strong> Four frozen backbones on one workstation, dated snapshots — not live telemetry. Latent-space diagnostics catch what token judges cannot read, but they are probes, not ground truth.</p>
