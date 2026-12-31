@@ -10,10 +10,10 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 
 
-def test_json_footnote_is_6883_plus_5():
+def test_json_footnote_is_6901_plus_5():
     data = json.loads((ROOT / "site/recruiter-benchmark-card.json").read_text())
     assert data["footnote"] == {"matcher_bench_collected": 5, "measured_date": "2026-12-31",
-                                "tests_collected": 6883, "total_collected": 6888}
+                                "tests_collected": 6901, "total_collected": 6906}
     assert data["expect"][0] == "SUMMARY: 5 not-reproducible · 14 reproduced"
 
 
