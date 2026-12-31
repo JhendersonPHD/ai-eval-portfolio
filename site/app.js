@@ -1346,11 +1346,28 @@ window.__SM_DATA__={"all":{"desc":"Full 36-study portfolio (CS 01–CS 36): judg
         var cmd=btn.getAttribute('data-copy-cmd')||'';
         var lbl=btn.getAttribute('data-copy-label')||'verification command';
         auditBox.setAttribute('data-last-copied',lbl);
-        if(auditStatus) auditStatus.textContent='Copied '+lbl+'.';
+        if(auditStatus){
+          auditStatus.setAttribute('aria-live','polite');
+          auditStatus.setAttribute('aria-atomic','true');
+        }
+        function announce(msg){ if(auditStatus) auditStatus.textContent=msg; }
+        function legacyCopy(){
+          var ta=document.createElement('textarea');
+          ta.value=cmd; ta.setAttribute('readonly',''); ta.style.position='fixed'; ta.style.opacity='0';
+          document.body.appendChild(ta); ta.select();
+          try{ return document.execCommand('copy'); }catch(_e){ return false; }
+          finally{ document.body.removeChild(ta); }
+        }
         if(navigator.clipboard&&navigator.clipboard.writeText){
-          navigator.clipboard.writeText(cmd).catch(function(){
-            if(auditStatus) auditStatus.textContent='Copy ready: '+lbl+'.';
+          navigator.clipboard.writeText(cmd).then(function(){
+            announce('Copied '+lbl+'.');
+          }).catch(function(){
+            announce(legacyCopy() ? 'Copied '+lbl+'.'
+              : 'Copy failed \u2014 select the command and copy manually.');
           });
+        }else{
+          announce(legacyCopy() ? 'Copied '+lbl+'.'
+            : 'Copy unavailable \u2014 select the command and copy manually.');
         }
       });
     });
