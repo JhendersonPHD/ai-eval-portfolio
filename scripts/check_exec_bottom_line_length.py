@@ -15,7 +15,6 @@ MAX_WORDS = 35
 BASELINE = {
     "site/adversarial-prompt-multimodal-injection-guardrail-precision-recall.html": 40,
     "site/audit.html": 39,
-    "site/case-study-taxonomy-lab.html": 97,
     "site/eval-pipeline-production.html": 44,
     "site/golden-set-construction.html": 53,
     "site/grounding-pareto-frontier.html": 36,
