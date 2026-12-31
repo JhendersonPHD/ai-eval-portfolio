@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="One-page recruiter benchmark card for the AI-eval portfolio: the 3 verification commands, their expected output, and the dated collect-count footnote shared by all four audit-90s cards. Print-friendly; zero external CDNs.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/recruiter-benchmark-card.html">
+<link rel="alternate" type="application/json" href="recruiter-benchmark-card.json" title="Machine-readable recruiter benchmark card">
+<link rel="stylesheet" href="style.css">
+<meta property="og:title" content="Recruiter Benchmark Card — 3 Commands, Dated Footnote">
+<meta property="og:description" content="The 3 verification commands, expected output, and dated collect-count footnote shared by all four audit-90s cards, on one printable page.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/recruiter-benchmark-card.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Recruiter Benchmark Card — 3 Commands, Dated Footnote">
+<meta name="twitter:description" content="The 3 verification commands, expected output, and dated collect-count footnote shared by all four audit-90s cards, on one printable page.">
+<title>Recruiter Benchmark Card — 3 Commands, Dated Footnote</title>
+<style>
+.bench-card{max-width:860px;margin:0 auto;padding:1rem}
+.bench-card table{width:100%;border-collapse:collapse}
+.bench-card th,.bench-card td{border:1px solid #888;padding:.4rem .6rem;text-align:left;vertical-align:top}
+.bench-card pre{overflow-x:auto;padding:.75rem;background:#111;color:#eee}
+.bench-card .tw{margin:8px 0}
+@media print{.bench-card pre{background:#fff;color:#000}.bench-card a{color:#000;text-decoration:none}}
+</style>
+</head>
+<body>
+<main class="bench-card">
+<h1>Recruiter Benchmark Card</h1>
+<section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+<h2 id="exec">In 15 seconds</h2>
+<p><strong>Bottom line:</strong> One printable page for three verification commands and one dated footnote. The pinned offline-check subset is 498 tests, 0 network calls, verified 2026-12-31.</p>
+<p><strong>What:</strong> The printable index to the identical audit-90s benchmark card on all four audit-90s pages (index, proof-matrix, recruiter-pack, eval-reproduction-guide) — not a fifth copy of the snippet.</p>
+<p><strong>Evidence:</strong> <code>scripts/check_benchmark_card.py</code> checks all four pages for identical footnote, identical visible commands, and the live <code>SUMMARY:</code> Expect line.</p>
+<p><strong>Boundary:</strong> 498 is the pinned offline-check subset only; bare collection counts more (6,592 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,597 total. L3 air-gap: no L2 lane names, no raw LAN addresses.</p>
+<p><strong>So what:</strong> A recruiter can re-run three commands and re-verify every count on this page without trusting a hand-written summary.</p>
+<p><strong>Next:</strong> Open the <a href="eval-reproduction-guide.html">eval reproduction guide</a> for the step-by-step run of the same three commands.</p>
+</section>
+<section aria-label="Where the card appears">
+<h2>Where the card appears</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Benchmark card locations table, scroll horizontally on small screens"><table>
+<caption>Pages carrying the identical audit-90s benchmark card and footnote</caption>
+<thead><tr><th scope="col">Page</th><th scope="col">What it adds</th></tr></thead>
+<tbody>
+<tr><td><a href="index.html#audit-90s">index.html</a></td><td>Portfolio entry point; card at top of page.</td></tr>
+<tr><td><a href="proof-matrix.html#audit-90s">proof-matrix.html</a></td><td>Claim-by-claim evidence matrix behind the counts.</td></tr>
+<tr><td><a href="recruiter-pack.html#audit-90s">recruiter-pack.html</a></td><td>Recruiter-facing pack; card plus hiring context.</td></tr>
+<tr><td><a href="eval-reproduction-guide.html#audit-90s">eval-reproduction-guide.html</a></td><td>Step-by-step reproduction guide for the same commands.</td></tr>
+</tbody>
+</table></div>
+</div>
+<p>Alignment is enforced, not asserted: <code>scripts/check_benchmark_card.py</code>
+checks all four pages for identical footnote, identical visible <code>&lt;pre&gt;</code>
+and Copy-All commands, and the live <code>SUMMARY:</code> Expect line.</p>
+</section>
+<section aria-label="The 3 commands">
+<h2>The 3 commands</h2>
+<p>Run from <code>ai-eval-portfolio/</code> (the third command's script lives in
+<code>../build/</code>):</p>
+<p><button type="button" id="recruiter-card-copy-all" data-copy-cmd="python3 run_all_benchmarks.py --summary&#10;pytest -q &amp;&amp; pytest -q matcher-bench/tests&#10;python3 ../build/preflight_publish_audit.py --dry-run" data-copy-label="all 3 verification commands">Copy All 3 Commands</button> <span id="recruiter-card-status" role="status"></span></p>
+<pre><code>python3 run_all_benchmarks.py --summary
+pytest -q &amp;&amp; pytest -q matcher-bench/tests
+python3 ../build/preflight_publish_audit.py --dry-run</code></pre>
+<p>Expect: <code>SUMMARY: 5 not-reproducible · 14 reproduced</code> ·
+<code>498 passed (0 failed, 0 network calls)</code> ·
+<code>PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)</code>.</p>
+<p>Footnote: 498 is the pinned offline-check subset verified 2026-12-31; bare
+<code>pytest -q</code> collects more (6,592 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,597 total — re-run the 3 commands to re-verify. All counts above are
+scoped to the tests/ suite (plus matcher-bench/tests).</p>
+</section>
+<section aria-label="Metric footnotes and air-gap">
+<h2>Metric footnotes and air-gap</h2>
+<ul>
+<li><strong>Pinned vs bare:</strong> 498 is the pinned offline-check subset; the
+bare collect count in the Footnote is a census, not a pass count.</li>
+<li><strong>Dates:</strong> the pinned-subset verified date and the collect
+measured date must match; <code>check_benchmark_card.py</code> flags drift.</li>
+<li><strong>Air-gap:</strong> L3 portfolio pages carry no L2 lane names
+and no raw LAN addresses; the checker scans the card region for both.</li>
+<li><strong>Network:</strong> the pinned subset makes 0 network calls; the
+benchmark summary is recomputed locally by <code>run_all_benchmarks.py</code>.</li>
+</ul>
+</section>
+</main>
+<script>
+document.getElementById('recruiter-card-copy-all').addEventListener('click', async function () {
+  var status = document.getElementById('recruiter-card-status');
+  try { await navigator.clipboard.writeText(this.dataset.copyCmd); status.textContent = 'Copied all 3 verification commands.'; }
+  catch (e) { status.textContent = 'Copy failed — select the commands above manually.'; }
+});
+</script>
+</body>
+</html>
