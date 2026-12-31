@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- W182 fixture: a deep-dive surface whose keyboard contract is complete.
+     Synthetic — not a copy of any shipped page. -->
+<html><body>
+  <p>Press Escape to close the deep dive.</p>
+  <button id="open" aria-label="Open deep dive">Deep dive</button>
+  <aside role="dialog" aria-modal="true" aria-label="Deep dive">
+    <button aria-label="Close deep dive">&times;</button>
+    <video aria-label="Explainer" controls></video>
+  </aside>
+  <script>
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') close();
+    });
+  </script>
+</body></html>

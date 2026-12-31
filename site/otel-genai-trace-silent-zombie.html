@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector — Jonathon Henderson</title>
+<meta name="description" content="An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/otel-genai-trace-silent-zombie.html">
+<meta property="og:title" content="CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector">
+<meta property="og:description" content="An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/otel-genai-trace-silent-zombie.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp">
+<meta property="og:video" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.mp4">
+<meta property="og:video:secure_url" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.mp4">
+<meta property="og:video:type" content="video/mp4">
+<meta property="og:video:width" content="1280">
+<meta property="og:video:height" content="720">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector">
+<meta name="twitter:description" content="An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="ot-span.css">
+<link rel="stylesheet" href="azt-card.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 32 — OpenTelemetry GenAI Trace, Span-Correlation & Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) & an 8/8 Injected-Fault Stall Detector",
+  "description": "An OTel-shaped span tree derived from real 24/7 fleet telemetry: 296 wave roots, 310 children, 7 git-correlated portfolio builds, correlation audit rate 1.0 with 55 roots independently cross-confirmed against commits. Component-split latency SLOs 3/3 (generation TTFT p95 282.3 s vs a 22,350 s anchor, TPOT p95 6.897 s, stall rate 0.03068 vs 0.046218) — and the headline finding: 99.5% of e2e TTFT p95 is queue wait, not generation. A five-rule silent-zombie stall detector catches 8/8 injected faults (recall 1.0), verdict healthy. Seed-pinned double-run repro, 10 CI pins, $0.00 spend.",
+  "url": "https://jonathonhendersonphd.com/otel-genai-trace-silent-zombie.html",
+  "image": "https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp",
+  "datePublished": "2026-12-19",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/"
+  }
+}
+</script>
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.cs-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 18px}
+.cs-table th,.cs-table td{border:1px solid var(--line2);padding:8px 9px;text-align:left;vertical-align:top}
+.cs-table th{background:var(--panel2);color:var(--fg)}
+.cs-table code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
+.cs-fig{margin:14px 0 22px}
+.cs-fig img{display:block;max-width:100%;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px}
+pre{max-width:100%;overflow-x:auto}
+.cs-fig figcaption{font-size:12px;color:var(--muted);margin-top:5px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "OTel GenAI Traces & the Silent-Zombie Stall Detector",
+  "description": "CS 32 in 30 seconds: an OpenTelemetry GenAI-shaped span tree built from the fleet's own 24/7 telemetry \u2014 563 repo-tagged commits and 357 consumed dispatch rows in a single capture \u2014 with correlation audit rate 1.0 (0 unresolved children, 0 containment violations, 47 legacy orphans published as a leak). Component-split latency SLOs go 3/3 with every threshold anchored to a measured fleet quantity, and the headline finding is that 99.5% of e2e TTFT p95 is dispatch queue wait, not generation. A five-rule silent-zombie stall detector catches 8 of 8 injected faults (recall 1.0) with precision 0.6 reported rather than tuned, and a seed-pinned offline profiler reproduces byte-identically for $0.00.",
+  "thumbnailUrl": "https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp",
+  "contentUrl": "https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.mp4",
+  "embedUrl": "https://jonathonhendersonphd.com/videos.html#otel-genai-trace-silent-zombie-30s",
+  "encodingFormat": "video/mp4",
+  "uploadDate": "2026-12-23",
+  "duration": "PT30S",
+  "isFamilyFriendly": true
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(e){}d.setAttribute('data-theme',t);}}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+<link rel="stylesheet" href="hook12.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "VideoObject",
+  "name": "Silent-Zombie Stall Detector — 12s Social Hook",
+  "description": "Twelve-second social hook for CS 32: an OpenTelemetry GenAI span tree where a five-rule detector catches every injected silent-zombie stall.",
+  "thumbnailUrl": "https://jonathonhendersonphd.com/media/hooks/agent-zombie-trace-hook-12s.webp",
+  "uploadDate": "2026-12-23T09:00:00+00:00",
+  "duration": "PT12S",
+  "contentUrl": "https://jonathonhendersonphd.com/media/hooks/agent-zombie-trace-hook-12s.mp4"
+}
+</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs32">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap" style="max-width:980px;margin:0 auto;padding:28px 18px 60px">
+<p><a href="index.html">← Portfolio</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-32-otel-genai-trace-silent-zombie.md">Markdown version</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/otel-genai-trace-eval">runs/otel-genai-trace-eval/</a></p>
+<h1>CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector</h1>
+<p><strong>Audience:</strong> AI observability, evals-platform &amp; agentic-infrastructure teams. <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-19. <strong>Spend:</strong> $0.00.</p>
+<p><em>Sanitization:</em> zero secrets, zero LAN IPs, zero hostnames. Every number comes from a committed artifact: the 2026-12-19 fleet capture (563 repo-tagged git commits = 400 outer + 163 nested portfolio; 357 consumed dispatch rows; queue/dispatch/registry snapshots; sha256 <code>2660d938…</code>) and the offline profiler output it feeds (md5 <code>7e12cc1b…</code>, config sha256 <code>0ee5333d…</code>, SEED 20261219, double-run canonical-core md5 <code>a216b68b…</code> on both runs). Those are the <em>first-capture</em> pins the published Markdown case study quotes; the live artifact on <code>main</code> is a later re-capture, so the tables in this page carry the live numbers and the explorer's reconciliation panel compares all 24 fields cell by cell.</p>
+<div class="proof-strip">
+<div class="ps-card"><span class="ps-k">Span correlation</span><span class="ps-v">303 roots / 317 children</span><span class="ps-s">OTel-shaped tree from real dispatch telemetry; audit rate 1.0, 0 unresolved children, 0 containment violations, 47 legacy orphans published as a leak.</span></div>
+<div class="ps-card"><span class="ps-k">Git cross-confirmation</span><span class="ps-v">0 of 303 roots</span><span class="ps-s">A5 matches span <code>start_ts</code> against <code>git log</code> windows; in the live capture no root lands inside a commit window, so the prose's 55 is pinned to the first capture. The 8 portfolio-build spans come from real <code>feat(csNN)</code> commits.</span></div>
+<div class="ps-card"><span class="ps-k">Component-split SLOs</span><span class="ps-v">3 / 3</span><span class="ps-s">Generation TTFT p95 185.786 s ≤ 22,350 s (2× real commit-gap p95) · TPOT p95 12.995 s ≤ 25 s · stall rate 0.03002 ≤ 0.04533 (1.5× real retry share 0.03022).</span></div>
+<div class="ps-card"><span class="ps-k">Queue-wait dominance</span><span class="ps-v">99.6%</span><span class="ps-s">Of e2e TTFT p95 (18,266.167 of 18,335.732 s) is dispatch queue wait, not generation — the study's headline observability finding.</span></div>
+<div class="ps-card"><span class="ps-k">Stall detector recall</span><span class="ps-v">8 / 8</span><span class="ps-s">Five-rule silent-zombie detector catches every injected fault; real telemetry verdict <code>healthy</code>; precision 0.4 reported, not tuned.</span></div>
+</div>
+
+<section class="video-explainer"><div class="wrap">
+  <video aria-label="Poster frame for CS 32 — OpenTelemetry GenAI Trace, Span-Correlation &amp; Silent-Zombie Stall Detection: 296 Wave Spans Across 563 Fleet Commits, Component-Split SLOs (3/3) &amp; an 8/8 Injected-Fault Stall Detector — Jonathon Henderson (30-second video)" poster="media/videos/otel-genai-trace-silent-zombie-30s.webp" preload="none" controls playsinline width="1280" height="720">
+    <source src="media/videos/otel-genai-trace-silent-zombie-30s.mp4" type="video/mp4">
+    Your browser cannot play this video. File: media/videos/otel-genai-trace-silent-zombie-30s.mp4
+  </video>
+  <div class="ve-meta"><span class="ve-kicker">Case Study 32</span><a class="ve-cta" href="#deep-dive">Open Deep Dive &rarr;</a></div>
+</div></section>
+
+<section class="hk12" aria-labelledby="hk12-zombie">
+<h2 id="hk12-zombie">12-second social hook — the silent-zombie stall detector</h2>
+<figure class="hk12-fig">
+<video class="hk12-v" poster="media/hooks/agent-zombie-trace-hook-12s.webp" preload="none" controls playsinline width="1280" height="720" aria-label="12-second social hook for the OpenTelemetry GenAI silent-zombie stall detector case study">
+<source src="media/hooks/agent-zombie-trace-hook-12s.mp4" type="video/mp4">
+Your browser cannot play this video. File: media/hooks/agent-zombie-trace-hook-12s.mp4
+</video>
+<figcaption class="hk12-cap"><span class="hk12-k">Case study 32 · OpenTelemetry GenAI traces</span><span class="hk12-m">12 s · 1280×720 · H.264 · SFW</span></figcaption>
+</figure>
+</section>
+
+<h2 id="deep-dive">The span corpus — what got correlated</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The span corpus — what got correlated</caption>
+<tr><th scope="col">Span class</th><th scope="col">Count</th><th scope="col">Derivation rule</th></tr>
+<tr><td>Root spans</td><td><code>303</code></td><td>one per (queue, consumed_wave) pair in the consumed ledger</td></tr>
+<tr><td>Child spans</td><td><code>317</code></td><td>consume-row events correlated to their root wave</td></tr>
+<tr><td>Portfolio-build spans</td><td><code>8</code></td><td><code>feat(csNN)</code> commits in the nested portfolio repo</td></tr>
+<tr><td>In-progress span</td><td>1</td><td><code>wave.162.run</code> — in progress at capture time (dispatched at 08:13:36Z)</td></tr>
+<tr><td>Malformed orphans</td><td><code>47</code></td><td>legacy consume rows (4 historical shapes) without a resolvable key</td></tr>
+</table></div>
+<p>The 47 orphans are a published leak, not a cleaned dataset: a <code>_row_ts</code> fallback chain resolves four historical row shapes (<code>recorded_at</code> / <code>consumed_at_utc</code> / <code>consumed_utc</code> / <code>ts_utc</code>); rows matching none stay visible. Same discipline as CS 31's indicator-vs-fault separation.</p>
+
+<h2>The correlation audit — A1…A5, rate 1.0</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The correlation audit — A1…A5, rate 1.0</caption>
+<tr><th scope="col">Audit</th><th scope="col">Question</th><th scope="col">Result</th></tr>
+<tr><td>A1</td><td>Children without a resolvable root?</td><td><code>0</code></td></tr>
+<tr><td>A2</td><td>Malformed rows quarantined as orphans?</td><td>47 (reported, not dropped)</td></tr>
+<tr><td>A3</td><td>Child windows escaping their root's window?</td><td><code>0</code></td></tr>
+<tr><td>A4</td><td>Adjacent-wave window overlaps within a queue?</td><td><code>6</code> (real; capture lag)</td></tr>
+<tr><td>A5</td><td>Roots correlated to a git commit by timestamp?</td><td><code>0</code> of 303 — capture windows fall between commit timestamps</td></tr>
+<tr><td>—</td><td>Correlation rate</td><td><code>1.0</code></td></tr>
+</table></div>
+<p>The six A4 overlaps are the capture lag made visible: consumption straddles wave boundaries, so a late consume row for wave <em>n</em> lands inside wave <em>n+1</em>'s window (queues: ft1 214/215; ft6 141/142 and 233/234; sub4 91/92 and 108/109; wt1 101/106). CI pins assert cross-consistency of the overlap count, not zero.</p>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_span_correlation.png" alt="CS 32 span correlation audit: 303 roots and 317 children, correlation audit rate 1.0" fetchpriority="high" decoding="async" width="1296" height="756"><figcaption>CS 32 — span-correlation audit over the live capture: 303 roots, 317 children, 47 quarantined orphans, correlation rate 1.0.</figcaption></figure>
+
+<h2>The component-split SLOs — 3/3 attained</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The component-split SLOs — 3/3 attained</caption>
+<tr><th scope="col">SLO</th><th scope="col">Component</th><th scope="col">Threshold (anchored)</th><th scope="col">Observed</th><th scope="col">Attained</th></tr>
+<tr><td>SLO-TTFT-p95</td><td><strong>GENERATION</strong> only</td><td>≤ 22,350.0 s = 2× real commit-gap p95 (11,175.0 s)</td><td><code>185.786 s</code></td><td>✅</td></tr>
+<tr><td>SLO-TPOT-p95</td><td>GENERATION</td><td>≤ 25.0 s = 2.5× the derived <code>s_per_token</code> (10.0 s)</td><td><code>12.995 s</code></td><td>✅</td></tr>
+<tr><td>SLO-stall-rate</td><td>RETRY discipline</td><td>≤ 0.04533 = 1.5× real retry share (0.03022 = 11/364)</td><td><code>0.03002</code></td><td>✅</td></tr>
+</table></div>
+<p>Published design decisions: (1) queue-wait and e2e TTFT are <em>reported metrics, not SLOs</em> — an SLO on e2e TTFT would judge the generator for the dispatcher's cadence; (2) the lognormal σ anchor is clamped to [0.2, 1.2] and the clamp is published — the real commit-gap envelope implies σ ≥ 1.2; (3) the stall-rate threshold is 1.5× the measured retry share, not a round number. The contract is set by measurement, exactly as CS 31 set SLO-1 from the measured contention curve.</p>
+
+<h2>Latency percentiles — queue-wait dominates (the finding)</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Latency percentiles — queue-wait dominates (the finding)</caption>
+<tr><th scope="col">Metric</th><th scope="col">Mean (s)</th><th scope="col">p50 (s)</th><th scope="col">p95 (s)</th><th scope="col">p99 (s)</th></tr>
+<tr><td>Generation TTFT</td><td>53.051</td><td>25.761</td><td>185.786</td><td>413.106</td></tr>
+<tr><td>Queue wait</td><td>5,413.294</td><td>3,152.663</td><td>18,266.167</td><td>31,139.553</td></tr>
+<tr><td>E2E TTFT</td><td>5,466.345</td><td>3,208.186</td><td>18,335.732</td><td>31,234.674</td></tr>
+<tr><td>TPOT</td><td>10.798</td><td>10.797</td><td>12.995</td><td>13.896</td></tr>
+</table></div>
+<p><strong>99.6% of the e2e TTFT p95 is queue wait.</strong> The generator answers in 185.786 s at p95; the dispatch cadence (median slot-consume gap 5,297 s, n=5) adds orders of magnitude on top. Improving generation throughput moves the e2e tail by &lt;2%; improving cadence moves it by nearly everything. The study names that binding constraint instead of averaging it away — the same move as CS 31 naming Node-B's TPOT miss.</p>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_query_latency.png" alt="CS 32 query latency percentiles" loading="lazy" decoding="async" width="1296" height="756"><figcaption>CS 32 — component-split latency percentiles: generation vs queue wait vs e2e TTFT, log scale, from the anchored envelope (50,000 queries/metric).</figcaption></figure>
+
+<h2>Anchors — real cadence, not vibes</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Anchors — real cadence, not vibes</caption>
+<tr><th scope="col">Anchor</th><th scope="col">Value</th><th scope="col">Role</th></tr>
+<tr><td>Median commit gap (merged 2-repo log)</td><td><code>26 s</code></td><td>lognormal μ base</td></tr>
+<tr><td>Commit-gap p95</td><td><code>11,175.0 s</code></td><td>SLO-TTFT-p95 threshold base (×2)</td></tr>
+<tr><td>Lognormal σ</td><td><code>1.2</code> (clamped from ≥1.2)</td><td>envelope width</td></tr>
+<tr><td>Median slot-consume gap</td><td><code>5,297 s</code> (n=5)</td><td>cadence reality check</td></tr>
+<tr><td>Median wave duration</td><td><code>1,200 s</code> (<code>reg_wave_duration_s</code> fallback)</td><td>wave-window length</td></tr>
+<tr><td>Retry share</td><td><code>0.03022</code> (11/364)</td><td>SLO-stall-rate threshold base (×1.5)</td></tr>
+<tr><td>Derived <code>s_per_token</code></td><td><code>10.0 s</code> = 25 s ÷ 2.5</td><td>TPOT SLO threshold base (×2.5); <em>derived, not read</em></td></tr>
+</table></div>
+<p>The wave-duration anchor is a published artifact: same-roll multi-item waves make the <em>measured</em> median duration 0.0 s, so the profiler falls back to <code>reg_wave_duration_s</code> (1,200 s) rather than pretending the measurement is useful. The token envelope follows deterministically from it — <code>s_per_token = 25 s ÷ 2.5 = 10.0 s</code>, <code>tokens_per_wave = 1,200 s ÷ 10.0 = 120</code>, and 120 × 50,000 queries = 6,000,000 tokens per stream. The capture carries no <code>gen_ai.usage.*_tokens</code> attribute, so every token figure on this page is <em>derived, not read</em>; the explorer below labels it that way and the CI build asserts the envelope reconstructs the median wave duration exactly.</p>
+
+<h2>The silent-zombie stall detector — 8/8 injected-fault recall</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The silent-zombie stall detector — 8/8 injected-fault recall</caption>
+<tr><th scope="col">Rule</th><th scope="col">Watches</th><th scope="col">Threshold</th></tr>
+<tr><td>R-ZOMBIE</td><td>in-progress spans older than threshold, never failing</td><td>age &gt; 7,200 s (2 h)</td></tr>
+<tr><td>R-LOOP</td><td>consecutive identical consume ids per queue (loop breaker)</td><td>K = 3</td></tr>
+<tr><td>R-RETRY</td><td>queue head is a promote-after-skip retry item</td><td>head flag</td></tr>
+<tr><td>R-ORPHAN</td><td>malformed rows without a correlation key</td><td>count &gt; 0</td></tr>
+<tr><td>R-TIME</td><td>adjacent-wave window overlaps within a queue</td><td>count &gt; 0</td></tr>
+</table></div>
+<p><strong>Real telemetry → 5 findings, verdict <code>healthy</code>:</strong> R-ZOMBIE on <code>wave.162.run</code> (age 0.0 s at capture — young, healthy while young; the explorer's slider runs it to 21,600 s and flips the verdict at 7,200 s); R-LOOP (longest identical-consume-id run = 1, below K = 3, so 0 queue stalls — cross-checked against the harness's own <code>queue_stalls</code> = 0); R-RETRY (queue head <code>wt4_cua_grounding_v2-w1354-3</code> carries no retry wording in this capture, so <code>retry_signal</code> is <em>false</em> — published, not hidden); R-ORPHAN (47 legacy rows); R-TIME (6 overlaps). <strong>Injected suite → 8/8 caught, recall 1.0</strong>; precision on the real corpus <strong>0.4</strong> — reported, not tuned away. The seven derived faults (2 injected + 5 real) reproduce the harness verdicts 2/2 and 1/1, and R-LOOP's longest run of 1 is why it does not fire.</p>
+<figure class="cs-fig"><img src="media/charts/otel-genai-trace-eval/charts/chart_stall_detector.png" alt="CS 32 stall detector" loading="lazy" decoding="async" width="1296" height="756"><figcaption>CS 32 — stall detector: injected-fault recall, per-rule findings on real telemetry, and the healthy verdict.</figcaption></figure>
+
+<h2>The interactive span-waterfall anomaly explorer — healthy vs silent zombie, live</h2>
+<p>Every number above is a frozen percentile. This is the same corpus as a running instrument: filter by queue, search
+303 roots and 317 children, scrub the zombie-age slider to watch <code>wave.162.run</code> flip from
+<code>healthy</code> to <code>silent zombie</code> at the 7,200 s threshold, and read per-span latency and token
+diagnostics derived from the anchored envelope. Zero CDN, zero <code>fetch</code> — the dataset is generated from the
+committed capture at build time (<code>scripts/build_ot_span_sim_data.py</code>) and pinned by CI, and the reconciliation
+table at the bottom of the panel compares the live artifact against the published Markdown case study cell by cell.</p>
+<section id="ot-sim" class="ot-sim" aria-label="OTel GenAI span-waterfall anomaly explorer"></section>
+<noscript><p style="color:var(--muted);font-size:12.5px">The explorer needs JavaScript. Without it the tables above carry
+the same numbers: 303 roots / 317 children, audit rate 1.0, SLOs 3/3, stall rate 0.03002 ≤ 0.04533, detector precision
+0.4, and a live-vs-published reconciliation of 24 committed fields.</p></noscript>
+
+<section id="azt-demo-preview" class="azt-preview" aria-labelledby="azt-demo-h">
+<h2 id="azt-demo-h">The same stall pattern in a 14-span OTel waterfall — interactive, zero CDN</h2>
+<p>The <code>agent-zombie-trace</code> CLI reads OTel GenAI span JSONL, classifies each run as
+<code>clean</code> / <code>retry</code> / <code>silent zombie</code> from consecutive identical calls, and emits
+one self-contained HTML span waterfall (inline CSS/JS, no CDN, no <code>fetch</code>). This card previews its
+bundled fixture rendered verbatim by the CLI.</p>
+<div class="azt-card">
+  <div class="azt-card-head">
+    <span class="azt-badge azt-badge-zombie">ZOMBIE</span>
+    <span class="azt-card-title">agent-zombie-trace — interactive span waterfall</span>
+  </div>
+  <ul class="azt-stats">
+    <li><b>14</b><span>spans</span></li>
+    <li><b>1</b><span>silent-zombie run</span></li>
+    <li><b>1</b><span>retry run</span></li>
+    <li><b>3,400</b><span>wasted tokens</span></li>
+  </ul>
+  <div class="azt-mini" role="img" aria-label="Three traces: t-clean clean with 4 spans; t-zombie silent zombie loop of tool.fetch_page times 4 over 6 spans; t-retry retry loop of tool.http_call times 3 over 4 spans.">
+    <div class="azt-mini-row"><span class="azt-mini-id">t-clean</span><span class="azt-mini-verdict azt-v-clean">clean</span><span class="azt-mini-bar"><i class="azt-c"></i><i class="azt-c"></i><i class="azt-c"></i><i class="azt-c"></i></span></div>
+    <div class="azt-mini-row"><span class="azt-mini-id">t-zombie</span><span class="azt-mini-verdict azt-v-zombie">zombie</span><span class="azt-mini-bar"><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i><i class="azt-z"></i></span></div>
+    <div class="azt-mini-row"><span class="azt-mini-id">t-retry</span><span class="azt-mini-verdict azt-v-retry">retry</span><span class="azt-mini-bar"><i class="azt-r"></i><i class="azt-r"></i><i class="azt-r"></i><i class="azt-r"></i></span></div>
+  </div>
+  <p class="azt-actions">
+    <a class="azt-btn" href="agent-zombie-trace-waterfall-demo.html">Open the interactive waterfall demo →</a>
+    <a class="azt-link" href="oss-tools-hub.html">agent-zombie-trace in the OSS Tools Hub →</a>
+  </p>
+  <p class="azt-note">Filter chips <code>all</code> / <code>zombie</code> / <code>retry</code>, click any span to expand its
+detail row, and the exit-code ladder <code>0</code> clean · <code>1</code> retry · <code>2</code> zombie. The demo is a
+single 34.0 KB HTML file — zero external requests.</p>
+</div>
+<noscript><p class="azt-note">The demo page needs JavaScript for the filter chips and click-to-expand span detail
+rows; the fixture verdicts above (t-clean clean, t-zombie silent zombie, t-retry retry; 14 spans, 3,400 wasted
+tokens) are rendered without it.</p></noscript>
+</section>
+
+<h2>Reproducibility</h2>
+<pre><code>cd runs/otel-genai-trace-eval
+/usr/bin/python3 capture_fleet_telemetry.py 2026-12-19   # network step: 2-repo git log + queue/registry snapshots
+/usr/bin/python3 otel_span_profiler.py                   # offline: results.json (md5 8ec594af…) + 3 charts
+/usr/bin/python3 -m pytest tests/test_otel_span_eval.py -q   # 10 offline pins
+/usr/bin/python3 scripts/build_ot_span_sim_data.py       # site/ot-span-sim-data.js (deterministic; --check re-verifies)</code></pre>
+<p>Seed <code>20261219</code>; config sha256 <code>07f7e7ab…</code>; double-run canonical-core md5 <code>955ccd83…</code> (run A == run B, checked in-file — no <code>_LAST_RESULTS</code> caching). The verifier registry pins capture → capture-script and results → profiler relationships so a changed script without a re-captured dataset fails CI.</p>
+<p><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-32-otel-genai-trace-silent-zombie.md">Full Markdown case study →</a> · <a href="index.html">Portfolio index →</a></p>
+<p style="color:var(--muted);font-size:12.5px">Case Study 32 · 2026-12-19 · built on Case Study 31's SLO-contract and leak-publishing discipline, applied to observability instead of inference.</p>
+</main>
+<footer class="cs-foot">
+  <div class="wrap">
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+  </div>
+</footer>
+<script src="ot-span-sim-data.js" defer></script>
+<script src="ot-span.js" defer></script>
+<script src="app.js" defer></script>
+<script src="video-chapters.js" defer></script>
+<script src="chapter-ticks.js" defer></script>
+</body>
+</html>

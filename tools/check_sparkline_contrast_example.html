@@ -1,0 +1,24 @@
+<!doctype html>
+<html><body>
+<!-- check_sparkline_contrast_example.html — input for
+     tools/check_sparkline_contrast.py. S1 pale stroke on white, S2 two
+     near-identical series, S3 pale fill, A1 gradient stroke, A2 assumed
+     background, plus one clean dark-on-white sparkline. -->
+<svg viewBox="0 0 200 60" role="img" aria-label="bad sparkline">
+  <polyline id="pale" points="0,50 50,40 100,45 150,20 200,30"
+            fill="none" stroke="#cccccc" stroke-width="2"/>
+  <polyline id="series-a" points="0,50 50,30 100,40 150,10 200,20"
+            fill="none" stroke="#3366cc" stroke-width="2"/>
+  <polyline id="series-b" points="0,55 50,35 100,45 150,15 200,25"
+            fill="none" stroke="#3366dd" stroke-width="2"/>
+  <path id="pale-fill" d="M0,50 L100,20 L200,40 L200,60 L0,60 Z"
+        fill="#eeeeee" stroke="none"/>
+  <polyline id="gradient" points="0,50 100,30 200,40" fill="none"
+            stroke="url(#grad)" stroke-width="2"/>
+</svg>
+<svg viewBox="0 0 200 60" role="img" aria-label="clean sparkline">
+  <rect x="0" y="0" width="200" height="60" fill="#ffffff"/>
+  <polyline id="good" points="0,50 50,40 100,45 150,20 200,30"
+            fill="none" stroke="#111111" stroke-width="2"/>
+</svg>
+</body></html>

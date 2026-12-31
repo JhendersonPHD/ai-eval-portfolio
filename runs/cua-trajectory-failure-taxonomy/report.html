@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>CUA Trajectory Failure Taxonomy — synthetic-cua-failure-taxonomy-v1</title>
+<style>
+body{background:#11131a;color:#e6e6e6;font:14px/1.5 system-ui,sans-serif;
+margin:0;padding:24px}
+h1{font-size:20px;margin:0 0 4px}
+.meta{color:#9aa0ae;margin:0 0 16px}
+.cards{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:16px}
+.card{background:#1a1d27;border:1px solid #2a2e3d;border-radius:8px;
+padding:12px 16px;min-width:150px}
+.card .k{color:#9aa0ae;font-size:12px}
+.card .v{font-size:22px;font-weight:600}
+.panel{background:#1a1d27;border:1px solid #2a2e3d;border-radius:8px;
+padding:16px;margin-bottom:16px}
+h2{font-size:15px;margin:0 0 12px;color:#c0caf5}
+table{border-collapse:collapse;width:100%}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid #2a2e3d;
+font-size:13px}
+th{color:#9aa0ae}
+.pass{color:#9ece6a}.fail{color:#f7768e}
+.verdict{font-size:16px;font-weight:700}
+.bar-label{fill:#e6e6e6;font-size:12px}
+.bar-count{fill:#9aa0ae;font-size:12px}
+footer{color:#9aa0ae;font-size:12px;margin-top:16px}
+</style></head><body>
+<h1>CUA Trajectory Failure Taxonomy — synthetic-cua-failure-taxonomy-v1</h1>
+<p class="meta">Benchmark: <code>synthetic-cua-failure-taxonomy-v1</code> · trajectories: 6 · steps: 30 · failed steps: 8</p>
+<div class="cards">
+<div class="card"><div class="k">success rate</div><div class="v pass">0.3333</div></div>
+<div class="card"><div class="k">failed steps</div><div class="v fail">8</div></div>
+<div class="card"><div class="k">clean trajectories</div><div class="v pass">2</div></div>
+</div>
+<div class="panel"><h2>Failure taxonomy</h2>
+<svg viewBox="0 0 760 244" width="760" height="244" role="img">
+<text class="bar-label" x="8" y="24">hallucinated-element</text><rect x="200.0" y="24" width="210.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="418.0" y="24">1 (50.0%)</text><text class="bar-label" x="8" y="54">loop-repeat</text><rect x="200.0" y="54" width="420.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="628.0" y="54">2 (100.0%)</text><text class="bar-label" x="8" y="84">misclick</text><rect x="200.0" y="84" width="210.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="418.0" y="84">1 (50.0%)</text><text class="bar-label" x="8" y="114">premature-submit</text><rect x="200.0" y="114" width="210.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="418.0" y="114">1 (50.0%)</text><text class="bar-label" x="8" y="144">scroll-miss</text><rect x="200.0" y="144" width="210.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="418.0" y="144">1 (50.0%)</text><text class="bar-label" x="8" y="174">stale-state</text><rect x="200.0" y="174" width="210.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="418.0" y="174">1 (50.0%)</text><text class="bar-label" x="8" y="204">wrong-target</text><rect x="200.0" y="204" width="210.0" height="16" rx="3" fill="#7aa2f7"></rect><text class="bar-count" x="418.0" y="204">1 (50.0%)</text>
+</svg></div>
+<div class="panel"><h2>Trajectories</h2><table>
+<tr><th>id</th><th>task</th><th>steps</th><th>failures</th><th>first failure</th><th>categories</th></tr>
+<tr><td>t01</td><td>open-settings</td><td>5</td><td>1</td><td>3</td><td>misclick</td></tr><tr><td>t02</td><td>type-username</td><td>5</td><td>0</td><td>—</td><td>—</td></tr><tr><td>t03</td><td>submit-form</td><td>6</td><td>2</td><td>2</td><td>premature-submit, stale-state</td></tr><tr><td>t04</td><td>find-button</td><td>7</td><td>3</td><td>4</td><td>hallucinated-element, loop-repeat</td></tr><tr><td>t05</td><td>scroll-list</td><td>4</td><td>2</td><td>2</td><td>scroll-miss, wrong-target</td></tr><tr><td>t06</td><td>click-save</td><td>3</td><td>0</td><td>—</td><td>—</td></tr>
+</table></div>
+<div class="panel"><span class="verdict pass">VERDICT: PASS</span> — success_rate 0.3333 &gt;= min 0.3</div>
+<footer><code>l3-portfolio/cua-trajectory-failure-taxonomy/v1</code> · ftx · deterministic (no timestamps)</footer>
+</body></html>

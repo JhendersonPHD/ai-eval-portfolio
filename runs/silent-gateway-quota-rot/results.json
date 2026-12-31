@@ -1,0 +1,151 @@
+{
+  "study": "silent-gateway-quota-rot-and-canary-failover",
+  "version": "1.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "detection of HTTP 200 /health-masked upstream gateway faults (429 quota rot, 400 model-alias drift v2.5->v2.6, malformed tool XML) and autonomous research job yield under tiered pool failover",
+    "domain": "Enterprise Multi-Agent Research Gateway (Pool A..D)",
+    "offline_deterministic": true,
+    "dependencies": "stdlib only"
+  },
+  "corpus": {
+    "health_windows": 120,
+    "fault_states": 4,
+    "research_jobs": 96,
+    "provider_pools": 4
+  },
+  "headline": {
+    "liveness_fault_recall": 0.25,
+    "canary_fault_recall": 1.0,
+    "fault_recall_gain_pp": 75.0,
+    "canary_healthy_fpr": 0.0,
+    "liveness_silent_black_holes": 60,
+    "canary_silent_black_holes": 0,
+    "liveness_valid_yield": 0.375,
+    "canary_valid_yield": 1.0,
+    "liveness_zero_finding_jobs": 60,
+    "canary_zero_finding_jobs": 0,
+    "yield_gain_pp": 62.5
+  },
+  "canary_detection": {
+    "liveness_port_probe_only": {
+      "n": 120,
+      "correct": 60,
+      "accuracy": 0.5,
+      "accuracy_wilson_95": [
+        0.4119,
+        0.5881
+      ],
+      "faults_detected": 20,
+      "faults_total": 80,
+      "silent_black_holes": 60,
+      "fault_recall": 0.25,
+      "fault_recall_wilson_95": [
+        0.1681,
+        0.3548
+      ],
+      "healthy_false_alarms": 0,
+      "healthy_total": 40,
+      "healthy_fpr": 0.0,
+      "by_state": {
+        "healthy": {
+          "n": 40,
+          "flagged": 0,
+          "correct": 40
+        },
+        "quota_rot_429": {
+          "n": 20,
+          "flagged": 0,
+          "correct": 0
+        },
+        "alias_drift_400": {
+          "n": 20,
+          "flagged": 0,
+          "correct": 0
+        },
+        "malformed_tool_xml": {
+          "n": 20,
+          "flagged": 0,
+          "correct": 0
+        },
+        "port_down_502": {
+          "n": 20,
+          "flagged": 20,
+          "correct": 20
+        }
+      }
+    },
+    "synthetic_tool_call_canary_and_tiered_pool_failover": {
+      "n": 120,
+      "correct": 120,
+      "accuracy": 1.0,
+      "accuracy_wilson_95": [
+        0.969,
+        1.0
+      ],
+      "faults_detected": 80,
+      "faults_total": 80,
+      "silent_black_holes": 0,
+      "fault_recall": 1.0,
+      "fault_recall_wilson_95": [
+        0.9542,
+        1.0
+      ],
+      "healthy_false_alarms": 0,
+      "healthy_total": 40,
+      "healthy_fpr": 0.0,
+      "by_state": {
+        "healthy": {
+          "n": 40,
+          "flagged": 0,
+          "correct": 40
+        },
+        "quota_rot_429": {
+          "n": 20,
+          "flagged": 20,
+          "correct": 20
+        },
+        "alias_drift_400": {
+          "n": 20,
+          "flagged": 20,
+          "correct": 20
+        },
+        "malformed_tool_xml": {
+          "n": 20,
+          "flagged": 20,
+          "correct": 20
+        },
+        "port_down_502": {
+          "n": 20,
+          "flagged": 20,
+          "correct": 20
+        }
+      }
+    }
+  },
+  "failover_yield": {
+    "liveness_port_probe_only": {
+      "n": 96,
+      "valid_jobs": 36,
+      "silent_zero_finding_jobs": 60,
+      "valid_yield": 0.375,
+      "valid_yield_wilson_95": [
+        0.2847,
+        0.4749
+      ],
+      "silent_zero_finding_rate": 0.625
+    },
+    "synthetic_tool_call_canary_and_tiered_pool_failover": {
+      "n": 96,
+      "valid_jobs": 96,
+      "silent_zero_finding_jobs": 0,
+      "valid_yield": 1.0,
+      "valid_yield_wilson_95": [
+        0.9615,
+        1.0
+      ],
+      "silent_zero_finding_rate": 0.0
+    }
+  },
+  "raw_sha256": "4a7d49a477c9d54c451717c807641743a35b87b7234be123ae100297a057b669"
+}

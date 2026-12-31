@@ -1,0 +1,78 @@
+# train_config.yaml — LoRA training recipe for case study 2
+# Three independent LoRAs trained on the same recipe, one per domain.
+
+study: "lora-domain-eval"
+version: "v1"
+model_id: "qwen3-vl-7b-base"
+# deterministic_seeds (case 6 audit) — must be a bare `seed: <int>` line for the
+# YAML regex `^\s*seed:\s*(\d+)\s*$` to match. Do not append an inline comment.
+seed: 42
+base_model:
+  id: "qwen3-vl-7b-base"
+  quantization: bf16
+  gradient_checkpointing: true
+
+lora:
+  method: "lora"          # peft.LoraConfig
+  rank: 16
+  alpha: 32
+  dropout: 0.05
+  target_modules: ["q_proj", "k_proj", "v_proj", "o_proj"]
+  bias: "none"
+  task_type: "FEATURE_EXTRACTION"   # generic; domain switch sets it
+  init_lora_weights: "gaussian"
+
+training:
+  epochs: 3
+  per_device_batch_size: 2
+  gradient_accumulation_steps: 4     # effective batch = 8
+  learning_rate: 2.0e-4
+  lr_scheduler: "cosine"
+  warmup_ratio: 0.03
+  weight_decay: 0.0
+  max_grad_norm: 1.0
+  logging_steps: 50
+  save_strategy: "epoch"
+
+hardware:
+  host: "gpu-lane-host:8289"            # HARD LANE LOCK — enforced at harness level
+  assert_host: true                  # fail if not gpu-lane-host:8289
+  device: "cuda"
+  precision: "bf16"
+
+domains:
+  - id: "legal"
+    dataset: "lex_glue/ledgar"
+    split_train: "train"
+    split_eval: "test"
+    eval_metric: "top1_accuracy"
+    n_train: 60000
+    n_eval: 4000
+  - id: "code"
+    dataset: "openai_humaneval"
+    train_corpus: "bigcode/the-stack-smol"
+    eval_split: "test"
+    eval_metric: "pass@1"
+    n_train: 8000
+    n_eval: 164
+    contamination_check:
+      enabled: true
+      method: "substring_overlap"
+      threshold: 0.5
+      on_match: "exclude"      # filter, do not silently include
+  - id: "medical"
+    dataset: "qiaojin/PubMedQA"
+    config: "pqa_labeled"
+    split_train: "train"
+    split_eval: "test"
+    eval_metric: "accuracy"
+    n_train: 500
+    n_eval: 500
+
+early_stopping:
+  enabled: false
+  rationale: "single-session scope; production would early-stop on dev loss"
+
+cross_domain_probe:
+  enabled: true
+  description: "score each trained LoRA on the eval splits of the other two domains"

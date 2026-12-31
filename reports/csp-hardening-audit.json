@@ -1,0 +1,105 @@
+{
+  "advisories": [
+    {
+      "detail": "subdomain wildcard '*.host' in img-src",
+      "directives": [
+        "img-src"
+      ],
+      "law": "A2_subdomain_wildcard",
+      "path": "tools/feed_csp_loose_example.txt"
+    }
+  ],
+  "counts": {
+    "advisories": 1,
+    "files": 2,
+    "findings": 4,
+    "policies": 2
+  },
+  "files": [
+    {
+      "counts": {
+        "advisories": 0,
+        "directives": 9,
+        "findings": 0
+      },
+      "directive_names": [
+        "base-uri",
+        "default-src",
+        "font-src",
+        "form-action",
+        "frame-ancestors",
+        "img-src",
+        "object-src",
+        "script-src",
+        "style-src"
+      ],
+      "grade": "A",
+      "path": "tools/feed_csp_hardened_example.txt",
+      "score": 100,
+      "status": "ok"
+    },
+    {
+      "counts": {
+        "advisories": 1,
+        "directives": 5,
+        "findings": 4
+      },
+      "directive_names": [
+        "connect-src",
+        "default-src",
+        "img-src",
+        "script-src",
+        "style-src"
+      ],
+      "grade": "D",
+      "path": "tools/feed_csp_loose_example.txt",
+      "score": 20,
+      "status": "ok"
+    }
+  ],
+  "findings": [
+    {
+      "detail": "'unsafe-inline' in script-src, style-src",
+      "directives": [
+        "script-src",
+        "style-src"
+      ],
+      "law": "F1_unsafe_inline",
+      "path": "tools/feed_csp_loose_example.txt"
+    },
+    {
+      "detail": "'unsafe-eval' in script-src",
+      "directives": [
+        "script-src"
+      ],
+      "law": "F2_unsafe_eval",
+      "path": "tools/feed_csp_loose_example.txt"
+    },
+    {
+      "detail": "bare '*' source in default-src, script-src, style-src, img-src",
+      "directives": [
+        "default-src",
+        "script-src",
+        "style-src",
+        "img-src"
+      ],
+      "law": "F3_wildcard_source",
+      "path": "tools/feed_csp_loose_example.txt"
+    },
+    {
+      "detail": "no frame-ancestors directive (frame/clickjacking policy absent)",
+      "directives": [],
+      "law": "F4_missing_frame_ancestors",
+      "path": "tools/feed_csp_loose_example.txt"
+    }
+  ],
+  "schema": "l3-portfolio/csp-hardening-score/v1",
+  "score_summary": {
+    "max": 100,
+    "mean": 60.0,
+    "min": 20
+  },
+  "structural_errors": false,
+  "title": "CSP hardening audit",
+  "tool": "tools/check_csp_hardening.py"
+}

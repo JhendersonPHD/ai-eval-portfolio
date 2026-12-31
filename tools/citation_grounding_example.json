@@ -1,0 +1,81 @@
+{
+ "schema": "l3-portfolio/citation-grounding-report/v1",
+ "title": "Synthetic claim-to-source grounding audit",
+ "sources": [
+  {
+   "id": "S1",
+   "text": "Retrieval depth 4 maximised recall on the dev set, and depth 5 did not improve it further.",
+   "url": "https://example.internal/retrieval-depth"
+  },
+  {
+   "id": "S2",
+   "text": "Depth 4 cut p95 latency by 18% against depth 2, and both ran on the same hardware."
+  },
+  {
+   "id": "S3",
+   "text": "The judge rubric scored groundedness from 1 to 4 with cited passages."
+  }
+ ],
+ "claims": [
+  {
+   "id": "C1",
+   "sentence": "Retrieval depth 4 maximised recall on the dev set.",
+   "citations": [
+    {
+     "source_id": "S1",
+     "start": 0,
+     "end": 50,
+     "quote": "Retrieval depth 4 maximised recall on the dev set,"
+    }
+   ]
+  },
+  {
+   "id": "C2",
+   "sentence": "Depth 5 did not improve it further.",
+   "citations": [
+    {
+     "source_id": "S1",
+     "start": 55,
+     "end": 90,
+     "quote": "depth 5 did not improve it further."
+    }
+   ]
+  },
+  {
+   "id": "C3",
+   "sentence": "Depth 4 cut p95 latency by 18%.",
+   "citations": [
+    {
+     "source_id": "S2",
+     "start": 0,
+     "end": 30,
+     "quote": "Depth 4 cut p95 latency by 18%"
+    }
+   ]
+  },
+  {
+   "id": "C4",
+   "sentence": "Depth 4 and depth 2 ran on the same hardware.",
+   "citations": [
+    {
+     "source_id": "S2",
+     "start": 0,
+     "end": 82,
+     "quote": "Depth 4 cut p95 latency by 18% against depth 2, and both ran on the same hardware."
+    }
+   ]
+  },
+  {
+   "id": "C5",
+   "sentence": "The judge rubric scored groundedness from 1 to 4 with cited passages.",
+   "citations": [
+    {
+     "source_id": "S3",
+     "start": 0,
+     "end": 69,
+     "quote": "The judge rubric scored groundedness from 1 to 4 with cited passages."
+    }
+   ]
+  }
+ ]
+}

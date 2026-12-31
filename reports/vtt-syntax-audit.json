@@ -1,0 +1,168 @@
+{
+  "advisories": [
+    {
+      "detail": "duration 8000 ms over 7000 ms",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "cue_too_long",
+      "line": 4
+    },
+    {
+      "detail": "identifier 'dup' already used at line 15 (legal per spec; ::cue(#id) targets the first match)",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "duplicate_identifier",
+      "line": 18
+    },
+    {
+      "detail": "cue setting 'line' used more than once",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "setting_repeated",
+      "line": 19
+    },
+    {
+      "detail": "cue setting 'colour' is not one of ['align', 'line', 'position', 'region', 'size', 'vertical']",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "setting_unknown",
+      "line": 19
+    }
+  ],
+  "by_kind": {
+    "arrow_in_style": 1,
+    "block_after_cue": 2,
+    "cue_empty_payload": 1,
+    "cue_overlap": 2,
+    "cue_too_long": 1,
+    "duplicate_identifier": 1,
+    "end_not_after_start": 1,
+    "gap_too_small": 1,
+    "header_not_separated": 1,
+    "header_text_arrow": 1,
+    "line_too_long": 1,
+    "setting_repeated": 1,
+    "setting_unknown": 1,
+    "start_not_monotonic": 1,
+    "style_not_first_line": 1,
+    "style_unbalanced": 1,
+    "too_many_lines": 1
+  },
+  "config": {
+    "max_chars": 42,
+    "max_cps": 17.0,
+    "max_duration_ms": 7000,
+    "max_lines": 2,
+    "min_duration_ms": 1000,
+    "min_gap_ms": 40
+  },
+  "counts": {
+    "advisories": 4,
+    "cues": 8,
+    "files": 2,
+    "findings": 15
+  },
+  "files": [
+    {
+      "blocks": 5,
+      "cues": 3,
+      "file": "fixtures/vtt-syntax/clean.vtt",
+      "header": "WEBVTT"
+    },
+    {
+      "blocks": 7,
+      "cues": 5,
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "header": "WEBVTTX"
+    }
+  ],
+  "findings": [
+    {
+      "detail": "header text 'X' is not separated by a space or tab",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "header_not_separated",
+      "line": 1
+    },
+    {
+      "detail": "header text 'Kind: captions a --> b' contains '-->'",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "header_text_arrow",
+      "line": 2
+    },
+    {
+      "detail": "74 characters exceed the 42-char limit",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "line_too_long",
+      "line": 5
+    },
+    {
+      "detail": "STYLE block appears after the first cue",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "block_after_cue",
+      "line": 7
+    },
+    {
+      "detail": "style block first line is 'STYLE ::cue { color: red; }', not 'STYLE'",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "style_not_first_line",
+      "line": 7
+    },
+    {
+      "detail": "STYLE block appears after the first cue",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "block_after_cue",
+      "line": 9
+    },
+    {
+      "detail": "1 '{' vs 0 '}' \u2014 a blank line inside the style sheet would split the block here",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "style_unbalanced",
+      "line": 9
+    },
+    {
+      "detail": "'-->' inside a STYLE block",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "arrow_in_style",
+      "line": 10
+    },
+    {
+      "detail": "starts at 00:00:07.000 before previous cue ended (8000 ms, line 4)",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "cue_overlap",
+      "line": 12
+    },
+    {
+      "detail": "end 00:00:07.000 is not after start 00:00:07.000",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "end_not_after_start",
+      "line": 12
+    },
+    {
+      "detail": "cue has timings but no payload text",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "cue_empty_payload",
+      "line": 16
+    },
+    {
+      "detail": "3 payload lines exceed the 2-line limit",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "too_many_lines",
+      "line": 18
+    },
+    {
+      "detail": "starts at 00:00:19.000 before previous cue ended (22000 ms, line 16)",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "cue_overlap",
+      "line": 19
+    },
+    {
+      "detail": "start 00:00:19.000 precedes previous start 20000 ms (line 16)",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "start_not_monotonic",
+      "line": 19
+    },
+    {
+      "detail": "gap of 20 ms is under 40 ms",
+      "file": "fixtures/vtt-syntax/defects.vtt",
+      "kind": "gap_too_small",
+      "line": 25
+    }
+  ],
+  "schema": "l3-portfolio/vtt-syntax/v1"
+}

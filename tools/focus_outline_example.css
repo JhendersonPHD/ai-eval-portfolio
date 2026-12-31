@@ -1,0 +1,41 @@
+/* Wave 62 synthetic audit stylesheet — one case per law, 10 rows total. */
+
+/* ok: replacement on :focus */
+.skip-link { outline: none; }
+.skip-link:focus { outline: 3px solid #0b7285; }
+
+/* flagged: no replacement at all */
+a { outline: none; }
+
+/* ok: box-shadow replacement on the same selector */
+.tab:focus-visible { outline: none; box-shadow: 0 0 0 2px #0b7285; }
+
+/* flagged: replacement on the wrong base */
+.card:hover { outline: none; }
+.tile:focus-visible { outline: 2px solid #0b7285; }
+
+/* ok: commented-out declaration never flags */
+/* .foot { outline: none; } */
+.foot { color: red; }
+
+/* multi-selector judged per part: .mark flagged, .skip-link ok */
+.mark, .skip-link { outline: none; }
+
+/* ok: inside @media, replacement in the SAME scope */
+@media (max-width: 600px) {
+  .mob { outline: none; }
+  .mob:focus { outline: 2px dotted #0b7285; }
+}
+
+/* flagged: inside @media, replacement only global (same-scope law) */
+@media (max-width: 600px) {
+  .mob2 { outline-style: none; }
+}
+.tab2:focus-visible { outline: 2px solid #0b7285; }
+
+/* ok: a brace inside a string never breaks the parser */
+.q { content: "}"; outline: none; }
+.q:focus { outline: 2px solid #0b7285; }
+
+/* flagged: outline-width:0 kind */
+.w0 { outline-width: 0; }

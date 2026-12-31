@@ -1,0 +1,75 @@
+{
+  "advisories": [
+    {
+      "advisory": "A2",
+      "detail": "heading slugs to #results; this one is #results-1",
+      "file": "check_md_citation_links_example.md",
+      "kind": "duplicate_heading_anchor",
+      "line": 20
+    },
+    {
+      "advisory": "F3",
+      "detail": "[^unused-note] is defined but never referenced",
+      "file": "check_md_citation_links_example.md",
+      "kind": "footnote_unreferenced",
+      "line": 41
+    },
+    {
+      "advisory": "U1",
+      "detail": "[unused-ref] is defined but no link uses it",
+      "file": "check_md_citation_links_example.md",
+      "kind": "reference_unused",
+      "line": 46
+    }
+  ],
+  "census": {
+    "anchors": 8,
+    "footnote_definitions": 2,
+    "footnote_references": 3,
+    "headings": 7,
+    "lines": 50,
+    "reference_definitions": 3
+  },
+  "exit_code": 2,
+  "files": [
+    "check_md_citation_links_example.md"
+  ],
+  "findings": [
+    {
+      "detail": "[^orphan] has no footnote definition",
+      "file": "check_md_citation_links_example.md",
+      "kind": "footnote_undefined",
+      "law": "F2",
+      "line": 27
+    },
+    {
+      "detail": "[the missing note][nowhere] has no reference definition",
+      "file": "check_md_citation_links_example.md",
+      "kind": "reference_undefined",
+      "law": "R2",
+      "line": 28
+    },
+    {
+      "detail": "#appendix-gone matches no heading anchor or explicit id/name in this document",
+      "file": "check_md_citation_links_example.md",
+      "kind": "anchor_unresolved",
+      "law": "A1",
+      "line": 29
+    },
+    {
+      "detail": "[^telemetry] already defined on line 39; this copy is dead text",
+      "file": "check_md_citation_links_example.md",
+      "kind": "footnote_defined_twice",
+      "law": "F1",
+      "line": 40
+    },
+    {
+      "detail": "[hybrid] already defined on line 43; CommonMark keeps the first definition, this copy is dead text",
+      "file": "check_md_citation_links_example.md",
+      "kind": "reference_defined_twice",
+      "law": "R1",
+      "line": 44
+    }
+  ],
+  "schema": "l3-portfolio/md-citation-links/v1"
+}

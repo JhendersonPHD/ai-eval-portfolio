@@ -1,0 +1,126 @@
+{
+ "census": {
+  "clean": 4,
+  "families": {
+   "email": 3,
+   "key": 1,
+   "token": 2
+  },
+  "leaked": 5,
+  "records": 9
+ },
+ "markdown_sha256": "9dea3f580c4bf389cd68f5d04b513ec92aa663d24ac8624dfa06bfa97c3cccbd",
+ "records": [
+  {
+   "id": "r1",
+   "matches": [],
+   "span_type": "system",
+   "verdict": "clean"
+  },
+  {
+   "id": "r2",
+   "matches": [
+    {
+     "end": 24,
+     "family": "email",
+     "match": "dana@example.com",
+     "start": 8,
+     "token": "<email>"
+    }
+   ],
+   "span_type": "user",
+   "verdict": "leaked"
+  },
+  {
+   "id": "r3",
+   "matches": [],
+   "span_type": "assistant",
+   "verdict": "clean"
+  },
+  {
+   "id": "r4",
+   "matches": [
+    {
+     "end": 18,
+     "family": "token",
+     "match": "tok_9f3ka2",
+     "start": 8,
+     "token": "<token>"
+    },
+    {
+     "end": 54,
+     "family": "key",
+     "match": "sk-2026abcdef12",
+     "start": 39,
+     "token": "<key>"
+    }
+   ],
+   "span_type": "tool_output",
+   "verdict": "leaked"
+  },
+  {
+   "id": "r5",
+   "matches": [
+    {
+     "end": 57,
+     "family": "email",
+     "match": "ops-team.billing@sub.example.co.uk",
+     "start": 23,
+     "token": "<email>"
+    }
+   ],
+   "span_type": "user",
+   "verdict": "leaked"
+  },
+  {
+   "id": "r6",
+   "matches": [],
+   "span_type": "assistant",
+   "verdict": "clean"
+  },
+  {
+   "id": "r7",
+   "matches": [
+    {
+     "end": 23,
+     "family": "token",
+     "match": "tok_abc123",
+     "start": 13,
+     "token": "<token>"
+    }
+   ],
+   "span_type": "tool_output",
+   "verdict": "leaked"
+  },
+  {
+   "id": "r8",
+   "matches": [],
+   "span_type": "system",
+   "verdict": "clean"
+  },
+  {
+   "id": "r9",
+   "matches": [
+    {
+     "end": 43,
+     "family": "email",
+     "match": "priya.nair+ci@mail.corp.example.org",
+     "start": 8,
+     "token": "<email>"
+    }
+   ],
+   "span_type": "user",
+   "verdict": "leaked"
+  }
+ ],
+ "remediation": [
+  "- [r2] span=user family=email match='dana@example.com' at=8 -> <email>",
+  "- [r4] span=tool_output family=token match='tok_9f3ka2' at=8 -> <token>",
+  "- [r4] span=tool_output family=key match='sk-2026abcdef12' at=39 -> <key>",
+  "- [r5] span=user family=email match='ops-team.billing@sub.example.co.uk' at=23 -> <email>",
+  "- [r7] span=tool_output family=token match='tok_abc123' at=13 -> <token>",
+  "- [r9] span=user family=email match='priya.nair+ci@mail.corp.example.org' at=8 -> <email>"
+ ],
+ "schema": "l3-portfolio/eval-trace-redaction-verifier/v1",
+ "title": "Checkout agent eval trace \u2014 day-14 regression run"
+}

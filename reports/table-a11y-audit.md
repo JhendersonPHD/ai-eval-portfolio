@@ -1,0 +1,622 @@
+# Table caption/scope a11y audit
+
+- schema: `l3-portfolio/table-a11y/v1`
+- pages scanned: 54 (tables=136, th=622)
+- findings: 614 (table_missing_label=132, th_missing_scope=482, labelledby_target_missing=0)
+
+## Findings
+
+- `site/agent-index.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/agent-index.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/agent-index.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/agent-index.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/architecture.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class=compact-table)
+- `site/architecture.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class="compact-table ar-trace-table" id="ar-trace-table")
+- `site/architecture.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: class=compact-table)
+- `site/audit-sow.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="sow-sig-table")
+- `site/audit.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/audit.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/coordinate-ruler-perceptual-gate.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/coordinate-ruler-perceptual-gate.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/coordinate-ruler-perceptual-gate.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #2 th #6 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/coordinate-ruler-perceptual-gate.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #8 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **table_missing_label** - table #9 has no caption/aria-label (attrs: none)
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #4 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #5 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #6 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #4 th #7 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #5 th #5 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #5 th #6 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #4 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #5 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #6 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #6 th #7 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #7 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #7 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #7 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #7 th #4 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #8 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #8 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #8 th #3 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #9 th #1 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #9 th #2 has no scope attribute
+- `site/decoy-roster-identity-gate.html` **th_missing_scope** - table #9 th #3 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/dom-action-replay-validator.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/eval-benchmark-reproducibility.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/eval-benchmark-reproducibility.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/eval-benchmark-reproducibility.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/eval-benchmark-reproducibility.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/eval-benchmark-reproducibility.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/eval-benchmark-reproducibility.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/eval-monitor-studio.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="ems-table")
+- `site/eval-monitor-studio.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/eval-monitor-studio.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/eval-monitor-studio.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/eval-monitor-studio.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #8 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **table_missing_label** - table #9 has no caption/aria-label (attrs: none)
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #3 th #6 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #5 th #5 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #5 th #6 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #5 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #6 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #7 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #6 th #8 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #7 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #7 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #7 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #7 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #7 th #5 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #8 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #8 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #8 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #8 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #9 th #1 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #9 th #2 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #9 th #3 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #9 th #4 has no scope attribute
+- `site/eval-pipeline-production.html` **th_missing_scope** - table #9 th #5 has no scope attribute
+- `site/golden-set-construction.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/golden-set-construction.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/golden-set-construction.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/golden-set-construction.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/golden-set-construction.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/golden-set-construction.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/golden-set-construction.html` **th_missing_scope** - table #5 th #5 has no scope attribute
+- `site/grounding-pareto-frontier.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/index.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="compact-table")
+- `site/index.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class="pm-table pm-compact")
+- `site/index.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: class="pm-table pm-compact")
+- `site/index.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: class="pm-table pm-compact")
+- `site/index.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: class="pm-table pm-compact")
+- `site/index.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: class="pm-table pm-compact")
+- `site/index.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: class="compact-table")
+- `site/jepa-vs-llm-eval-translation-matrix.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="metrics" id="resultsTable")
+- `site/jepa-vs-llm-eval-translation-matrix.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class="metrics")
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #6 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #1 th #7 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/jepa-vs-llm-eval-translation-matrix.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/judge-inter-run-consistency.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/judge-inter-run-consistency.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #6 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #7 has no scope attribute
+- `site/judge-inter-run-consistency.html` **th_missing_scope** - table #2 th #8 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-comparison.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-comparison.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-comparison.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #2 th #6 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/judge-prompt-variant-comparison.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #8 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **table_missing_label** - table #9 has no caption/aria-label (attrs: none)
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #6 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #3 th #7 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #4 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #4 th #5 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #4 th #6 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #5 th #5 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #6 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #6 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #6 th #5 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #7 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #7 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #7 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #7 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #8 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #8 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #8 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #9 th #1 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #9 th #2 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #9 th #3 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #9 th #4 has no scope attribute
+- `site/judge-prompt-variant-matrix.html` **th_missing_scope** - table #9 th #5 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: class="cs-table")
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #3 th #6 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #5 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #6 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #4 th #7 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #6 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #6 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #6 th #5 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #6 th #6 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #1 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #2 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #3 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #4 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #5 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #6 has no scope attribute
+- `site/live-3toad-moe-kv-slo.html` **th_missing_scope** - table #7 th #7 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/lora-eval-on-domain-corpus.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/lora-eval-on-domain-corpus.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #2 th #6 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/lora-eval-on-domain-corpus.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/memory-split-brain-and-fact-drift-gate.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/memory-split-brain-and-fact-drift-gate.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/memory-split-brain-and-fact-drift-gate.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/meta-mcp-tool-discovery-firewall.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/meta-mcp-tool-discovery-firewall.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/meta-mcp-tool-discovery-firewall.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/multi-agent-falsification-gates.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/multi-agent-falsification-gates.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/multi-agent-falsification-gates.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **table_missing_label** - table #8 has no caption/aria-label (attrs: none)
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #7 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #7 th #2 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #7 th #3 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #7 th #4 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #7 th #5 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #8 th #1 has no scope attribute
+- `site/multi-provider-quota-routing.html` **th_missing_scope** - table #8 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **table_missing_label** - table #7 has no caption/aria-label (attrs: none)
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #4 th #4 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #5 th #4 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #6 th #3 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #6 th #4 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #6 th #5 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #7 th #1 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #7 th #2 has no scope attribute
+- `site/multimodal-judge-comparison.html` **th_missing_scope** - table #7 th #3 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/multimodal-reference-purity-and-node-parity-gate.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/multimodal-temporal-qa-calibration.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/multimodal-temporal-qa-calibration.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #1 th #6 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/multimodal-temporal-qa-calibration.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="cs-table")
+- `site/otel-genai-trace-silent-zombie.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class="cs-table")
+- `site/otel-genai-trace-silent-zombie.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: class="cs-table")
+- `site/otel-genai-trace-silent-zombie.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: class="cs-table")
+- `site/otel-genai-trace-silent-zombie.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: class="cs-table")
+- `site/otel-genai-trace-silent-zombie.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: class="cs-table")
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #4 th #4 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #4 th #5 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #6 th #1 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #6 th #2 has no scope attribute
+- `site/otel-genai-trace-silent-zombie.html` **th_missing_scope** - table #6 th #3 has no scope attribute
+- `site/phd-grant-eval-crosswalk.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="cw" id="cw-table")
+- `site/phd-grant-eval-crosswalk.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/phd-grant-eval-crosswalk.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/phd-grant-eval-crosswalk.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/phd-grant-eval-crosswalk.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/proof-matrix.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class=pm-table)
+- `site/proof-matrix.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class=pm-table)
+- `site/proof-matrix.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: class=pm-table)
+- `site/proof-matrix.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: class=pm-table)
+- `site/proof-matrix.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: class=pm-table)
+- `site/proof-matrix.html` **table_missing_label** - table #6 has no caption/aria-label (attrs: class=pm-table)
+- `site/recruiter-pack.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class=pm-table id="recruiter-rubric-table")
+- `site/recruiter-pack.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class=pm-table id="rp-ledger-table")
+- `site/safety-eval-pipeline.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/safety-eval-pipeline.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/safety-eval-pipeline.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/safety-eval-pipeline.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/safety-eval-pipeline.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/safety-eval-pipeline.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #2 th #6 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/silent-gateway-quota-rot-and-canary-failover.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/test-suite-production-ledger-pollution-gate.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/test-suite-production-ledger-pollution-gate.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #2 th #5 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/test-suite-production-ledger-pollution-gate.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/tradeoff-calculator.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: class="tc-table" id="curve-table")
+- `site/tradeoff-calculator.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: class="tc-table" id="slo-table")
+- `site/tradeoff-calculator.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: class="tc-table" id="tier-table")
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #3 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #4 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #5 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #6 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #1 th #7 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #2 th #4 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #4 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #5 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #6 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #7 has no scope attribute
+- `site/tradeoff-calculator.html` **th_missing_scope** - table #3 th #8 has no scope attribute
+- `site/viewport-hitbox-margin-card.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/vlm-computer-use-grounding.html` **table_missing_label** - table #1 has no caption/aria-label (attrs: none)
+- `site/vlm-computer-use-grounding.html` **table_missing_label** - table #2 has no caption/aria-label (attrs: none)
+- `site/vlm-computer-use-grounding.html` **table_missing_label** - table #3 has no caption/aria-label (attrs: none)
+- `site/vlm-computer-use-grounding.html` **table_missing_label** - table #4 has no caption/aria-label (attrs: none)
+- `site/vlm-computer-use-grounding.html` **table_missing_label** - table #5 has no caption/aria-label (attrs: none)
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #1 th #1 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #1 th #2 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #2 th #1 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #2 th #2 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #2 th #3 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #3 th #1 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #3 th #2 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #3 th #3 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #4 th #1 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #4 th #2 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #4 th #3 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #5 th #1 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #5 th #2 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #5 th #3 has no scope attribute
+- `site/vlm-computer-use-grounding.html` **th_missing_scope** - table #5 th #4 has no scope attribute

@@ -1,0 +1,478 @@
+{
+  "study": "multi-provider-quota-routing",
+  "version": "2.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "the PRODUCTION probe classifier and the rollover POLICY: whether a busy pool is distinguished from a dead endpoint, and what each misclassification costs the ladder",
+    "what_this_does_not_measure": "the providers' real availability, price or latency. The transports are a deterministic MODEL of the observable server behaviours; this is a classifier evaluation, not a provider benchmark.",
+    "production_module": "Work2027/ops/dashboard/model_pools.py",
+    "imported_not_copied": true,
+    "pool_profile_is": "the fleet's recorded pool configuration (plus 5 live round-trip probes on coding-plan-rung), used for rollover-cost arithmetic",
+    "ladder_pinned_to": "the 9-rung production rollover ladder as measured on 2026-12-04. The fingerprint below is the sha256 of that ladder's ids, newline-joined.",
+    "ninth_rung_live_measurement": {
+      "role": "coding-plan-rung",
+      "measured_date": "2026-12-04",
+      "trials": 5,
+      "live_ok": 5,
+      "latencies_ms": [
+        3301.4,
+        3345.5,
+        3634.9,
+        4414.0,
+        3293.5
+      ],
+      "median_ms": 3345.5,
+      "mean_ms": 3597.9,
+      "min_ms": 3293.5,
+      "max_ms": 4414.0,
+      "exceeds_short_timeout_trials": 5,
+      "requires_long_probe_timeout_s": 12.0,
+      "parameter_quirks": [
+        "rejects temperature=0 with HTTP 400 (requires temperature=1)",
+        "emits reasoning in reasoning_content (requires max_tokens=256)"
+      ]
+    },
+    "ladder_drift": {
+      "pinned_fingerprint": "b5c83e63c44fc0f2e2a30abcca019b85d0e7b4ee7caa63b4eb779b1b9d6dc709",
+      "pinned_rungs": 9,
+      "live_rungs": 9,
+      "live_fingerprint": "b5c83e63c44fc0f2e2a30abcca019b85d0e7b4ee7caa63b4eb779b1b9d6dc709",
+      "drifted": false,
+      "positions_changed": [],
+      "note": ""
+    }
+  },
+  "corpus": {
+    "pools": 9,
+    "behaviours": 7,
+    "total_cases": 63,
+    "probe_timeout_s": 3.0,
+    "long_probe_timeout_s": 12.0,
+    "quota_window_hours": 5.0
+  },
+  "headline": {
+    "total_cases": 63,
+    "correct": 63,
+    "classifier_accuracy": 1.0,
+    "classifier_accuracy_wilson_95": [
+      0.9425,
+      1.0
+    ],
+    "busy_recall": 1.0,
+    "busy_recall_wilson_95": [
+      0.9036,
+      1.0
+    ],
+    "dead_recall": 1.0,
+    "dead_recall_wilson_95": [
+      0.8241,
+      1.0
+    ],
+    "live_recall": 1.0,
+    "live_recall_wilson_95": [
+      0.7009,
+      1.0
+    ],
+    "busy_misclassified_as_dead": 0,
+    "dead_kept_in_ladder": 0,
+    "live_skipped": 0,
+    "second_opinion_used": 36
+  },
+  "naive_baseline": {
+    "rule": "a chat timeout means the pool is dead",
+    "busy_misclassified_as_dead": 18,
+    "busy_misclassified_rate": 0.5,
+    "rungs_burned": 18,
+    "note": "this is the rule the fleet would apply without the second opinion. It is wrong on every busy-queue timeout, which is the common case for a single-slot local server"
+  },
+  "by_behaviour": {
+    "answered": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "live",
+      "classified_as": "live"
+    },
+    "rate_limited": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "busy",
+      "classified_as": "busy"
+    },
+    "capacity_limited": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "busy",
+      "classified_as": "busy"
+    },
+    "busy_queue": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "busy",
+      "classified_as": "busy"
+    },
+    "wedged_but_up": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "busy",
+      "classified_as": "busy"
+    },
+    "dead": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "dead",
+      "classified_as": "dead"
+    },
+    "dead_no_liveness": {
+      "n": 9,
+      "correct": 9,
+      "ground_truth": "dead",
+      "classified_as": "dead"
+    }
+  },
+  "rollover_burn": {
+    "answered": {
+      "ground_truth": "live",
+      "classified_as": "live",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    },
+    "busy_queue": {
+      "ground_truth": "busy",
+      "classified_as": "busy",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    },
+    "capacity_limited": {
+      "ground_truth": "busy",
+      "classified_as": "busy",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    },
+    "dead": {
+      "ground_truth": "dead",
+      "classified_as": "dead",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    },
+    "dead_no_liveness": {
+      "ground_truth": "dead",
+      "classified_as": "dead",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    },
+    "rate_limited": {
+      "ground_truth": "busy",
+      "classified_as": "busy",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    },
+    "wedged_but_up": {
+      "ground_truth": "busy",
+      "classified_as": "busy",
+      "n": 9,
+      "correct": 9,
+      "rungs_burned": 0,
+      "dead_kept_in_ladder": 0,
+      "next_rung": "council-chair",
+      "next_rung_latency_ms": 1400,
+      "next_rung_usd_per_1m_out": 0.28,
+      "latency_penalty_ms": 500
+    }
+  },
+  "quota_window": {
+    "window_hours": 5.0,
+    "requests": 100,
+    "output_tokens_per_request": 4000,
+    "primary": "primary-subscription",
+    "served_by_primary": 30,
+    "overflow_requests": 70,
+    "allocation": {
+      "primary-subscription": 30,
+      "council-chair": 70
+    },
+    "unallocated_requests": 0,
+    "total_cost_usd": 0.0784,
+    "mean_latency_ms": 1250.0,
+    "cost_per_request_usd": 0.000784,
+    "note": "the primary's quota is exhausted mid-window and the overflow is routed down the ladder; the blended latency is the price of the rollover, not of the provider"
+  },
+  "pareto": {
+    "points": [
+      {
+        "pool": "primary-subscription",
+        "label": "Primary subscription tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 900,
+        "quota_pct": 100.0,
+        "concurrency_slots": 20
+      },
+      {
+        "pool": "council-chair",
+        "label": "Council chair tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.28,
+        "latency_ms": 1400,
+        "quota_pct": 100.0,
+        "concurrency_slots": 32
+      },
+      {
+        "pool": "council-skeptic",
+        "label": "Council skeptic tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.22,
+        "latency_ms": 1700,
+        "quota_pct": 100.0,
+        "concurrency_slots": 32
+      },
+      {
+        "pool": "fast-text-rung",
+        "label": "Fast text rung",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.16,
+        "latency_ms": 2100,
+        "quota_pct": 78.0,
+        "concurrency_slots": 16
+      },
+      {
+        "pool": "coding-plan-rung",
+        "label": "Coding plan tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 3346,
+        "quota_pct": 100.0,
+        "concurrency_slots": 16
+      },
+      {
+        "pool": "analyst-rung",
+        "label": "Analyst rung",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.12,
+        "latency_ms": 2400,
+        "quota_pct": 55.0,
+        "concurrency_slots": 16
+      },
+      {
+        "pool": "gateway-rung",
+        "label": "Gateway rung",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.09,
+        "latency_ms": 3100,
+        "quota_pct": 92.0,
+        "concurrency_slots": 64
+      },
+      {
+        "pool": "local-queueing",
+        "label": "Local queueing server",
+        "kind": "local",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 121,
+        "quota_pct": 100.0,
+        "concurrency_slots": 1
+      },
+      {
+        "pool": "local-vision",
+        "label": "Local vision server",
+        "kind": "local",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 145,
+        "quota_pct": 100.0,
+        "concurrency_slots": 4
+      }
+    ],
+    "naive_frontier": [
+      {
+        "pool": "local-queueing",
+        "label": "Local queueing server",
+        "kind": "local",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 121,
+        "quota_pct": 100.0,
+        "concurrency_slots": 1
+      }
+    ],
+    "naive_frontier_pools": [
+      "local-queueing"
+    ],
+    "frontier": [
+      {
+        "pool": "local-queueing",
+        "label": "Local queueing server",
+        "kind": "local",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 121,
+        "quota_pct": 100.0,
+        "concurrency_slots": 1
+      },
+      {
+        "pool": "local-vision",
+        "label": "Local vision server",
+        "kind": "local",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 145,
+        "quota_pct": 100.0,
+        "concurrency_slots": 4
+      },
+      {
+        "pool": "primary-subscription",
+        "label": "Primary subscription tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.0,
+        "latency_ms": 900,
+        "quota_pct": 100.0,
+        "concurrency_slots": 20
+      },
+      {
+        "pool": "council-chair",
+        "label": "Council chair tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.28,
+        "latency_ms": 1400,
+        "quota_pct": 100.0,
+        "concurrency_slots": 32
+      },
+      {
+        "pool": "council-skeptic",
+        "label": "Council skeptic tier",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.22,
+        "latency_ms": 1700,
+        "quota_pct": 100.0,
+        "concurrency_slots": 32
+      },
+      {
+        "pool": "gateway-rung",
+        "label": "Gateway rung",
+        "kind": "cloud",
+        "usd_per_1m_out": 0.09,
+        "latency_ms": 3100,
+        "quota_pct": 92.0,
+        "concurrency_slots": 64
+      }
+    ],
+    "frontier_pools": [
+      "local-queueing",
+      "local-vision",
+      "primary-subscription",
+      "council-chair",
+      "council-skeptic",
+      "gateway-rung"
+    ],
+    "note": "on cost and latency ALONE the frontier has one member - the local pool, free and fastest - and that is a trap: it serves one request at a time, so under load it queues and becomes the busy-queue timeout. Adding capacity gives the honest frontier, where a single-slot local pool cannot dominate a multi-slot cloud pool."
+  },
+  "pool_profile": {
+    "primary-subscription": {
+      "label": "Primary subscription tier",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.0,
+      "latency_ms": 900,
+      "quota_pct": 100.0,
+      "concurrency_slots": 20,
+      "note": "subscription tier, no per-token cost"
+    },
+    "council-chair": {
+      "label": "Council chair tier",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.28,
+      "latency_ms": 1400,
+      "quota_pct": 100.0,
+      "concurrency_slots": 32
+    },
+    "council-skeptic": {
+      "label": "Council skeptic tier",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.22,
+      "latency_ms": 1700,
+      "quota_pct": 100.0,
+      "concurrency_slots": 32
+    },
+    "fast-text-rung": {
+      "label": "Fast text rung",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.16,
+      "latency_ms": 2100,
+      "quota_pct": 78.0,
+      "concurrency_slots": 16
+    },
+    "coding-plan-rung": {
+      "label": "Coding plan tier",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.0,
+      "latency_ms": 3346,
+      "quota_pct": 100.0,
+      "concurrency_slots": 16,
+      "note": "subscription coding plan; 5-trial live median 3345.5 ms (3293.5-4414.0 ms); exceeds 3.0 s local timeout so requires LONG_PROBE_TIMEOUT_S"
+    },
+    "analyst-rung": {
+      "label": "Analyst rung",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.12,
+      "latency_ms": 2400,
+      "quota_pct": 55.0,
+      "concurrency_slots": 16
+    },
+    "gateway-rung": {
+      "label": "Gateway rung",
+      "kind": "cloud",
+      "usd_per_1m_out": 0.09,
+      "latency_ms": 3100,
+      "quota_pct": 92.0,
+      "concurrency_slots": 64
+    },
+    "local-queueing": {
+      "label": "Local queueing server",
+      "kind": "local",
+      "usd_per_1m_out": 0.0,
+      "latency_ms": 121,
+      "quota_pct": 100.0,
+      "concurrency_slots": 1,
+      "note": "free, but SINGLE-SLOT: it queues under load"
+    },
+    "local-vision": {
+      "label": "Local vision server",
+      "kind": "local",
+      "usd_per_1m_out": 0.0,
+      "latency_ms": 145,
+      "quota_pct": 100.0,
+      "concurrency_slots": 4,
+      "note": "free, vision models, 4-slot render lane"
+    }
+  },
+  "raw_sha256": "4e875e668ffc31b56b3f145e1c4e20da85c4cc15d51c7a629b6802fedf43871b"
+}

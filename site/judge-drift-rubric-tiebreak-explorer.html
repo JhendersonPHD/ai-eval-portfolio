@@ -1,0 +1,370 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>judge-drift-check — rubric tie-break explorer demo</title>
+<meta name="description" content="Interactive zero-CDN explorer: the four canonical tie-break policies of judge-drift-check (ab-order, ba-order, file-order, drop-ties) with live Krippendorff alpha, Cohen kappa and the rubric-delta severity ladder on the bundled fixture panel.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/judge-drift-rubric-tiebreak-explorer.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="judge-drift-check — rubric tie-break explorer demo">
+<meta property="og:description" content="Interactive zero-CDN explorer: the four canonical tie-break policies of judge-drift-check (ab-order, ba-order, file-order, drop-ties) with live Krippendorff alpha, Cohen kappa and the rubric-delta severity ladder on the bundled fixture panel.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/judge-drift-rubric-tiebreak-explorer.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/judge-drift-rubric-tiebreak-explorer.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="judge-drift-check rubric tie-break explorer preview card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="judge-drift-check — rubric tie-break explorer demo">
+<meta name="twitter:description" content="Interactive zero-CDN explorer: the four canonical tie-break policies of judge-drift-check (ab-order, ba-order, file-order, drop-ties) with live Krippendorff alpha, Cohen kappa and the rubric-delta severity ladder on the bundled fixture panel.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/judge-drift-rubric-tiebreak-explorer.png">
+<meta name="twitter:image:alt" content="judge-drift-check rubric tie-break explorer preview card.">
+<style>/* judge-drift-check rubric tie-break explorer styles — sub4 wave 256.
+   Committed for review; the demo and the hub island inline these same rules. */
+.jdt-wrap{background:var(--jdt-bg,#0b1020);color:var(--jdt-fg,#e6ecf7);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:18px;max-width:980px;margin:0 auto}
+.jdt-h1{font-size:22px;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jdt-h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid var(--jdt-line,#26324d);padding-bottom:6px}
+.jdt-badge{font-size:11px;letter-spacing:.08em;padding:3px 8px;border-radius:6px;border:1px solid var(--jdt-line,#26324d);text-transform:uppercase}
+.jdt-badge.v-block{background:#3a1214;border-color:#7a1f26;color:var(--jdt-viol,#ff6b6b)}
+.jdt-badge.v-warn{background:#33270c;border-color:#7a5a17;color:var(--jdt-warn,#f7b955)}
+.jdt-badge.v-ok{background:#0e2e1e;border-color:#1d6a43;color:var(--jdt-ok,#37d67a)}
+.jdt-badge.v-base{background:#121a2e;border-color:#26324d;color:#9aa8c0}
+.jdt-badge.v-na{background:#121a2e;border-color:#26324d;color:#5c6a85}
+.jdt-meta{color:var(--jdt-muted,#9aa8c0);font-size:12px;margin:0 0 14px;word-break:break-word}
+.jdt-controls{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+.jdt-controls fieldset{border:1px solid var(--jdt-line,#26324d);border-radius:10px;padding:8px 10px;margin:0;min-width:0;flex:1 1 260px}
+.jdt-controls legend{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--jdt-muted,#9aa8c0);padding:0 6px}
+.jdt-chips{display:flex;flex-wrap:wrap;gap:8px}
+.jdt-chip{min-height:44px;min-width:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--jdt-line,#26324d);background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.jdt-chip[aria-pressed="true"]{border-color:var(--jdt-accent,#7aa2ff);background:#16233f;color:var(--jdt-accent,#7aa2ff)}
+.jdt-chip:focus-visible{outline:2px solid var(--jdt-accent,#7aa2ff);outline-offset:2px}
+.jdt-slider{display:flex;align-items:center;gap:10px;min-height:44px}
+.jdt-slider input[type=range]{width:100%;max-width:340px;accent-color:var(--jdt-accent,#7aa2ff);height:44px}
+.jdt-slider output{min-width:48px;font-variant-numeric:tabular-nums}
+.jdt-heat{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+.jdt-heat th,.jdt-heat td{border:1px solid var(--jdt-line,#26324d);padding:6px 8px;text-align:center;word-break:break-word}
+.jdt-heat th{color:var(--jdt-muted,#9aa8c0);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.jdt-heat td:first-child,.jdt-heat th:first-child{text-align:left}
+.jdt-cell{cursor:pointer;display:block;min-height:32px;min-width:32px}
+.jdt-cell.jdt-dis{background:#3a1214;color:#ff6b6b;font-weight:700}
+.jdt-cell.jdt-tie{background:#33270c;color:#f7b955}
+.jdt-cell.jdt-drop{color:#5c6a85}
+.jdt-table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+.jdt-table th,.jdt-table td{border:1px solid var(--jdt-line,#26324d);padding:6px 8px;text-align:left;word-break:break-word}
+.jdt-table th{color:var(--jdt-muted,#9aa8c0);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.jdt-table tr.jdt-sel td{background:#16233f}
+.jdt-bars{display:flex;align-items:center;gap:8px;min-width:120px}
+.jdt-bar{height:10px;border-radius:3px;background:var(--jdt-accent,#7aa2ff)}
+.jdt-reset{min-height:44px;min-width:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--jdt-accent,#7aa2ff);background:#16233f;color:var(--jdt-accent,#7aa2ff);font:inherit;font-size:12.5px;cursor:pointer}
+.jdt-prov{margin-top:22px;color:var(--jdt-muted,#9aa8c0);font-size:12px;border-top:1px solid var(--jdt-line,#26324d);padding-top:10px;word-break:break-word}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}
+/* W439: scrolling-shadows cue, port of style.css W404 pair (NN/g mobile-tables: indicate h-scroll). #16233f covers pin local, #33415e shadows pin scroll. */
+.tw{background:linear-gradient(90deg,#16233f 45%,transparent) left/24px 100% no-repeat local,linear-gradient(-90deg,#16233f 45%,transparent) right/24px 100% no-repeat local,linear-gradient(90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) left/24px 100% no-repeat scroll,linear-gradient(-90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) right/24px 100% no-repeat scroll,#16233f}
+.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body style="margin:0;background:#0b1020">
+<div class="jdt-wrap" data-jdt-root>
+<h1 class="jdt-h1">judge-drift-check — rubric tie-break explorer <span class="jdt-badge v-block" data-jdt="verdict">BLOCK</span></h1>
+<p class="jdt-meta">Canonical-label policies for duplicated (rater, item) judgments · Krippendorff alpha + Cohen kappa re-derived live · 43 judgments · 3 tie cells · <span data-jdt="meta"></span></p>
+<div class="jdt-controls">
+<fieldset><legend>canonical tie-break policy (drives the matrix)</legend><div class="jdt-chips">
+<button type="button" class="jdt-chip" data-jdt-var="0" aria-pressed="true">ab-order</button>
+<button type="button" class="jdt-chip" data-jdt-var="1" aria-pressed="false">ba-order</button>
+<button type="button" class="jdt-chip" data-jdt-var="2" aria-pressed="false">file-order</button>
+<button type="button" class="jdt-chip" data-jdt-var="3" aria-pressed="false">drop-ties</button>
+</div></fieldset>
+<fieldset><legend>active raters</legend><div class="jdt-chips">
+<button type="button" class="jdt-chip" data-jdt-rater="0" aria-pressed="true">human-marco</button>
+<button type="button" class="jdt-chip" data-jdt-rater="1" aria-pressed="true">judge-alpha</button>
+<button type="button" class="jdt-chip" data-jdt-rater="2" aria-pressed="true">judge-beta</button>
+</div></fieldset>
+<fieldset><legend>rubric-delta thresholds</legend>
+<div class="jdt-slider"><label for="jdt-warn-d">warn</label><input type="range" id="jdt-warn-d" data-jdt="warn" min="0" max="0.5" step="0.01"><output data-jdt="warn-out"></output></div>
+<div class="jdt-slider"><label for="jdt-block-d">block</label><input type="range" id="jdt-block-d" data-jdt="block" min="0.01" max="0.5" step="0.01"><output data-jdt="block-out"></output></div>
+</fieldset>
+<button type="button" class="jdt-reset" data-jdt="reset" aria-label="reset policy, raters and thresholds to the CLI defaults">reset</button>
+</div>
+<ul class="jdt-meta" data-jdt="stats" style="list-style:none;padding:0"></ul>
+<h2 class="jdt-h2">Canonical-choice matrix (selected policy)</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="jdt-heat" data-jdt="heat"><caption>Canonical-choice matrix (selected policy)</caption></table>
+</div>
+<p class="jdt-meta">A = response_a · B = response_b · T = tie · ∅ = absent or removed by drop-ties · <b style="color:#ff6b6b">red</b> = differs from the ab-order baseline (tie-break disagreement) · <b style="color:#f7b955">amber</b> = tie label. Click a cell for its choice under all four policies.</p>
+<p class="jdt-meta" data-jdt="detail"></p>
+<h2 class="jdt-h2">Rubric-sensitivity ladder (alpha per policy)</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="jdt-table" data-jdt="ladder"><caption>Rubric-sensitivity ladder (alpha per policy)</caption></table>
+</div>
+<h2 class="jdt-h2">Pairwise agreement (Cohen kappa, own marginals)</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="jdt-table" data-jdt="kappa"><caption>Pairwise agreement (Cohen kappa, own marginals)</caption></table>
+</div>
+<p class="jdt-prov">Derived from one live run of the judge-drift-check v0.4.0 fixture CLI (BLOCK, rc 2, score 204): BLOCK: 11 swap pairs, 4 flips (36.4%), alpha 0.421 unreliable, mean kappa 0.430, rubric max-delta 0.921, verbosity signals 1 | score 204 Bands: Krippendorff (2004) nominal alpha, reliable ≥ 0.80, tentative ≥ ⅔. Seed 20261223 (bootstrap; see the kappa &amp; calibration demo). Zero CDN: all CSS/JS/data inline, no external requests. Builder: scripts/build_judge_drift_tiebreak_demo.py.</p>
+<script type="application/json" class="jdt-data">{"rc":2,"decision":"block","score":204,"version":"0.4.0","seed":20261223,"summary":"BLOCK: 11 swap pairs, 4 flips (36.4%), alpha 0.421 unreliable, mean kappa 0.430, rubric max-delta 0.921, verbosity signals 1 | score 204","raters":["human-marco","judge-alpha","judge-beta"],"items":["q01","q02","q03","q04","q05","q06"],"cells":[[1,1,0,2,2,1,1,1,0,0,2,null,1,1,0,1,0,0],[1,1,0,2,2,1,1,1,0,1,1,null,1,1,0,1,0,1],[1,1,0,2,2,1,0,1,1,0,2,null,1,0,1,1,0,0],[1,1,0,null,null,1,0,1,1,0,null,null,1,0,1,1,0,0]],"J":[[1,0,1,0],[1,0,0,0],[1,1,1,1],[1,1,0,0],[1,2,1,1],[1,2,0,1],[1,3,1,0],[1,3,0,1],[1,4,1,2],[1,4,0,1],[2,0,1,1],[2,0,0,1],[2,1,1,0],[2,1,0,0],[2,2,1,1],[2,2,0,1],[2,3,1,1],[2,3,0,1],[2,4,1,0],[2,4,0,0],[2,5,1,0],[2,5,0,1],[0,0,1,1],[0,1,1,1],[0,2,1,0],[0,3,1,2],[0,4,1,2],[0,5,1,1],[1,0,1,1],[1,0,0,1],[1,1,1,1],[1,1,0,1],[1,2,1,0],[1,2,0,0],[2,0,1,1],[2,0,0,1],[2,1,1,1],[2,1,0,1],[2,2,1,0],[2,2,0,0],[0,0,1,1],[0,1,1,1],[0,2,1,0]],"ties":3,"counts":{"raters":3,"items":6,"judgments":43,"ties":3},"rows":[{"alpha":0.42056074766355145,"alpha_delta":null,"band":"unreliable","pairable_items":6,"raters":3,"variant":"ab-order"},{"alpha":0.4301470588235293,"alpha_delta":0.009586311159977878,"band":"unreliable","pairable_items":6,"raters":3,"variant":"ba-order"},{"alpha":-0.1588785046728971,"alpha_delta":-0.5794392523364486,"band":"unreliable","pairable_items":6,"raters":3,"variant":"file-order"},{"alpha":-0.5,"alpha_delta":-0.9205607476635514,"band":"unreliable","pairable_items":5,"raters":3,"variant":"drop-ties"}],"pairs":[{"a":"human-marco","b":"judge-alpha","n":5,"al":0.7272727272727273,"ka":0.7058823529411765},{"a":"human-marco","b":"judge-beta","n":6,"al":0.25,"ka":0.25},{"a":"judge-alpha","b":"judge-beta","n":5,"al":0.3793103448275862,"ka":0.33333333333333326}],"pos":{"pairs":11,"flips":4,"rate":0.36363636363636365},"bands":{"rel":0.8,"tent":0.6666666666666666},"dr":{"warn":0.1,"block":0.25}}</script>
+</div>
+<script>(function(){
+  /* judge-drift-check rubric tie-break explorer — sub4 wave 256.
+     Zero CDN, zero fetch: reads the embedded application/json block.
+     Exact ports of agreement.rubric_labels, metrics.krippendorff_alpha
+     (coincidence-matrix formulation), agreement.cohen_kappa, alpha_band and
+     the |delta| severity ladder; the in-page law reproduces the CLI fixture
+     rows for the full panel and is re-derived live per rater subset. */
+  var VARIANTS = ["ab-order","ba-order","file-order","drop-ties"];
+  var SEV_ORDER = {baseline:0, ok:0, warn:1, block:2};
+  window.jdtInit = function(scope){
+    var MODEL = JSON.parse(scope.querySelector("script.jdt-data").textContent);
+    var NR = MODEL.raters.length, NI = MODEL.items.length;
+    var st = {v:0, raters:[true,true,true], warn:MODEL.dr.warn, block:MODEL.dr.block, cell:null};
+    var el = {};
+    ["verdict","meta","heat","ladder","kappa","detail","reset","warn","block","warn-out","block-out","stats"].forEach(function(k){
+      el[k] = scope.querySelector("[data-jdt=" + k + "]");
+    });
+    function choice(v){ return ["response_a","response_b","tie"][v]; }
+    function canon(J, variant, active){
+      /* agreement.rubric_labels: ab-order overwrites when a later judgment was
+         presented first as response_a (last such wins); ba-order mirrors with
+         response_b; file-order keeps the first occurrence; drop-ties is the
+         first-occurrence pass minus tie labels. */
+      var lab = {};
+      for (var n = 0; n < J.length; n++){
+        var row = J[n];
+        if (!active[row[0]]) continue;
+        var key = row[0] * NI + row[1];
+        if (!(key in lab)) { lab[key] = row[3]; continue; }
+        if (variant === 0 && row[2] === 1) lab[key] = row[3];
+        else if (variant === 1 && row[2] === 0) lab[key] = row[3];
+      }
+      if (variant === 3){
+        var out = {};
+        for (var k2 in lab) if (lab[k2] !== 2) out[k2] = lab[k2];
+        return out;
+      }
+      return lab;
+    }
+    function alphaFrom(lab){
+      /* metrics.krippendorff_alpha: coincidence matrix, items with <2 raters
+         skipped, expected==0 -> 1.0, nothing pairable -> null. */
+      var byItem = {}, k, key;
+      for (key in lab){
+        var r = Math.floor(key / NI), it = key % NI;
+        (byItem[it] = byItem[it] || []).push(lab[key]);
+      }
+      var vals = [];
+      for (var it2 in byItem) byItem[it2].forEach(function(v){ if (vals.indexOf(v) < 0) vals.push(v); });
+      vals.sort();
+      var K = vals.length;
+      if (K === 0) return null;
+      var idx = {}; vals.forEach(function(v, i){ idx[v] = i; });
+      var co = []; for (var a = 0; a < K; a++){ co.push([]); for (var b = 0; b < K; b++) co[a].push(0); }
+      var pairable = 0;
+      for (var it3 in byItem){
+        var vs = byItem[it3];
+        if (vs.length < 2) continue;
+        pairable++;
+        for (var i = 0; i < vs.length; i++) for (var j2 = 0; j2 < vs.length; j2++)
+          if (i !== j2) co[idx[vs[i]]][idx[vs[j2]]]++;
+      }
+      if (pairable === 0) return null;
+      var nC = [], n = 0;
+      for (var c = 0; c < K; c++){ var s = 0; for (var d = 0; d < K; d++) s += co[c][d]; nC.push(s); n += s; }
+      var obs = 0;
+      for (c = 0; c < K; c++) for (d = 0; d < K; d++) if (c !== d) obs += co[c][d];
+      obs /= n;
+      var en = 0;
+      for (c = 0; c < K; c++) for (d = 0; d < K; d++) if (c !== d) en += nC[c] * nC[d];
+      var exp = n > 1 ? en / (n * (n - 1)) : 0.0;
+      if (exp === 0.0) return 1.0;
+      return 1.0 - obs / exp;
+    }
+    function kappaFrom(pairs){
+      /* agreement.cohen_kappa: own marginals, pe==1 -> (po==1?1:0), empty -> null. */
+      if (!pairs.length) return null;
+      var tot = pairs.length;
+      var po = 0;
+      pairs.forEach(function(p){ if (p[0] === p[1]) po++; });
+      po /= tot;
+      var cats = {};
+      pairs.forEach(function(p){ cats[p[0]] = 1; cats[p[1]] = 1; });
+      var exp = 0;
+      Object.keys(cats).sort().forEach(function(c){
+        var s1 = 0, s2 = 0;
+        pairs.forEach(function(p){ if (p[0] === c) s1++; if (p[1] === c) s2++; });
+        exp += (s1 / tot) * (s2 / tot);
+      });
+      if (exp === 1.0) return po === 1.0 ? 1.0 : 0.0;
+      return (po - exp) / (1.0 - exp);
+    }
+    function band(a){
+      if (a === null || a === undefined) return "insufficient-raters";
+      if (a >= MODEL.bands.rel) return "reliable";
+      if (a >= MODEL.bands.tent) return "tentative";
+      return "unreliable";
+    }
+    function severity(variant, delta){
+      if (variant === 0) return "baseline";
+      if (delta === null || delta === undefined) return "n/a";
+      if (Math.abs(delta) > st.block) return "block";
+      if (Math.abs(delta) > st.warn) return "warn";
+      return "ok";
+    }
+    function fmt(v){ return v === null || v === undefined ? "n/a" : v.toFixed(3); }
+    function deltaStr(v){
+      if (v === null || v === undefined) return "n/a";
+      return (v >= 0 ? "+" : "") + v.toFixed(3);
+    }
+    function rowsLive(){
+      var base = null, out = [];
+      for (var v = 0; v < VARIANTS.length; v++){
+        var lab = canon(MODEL.J, v, st.raters);
+        var a = alphaFrom(lab);
+        var pairable = {};
+        Object.keys(lab).forEach(function(k2){
+          var it = Math.floor(+k2 % NI); pairable[it] = 1;
+        });
+        var delta = null;
+        if (v === 0) base = a; else if (a !== null && base !== null) delta = a - base;
+        var raters = {}; Object.keys(lab).forEach(function(k2){ raters[Math.floor(+k2 / NI)] = 1; });
+        out.push({v:v, alpha:a, delta:delta, band:band(a),
+                  pairable:Object.keys(pairable).length,
+                  raters:Object.keys(raters).length,
+                  sev:severity(v, delta), lab:lab});
+      }
+      return out;
+    }
+    function verdictOf(rows){
+      var worst = "ok";
+      rows.forEach(function(r){
+        if (SEV_ORDER[r.sev] > SEV_ORDER[worst]) worst = r.sev;
+      });
+      return worst;
+    }
+    function render(){
+      var rows = rowsLive();
+      var verdict = verdictOf(rows);
+      var nAct = st.raters.filter(function(x){ return x; }).length;
+      el.verdict.textContent = verdict.toUpperCase();
+      el.verdict.className = "jdt-badge v-" + (verdict === "baseline" ? "base" : verdict);
+      el.meta.textContent = "policy " + VARIANTS[st.v] + " selected · raters " + nAct + "/" + NR
+        + " active · delta ladder warn " + st.warn.toFixed(2) + " block " + st.block.toFixed(2)
+        + (nAct === NR ? " · CLI truth: " + MODEL.decision.toUpperCase() + " rc " + MODEL.rc + " score " + MODEL.score : "");
+      /* heat matrix: canonical choice per (rater, item) under the selected
+         variant; .jdt-dis marks cells differing from the ab-order baseline,
+         .jdt-tie marks tie labels, .jdt-drop marks removed/absent cells. */
+      var ab = rows[0].lab, cur = rows[st.v].lab;
+      var h = '<tr><th scope="col">rater</th>';
+      MODEL.items.forEach(function(it){ h += '<th scope="col">' + it + '</th>'; });
+      h += "</tr>";
+      MODEL.raters.forEach(function(r, ri){
+        if (!st.raters[ri]) return;
+        h += '<tr><th scope="row">' + r + '</th>';
+        MODEL.items.forEach(function(it, ci2){
+          var key = ri * NI + ci2;
+          var v = cur[key], b = ab[key];
+          var cls = "jdt-cell";
+          var txt;
+          if (v === undefined || v === null){ cls += " jdt-drop"; txt = "∅"; }
+          else {
+            txt = ["A","B","T"][v];
+            if (v === 2) cls += " jdt-tie";
+            if (b !== v) cls += " jdt-dis";
+          }
+          h += '<td><span class="' + cls + '" role="button" tabindex="0" data-jdt-cell="' + key + '">' + txt + '</span></td>';
+        });
+        h += "</tr>";
+      });
+      el.heat.innerHTML = h;
+      el.heat.querySelectorAll("[data-jdt-cell]").forEach(function(c){
+        var fire = function(){ st.cell = +c.getAttribute("data-jdt-cell"); render(); };
+        c.addEventListener("click", fire);
+        c.addEventListener("keydown", function(e){ if (e.key === "Enter" || e.key === " ") { e.preventDefault(); fire(); } });
+      });
+      /* alpha ladder table */
+      var t = '<tr><th scope="col">rubric variant</th><th scope="col">alpha</th><th scope="col">Δ vs ab-order</th><th scope="col">band</th><th scope="col">pairable</th><th scope="col">severity</th></tr>';
+      rows.forEach(function(r){
+        t += '<tr' + (r.v === st.v ? ' class="jdt-sel"' : '') + '><td>' + VARIANTS[r.v] + '</td><td>' + fmt(r.alpha)
+          + '</td><td>' + deltaStr(r.delta) + '</td><td>' + r.band + '</td><td>' + r.pairable + '</td><td><span class="jdt-badge v-'
+          + (r.sev === "n/a" ? "na" : r.sev === "baseline" ? "base" : r.sev) + '">' + r.sev + '</span></td></tr>';
+      });
+      el.ladder.innerHTML = t;
+      /* pairwise kappa/alpha over active raters (agreement.pairwise_agreement) */
+      var act = [];
+      st.raters.forEach(function(on, i){ if (on) act.push(i); });
+      var kp = '<tr><th scope="col">rater pair</th><th scope="col">shared</th><th scope="col">alpha</th><th scope="col">kappa</th></tr>';
+      for (var x = 0; x < act.length; x++) for (var y = x + 1; y < act.length; y++){
+        var ra = act[x], rb = act[y];
+        var shared = [];
+        for (var it4 = 0; it4 < NI; it4++){
+          var ka = ra * NI + it4, kb = rb * NI + it4;
+          if (rows[0].lab[ka] !== undefined && rows[0].lab[kb] !== undefined) shared.push(it4);
+        }
+        var prs = shared.map(function(it5){ return [rows[0].lab[ra * NI + it5], rows[0].lab[rb * NI + it5]]; });
+        var sub = {};
+        shared.forEach(function(it6){
+          sub[ra * NI + it6] = rows[0].lab[ra * NI + it6];
+          sub[rb * NI + it6] = rows[0].lab[rb * NI + it6];
+        });
+        kp += "<tr><td>" + MODEL.raters[ra] + " × " + MODEL.raters[rb] + "</td><td>" + shared.length
+          + "</td><td>" + fmt(alphaFrom(sub)) + "</td><td>" + fmt(kappaFrom(prs)) + "</td></tr>";
+      }
+      el.kappa.innerHTML = kp;
+      var tieCells = rows[3].lab ? Object.keys(rows[3].lab).length : 0;
+      el.stats.textContent = MODEL.counts.judgments + " judgments · " + MODEL.counts.ties
+        + " tie cells under ab-order · drop-ties keeps " + tieCells + " labels"
+        + " · flip " + MODEL.pos.flips + "/" + MODEL.pos.pairs + " (" + (MODEL.pos.rate * 100).toFixed(1) + "%)";
+      /* detail readout */
+      if (st.cell === null){ el.detail.textContent = "click any matrix cell to read its canonical choice under all four tie-break policies"; }
+      else {
+        var rr = Math.floor(st.cell / NI), cc = st.cell % NI;
+        var parts = [MODEL.raters[rr] + " / " + MODEL.items[cc] + ":"];
+        VARIANTS.forEach(function(name, v){
+          var val = rows[v].lab[st.cell];
+          parts.push(name + " → " + (val === undefined ? "∅ (absent/dropped)" : choice(val)));
+        });
+        el.detail.textContent = parts.join(" · ");
+      }
+    }
+    function chips(){
+      scope.querySelectorAll("[data-jdt-var]").forEach(function(btn){
+        btn.setAttribute("aria-pressed", (+btn.getAttribute("data-jdt-var") === st.v) ? "true" : "false");
+      });
+      scope.querySelectorAll("[data-jdt-rater]").forEach(function(btn){
+        var i = +btn.getAttribute("data-jdt-rater");
+        btn.setAttribute("aria-pressed", st.raters[i] ? "true" : "false");
+      });
+    }
+    function clamp(){
+      /* card law warn <= block: dragging block under warn snaps block back up */
+      if (st.warn > st.block) st.block = st.warn;
+      el.warn.value = String(st.warn);
+      el.block.value = String(st.block);
+      el["warn-out"].textContent = st.warn.toFixed(2);
+      el["block-out"].textContent = st.block.toFixed(2);
+    }
+    scope.querySelectorAll("[data-jdt-var]").forEach(function(btn){
+      btn.addEventListener("click", function(){ st.v = +btn.getAttribute("data-jdt-var"); chips(); render(); });
+    });
+    scope.querySelectorAll("[data-jdt-rater]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var i = +btn.getAttribute("data-jdt-rater");
+        st.raters[i] = !st.raters[i];
+        chips(); render();
+      });
+    });
+    el.warn.addEventListener("input", function(){ st.warn = parseFloat(el.warn.value); clamp(); render(); });
+    el.block.addEventListener("input", function(){ st.block = parseFloat(el.block.value); clamp(); render(); });
+    el.reset.addEventListener("click", function(){
+      st = {v:0, raters:[true,true,true], warn:MODEL.dr.warn, block:MODEL.dr.block, cell:null};
+      chips(); clamp(); render();
+    });
+    chips();
+    clamp();
+    render();
+  };
+})();
+document.addEventListener("DOMContentLoaded",function(){var r=document.querySelector("[data-jdt-root]");if(window.jdtInit&&r)window.jdtInit(r);});</script>
+<p class="jdt-prov" style="max-width:980px;margin:0 auto;padding:0 18px 24px">Back to <a style="color:#7aa2ff" href="oss-tools-hub.html">the OSS tools hub</a>.</p>
+</body>
+</html>

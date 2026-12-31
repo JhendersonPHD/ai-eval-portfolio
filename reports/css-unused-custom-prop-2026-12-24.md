@@ -1,0 +1,347 @@
+# CSS custom-property audit (unused / dangling)
+
+- schema `l3-portfolio/css-unused-custom-prop/v1` · root `site` · rc 1
+- files: 24 css · 89 html · 40 js (0 css linked by no page)
+- declarations: 515 sites / 168 distinct tokens (478 static, 32 inline style attr, 5 JS setProperty, 0 @property)
+- references: 4457 sites / 181 targets (4301 consumer sites, 132 JS/detached, 24 inside another custom value, 408 carrying a fallback)
+- liveness: 161 live · 7 dead · 20 undeclared targets · 119 tokens declared in >1 stylesheet (W176's own law, census only here)
+- masking: 1187 comment spans (144 multi-line — the line-number skew W176 cannot see), 45 HTML comments, 296 quoted strings, 0 url() interiors
+- results: 7 findings · 295 advisories
+
+## Rules
+
+- `L1 unused_declared` — declared, zero live references; deletion candidate
+- `L2 dangling_no_fallback` — live var() with no declaration anywhere and no fallback; invalid at computed-value time
+- `L3 dead_reference_chain` — referenced only from the value of a dead token
+- `L4 case_mismatch_reference` — case-variant IS declared; custom idents are case-sensitive, so this reference resolves to nothing
+- `A1 dangling_with_fallback` — undeclared live target surviving on its fallback
+- `A2 redundant_fallback` — fallback equals one of the token's own declared values (dead weight)
+- `A4 inline_only_declared` — declared only from HTML style attributes (element-scoped, never :root)
+- `A5 declared_only_dynamically` — declared only from JS setProperty
+- `A6 html_only_declared` — declared only inside <style> blocks
+
+## Rows by rule
+
+| rule | kind | rows |
+|---|---|---|
+| `L1 unused_declared` | gate | 7 |
+| `L2 dangling_no_fallback` | gate | 0 |
+| `L3 dead_reference_chain` | gate | 0 |
+| `L4 case_mismatch_reference` | gate | 0 |
+| `A1 dangling_with_fallback` | advisory | 122 |
+| `A2 redundant_fallback` | advisory | 112 |
+| `A4 inline_only_declared` | advisory | 3 |
+| `A5 declared_only_dynamically` | advisory | 2 |
+| `A6 html_only_declared` | advisory | 56 |
+
+## Findings
+
+- `cua-dpr-sticky-explorer.html <style>`:12 — `L1 unused_declared` — `--acc2` — declared, zero live references; deletion candidate (1 declaration site(s), 0 live references)
+- `cua-dpr-sticky-explorer.html <style>`:12 — `L1 unused_declared` — `--dpr1` — declared, zero live references; deletion candidate (1 declaration site(s), 0 live references)
+- `cua-dpr-sticky-explorer.html <style>`:12 — `L1 unused_declared` — `--dpr15` — declared, zero live references; deletion candidate (1 declaration site(s), 0 live references)
+- `cua-dpr-sticky-explorer.html <style>`:12 — `L1 unused_declared` — `--dpr2` — declared, zero live references; deletion candidate (1 declaration site(s), 0 live references)
+- `cua-dpr-sticky-explorer.html <style>`:12 — `L1 unused_declared` — `--dpr3` — declared, zero live references; deletion candidate (1 declaration site(s), 0 live references)
+- `kv-slo-cliff.css`:9 — `L1 unused_declared` — `--ksl-bg` — declared, zero live references; deletion candidate (2 declaration site(s), 0 live references)
+- `landing.css`:39 — `L1 unused_declared` — `--l-glow-em` — declared, zero live references; deletion candidate (2 declaration site(s), 0 live references)
+
+## Advisories
+
+- `architecture-map.html <style>`:59 — `A6 html_only_declared` — `--sub` — declared only inside <style> blocks (1 site(s))
+- `architecture-map.html <style>`:59 — `A6 html_only_declared` — `--txt` — declared only inside <style> blocks (1 site(s))
+- `architecture-map.html <style>`:60 — `A6 html_only_declared` — `--edge` — declared only inside <style> blocks (1 site(s))
+- `architecture-map.html <style>`:60 — `A6 html_only_declared` — `--edgeon` — declared only inside <style> blocks (1 site(s))
+- `audit-scope-estimator.html <style>`:38 — `A6 html_only_declared` — `--l-fg-3` — declared only inside <style> blocks (2 site(s))
+- `audit-scope-estimator.html <style>`:41 — `A6 html_only_declared` — `--l-danger` — declared only inside <style> blocks (2 site(s))
+- `azt-card.css`:5 — `A2 redundant_fallback` — `--radius` — fallback equals one of the token's own declared values (dead weight) (fallback `14px` equals a declared value)
+- `case-studies/qwen4-3toad-mtp-cache-agent914.html <style>`:48 — `A2 redundant_fallback` — `--print-line` — fallback equals one of the token's own declared values (dead weight) (fallback `#94a3b8` equals a declared value)
+- `case-studies/qwen4-3toad-mtp-cache-agent914.html <style>`:51 — `A2 redundant_fallback` — `--print-ink-soft` — fallback equals one of the token's own declared values (dead weight) (fallback `#334155` equals a declared value)
+- `coordinate-ruler-perceptual-gate.html style=`:109 — `A1 dangling_with_fallback` — `--em` — undeclared live target surviving on its fallback
+- `coordinate-ruler-perceptual-gate.html style=`:110 — `A1 dangling_with_fallback` — `--em` — undeclared live target surviving on its fallback
+- `csr-tier.css`:21 — `A2 redundant_fallback` — `--csr-bg` — fallback equals one of the token's own declared values (dead weight) (fallback `#0b0d12` equals a declared value)
+- `csr-tier.css`:73 — `A2 redundant_fallback` — `--csr-bg` — fallback equals one of the token's own declared values (dead weight) (fallback `#0b0d12` equals a declared value)
+- `cua-dpr-sticky-explorer.html <style>`:11 — `A6 html_only_declared` — `--bad` — declared only inside <style> blocks (7 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:11 — `A6 html_only_declared` — `--mut` — declared only inside <style> blocks (7 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:12 — `A6 html_only_declared` — `--acc` — declared only inside <style> blocks (4 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:12 — `A6 html_only_declared` — `--acc2` — declared only inside <style> blocks (1 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:12 — `A6 html_only_declared` — `--dpr1` — declared only inside <style> blocks (1 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:12 — `A6 html_only_declared` — `--dpr15` — declared only inside <style> blocks (1 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:12 — `A6 html_only_declared` — `--dpr2` — declared only inside <style> blocks (1 site(s))
+- `cua-dpr-sticky-explorer.html <style>`:12 — `A6 html_only_declared` — `--dpr3` — declared only inside <style> blocks (1 site(s))
+- `eval-monitor-studio.css`:1202 — `A1 dangling_with_fallback` — `--ems-stage-w` — undeclared live target surviving on its fallback
+- `eval-monitor-studio.css`:1208 — `A1 dangling_with_fallback` — `--ems-stage-delay` — undeclared live target surviving on its fallback
+- `eval-tier-cards.html <style>`:53 — `A6 html_only_declared` — `--tc-bg` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:54 — `A6 html_only_declared` — `--tc-bg2` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:55 — `A6 html_only_declared` — `--tc-card` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:56 — `A6 html_only_declared` — `--tc-fg` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:57 — `A6 html_only_declared` — `--tc-fg2` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:58 — `A6 html_only_declared` — `--tc-fg3` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:59 — `A6 html_only_declared` — `--tc-dim` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:60 — `A6 html_only_declared` — `--tc-obsidian` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:61 — `A6 html_only_declared` — `--tc-blue` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:62 — `A6 html_only_declared` — `--tc-green` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:63 — `A6 html_only_declared` — `--tc-amber` — declared only inside <style> blocks (1 site(s))
+- `eval-tier-cards.html <style>`:64 — `A6 html_only_declared` — `--tc-paper` — declared only inside <style> blocks (1 site(s))
+- `grounding-pareto-frontier.html <style>`:24 — `A6 html_only_declared` — `--ink` — declared only inside <style> blocks (1 site(s))
+- `h3-seam-lipsync-explorer.html <style>`:11 — `A6 html_only_declared` — `--ac` — declared only inside <style> blocks (6 site(s))
+- `hook12.css`:5 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `hook12.css`:5 — `A2 redundant_fallback` — `--panel` — fallback equals one of the token's own declared values (dead weight) (fallback `#141922` equals a declared value)
+- `hook12.css`:5 — `A2 redundant_fallback` — `--radius` — fallback equals one of the token's own declared values (dead weight) (fallback `14px` equals a declared value)
+- `hook12.css`:6 — `A2 redundant_fallback` — `--fg` — fallback equals one of the token's own declared values (dead weight) (fallback `#e9edf4` equals a declared value)
+- `hook12.css`:9 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `hook12.css`:10 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `hook12.css`:11 — `A2 redundant_fallback` — `--dim` — fallback equals one of the token's own declared values (dead weight) (fallback `#8c9ab0` equals a declared value)
+- `index.html style=`:453 — `A4 inline_only_declared` — `--rspan` — declared only from HTML style attributes (element-scoped, never :root) (8 style-attribute site(s))
+- `index.html style=`:453 — `A4 inline_only_declared` — `--span` — declared only from HTML style attributes (element-scoped, never :root) (8 style-attribute site(s))
+- `index.html style=`:512 — `A4 inline_only_declared` — `--w` — declared only from HTML style attributes (element-scoped, never :root) (16 style-attribute site(s))
+- `jepa-collapse-curve-demo.html <style>`:14 — `A1 dangling_with_fallback` — `--jcc-bg` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:14 — `A1 dangling_with_fallback` — `--jcc-fg` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:16 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:17 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:18 — `A1 dangling_with_fallback` — `--jcc-viol` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:19 — `A1 dangling_with_fallback` — `--jcc-warn` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:20 — `A1 dangling_with_fallback` — `--jcc-ok` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:21 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:23 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:24 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:26 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:27 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:27 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:28 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:30 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:33 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:33 — `A1 dangling_with_fallback` — `--jcc-panel` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:34 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:36 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:37 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:37 — `A1 dangling_with_fallback` — `--jcc-panel` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:38 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:39 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:46 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:49 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:52 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:53 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:54 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:54 — `A1 dangling_with_fallback` — `--jcc-panel` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:55 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:56 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:56 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:57 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-collapse-curve-demo.html <style>`:57 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:26 — `A6 html_only_declared` — `--bg-elev` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:27 — `A6 html_only_declared` — `--card` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:28 — `A6 html_only_declared` — `--card-hi` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:30 — `A6 html_only_declared` — `--line-hi` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:31 — `A6 html_only_declared` — `--text` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:34 — `A6 html_only_declared` — `--cyan` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:35 — `A6 html_only_declared` — `--cyan-soft` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:36 — `A6 html_only_declared` — `--emerald` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:37 — `A6 html_only_declared` — `--emerald-soft` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:38 — `A6 html_only_declared` — `--amber` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:39 — `A6 html_only_declared` — `--amber-soft` — declared only inside <style> blocks (4 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:40 — `A6 html_only_declared` — `--rose` — declared only inside <style> blocks (3 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:41 — `A6 html_only_declared` — `--rose-soft` — declared only inside <style> blocks (3 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:44 — `A6 html_only_declared` — `--serif` — declared only inside <style> blocks (1 site(s))
+- `jepa-vs-llm-eval-translation-matrix.html <style>`:46 — `A6 html_only_declared` — `--maxw` — declared only inside <style> blocks (1 site(s))
+- `joc.css`:23 — `A2 redundant_fallback` — `--fg2` — fallback equals one of the token's own declared values (dead weight) (fallback `#c2cbda` equals a declared value)
+- `joc.css`:23 — `A2 redundant_fallback` — `--line` — fallback equals one of the token's own declared values (dead weight) (fallback `#242c38` equals a declared value)
+- `joc.css`:23 — `A2 redundant_fallback` — `--panel2` — fallback equals one of the token's own declared values (dead weight) (fallback `#1a2029` equals a declared value)
+- `joc.css`:26 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `joc.css`:26 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `joc.css`:26 — `A2 redundant_fallback` — `--bg` — fallback equals one of the token's own declared values (dead weight) (fallback `#0b0d12` equals a declared value)
+- `joc.css`:33 — `A2 redundant_fallback` — `--panel2` — fallback equals one of the token's own declared values (dead weight) (fallback `#1a2029` equals a declared value)
+- `joc.css`:34 — `A2 redundant_fallback` — `--fg2` — fallback equals one of the token's own declared values (dead weight) (fallback `#c2cbda` equals a declared value)
+- `joc.css`:35 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `joc.css`:46 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `joc.css`:51 — `A2 redundant_fallback` — `--fg2` — fallback equals one of the token's own declared values (dead weight) (fallback `#c2cbda` equals a declared value)
+- `joc.css`:51 — `A2 redundant_fallback` — `--panel2` — fallback equals one of the token's own declared values (dead weight) (fallback `#1a2029` equals a declared value)
+- `judge-drift-kappa-demo.html <style>`:16 — `A6 html_only_declared` — `--viol` — declared only inside <style> blocks (1 site(s))
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:14 — `A1 dangling_with_fallback` — `--jdt-bg` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:14 — `A1 dangling_with_fallback` — `--jdt-fg` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:16 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:17 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:18 — `A1 dangling_with_fallback` — `--jdt-viol` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:19 — `A1 dangling_with_fallback` — `--jdt-warn` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:20 — `A1 dangling_with_fallback` — `--jdt-ok` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:23 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:25 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:26 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:28 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:29 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:29 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:30 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:32 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:35 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:36 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:43 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:44 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:47 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:48 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:48 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:49 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `judge-drift-rubric-tiebreak-explorer.html <style>`:49 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `kvsb-card.css`:5 — `A2 redundant_fallback` — `--radius` — fallback equals one of the token's own declared values (dead weight) (fallback `14px` equals a declared value)
+- `landing.css`:502 — `A2 redundant_fallback` — `--rspan` — fallback equals one of the token's own declared values (dead weight) (fallback `1` equals a declared value)
+- `landing.css`:502 — `A2 redundant_fallback` — `--span` — fallback equals one of the token's own declared values (dead weight) (fallback `2` equals a declared value)
+- `landing.css`:514 — `A2 redundant_fallback` — `--l-accent` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:523 — `A2 redundant_fallback` — `--l-accent` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1158 — `A2 redundant_fallback` — `--vp-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1158 — `A2 redundant_fallback` — `--vp-ac-soft` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em-soft)` equals a declared value)
+- `landing.css`:1179 — `A2 redundant_fallback` — `--vp-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1190 — `A2 redundant_fallback` — `--vp-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1309 — `A2 redundant_fallback` — `--pi-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1309 — `A2 redundant_fallback` — `--pi-soft` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em-soft)` equals a declared value)
+- `landing.css`:1312 — `A2 redundant_fallback` — `--pi-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1317 — `A2 redundant_fallback` — `--pi-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1325 — `A2 redundant_fallback` — `--pi-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1329 — `A2 redundant_fallback` — `--l-accent` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1334 — `A2 redundant_fallback` — `--l-accent` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1461 — `A2 redundant_fallback` — `--rc-soft` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em-soft)` equals a declared value)
+- `landing.css`:1462 — `A2 redundant_fallback` — `--rc-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1465 — `A2 redundant_fallback` — `--rc-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1470 — `A2 redundant_fallback` — `--rc-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1471 — `A2 redundant_fallback` — `--rc-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.css`:1472 — `A2 redundant_fallback` — `--rc-soft` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em-soft)` equals a declared value)
+- `landing.css`:1484 — `A2 redundant_fallback` — `--rc-ac` — fallback equals one of the token's own declared values (dead weight) (fallback `var(--l-em)` equals a declared value)
+- `landing.js`:333 — `A5 declared_only_dynamically` — `--gx` — declared only from JS setProperty
+- `landing.js`:334 — `A5 declared_only_dynamically` — `--gy` — declared only from JS setProperty
+- `meta-mcp-firewall-hook.css`:8 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `meta-mcp-firewall-hook.css`:17 — `A2 redundant_fallback` — `--line` — fallback equals one of the token's own declared values (dead weight) (fallback `#242c38` equals a declared value)
+- `meta-mcp-firewall-hook.css`:31 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `meta-mcp-firewall-hook.css`:33 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `meta-mcp-firewall-hook.css`:37 — `A2 redundant_fallback` — `--fg2` — fallback equals one of the token's own declared values (dead weight) (fallback `#c2cbda` equals a declared value)
+- `meta-mcp-firewall-hook.css`:37 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `meta-mcp-firewall-hook.css`:38 — `A2 redundant_fallback` — `--fg` — fallback equals one of the token's own declared values (dead weight) (fallback `#e9edf4` equals a declared value)
+- `multi-provider-quota-routing.html style=`:79 — `A1 dangling_with_fallback` — `--em` — undeclared live target surviving on its fallback
+- `multi-provider-quota-routing.html style=`:80 — `A1 dangling_with_fallback` — `--em` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:57 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `oss-tools-hub.html <style>`:58 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `oss-tools-hub.html <style>`:59 — `A2 redundant_fallback` — `--dim` — fallback equals one of the token's own declared values (dead weight) (fallback `#8c9ab0` equals a declared value)
+- `oss-tools-hub.html <style>`:70 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `oss-tools-hub.html <style>`:74 — `A2 redundant_fallback` — `--dim` — fallback equals one of the token's own declared values (dead weight) (fallback `#8c9ab0` equals a declared value)
+- `oss-tools-hub.html <style>`:76 — `A2 redundant_fallback` — `--dim` — fallback equals one of the token's own declared values (dead weight) (fallback `#8c9ab0` equals a declared value)
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-abs` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-accent` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-bg` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-fg` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-line` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-muted` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-ok` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-panel` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-viol` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:335 — `A6 html_only_declared` — `--rif-warn` — declared only inside <style> blocks (2 site(s))
+- `oss-tools-hub.html <style>`:533 — `A1 dangling_with_fallback` — `--jcc-bg` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:533 — `A1 dangling_with_fallback` — `--jcc-fg` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:535 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:536 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:537 — `A1 dangling_with_fallback` — `--jcc-viol` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:538 — `A1 dangling_with_fallback` — `--jcc-warn` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:539 — `A1 dangling_with_fallback` — `--jcc-ok` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:540 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:542 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:543 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:545 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:546 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:546 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:547 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:549 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:552 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:552 — `A1 dangling_with_fallback` — `--jcc-panel` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:553 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:555 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:556 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:556 — `A1 dangling_with_fallback` — `--jcc-panel` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:557 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:558 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:565 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:568 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:571 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:572 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:573 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:573 — `A1 dangling_with_fallback` — `--jcc-panel` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:574 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:575 — `A1 dangling_with_fallback` — `--jcc-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:575 — `A1 dangling_with_fallback` — `--jcc-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:576 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:576 — `A1 dangling_with_fallback` — `--jcc-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:815 — `A1 dangling_with_fallback` — `--jdt-bg` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:815 — `A1 dangling_with_fallback` — `--jdt-fg` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:817 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:818 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:819 — `A1 dangling_with_fallback` — `--jdt-viol` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:820 — `A1 dangling_with_fallback` — `--jdt-warn` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:821 — `A1 dangling_with_fallback` — `--jdt-ok` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:824 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:826 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:827 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:829 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:830 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:830 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:831 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:833 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:836 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:837 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:844 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:845 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:848 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:849 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:849 — `A1 dangling_with_fallback` — `--jdt-accent` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:850 — `A1 dangling_with_fallback` — `--jdt-line` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:850 — `A1 dangling_with_fallback` — `--jdt-muted` — undeclared live target surviving on its fallback
+- `oss-tools-hub.html <style>`:1637 — `A2 redundant_fallback` — `--mut` — fallback equals one of the token's own declared values (dead weight) (fallback `#8fa1c9` equals a declared value)
+- `oss-tools-hub.html <style>`:1638 — `A2 redundant_fallback` — `--ac` — fallback equals one of the token's own declared values (dead weight) (fallback `#7aa2ff` equals a declared value)
+- `phd-grant-eval-crosswalk.html <style>`:52 — `A6 html_only_declared` — `--obsidian` — declared only inside <style> blocks (2 site(s))
+- `phd-grant-eval-crosswalk.html <style>`:53 — `A6 html_only_declared` — `--obsidian-soft` — declared only inside <style> blocks (2 site(s))
+- `publication-impact-timeline.html <style>`:88 — `A2 redundant_fallback` — `--fg2` — fallback equals one of the token's own declared values (dead weight) (fallback `#c2cbda` equals a declared value)
+- `rag-fuzz-payload-matrix-explorer.html <style>`:45 — `A2 redundant_fallback` — `--mut` — fallback equals one of the token's own declared values (dead weight) (fallback `#8fa1c9` equals a declared value)
+- `rag-fuzz-payload-matrix-explorer.html <style>`:46 — `A2 redundant_fallback` — `--ac` — fallback equals one of the token's own declared values (dead weight) (fallback `#7aa2ff` equals a declared value)
+- `rag-fuzz-playground.css`:2 — `A2 redundant_fallback` — `--fg` — fallback equals one of the token's own declared values (dead weight) (fallback `#e9edf4` equals a declared value)
+- `rag-fuzz-playground.css`:5 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:7 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:7 — `A2 redundant_fallback` — `--panel` — fallback equals one of the token's own declared values (dead weight) (fallback `#141922` equals a declared value)
+- `rag-fuzz-playground.css`:8 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:10 — `A2 redundant_fallback` — `--line` — fallback equals one of the token's own declared values (dead weight) (fallback `#242c38` equals a declared value)
+- `rag-fuzz-playground.css`:10 — `A2 redundant_fallback` — `--panel2` — fallback equals one of the token's own declared values (dead weight) (fallback `#1a2029` equals a declared value)
+- `rag-fuzz-playground.css`:11 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `rag-fuzz-playground.css`:12 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `rag-fuzz-playground.css`:14 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:16 — `A2 redundant_fallback` — `--fg` — fallback equals one of the token's own declared values (dead weight) (fallback `#e9edf4` equals a declared value)
+- `rag-fuzz-playground.css`:16 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:16 — `A2 redundant_fallback` — `--panel2` — fallback equals one of the token's own declared values (dead weight) (fallback `#1a2029` equals a declared value)
+- `rag-fuzz-playground.css`:17 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `rag-fuzz-playground.css`:18 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `rag-fuzz-playground.css`:20 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:20 — `A2 redundant_fallback` — `--panel` — fallback equals one of the token's own declared values (dead weight) (fallback `#141922` equals a declared value)
+- `rag-fuzz-playground.css`:21 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:23 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:25 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:26 — `A2 redundant_fallback` — `--ok` — fallback equals one of the token's own declared values (dead weight) (fallback `#3ddc97` equals a declared value)
+- `rag-fuzz-playground.css`:26 — `A2 redundant_fallback` — `--ok` — fallback equals one of the token's own declared values (dead weight) (fallback `#3ddc97` equals a declared value)
+- `rag-fuzz-playground.css`:27 — `A2 redundant_fallback` — `--warn` — fallback equals one of the token's own declared values (dead weight) (fallback `#ffb454` equals a declared value)
+- `rag-fuzz-playground.css`:27 — `A2 redundant_fallback` — `--warn` — fallback equals one of the token's own declared values (dead weight) (fallback `#ffb454` equals a declared value)
+- `rag-fuzz-playground.css`:29 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:31 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:31 — `A2 redundant_fallback` — `--panel` — fallback equals one of the token's own declared values (dead weight) (fallback `#141922` equals a declared value)
+- `rag-fuzz-playground.css`:32 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:35 — `A2 redundant_fallback` — `--bg` — fallback equals one of the token's own declared values (dead weight) (fallback `#0b0d12` equals a declared value)
+- `rag-fuzz-playground.css`:36 — `A2 redundant_fallback` — `--accent` — fallback equals one of the token's own declared values (dead weight) (fallback `#5b9dff` equals a declared value)
+- `rag-fuzz-playground.css`:37 — `A2 redundant_fallback` — `--ok` — fallback equals one of the token's own declared values (dead weight) (fallback `#3ddc97` equals a declared value)
+- `rag-fuzz-playground.css`:38 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:39 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:39 — `A2 redundant_fallback` — `--panel` — fallback equals one of the token's own declared values (dead weight) (fallback `#141922` equals a declared value)
+- `rag-fuzz-playground.css`:43 — `A2 redundant_fallback` — `--line` — fallback equals one of the token's own declared values (dead weight) (fallback `#242c38` equals a declared value)
+- `rag-fuzz-playground.css`:44 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:46 — `A2 redundant_fallback` — `--fg` — fallback equals one of the token's own declared values (dead weight) (fallback `#e9edf4` equals a declared value)
+- `rag-fuzz-playground.css`:46 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:46 — `A2 redundant_fallback` — `--panel2` — fallback equals one of the token's own declared values (dead weight) (fallback `#1a2029` equals a declared value)
+- `rag-fuzz-playground.css`:47 — `A2 redundant_fallback` — `--ok` — fallback equals one of the token's own declared values (dead weight) (fallback `#3ddc97` equals a declared value)
+- `rag-fuzz-playground.css`:48 — `A2 redundant_fallback` — `--warn` — fallback equals one of the token's own declared values (dead weight) (fallback `#ffb454` equals a declared value)
+- `rag-fuzz-playground.css`:50 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:51 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:52 — `A2 redundant_fallback` — `--line2` — fallback equals one of the token's own declared values (dead weight) (fallback `#2f3947` equals a declared value)
+- `rag-fuzz-playground.css`:52 — `A2 redundant_fallback` — `--panel` — fallback equals one of the token's own declared values (dead weight) (fallback `#141922` equals a declared value)
+- `rag-fuzz-playground.css`:53 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+- `rag-fuzz-playground.css`:54 — `A2 redundant_fallback` — `--muted` — fallback equals one of the token's own declared values (dead weight) (fallback `#98a6bc` equals a declared value)
+
+## Divergence from `check_css_custom_props.py` (W176)
+
+scripts/check_css_custom_props.py (W176) credits any var() mention anywhere — comments, quoted strings, HTML comment blocks, the value of another dead token — as usage; never opens .js, so runtime setProperty declarations and template-literal references are invisible; deletes newlines while stripping comments, shifting every later reported line number; and has no law for a reference to an undeclared token, the invalid-at-computed-value-time class this gate leads with. Exit codes differ by design: W176 returns 2 on findings, this CLI returns 1 (2 is reserved for usage errors).

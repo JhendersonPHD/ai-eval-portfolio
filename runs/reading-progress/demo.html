@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reading progress — demo</title>
+</head>
+<body>
+<main style="max-width: 46rem; margin: 0 auto; padding: 2rem 1rem;">
+<!-- reading-progress component: zero-dependency, accessible, reduced-motion aware -->
+<div class="rp" id="rp" role="progressbar" aria-label="Reading progress"
+     aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+  <div class="rp__bar" id="rp-bar"></div>
+</div>
+<style>
+.rp { position: fixed; top: 0; left: 0; right: 0; height: 4px;
+      background: #e5e7eb; z-index: 999; }
+.rp__bar { height: 100%; width: 0%; background: #1d4ed8;
+           transition: width 0.12s linear; }
+@media (prefers-reduced-motion: reduce) { .rp__bar { transition: none; } }
+</style>
+<script>
+(function () {
+  "use strict";
+  function readingPercent(st, sh, ch) {
+    var denom = sh - ch;
+    if (denom <= 0) return 100;
+    var pct = (st / denom) * 100;
+    if (pct < 0) pct = 0;
+    if (pct > 100) pct = 100;
+    return Math.round(pct * 10) / 10;
+  }
+  var host = document.getElementById("rp");
+  var bar = document.getElementById("rp-bar");
+  function update() {
+    var p = readingPercent(window.scrollY || window.pageYOffset || 0,
+                           document.documentElement.scrollHeight,
+                           document.documentElement.clientHeight);
+    bar.style.width = p + "%";
+    host.setAttribute("aria-valuenow", String(Math.round(p)));
+  }
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update, { passive: true });
+  window.addEventListener("load", update);
+  update();
+})();
+</script>
+
+<h1>Reading progress component</h1>
+<p>Paragraph 1. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 2. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 3. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 4. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 5. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 6. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 7. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 8. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 9. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+<p>Paragraph 10. The bar above tracks how far this page has been scrolled, announces the same value through aria-valuenow, and drops its width transition when the visitor prefers reduced motion.</p>
+</main>
+</body>
+</html>

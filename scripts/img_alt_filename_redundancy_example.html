@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<!-- W338 mm2 fixture for scripts/img_alt_filename_redundancy_cli.py.
+     Run: python3 scripts/img_alt_filename_redundancy_cli.py --root scripts
+     (or point --root at a temp copy). Expected: rc 1 with E1 x3, E2 x1,
+     E3 x1, A1 x1 — each image below is the minimal reproduction of one law. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>img alt filename / redundancy fixture</title>
+</head>
+<body>
+
+<h2>E1 (extension token): the file name survives in the sentence</h2>
+<p><img src="media/chart-v3-final.png" width="640" height="360"
+   alt="chart-v3-final.png shows latency by model"></p>
+
+<h2>E1 (stem inside a sentence): Q5's equality test cannot see this</h2>
+<p><img src="media/latency_by_model_q4.webp" width="640" height="360"
+   alt="Latency chart from latency_by_model_q4 showing p95"></p>
+
+<h2>E2: the camera's default file name, not a description</h2>
+<p><img src="media/dsc_0042.jpg" width="640" height="360" alt="IMG_4821"></p>
+
+<h2>E3: the alt repeats real text sitting next to the image</h2>
+<p>Quarterly latency fell 18 percent in the last measured window
+   <img src="media/q4-latency.png" width="640" height="360"
+        alt="Quarterly latency fell 18 percent in the last measured window">
+</p>
+
+<h2>A1: a machine token where a sentence belongs</h2>
+<p><img src="media/untitled-1.webp" width="640" height="360"
+   alt="p95-latency-vs-cost-2026"></p>
+
+<h2>clean: a real description</h2>
+<p><img src="media/win-rate.png" width="640" height="360"
+   alt="Win rate by model: the local judge wins 61 percent of rounds"></p>
+
+<h2>clean: figcaption restatement is W129 A2, never E3 here</h2>
+<figure>
+  <img src="media/win-rate-2.png" width="640" height="360"
+       alt="Win rate by model">
+  <figcaption>Win rate by model</figcaption>
+</figure>
+
+<h2>clean: decorative, exempt from every law</h2>
+<p><img src="media/rule.svg" width="2" height="40" alt=""></p>
+
+</body>
+</html>

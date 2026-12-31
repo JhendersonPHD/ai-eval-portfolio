@@ -1,0 +1,40 @@
+[build-system]
+requires = ["setuptools>=68", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kv-slo-bench"
+version = "0.1.0"
+description = "Benchmark TTFT, TPOT, KV-cache pressure, prefix-hit degradation and SLO violations for OpenAI-compatible LLM endpoints or trace logs, with a zero-CDN interactive HTML report. Zero-dependency CLI."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.9"
+keywords = ["llm-serving", "ttft", "tpot", "kv-cache", "slo", "benchmark", "prefix-caching", "openai-compatible"]
+authors = [{ name = "Jonathon Henderson", email = "jonathonhendersonphd@gmail.com" }]
+classifiers = [
+  "Development Status :: 4 - Beta",
+  "Environment :: Console",
+  "Intended Audience :: Developers",
+  "License :: OSI Approved :: MIT License",
+  "Programming Language :: Python :: 3",
+  "Programming Language :: Python :: 3 :: Only",
+  "Topic :: Software Development :: Quality Assurance",
+  "Topic :: Scientific/Engineering :: Artificial Intelligence",
+]
+dependencies = []
+
+[project.urls]
+Homepage = "https://jonathonhendersonphd.com"
+Source = "https://github.com/JhendersonPHD/kv-slo-bench"
+
+[project.scripts]
+kv-slo-bench = "kv_slo_bench.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+kv_slo_bench = ["fixtures/*.jsonl"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

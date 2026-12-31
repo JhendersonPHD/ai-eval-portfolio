@@ -1,0 +1,90 @@
+{
+  "advisories": [],
+  "documents": [
+    {
+      "badge": "1 min read",
+      "code_blocks": 0,
+      "code_words": 0,
+      "headings": 2,
+      "image_seconds": 12,
+      "images": 1,
+      "images_missing_alt": 0,
+      "minutes": 1,
+      "name": "clean_badgeable.md",
+      "prose_words": 231,
+      "seconds_total": 72.26086956521739
+    },
+    {
+      "badge": "0 min read",
+      "code_blocks": 0,
+      "code_words": 0,
+      "headings": 0,
+      "image_seconds": 0,
+      "images": 0,
+      "images_missing_alt": 0,
+      "minutes": 0,
+      "name": "w1_empty.md",
+      "prose_words": 0,
+      "seconds_total": 0.0
+    },
+    {
+      "badge": "0 min read",
+      "code_blocks": 0,
+      "code_words": 0,
+      "headings": 1,
+      "image_seconds": 0,
+      "images": 0,
+      "images_missing_alt": 0,
+      "minutes": 0,
+      "name": "w2_rounds_to_zero.md",
+      "prose_words": 34,
+      "seconds_total": 8.869565217391305
+    },
+    {
+      "badge": "0 min read",
+      "code_blocks": 1,
+      "code_words": 40,
+      "headings": 1,
+      "image_seconds": 0,
+      "images": 0,
+      "images_missing_alt": 0,
+      "minutes": 0,
+      "name": "w3_code_dominated.md",
+      "prose_words": 3,
+      "seconds_total": 11.217391304347826
+    }
+  ],
+  "exit_code": 2,
+  "findings": [
+    {
+      "detail": "0 prose words and 0 code words: a card cannot carry a reading-time badge",
+      "file": "w1_empty.md",
+      "kind": "empty_document",
+      "law": "W1",
+      "line": 0
+    },
+    {
+      "detail": "34 prose word(s) rounds to 8.87s, which would publish a '0 min read' badge",
+      "file": "w2_rounds_to_zero.md",
+      "kind": "badge_rounds_to_zero",
+      "law": "W2",
+      "line": 0
+    },
+    {
+      "detail": "3 prose word(s) rounds to 11.22s, which would publish a '0 min read' badge",
+      "file": "w3_code_dominated.md",
+      "kind": "badge_rounds_to_zero",
+      "law": "W2",
+      "line": 0
+    },
+    {
+      "detail": "40 code word(s) vs 3 prose word(s): the badge describes a document the reader will mostly not read",
+      "file": "w3_code_dominated.md",
+      "kind": "code_dominates_prose",
+      "law": "W3",
+      "line": 0
+    }
+  ],
+  "schema": "l3-portfolio/reading-time-badges/v1",
+  "wpm": 230
+}

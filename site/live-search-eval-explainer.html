@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Live-Search Eval Explainer: Reproducible AI Benchmarks, Explained</title>
+<meta name="description" content="How to read an AI benchmark score without being fooled: accuracy, pass@k, contamination, confidence intervals, and a reproducibility checklist. Grounded in live search, offline and zero-CDN.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/live-search-eval-explainer.html">
+<meta property="og:title" content="Live-Search Eval Explainer: Reproducible AI Benchmarks, Explained">
+<meta property="og:description" content="Accuracy, pass@k, contamination, confidence intervals, and a reproducibility checklist for AI benchmark scores.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/live-search-eval-explainer.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/index.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:type" content="image/png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Live-Search Eval Explainer: Reproducible AI Benchmarks, Explained">
+<meta name="twitter:description" content="Accuracy, pass@k, contamination, confidence intervals, and a reproducibility checklist for AI benchmark scores.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/index.png">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "Live-Search Eval Explainer: Reproducible AI Benchmarks, Explained",
+  "url": "https://jonathonhendersonphd.com/live-search-eval-explainer.html",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/"
+  },
+  "description": "How to read an AI benchmark score without being fooled: accuracy, pass@k, contamination, confidence intervals, and a reproducibility checklist."
+}
+</script>
+<style>
+body{font-family:system-ui,sans-serif;background:#07090e;color:#e8ecf1;margin:0;line-height:1.6}
+main{max-width:820px;margin:0 auto;padding:2rem 1rem}
+nav{padding:1rem;max-width:820px;margin:0 auto}
+nav a{color:#9ecbff;margin-right:1rem}
+h1,h2{color:#fff} a{color:#9ecbff} code{background:#141a24;padding:.1em .35em;border-radius:4px}
+table{border-collapse:collapse;width:100%} th,td{border:1px solid #2a3444;padding:.5rem;text-align:left}
+.skip{position:absolute;left:-9999px} .skip:focus{left:1rem;top:1rem;background:#fff;color:#000;padding:.5rem}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}
+/* W439: scrolling-shadows cue, port of style.css W404 pair (NN/g mobile-tables: indicate h-scroll). #141a24 covers pin local, #33415e shadows pin scroll. */
+.tw{background:linear-gradient(90deg,#141a24 45%,transparent) left/24px 100% no-repeat local,linear-gradient(-90deg,#141a24 45%,transparent) right/24px 100% no-repeat local,linear-gradient(90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) left/24px 100% no-repeat scroll,linear-gradient(-90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) right/24px 100% no-repeat scroll,#141a24}
+.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}
+.exec-summary{max-width:68ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line,#30363d);border-left:3px solid var(--acc,#58a6ff);border-radius:10px;background:var(--panel,#161b22)}.exec-summary{scroll-margin-top:24px}
+.exec-summary h2{margin:0 0 8px;font-size:1.05rem}
+.exec-summary p:first-of-type{font-size:16px;line-height:1.6;margin:0 0 10px}
+.exec-summary ul{margin:0;padding-left:20px;line-height:1.55}
+.exec-summary li{margin-bottom:6px}
+@media (max-width:640px){.exec-summary{padding:12px 14px}.exec-summary h2{font-size:16px}}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to explainer</a>
+<nav aria-label="Primary navigation">
+  <a href="index.html">Home</a>
+  <a href="playground.html">Playground</a>
+  <a href="benchmark-repro-oss-lab.html">Benchmark Repro Lab</a>
+  <a href="live-search-eval-explainer.html" aria-current="page">Eval Explainer</a>
+</nav>
+<main id="main" tabindex="-1">
+<h1>Live-Search Eval Explainer: Reproducible AI Benchmarks, Explained</h1>
+<p>A benchmark score is a claim, not a fact. This page explains the four numbers
+behind most AI-eval headlines — accuracy, pass@k, contamination, and uncertainty —
+and the checklist that separates a reproducible result from a lucky run. It was
+grounded with live searches (deep, scholar, web) on 2026-12-29 and cites its sources
+below; the page itself is offline and zero-CDN.</p>
+
+  <section class="exec-summary" aria-labelledby="exec">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> A benchmark score is a claim, not a fact. Four checks tell a real result from a lucky run: accuracy, pass@k, contamination, and uncertainty. This page breaks down the 4 numbers behind most AI-eval headlines and gives a checklist.</p>
+    <p><strong>What:</strong> a plain guide to reading eval scores, with the traps each metric hides.</p>
+    <ul>
+      <li><strong>Accuracy hides process:</strong> a model that guesses well on choice questions can score like one that reasons.</li>
+      <li><strong>pass@k hides cost:</strong> more tries lift the score without saying what they cost.</li>
+      <li><strong>Contamination and uncertainty:</strong> leaked test items and missing error bars make two scores uncomparable.</li>
+      <li><strong>Provenance:</strong> grounded with live deep, scholar, and web searches on 2026-12-29; the page itself is offline and zero-CDN.</li>
+    </ul>
+    <p><strong>Evidence:</strong> each section below works one metric through a small, checkable example.</p>
+    <p><strong>Boundary:</strong> an explainer, not a benchmark run — no model is scored on this page. Every number is a worked example of the checklist.</p>
+    <p><strong>So what:</strong> you can spot a hollow headline score in a minute, before you trust it or build on it.</p>
+    <p><strong>Next:</strong> Re-run any harness via the <a href="eval-reproduction-guide.html">reproduction guide</a>, or see the <a href="proof-matrix.html">60-second proof matrix</a>.</p></section>
+
+<h2>1. Accuracy: right answers per item</h2>
+<p>Accuracy is the fraction of benchmark items answered correctly. It is simple and
+comparable, but it hides <em>how</em> the answer was produced: a model that guesses
+well on multiple-choice items can score like one that reasons. Always ask what the
+items are (knowledge, math, code, instruction-following) and whether the metric is
+exact-match, judged, or human-rated.</p>
+
+<h2>2. pass@k: at least one success in k tries</h2>
+<p>For code generation, <code>pass@k</code> is the probability that at least one of
+<code>k</code> sampled programs passes the tests. pass@1 measures single-shot skill;
+pass@100 measures searchability — a model can look strong at high <code>k</code> while
+still failing most first attempts. HumanEval (Chen et al., 2021) popularised this
+metric for code models. Compare pass@k only at the same <code>k</code> and the same
+sampling temperature.</p>
+
+<h2>3. Contamination: the test set leaked into training</h2>
+<p>If benchmark questions appeared in training data, the model may be recalling rather
+than reasoning. Live-search results on 2026-12-29 repeatedly flagged contamination as
+the first thing to check in any headline score — including dedicated detectors and
+"contamination-aware" dataset designs. A reproducible eval reports how contamination
+was checked (n-gram overlap, membership probes, or a held-out fresh set) or admits
+it was not.</p>
+
+<h2>4. Uncertainty: a score without an interval is a guess</h2>
+<p>Benchmarks are samples. A 2-point lead on a few hundred items can be noise.
+Quantifying uncertainty in LLM benchmark scores is an active research thread: report
+confidence intervals (bootstrap or Wilson), the item count, and whether the same
+items were used for model selection. If two intervals overlap, the ranking is a tie
+until proven otherwise.</p>
+
+<h2>Reproducibility checklist</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table><caption>Reproducibility checklist</caption>
+<tr><th scope="col">Check</th><th scope="col">What to demand</th></tr>
+<tr><td>Seed &amp; sampling</td><td>Random seed, temperature, top-p, number of samples.</td></tr>
+<tr><td>Prompt &amp; harness</td><td>Exact prompt template and scoring code, versioned.</td></tr>
+<tr><td>Data provenance</td><td>Dataset version/hash and contamination check.</td></tr>
+<tr><td>Uncertainty</td><td>Confidence interval and item count, not just a point score.</td></tr>
+<tr><td>Cost &amp; latency</td><td>Tokens, dollars, and time per item, so gains are comparable.</td></tr>
+</table></div>
+
+<h2>Sources (live search, 2026-12-29)</h2>
+<ul>
+<li><a href="https://arxiv.org/abs/2107.03374">Chen et al. (2021), HumanEval — Codex / pass@k</a></li>
+<li><a href="http://arxiv.org/abs/2503.20786v1">Mobile-MMLU: a mobile intelligence language understanding benchmark</a></li>
+<li><a href="http://arxiv.org/abs/2312.17080v4">MR-GSM8K: meta-reasoning benchmark for large language models</a></li>
+<li><a href="http://arxiv.org/abs/2504.14693v2">Video-MMLU: massive multi-discipline lecture understanding benchmark</a></li>
+<li><a href="https://aclanthology.org/2026.findings-eacl.85">Beyond Accuracy: alignment and error detection across languages (Bi-GSM8K)</a></li>
+</ul>
+<p>Related in this portfolio: <a href="benchmark-repro-oss-lab.html">Benchmark Repro &amp; OSS Parity Lab</a>,
+<a href="index.html">portfolio home</a>, <a href="playground.html">playground</a>.</p>
+</main>
+</body>
+</html>

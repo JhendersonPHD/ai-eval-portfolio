@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Grounding Box Overlay &lt;preview &amp; drilldown&gt;</title>
+<style>
+:root{color-scheme:dark}
+body{font:15px/1.5 system-ui,sans-serif;margin:0 auto;max-width:1000px;
+padding:1.5rem;color:#e6e8ea;background:#0d1117}
+@media (prefers-color-scheme:light){body{color:#1b1f24;background:#fbfbfd}
+.bop-canvas{fill:#ffffff}
+.bop-gt{stroke:#0969da}
+.bop-pred{stroke:#bc4c00}
+.bop-lbl{fill:#1b1f24}}
+h1{font-size:1.4rem;margin:0 0 .25rem}
+.sub{color:#9198a1;margin:0 0 1rem}
+@media (prefers-color-scheme:light){.sub{color:#57606a}}
+h2{font-size:1.05rem;margin:1.4rem 0 .5rem}
+.bop-fig{margin:0 0 1.6rem}
+.bop-canvas{fill:#161b22}
+.bop-gt{fill:none;stroke:#58a6ff;stroke-width:2}
+.bop-pred{fill:none;stroke:#f78166;stroke-width:2;stroke-dasharray:6 4}
+.bop-lbl{fill:#e6e8ea;font:12px system-ui,sans-serif}
+.bop-legend{display:flex;gap:1.2rem;align-items:center;font-size:.85rem;
+color:#9198a1;margin:.4rem 0 1rem}
+.bop-legend svg{width:34px;height:16px}
+table{border-collapse:collapse;width:100%;font-size:.9rem;margin:.4rem 0}
+caption{text-align:left;font-weight:600;padding:.3rem 0;color:inherit}
+th,td{border:1px solid #30363d;padding:.35rem .55rem;text-align:left}
+th{background:#161b22}
+@media (prefers-color-scheme:light){th,td{border-color:#d0d7de}
+th{background:#f0f3f6}}
+td.num{text-align:right;font-variant-numeric:tabular-nums}
+.bop-hit{color:#3fb950;font-weight:600}
+.bop-miss{color:#f85149;font-weight:600}
+footer{margin-top:1.6rem;color:#9198a1;font-size:.8rem;
+border-top:1px solid #30363d;padding-top:.6rem}
+@media (prefers-color-scheme:light){footer{color:#57606a;
+border-top-color:#d0d7de}}
+@media print{body{background:#fff;color:#000}}
+</style>
+</head>
+<body>
+<h1>Grounding Box Overlay &lt;preview &amp; drilldown&gt;</h1>
+<p class="sub">6 objects &middot; 3 frames &middot; mode explicit &middot; mean IoU 0.6224 &middot; 3 matches &middot; v1.0.0</p>
+<div class="bop-legend"><span><svg viewBox="0 0 34 16" role="img" aria-label="ground truth swatch"><rect class="bop-gt" x="1" y="1" width="32" height="14"/></svg> ground truth (solid)</span><span><svg viewBox="0 0 34 16" role="img" aria-label="prediction swatch"><rect class="bop-pred" x="1" y="1" width="32" height="14"/></svg> prediction (dashed)</span></div>
+<figure class="bop-fig"><h2>Frame frm-001 (320&times;240)</h2><svg viewBox="0 0 320 240" role="img" aria-labelledby="bop-t-0 bop-d-0"><title id="bop-t-0">Frame frm-001 — 2 objects</title><desc id="bop-d-0">cat IoU=0.8544 (match); dog IoU=0.3256 (miss)</desc><rect class="bop-canvas" x="0" y="0" width="320" height="240"/><rect class="bop-gt" x="20" y="30" width="80" height="60"/><rect class="bop-pred" x="24" y="33" width="78" height="59"/><text class="bop-lbl" x="24" y="26">cat IoU=0.8544</text><rect class="bop-gt" x="150" y="100" width="120" height="90"/><rect class="bop-pred" x="210" y="110" width="90" height="70"/><text class="bop-lbl" x="154" y="96">dog IoU=0.3256</text></svg><table><caption>Object matches — IoU boundary-inclusive (&ge; 0.5)</caption><tr><th scope="col">Label</th><th scope="col" class="num">IoU</th><th scope="col">Match</th><th scope="col" class="num">Score</th></tr><tr><th scope="row">cat</th><td class="num">0.8544</td><td><span class="bop-hit">match</span></td><td class="num">0.91</td></tr><tr><th scope="row">dog</th><td class="num">0.3256</td><td><span class="bop-miss">miss</span></td><td class="num">0.62</td></tr></table></figure><figure class="bop-fig"><h2>Frame frm-002 (320&times;240)</h2><svg viewBox="0 0 320 240" role="img" aria-labelledby="bop-t-1 bop-d-1"><title id="bop-t-1">Frame frm-002 — 2 objects</title><desc id="bop-d-1">person IoU=0.8906 (match); car no-pred</desc><rect class="bop-canvas" x="0" y="0" width="320" height="240"/><rect class="bop-gt" x="10" y="10" width="40" height="50"/><rect class="bop-pred" x="12" y="11" width="39" height="48"/><text class="bop-lbl" x="14" y="24">person IoU=0.8906</text><rect class="bop-gt" x="200" y="150" width="100" height="70"/><text class="bop-lbl" x="204" y="146">car</text></svg><table><caption>Object matches — IoU boundary-inclusive (&ge; 0.5)</caption><tr><th scope="col">Label</th><th scope="col" class="num">IoU</th><th scope="col">Match</th><th scope="col" class="num">Score</th></tr><tr><th scope="row">person</th><td class="num">0.8906</td><td><span class="bop-hit">match</span></td><td class="num">0.88</td></tr><tr><th scope="row">car</th><td>no pred</td><td>—</td><td class="num">—</td></tr></table></figure><figure class="bop-fig"><h2>Frame frm-003 (640&times;480)</h2><svg viewBox="0 0 640 480" role="img" aria-labelledby="bop-t-2 bop-d-2"><title id="bop-t-2">Frame frm-003 — 2 objects</title><desc id="bop-d-2">cat &lt;b&gt;&amp; IoU=0.1429 (miss); dog IoU=0.8983 (match)</desc><rect class="bop-canvas" x="0" y="0" width="640" height="480"/><rect class="bop-gt" x="0" y="0" width="320" height="240"/><rect class="bop-pred" x="160" y="120" width="320" height="240"/><text class="bop-lbl" x="4" y="14">cat &lt;b&gt;&amp; IoU=0.1429</text><rect class="bop-gt" x="10" y="400" width="100" height="60"/><rect class="bop-pred" x="10" y="402" width="98" height="55"/><text class="bop-lbl" x="14" y="396">dog IoU=0.8983</text></svg><table><caption>Object matches — IoU boundary-inclusive (&ge; 0.5)</caption><tr><th scope="col">Label</th><th scope="col" class="num">IoU</th><th scope="col">Match</th><th scope="col" class="num">Score</th></tr><tr><th scope="row">cat &lt;b&gt;&amp;</th><td class="num">0.1429</td><td><span class="bop-miss">miss</span></td><td class="num">0.50</td></tr><tr><th scope="row">dog</th><td class="num">0.8983</td><td><span class="bop-hit">match</span></td><td class="num">0.77</td></tr></table></figure>
+<footer>schema l3-portfolio/bbox-overlay-preview/v1 &middot; deterministic output (no clock, no
+paths) &middot; zero-CDN single file</footer>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>rel=noopener DIRTY — every law fires</title>
+</head><body>
+
+<!-- R1 fail-open: browser keeps rel="opener" (FIRST); W107's dict reads the
+     last rel="noopener" and reports the anchor SAFE. Live vector. -->
+<p><a href="https://third-party.example/path" target="_blank" rel="opener" rel="noopener">Docs</a></p>
+
+<!-- R1 false positive: browser severs opener (rel="noopener" FIRST); the
+     dict-last read sees only nofollow and W107 fires N1 on a guarded page. -->
+<p><a href="https://partner.example/site" target="_blank" rel="noopener noreferrer" rel="nofollow">Partner</a></p>
+
+<!-- R2: control-level formtarget _blank; W107 N5 only reads <form target>,
+     and rel cannot be declared on <button>. No enclosing form at all. -->
+<button type="submit" formaction="https://ext.example/api" formtarget="_blank">Submit to third party</button>
+
+<!-- R2: named formtarget reuses an EXISTING auxiliary context — no opener
+     reset on reuse even where engines honour the fresh-context rule. -->
+<form action="/local" method="post">
+  <input type="submit" value="Open in shared window" formtarget="sharedpay">
+  <!-- counterexample: _self is inert -> counted, never fired -->
+  <input type="submit" value="Same tab" formtarget="_self">
+</form>
+
+<!-- R3: window.open with no noopener feature string (anchor implicit default
+     never covers window.open). -->
+<a href="#" onclick="window.open('https://popup.example'); return false">Popup</a>
+
+<!-- R3 via ENTITY ENCODING: raw-line JS scanners see the bytes
+     "&#x77;indow.open" and walk past; html.parser delivers it decoded. -->
+<button type="button" onclick="&#x77;indow.open('https://encoded.example')">Encoded popup</button>
+
+<!-- R3: handler assigns a _blank context target, no safe token anywhere. -->
+<a href="#" onclick="document.querySelector('.ext').target = '_blank'">Delegated</a>
+
+<!-- R4: rel guard on elements that read no rel keyword. -->
+<span rel="noreferrer">badge</span>
+<iframe src="https://embed.example" rel="noopener" title="embed"></iframe>
+
+<!-- Counterexamples that must stay silent: W107's own N1 on a clean
+     unguarded anchor (not re-fired here — no shadowing), and a valid
+     guarded anchor. -->
+<a href="https://bare.example" target="_blank">unguarded — W107 N1 territory</a>
+<a href="https://safe.example" target="_blank" rel="noopener">guarded</a>
+
+</body></html>

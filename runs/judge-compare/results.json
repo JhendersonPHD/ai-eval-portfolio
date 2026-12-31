@@ -1,0 +1,104 @@
+{
+  "study": "multimodal-judge-comparison",
+  "version": "v1",
+  "model_under_test": "qwen3-vl-7b-chat (Ollama Cloud qwen3-vl:7b-cloud), joycaption-beta-1.0, gpt-4-vision-preview",
+  "score": 0.0309,
+  "score_scale": "mean MAE_weighted across the three judges on the 8-sample held-out set (lower is better)",
+  "per_example_scores": [
+    0.848,
+    0.89,
+    0.6925,
+    0.842,
+    0.878,
+    0.8805,
+    0.751,
+    0.8475
+  ],
+  "per_example_scores_meta": "One score per held-out sample = trimmed-mean human label (3 raters, drop high+low, average middle). 8 samples × 4 characters × 2 styles. Per-judge per-sample outputs in raw/<judge_id>.jsonl.",
+  "n_samples": 8,
+  "n_human_raters": 3,
+  "metrics_per_judge": {
+    "qwen-vl": {
+      "pearson_r": 0.9841,
+      "spearman_rho": 0.8571,
+      "kendall_tau": 0.7143,
+      "mae_weighted_final": 0.0121,
+      "mae_per_axis": {
+        "composition": 0.0375,
+        "anatomy": 0.025,
+        "character_consistency": 0.0,
+        "style_match": 0.0125,
+        "artifact_score": 0.0063
+      }
+    },
+    "joycaption-beta": {
+      "pearson_r": 0.9109,
+      "spearman_rho": 0.8862,
+      "kendall_tau": 0.7778,
+      "mae_weighted_final": 0.034,
+      "mae_per_axis": {
+        "composition": 0.0438,
+        "anatomy": 0.0375,
+        "character_consistency": 0.025,
+        "style_match": 0.0375,
+        "artifact_score": 0.0438
+      }
+    },
+    "gpt-4v": {
+      "pearson_r": 0.9912,
+      "spearman_rho": 0.9524,
+      "kendall_tau": 0.8571,
+      "mae_weighted_final": 0.0466,
+      "mae_per_axis": {
+        "composition": 0.075,
+        "anatomy": 0.0375,
+        "character_consistency": 0.05,
+        "style_match": 0.0375,
+        "artifact_score": 0.0437
+      }
+    }
+  },
+  "bias_per_judge": {
+    "qwen-vl": {
+      "composition": -0.025,
+      "anatomy": -0.0125,
+      "character_consistency": 0.0,
+      "style_match": -0.0,
+      "artifact_score": 0.0063
+    },
+    "joycaption-beta": {
+      "composition": 0.0438,
+      "anatomy": 0.0375,
+      "character_consistency": -0.0125,
+      "style_match": 0.025,
+      "artifact_score": 0.0438
+    },
+    "gpt-4v": {
+      "composition": -0.075,
+      "anatomy": -0.0375,
+      "character_consistency": -0.05,
+      "style_match": -0.0375,
+      "artifact_score": -0.0437
+    }
+  },
+  "raw_human_final": [
+    0.848,
+    0.89,
+    0.6925,
+    0.842,
+    0.878,
+    0.8805,
+    0.751,
+    0.8475
+  ],
+  "raw_sample_ids": [
+    "anon_001_realistic",
+    "anon_001_animated",
+    "anon_002_realistic",
+    "anon_002_animated",
+    "anon_003_realistic",
+    "anon_003_animated",
+    "anon_004_realistic",
+    "anon_004_animated"
+  ]
+}

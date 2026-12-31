@@ -1,0 +1,22 @@
+{
+  "title": "navigate tool drift — v2 | breaking",
+  "baseline": {
+    "name": "browser_navigate",
+    "properties": {
+      "url": {"type": "string", "description": "target URL"},
+      "frame": {"type": "string", "description": "frame name"},
+      "timeout": {"type": "number", "default": 30}
+    },
+    "required": ["url"]
+  },
+  "candidate": {
+    "name": "browser_navigate",
+    "properties": {
+      "url": {"type": "string"},
+      "timeout": {"type": "integer"},
+      "viewport": {"type": "object"},
+      "wait": {"type": "string"}
+    },
+    "required": ["url", "viewport"]
+  }
+}

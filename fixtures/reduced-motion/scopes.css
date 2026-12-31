@@ -1,0 +1,42 @@
+/* scopes.css — advisory-only faults.
+ *
+ * Expected: A2 (bare media form), A5 (fallback gated on print),
+ * A6 (keyframes name differs only in case), A7 (the 0.01ms collapse idiom).
+ * No findings: every animation in this file is neutralised by a reduce rule.
+ */
+
+@keyframes Fade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.a {
+  animation: fade 1s linear;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a {
+    animation: none;
+  }
+}
+
+/* A2: the bare form is legal and equivalent to `: reduce`. */
+@media (prefers-reduced-motion) {
+  .b {
+    animation: none;
+  }
+}
+
+/* A5: a fallback gated on print, where motion is rarely the problem. */
+@media (prefers-reduced-motion: reduce) and (print) {
+  .c {
+    transition: none;
+  }
+}
+
+/* A7: the collapse idiom Chrome warns against applying globally. */
+@media (prefers-reduced-motion: reduce) {
+  .d {
+    animation-duration: 0.01ms !important;
+  }
+}

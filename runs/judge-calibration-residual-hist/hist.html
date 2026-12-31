@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Judge calibration residual histogram (wave 134 dogfood)</title>
+<style>
+
+:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;
+--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;
+--warn:#fb7185;}
+*{box-sizing:border-box;}
+body{margin:0;padding:28px 18px 48px;background:var(--bg);color:var(--text);
+font:15px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;}
+main{max-width:940px;margin:0 auto;}
+h1{font-size:1.5rem;margin:0 0 6px;letter-spacing:.2px;}
+.ls-sub{color:var(--muted);font-size:.86rem;margin:0 0 10px;}
+code{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.86em;
+background:rgba(148,163,184,.12);padding:1px 5px;border-radius:4px;}
+.ls-badge{display:inline-block;padding:3px 10px;border-radius:999px;
+font-size:.78rem;font-weight:700;letter-spacing:.6px;vertical-align:2px;}
+.ls-badge-pass{background:rgba(56,189,248,.16);color:var(--pass);
+border:1px solid rgba(56,189,248,.4);}
+.ls-badge-breach{background:rgba(251,113,133,.16);color:var(--warn);
+border:1px solid rgba(251,113,133,.4);}
+figure{margin:18px 0;padding:14px;background:var(--card);
+border:1px solid var(--line);border-radius:12px;}
+figcaption{color:var(--muted);font-size:.8rem;margin-top:8px;}
+svg{display:block;max-width:100%;height:auto;}
+.jh-bar-ok{fill:var(--pass);}
+.jh-bar-over{fill:var(--warn);}
+.jh-bar-mix{fill:var(--obsidian);}
+.jh-axis{stroke:rgba(148, 163, 184, 0.16);stroke-width:1;}
+.jh-zero{stroke:var(--obsidian);stroke-width:1.5;stroke-dasharray:4 3;}
+.jh-count{fill:var(--text);font-size:12px;font-weight:700;text-anchor:middle;}
+.jh-lbl{fill:var(--muted);font-size:11px;text-anchor:middle;}
+.jh-axlbl{fill:var(--dim);font-size:11px;}
+table{border-collapse:collapse;width:100%;margin:16px 0;
+background:var(--card);border:1px solid var(--line);border-radius:10px;
+overflow:hidden;}
+caption{caption-side:top;text-align:left;color:var(--muted);font-size:.8rem;
+padding:10px 12px;}
+th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;
+font-size:.86rem;}
+th{color:var(--muted);font-weight:600;background:rgba(148,163,184,.06);}
+td{font-variant-numeric:tabular-nums;}
+tr:last-child td{border-bottom:none;}
+dl.jh-stats{display:grid;grid-template-columns:max-content 1fr;gap:4px 16px;
+margin:14px 0;padding:14px;background:var(--card);border:1px solid
+var(--line);border-radius:10px;font-size:.88rem;}
+dt.jh-stats{color:var(--muted);}
+dd.jh-stats{margin:0;font-variant-numeric:tabular-nums;}
+section.jh-findings ul{margin:6px 0;padding-left:20px;color:var(--muted);
+font-size:.86rem;}
+p.jh-notes{color:var(--dim);font-size:.78rem;margin-top:22px;}
+
+</style>
+</head>
+<body>
+<main>
+<h1>Judge calibration residual histogram (wave 134 dogfood)</h1>
+<p class="ls-sub">Source: <code>tools/judge_calibration_residual_example.csv</code> -- 13 data row(s), 11 scored. Schema <code>l3-portfolio/judge-calibration-residual-hist/v1</code>.</p>
+<p><span class="ls-badge ls-badge-breach">BREACH</span> |bias| 0.5 vs tolerance 0.5: ok; disagreement share 36.4% vs tolerance 25.0%: OVER</p>
+<p class="ls-sub">Provenance columns present: <code>judge_model</code>, <code>rubric_version</code>, <code>run_id</code>. Absent: <em>none</em>. Ignored columns: <em>none</em>. A residual compares two scores of the SAME item, so a pair scored by two different judges is two rows, not one.</p>
+<figure class="jh-fig">
+<svg role="img" aria-labelledby="jh-t jh-d" viewBox="0 0 860 284" width="860" height="284" xmlns="http://www.w3.org/2000/svg">
+<title id="jh-t">Judge calibration residual histogram</title>
+<desc id="jh-d">One vertical bar per residual bin. Bar height is the number of items whose judge score minus human score falls in that bin. Bins are anchored at zero. Bar colour states the bin against the disagreement tolerance: blue = entirely inside it, violet = straddles the boundary, rose = entirely outside it. Every bar is labelled with its bin range and count in text.</desc>
+<g><title>[-2,-1): 1 item(s), bin width 1, straddles the ±1 disagreement tolerance</title>
+<rect class="jh-bar-mix" x="211" y="163.3" width="72" height="66.7" rx="2"/>
+<text class="jh-count" x="247" y="157.3">1</text>
+<text class="jh-lbl" x="247" y="246">[-2,-1)</text>
+</g>
+<g><title>[-1,0): 3 item(s), bin width 1, inside the ±1 disagreement tolerance</title>
+<rect class="jh-bar-ok" x="291" y="30.0" width="72" height="200.0" rx="2"/>
+<text class="jh-count" x="327" y="24.0">3</text>
+<text class="jh-lbl" x="327" y="246">[-1,0)</text>
+</g>
+<g><title>[0,1): 2 item(s), bin width 1, inside the ±1 disagreement tolerance</title>
+<rect class="jh-bar-ok" x="371" y="96.69999999999999" width="72" height="133.3" rx="2"/>
+<text class="jh-count" x="407" y="90.69999999999999">2</text>
+<text class="jh-lbl" x="407" y="246">[0,1)</text>
+</g>
+<g><title>[1,2): 2 item(s), bin width 1, straddles the ±1 disagreement tolerance</title>
+<rect class="jh-bar-mix" x="451" y="96.69999999999999" width="72" height="133.3" rx="2"/>
+<text class="jh-count" x="487" y="90.69999999999999">2</text>
+<text class="jh-lbl" x="487" y="246">[1,2)</text>
+</g>
+<g><title>[2,3): 2 item(s), bin width 1, outside the ±1 disagreement tolerance</title>
+<rect class="jh-bar-over" x="531" y="96.69999999999999" width="72" height="133.3" rx="2"/>
+<text class="jh-count" x="567" y="90.69999999999999">2</text>
+<text class="jh-lbl" x="567" y="246">[2,3)</text>
+</g>
+<g><title>[3,4]: 1 item(s), bin width 1, outside the ±1 disagreement tolerance</title>
+<rect class="jh-bar-over" x="611" y="163.3" width="72" height="66.7" rx="2"/>
+<text class="jh-count" x="647" y="157.3">1</text>
+<text class="jh-lbl" x="647" y="246">[3,4]</text>
+</g>
+<line class="jh-zero" x1="367" y1="24" x2="367" y2="230"/>
+<line class="jh-axis" x1="52" y1="230" x2="842" y2="230"/>
+<text class="jh-axlbl" x="52" y="18">count (max 3)</text>
+<text class="jh-axlbl" x="52" y="264">residual = judge_score - human_score; positive means the judge scored HIGHER than the human</text>
+</svg>
+<figcaption>Bar height = items per residual bin on a shared count scale; the dashed line marks residual zero. Bar colour: blue = inside the disagreement tolerance, violet = straddles it, rose = outside it. Empty bins still draw, so a gap in the distribution is visible rather than hidden.</figcaption>
+</figure>
+<dl class="jh-stats">
+<dt>items scored</dt><dd>11</dd>
+<dt>scale</dt><dd>1..5</dd>
+<dt>bin width</dt><dd>1 (anchored at zero)</dd>
+<dt>bias (mean residual)</dt><dd>0.5</dd>
+<dt>median residual</dt><dd>0</dd>
+<dt>MAE (mean |residual|)</dt><dd>1.4</dd>
+<dt>largest |residual|</dt><dd>4 (it-08, judge_model=glm-judge, rubric_version=r…)</dd>
+<dt>disagreements (|residual| &gt; 1)</dt><dd>4 of 11 (36.4%)</dd>
+<dt>tolerances</dt><dd>|bias| <= 0.5, share <= 25.0%</dd>
+</dl><table>
+<caption>Residual bins -- the same numbers as the chart, as text. Shares are of the rendered items and are HALF-UP at one decimal place.</caption>
+<thead><tr>
+<th scope="col">bin</th>
+<th scope="col">count</th>
+<th scope="col">share of items</th>
+<th scope="col">tolerance</th>
+</tr></thead><tbody>
+<tr><td>[-2,-1)</td><td>1</td><td>9.1%</td><td>straddles ±1</td></tr>
+<tr><td>[-1,0)</td><td>3</td><td>27.3%</td><td>inside ±1</td></tr>
+<tr><td>[0,1)</td><td>2</td><td>18.2%</td><td>inside ±1</td></tr>
+<tr><td>[1,2)</td><td>2</td><td>18.2%</td><td>straddles ±1</td></tr>
+<tr><td>[2,3)</td><td>2</td><td>18.2%</td><td>outside ±1</td></tr>
+<tr><td>[3,4]</td><td>1</td><td>9.1%</td><td>outside ±1</td></tr>
+</tbody></table>
+<section class="jh-findings">
+<h2>Findings</h2>
+<ul>
+<li>row 11: <code>duplicate_item</code></li>
+<li>row 12: <code>off_scale</code></li>
+<li>row 13: <code>bad_number</code></li>
+</ul>
+</section>
+<p class="jh-notes">
+Laws: residual is <code>judge_score - human_score</code> in exact <code>Fraction</code> arithmetic, so POSITIVE means the judge scored HIGHER than the human; bins are anchored at zero and span the observed range, a residual on a bin boundary belongs to the UPPER bin and the topmost bin is closed; empty bins still render; bias is the MEAN residual and the median is reported beside it because they disagree under skew; MAE is the mean of <code>|residual|</code>; display is HALF-UP at one decimal place; duplicates keep the first occurrence; the verdict names BOTH tolerances with their measured values; generator <code>judge_calibration_residual_hist_html</code>; no clock, no randomness, no JavaScript, no CDN. Scope: judge-vs-human calibration on these pairs only -- not inter-annotator agreement among humans, and not rank order.
+</p>
+</main>
+</body>
+</html>

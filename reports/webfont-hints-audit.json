@@ -1,0 +1,41 @@
+{
+  "schema": "l3-portfolio/webfont-hints/v1",
+  "census": {
+    "font_preloads_seen": 2,
+    "fontface_blocks_seen": 3,
+    "fontface_display_declared": 2
+  },
+  "findings": [
+    {
+      "law": "font_preload_missing_crossorigin",
+      "line": 14,
+      "detail": "<link rel=preload as=font href=\"https://fonts.example.com/heading.woff2\"> has no crossorigin attribute; the preload (no-cors) and the CSS fetch (cors) are different CORS modes, so the font downloads twice"
+    },
+    {
+      "law": "fontface_display_non_swap",
+      "line": 28,
+      "detail": "@font-face for \"Display Web\" declares font-display: block; swap / optional / fallback show fallback text immediately instead of FOIT"
+    },
+    {
+      "law": "fontface_missing_font_display",
+      "line": 21,
+      "detail": "@font-face for \"Heading Web\" declares no font-display; the UA default (auto) gives FOIT - invisible text until the font loads (up to ~3s)"
+    }
+  ],
+  "advisories": [
+    {
+      "law": "font_preload_missing_type",
+      "line": 14,
+      "detail": "<link rel=preload as=font href=\"https://fonts.example.com/heading.woff2\"> has no type attribute; add type=\"font/woff2\" so the browser does not have to guess the media type"
+    }
+  ],
+  "by_law": {
+    "font_preload_missing_crossorigin": 1,
+    "fontface_display_non_swap": 1,
+    "fontface_missing_font_display": 1
+  },
+  "by_code": {
+    "font_preload_missing_type": 1
+  },
+  "rc": 1
+}

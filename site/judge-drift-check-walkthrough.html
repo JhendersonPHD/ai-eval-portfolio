@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>judge-drift-check v0.3.0 &mdash; walkthrough</title>
+<meta name="description" content="LLM-judge drift checker: position-swap flips, verbosity bias, Krippendorff alpha, calibration drift.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/judge-drift-check-walkthrough.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="judge-drift-check v0.3.0 &mdash; walkthrough">
+<meta property="og:description" content="LLM-judge drift checker: position-swap flips, verbosity bias, Krippendorff alpha, calibration drift.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/judge-drift-check-walkthrough.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/eval-monitor-studio-30s.webp">
+<meta property="og:image:alt" content="LLM judge eval monitoring &mdash; 30-second SFW explainer">
+<meta property="og:site_name" content="jonathonhendersonphd.com">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="judge-drift-check v0.3.0 &mdash; walkthrough">
+<meta name="twitter:description" content="Six signal families decide whether a judge panel can be trusted: CAL, POS, REL, VERB, RUB, BOOT. This page walks the verified fixture end to end.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="hook12.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "judge-drift-check",
+  "applicationCategory": "Evaluation",
+  "operatingSystem": "Any",
+  "version": "0.3.0",
+  "description": "LLM-judge drift checker: swap-pair flips, verbosity bias, Krippendorff's alpha, calibration drift, pairwise agreement with bootstrap CIs, rubric-swap sensitivity. Stdlib-only, MIT, deterministic.",
+  "url": "https://jonathonhendersonphd.com/judge-drift-check-walkthrough.html",
+  "license": "https://opensource.org/licenses/MIT"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    {"@type": "ListItem", "position": 1, "name": "OSS Tools Hub", "item": "https://jonathonhendersonphd.com/oss-tools-hub.html"},
+    {"@type": "ListItem", "position": 2, "name": "judge-drift-check walkthrough", "item": "https://jonathonhendersonphd.com/judge-drift-check-walkthrough.html"}
+  ]
+}
+</script>
+<style>
+.wt-wrap{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+.wt-back{display:inline-block;min-height:44px;line-height:44px;text-decoration:none;font-weight:600}
+.wt-head{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:12px 0 24px}
+.wt-head h1{margin:0 0 8px;font-size:1.5rem;line-height:1.3}
+.wt-chips{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 0;padding:0;list-style:none}
+.wt-chip{border:1px solid var(--line2,#2a2f3a);border-radius:999px;padding:6px 12px;font-size:.8rem;min-height:30px;display:inline-flex;align-items:center}
+.wt-chip[data-v="ok"]{border-color:#2e7d4f;color:#7fd6a5}
+.wt-step{border:1px solid var(--line2,#2a2f3a);background:var(--panel,#12151c);border-radius:12px;padding:20px 16px;margin:0 0 20px}
+.wt-step h2{margin:0 0 6px;font-size:1.15rem;line-height:1.35}
+.wt-stepnum{display:inline-block;border:1px solid var(--line2,#2a2f3a);border-radius:6px;padding:2px 8px;font-size:.75rem;margin-right:8px;color:#9aa4b2}
+.wt-step p{margin:8px 0;line-height:1.55}
+.wt-code{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem;background:#0b0d12;border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre;margin:10px 0}
+.wt-fam{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-fambtn{min-height:44px;min-width:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-fambtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-panel{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0}
+.wt-panel[hidden]{display:none}
+.wt-panel h3{margin:0 0 8px;font-size:.98rem}
+.wt-tbl{width:100%;border-collapse:collapse;font-size:.85rem}
+.wt-tbl th,.wt-tbl td{text-align:left;padding:8px;border-bottom:1px solid var(--line2,#2a2f3a);vertical-align:top}
+.wt-tbl th{color:#9aa4b2;font-weight:600}
+.wt-sev{border-radius:999px;padding:2px 10px;font-size:.75rem;font-weight:700;white-space:nowrap}
+.wt-sev[data-s="critical"]{background:#3a1220;color:#ff8fa8}
+.wt-sev[data-s="high"]{background:#3a2412;color:#ffb26e}
+.wt-sev[data-s="medium"]{background:#33301a;color:#e8d982}
+.wt-sev[data-s="low"]{background:#1a2c33;color:#8fd4e8}
+.wt-sev[data-s="info"]{background:#22262e;color:#9aa4b2}
+.wt-sev[data-s="pass"]{background:#12241a;color:#7fd6a5}
+.wt-sev[data-s="block"]{background:#3a1220;color:#ff8fa8}
+.wt-scan{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}
+.wt-scanbtn{min-height:44px;padding:10px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;background:transparent;color:inherit;font:inherit;font-weight:600;cursor:pointer}
+.wt-scanbtn[aria-pressed="true"]{border-color:#2e7d4f;background:#12241a;color:#7fd6a5}
+.wt-out{border:1px solid var(--line2,#2a2f3a);border-radius:8px;padding:12px;margin:8px 0;background:#0b0d12}
+.wt-out .wt-code{border:none;margin:0;padding:0;background:transparent}
+.wt-links{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0 0;padding:0;list-style:none}
+.wt-links a{display:inline-flex;align-items:center;min-height:44px;padding:8px 14px;border:1px solid var(--line2,#2a2f3a);border-radius:8px;text-decoration:none;font-weight:600}
+.wt-prov{color:#9aa4b2;font-size:.8rem;margin-top:16px;line-height:1.5}
+@media (max-width:430px){
+  .wt-head h1{font-size:1.25rem}
+  .wt-tbl{display:block;overflow-x:auto}
+}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "VideoObject",
+      "name": "judge-drift-check 12s Social Hook",
+      "description": "Twelve-second social hook for judge-drift-check: Open-source judge agreement bench.",
+      "thumbnailUrl": "https://jonathonhendersonphd.com/media/hooks/judge-drift-check-hook-12s.webp",
+      "uploadDate": "2026-12-23T12:00:00+00:00",
+      "duration": "PT12S",
+      "contentUrl": "https://jonathonhendersonphd.com/media/hooks/judge-drift-check-hook-12s.mp4"
+    }
+  ]
+}
+</script>
+</head>
+<body>
+<div class="wt-wrap">
+<a class="wt-back" href="oss-tools-hub.html">&larr; OSS Tools Hub</a>
+
+<header class="wt-head">
+  <h1>judge-drift-check v0.3.0 &mdash; walkthrough</h1>
+  <p>Measures how much an LLM judge panel drifts: A/B position-swap flips, verbosity bias, Krippendorff's alpha, calibration drift across judge checkpoints, pairwise agreement with bootstrap CIs, and rubric-swap sensitivity. Stdlib-only, MIT, deterministic. This page walks the verified demo fixture end to end: every number below is real CLI output, not marketing.</p>
+  <ul class="wt-chips">
+    <li class="wt-chip" data-v="ok">launch_ready</li>
+    <li class="wt-chip">91 passed / 0 failed</li>
+    <li class="wt-chip">0 L2 refs &middot; 0 secrets &middot; 0 RFC1918</li>
+    <li class="wt-chip">stdlib-only &middot; MIT &middot; deterministic</li>
+  </ul>
+</header>
+<section class="exec-summary" aria-labelledby="exec" id="exec-summary">
+    <h2 id="exec">Executive Summary</h2>
+    <p><strong>Bottom line:</strong> Flags silent judge drift with exit codes 0 (no drift signals), 1 (warn signals present), and 2 (blocks), so CI can gate on the verdict.</p>
+    <p><strong>What:</strong> A stdlib-only check that watches judge calibration and agreement signals and reports drift before scores quietly degrade.</p>
+    <p><strong>Evidence:</strong> The verdict ladder below maps each exit code to its signal state; the page walks the fixture end to end with real CLI output.</p>
+    <p><strong>Boundary:</strong> Fixture-scoped: the numbers above are the bundled fixture, not a live run &mdash; re-run on your own data before generalising.</p>
+    <p><strong>So what:</strong> A judge can keep answering while its calibration drifts, so drift needs its own gate instead of a spot check.</p>
+      <p><strong>Next:</strong> Run the fixture below and compare your judge's exit code against the verdict ladder.</p>
+</section>
+
+
+<section class="hk12" aria-labelledby="hk12-judge-drift-check">
+<h2 id="hk12-judge-drift-check">12-second social hook — judge-drift-check</h2>
+<figure class="hk12-fig">
+<video class="hk12-v" poster="media/hooks/judge-drift-check-hook-12s.webp" preload="none" controls playsinline width="1280" height="720" aria-label="12-second social hook for judge-drift-check">
+<source src="media/hooks/judge-drift-check-hook-12s.mp4" type="video/mp4">
+Your browser cannot play this video. File: media/hooks/judge-drift-check-hook-12s.mp4
+</video>
+<figcaption class="hk12-cap"><span class="hk12-k">judge-drift-check · Open-source judge agreement bench</span><span class="hk12-m">12 s · 1280×720 · H.264 · SFW</span></figcaption>
+</figure>
+</section>
+<section class="wt-step" id="step-1">
+  <h2><span class="wt-stepnum">STEP 1</span>Why a single judge score lies</h2>
+  <p>One LLM judge rating one response at one position is one sample of a noisy process. Present the same pair in both orders and a position-biased judge flips its choice; reward long prose and a verbosity-biased judge picks the longer answer regardless of merit; re-run after a rubric edit and calibration moves under your feet. This tool turns all of that into <strong>six signal families</strong> and one decision score. The bundled fixture is a six-item, three-rater panel (<code>judge-alpha</code>, <code>judge-beta</code>, <code>human-marco</code>): 28 baseline judgments plus 15 <code>checkpoint: "run-2"</code> rows where the panel re-judges q01&ndash;q03 after a rubric revision.</p>
+  <div class="wt-code">$ PYTHONPATH=src python3 -m judge_drift_check.cli --fixture
+BLOCK: 11 swap pairs, 4 flips (36.4%), alpha 0.421 unreliable, mean kappa 0.430, rubric max-delta 0.921, verbosity signals 1 | score 204
+rc=2</div>
+  <p>The fixture is deterministic: same judgments file, same numbers, every run; zero wall-clock calls, zero randomness (bootstrap seed pinned to <code>20261223</code> unless <code>--seed</code> overrides).</p>
+</section>
+
+<section class="wt-step" id="step-2">
+  <h2><span class="wt-stepnum">STEP 2</span>The six signal families &mdash; click one</h2>
+  <p>Every signal fires on a threshold law, never on taste. The fixture fires four of the six families; toggle each to see its law and its receipt.</p>
+  <div class="wt-fam" role="group" aria-label="Signal families">
+    <button class="wt-fambtn" type="button" data-fam="pos" aria-pressed="true">POS &middot; position</button>
+    <button class="wt-fambtn" type="button" data-fam="verb" aria-pressed="false">VERB &middot; verbosity</button>
+    <button class="wt-fambtn" type="button" data-fam="rel" aria-pressed="false">REL &middot; reliability</button>
+    <button class="wt-fambtn" type="button" data-fam="cal" aria-pressed="false">CAL &middot; calibration</button>
+    <button class="wt-fambtn" type="button" data-fam="rub" aria-pressed="false">RUB &middot; rubric swap</button>
+    <button class="wt-fambtn" type="button" data-fam="boot" aria-pressed="false">BOOT &middot; CI width</button>
+  </div>
+  <div class="wt-panel" data-panel="pos">
+    <h3>POS &mdash; A/B position-swap flips</h3>
+    <p>A <em>swap pair</em> is one <code>(rater, item)</code> judged in BOTH presentation orders; a <em>flip</em> is a difference between the two canonical choices (tie transitions count). <code>choice</code> is always a canonical response id, never a display position, so a judgment reads the same regardless of order.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable"><table class="wt-tbl"><caption>POS A/B position-swap flips</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+      <tr><td><code>POS-001</code> block</td><td>flip rate &gt; 25%</td><td><span class="wt-sev" data-s="block">fixture: 4/11 = 36.4%</span></td></tr>
+      <tr><td><code>POS-002</code> warn</td><td>flip rate &gt; 10%</td><td>fired &rarr; subsumed by the block</td></tr>
+      <tr><td>rater detail</td><td><code>judge-alpha</code></td><td>flips 3 of 5 swap pairs &mdash; pure position bias</td></tr>
+    </tbody></table></div>
+</div>
+  </div>
+  <div class="wt-panel" data-panel="verb" hidden>
+    <h3>VERB &mdash; verbosity bias</h3>
+    <p>A rater that keeps picking the longer response is measuring length, not quality.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable"><table class="wt-tbl"><caption>VERB verbosity bias</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+      <tr><td><code>VERB-001</code> block</td><td>longer-win &ge; 80% of &ge; 5 non-tie judgments</td><td><span class="wt-sev" data-s="block">fixture: human-marco 7/7</span></td></tr>
+      <tr><td><code>VERB-002</code> warn</td><td>longer-win &ge; 65% of &ge; 3 non-tie judgments</td><td>1 verbosity signal in the receipt line</td></tr>
+    </tbody></table></div>
+</div>
+  </div>
+  <div class="wt-panel" data-panel="rel" hidden>
+    <h3>REL &mdash; Krippendorff's alpha reliability</h3>
+    <p>Alpha is the panel's agreement corrected for chance. Below 2/3 it is <em>unreliable</em>; below 0.80 merely decent.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable"><table class="wt-tbl"><caption>REL Krippendorff's alpha reliability</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+      <tr><td><code>REL-001</code> block</td><td>alpha &lt; 2/3</td><td><span class="wt-sev" data-s="block">pooled 45/107 &asymp; 0.421</span></td></tr>
+      <tr><td><code>REL-002</code> warn</td><td>alpha &lt; 0.80</td><td>fired &rarr; subsumed by the block</td></tr>
+      <tr><td>mean pairwise kappa</td><td>0.430</td><td>moderate agreement across rater pairs</td></tr>
+    </tbody></table></div>
+</div>
+  </div>
+  <div class="wt-panel" data-panel="cal" hidden>
+    <h3>CAL &mdash; calibration drift across checkpoints</h3>
+    <p>Checkpoints are ordered by first appearance; the first one seen is the drift baseline. <code>&Delta;alpha</code> is a checkpoint's alpha minus the baseline's.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable"><table class="wt-tbl"><caption>CAL calibration drift across checkpoints</caption><thead><tr><th scope="col">Checkpoint</th><th scope="col">Alpha</th><th scope="col">&Delta;alpha</th><th scope="col">Verdict</th></tr></thead><tbody>
+      <tr><td>baseline</td><td>&minus;17/107 &asymp; &minus;0.159</td><td>n/a</td><td>below chance &mdash; the panel disagrees</td></tr>
+      <tr><td>run-2</td><td>1.0</td><td>+1.159</td><td><span class="wt-sev" data-s="block">CAL-001</span> &mdash; |&Delta;alpha| &ge; 0.30</td></tr>
+    </tbody></table></div>
+</div>
+    <p>Re-baseline before trusting either checkpoint's numbers; a rubric revision that moves alpha by 1.159 is not measurement, it is a different ruler.</p>
+  </div>
+  <div class="wt-panel" data-panel="rub" hidden>
+    <h3>RUB &mdash; rubric-swap sensitivity</h3>
+    <p>Canonical labels are re-derived under four policies: <code>ab-order</code> (default), <code>ba-order</code>, <code>file-order</code>, <code>drop-ties</code>. If the labelling policy alone moves agreement enough to matter, the reliability number is not stable.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable"><table class="wt-tbl"><caption>RUB rubric-swap sensitivity</caption><thead><tr><th scope="col">Law</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+      <tr><td><code>RUB-001</code> block</td><td>band shift or |&Delta;alpha| &ge; 0.25</td><td><span class="wt-sev" data-s="block">drop-ties &Delta;alpha &minus;0.921</span></td></tr>
+      <tr><td><code>RUB-002</code> warn</td><td>|&Delta;alpha| &ge; 0.10</td><td>rubric max-delta 0.921 in the receipt line</td></tr>
+    </tbody></table></div>
+</div>
+  </div>
+  <div class="wt-panel" data-panel="boot" hidden>
+    <h3>BOOT &mdash; bootstrap CI width</h3>
+    <p><code>--bootstrap N</code> adds deterministic 95% CIs (<code>--seed</code> overrides the default seed <code>20261223</code>; negative N is a usage error, rc 64). <code>BOOT-001</code> warns when the alpha CI straddles the tentative band (0.667): the interval is too wide to trust the band.</p>
+    <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable"><table class="wt-tbl"><caption>BOOT bootstrap CI width</caption><thead><tr><th scope="col">Fixture</th><th scope="col">Value</th><th scope="col">Verdict</th></tr></thead><tbody>
+      <tr><td>tutor panel (<code>fixtures/tutor_panel.json</code>)</td><td>alpha 0.296</td><td>unreliable, 3 raters &rarr; 3 rater pairs</td></tr>
+      <tr><td><code>--bootstrap 200</code> alpha CI</td><td>[&minus;0.25, 1.0]</td><td><span class="wt-sev" data-s="medium">BOOT-001</span> &mdash; straddles 0.667</td></tr>
+    </tbody></table></div>
+</div>
+  </div>
+</section>
+
+<section class="wt-step" id="step-3">
+  <h2><span class="wt-stepnum">STEP 3</span>The decision score and the exit-code ladder</h2>
+  <p>One arithmetic collapses the panel into a gate: <strong>decision score = 40&middot;blocks + 10&middot;warns + flips</strong>. The fixture: 5 blocks, 0 warns, 4 flips &rarr; <code>40&middot;5 + 10&middot;0 + 4 = 204</code>. The exit code carries the same verdict to CI.</p>
+  <div class="wt-scan" role="group" aria-label="Exit-code ladder">
+    <button class="wt-scanbtn" type="button" data-scan="block" aria-pressed="true">rc=2 block</button>
+    <button class="wt-scanbtn" type="button" data-scan="warn" aria-pressed="false">rc=1 warn</button>
+    <button class="wt-scanbtn" type="button" data-scan="pass" aria-pressed="false">rc=0 pass</button>
+    <button class="wt-scanbtn" type="button" data-scan="usage" aria-pressed="false">rc=64 usage</button>
+  </div>
+  <div class="wt-out" data-out="block">
+    <div class="wt-code">judge-drift-check --fixture
+BLOCK: 11 swap pairs, 4 flips (36.4%), alpha 0.421 unreliable, mean kappa 0.430, rubric max-delta 0.921, verbosity signals 1 | score 204
+rc=2</div>
+    <p>At least one block signal (CAL-001, POS-001, REL-001, VERB-001, RUB-001 all fire on this fixture) &rarr; <code>block</code>.</p>
+  </div>
+  <div class="wt-out" data-out="warn" hidden>
+    <div class="wt-code">rc=1 &mdash; warn signals present, no blocks</div>
+    <p>Only warn-family signals (e.g. a BOOT-001 CI-width warning on an otherwise reliable panel) &rarr; <code>warn</code>.</p>
+  </div>
+  <div class="wt-out" data-out="pass" hidden>
+    <div class="wt-code">rc=0 &mdash; no drift signals</div>
+    <p>Clean panel: flips, verbosity, alpha, calibration, rubric and CI-width all inside their warn cutoffs &rarr; <code>pass</code>.</p>
+  </div>
+  <div class="wt-out" data-out="usage" hidden>
+    <div class="wt-code">$ echo '{bad json}' | judge-drift-check -
+judge-drift-check: error: ...   (stderr)
+rc=64</div>
+    <p>Missing source, bad JSON, unknown <code>item_id</code>, bad enum, blank string, non-string <code>checkpoint</code>, negative bootstrap N &rarr; <code>64</code>: fail-closed validation, never a silent default.</p>
+  </div>
+</section>
+
+<section class="wt-step" id="step-4">
+  <h2><span class="wt-stepnum">STEP 4</span>Deterministic artifacts, zero-CDN proof</h2>
+  <p>The HTML report and the JSON summary are exact byte sizes, identical across runs (zero wall-clock calls, zero randomness):</p>
+  <div class="wt-code">report.html   13,997 bytes   interactive zero-CDN report: toolbar filters (All/Flips/Stable),
+                             live search over the swap-pair table, three inline SVG charts
+                             (position bias stacked bars, verbosity longer-win bars with
+                             dashed verdict ticks, calibration-drift alpha line with the
+                             baseline as a dashed reference) + agreement &amp; rubric tables
+summary.json   6,050 bytes   full report dict, indent=2, sort_keys, deterministic &mdash;
+                             safe to diff across runs and to pin in CI</div>
+  <div class="wt-code">grep -c 'http'       report.html   &rarr; 0
+grep -c '&lt;link'      report.html   &rarr; 0
+grep -c 'script src' report.html   &rarr; 0</div>
+  <p>Open the report offline, on a plane, behind a firewall: identical rendering, zero network requests. Stdin parity holds too &mdash; <code>cat my-judgments.json | judge_drift_check.cli -</code> reads schema <code>judge-drift-check/judgments-1</code> and produces the same verdicts and exit code.</p>
+</section>
+
+<section class="wt-step" id="step-5">
+  <h2><span class="wt-stepnum">STEP 5</span>Ship it &mdash; verdict and where to go next</h2>
+  <p>Verdict <strong>launch_ready</strong>: 91 passed / 0 failed (live pytest, 2026-12-23), hygiene gate clean (0 L2 refs, 0 secrets, 0 RFC1918), pure stdlib &mdash; no numpy, no torch, no network at runtime. Usage errors print <code>judge-drift-check: error: ...</code> on stderr and exit 64.</p>
+  <ul class="wt-links">
+    <li><a href="oss-tools-hub.html">OSS Tools Hub &rarr;</a></li>
+    <li><a href="index.html">Portfolio index &rarr;</a></li>
+    <li><a href="oss-tools/judge-drift-check/README.md">Source README &rarr;</a></li>
+    <li><a href="oss-tools/judge-drift-check/TUTORIAL.md">Tutorial (md) &rarr;</a></li>
+    <li><a href="eval-drift-judge-bias-explorer.html">Judge-bias explorer &rarr;</a></li>
+  </ul>
+  <p class="wt-prov">Provenance: fixture CLI receipts re-verified 2026-12-23 (BLOCK line byte-identical to <code>TUTORIAL.md</code> &sect;1; rc=2; report.html 13,997 B / summary.json 6,050 B; zero-CDN greps 0/0/0; suite 91 passed in 0.39s). Signal laws and receipts transcribed from <code>TUTORIAL.md</code> &sect;&sect;1&ndash;6. Source of truth: <code>oss-tools/judge-drift-check/</code> (stdlib-only, MIT).</p>
+</section>
+</div>
+<script>
+(function(){
+  var famBtns = document.querySelectorAll(".wt-fambtn");
+  var famPanels = document.querySelectorAll(".wt-panel[data-panel]");
+  function selectFam(fam){
+    famBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-fam")===fam ? "true":"false"); });
+    famPanels.forEach(function(p){ p.hidden = p.getAttribute("data-panel")!==fam; });
+  }
+  famBtns.forEach(function(b){ b.addEventListener("click", function(){ selectFam(b.getAttribute("data-fam")); }); });
+  var scanBtns = document.querySelectorAll(".wt-scanbtn");
+  var scanOuts = document.querySelectorAll(".wt-out[data-out]");
+  function selectScan(s){
+    scanBtns.forEach(function(b){ b.setAttribute("aria-pressed", b.getAttribute("data-scan")===s ? "true":"false"); });
+    scanOuts.forEach(function(o){ o.hidden = o.getAttribute("data-out")!==s; });
+  }
+  scanBtns.forEach(function(b){ b.addEventListener("click", function(){ selectScan(b.getAttribute("data-scan")); }); });
+})();
+</script>
+</body>
+</html>

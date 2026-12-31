@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>kv-slo-bench latency cliff explorer</title>
+<meta name="description" content="Zero-CDN interactive explorer for the kv-slo-bench
+concurrency sweep: nearest-rank percentiles, strict TPOT/TTFT violation gates, inclusive
+KV-pressure warnings and the report verdict ladder, driven by the real package laws.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/kv-slo-cliff-explorer.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="kv-slo-bench latency cliff explorer">
+<meta property="og:description" content="Zero-CDN interactive explorer for the kv-slo-bench concurrency sweep: nearest-rank percentiles, strict TPOT/TTFT violation gates, inclusive KV-pressure warnings and the report verdict ladder, driven by the real package laws.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/kv-slo-cliff-explorer.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/kv-slo-cliff-explorer.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="kv-slo-bench latency cliff explorer preview card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="kv-slo-bench latency cliff explorer">
+<meta name="twitter:description" content="Zero-CDN interactive explorer for the kv-slo-bench concurrency sweep: nearest-rank percentiles, strict TPOT/TTFT violation gates, inclusive KV-pressure warnings and the report verdict ladder, driven by the real package laws.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/kv-slo-cliff-explorer.png">
+<meta name="twitter:image:alt" content="kv-slo-bench latency cliff explorer preview card.">
+<style>
+.kvsl{--bg:#0b1020;--fg:#dbe4ff;--mut:#8fa1c9;--ac:#7aa2ff;--ok:#39d98a;--warn:#f5c542;--bad:#ff6b81;
+ background:var(--bg);color:var(--fg);border:1px solid #1d2a4d;border-radius:14px;padding:16px;
+ max-width:980px;margin:0 auto;font:15px/1.45 ui-sans-serif,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.kvsl *{box-sizing:border-box}
+.kvsl-h{margin:0 0 2px;font-size:1.14rem}
+.kvsl-sub{margin:0 0 12px;color:var(--mut);font-size:.85rem;max-width:70ch}
+.kvsl-grid{display:grid;grid-template-columns:224px 1fr;gap:14px;align-items:start}
+.kvsl-ctl{display:flex;flex-direction:column;gap:10px}
+.kvsl-grp{border:1px solid #1d2a4d;border-radius:10px;padding:8px 10px 10px;margin:0}
+.kvsl-grp legend{color:var(--mut);font-size:.72rem;text-transform:uppercase;letter-spacing:.06em;padding:0 4px}
+.kvsl-lv{display:flex;flex-wrap:wrap;gap:2px}
+.kvsl-lv label{display:inline-flex;align-items:center;gap:6px;padding:5px 8px;min-height:34px;font-size:.85rem;cursor:pointer;border-radius:8px}
+.kvsl-lv label:has(input:checked){background:#1b2a52}
+.kvsl-lv input{width:17px;height:17px;accent-color:var(--ac)}
+.kvsl-slab{display:flex;justify-content:space-between;font-size:.8rem;color:var(--mut);margin-top:6px}
+.kvsl-slab b{color:var(--fg);font-variant-numeric:tabular-nums}
+.kvsl input[type=range]{width:100%;accent-color:var(--ac);min-height:28px}
+.kvsl-out{display:flex;flex-direction:column;gap:10px;min-width:0}
+.kvsl-top{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.kvsl-verdict{font-weight:700;font-size:.82rem;border-radius:999px;padding:4px 14px;border:1px solid var(--ok);color:var(--ok)}
+.kvsl-verdict.warn{border-color:var(--warn);color:var(--warn)}
+.kvsl-verdict.bad{border-color:var(--bad);color:var(--bad)}
+.kvsl-chip{font-size:.74rem;color:var(--mut);border:1px solid #1d2a4d;border-radius:999px;padding:3px 10px}
+.kvsl-chip.bad{color:var(--bad);border-color:var(--bad)}
+.kvsl-chip.warn{color:var(--warn);border-color:var(--warn)}
+.kvsl-stats{list-style:none;display:flex;flex-wrap:wrap;gap:8px;margin:0;padding:0}
+.kvsl-stats li{background:#111a33;border:1px solid #1d2a4d;border-radius:10px;padding:6px 10px;font-size:.78rem;color:var(--mut)}
+.kvsl-stats b{display:block;font-size:1rem;color:var(--fg);font-variant-numeric:tabular-nums}
+.kvsl-chart{background:#111a33;border:1px solid #1d2a4d;border-radius:10px;padding:6px}
+.kvsl-chart svg{display:block;width:100%;height:auto}
+.kvsl-chart text{fill:var(--mut);font-size:11px}
+.kvsl-chart .kvsl-note{fill:var(--bad);font-size:11.5px;font-weight:700}
+.kvsl-chart .kvsl-ax{stroke:#2a3c68;stroke-width:1}
+.kvsl-chart .kvsl-slo{stroke:var(--warn);stroke-dasharray:5 4;stroke-width:1.5}
+.kvsl-chart .kvsl-band{fill:rgba(255,107,129,.12)}
+.kvsl-chart .kvsl-l-tpot{fill:none;stroke:var(--ac);stroke-width:2.5}
+.kvsl-chart .kvsl-l-ttft{fill:none;stroke:#4d6bb5;stroke-width:1.6;stroke-dasharray:2 3}
+.kvsl-chart circle.kvsl-pt{cursor:pointer;stroke:none}
+.kvsl-chart circle.kvsl-pt.sel{stroke:var(--fg);stroke-width:2}
+.kvsl-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:.72rem;color:var(--mut);align-items:center}
+.kvsw{display:inline-block;width:18px;height:3px;background:var(--ac);vertical-align:middle;margin-right:4px}
+.kvsw.ttft{background:#4d6bb5}
+.kvsw.slo{background:repeating-linear-gradient(90deg,var(--warn) 0 5px,transparent 5px 9px)}
+.kvsl-bars{display:flex;flex-direction:column;gap:9px}
+.kvsl-g h4{margin:2px 0 4px;font-size:.76rem;color:var(--mut);text-transform:uppercase;letter-spacing:.05em;font-weight:600}
+.kvsl-bar{display:grid;grid-template-columns:96px 1fr 74px;gap:8px;align-items:center;font-size:.76rem}
+.kvsl-bk{color:var(--mut);font-variant-numeric:tabular-nums;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.kvsl-btrack{position:relative;background:#111a33;border:1px solid #1d2a4d;border-radius:6px;height:18px}
+.kvsl-bfill{position:absolute;left:1px;top:1px;bottom:1px;border-radius:5px;background:var(--ok);transition:width .15s}
+.kvsl-bfill.warn{background:var(--warn)}.kvsl-bfill.bad{background:var(--bad)}
+.kvsl-bmark{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--fg);opacity:.8}
+.kvsl-bval{font-variant-numeric:tabular-nums;color:var(--mut);text-align:right}
+.kvsl-bval.bad{color:var(--bad)}.kvsl-bval.warn{color:var(--warn)}
+.kvsl-prov{margin:12px 0 0;font-size:.74rem;color:var(--mut)}
+.kvsl-prov a{color:var(--ac);display:inline-flex;align-items:center;min-height:44px;min-width:44px}
+@media (max-width:720px){.kvsl-grid{grid-template-columns:1fr}.kvsl-bar{grid-template-columns:88px 1fr 66px}}
+</style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body style="margin:0;background:#070b18;padding:20px 8px">
+<div class="kvsl" data-d-card>
+<h1 class="kvsl-h">KV latency cliff explorer — three-toad MoE concurrency sweep</h1>
+<p class="kvsl-sub">Six requests at each of five concurrency levels (c01&#8230;c16) on the local
+Qwen3.8-27B pool, measured through the real <b>kv-slo-bench</b> percentile, TPOT and KV-pressure
+laws. Pick a level, switch the percentile, and drag the three SLO thresholds to see exactly where
+the decode-latency cliff crosses the budget — pressure warnings (inclusive <code>&ge;</code>)
+fire a whole level before the first strict violation (<code>&gt;</code>).</p>
+<div class="kvsl-grid">
+<div class="kvsl-ctl">
+<fieldset class="kvsl-grp"><legend>Concurrency level</legend><div class="kvsl-lv"><label><input type="radio" name="d-lvl" value="1"> c01</label><label><input type="radio" name="d-lvl" value="2"> c02</label><label><input type="radio" name="d-lvl" value="4"> c04</label><label><input type="radio" name="d-lvl" value="8"> c08</label><label><input type="radio" name="d-lvl" value="16" checked> c16</label></div></fieldset>
+<fieldset class="kvsl-grp"><legend>Percentile (nearest rank)</legend><div class="kvsl-lv"><label><input type="radio" name="d-stat" value="p50"> p50</label><label><input type="radio" name="d-stat" value="p95" checked> p95</label><label><input type="radio" name="d-stat" value="p99"> p99</label></div></fieldset>
+<fieldset class="kvsl-grp"><legend>SLO thresholds</legend>
+<div class="kvsl-slab"><span>TTFT budget</span><b data-d-v-ttft>500 ms</b></div>
+<input type="range" min="50" max="600" step="5" value="500" data-d-ttft aria-label="TTFT SLO milliseconds">
+<div class="kvsl-slab"><span>TPOT budget</span><b data-d-v-tpot>50 ms</b></div>
+<input type="range" min="10" max="70" step="1" value="50" data-d-tpot aria-label="TPOT SLO milliseconds">
+<div class="kvsl-slab"><span>Pressure warn</span><b data-d-v-press>80%</b></div>
+<input type="range" min="50" max="100" step="1" value="80" data-d-warn aria-label="KV pressure warning percent">
+</fieldset>
+</div>
+<div class="kvsl-out">
+<div class="kvsl-top"><span class="kvsl-verdict" data-d-verdict>VIOLATED</span><span data-d-chips></span></div>
+<ul class="kvsl-stats" data-d-stats></ul>
+<div class="kvsl-chart" data-d-chart></div>
+<div class="kvsl-legend"><span><i class="kvsw"></i>TPOT percentile</span><span><i class="kvsw ttft"></i>TTFT percentile</span>
+<span><i class="kvsw slo"></i>TPOT budget</span><span>shaded = above budget</span><span>dot colour = level verdict</span></div>
+<div class="kvsl-bars">
+<h2>Charts</h2>
+<div class="kvsl-g"><h3>TTFT per request (vs budget)</h4><div data-d-g-ttft><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div></div></div>
+<div class="kvsl-g"><h3>TPOT per output token (null = single-token request)</h4><div data-d-g-tpot><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval"></span></div></div></div>
+<div class="kvsl-g"><h3>KV-cache pressure (inclusive warn)</h4><div data-d-g-press><div class="kvsl-bar"><span class="kvsl-bk">-c16-r01</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r02</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r03</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r04</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r05</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div><div class="kvsl-bar"><span class="kvsl-bk">-c16-r06</span><span class="kvsl-btrack"><i class="kvsl-bfill"></i><i class="kvsl-bmark"></i></span><span class="kvsl-bval">%</span></div></div></div>
+</div>
+</div>
+</div>
+<script type="application/json" class="kvsl-data">{"sha256":"2afff94de9ba02502438727e751a764cc947b06412a08fc2517ff44b955eebd7","slo":{"ttft":500.0,"tpot":50.0,"warn":80.0},"levels":[{"level":1,"rows":[{"rid":"s356-c01-r01","host":"earthtoad","ttft":12.3,"tpot":8.9,"press":20.0,"hit":0.9297,"out":64},{"rid":"s356-c01-r02","host":"firetoad","ttft":14.8,"tpot":9.4,"press":25.0,"hit":0.9297,"out":48},{"rid":"s356-c01-r03","host":"windtoad","ttft":17.6,"tpot":9.1,"press":27.0,"hit":0.9297,"out":96},{"rid":"s356-c01-r04","host":"earthtoad","ttft":13.1,"tpot":10.2,"press":22.0,"hit":0.8984,"out":32},{"rid":"s356-c01-r05","host":"firetoad","ttft":19.7,"tpot":9.8,"press":30.0,"hit":0.9229,"out":128},{"rid":"s356-c01-r06","host":"windtoad","ttft":15.9,"tpot":11.3,"press":26.0,"hit":0.9115,"out":64}],"ttft":{"n":6,"mean":15.6,"p50":14.8,"p95":19.7,"p99":19.7,"max":19.7},"tpot":{"n":6,"mean":9.8,"p50":9.4,"p95":11.3,"p99":11.3,"max":11.3},"deg":true,"buckets":[{"bucket":1,"requests":1,"mean_hit_rate":0.9297},{"bucket":2,"requests":2,"mean_hit_rate":0.9141},{"bucket":3,"requests":1,"mean_hit_rate":0.9115},{"bucket":4,"requests":2,"mean_hit_rate":0.9263}],"verdict_default":"DEGRADED"},{"level":2,"rows":[{"rid":"s356-c02-r01","host":"earthtoad","ttft":21.4,"tpot":11.2,"press":37.0,"hit":0.918,"out":64},{"rid":"s356-c02-r02","host":"firetoad","ttft":26.8,"tpot":12.6,"press":40.0,"hit":0.918,"out":48},{"rid":"s356-c02-r03","host":"windtoad","ttft":24.1,"tpot":11.9,"press":42.0,"hit":0.9193,"out":96},{"rid":"s356-c02-r04","host":"earthtoad","ttft":22.7,"tpot":13.4,"press":36.0,"hit":0.9062,"out":32},{"rid":"s356-c02-r05","host":"firetoad","ttft":33.6,"tpot":13.9,"press":44.0,"hit":0.9199,"out":128},{"rid":"s356-c02-r06","host":"windtoad","ttft":29.3,"tpot":12.2,"press":38.0,"hit":0.9089,"out":64}],"ttft":{"n":6,"mean":26.3,"p50":24.1,"p95":33.6,"p99":33.6,"max":33.6},"tpot":{"n":6,"mean":12.5,"p50":12.2,"p95":13.9,"p99":13.9,"max":13.9},"deg":false,"buckets":[{"bucket":1,"requests":1,"mean_hit_rate":0.918},{"bucket":2,"requests":2,"mean_hit_rate":0.9127},{"bucket":3,"requests":1,"mean_hit_rate":0.9089},{"bucket":4,"requests":2,"mean_hit_rate":0.919}],"verdict_default":"OK"},{"level":4,"rows":[{"rid":"s356-c04-r01","host":"earthtoad","ttft":43.2,"tpot":14.7,"press":57.0,"hit":0.9141,"out":64},{"rid":"s356-c04-r02","host":"firetoad","ttft":51.8,"tpot":16.1,"press":60.0,"hit":0.916,"out":48},{"rid":"s356-c04-r03","host":"windtoad","ttft":47.5,"tpot":15.4,"press":62.0,"hit":0.9141,"out":96},{"rid":"s356-c04-r04","host":"earthtoad","ttft":44.9,"tpot":17.2,"press":56.0,"hit":0.9023,"out":32},{"rid":"s356-c04-r05","host":"firetoad","ttft":68.3,"tpot":18.6,"press":64.0,"hit":0.917,"out":128},{"rid":"s356-c04-r06","host":"windtoad","ttft":58.6,"tpot":16.8,"press":58.0,"hit":0.9036,"out":64}],"ttft":{"n":6,"mean":52.4,"p50":47.5,"p95":68.3,"p99":68.3,"max":68.3},"tpot":{"n":6,"mean":16.5,"p50":16.1,"p95":18.6,"p99":18.6,"max":18.6},"deg":false,"buckets":[{"bucket":1,"requests":1,"mean_hit_rate":0.9141},{"bucket":2,"requests":2,"mean_hit_rate":0.9082},{"bucket":3,"requests":1,"mean_hit_rate":0.9036},{"bucket":4,"requests":2,"mean_hit_rate":0.9165}],"verdict_default":"OK"},{"level":8,"rows":[{"rid":"s356-c08-r01","host":"earthtoad","ttft":94.6,"tpot":19.3,"press":77.0,"hit":0.9102,"out":64},{"rid":"s356-c08-r02","host":"firetoad","ttft":107.2,"tpot":21.8,"press":81.0,"hit":0.9141,"out":48},{"rid":"s356-c08-r03","host":"windtoad","ttft":101.4,"tpot":20.6,"press":82.0,"hit":0.9115,"out":96},{"rid":"s356-c08-r04","host":"earthtoad","ttft":96.8,"tpot":23.4,"press":76.0,"hit":0.8984,"out":32},{"rid":"s356-c08-r05","host":"firetoad","ttft":141.7,"tpot":26.9,"press":85.0,"hit":0.9141,"out":128},{"rid":"s356-c08-r06","host":"windtoad","ttft":118.3,"tpot":22.5,"press":80.0,"hit":0.901,"out":64}],"ttft":{"n":6,"mean":110.0,"p50":101.4,"p95":141.7,"p99":141.7,"max":141.7},"tpot":{"n":6,"mean":22.4,"p50":21.8,"p95":26.9,"p99":26.9,"max":26.9},"deg":false,"buckets":[{"bucket":1,"requests":1,"mean_hit_rate":0.9102},{"bucket":2,"requests":2,"mean_hit_rate":0.9049},{"bucket":3,"requests":1,"mean_hit_rate":0.901},{"bucket":4,"requests":2,"mean_hit_rate":0.9141}],"verdict_default":"DEGRADED"},{"level":16,"rows":[{"rid":"s356-c16-r01","host":"earthtoad","ttft":186.4,"tpot":31.6,"press":91.0,"hit":0.9062,"out":64},{"rid":"s356-c16-r02","host":"firetoad","ttft":203.7,"tpot":35.2,"press":94.0,"hit":0.9102,"out":48},{"rid":"s356-c16-r03","host":"windtoad","ttft":197.2,"tpot":33.8,"press":92.0,"hit":0.9062,"out":96},{"rid":"s356-c16-r04","host":"earthtoad","ttft":188.9,"tpot":null,"press":90.0,"hit":0.8945,"out":1},{"rid":"s356-c16-r05","host":"firetoad","ttft":264.8,"tpot":57.3,"press":97.0,"hit":0.9111,"out":128},{"rid":"s356-c16-r06","host":"windtoad","ttft":228.5,"tpot":38.9,"press":95.0,"hit":0.8984,"out":64}],"ttft":{"n":6,"mean":211.6,"p50":197.2,"p95":264.8,"p99":264.8,"max":264.8},"tpot":{"n":5,"mean":39.4,"p50":35.2,"p95":57.3,"p99":57.3,"max":57.3},"deg":false,"buckets":[{"bucket":1,"requests":1,"mean_hit_rate":0.9062},{"bucket":2,"requests":2,"mean_hit_rate":0.9003},{"bucket":3,"requests":1,"mean_hit_rate":0.8984},{"bucket":4,"requests":2,"mean_hit_rate":0.9106}],"verdict_default":"VIOLATED"}],"zoo":1,"blank":1}</script>
+<script>
+(function () {
+  var root = document.currentScript.parentElement;
+  var M = JSON.parse(root.querySelector(".kvsl-data").textContent);
+  var S = M.slo;
+  var st = { level: 16, stat: "p95", ttft: S.ttft, tpot: S.tpot, warn: S.warn };
+  function q(n) { return root.querySelector("[data-d-" + n + "]"); }
+  function clamp(v, a, b) { return Math.max(a, Math.min(b, v)); }
+  function lvl() {
+    for (var i = 0; i < M.levels.length; i++) if (M.levels[i].level === st.level) return M.levels[i];
+    return M.levels[M.levels.length - 1];
+  }
+  function flags(row) {
+    return { tv: row.ttft > st.ttft,
+             pv: row.tpot !== null && row.tpot > st.tpot,
+             pw: row.press >= st.warn };
+  }
+  function verdict(L) {
+    var tvc = 0, pvc = 0, pwc = 0;
+    L.rows.forEach(function (r) { var f = flags(r); if (f.tv) tvc++; if (f.pv) pvc++; if (f.pw) pwc++; });
+    return { v: (tvc + pvc) ? "VIOLATED" : ((pwc || L.deg) ? "DEGRADED" : "OK"), tvc: tvc, pvc: pvc, pwc: pwc };
+  }
+  function renderChart() {
+    var W = 760, H = 300, ML = 54, MR = 16, MT = 16, MB = 36;
+    var stats = M.levels.map(function (x) { return x.tpot[st.stat]; });
+    var ttfts = M.levels.map(function (x) { return x.ttft[st.stat]; });
+    var ymax = Math.max.apply(null, ttfts.concat(stats, [st.tpot, 10])) * 1.12;
+    function px(lv) { return ML + (Math.log2(lv) / 4) * (W - ML - MR); }
+    function py(v) { return (MT + (1 - v / ymax) * (H - MT - MB)).toFixed(1); }
+    var s = ['<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Latency percentile versus concurrency with the TPOT budget crossing">'];
+    s.push('<rect class="kvsl-band" x="' + ML + '" y="' + MT + '" width="' + (W - ML - MR) + '" height="' + Math.max(0, py(st.tpot) - MT).toFixed(1) + '"/>');
+    [0, 0.25, 0.5, 0.75, 1].forEach(function (f) {
+      var v = ymax * f;
+      s.push('<line class="kvsl-ax" x1="' + ML + '" y1="' + py(v) + '" x2="' + (W - MR) + '" y2="' + py(v) + '" opacity="0.35"/>');
+      s.push('<text x="' + (ML - 6) + '" y="' + (parseFloat(py(v)) + 4).toFixed(1) + '" text-anchor="end">' + Math.round(v) + '</text>');
+    });
+    s.push('<line class="kvsl-ax" x1="' + ML + '" y1="' + MT + '" x2="' + ML + '" y2="' + (H - MB) + '"/>');
+    s.push('<line class="kvsl-ax" x1="' + ML + '" y1="' + (H - MB) + '" x2="' + (W - MR) + '" y2="' + (H - MB) + '"/>');
+    s.push('<line class="kvsl-slo" x1="' + ML + '" y1="' + py(st.tpot) + '" x2="' + (W - MR) + '" y2="' + py(st.tpot) + '"/>');
+    s.push('<text x="' + (W - MR - 4) + '" y="' + (parseFloat(py(st.tpot)) - 6).toFixed(1) + '" text-anchor="end">TPOT budget ' + st.tpot + ' ms</text>');
+    s.push('<polyline class="kvsl-l-ttft" points="' + ttfts.map(function (v, i) { return px(M.levels[i].level) + "," + py(v); }).join(" ") + '"/>');
+    s.push('<polyline class="kvsl-l-tpot" points="' + stats.map(function (v, i) { return px(M.levels[i].level) + "," + py(v); }).join(" ") + '"/>');
+    M.levels.forEach(function (lp, i) {
+      var vv = verdict(lp);
+      var col = vv.v === "VIOLATED" ? "bad" : vv.v === "DEGRADED" ? "warn" : "ok";
+      s.push('<circle class="kvsl-pt' + (lp.level === st.level ? " sel" : "") + '" cx="' + px(lp.level).toFixed(1) + '" cy="' + py(stats[i]) + '" r="' + (lp.level === st.level ? 7 : 5) + '" fill="var(--' + col + ')" data-d-click="' + lp.level + '" tabindex="0" role="img" aria-label="concurrency ' + lp.level + ', ' + st.stat + ' TPOT ' + stats[i] + ' ms, verdict ' + vv.v + '"/>');
+    });
+    M.levels.forEach(function (lp) {
+      s.push('<text x="' + px(lp.level).toFixed(1) + '" y="' + (H - MB + 18) + '" text-anchor="middle">c' + (lp.level < 10 ? "0" + lp.level : lp.level) + '</text>');
+    });
+    for (var i = 0; i < stats.length; i++) {
+      if (stats[i] > st.tpot) {
+        var nx = px(M.levels[i].level) + 10;
+        var na = "start";
+        if (nx + 210 > W - MR) { na = "end"; nx = W - MR - 4; }
+        s.push('<text class="kvsl-note" x="' + nx.toFixed(1) + '" y="' + py(stats[i]) + '" text-anchor="' + na + '">cliff: ' + st.stat + ' crosses budget at c' + (M.levels[i].level < 10 ? "0" + M.levels[i].level : M.levels[i].level) + '</text>');
+        break;
+      }
+    }
+    s.push('</svg>');
+    var holder = q("chart");
+    holder.innerHTML = s.join("");
+    holder.querySelectorAll("[data-d-click]").forEach(function (c) {
+      function pick() { st.level = parseInt(c.getAttribute("data-d-click"), 10); sync(); render(); }
+      c.addEventListener("click", pick);
+      c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } });
+    });
+  }
+  function paint(sel, rows, field, thr, isPct, dp) {
+    var group = q(sel);
+    var vals = rows.map(function (r) { return r[field]; });
+    var maxv = Math.max.apply(null, vals.map(function (v) { return v === null ? 0 : v; }).concat([thr, 1]));
+    var mx = maxv * 1.18;
+    group.querySelectorAll(".kvsl-bar").forEach(function (bar, i) {
+      var v = vals[i];
+      var bad = v !== null && (isPct ? v >= thr : v > thr);
+      var f = bar.querySelector(".kvsl-bfill"), mk = bar.querySelector(".kvsl-bmark"), bv = bar.querySelector(".kvsl-bval");
+      f.style.width = (v === null ? 0 : clamp(v / mx * 100, 0, 100)) + "%";
+      f.className = "kvsl-bfill" + (bad ? (isPct ? " warn" : " bad") : "");
+      mk.style.left = clamp(thr / mx * 100, 0, 100) + "%";
+      bv.textContent = v === null ? "n/a" : v.toFixed(dp) + (isPct ? "%" : "");
+      bv.className = "kvsl-bval" + (bad ? (isPct ? " warn" : " bad") : "");
+    });
+  }
+  function render() {
+    var L = lvl();
+    var vv = verdict(L);
+    var sel = L.tpot[st.stat];
+    root.setAttribute("data-d-verdict", vv.v);
+    root.setAttribute("data-d-level", String(st.level));
+    root.setAttribute("data-d-viol", String(vv.tvc + vv.pvc));
+    root.setAttribute("data-d-warns", String(vv.pwc));
+    root.setAttribute("data-d-deg", L.deg ? "1" : "0");
+    root.setAttribute("data-d-p95", String(sel));
+    var chips = q("chips"); chips.textContent = "";
+    function chip(txt, cls) { var e = document.createElement("span"); e.className = "kvsl-chip" + (cls ? " " + cls : ""); e.textContent = txt; chips.appendChild(e); return e; }
+    chip((vv.tvc + vv.pvc) + " strict SLO breaches", vv.tvc + vv.pvc ? "bad" : "");
+    chip(vv.pwc + " pressure warns (>= " + st.warn + "%)", vv.pwc ? "warn" : "");
+    chip("prefix quartiles " + (L.deg ? "degraded" : "stable"), L.deg ? "warn" : "");
+    var tpnull = L.rows.filter(function (r) { return r.tpot === null; }).length;
+    chip(st.stat + " TPOT " + sel + " ms" + (tpnull ? " (" + tpnull + " single-token rows n/a)" : ""), sel > st.tpot ? "bad" : "");
+    var statList = q("stats"); statList.textContent = "";
+    [[L.ttft.p50, "TTFT p50 ms"], [L.ttft.p95, "TTFT p95 ms"],
+     [L.tpot.p50, "TPOT p50 ms"], [L.tpot.p95, "TPOT p95 ms"],
+     [Math.max.apply(null, L.rows.map(function (r) { return r.press; })), "KV max %"]].forEach(function (p) {
+      var li = document.createElement("li");
+      var b = document.createElement("b"); b.textContent = String(p[0]);
+      li.appendChild(b); li.appendChild(document.createTextNode(p[1]));
+      statList.appendChild(li);
+    });
+    renderChart();
+    [["g-ttft", "ttft", st.ttft, false, 1], ["g-tpot", "tpot", st.tpot, false, 2],
+     ["g-press", "press", st.warn, true, 1]].forEach(function (g) {
+      paint(g[0], L.rows, g[1], g[2], g[3], g[4]);
+    });
+    q("v-ttft").textContent = st.ttft + " ms";
+    q("v-tpot").textContent = st.tpot + " ms";
+    q("v-press").textContent = st.warn + "%";
+  }
+  function sync() {
+    var radio = root.querySelector("input[name=d-lvl][value='" + st.level + "']");
+    if (radio) radio.checked = true;
+  }
+  root.querySelectorAll("input[name=d-lvl]").forEach(function (inp) {
+    inp.addEventListener("change", function () { st.level = parseInt(inp.value, 10); render(); });
+  });
+  root.querySelectorAll("input[name=d-stat]").forEach(function (inp) {
+    inp.addEventListener("change", function () { st.stat = inp.value; render(); });
+  });
+  [["ttft", function (v) { st.ttft = clamp(Math.round(v), 50, 600); }],
+   ["tpot", function (v) { st.tpot = clamp(Math.round(v), 10, 70); }],
+   ["warn", function (v) { st.warn = clamp(Math.round(v), 50, 100); }]].forEach(function (pair) {
+    var inp = root.querySelector("[data-d-" + pair[0] + "]");
+    inp.addEventListener("input", function () { pair[1](parseFloat(inp.value)); render(); });
+  });
+  sync();
+  render();
+})();
+</script>
+<p class="kvsl-prov">Rendered by
+scripts/build_kv_slo_cliff_explorer_card.py from the
+kv-slo-bench fixture trace
+sha256 2afff94de9ba0250 (30 rows, 1 rejection, 1 blank line).
+Back to <a href="oss-tools-hub.html">the OSS tools hub</a>.</p>
+</div>
+</body>
+</html>

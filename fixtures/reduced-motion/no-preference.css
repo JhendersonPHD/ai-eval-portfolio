@@ -1,0 +1,18 @@
+/* no-preference.css — pure opt-in motion, Chrome's recommended pattern.
+ *
+ * A visitor who asks for reduced motion never matches this block, so the
+ * animation simply never runs. No fallback is needed and A3 must NOT fire:
+ * A3 reports a *mixed* file, where some motion is opt-in and other motion is
+ * left unscoped and unguarded.
+ */
+
+@keyframes rise {
+  from { transform: translateY(8px); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .card {
+    animation: rise 400ms ease-out;
+  }
+}

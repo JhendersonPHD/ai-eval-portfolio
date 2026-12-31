@@ -1,0 +1,60 @@
+{
+  "advisories": 1,
+  "by_law": {
+    "T3": 1
+  },
+  "census": {
+    "applied_animations": 14,
+    "files_scanned": 280,
+    "keyframes_blocks": 13,
+    "keyframes_with_zindex": 0,
+    "static_tiers": [
+      -5,
+      0,
+      1,
+      2,
+      3,
+      4,
+      5,
+      10,
+      20,
+      25,
+      30,
+      40,
+      50,
+      60,
+      70,
+      75,
+      80,
+      90,
+      95,
+      96,
+      900,
+      910,
+      999,
+      1200,
+      9990
+    ],
+    "static_zindex_decls": 119,
+    "steps_with_zindex": 0,
+    "transition_rules": 470,
+    "zindex_transition_rules": 1
+  },
+  "errors": 0,
+  "findings": [
+    {
+      "code": "T3",
+      "file": "site/landing.css",
+      "kind": "T3 transition_all_implicit",
+      "line": 986,
+      "message": "body.landing-page .drawer-close declares z-index under a transition covering `all` \u2014 z-index is animatable, so the tier transition is implicit",
+      "selector": "body.landing-page .drawer-close",
+      "severity": "advisory"
+    }
+  ],
+  "roots": [
+    "site",
+    "tools"
+  ],
+  "schema": "l3-portfolio/zindex-temporal-tier/v1"
+}

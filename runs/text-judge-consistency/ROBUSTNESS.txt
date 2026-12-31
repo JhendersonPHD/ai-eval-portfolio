@@ -1,0 +1,87 @@
+================================================================================================
+(1) CLUSTER BOOTSTRAP over CHARACTERS (10 clusters, not 50 independent items)
+================================================================================================
+
+  [STRICT x LOCAL]
+    q1: the item-level 0.940 | the cluster-bootstrap 0.940  95% CI [0.820, 1.000]
+    q2: the item-level 0.820 | the cluster-bootstrap 0.820  95% CI [0.620, 1.000]
+    q3: the item-level 0.960 | the cluster-bootstrap 0.960  95% CI [0.900, 1.000]
+    q4: the item-level 0.560 | the cluster-bootstrap 0.560  95% CI [0.360, 0.740]
+
+  [LOOSE x LOCAL]
+    q1: the item-level 0.760 | the cluster-bootstrap 0.760  95% CI [0.540, 0.920]
+    q2: the item-level 0.660 | the cluster-bootstrap 0.660  95% CI [0.460, 0.860]
+    q3: the item-level 0.840 | the cluster-bootstrap 0.840  95% CI [0.700, 0.960]
+    q4: the item-level 0.600 | the cluster-bootstrap 0.600  95% CI [0.400, 0.800]
+
+  [STRICT x HOSTED]
+    q1: the item-level 0.860 | the cluster-bootstrap 0.860  95% CI [0.660, 1.000]
+    q2: the item-level 0.560 | the cluster-bootstrap 0.560  95% CI [0.340, 0.760]
+    q3: the item-level 0.820 | the cluster-bootstrap 0.820  95% CI [0.660, 0.940]
+    q4: the item-level 0.340 | the cluster-bootstrap 0.340  95% CI [0.160, 0.520]
+
+  [LOOSE x HOSTED]
+    q1: the item-level 0.580 | the cluster-bootstrap 0.580  95% CI [0.380, 0.760]
+    q2: the item-level 0.120 | the cluster-bootstrap 0.120  95% CI [0.000, 0.260]
+    q3: the item-level 0.440 | the cluster-bootstrap 0.440  95% CI [0.240, 0.640]
+    q4: the item-level 0.140 | the cluster-bootstrap 0.140  95% CI [0.040, 0.260]
+
+================================================================================================
+(2) THE STRICT-vs-LOOSE TAG GAP, with a CLUSTER bootstrap on the DIFFERENCE
+================================================================================================
+
+  ── LOCAL
+    q1: the strict-loose gap +0.180  95% CI [-0.060, +0.420]  P(gap>0)=0.912
+    q2: the strict-loose gap +0.160  95% CI [-0.100, +0.420]  P(gap>0)=0.872
+    q3: the strict-loose gap +0.120  95% CI [-0.040, +0.280]  P(gap>0)=0.912
+    q4: the strict-loose gap -0.040  95% CI [-0.380, +0.280]  P(gap>0)=0.379
+
+  ── HOSTED
+    q1: the strict-loose gap +0.280  95% CI [+0.160, +0.380]  P(gap>0)=1.000
+    q2: the strict-loose gap +0.440  95% CI [+0.240, +0.640]  P(gap>0)=1.000
+    q3: the strict-loose gap +0.380  95% CI [+0.160, +0.620]  P(gap>0)=1.000
+    q4: the strict-loose gap +0.200  95% CI [-0.040, +0.440]  P(gap>0)=0.941
+
+================================================================================================
+(3) DISCRIMINATION - is the judge degenerate (one answer for everything)?
+================================================================================================
+
+  [STRICT x LOCAL]
+    q1: 12 distinct answers over 50 items | the modal answer 'black' covers 20.0%
+    q2: 17 distinct answers over 50 items | the modal answer 'shoulder-length wavy' covers 10.0%
+    q3: 13 distinct answers over 50 items | the modal answer 'athletic' covers 10.0%
+    q4: 23 distinct answers over 50 items | the modal answer 'fair skin with light freckles and a small wrist tattoo' covers 10.0%
+
+  [LOOSE x LOCAL]
+    q1: 17 distinct answers over 50 items | the modal answer 'black' covers 16.0%
+    q2: 22 distinct answers over 50 items | the modal answer 'Curly' covers 10.0%
+    q3: 20 distinct answers over 50 items | the modal answer 'Stocky' covers 10.0%
+    q4: 25 distinct answers over 50 items | the modal answer 'Dark brown skin with weathered hands' covers 10.0%
+
+  [STRICT x HOSTED]
+    q1: 16 distinct answers over 50 items | the modal answer 'black' covers 20.0%
+    q2: 23 distinct answers over 50 items | the modal answer 'shoulder-length wavy' covers 10.0%
+    q3: 15 distinct answers over 50 items | the modal answer 'athletic' covers 10.0%
+    q4: 27 distinct answers over 50 items | the modal answer 'very pale skin, nose ring' covers 10.0%
+
+  [LOOSE x HOSTED]
+    q1: 20 distinct answers over 50 items | the modal answer 'Black' covers 20.0%
+    q2: 45 distinct answers over 50 items | the modal answer 'Shoulder-length and wavy' covers 10.0%
+    q3: 23 distinct answers over 50 items | the modal answer 'Athletic' covers 10.0%
+    q4: 40 distinct answers over 50 items | the modal answer 'Fair skin with a small scar above her left eyebrow' covers 10.0%
+
+================================================================================================
+(4) GROUND TRUTH - does the tag match the description's own text?
+================================================================================================
+  [STRICT x LOCAL ] q1=0.900  q3=1.000   (q1 = hair colour, q3 = build)
+  [LOOSE  x LOCAL ] q1=0.900  q3=0.960   (q1 = hair colour, q3 = build)
+  [STRICT x HOSTED] q1=0.940  q3=1.000   (q1 = hair colour, q3 = build)
+  [LOOSE  x HOSTED] q1=0.900  q3=0.800   (q1 = hair colour, q3 = build)
+
+================================================================================================
+(5) THE BINARY - kappa under a CLUSTER bootstrap
+================================================================================================
+  ── LOCAL: the point kappa strict 0.511 vs loose 0.953 (strict-loose -0.441)
+     the cluster-bootstrap 95% CI of (strict - loose): [-0.702, +0.059]
+  ── HOSTED: the point kappa strict 0.053 vs loose -0.026 (strict-loose +0.079)
+     the cluster-bootstrap 95% CI of (strict - loose): [-0.567, +0.526]

@@ -1,0 +1,29 @@
+<!doctype html>
+<!-- W387 clean fixture: one high hint, zero inert/duplicate/data-lazy problems.
+     Every hint here reaches the browser. -->
+<html lang="en"><head><title>Clean</title>
+<script>
+  // html.parser treats this as CDATA: a fake markup string must never be counted.
+  const fake = '<img loading="lazy" fetchpriority="high" decoding="sync" src="data:,">';
+  document.write(fake);
+</script>
+</head><body>
+<header><img src="/media/logo.svg" width="48" height="48" alt="logo"></header>
+<section class="hero">
+  <!-- the single LCP candidate: eager + high + async -->
+  <picture>
+    <source srcset="/media/hero-2x.avif 2x" type="image/avif" width="1200" height="630">
+    <source srcset="/media/hero-1x.avif 1x" type="image/avif" width="600" height="315">
+    <img src="/media/hero.avif" width="1200" height="630" fetchpriority="high"
+         decoding="async" loading="eager" alt="hero">
+  </picture>
+</section>
+<section class="grid">
+  <!-- below the fold: lazy + async, no priority hint -->
+  <img src="/media/card-1.webp" width="320" height="180" loading="lazy" decoding="async" alt="c1">
+  <img src="/media/card-2.webp" width="320" height="180" loading="lazy" decoding="async" alt="c2">
+  <img srcset="/media/card-3-1x.webp 1x, /media/card-3-2x.webp 2x"
+       src="/media/card-3.webp" width="320" height="180" loading="lazy"
+       decoding="async" alt="c3">
+</section>
+</body></html>

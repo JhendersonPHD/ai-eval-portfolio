@@ -1,0 +1,60 @@
+{
+ "schema": "l3-portfolio/error-taxonomy/v1",
+ "title": "RAG eval error taxonomy - 1200 failed assertions",
+ "subtitle": "Every failure mode seen across the 2026-12 evaluation sweep, decomposed where the sub-cause is actionable. Area is proportional to count; ranking is count descending with name-ascending tie-breaks.",
+ "unit_label": "errors",
+ "n_examples": 1200,
+ "categories": [
+  {
+   "name": "instruction-drift",
+   "count": 36
+  },
+  {
+   "name": "retrieval-miss",
+   "count": 268,
+   "children": [
+    {"name": "rank-out-of-k", "count": 43},
+    {"name": "no-chunk-recalled", "count": 74},
+    {"name": "wrong-chunk", "count": 151}
+   ]
+  },
+  {
+   "name": "citation-gap",
+   "count": 87
+  },
+  {
+   "name": "hallucination",
+   "count": 312,
+   "children": [
+    {"name": "fabricated-citation", "count": 60},
+    {"name": "contradiction", "count": 84},
+    {"name": "unsupported-claim", "count": 168}
+   ]
+  },
+  {
+   "name": "format-violation",
+   "count": 194,
+   "children": [
+    {"name": "extra-keys", "count": 30},
+    {"name": "schema-field-missing", "count": 52},
+    {"name": "json-unparseable", "count": 112}
+   ]
+  },
+  {
+   "name": "arithmetic-slip",
+   "count": 54
+  },
+  {
+   "name": "refusal-error",
+   "count": 141,
+   "children": [
+    {"name": "under-refusal", "count": 45},
+    {"name": "over-refusal", "count": 96}
+   ]
+  },
+  {
+   "name": "truncation",
+   "count": 108
+  }
+ ]
+}

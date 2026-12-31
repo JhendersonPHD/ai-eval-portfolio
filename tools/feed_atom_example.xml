@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Synthetic Atom fixture for check_feed_validity.py.
+     Plants: F1 x3 (missing id at entry[2], blank id at entry[3],
+     neither id nor title at entry[11]), F2 x1 (urn:uuid:DUP-1 at
+     entries 4-5, one finding attributed to the first), F3 x3
+     (impossible ISO date, RFC822 inside Atom, naive no-offset date),
+     F4 x1 (http enclosure), A1 x1 (enclosure without type/length).
+     entry[1] is the all-ok control. -->
+<feed xmlns="http://www.w3.org/2005/Atom">
+  <title>Feed Validity Fixture — Atom</title>
+  <id>urn:uuid:fixture-atom-feed</id>
+  <updated>2026-12-23T09:00:00Z</updated>
+  <entry>
+    <id>urn:uuid:atom-good</id>
+    <title>Good entry — all laws pass</title>
+    <published>2026-10-02T12:00:00Z</published>
+    <updated>2026-10-02T12:00:00+02:00</updated>
+    <link rel="enclosure" href="https://example.com/a.mp3" type="audio/mpeg" length="123"/>
+  </entry>
+  <entry>
+    <title>No identifier</title>
+    <updated>2026-10-03T12:00:00Z</updated>
+  </entry>
+  <entry>
+    <id>   </id>
+    <title>Blank identifier</title>
+  </entry>
+  <entry>
+    <id>urn:uuid:DUP-1</id>
+    <title>Dup first</title>
+  </entry>
+  <entry>
+    <id>urn:uuid:DUP-1</id>
+    <title>Dup second</title>
+  </entry>
+  <entry>
+    <id>urn:uuid:atom-baddate</id>
+    <title>Impossible ISO date</title>
+    <published>2026-13-45T99:00:00Z</published>
+  </entry>
+  <entry>
+    <id>urn:uuid:atom-wrongfmt</id>
+    <title>RFC822 date inside Atom</title>
+    <published>Wed, 02 Oct 2026 12:00:00 +0000</published>
+  </entry>
+  <entry>
+    <id>urn:uuid:atom-naive</id>
+    <title>Naive date without UTC offset</title>
+    <updated>2026-10-05T12:00:00</updated>
+  </entry>
+  <entry>
+    <id>urn:uuid:atom-http-enc</id>
+    <title>Plain-http enclosure</title>
+    <link rel="enclosure" href="http://example.com/b.mp3" type="audio/mpeg" length="456"/>
+  </entry>
+  <entry>
+    <id>urn:uuid:atom-incomplete-enc</id>
+    <title>Enclosure without type and length</title>
+    <link rel="enclosure" href="https://example.com/c.mp3"/>
+  </entry>
+  <entry>
+    <updated>2026-10-06T12:00:00Z</updated>
+  </entry>
+</feed>

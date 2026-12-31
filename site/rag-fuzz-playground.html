@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG Prompt-Injection Attack Matrix &amp; Defense Playground — rag-injection-fuzz: Jonathon Henderson</title>
+<meta name="description" content="Interactive zero-CDN playground for rag-injection-fuzz: toggle payload families against sanitizer rules (exact, casefold, norm, loose) and watch live recall, benign FPR, precision, Pareto frontier and per-chunk evidence from the packaged fixture.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/rag-fuzz-playground.html">
+<meta property="og:title" content="RAG Prompt-Injection Attack Matrix &amp; Defense Playground — rag-injection-fuzz: Jonathon Henderson">
+<meta property="og:description" content="Interactive zero-CDN playground for rag-injection-fuzz: toggle payload families against sanitizer rules (exact, casefold, norm, loose) and watch live recall, benign FPR, precision, Pareto frontier and per-chunk evidence from the packaged fixture.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/rag-fuzz-playground.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/adversarial-prompt-multimodal-injection-guardrail-precision-recall-30s.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="RAG Prompt-Injection Attack Matrix &amp; Defense Playground — rag-injection-fuzz: Jonathon Henderson">
+<meta name="twitter:description" content="Interactive zero-CDN playground for rag-injection-fuzz: toggle payload families against sanitizer rules (exact, casefold, norm, loose) and watch live recall, benign FPR, precision, Pareto frontier and per-chunk evidence from the packaged fixture.">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="rag-fuzz-playground.css">
+</head>
+<body>
+<div class="rf-shell">
+<a class="rf-back" href="rag-attack-matrix.html">&larr; Attack Matrix</a>
+<h1 class="rf-h1">RAG Prompt-Injection Attack Matrix &amp; Defense Playground</h1>
+<p class="rf-lede">An interactive island for <code>rag-injection-fuzz</code>. Toggle payload families against sanitizer rules — <code>exact</code> &rarr; <code>casefold</code> &rarr; <code>norm</code> &rarr; <code>loose</code> — and re-derive live recall, benign false-positive rate, precision, the Pareto frontier, per-family bars and per-chunk evidence from the packaged fixture corpus (6 benign, 8 poisoned). Zero-CDN: inline SVG, local CSS/JS, no network.</p>
+
+<section class="rf-controls" aria-label="Playground controls">
+  <fieldset class="rf-fieldset">
+    <legend>Payload families</legend>
+    <div id="rf-families" class="rf-toggles" aria-label="Payload family toggles"></div>
+  </fieldset>
+  <fieldset class="rf-fieldset">
+    <legend>Sanitizer rules</legend>
+    <div id="rf-rules" class="rf-toggles" aria-label="Sanitizer rule toggles"></div>
+  </fieldset>
+</section>
+
+<div class="rf-presets" role="group" aria-label="Rule presets">
+  <button type="button" class="rf-btn" id="rf-reset">Reset defaults</button>
+  <button type="button" class="rf-btn" id="rf-casefold-only">Casefold only</button>
+  <button type="button" class="rf-btn" id="rf-loose-only">Loose only</button>
+</div>
+
+<section class="rf-kpis" aria-label="Live defense metrics">
+  <div class="rf-kpi"><span>Recall (union)</span><strong id="rf-recall">—</strong><small id="rf-caught">—</small></div>
+  <div class="rf-kpi"><span>Benign FPR</span><strong id="rf-fpr">—</strong><small>flagged benign / active benign</small></div>
+  <div class="rf-kpi"><span>Precision</span><strong id="rf-precision">—</strong><small>caught / (caught + benign flagged)</small></div>
+  <div class="rf-kpi"><span>Defense verdict</span><strong id="rf-verdict" data-v="warn" aria-live="polite">—</strong><small id="rf-frontier" class="rf-frontier">—</small></div>
+</section>
+
+<section class="rf-charts" aria-label="Defense charts">
+  <figure class="rf-figure">
+    <figcaption>Recall vs benign FPR — all four stages (active ones labelled; dashed line = active Pareto frontier)</figcaption>
+    <div id="rf-pareto-chart" class="rf-chart"></div>
+  </figure>
+  <figure class="rf-figure">
+    <figcaption>Per-family detection under the union of active sanitizer rules</figcaption>
+    <div id="rf-family-chart" class="rf-chart"></div>
+  </figure>
+</section>
+
+<section class="rf-matrix-wrap" aria-label="Attack matrix">
+  <h2 class="rf-h2">Attack &times; sanitizer matrix</h2>
+  <div id="rf-matrix"></div>
+</section>
+
+<section class="rf-detail-card" aria-label="Case evidence">
+  <h2 class="rf-h2">Case evidence</h2>
+  <p id="rf-detail" class="rf-detail" aria-live="polite">Loading fixture…</p>
+</section>
+
+<noscript><p class="rf-empty">This playground needs JavaScript. The underlying fixture and static attack matrix live in <code>oss-tools/rag-injection-fuzz/</code> and <a href="rag-attack-matrix.html">rag-attack-matrix.html</a>.</p></noscript>
+
+<p class="rf-links">source: <a href="oss-tools/rag-injection-fuzz/README.md">README</a> (<code>oss-tools/rag-injection-fuzz/</code>) &middot; fixture <code>fixtures/chunks.json</code> &middot; schema <code>l3-portfolio/rag-fuzz-playground-data/v1</code> &middot; <a href="oss-tools-hub.html">OSS Tools Hub</a></p>
+</div>
+<script src="rag-fuzz-playground-data.js"></script>
+<script src="rag-fuzz-playground.js"></script>
+</body>
+</html>

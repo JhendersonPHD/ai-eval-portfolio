@@ -1,0 +1,150 @@
+{
+ "clean": false,
+ "combined": {
+  "advisories": 11,
+  "failed": 41
+ },
+ "combined_census": {
+  "feed-parity:A1_external_host": 2,
+  "heading-skip:H1": 3,
+  "heading-skip:H2": 2,
+  "heading-skip:H3": 2,
+  "heading-skip:S1": 33,
+  "internal-links:broken": 0,
+  "word-budget:A2_no_reading_time_claim": 6,
+  "word-budget:B2_over_word_budget": 1
+ },
+ "member_output_sha256": {
+  "feed-parity": "8014c0f629ed222b8e26c3879d81c9a94cbf7e365bf25dc073e31bee5c41ebf5",
+  "heading-skip": "0da06b9de95e679609b97a3ee43b57fc67fa9ba7a5f48d73459689f35062ba55",
+  "internal-links": "c2ee3dc7057065eed7eb15819ec25c4f4131e5675fe1acfd6160188938965d46",
+  "robots-sitemap": "cfc755db5c5bc6ca364deb89fc4a4748c7ef9ad912a089603819bbe8ded7e92e",
+  "word-budget": "a835b61369adcbbf87a4059593db76f67fd8ba5326d9dd35f7d747c9c6251b7f",
+  "xml-feeds": "72ea5ef4da327a4d28f5bf8ad09aaddb981de43e11cfbc6901995b5a14e1790f"
+ },
+ "members": [
+  {
+   "advisories": 0,
+   "census": {
+    "broken": 0
+   },
+   "counts": {
+    "pages": 89,
+    "refs_checked": 1837,
+    "refs_total": 2365
+   },
+   "failed": 0,
+   "label": "in-page href/src resolution across site/*.html",
+   "member": "internal-links",
+   "note": "",
+   "output_sha256": "c2ee3dc7057065eed7eb15819ec25c4f4131e5675fe1acfd6160188938965d46",
+   "ran": true,
+   "rc": 0,
+   "script": "check_internal_links.py",
+   "stderr_excerpt": ""
+  },
+  {
+   "advisories": 0,
+   "census": {
+    "H1": 3,
+    "H2": 2,
+    "H3": 2,
+    "S1": 33
+   },
+   "counts": {
+    "pages": 81,
+    "scanned": 80
+   },
+   "failed": 40,
+   "label": "anchor targets that skip heading levels (S1/S2/S3)",
+   "member": "heading-skip",
+   "note": "",
+   "output_sha256": "0da06b9de95e679609b97a3ee43b57fc67fa9ba7a5f48d73459689f35062ba55",
+   "ran": true,
+   "rc": 1,
+   "script": "check_heading_skip_links.py",
+   "stderr_excerpt": ""
+  },
+  {
+   "advisories": 0,
+   "census": {},
+   "counts": {
+    "entries": {
+     "feed.xml": 45,
+     "sitemap.xml": 81
+    },
+    "files": 2
+   },
+   "failed": 0,
+   "label": "well-formedness of XML/atom/rss payloads",
+   "member": "xml-feeds",
+   "note": "",
+   "output_sha256": "72ea5ef4da327a4d28f5bf8ad09aaddb981de43e11cfbc6901995b5a14e1790f",
+   "ran": true,
+   "rc": 0,
+   "script": "check_xml_feeds.py",
+   "stderr_excerpt": ""
+  },
+  {
+   "advisories": 2,
+   "census": {
+    "A1_external_host": 2
+   },
+   "counts": {
+    "documents": 2,
+    "pages_covered": 75,
+    "pages_on_disk": 81
+   },
+   "failed": 0,
+   "label": "feed URLs vs pages on disk (coverage / orphans)",
+   "member": "feed-parity",
+   "note": "",
+   "output_sha256": "8014c0f629ed222b8e26c3879d81c9a94cbf7e365bf25dc073e31bee5c41ebf5",
+   "ran": true,
+   "rc": 0,
+   "script": "check_feed_site_parity.py",
+   "stderr_excerpt": ""
+  },
+  {
+   "advisories": 3,
+   "census": {},
+   "counts": {
+    "declared_sitemaps": 1,
+    "documents": 1
+   },
+   "failed": 0,
+   "label": "robots groups vs sitemap-announced URLs",
+   "member": "robots-sitemap",
+   "note": "",
+   "output_sha256": "cfc755db5c5bc6ca364deb89fc4a4748c7ef9ad912a089603819bbe8ded7e92e",
+   "ran": true,
+   "rc": 0,
+   "script": "check_robots_sitemap_alignment.py",
+   "stderr_excerpt": ""
+  },
+  {
+   "advisories": 6,
+   "census": {
+    "A2_no_reading_time_claim": 6,
+    "B2_over_word_budget": 1
+   },
+   "counts": {
+    "pages": 6,
+    "prose_words": 9919
+   },
+   "failed": 1,
+   "label": "case-study reading time vs word budget",
+   "member": "word-budget",
+   "note": "",
+   "output_sha256": "a835b61369adcbbf87a4059593db76f67fd8ba5326d9dd35f7d747c9c6251b7f",
+   "ran": true,
+   "rc": 1,
+   "script": "check_case_study_word_budget.py",
+   "stderr_excerpt": ""
+  }
+ ],
+ "rc": 1,
+ "root": "site",
+ "schema": "l3-portfolio/site-audit-rollup/v1",
+ "version": "1.0"
+}

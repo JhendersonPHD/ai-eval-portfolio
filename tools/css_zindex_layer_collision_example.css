@@ -1,0 +1,121 @@
+/*
+ * Fixture for tools/check_css_zindex_layer_collision_cli.py
+ *
+ * The BAD block below is engineered to trip exactly one finding per law
+ * (L1, L2, L3, L4, L5) on the same handful of targets. The GOOD block is the
+ * corrected idiom: bands that are disjoint or strictly nested, a single
+ * winner inside every band, and no sign crossing. The CLI must report
+ * ZERO findings for the GOOD block; the tests assert that split.
+ */
+
+/* ------------------------------------------------------------------ BAD -- */
+
+/* L5 opaque_scope: device-dependent feature, tier unknowable from CSS alone */
+@media (orientation: landscape) {
+  .bad-rotator {
+    z-index: 40;
+  }
+}
+
+/* L1 dead_band_override: this declaration can never win inside its own band.
+   Same target as .bad-modal (final compound "dialog"), higher media band,
+   but a later !important base rule below always beats it. */
+@media (min-width: 900px) {
+  dialog.bad-modal {
+    z-index: 30;
+  }
+}
+
+dialog.bad-modal {
+  z-index: 25;
+}
+
+dialog.bad-modal {
+  z-index: 999 !important;
+}
+
+/* L2 contested_overlap_band: two media bands overlap on 500-700px with
+   different integer tiers and neither contains the other, so which layer
+   wins depends on the exact viewport width inside the shared range. */
+@media (min-width: 100px) and (max-width: 700px) {
+  .bad-toast {
+    z-index: 60;
+  }
+}
+
+@media (min-width: 500px) and (max-width: 1600px) {
+  .bad-toast {
+    z-index: 70;
+  }
+}
+
+/* L3 sign_crossing_band: `.bad-back` sits behind its siblings by default and
+   in front of them from 800px up — the effective tier crosses zero. */
+.bad-back {
+  z-index: -5;
+}
+
+@media (min-width: 800px) {
+  .bad-back {
+    z-index: 5;
+  }
+}
+
+/* L4 band_dependent_tier: the effective ladder 50 -> 30 -> 70 reverses
+   direction, so this target's stacking order against a fixed z-index: 40
+   sibling flips twice across viewport widths. */
+.bad-flip {
+  z-index: 50;
+}
+
+@media (min-width: 600px) and (max-width: 1000px) {
+  .bad-flip {
+    z-index: 30;
+  }
+}
+
+@media (min-width: 1001px) {
+  .bad-flip {
+    z-index: 70;
+  }
+}
+
+/* ----------------------------------------------------------------- GOOD -- */
+
+/* Disjoint bands: mobile drawer below 700px, desktop sidebar at/above 701px. */
+@media (max-width: 700px) {
+  .good-sidebar {
+    z-index: 20;
+  }
+}
+
+@media (min-width: 701px) {
+  .good-sidebar {
+    z-index: 30;
+  }
+}
+
+/* Strict containment with a single winner inside the inner band: the base
+   rule is overridden at every width where the media rule applies, because
+   the media rule is the last word for that band and wins nothing outside it. */
+.good-header {
+  z-index: 10;
+}
+
+@media (min-width: 1200px) {
+  .good-header {
+    z-index: 40;
+  }
+}
+
+/* One intentional stacking context per layer, tiers never cross zero. */
+.good-overlay {
+  position: relative;
+  isolation: isolate;
+  z-index: 1;
+}
+
+.good-underlay {
+  position: relative;
+  z-index: 0;
+}

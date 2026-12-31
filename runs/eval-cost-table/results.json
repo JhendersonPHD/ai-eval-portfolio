@@ -1,0 +1,110 @@
+{
+ "schema": "l3-portfolio/eval-cost-table/v1",
+ "title": "Eval cost comparison — synthetic model pricing tiers",
+ "workload": {
+  "input_tokens_per_task": 1000.0,
+  "output_tokens_per_task": 250.0,
+  "tasks": 1000.0
+ },
+ "tiers": [
+  {
+   "name": "free-tier",
+   "input_usd_per_1m": 0.0,
+   "output_usd_per_1m": 0.0,
+   "accuracy_pct": 0.0,
+   "context_window_k": 128,
+   "notes": "Unrated free tier: no published benchmark score, so cost per accuracy point is undefined.",
+   "cost_usd_per_task": 0.0,
+   "cost_usd_per_1k_tasks": 0.0,
+   "run_cost_usd": 0.0,
+   "cost_per_accuracy_point_usd": null,
+   "free_tier": true,
+   "rated": false,
+   "markers": [
+    "cheapest"
+   ]
+  },
+  {
+   "name": "batch-tier",
+   "input_usd_per_1m": 0.8,
+   "output_usd_per_1m": 0.8,
+   "accuracy_pct": 5.0,
+   "context_window_k": 32,
+   "notes": "Cheapest rated tier per task but barely rated — the marker divergence this table exists to show.",
+   "cost_usd_per_task": 0.001,
+   "cost_usd_per_1k_tasks": 1.0,
+   "run_cost_usd": 1.0,
+   "cost_per_accuracy_point_usd": 0.2,
+   "free_tier": false,
+   "rated": true,
+   "markers": []
+  },
+  {
+   "name": "mid-tier",
+   "input_usd_per_1m": 1.6,
+   "output_usd_per_1m": 3.2,
+   "accuracy_pct": 88.2,
+   "context_window_k": 200,
+   "notes": [
+    "Balanced default for the eval suite",
+    "Cited in 2 published case studies"
+   ],
+   "cost_usd_per_task": 0.0024,
+   "cost_usd_per_1k_tasks": 2.4,
+   "run_cost_usd": 2.4,
+   "cost_per_accuracy_point_usd": 0.027210884353741496,
+   "free_tier": false,
+   "rated": true,
+   "markers": [
+    "best_value"
+   ]
+  },
+  {
+   "name": "frontier-rich",
+   "input_usd_per_1m": 6.0,
+   "output_usd_per_1m": 18.0,
+   "accuracy_pct": 94.6,
+   "context_window_k": 1000,
+   "notes": "Highest accuracy; worst cost per accuracy point.",
+   "cost_usd_per_task": 0.0105,
+   "cost_usd_per_1k_tasks": 10.5,
+   "run_cost_usd": 10.5,
+   "cost_per_accuracy_point_usd": 0.11099365750528542,
+   "free_tier": false,
+   "rated": true,
+   "markers": []
+  },
+  {
+   "name": "unrated-preview",
+   "input_usd_per_1m": 2.4,
+   "output_usd_per_1m": 9.6,
+   "accuracy_pct": 0.0,
+   "context_window_k": 128,
+   "notes": "Preview pricing, benchmark pending.",
+   "cost_usd_per_task": 0.0048,
+   "cost_usd_per_1k_tasks": 4.8,
+   "run_cost_usd": 4.8,
+   "cost_per_accuracy_point_usd": null,
+   "free_tier": false,
+   "rated": false,
+   "markers": []
+  }
+ ],
+ "cheapest": "free-tier",
+ "best_value": "mid-tier",
+ "totals": {
+  "tiers": 5,
+  "free_tiers": 1,
+  "unrated_tiers": 2,
+  "run_cost_usd_total": 18.7,
+  "accuracy_range_pct": [
+   5.0,
+   94.6
+  ]
+ },
+ "violations": [],
+ "findings": [
+  "free_tier",
+  "undefined_value_ratio"
+ ]
+}

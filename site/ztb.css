@@ -1,0 +1,47 @@
+/* OTel token-burn comparison island (ztb) — zero-CDN styles.
+   Namespace: .ztb-*. Consumes style.css theme tokens only; no literal colours
+   so the island inherits both the dark and [data-theme=light] palettes. */
+.ztb-section{margin:26px 0 0}
+.ztb-h2{margin:0 0 8px;font-size:clamp(20px,3vw,26px)}
+.ztb-sub{margin:0 0 16px;color:var(--muted);max-width:72ch;font-size:14px}
+.ztb-panel{background:var(--panel);border:1px solid var(--line2);border-radius:12px;padding:16px}
+.ztb-stats{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px;padding:0;list-style:none;font-size:12px}
+.ztb-stats li{border:1px solid var(--line2);border-radius:999px;padding:3px 10px;color:var(--fg2);font-family:var(--mono)}
+.ztb-stats li b{color:var(--ok);font-weight:600}
+.ztb-controls{display:flex;flex-wrap:wrap;gap:10px 18px;margin:0 0 14px}
+.ztb-group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.ztb-group-label{font-size:12px;color:var(--muted);margin-right:2px}
+.ztb-seg{display:flex;flex-wrap:wrap;gap:6px}
+.ztb-seg button{min-height:44px;min-width:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--line2);background:transparent;color:inherit;font:inherit;font-size:13px;cursor:pointer}
+.ztb-seg button:hover{border-color:var(--ok)}
+.ztb-seg button[aria-pressed="true"]{border-color:var(--accent);background:var(--panel2);color:var(--fg);font-weight:600}
+.ztb-rows{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:12px}
+.ztb-row{border-left:2px solid var(--line2);padding-left:10px}
+.ztb-rowhead{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 10px;font-size:13px;color:var(--fg2)}
+.ztb-verdict{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.06em;font-weight:700;color:var(--fg)}
+.ztb-row[data-verdict="zombie"] .ztb-verdict{color:var(--warn)}
+.ztb-row[data-verdict="retry"] .ztb-verdict{color:var(--warn)}
+.ztb-name{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.ztb-figures{margin-left:auto;font-family:var(--mono);font-size:12.5px;color:var(--fg)}
+.ztb-bar{display:flex;width:100%;height:16px;margin:6px 0 0;border-radius:4px;overflow:hidden;background:var(--panel2)}
+.ztb-seg-useful{background:var(--ok);height:100%}
+.ztb-seg-burn{background:var(--warn);height:100%}
+.ztb-legend{display:flex;flex-wrap:wrap;gap:12px;margin:14px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.ztb-legend li{display:inline-flex;align-items:center;gap:6px}
+.ztb-swatch{width:14px;height:10px;border-radius:2px;display:inline-block}
+.ztb-readout{margin:12px 0 0;font-size:13px;color:var(--fg2)}
+.ztb-readout b{font-family:var(--mono);color:var(--fg)}
+.ztb-prov{margin:14px 0 0;font-size:11.5px;color:var(--dim);word-break:break-word}
+.ztb-prov code{font-size:11px}
+.ztb-prov a{display:inline-flex;align-items:center;min-height:44px}
+@media (max-width:560px){
+  .ztb-figures{margin-left:0;flex-basis:100%}
+  .ztb-panel{padding:12px}
+}
+
+/* W218: bare-table mobile scroll (same law as style.css:1580) — lab pages
+   load only their own CSS, so the shared rule never reached them. */
+@media (max-width:640px){
+  main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px currentColor}
+  main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table) thead th{position:sticky;top:0;z-index:1}
+}

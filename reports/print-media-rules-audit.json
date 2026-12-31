@@ -1,0 +1,168 @@
+{
+  "advisories": [
+    {
+      "detail": "1 print-matching @media block(s) contain no declarations",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "print_scope_empty",
+      "line": 0,
+      "selector": ""
+    },
+    {
+      "detail": "chrome is hidden with visibility: hidden, which still occupies its layout box and prints as blank space; use display: none",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "chrome_visibility_only",
+      "line": 0,
+      "selector": ""
+    },
+    {
+      "detail": "chrome is hidden outside any @media block, so it is hidden on screen too; that does not satisfy the print laws",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "chrome_hidden_globally",
+      "line": 2,
+      "selector": ".site-nav"
+    },
+    {
+      "detail": "a heading guard uses the legacy page-break-after spelling; browsers alias it to break-after, but break-after is the documented property",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "legacy_page_break_alias",
+      "line": 0,
+      "selector": ""
+    }
+  ],
+  "by_kind": {
+    "at_rule_unbalanced": 2,
+    "chrome_hidden_globally": 1,
+    "chrome_visibility_only": 1,
+    "declaration_malformed": 1,
+    "fragmentation_invalid": 2,
+    "legacy_page_break_alias": 1,
+    "nav_not_hidden": 1,
+    "orphans_missing": 1,
+    "print_scope_empty": 1,
+    "video_not_hidden": 1,
+    "widows_missing": 1
+  },
+  "config": {
+    "nav_tokens": [
+      "nav",
+      "navbar",
+      "site-nav",
+      "site-header",
+      "menu",
+      "breadcrumb",
+      "breadcrumbs",
+      "skip-link",
+      "topbar",
+      "pagination",
+      "pager"
+    ],
+    "video_tokens": [
+      "video",
+      "player",
+      "video-card",
+      "video-chrome",
+      "vp-video",
+      "poster",
+      "controls",
+      "deep-dive",
+      "drawer",
+      "lightbox"
+    ]
+  },
+  "counts": {
+    "advisories": 4,
+    "errors": 0,
+    "files": 3,
+    "findings": 9
+  },
+  "errors": [],
+  "files": [
+    {
+      "file": "fixtures/print-media/clean.css",
+      "media_blocks": 1,
+      "print_blocks": 1,
+      "print_rules": 5,
+      "top_level_rules": 3
+    },
+    {
+      "file": "fixtures/print-media/defects.css",
+      "media_blocks": 6,
+      "print_blocks": 3,
+      "print_rules": 7,
+      "top_level_rules": 1
+    },
+    {
+      "file": "fixtures/print-media/unbalanced.css",
+      "media_blocks": 1,
+      "print_blocks": 1,
+      "print_rules": 2,
+      "top_level_rules": 0
+    }
+  ],
+  "findings": [
+    {
+      "detail": "print scope never sets display: none on a navigation selector",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "nav_not_hidden",
+      "line": 0,
+      "selector": ""
+    },
+    {
+      "detail": "orphans: '0' is not a positive integer",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "fragmentation_invalid",
+      "line": 28,
+      "selector": "p"
+    },
+    {
+      "detail": "widows: '-1' is not a positive integer",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "fragmentation_invalid",
+      "line": 28,
+      "selector": "p"
+    },
+    {
+      "detail": "declaration 'orphans 3' has no property name",
+      "file": "fixtures/print-media/defects.css",
+      "kind": "declaration_malformed",
+      "line": 29,
+      "selector": "q"
+    },
+    {
+      "detail": "braces do not balance, so the print scope cannot be delimited",
+      "file": "fixtures/print-media/unbalanced.css",
+      "kind": "at_rule_unbalanced",
+      "line": 0,
+      "selector": ""
+    },
+    {
+      "detail": "@media print block does not close",
+      "file": "fixtures/print-media/unbalanced.css",
+      "kind": "at_rule_unbalanced",
+      "line": 1,
+      "selector": ""
+    },
+    {
+      "detail": "print scope never sets display: none on a video/player selector",
+      "file": "fixtures/print-media/unbalanced.css",
+      "kind": "video_not_hidden",
+      "line": 0,
+      "selector": ""
+    },
+    {
+      "detail": "print scope declares no orphans; the initial value is 2 and an explicit guard is what survives a tall block",
+      "file": "fixtures/print-media/unbalanced.css",
+      "kind": "orphans_missing",
+      "line": 0,
+      "selector": ""
+    },
+    {
+      "detail": "print scope declares no widows; the initial value is 2 and an explicit guard is what survives a tall block",
+      "file": "fixtures/print-media/unbalanced.css",
+      "kind": "widows_missing",
+      "line": 0,
+      "selector": ""
+    }
+  ],
+  "schema": "l3-portfolio/print-media-rules/v1"
+}

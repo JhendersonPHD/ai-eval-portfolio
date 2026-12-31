@@ -1,0 +1,49 @@
+{
+ "schema": "l3-portfolio/external-link-rel-report/v1",
+ "wave": "W223",
+ "lane": "mm2_visual_media_qa",
+ "date": "2026-12-26",
+ "tool": "tools/check_external_link_rel.py",
+ "suite": "tests/test_w223_external_link_rel.py",
+ "imports_lexer_from": "tools/check_button_type_js.py (W222)",
+ "shares_tokens_with": "scripts/check_srcset_width_audit.py (BANNED_SFW_TOKENS)",
+ "delegates_axis_to": "scripts/check_anchor_rel_noopener.py (W107 J1/J2 for standalone .js)",
+ "live_scan": {
+  "root": "site/",
+  "files": 302,
+  "findings": 0,
+  "advisories": 0,
+  "by_law": {"L1": 0, "L2": 0, "L3": 0, "A1": 0, "A2": 0, "A3": 0},
+  "counters": {
+   "anchors_seen": 66, "literals_scanned": 64, "script_spans": 327,
+   "context_anchors": 0, "safe_injected": 0, "named_target": 0,
+   "rel_duplicate_tokens": 0, "window_open_calls": 0, "target_assigns": 0,
+   "assigns_guarded": 0
+  },
+  "zero_findings_verified": "corpus truth, not a silent bug: 0 '<a …target' in site/*.js literals; 0 inline-script .target= assignments (architecture-map.html/audit-sow.html createElement(a) never set target); real inline window.open count 0 (the 2 grep hits are <code> prose); landing.js:601/1236 standalone .js assigns ARE guarded (rel='noopener'/'noopener noreferrer') and are W107 territory by design"
+ },
+ "tests": {"pins": 6, "passed": 6, "runtime_s": 2.08},
+ "coexistence": {"w223+w222+w329+w337": "40 passed", "note": "W107 root test has 2 pre-existing corpus-drift failures (pins 89 pages, corpus now 147) unrelated to this wave"},
+ "determinism": "site/ scan x2 byte-identical",
+ "mutation": {
+  "method": "real file copies in /tmp mini-root (symlink fixtures silently load pristine via importlib .resolve() — first harness attempt invalid, discarded)",
+  "killed": 5, "total": 5,
+  "mutants": ["mu1_sfw_off KILLED", "mu2_jswin0 KILLED", "mu3_htmlgate_off KILLED", "mu4_opener_off KILLED", "mu5_a3_caseless KILLED"],
+  "pristine": "6 passed"
+ },
+ "semantics_grounding": {
+  "MDN_rel_noopener": "developer.mozilla.org/en-US/docs/Web/HTML/Reference/Attributes/rel/noopener — severs opener; noreferrer implies noopener + drops Referer",
+  "MDN_window_open": "developer.mozilla.org/en-US/docs/Web/API/Window/open — feature string 'noopener' (NOT rel=noopener) guards window.open; Stack Overflow 46147949",
+  "OWASP": "OWASP Reverse Tabnabbing — new context gets live window.opener by default; opener keyword re-attaches after Chrome 88 implicit noopener"
+ },
+ "laws": {
+  "L1": "injected <a target=_blank|named> in JS string/template literal with no noopener/noreferrer in rel",
+  "L2": "rel carries opener (re-attaches window.opener; wins over co-declared noopener)",
+  "L3": "inline <script> window.open lacks same-line feature-string noopener, OR .target='_blank' with no rel guard within 3 lines",
+  "A1": "noopener without noreferrer (Referer still leaks)",
+  "A2": "interpolated target/rel token (${...}) — statically unverifiable",
+  "A3": "safe rel token present but non-lowercase",
+  "scope_split": "standalone .js creation shapes intentionally delegated to W107 J1/J2; html.parser anchors intentionally delegated to W337/W107 static halves"
+ },
+ "rc": {"0": "clean", "1": "findings or strict-advisory promotion", "2": "input law (missing root, top<1)", "3": "SFW refusal (path+line only, never the token)"}
+}

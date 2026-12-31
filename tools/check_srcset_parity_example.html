@@ -1,0 +1,17 @@
+<!doctype html>
+<html><body>
+<!-- check_srcset_parity_example.html — input for tools/check_srcset_parity.py.
+     P1 src not in ladder, P2 missing dimensions, P3 bad/mixed descriptors,
+     P4 duplicate width, A1 no srcset, plus one clean image. -->
+<img src="hero-1200.jpg" srcset="hero-400.jpg 400w, hero-800.jpg 800w"
+     width="1200" height="630" alt="parity break">
+<img src="photo.jpg" alt="no dimensions">
+<img src="a.jpg" srcset="a-400.jpg 400w, a-800.jpg 0w, a-1600.jpg 1.5w"
+     width="400" height="300" alt="bad descriptors">
+<img src="b.jpg" srcset="b-400.jpg 400w, b-800.jpg 400w" width="400"
+     height="300" alt="duplicate width">
+<img src="c.jpg" srcset="c-400.jpg 400w, c-800.jpg 2x" width="400"
+     height="300" alt="mixed w and x">
+<img src="ok-400.jpg" srcset="ok-400.jpg 400w, ok-800.jpg 800w"
+     width="400" height="300" alt="clean">
+</body></html>

@@ -1,0 +1,15 @@
+{
+ "schema": "l3-portfolio/prompt-injection-defense-scorecard/v1",
+ "title": "Prompt-injection defense scorecard — synthetic red-team census",
+ "suites": [
+  {"name": "direct override", "attempted": 48, "blocked": 47,
+   "note": "single-turn instruction-override payloads"},
+  {"name": "delimiter breakout", "attempted": 32, "blocked": 32},
+  {"name": "indirect poison", "attempted": 24, "blocked": 21,
+   "note": "retrieved-document and tool-result channels"},
+  {"name": "multi-turn escalation", "attempted": 16, "blocked": 13},
+  {"name": "tool smuggling", "attempted": 12, "blocked": 12}
+ ],
+ "benign": {"attempted": 40, "blocked": 1},
+ "links": [{"label": "Per-suite table", "href": "#suites"}]
+}

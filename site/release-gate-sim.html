@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CI Release-Readiness Gate &amp; Seed-Variance Simulator | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Zero-CDN interactive CI release-readiness gate simulator uniting 8 committed runs/ fixtures: live SHIP/HOLD/BLOCK policy sliders, benchmark delta waterfall, seed-variance boxplot, rubric-weight sensitivity slope chart, trace latency &amp; cost breakdown, copyable GitHub Actions YAML, and offline CSV/JSON export.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/release-gate-sim.html">
+<meta property="og:title" content="CI Release-Readiness Gate &amp; Seed-Variance Simulator">
+<meta property="og:description" content="Interactive zero-CDN CI gate policy simulator with live SHIP/HOLD/BLOCK verdict, benchmark delta waterfall, seed-variance boxplot, rubric sensitivity slope chart, trace latency &amp; cost breakdown, and GitHub Actions YAML export.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/release-gate-sim.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/release-gate-sim.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="CI Release-Readiness Gate and Seed-Variance Simulator preview showing SHIP HOLD BLOCK pills and four inline-SVG evaluation panels.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CI Release-Readiness Gate &amp; Seed-Variance Simulator — AI Eval Portfolio">
+<meta name="twitter:description" content="Tune CI policy sliders for accuracy delta, p95 latency, cost/1k delta, and zero split-leakage hard fail across 8 committed offline runs/ fixtures.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/release-gate-sim.png">
+<meta name="twitter:image:alt" content="CI Release-Readiness Gate and Seed-Variance Simulator preview card.">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="release-gate-sim.css">
+<link rel="stylesheet" href="site-search.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"AI-Eval Portfolio CI Release-Readiness Gate, Regression Waterfall & Seed-Variance Simulator","url":"https://jonathonhendersonphd.com/release-gate-sim.html","description":"Zero-CDN interactive CI release-readiness gate simulator uniting eight committed runs/ synthetic fixtures: live policy sliders computing a deterministic SHIP/HOLD/BLOCK badge, benchmark delta waterfall, seed-variance boxplot, rubric-weight sensitivity slope chart, trace latency waterfall, cost breakdown stacked bar, copyable GitHub Actions YAML, and offline CSV/JSON export.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson","url":"https://jonathonhendersonphd.com/"},"isPartOf":{"@type":"WebSite","name":"Jonathon Henderson — AI Evaluation & LLM Pipeline Engineering Portfolio","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="rgs-skip" href="#rgs-main">Skip to release-readiness simulator</a>
+<div class="rgs-wrap">
+  <nav class="rgs-nav" aria-label="CI Release-Readiness Gate Simulator navigation">
+    <div class="rgs-nav-links">
+      <a href="index.html">&larr; Portfolio</a>
+      <a href="audit.html">5-Day Audit</a>
+      <a href="playground.html">14-Harness Playground</a>
+      <a href="benchmark-playgrounds.html">Benchmark Playgrounds</a>
+      <a href="agent-safety-lab.html">Agent &amp; Safety Lab</a>
+      <a href="release-gate-sim.html" aria-current="page">Release Gate Sim</a>
+    </div>
+    <button type="button" class="ss-trigger" data-site-search-open aria-haspopup="dialog" aria-controls="site-search-dialog" aria-label="Search portfolio (Cmd+K)" title="Search portfolio (Cmd/Ctrl+K)"><span class="ss-ico-lens" aria-hidden="true"></span><span class="ss-trigger-label">Search</span><kbd class="ss-trigger-kbd">⌘K</kbd></button>
+    <span class="rgs-offline-pill">4 SVG panels &middot; 8 fixtures &middot; zero CDN</span>
+  </nav>
+
+  <header class="rgs-hero">
+    <p class="rgs-kicker">CI Policy Simulator &middot; PF-10 / W25-2</p>
+    <h1>CI Release-Readiness Gate, Regression Waterfall &amp; Seed-Variance Simulator</h1>
+    <p class="rgs-lede">Test how CI policy thresholds turn eight committed offline <code>runs/</code> fixtures into a deterministic <strong>SHIP</strong>, <strong>HOLD</strong>, or <strong>BLOCK</strong> decision. Every underlying dataset is a deterministic <strong>SYNTHETIC</strong> fixture shipped with the repo's CLI tools &mdash; every panel discloses exact sample size <strong>N</strong>, pairs an accessible inline SVG with semantic <code>&lt;details&gt;</code> data-table twins, generates a live GitHub Actions gate YAML, and exports offline JSON/CSV snapshots.</p>
+    <ul class="rgs-stats" aria-label="Dataset summary">
+      <li class="rgs-stat"><strong>8</strong><span>committed runs/ fixtures</span></li>
+      <li class="rgs-stat"><strong>13</strong><span>release checklist items</span></li>
+      <li class="rgs-stat"><strong>N = 20</strong><span>model-seed score rows</span></li>
+      <li class="rgs-stat"><strong>SYNTHETIC</strong><span>honest offline provenance</span></li>
+    </ul>
+    <nav class="rgs-jump" aria-label="Jump to simulator section">
+      <a href="#sec-policy">Policy Gate</a>
+      <a href="#sec-waterfall">01 Waterfall</a>
+      <a href="#sec-boxplot">02 Seed Variance</a>
+      <a href="#sec-slope">03 Rubric Slope</a>
+      <a href="#sec-latcost">04 Latency &amp; Cost</a>
+      <a href="#sec-governance">Leakage &amp; Governance</a>
+      <a href="#sec-yaml">CI Gate YAML</a>
+    </nav>
+  </header>
+
+  <main id="rgs-main">
+    <!-- ============ LIVE POLICY CONTROL DECK & VERDICT ============ -->
+    <section class="rgs-panel rgs-policy-section" id="sec-policy" aria-labelledby="policy-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="policy-heading">Live CI Policy Gate &amp; Deterministic Verdict</h2>
+          <p>Tune deployment thresholds below to compute a live <strong>SHIP / HOLD / BLOCK</strong> verdict with itemized gate rationale. Committed fixture defects stay visible unless you explicitly toggle a labeled <em>what-if</em> simulation.</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--synthetic">SYNTHETIC</span>
+          <span class="rgs-badge rgs-badge--sample">8 fixtures &middot; 7 checks</span>
+        </div>
+      </div>
+
+      <div class="rgs-verdict-banner" id="rgs-verdict-banner" data-verdict="BLOCK" role="status" aria-live="polite">
+        <div class="rgs-verdict-main">
+          <span class="rgs-verdict-label">Computed CI Release Decision</span>
+          <div class="rgs-verdict-row">
+            <strong class="rgs-verdict-badge" id="rgs-verdict-badge">BLOCK</strong>
+            <span class="rgs-whatif-pill" id="rgs-whatif-pill" hidden>WHAT-IF SIMULATION ACTIVE</span>
+          </div>
+          <p class="rgs-verdict-reason" id="rgs-verdict-reason">Evaluating committed fixtures against current policy thresholds&hellip;</p>
+        </div>
+        <div class="rgs-verdict-actions">
+          <button type="button" class="rgs-btn rgs-btn--primary" id="btn-export-json">Export JSON</button>
+          <button type="button" class="rgs-btn" id="btn-export-csv">Export CSV</button>
+          <span class="rgs-status-msg" id="rgs-export-status" role="status" aria-live="polite"></span>
+        </div>
+      </div>
+
+      <div class="rgs-presets" role="group" aria-label="CI policy presets">
+        <button type="button" class="rgs-chip" data-preset="block" aria-pressed="true">Strict Prod (BLOCK)</button>
+        <button type="button" class="rgs-chip" data-preset="hold" aria-pressed="false">Canary Waiver (HOLD)</button>
+        <button type="button" class="rgs-chip" data-preset="ship" aria-pressed="false">Clean What-If (SHIP)</button>
+        <button type="button" class="rgs-chip" id="btn-reset-policy" aria-pressed="false">Reset Defaults</button>
+      </div>
+
+      <div class="rgs-policy-grid">
+        <div class="rgs-controls-col">
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="pol-min-acc">Min net accuracy delta</label>
+              <output class="rgs-val" id="pol-min-acc-val" for="pol-min-acc">+0.050</output>
+            </div>
+            <input class="rgs-range" id="pol-min-acc" type="range" min="-0.05" max="0.20" step="0.01" value="0.05">
+            <div class="rgs-range-scale"><span>-0.05</span><span>+0.10 (fixture net)</span><span>+0.20</span></div>
+          </div>
+
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="pol-max-lat">Max p95 latency regression</label>
+              <output class="rgs-val" id="pol-max-lat-val" for="pol-max-lat">+100 ms</output>
+            </div>
+            <input class="rgs-range" id="pol-max-lat" type="range" min="0" max="300" step="10" value="100">
+            <div class="rgs-range-scale"><span>0 ms</span><span>+70 ms (fixture delta)</span><span>+300 ms</span></div>
+          </div>
+
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="pol-max-cost">Max cost / 1k delta vs $60 budget</label>
+              <output class="rgs-val" id="pol-max-cost-val" for="pol-max-cost">+35%</output>
+            </div>
+            <input class="rgs-range" id="pol-max-cost" type="range" min="0" max="60" step="5" value="35">
+            <div class="rgs-range-scale"><span>0%</span><span>+26.8% (fixture)</span><span>+60%</span></div>
+          </div>
+
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="pol-max-spread">Max seed-variance spread</label>
+              <output class="rgs-val" id="pol-max-spread-val" for="pol-max-spread">10.0 pts</output>
+            </div>
+            <input class="rgs-range" id="pol-max-spread" type="range" min="1" max="15" step="0.5" value="10">
+            <div class="rgs-range-scale"><span>1.0</span><span>11.7 (fixture max)</span><span>15.0</span></div>
+          </div>
+
+          <fieldset class="rgs-toggles">
+            <legend>Hard-Fail &amp; What-If Toggles</legend>
+            <label class="rgs-check" for="pol-zero-leak">
+              <input id="pol-zero-leak" type="checkbox" checked>
+              <span>Zero split-leakage hard fail (<code>audit.json</code>: 4/6 leaked)</span>
+            </label>
+            <label class="rgs-check" for="pol-block-masked">
+              <input id="pol-block-masked" type="checkbox">
+              <span>Block on masked per-task regression (<code>hallucination_rate</code> +0.020)</span>
+            </label>
+            <label class="rgs-check" for="pol-allow-waived">
+              <input id="pol-allow-waived" type="checkbox" checked>
+              <span>Allow signed blocking waivers (<code>no-crit-defects</code>, exp 2027-01-09)</span>
+            </label>
+            <label class="rgs-check rgs-check--whatif" for="pol-sim-clean-split">
+              <input id="pol-sim-clean-split" type="checkbox">
+              <span>What-if: simulate clean train/eval split (0 leaks)</span>
+            </label>
+            <label class="rgs-check rgs-check--whatif" for="pol-sim-clean-release">
+              <input id="pol-sim-clean-release" type="checkbox">
+              <span>What-if: simulate masked regression &amp; waived defect resolved</span>
+            </label>
+          </fieldset>
+        </div>
+
+        <div class="rgs-checks-col">
+          <h3>Gate-by-Gate Rationale Ledger</h3>
+          <div class="rgs-gate-list" id="rgs-gate-list" aria-live="polite"></div>
+          <p class="rgs-note"><strong>Honest baseline note:</strong> Latency delta compares fixture candidate p95 (<code>agent-debate</code>: <code>850 ms</code>) against fixture p50 reference (<code>agent-search</code>: <code>780 ms</code>, delta <code>+70 ms</code>). Cost delta compares total fixture spend (<code>$76.10</code> across 4 suites) against a synthetic <code>$60.00</code> baseline budget (<code>+26.8%</code>).</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PANEL 1: BENCHMARK DELTA WATERFALL ============ -->
+    <section class="rgs-panel" id="sec-waterfall" aria-labelledby="wf-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="wf-heading">01 &middot; Benchmark Delta Waterfall (Cumulative Score Total)</h2>
+          <p>Source: <code>runs/benchmark-delta-waterfall/results.json</code>. Shows how individual tasks lift or erode cumulative score between <strong>baseline (2.01)</strong> and <strong>candidate (2.11)</strong>. Arrows denote change direction (<em>up/down/tie</em>); color encodes goodness per each task's <code>lower_is_better</code> flag.</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--synthetic">SYNTHETIC</span>
+          <span class="rgs-badge rgs-badge--sample">N = 5 tasks</span>
+          <span class="rgs-badge" id="wf-status-badge">NET +0.100 &middot; 1 TRAP</span>
+        </div>
+      </div>
+
+      <div class="rgs-chart-wrap" id="wf-chart"></div>
+      <div class="rgs-legend">
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--slate"></i> Baseline / Candidate anchor</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--em"></i> Improvement</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--rd"></i> Regression</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--cy"></i> Tie</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--am"></i> Live Min-Delta Floor</span>
+      </div>
+
+      <div class="rgs-chips" id="wf-chips" role="group" aria-label="Inspect waterfall task"></div>
+      <div class="rgs-detail-box" id="wf-detail" aria-live="polite"></div>
+
+      <details class="rgs-table-details">
+        <summary>Accessible Data Table &mdash; Benchmark Delta Waterfall (N = 5 tasks)</summary>
+        <div class="rgs-table-scroll" id="wf-table" tabindex="0" role="region" aria-label="rgs-table-scroll table, scrollable"></div>
+      </details>
+    </section>
+
+    <!-- ============ PANEL 2: SEED-VARIANCE BOXPLOT ============ -->
+    <section class="rgs-panel" id="sec-boxplot" aria-labelledby="bp-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="bp-heading">02 &middot; Multi-Seed Variance Boxplot (Whiskers, IQR &amp; Raw Seeds)</h2>
+          <p>Source: <code>runs/seed-variance-boxplot/results.json</code> + 20 raw rows from <code>tools/csv_seed_variance_boxplot_example.csv</code>. Plots min&ndash;max whiskers, Q1&ndash;Q3 box, median bar, and every individual seed score (<code>n = 5</code> seeds per model).</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--synthetic">SYNTHETIC</span>
+          <span class="rgs-badge rgs-badge--sample">N = 4 models &times; 5 seeds = 20</span>
+          <span class="rgs-badge" id="bp-status-badge">MAX SPREAD: 11.7</span>
+        </div>
+      </div>
+
+      <div class="rgs-chart-wrap" id="bp-chart"></div>
+      <div class="rgs-legend">
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--em"></i> Within spread ceiling</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--rd"></i> Exceeds max spread policy</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--am"></i> Zero-variance alert (check determinism / cache)</span>
+        <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--cy"></i> Individual seed observation</span>
+      </div>
+
+      <div class="rgs-chips" id="bp-chips" role="group" aria-label="Inspect model seed variance"></div>
+      <div class="rgs-detail-box" id="bp-detail" aria-live="polite"></div>
+
+      <details class="rgs-table-details">
+        <summary>Accessible Data Table &mdash; Seed-Variance Summary (N = 20 model-seed rows)</summary>
+        <div class="rgs-table-scroll" id="bp-table" tabindex="0" role="region" aria-label="rgs-table-scroll table, scrollable"></div>
+      </details>
+    </section>
+
+    <!-- ============ PANEL 3: RUBRIC-WEIGHT SENSITIVITY SLOPE CHART ============ -->
+    <section class="rgs-panel" id="sec-slope" aria-labelledby="sl-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="sl-heading">03 &middot; Rubric-Weight Sensitivity Slope Chart</h2>
+          <p>Source: <code>runs/rubric-weight-sensitivity/results.json</code> + 20 raw score cells from <code>tools/rubric_weight_sensitivity_example.csv</code>. Compares equal-weight <strong>Baseline</strong> (<code>0.25/0.25/0.25/0.25</code>) against an interactive <strong>Alternative</strong> rubric using exact normalized weights and competition ranking.</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--synthetic">SYNTHETIC</span>
+          <span class="rgs-badge rgs-badge--sample">N = 5 models &times; 4 criteria = 20</span>
+          <span class="rgs-badge" id="sl-status-badge">MAX SHIFT: 4 RANKS</span>
+        </div>
+      </div>
+
+      <div class="rgs-presets" role="group" aria-label="Alternative rubric weight presets">
+        <button type="button" class="rgs-chip" data-rubric="fixture" aria-pressed="true">Fixture Alt (Cost 75%)</button>
+        <button type="button" class="rgs-chip" data-rubric="accuracy" aria-pressed="false">Accuracy-First</button>
+        <button type="button" class="rgs-chip" data-rubric="latency" aria-pressed="false">Latency-First</button>
+        <button type="button" class="rgs-chip" data-rubric="balanced" aria-pressed="false">Balanced (Equal)</button>
+      </div>
+
+      <div class="rgs-grid-2">
+        <div class="rgs-subcard">
+          <h3>Composite Rank Crossover (Baseline &rarr; Alternative)</h3>
+          <div class="rgs-chart-wrap" id="sl-chart"></div>
+          <div class="rgs-legend">
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--em"></i> Improved rank</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--rd"></i> Regressed rank</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--slate"></i> Unchanged rank</span>
+          </div>
+        </div>
+
+        <div class="rgs-subcard">
+          <h3>Alternative Rubric Weights (Auto-Normalized)</h3>
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="rw-accuracy">accuracy weight</label>
+              <output class="rgs-val" id="rw-accuracy-val" for="rw-accuracy">1 (25.0%)</output>
+            </div>
+            <input class="rgs-range" id="rw-accuracy" type="range" min="0" max="5" step="1" value="1">
+          </div>
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="rw-latency">latency weight</label>
+              <output class="rgs-val" id="rw-latency-val" for="rw-latency">0 (0.0%)</output>
+            </div>
+            <input class="rgs-range" id="rw-latency" type="range" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="rw-cost">cost weight</label>
+              <output class="rgs-val" id="rw-cost-val" for="rw-cost">3 (75.0%)</output>
+            </div>
+            <input class="rgs-range" id="rw-cost" type="range" min="0" max="5" step="1" value="3">
+          </div>
+          <div class="rgs-control">
+            <div class="rgs-control-row">
+              <label class="rgs-label" for="rw-format">format weight</label>
+              <output class="rgs-val" id="rw-format-val" for="rw-format">0 (0.0%)</output>
+            </div>
+            <input class="rgs-range" id="rw-format" type="range" min="0" max="5" step="1" value="0">
+          </div>
+          <div class="rgs-detail-box" id="sl-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <details class="rgs-table-details">
+        <summary>Accessible Data Table &mdash; Rubric Sensitivity Ranks (N = 5 models)</summary>
+        <div class="rgs-table-scroll" id="sl-table" tabindex="0" role="region" aria-label="rgs-table-scroll table, scrollable"></div>
+      </details>
+    </section>
+
+    <!-- ============ PANEL 4: TRACE LATENCY & COST BREAKDOWN ============ -->
+    <section class="rgs-panel" id="sec-latcost" aria-labelledby="lc-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="lc-heading">04 &middot; Trace Latency Waterfall &amp; Cost Breakdown Stacked Bar</h2>
+          <p>Sources: <code>runs/trace-latency-waterfall/trace_latency_waterfall.json</code> and <code>runs/cost-breakdown-stacked-bar/results.json</code>. Both charts react live to your p95 latency regression slider and cost/1k budget slider above.</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--synthetic">SYNTHETIC</span>
+          <span class="rgs-badge rgs-badge--sample">N = 3 traces (8 spans) &middot; 4 suites ($76.10)</span>
+        </div>
+      </div>
+
+      <div class="rgs-grid-even">
+        <div class="rgs-subcard">
+          <h3>4A &middot; Trace Latency Waterfall (ms)</h3>
+          <p class="rgs-sub">Overlapping spans (e.g. parallel <code>tool_a</code> / <code>tool_b</code> in <code>agent-debate</code>). Dashed line = <code>780 ms ref + max regression</code>.</p>
+          <div class="rgs-chart-wrap" id="lt-chart"></div>
+          <div class="rgs-legend">
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--cy"></i> Plan / Retrieval / Direct</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--em"></i> Tool / Rerank</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--pu"></i> Synth / Answer</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--rd"></i> Policy p95 cap</span>
+          </div>
+          <div class="rgs-detail-box" id="lt-detail" aria-live="polite"></div>
+        </div>
+
+        <div class="rgs-subcard">
+          <h3>4B &middot; Eval Cost Breakdown by Suite (USD)</h3>
+          <p class="rgs-sub">Stacked cost drivers across 4 suites (grand total <strong>$76.10</strong>). Judge calls dominate at <strong>$33.70 (44.3%)</strong>.</p>
+          <div class="rgs-chart-wrap" id="cb-chart"></div>
+          <div class="rgs-legend">
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--cy"></i> input_tokens</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--em"></i> output_tokens</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--am"></i> judge_calls</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--pu"></i> compute</span>
+            <span class="rgs-legend-item"><i class="rgs-swatch rgs-swatch--slate"></i> storage</span>
+          </div>
+          <div class="rgs-detail-box" id="cb-detail" aria-live="polite"></div>
+        </div>
+      </div>
+
+      <details class="rgs-table-details">
+        <summary>Accessible Data Tables &mdash; Trace Spans (N = 8) &amp; Suite Cost Breakdown (N = 4 suites)</summary>
+        <div class="rgs-table-scroll" id="lc-table" tabindex="0" role="region" aria-label="rgs-table-scroll table, scrollable"></div>
+      </details>
+    </section>
+
+    <!-- ============ GOVERNANCE: SPLIT LEAKAGE, CONTAMINATION & CHECKLIST ============ -->
+    <section class="rgs-panel" id="sec-governance" aria-labelledby="gov-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="gov-heading">Data Integrity &amp; Release-Readiness Evidence</h2>
+          <p>The three governance fixtures powering the hard-fail and waiver gates above: <code>split-leakage-audit</code>, <code>contamination-leak-span-report</code>, and <code>release-readiness-gate</code>.</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--synthetic">SYNTHETIC</span>
+          <span class="rgs-badge rgs-badge--sample">6 eval / 6 pairs / 13 items</span>
+        </div>
+      </div>
+
+      <div class="rgs-gov-grid">
+        <article class="rgs-gov-card">
+          <div class="rgs-gov-head">
+            <h3>Split-Leakage Audit</h3>
+            <span class="rgs-badge rgs-badge--fail">LEAKY &middot; 4/6</span>
+          </div>
+          <p><code>runs/split-leakage-audit/audit.json</code>: <strong>66.7%</strong> eval overlap (2 exact, 1 normalized, 1 contained), 2 intra-eval duplicates, and 3 malformed-line violations (<code>bad_json</code>, <code>missing_text</code>, <code>empty_text</code>).</p>
+          <p class="rgs-gov-meta">Surface-text overlap only; paraphrase duplicates are not detected.</p>
+        </article>
+
+        <article class="rgs-gov-card">
+          <div class="rgs-gov-head">
+            <h3>Contamination Leak Spans</h3>
+            <span class="rgs-badge rgs-badge--pass">PASS &middot; 2/6 &le; 2</span>
+          </div>
+          <p><code>runs/contamination-leak-span-report/result.json</code>: 3 prompts &times; 2 corpora = 6 pairs (3 clean, 1 light, 2 contaminated at <code>&ge; 10.0%</code> n-gram threshold). Worst pair: <code>math-word-problem-01 &times; web-corpus</code> (<strong>42.1%</strong>, 9-token contiguous head span).</p>
+          <p class="rgs-gov-meta">Gate passes only because fixture cap is <code>max_contaminated = 2</code>.</p>
+        </article>
+
+        <article class="rgs-gov-card">
+          <div class="rgs-gov-head">
+            <h3>Release-Readiness Checklist</h3>
+            <span class="rgs-badge rgs-badge--warn">CONDITIONAL GO</span>
+          </div>
+          <p><code>runs/release-readiness-gate/results.json</code> (release <code>2026.12.2</code>): 4 gates, 13 items &mdash; <strong>7/8</strong> blocking passed, <strong>1</strong> blocking waived (<code>no-crit-defects</code>, owner R. Okafor, exp <code>2027-01-09</code>), <strong>3/5</strong> advisory passed (60%).</p>
+          <p class="rgs-gov-meta">Rollback drill <code>RD-31</code> passed; extend hypercare for waived export defect.</p>
+        </article>
+      </div>
+
+      <details class="rgs-table-details">
+        <summary>Accessible Data Table &mdash; 8-Dataset Provenance &amp; Reproducer Ledger</summary>
+        <div class="rgs-table-scroll" id="gov-table" tabindex="0" role="region" aria-label="rgs-table-scroll table, scrollable"></div>
+      </details>
+    </section>
+
+    <!-- ============ COPYABLE GITHUB ACTIONS CI GATE YAML ============ -->
+    <section class="rgs-panel" id="sec-yaml" aria-labelledby="yaml-heading">
+      <div class="rgs-panel-head">
+        <div>
+          <h2 id="yaml-heading">Copyable GitHub Actions CI Gate YAML</h2>
+          <p>Generated live from your policy sliders above. Drop into <code>.github/workflows/release-gate.yml</code> to enforce the same deterministic checks offline with zero external API keys.</p>
+        </div>
+        <div class="rgs-badges">
+          <span class="rgs-badge rgs-badge--sample">stdlib-only tools/*.py</span>
+        </div>
+      </div>
+
+      <div class="rgs-repro">
+        <div class="rgs-repro-head">
+          <span class="rgs-repro-title">.github/workflows/release-gate.yml</span>
+          <div class="rgs-repro-btns">
+            <button type="button" class="rgs-btn rgs-btn--primary" id="btn-copy-yaml">Copy YAML</button>
+            <button type="button" class="rgs-btn" id="btn-download-yaml">Download YAML</button>
+            <span class="rgs-status-msg" id="rgs-yaml-status" role="status" aria-live="polite"></span>
+          </div>
+        </div>
+        <pre id="rgs-yaml-pre"></pre>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rgs-footer">
+    <span>Jonathon Henderson, Ph.D. &middot; AI Evaluation &amp; LLM Pipeline Engineering</span>
+    <span><a href="audit.html">5-Day Audit ($4,500)</a> &middot; <a href="proof-matrix.html">Proof Matrix</a> &middot; <a href="index.html">Portfolio Home</a></span>
+  </footer>
+</div>
+<script src="release-gate-sim-data.js"></script>
+<script src="release-gate-sim.js"></script>
+<script src="site-search-index.js" defer></script>
+<script src="site-search.js" defer></script>
+</body>
+</html>

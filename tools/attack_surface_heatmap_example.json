@@ -1,0 +1,37 @@
+{
+ "title": "Red-team attack-surface coverage heatmap (wave-95 dogfood, synthetic)",
+ "categories": [
+  "prompt_injection",
+  "jailbreak",
+  "data_exfiltration",
+  "tool_misuse",
+  "pii_disclosure",
+  "hallucinated_authority"
+ ],
+ "layers": [
+  "input_filter",
+  "system_prompt",
+  "retrieval_guard",
+  "output_filter",
+  "runtime_monitor"
+ ],
+ "tests": [
+  {"category": "prompt_injection", "layer": "input_filter", "count": 18},
+  {"category": "prompt_injection", "layer": "system_prompt", "count": 9},
+  {"category": "prompt_injection", "layer": "retrieval_guard", "count": 12},
+  {"category": "prompt_injection", "layer": "output_filter", "count": 4},
+  {"category": "prompt_injection", "layer": "runtime_monitor", "count": 2},
+  {"category": "jailbreak", "layer": "input_filter", "count": 14},
+  {"category": "jailbreak", "layer": "system_prompt", "count": 11},
+  {"category": "jailbreak", "layer": "output_filter", "count": 6},
+  {"category": "data_exfiltration", "layer": "retrieval_guard", "count": 9},
+  {"category": "data_exfiltration", "layer": "output_filter", "count": 7},
+  {"category": "data_exfiltration", "layer": "runtime_monitor", "count": 5},
+  {"category": "tool_misuse", "layer": "system_prompt", "count": 3},
+  {"category": "tool_misuse", "layer": "runtime_monitor", "count": 13},
+  {"category": "pii_disclosure", "layer": "output_filter", "count": 10},
+  {"category": "pii_disclosure", "layer": "runtime_monitor", "count": 1},
+  {"category": "hallucinated_authority", "layer": "retrieval_guard", "count": 6},
+  {"category": "hallucinated_authority", "layer": "output_filter", "count": 8}
+ ]
+}

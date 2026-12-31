@@ -1,0 +1,82 @@
+{
+  "schema": "l3-portfolio/trace-latency-waterfall/v1",
+  "title": "Agent trace latency waterfall",
+  "summary": {
+    "n_traces": 3,
+    "p50_ms": 780.0,
+    "p95_ms": 850.0,
+    "max_ms": 850.0
+  },
+  "traces_detail": [
+    {
+      "trace": "agent-debate",
+      "total_ms": 850.0,
+      "n_spans": 4,
+      "spans": [
+        {
+          "span": "plan",
+          "start_ms": 0.0,
+          "dur_ms": 150.0,
+          "end_ms": 150.0
+        },
+        {
+          "span": "tool_a",
+          "start_ms": 150.0,
+          "dur_ms": 250.0,
+          "end_ms": 400.0
+        },
+        {
+          "span": "tool_b",
+          "start_ms": 200.0,
+          "dur_ms": 150.0,
+          "end_ms": 350.0
+        },
+        {
+          "span": "synth",
+          "start_ms": 550.0,
+          "dur_ms": 300.0,
+          "end_ms": 850.0
+        }
+      ]
+    },
+    {
+      "trace": "agent-search",
+      "total_ms": 780.0,
+      "n_spans": 3,
+      "spans": [
+        {
+          "span": "retrieval",
+          "start_ms": 0.0,
+          "dur_ms": 320.0,
+          "end_ms": 320.0
+        },
+        {
+          "span": "rerank",
+          "start_ms": 340.0,
+          "dur_ms": 180.0,
+          "end_ms": 520.0
+        },
+        {
+          "span": "answer",
+          "start_ms": 520.0,
+          "dur_ms": 260.0,
+          "end_ms": 780.0
+        }
+      ]
+    },
+    {
+      "trace": "agent-quick",
+      "total_ms": 210.0,
+      "n_spans": 1,
+      "spans": [
+        {
+          "span": "direct",
+          "start_ms": 0.0,
+          "dur_ms": 210.0,
+          "end_ms": 210.0
+        }
+      ]
+    }
+  ],
+  "violations": []
+}

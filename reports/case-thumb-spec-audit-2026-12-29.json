@@ -1,0 +1,1433 @@
+{
+ "advisory_count": 3,
+ "cfg": {
+  "max_dim": 10.0,
+  "require_same_dir": true,
+  "target_ratio": "16:9",
+  "tol": 0.01
+ },
+ "error_count": 12,
+ "files_audited": 9,
+ "files_skipped": 169,
+ "findings": [
+  {
+   "detail": "no entry declares a pixel pair: aspect parity cannot be graded for this file (site-wide convention, not per-entry)",
+   "entry": -1,
+   "file": "fixtures/posters/manifest.json",
+   "law": "A1",
+   "metrics": {},
+   "name": "dims_never_declared",
+   "severity": "advisory"
+  },
+  {
+   "detail": "card 'ok-card' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 0,
+   "file": "fixtures/posters/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'over-card' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 1,
+   "file": "fixtures/posters/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'aspect-card' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 2,
+   "file": "fixtures/posters/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'stale-card' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 3,
+   "file": "fixtures/posters/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'gone-card' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 4,
+   "file": "fixtures/posters/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'vp8-card' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 5,
+   "file": "fixtures/posters/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "no entry declares a pixel pair: aspect parity cannot be graded for this file (site-wide convention, not per-entry)",
+   "entry": -1,
+   "file": "fixtures/sitemap/manifest.json",
+   "law": "A1",
+   "metrics": {},
+   "name": "dims_never_declared",
+   "severity": "advisory"
+  },
+  {
+   "detail": "card 'a-clean' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 0,
+   "file": "fixtures/sitemap/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'b-dur' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 1,
+   "file": "fixtures/sitemap/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'c-gone' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 2,
+   "file": "fixtures/sitemap/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'd-empty' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 3,
+   "file": "fixtures/sitemap/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "card 'e-bad' carries no caption/alt/title key at all: the showcase paints a bare image",
+   "entry": 4,
+   "file": "fixtures/sitemap/manifest.json",
+   "law": "K5",
+   "metrics": {},
+   "name": "caption_missing",
+   "severity": "error"
+  },
+  {
+   "detail": "no entry declares a pixel pair: aspect parity cannot be graded for this file (site-wide convention, not per-entry)",
+   "entry": -1,
+   "file": "site/media/videos/manifest.json",
+   "law": "A1",
+   "metrics": {},
+   "name": "dims_never_declared",
+   "severity": "advisory"
+  },
+  {
+   "detail": "declared 1200x630 = 1.9048 deviates 7.14% from target ratio 16:9 (tol 1%) — the slot letterboxes or crops",
+   "entry": 0,
+   "file": "tools/case_study_og_card_example.json",
+   "law": "K1",
+   "metrics": {
+    "deviation_pct": 7.143,
+    "dims": "1200x630",
+    "ratio": 1.9048
+   },
+   "name": "aspect_off_target",
+   "severity": "error"
+  }
+ ],
+ "grounding": [
+  [
+   "https://www.kapwing.com/resources/youtube-thumbnail-sizes-2025-aspect-ratios-resolution-and-font/",
+   "YouTube thumbnails: 16:9, 1280x720, min width 640"
+  ],
+  [
+   "https://www.thumbnailcreator.com/specs",
+   "16:9 required aspect; other ratios crop/letterbox"
+  ],
+  [
+   "https://omegapix.app/blog/og-image-size-guide",
+   "OG card safe size 1200x630 = 1.91:1"
+  ],
+  [
+   "https://geodocs.dev/technical/ai-card-thumbnail-image-spec",
+   "AI-search card spec: 1.91:1 or 16:9, >=1200x630, descriptive alt text"
+  ],
+  [
+   "https://datatracker.ietf.org/doc/html/rfc3986#section-2.3",
+   "URL unreserved set A-Za-z0-9-._~ never needs encoding"
+  ]
+ ],
+ "law_counts": {
+  "A1": 3,
+  "A2": 0,
+  "A3": 0,
+  "K1": 1,
+  "K2": 0,
+  "K3": 0,
+  "K4": 0,
+  "K5": 11
+ },
+ "notes": [
+  "fixtures/chapter-cue-sheet/clean.json: not card-shaped",
+  "fixtures/chapter-cue-sheet/defects.json: not card-shaped",
+  "fixtures/citation_cov/bad/target.json: not card-shaped",
+  "fixtures/citation_cov/good/target-results.json: not card-shaped",
+  "fixtures/codec-profile/advisories.json: not card-shaped",
+  "fixtures/codec-profile/broken.json: not card-shaped",
+  "fixtures/codec-profile/clean.json: not card-shaped",
+  "fixtures/codec-profile/defects.json: not card-shaped",
+  "fixtures/codec-profile/flat-single-stream.json: not card-shaped",
+  "fixtures/codec-profile/policy.json: not card-shaped",
+  "fixtures/codec-profile/raw-ffprobe.json: not card-shaped",
+  "fixtures/cua_dpr_matrix_session.json: not card-shaped",
+  "fixtures/cua_scroll_sticky_session.json: not card-shaped",
+  "fixtures/dark-contrast-remediation/landing-w74-parity-pairs.json: not card-shaped",
+  "fixtures/design-token-contrast-pairs/landing-pairs.json: not card-shaped",
+  "fixtures/design-token-contrast-pairs/style-pairs.json: not card-shaped",
+  "fixtures/fixture-schema/doc-a-violators.json: not card-shaped",
+  "fixtures/fixture-schema/doc-b-clean.json: not card-shaped",
+  "fixtures/fixture-schema/doc-c-edges.json: not card-shaped",
+  "fixtures/fixture-schema/doc-d-badparse.json: not JSON",
+  "fixtures/fixture-schema/doc-e-array.json: not card-shaped",
+  "fixtures/fixture-schema/sub/inner.json: not card-shaped",
+  "fixtures/json-schema-drift/baseline/broken.json: not card-shaped",
+  "fixtures/json-schema-drift/baseline/legacy.json: not card-shaped",
+  "fixtures/json-schema-drift/baseline/settings.json: not card-shaped",
+  "fixtures/json-schema-drift/baseline/user.json: not card-shaped",
+  "fixtures/json-schema-drift/candidate/broken.json: not JSON",
+  "fixtures/json-schema-drift/candidate/next.json: not card-shaped",
+  "fixtures/json-schema-drift/candidate/settings.json: not card-shaped",
+  "fixtures/json-schema-drift/candidate/user.json: not card-shaped",
+  "fixtures/keyframe-bitrate-budget/broken.json: not card-shaped",
+  "fixtures/keyframe-bitrate-budget/defects.json: not card-shaped",
+  "fixtures/notebook-repro/violations.json: not card-shaped",
+  "fixtures/reading-order-cards.json: not card-shaped",
+  "fixtures/route-weight-budget/advisories.json: not card-shaped",
+  "fixtures/route-weight-budget/broken.json: not card-shaped",
+  "fixtures/route-weight-budget/clean.json: not card-shaped",
+  "fixtures/route-weight-budget/defects.json: not card-shaped",
+  "fixtures/route-weight-budget/resolution.json: not card-shaped",
+  "fixtures/security-headers/clean.json: not card-shaped",
+  "fixtures/security-headers/defects.json: not card-shaped",
+  "fixtures/security-headers/manifest.json: not card-shaped",
+  "fixtures/tour-digest.json: not card-shaped",
+  "fixtures/transcripts/manifest.json: not card-shaped",
+  "fixtures/vtt-syntax/manifest.json: not card-shaped",
+  "tools/.ctod_tmp_bad.json: not JSON",
+  "tools/.ctod_tmp_clean.json: not card-shaped",
+  "tools/.ctod_tmp_ex.json: not card-shaped",
+  "tools/agent_eval_pareto_frontier_example.json: not card-shaped",
+  "tools/agent_trajectory_timeline_example.json: not card-shaped",
+  "tools/atom_example.json: not card-shaped",
+  "tools/attack_surface_heatmap_example.json: not card-shaped",
+  "tools/audit_summary_sheet_example.json: not card-shaped",
+  "tools/bbox_overlay_compare_example.json: not card-shaped",
+  "tools/bbox_overlay_preview_example.json: not card-shaped",
+  "tools/bench_changelog_diff_card_example.json: not card-shaped",
+  "tools/benchmark-bars-example.json: not card-shaped",
+  "tools/benchmark-matrix-example.json: not card-shaped",
+  "tools/benchmark_delta_badge_example.json: not card-shaped",
+  "tools/benchmark_regression_example.json: not card-shaped",
+  "tools/breadcrumb_nav_example.json: not card-shaped",
+  "tools/callout_cards_example.json: not card-shaped",
+  "tools/case_study_filter_index_example.json: not card-shaped",
+  "tools/case_study_jsonld_example.json: not card-shaped",
+  "tools/case_study_metric_bars_example.json: not card-shaped",
+  "tools/chapter_timestamp_examples/clean.json: not card-shaped",
+  "tools/chapter_timestamp_examples/defective.json: not card-shaped",
+  "tools/chart_palette_examples/defective.json: not card-shaped",
+  "tools/chart_palette_examples/legible.json: not card-shaped",
+  "tools/chart_palette_examples/single_series.json: not card-shaped",
+  "tools/check_breadcrumb_list_example.json: not card-shaped",
+  "tools/check_h3_archetype_diversity_example.json: not card-shaped",
+  "tools/check_videoobject_iso_duration_example.json: not card-shaped",
+  "tools/ci_duration_budget_example.json: not card-shaped",
+  "tools/citation_grounding_example.json: not card-shaped",
+  "tools/confusion_drilldown_card_example.json: not card-shaped",
+  "tools/confusion_drilldown_card_zero_class_example.json: not card-shaped",
+  "tools/control_evidence_matrix_example.json: not card-shaped",
+  "tools/core_web_vitals_budget_example.json: not card-shaped",
+  "tools/csp_policy_example.json: not card-shaped",
+  "tools/cua_click_target_overlap_detector_example.json: not card-shaped",
+  "tools/cua_focus_order_verifier_example.json: not card-shaped",
+  "tools/cua_trajectory_failure_taxonomy_example.json: not card-shaped",
+  "tools/cwv_budget_scorecard_example.json: not card-shaped",
+  "tools/dataset_balance_example.json: not card-shaped",
+  "tools/dom_action_diff_viewer_example.json: not card-shaped",
+  "tools/dom_bbox_iou_calibration_example.json: not card-shaped",
+  "tools/error_taxonomy_example.json: not card-shaped",
+  "tools/eval_cost_savings_card_example.json: not card-shaped",
+  "tools/eval_cost_table_example.json: not card-shaped",
+  "tools/eval_coverage_heatmap_example.json: not card-shaped",
+  "tools/eval_difficulty_stacked_bars_example.json: not card-shaped",
+  "tools/eval_failure_cluster_browser_example.json: not card-shaped",
+  "tools/eval_failure_trend_explorer_example.json: not card-shaped",
+  "tools/exec-abstract-example.json: not card-shaped",
+  "tools/explainer_sheet_example.json: not card-shaped",
+  "tools/failure_taxonomy_example.json: not card-shaped",
+  "tools/faq_example.json: not card-shaped",
+  "tools/firewall-coverage-heatmap-example.json: not card-shaped",
+  "tools/glossary_tooltip_cards_example.json: not card-shaped",
+  "tools/grant_evidence_table_example.json: not card-shaped",
+  "tools/grant_timeline_example.json: not card-shaped",
+  "tools/grounding_confusion_gallery_example.json: not card-shaped",
+  "tools/grounding_filter_table_example.json: not card-shaped",
+  "tools/grounding_iou_calibration_curve_example.json: not card-shaped",
+  "tools/hallucination_matrix_example.json: not card-shaped",
+  "tools/image_srcset_example.json: not card-shaped",
+  "tools/impact-tile-example.json: not card-shaped",
+  "tools/iou_error_histogram_example.json: not card-shaped",
+  "tools/jailbreak_decay_curves_html_example.json: not card-shaped",
+  "tools/judge_agreement_matrix_example.json: not card-shaped",
+  "tools/kv-pressure-latency-example.json: not card-shaped",
+  "tools/latency_boxplot_example.json: not card-shaped",
+  "tools/latency_percentile_boxplot_example.json: not card-shaped",
+  "tools/latency_percentile_distribution_example.json: not card-shaped",
+  "tools/leaderboard_badge_strip_example.json: not card-shaped",
+  "tools/mcp_exfil_boundary_bench_example.json: not card-shaped",
+  "tools/metric_strip_example.json: not card-shaped",
+  "tools/metrics-badge-example.json: not card-shaped",
+  "tools/og_image_budget_example.json: not card-shaped",
+  "tools/og_preview_card_example.json: not card-shaped",
+  "tools/one_pager_card_example.json: not card-shaped",
+  "tools/oss-benchmark-compare-example.json: not card-shaped",
+  "tools/oss-benchmark-diff-example.json: not card-shaped",
+  "tools/palette_contrast_repair_example.json: not card-shaped",
+  "tools/pass_at_k_confidence_example.json: not card-shaped",
+  "tools/pass_at_k_example.json: not card-shaped",
+  "tools/pipeline_architecture_example.json: not card-shaped",
+  "tools/portfolio_sitemap_fresh_examples/clean.manifest.json: not card-shaped",
+  "tools/portfolio_sitemap_fresh_examples/dirty.manifest.json: not card-shaped",
+  "tools/prompt_ablation_matrix_example.json: not card-shaped",
+  "tools/prompt_ablation_matrix_interactive_example.json: not card-shaped",
+  "tools/prompt_complexity_buckets_example.json: not card-shaped",
+  "tools/prompt_injection_coverage_matrix_example.json: not card-shaped",
+  "tools/prompt_injection_defense_scorecard_example.json: not card-shaped",
+  "tools/prompt_leakage_report_example.json: not card-shaped",
+  "tools/prompt_pack_exporter_example.json: not card-shaped",
+  "tools/reading_index_grid_example.json: not card-shaped",
+  "tools/refusal_composition_stacked_bars_example.json: not card-shaped",
+  "tools/refusal_overrefusal_grouped_bars_example.json: not card-shaped",
+  "tools/refusal_rate_chart_example.json: not card-shaped",
+  "tools/regression_diff_matrix_example.json: not card-shaped",
+  "tools/release_changelog_example.json: not card-shaped",
+  "tools/release_readiness_gate_example.json: not card-shaped",
+  "tools/resume_print_example.json: not card-shaped",
+  "tools/route_weight_budget_example.json: not card-shaped",
+  "tools/rubric_diff_example_v1.json: not card-shaped",
+  "tools/rubric_diff_example_v2.json: not card-shaped",
+  "tools/rubric_scorecard_example.json: not card-shaped",
+  "tools/rubric_sheet_example.json: not card-shaped",
+  "tools/runtime_accuracy_scatter_example.json: not card-shaped",
+  "tools/safety_severity_heatmap_example.json: not card-shaped",
+  "tools/screenshot_crop_coverage_example.json: not card-shaped",
+  "tools/screenshot_diff_region_card_example.json: not card-shaped",
+  "tools/shortcut_cheat_sheet_example.json: not card-shaped",
+  "tools/sitemap_robots_example.json: not card-shaped",
+  "tools/sitemap_routes_example.json: not card-shaped",
+  "tools/state_token_contrast_landing_dark.json: not card-shaped",
+  "tools/state_token_contrast_landing_light.json: not card-shaped",
+  "tools/storyboard_example.json: not card-shaped",
+  "tools/theme_contrast_matrix_example.json: not card-shaped",
+  "tools/token-burn-sparkline-example.json: not card-shaped",
+  "tools/tool_call_funnel_svg_example.json: not card-shaped",
+  "tools/tool_call_schema_violations_heatmap_example.json: not card-shaped",
+  "tools/tool_error_recovery_flowchart_example.json: not card-shaped",
+  "tools/tool_schema_drift_example.json: not card-shaped",
+  "tools/touch_target_sizes_example.json: not card-shaped",
+  "tools/video_poster_budget_example.json: not card-shaped",
+  "tools/viewport_contact_sheet_example.json: not card-shaped"
+ ],
+ "per_file": [
+  {
+   "entries": 0,
+   "file": "fixtures/chapter-cue-sheet/clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/chapter-cue-sheet/defects.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/citation_cov/bad/target.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/citation_cov/good/target-results.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/advisories.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/broken.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/defects.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/flat-single-stream.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/policy.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/codec-profile/raw-ffprobe.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/cua_dpr_matrix_session.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/cua_scroll_sticky_session.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/dark-contrast-remediation/landing-w74-parity-pairs.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/design-token-contrast-pairs/landing-pairs.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/design-token-contrast-pairs/style-pairs.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/fixture-schema/doc-a-violators.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/fixture-schema/doc-b-clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/fixture-schema/doc-c-edges.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/fixture-schema/doc-d-badparse.json",
+   "note": "not JSON: Expecting property name enclosed in double quotes: line 3 column 1 (char 13)",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/fixture-schema/doc-e-array.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/fixture-schema/sub/inner.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/baseline/broken.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/baseline/legacy.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/baseline/settings.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/baseline/user.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/candidate/broken.json",
+   "note": "not JSON: Expecting property name enclosed in double quotes: line 1 column 11 (char 10)",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/candidate/next.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/candidate/settings.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/json-schema-drift/candidate/user.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 2,
+   "file": "fixtures/keyframe-bitrate-budget/advisories.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/keyframe-bitrate-budget/broken.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 2,
+   "file": "fixtures/keyframe-bitrate-budget/clean.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/keyframe-bitrate-budget/defects.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 5,
+   "file": "fixtures/keyframe-bitrate-budget/resolution.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/notebook-repro/violations.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 6,
+   "file": "fixtures/posters/manifest.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/reading-order-cards.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/route-weight-budget/advisories.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/route-weight-budget/broken.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/route-weight-budget/clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/route-weight-budget/defects.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/route-weight-budget/resolution.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/security-headers/clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/security-headers/defects.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/security-headers/manifest.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 5,
+   "file": "fixtures/sitemap/manifest.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/tour-digest.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/transcripts/manifest.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "fixtures/vtt-syntax/manifest.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 8,
+   "file": "site/media/hooks/hooks.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 24,
+   "file": "site/media/videos/manifest.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "tools/.ctod_tmp_bad.json",
+   "note": "not JSON: Expecting property name enclosed in double quotes: line 1 column 2 (char 1)",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/.ctod_tmp_clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/.ctod_tmp_ex.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/agent_eval_pareto_frontier_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/agent_trajectory_timeline_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/atom_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/attack_surface_heatmap_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/audit_summary_sheet_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/bbox_overlay_compare_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/bbox_overlay_preview_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/bench_changelog_diff_card_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/benchmark-bars-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/benchmark-matrix-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/benchmark_delta_badge_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/benchmark_regression_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/breadcrumb_nav_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/callout_cards_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/case_study_filter_index_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/case_study_jsonld_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/case_study_metric_bars_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 1,
+   "file": "tools/case_study_og_card_example.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "tools/chapter_timestamp_examples/clean.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/chapter_timestamp_examples/defective.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/chart_palette_examples/defective.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/chart_palette_examples/legible.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/chart_palette_examples/single_series.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/check_breadcrumb_list_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/check_h3_archetype_diversity_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/check_videoobject_iso_duration_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/ci_duration_budget_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/citation_grounding_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/confusion_drilldown_card_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/confusion_drilldown_card_zero_class_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/control_evidence_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/core_web_vitals_budget_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/csp_policy_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/cua_click_target_overlap_detector_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/cua_focus_order_verifier_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/cua_trajectory_failure_taxonomy_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/cwv_budget_scorecard_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/dataset_balance_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/dom_action_diff_viewer_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/dom_bbox_iou_calibration_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/error_taxonomy_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/eval_cost_savings_card_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/eval_cost_table_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/eval_coverage_heatmap_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/eval_difficulty_stacked_bars_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/eval_failure_cluster_browser_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/eval_failure_trend_explorer_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/exec-abstract-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/explainer_sheet_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/failure_taxonomy_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/faq_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/firewall-coverage-heatmap-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/glossary_tooltip_cards_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/grant_evidence_table_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/grant_timeline_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/grounding_confusion_gallery_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/grounding_filter_table_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/grounding_iou_calibration_curve_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/hallucination_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/image_srcset_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/impact-tile-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/iou_error_histogram_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/jailbreak_decay_curves_html_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/judge_agreement_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 6,
+   "file": "tools/keyframe_bitrate_budget_example.json",
+   "note": null,
+   "skipped": false
+  },
+  {
+   "entries": 0,
+   "file": "tools/kv-pressure-latency-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/latency_boxplot_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/latency_percentile_boxplot_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/latency_percentile_distribution_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/leaderboard_badge_strip_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/mcp_exfil_boundary_bench_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/metric_strip_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/metrics-badge-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/og_image_budget_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/og_preview_card_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/one_pager_card_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/oss-benchmark-compare-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/oss-benchmark-diff-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/palette_contrast_repair_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/pass_at_k_confidence_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/pass_at_k_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/pipeline_architecture_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/portfolio_sitemap_fresh_examples/clean.manifest.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/portfolio_sitemap_fresh_examples/dirty.manifest.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_ablation_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_ablation_matrix_interactive_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_complexity_buckets_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_injection_coverage_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_injection_defense_scorecard_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_leakage_report_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/prompt_pack_exporter_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/reading_index_grid_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/refusal_composition_stacked_bars_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/refusal_overrefusal_grouped_bars_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/refusal_rate_chart_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/regression_diff_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/release_changelog_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/release_readiness_gate_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/resume_print_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/route_weight_budget_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/rubric_diff_example_v1.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/rubric_diff_example_v2.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/rubric_scorecard_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/rubric_sheet_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/runtime_accuracy_scatter_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/safety_severity_heatmap_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/screenshot_crop_coverage_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/screenshot_diff_region_card_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/shortcut_cheat_sheet_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/sitemap_robots_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/sitemap_routes_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/state_token_contrast_landing_dark.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/state_token_contrast_landing_light.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/storyboard_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/theme_contrast_matrix_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/token-burn-sparkline-example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/tool_call_funnel_svg_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/tool_call_schema_violations_heatmap_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/tool_error_recovery_flowchart_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/tool_schema_drift_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/touch_target_sizes_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/video_poster_budget_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  },
+  {
+   "entries": 0,
+   "file": "tools/viewport_contact_sheet_example.json",
+   "note": "no card-shaped entries",
+   "skipped": true
+  }
+ ],
+ "rc": 1,
+ "schema": "l3-portfolio/case-thumb-spec/v1",
+ "totals": {
+  "cards_media": 9,
+  "entries": 59
+ },
+ "version": "1.0.0"
+}

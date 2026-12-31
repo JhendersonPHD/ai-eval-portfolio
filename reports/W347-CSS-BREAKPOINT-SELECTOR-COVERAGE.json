@@ -1,0 +1,319 @@
+{
+  "schema": "l3-portfolio/css-breakpoint-selector-coverage/v1",
+  "tool": "tools/css_breakpoint_selector_coverage_cli.py",
+  "wave": 347,
+  "generated_at": "2026-12-29T05:02:58Z",
+  "root": "site",
+  "args": {
+    "rem_px": 16.0,
+    "min_gap_px": 24.0,
+    "off_ladder_px": 16.0,
+    "max_solo_breakpoints": 40,
+    "max_opaque_rows": 25,
+    "strict_advisories": false,
+    "file_filter": null
+  },
+  "laws": {
+    "B1": {
+      "name": "component_band_gap",
+      "severity": "error"
+    },
+    "B2": {
+      "name": "component_boundary_collision",
+      "severity": "error"
+    },
+    "B3": {
+      "name": "sub_threshold_seam",
+      "severity": "advisory"
+    },
+    "B4": {
+      "name": "solo_off_ladder_breakpoint",
+      "severity": "advisory"
+    },
+    "B5": {
+      "name": "opaque_scope",
+      "severity": "advisory"
+    }
+  },
+  "devices": [
+    {
+      "name": "iPhone SE / small Android",
+      "px": 320
+    },
+    {
+      "name": "Galaxy S24 / Pixel 8",
+      "px": 360
+    },
+    {
+      "name": "iPhone X / SE landscape",
+      "px": 375
+    },
+    {
+      "name": "iPhone 14 / 15",
+      "px": 390
+    },
+    {
+      "name": "iPhone Plus / Pixel 8 Pro",
+      "px": 414
+    },
+    {
+      "name": "iPhone 15 Pro Max",
+      "px": 440
+    },
+    {
+      "name": "iPad mini / portrait tablet",
+      "px": 768
+    },
+    {
+      "name": "iPad Air portrait",
+      "px": 834
+    },
+    {
+      "name": "iPad landscape / low-res desktop",
+      "px": 1024
+    },
+    {
+      "name": "Small laptop",
+      "px": 1280
+    },
+    {
+      "name": "HD laptop / desktop",
+      "px": 1440
+    }
+  ],
+  "summary": {
+    "files_scanned": 230,
+    "layout_decls": 27445,
+    "component_groups": 23018,
+    "errors": 2,
+    "advisories": 18,
+    "law_counts": {
+      "B1:component_band_gap": 0,
+      "B2:component_boundary_collision": 2,
+      "B3:sub_threshold_seam": 0,
+      "B4:solo_off_ladder_breakpoint": 16,
+      "B5:opaque_scope": 2
+    },
+    "exit_code": 2,
+    "elapsed_s": 1.14
+  },
+  "census": {
+    "files_scanned": 230,
+    "layout_decls": 27445,
+    "component_groups": 23018,
+    "media_bands": 1338,
+    "band_pairs_evaluated": 237,
+    "identical_value_reuses": 0,
+    "non_screen_decls": 1859,
+    "opaque_decls": 13,
+    "unreadable": 0,
+    "style_blocks": 59,
+    "selector_lists_expanded": 2319,
+    "container_wrapped_rules": 0,
+    "opaque_at_wrappers": 0,
+    "nested_rule_blocks": 0,
+    "non_layout_decls": 28065
+  },
+  "findings": [
+    {
+      "file": "site/landing.css",
+      "target": "||cards",
+      "prop": "grid-template-columns",
+      "law": "B2",
+      "severity": "error",
+      "line": 651,
+      "overlap": [
+        1200.0,
+        1239.0
+      ],
+      "boundary_touch": false,
+      "bands": [
+        "[1040,1239]",
+        "[1200,inf]"
+      ],
+      "values": [
+        "repeat(5,minmax(0,1fr))",
+        "repeat(6,minmax(0,1fr))"
+      ],
+      "winner_selector": "body.landing-page .cards",
+      "winner_line": 653,
+      "loser_selector": "body.landing-page .cards",
+      "loser_line": 651,
+      "devices_hit": [],
+      "message": ".cards/grid-template-columns: [1040,1239] and [1200,inf] overlap at 1200-1239px with different values; cascade winner 'body.landing-page .cards' L653 kills 'body.landing-page .cards' L651 there"
+    },
+    {
+      "file": "site/landing.css",
+      "target": "||cards",
+      "prop": "grid-template-columns",
+      "law": "B2",
+      "severity": "error",
+      "line": 653,
+      "overlap": [
+        1040.0,
+        1179.0
+      ],
+      "boundary_touch": false,
+      "bands": [
+        "[900,1179]",
+        "[1040,1239]"
+      ],
+      "values": [
+        "repeat(4,minmax(0,1fr))",
+        "repeat(5,minmax(0,1fr))"
+      ],
+      "winner_selector": "body.landing-page .cards",
+      "winner_line": 656,
+      "loser_selector": "body.landing-page .cards",
+      "loser_line": 653,
+      "devices_hit": [],
+      "message": ".cards/grid-template-columns: [900,1179] and [1040,1239] overlap at 1040-1179px with different values; cascade winner 'body.landing-page .cards' L656 kills 'body.landing-page .cards' L653 there"
+    },
+    {
+      "file": "site/case-studies/qwen4-3toad-mtp-cache-agent914.html",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 640.0,
+      "line": 39,
+      "message": "site/case-studies/qwen4-3toad-mtp-cache-agent914.html: 640px is a breakpoint used only by (.cs25-sim\u00b7padding); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/case-studies/rdna4-moe-speculative-inference-failover.html",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 640.0,
+      "line": 54,
+      "message": "site/case-studies/rdna4-moe-speculative-inference-failover.html: 640px is a breakpoint used only by (.r4-sim\u00b7padding); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/eval-cost-estimator.html",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 760.0,
+      "line": 53,
+      "message": "site/eval-cost-estimator.html: 760px is a breakpoint used only by (.ece-grid\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/h3-seam-lipsync-explorer.html",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 640.0,
+      "line": 64,
+      "message": "site/h3-seam-lipsync-explorer.html: 640px is a breakpoint used only by (.h3sl-grid\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/index.html",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 600.0,
+      "line": 1291,
+      "message": "site/index.html: 600px is a breakpoint used only by (.oc-table\u00b7font-size); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/landing.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 1080.0,
+      "line": 145,
+      "message": "site/landing.css: 1080px is a breakpoint used only by (.brand-name\u00b7display); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/landing.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 1200.0,
+      "line": 651,
+      "message": "site/landing.css: 1200px is a breakpoint used only by (.cards\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/landing.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 1040.0,
+      "line": 653,
+      "message": "site/landing.css: 1040px is a breakpoint used only by (.cards\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/landing.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 1239.0,
+      "line": 653,
+      "message": "site/landing.css: 1239px is a breakpoint used only by (.cards\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/landing.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 960.0,
+      "line": 1687,
+      "message": "site/landing.css: 960px is a breakpoint used only by (.vlab-grid\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/maf-gates.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 900.0,
+      "line": 80,
+      "message": "site/maf-gates.css: 900px is a breakpoint used only by (.mf-body\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/meta-mcp-firewall-sim.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 860.0,
+      "line": 18,
+      "message": "site/meta-mcp-firewall-sim.css: 860px is a breakpoint used only by (.gw-grid\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/meta-mcp-firewall-sim.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 700.0,
+      "line": 61,
+      "message": "site/meta-mcp-firewall-sim.css: 700px is a breakpoint used only by (.gw-pipe\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/oss-tools-hub.html",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 640.0,
+      "line": 1198,
+      "message": "site/oss-tools-hub.html: 640px is a breakpoint used only by (.h3sl-grid\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/ot-span.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 860.0,
+      "line": 33,
+      "message": "site/ot-span.css: 860px is a breakpoint used only by (.ot-grid\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/style.css",
+      "law": "B4",
+      "severity": "advisory",
+      "px": 860.0,
+      "line": 1179,
+      "message": "site/style.css: 860px is a breakpoint used only by (.pb-strip\u00b7grid-template-columns); no other breakpoint in the file is within 16px \u2014 a solo, hand-tuned edge the rest of the page ignores"
+    },
+    {
+      "file": "site/landing.css",
+      "law": "B5",
+      "severity": "advisory",
+      "reason": "comma list of 2 queries",
+      "count": 8,
+      "line": 1528,
+      "message": "site/landing.css: 8 min-height declaration(s) excluded from B1-B4 (comma list of 2 queries), first at 'body.landing-page .intro-tbtn' L1528"
+    },
+    {
+      "file": "site/style.css",
+      "law": "B5",
+      "severity": "advisory",
+      "reason": "comma list of 2 queries",
+      "count": 5,
+      "line": 1245,
+      "message": "site/style.css: 5 display declaration(s) excluded from B1-B4 (comma list of 2 queries), first at '.vs-kbd-hint' L1245"
+    }
+  ]
+}

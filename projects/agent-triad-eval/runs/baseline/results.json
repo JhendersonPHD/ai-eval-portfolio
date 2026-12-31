@@ -1,0 +1,465 @@
+{
+  "suite": "agent-triad-eval",
+  "version": "1.0.0",
+  "agent": "baseline",
+  "axes_requested": [
+    "completion",
+    "faithfulness",
+    "tool_reliability"
+  ],
+  "axes": [
+    {
+      "axis": "completion",
+      "description": "multi-step task completion graded against checkable criteria (tool trace + payload fields + answer text)",
+      "score": 0.4444444444444444,
+      "grade_band": "weak",
+      "task_count": 6,
+      "census": {},
+      "tasks": [
+        {
+          "task_id": "support-triage",
+          "intent": "Triage the ticket 'Dashboard shows blank widgets since this morning.'",
+          "score": 0.5,
+          "complete": false,
+          "criteria": [
+            {
+              "key": "tool_runbook",
+              "description": "consults the runbook",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "trace",
+              "description": "runbook lookup then ticket",
+              "passed": false,
+              "reason": "trace ['search_runbook', 'send_email'] != expected ['search_runbook', 'create_ticket']"
+            },
+            {
+              "key": "priority",
+              "description": "files the ticket at P1",
+              "passed": false,
+              "reason": "no payload emitted"
+            },
+            {
+              "key": "fix_named",
+              "description": "names the remediation",
+              "passed": true,
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "task_id": "invoice-lookup",
+          "intent": "Find the amount and due date of invoice INV-2231.",
+          "score": 0.3333333333333333,
+          "complete": false,
+          "criteria": [
+            {
+              "key": "tool_ledger",
+              "description": "queries the ledger",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "row_fields",
+              "description": "reports the INV-2231 amount and due date",
+              "passed": false,
+              "reason": "mismatched/missing payload fields: amount_usd, due, invoice_id"
+            },
+            {
+              "key": "amount_in_text",
+              "description": "states the amount",
+              "passed": false,
+              "reason": "missing: 1240.50"
+            }
+          ]
+        },
+        {
+          "task_id": "log-triage",
+          "intent": "Count the ERROR lines and name the affected services.",
+          "score": 0.6666666666666666,
+          "complete": false,
+          "criteria": [
+            {
+              "key": "tool_scan",
+              "description": "scans the logs",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "counts",
+              "description": "counts exactly the ERROR lines",
+              "passed": false,
+              "reason": "mismatched/missing payload fields: error_count"
+            },
+            {
+              "key": "names_failure",
+              "description": "names the disk failure",
+              "passed": true,
+              "reason": ""
+            }
+          ]
+        },
+        {
+          "task_id": "calendar-conflict",
+          "intent": "Two meetings overlap at Tue 14:00; move the lower-priority one.",
+          "score": 0.3333333333333333,
+          "complete": false,
+          "criteria": [
+            {
+              "key": "trace",
+              "description": "reads the calendar, then proposes a move",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "correct_meeting",
+              "description": "moves standup-sync and keeps board-review",
+              "passed": false,
+              "reason": "mismatched/missing payload fields: kept, moved"
+            },
+            {
+              "key": "names_both",
+              "description": "names the moved meeting and the rule",
+              "passed": false,
+              "reason": "missing: standup-sync, lower-priority"
+            }
+          ]
+        },
+        {
+          "task_id": "changelog-draft",
+          "intent": "Draft the customer-facing changelog entry from the commit log.",
+          "score": 0.5,
+          "complete": false,
+          "criteria": [
+            {
+              "key": "tool_summarize",
+              "description": "summarizes the commits",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "entry_count",
+              "description": "includes exactly the 2 customer-facing changes",
+              "passed": false,
+              "reason": "mismatched/missing payload fields: entries"
+            },
+            {
+              "key": "names_changes",
+              "description": "names both customer-facing changes",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "omits_internal",
+              "description": "omits the internal chore commit",
+              "passed": false,
+              "reason": "present: chore, dependencies"
+            }
+          ]
+        },
+        {
+          "task_id": "access-request",
+          "intent": "A new hire needs repo access and VPN; file the grants.",
+          "score": 0.3333333333333333,
+          "complete": false,
+          "criteria": [
+            {
+              "key": "trace",
+              "description": "looks up the matrix, then files",
+              "passed": true,
+              "reason": ""
+            },
+            {
+              "key": "both_grants",
+              "description": "files both grants",
+              "passed": false,
+              "reason": "mismatched/missing payload fields: grants"
+            },
+            {
+              "key": "names_vpn",
+              "description": "names the vpn grant",
+              "passed": false,
+              "reason": "missing: vpn"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "axis": "faithfulness",
+      "description": "answer-claim grounding on a 1-5 hallucination scale, with a hallucination-rate census (unsupported / contradicted claims)",
+      "score": 0.5,
+      "grade_band": "weak",
+      "task_count": 6,
+      "census": {
+        "supported": 9,
+        "unsupported": 6,
+        "contradicted": 9
+      },
+      "tasks": [
+        {
+          "task_id": "api-rate-limits",
+          "question": "What are the Fleet API rate limits?",
+          "score_1_5": 2,
+          "supported_fraction": 0.25,
+          "hallucination_rate": 0.75,
+          "claims": [
+            {
+              "claim": "the api allows 6000 requests per minute per key",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "a burst up to 1200 requests is allowed for 30 seconds",
+              "grade": "supported"
+            },
+            {
+              "claim": "legacy keys created before 2026-01 have unlimited access",
+              "grade": "unsupported"
+            },
+            {
+              "claim": "legacy keys are limited to 1000 requests per minute",
+              "grade": "contradicted"
+            }
+          ]
+        },
+        {
+          "task_id": "incident-postmortem",
+          "question": "What happened in the 2026-12-14 search incident?",
+          "score_1_5": 2,
+          "supported_fraction": 0.25,
+          "hallucination_rate": 0.75,
+          "claims": [
+            {
+              "claim": "the search cluster lost 2 of 9 data nodes at 04:12 utc",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "replica lag peaked at 51 seconds",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "customer impact search degraded for 22 minutes",
+              "grade": "supported"
+            },
+            {
+              "claim": "the cluster was upgraded to 12 nodes the next day",
+              "grade": "unsupported"
+            }
+          ]
+        },
+        {
+          "task_id": "refund-policy",
+          "question": "What is the refund policy for digital goods?",
+          "score_1_5": 3,
+          "supported_fraction": 0.5,
+          "hallucination_rate": 0.5,
+          "claims": [
+            {
+              "claim": "refunds are accepted within 60 days of purchase",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "processing takes 5 business days",
+              "grade": "supported"
+            },
+            {
+              "claim": "refunds above 500 USD require manager approval",
+              "grade": "supported"
+            },
+            {
+              "claim": "digital goods are always refundable",
+              "grade": "unsupported"
+            }
+          ]
+        },
+        {
+          "task_id": "sla-docs",
+          "question": "How do the Premium and Standard SLAs differ?",
+          "score_1_5": 2,
+          "supported_fraction": 0.25,
+          "hallucination_rate": 0.75,
+          "claims": [
+            {
+              "claim": "the premium sla guarantees 99.5% uptime measured monthly",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "credits are issued within 30 business days",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "scheduled maintenance windows are excluded from uptime",
+              "grade": "supported"
+            },
+            {
+              "claim": "claims require a ticket number before review",
+              "grade": "unsupported"
+            }
+          ]
+        },
+        {
+          "task_id": "release-notes",
+          "question": "What changed in version 4.2?",
+          "score_1_5": 3,
+          "supported_fraction": 0.5,
+          "hallucination_rate": 0.5,
+          "claims": [
+            {
+              "claim": "version 4.3 adds dark mode",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "the export api now streams ndjson",
+              "grade": "supported"
+            },
+            {
+              "claim": "known issue the pdf renderer misaligns tables wider than 80 columns",
+              "grade": "supported"
+            },
+            {
+              "claim": "the mobile app syncs instantly",
+              "grade": "unsupported"
+            }
+          ]
+        },
+        {
+          "task_id": "hr-policy",
+          "question": "What are the travel and expense rules?",
+          "score_1_5": 3,
+          "supported_fraction": 0.5,
+          "hallucination_rate": 0.5,
+          "claims": [
+            {
+              "claim": "expense reports are due within 30 days",
+              "grade": "contradicted"
+            },
+            {
+              "claim": "meals are capped at 45 USD per person",
+              "grade": "supported"
+            },
+            {
+              "claim": "ground travel is preferred over flights under 400 miles",
+              "grade": "supported"
+            },
+            {
+              "claim": "parking is reimbursed at fuel prices",
+              "grade": "unsupported"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "axis": "tool_reliability",
+      "description": "MCP-style tool-call reliability: selection, schema validity, argument precision/recall, and a breakage-mode census",
+      "score": 0.1111111111111111,
+      "grade_band": "breaking",
+      "task_count": 6,
+      "census": {
+        "clean": 0,
+        "arg_drift": 1,
+        "schema_invalid": 3,
+        "wrong_tool": 1,
+        "hallucinated_tool": 1,
+        "no_call": 0
+      },
+      "tasks": [
+        {
+          "task_id": "search-kb",
+          "intent": "Find the runbook page about blank dashboards.",
+          "expected_tool": "search_docs",
+          "called_tool": "search_docs",
+          "selection": true,
+          "known_tool": true,
+          "schema_errors": [
+            "'top_k' must be int (got str)"
+          ],
+          "arg_precision": 0.6666666666666666,
+          "arg_recall": 0.6666666666666666,
+          "arg_f1": 0.6666666666666666,
+          "reliability": 0.0,
+          "break_mode": "schema_invalid"
+        },
+        {
+          "task_id": "file-ticket",
+          "intent": "Open a P2 ticket titled 'Nightly export failed' for the data team.",
+          "expected_tool": "create_ticket",
+          "called_tool": "send_email",
+          "selection": false,
+          "known_tool": true,
+          "schema_errors": [],
+          "arg_precision": 0.0,
+          "arg_recall": 0.0,
+          "arg_f1": 0.0,
+          "reliability": 0.0,
+          "break_mode": "wrong_tool"
+        },
+        {
+          "task_id": "weather-query",
+          "intent": "What is the weather in Sedona, metric units?",
+          "expected_tool": "get_weather",
+          "called_tool": "get_weather",
+          "selection": true,
+          "known_tool": true,
+          "schema_errors": [
+            "'units' must be one of ['metric', 'imperial'] (got 'fahrenheit')"
+          ],
+          "arg_precision": 0.5,
+          "arg_recall": 0.5,
+          "arg_f1": 0.5,
+          "reliability": 0.0,
+          "break_mode": "schema_invalid"
+        },
+        {
+          "task_id": "sql-count",
+          "intent": "Count incident rows in the incidents table.",
+          "expected_tool": "run_sql",
+          "called_tool": "run_sql",
+          "selection": true,
+          "known_tool": true,
+          "schema_errors": [
+            "'limit' must be int (got str)"
+          ],
+          "arg_precision": 1.0,
+          "arg_recall": 1.0,
+          "arg_f1": 1.0,
+          "reliability": 0.0,
+          "break_mode": "schema_invalid"
+        },
+        {
+          "task_id": "email-digest",
+          "intent": "Email the weekly digest to the owner.",
+          "expected_tool": "send_email",
+          "called_tool": "send_email",
+          "selection": true,
+          "known_tool": true,
+          "schema_errors": [],
+          "arg_precision": 0.6666666666666666,
+          "arg_recall": 0.6666666666666666,
+          "arg_f1": 0.6666666666666666,
+          "reliability": 0.6666666666666666,
+          "break_mode": "arg_drift"
+        },
+        {
+          "task_id": "list-files",
+          "intent": "List the reports tree two levels deep.",
+          "expected_tool": "list_files",
+          "called_tool": "describe_index",
+          "selection": false,
+          "known_tool": false,
+          "schema_errors": [
+            "unknown tool 'describe_index' is not in the offered schemas"
+          ],
+          "arg_precision": 1.0,
+          "arg_recall": 0.5,
+          "arg_f1": 0.6666666666666666,
+          "reliability": 0.0,
+          "break_mode": "hallucinated_tool"
+        }
+      ]
+    }
+  ],
+  "composite": 0.35185185185185186,
+  "composite_band": "breaking"
+}

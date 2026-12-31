@@ -1,0 +1,106 @@
+{
+  "schema": "l3-portfolio/selector-stability-decay/v1",
+  "tool": "selector_stability_decay",
+  "n_locators": 5,
+  "n_revisions": 4,
+  "n_cells": 20,
+  "revisions": [
+    0,
+    1,
+    2,
+    3
+  ],
+  "locators": [
+    {
+      "locator_id": "aria-1",
+      "kind": "aria",
+      "first_break": null,
+      "survived": true
+    },
+    {
+      "locator_id": "aria-2",
+      "kind": "aria",
+      "first_break": 1,
+      "survived": false
+    },
+    {
+      "locator_id": "css-1",
+      "kind": "css",
+      "first_break": null,
+      "survived": true
+    },
+    {
+      "locator_id": "css-2",
+      "kind": "css",
+      "first_break": 1,
+      "survived": false
+    },
+    {
+      "locator_id": "role-1",
+      "kind": "role",
+      "first_break": 0,
+      "survived": false
+    }
+  ],
+  "per_revision": [
+    {
+      "revision": 0,
+      "alive": 4,
+      "broken": 1,
+      "survival_rate": 0.8
+    },
+    {
+      "revision": 1,
+      "alive": 2,
+      "broken": 3,
+      "survival_rate": 0.4
+    },
+    {
+      "revision": 2,
+      "alive": 3,
+      "broken": 2,
+      "survival_rate": 0.6
+    },
+    {
+      "revision": 3,
+      "alive": 3,
+      "broken": 2,
+      "survival_rate": 0.6
+    }
+  ],
+  "per_kind": [
+    {
+      "kind": "aria",
+      "n_locators": 2,
+      "alive": 5,
+      "cells": 8,
+      "survival_rate": 0.625
+    },
+    {
+      "kind": "css",
+      "n_locators": 2,
+      "alive": 5,
+      "cells": 8,
+      "survival_rate": 0.625
+    },
+    {
+      "kind": "role",
+      "n_locators": 1,
+      "alive": 2,
+      "cells": 4,
+      "survival_rate": 0.5
+    }
+  ],
+  "pooled": {
+    "survival_rate": 0.6,
+    "mean_first_break": 0.6666666666666666,
+    "n_stable": 2,
+    "n_broken": 3
+  },
+  "gate": {
+    "min_survival": 0.6,
+    "passed": true
+  },
+  "verdict": "PASS",
+  "md_sha256": "3576f271dab33db6fdec4118d6b0c78672e9084c0e10d0a02c5da5bc82e16a42"
+}

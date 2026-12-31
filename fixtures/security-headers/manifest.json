@@ -1,0 +1,9 @@
+{
+  "schema": "l3-portfolio/security-headers-fixtures/v1",
+  "note": "Synthetic header configs for tools/check_security_headers.py. These describe no real host and are not derived from any deployed response.",
+  "files": {
+    "clean.json": "expected: 0 findings, 0 advisories across 2 sites",
+    "defects.json": "expected findings: csp_missing, csp_report_only, csp_directive_duplicate, csp_directive_malformed, script_src_unsafe_inline, script_src_wildcard, frame_ancestors_missing, frame_ancestors_wildcard, hsts_missing, hsts_max_age_missing, hsts_max_age_invalid, hsts_max_age_zero, hsts_max_age_too_low, hsts_preload_incomplete; expected advisories: unsafe_inline_ignored, unsafe_eval_present, hsts_no_include_subdomains, hsts_max_age_very_long, x_frame_options_redundant, nosniff_missing"
+  },
+  "spec_notes": "Laws derive from https://www.w3.org/TR/CSP3/ (serialized-directive ABNF: directive-name = 1*( ALPHA / DIGIT / \"-\" ); directive names case-insensitive) and https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Content-Security-Policy/frame-ancestors ('it does not fall back to the default-src setting. A policy that declares default-src 'none' still allows the resource to be embedded by anyone'). HSTS bounds derive from https://developer.mozilla.org/en-US/docs/Web/HTTP/Reference/Headers/Strict-Transport-Security ('When using preload, the max-age directive must be at least 31536000 (1 year), and the includeSubDomains directive must be present')."
+}

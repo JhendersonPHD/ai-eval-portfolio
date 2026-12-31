@@ -1,0 +1,9 @@
+{
+  "schema": "l3-portfolio/vtt-syntax-fixtures/v1",
+  "note": "Synthetic fixtures for tools/check_vtt_syntax.py. No dogfood paths; real tracks live in fixtures/transcripts/.",
+  "files": {
+    "clean.vtt": "expected: 0 findings, 0 advisories",
+    "defects.vtt": "expected findings: header_not_separated, header_text_arrow, line_too_long, block_after_cue, style_not_first_line, arrow_in_style, style_unbalanced, cue_overlap, end_not_after_start, cue_empty_payload, start_not_monotonic, too_many_lines, gap_too_small; expected advisories: cue_too_long, duplicate_identifier (legal per spec, MDN: 'Identifiers do not have to be unique'), setting_unknown, setting_repeated"
+  },
+  "spec_notes": "Laws come from https://www.w3.org/TR/webvtt1/ (fetched 2026-12-22): 'Blank lines cannot appear in the style sheet'; style blocks cannot use blank lines nor '-->'; cues appear after the header and any STYLE/REGION blocks. Identifier uniqueness is NOT a law \u2014 MDN WebVTT format page: 'Identifiers do not have to be unique', so it is an advisory (A6)."
+}

@@ -1,0 +1,42 @@
+{
+  "schema": "l3-portfolio/landmark-skip/v1",
+  "census": {
+    "main_elements": 2,
+    "nav_elements": 2,
+    "labelled_navs": 1,
+    "skip_links": 2
+  },
+  "findings": [
+    {
+      "law": "main_multiple",
+      "line": 16,
+      "detail": "second-or-later <main>; each page should expose exactly one main landmark"
+    },
+    {
+      "law": "nav_unlabeled",
+      "line": 19,
+      "detail": "<nav> at line 19 has neither aria-label nor aria-labelledby; multiple navs become indistinguishable to assistive tech"
+    },
+    {
+      "law": "skip_dead_target",
+      "line": 22,
+      "detail": "skip link href=\"#main\" matches no id in the document; the jump lands nowhere"
+    }
+  ],
+  "advisories": [
+    {
+      "law": "skip_link_not_first",
+      "line": 22,
+      "detail": "skip link href=\"#main\" is not the first <a> in document order; keyboard users tab through other links before reaching it"
+    }
+  ],
+  "by_law": {
+    "main_multiple": 1,
+    "nav_unlabeled": 1,
+    "skip_dead_target": 1
+  },
+  "by_code": {
+    "skip_link_not_first": 1
+  },
+  "rc": 1
+}

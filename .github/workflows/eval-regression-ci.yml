@@ -1,0 +1,61 @@
+name: Offline Eval Regression & Determinism CI
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: eval-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  offline-eval-gate:
+    name: Offline Benchmark & Regression Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v6
+
+      - name: Set up Python 3.12
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install offline eval dependencies
+        run: python3 -m pip install --upgrade pip && pip install pytest deepeval pillow numpy pyyaml matplotlib
+
+      - name: Recompute offline benchmarks against committed artifacts
+        run: python3 run_all_benchmarks.py --summary
+
+      - name: Run core offline release, air-gap & determinism pytest gate
+        run: python3 -m pytest -q test_wave100_link_integrity_and_secret_free_pins.py test_ci_workflow_contract.py test_run_all_benchmarks.py test_prompt_cache_repro_verifier.py test_check_benchmark_seed_repro.py test_check_sitemap.py test_canonical_host_lint.py test_check_robots_sitemap_alignment.py test_wave64_case_study_jsonld_canonical_audit.py test_wave318_manifest_faststart_auditor.py test_wave325_video_sitemap_validator.py test_wave327_og_canonical_parity.py tests/test_wave271_site_airgap_audit.py tests/test_wave551_airgap_scripts_ci_hygiene.py tests/test_w836_360px_tw_qa.py tests/test_w857_case_study_360px_qa.py tests/test_wave486_css_dangling_class_cli.py tools/test_check_media_poster_dimensions.py tools/test_check_svg_viewbox_aspect.py
+
+      - name: Verify case-study JSON-LD + canonical URL contract
+        run: python3 -m pytest -q test_wave64_case_study_jsonld_canonical_audit.py
+
+      - name: Verify prompt-cache artifact reproducibility
+        run: python3 verify_prompt_cache_repro.py
+
+      - name: Verify every benchmark reproduces at its recorded seed
+        run: python3 scripts/check_benchmark_seed_repro.py
+
+      - name: Verify video meta parity (og:video + video sitemap)
+        run: python3 scripts/check_video_meta_parity.py
+
+      - name: Verify exec-summary length and signposting
+        run: python3 scripts/check_exec_summary_length.py
+
+      - name: Verify long-table scrollports
+        run: python3 scripts/check_long_table_scrollport.py
+
+      - name: Assert zero mutation of committed artifacts
+        run: test -z "$(git status --porcelain)"
+
+      - name: Run standalone matcher-bench unit suite
+        run: python3 -m pytest -q matcher-bench/tests

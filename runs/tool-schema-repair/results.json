@@ -1,0 +1,1335 @@
+{
+  "artifacts": {
+    "chart_svg": "schema_repair_chart.svg",
+    "results_json": "results.json"
+  },
+  "by_class": {
+    "code_fence": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "duplicate_key": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 0,
+      "retry_rescuable": 0,
+      "schema_valid": 0
+    },
+    "enum_violation": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 1,
+      "retry_rescuable": 1,
+      "schema_valid": 0
+    },
+    "extra_arg": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 1,
+      "retry_rescuable": 1,
+      "schema_valid": 0
+    },
+    "json_string_unwrap": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "line_comment": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "missing_required": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 1,
+      "retry_rescuable": 1,
+      "schema_valid": 0
+    },
+    "prose_wrapped": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "python_literals": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 1,
+      "retry_rescuable": 1,
+      "schema_valid": 0
+    },
+    "silent_semantic": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "single_quotes": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "trailing_comma": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "truncated": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    },
+    "type_coercion": {
+      "cases": 2,
+      "locally_repaired": 2,
+      "parse_ok": 2,
+      "retry_rescuable": 0,
+      "schema_valid": 2
+    },
+    "underspecified": {
+      "cases": 1,
+      "locally_repaired": 0,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 0
+    },
+    "unquoted_keys": {
+      "cases": 1,
+      "locally_repaired": 1,
+      "parse_ok": 1,
+      "retry_rescuable": 0,
+      "schema_valid": 1
+    }
+  },
+  "cases": [
+    {
+      "case_id": "c01",
+      "corruption_class": "code_fence",
+      "expected": {
+        "city": "Oslo",
+        "days": 3,
+        "unit": "c"
+      },
+      "note": "wrapped in a markdown fence",
+      "raw": "```json\n{\"city\": \"Oslo\", \"unit\": \"c\", \"days\": 3}\n```",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c02",
+      "corruption_class": "trailing_comma",
+      "expected": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "note": "trailing comma before the closing brace",
+      "raw": "{\"query\": \"raft leader election\", \"top_k\": 5,}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c03",
+      "corruption_class": "unquoted_keys",
+      "expected": {
+        "dry_run": false,
+        "priority": 2,
+        "title": "disk full"
+      },
+      "note": "bare identifier keys",
+      "raw": "{title: \"disk full\", priority: 2, dry_run: false}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "create_ticket"
+    },
+    {
+      "case_id": "c04",
+      "corruption_class": "single_quotes",
+      "expected": {
+        "city": "Oslo",
+        "unit": "f"
+      },
+      "note": "python-style single quotes",
+      "raw": "{'city': 'Oslo', 'unit': 'f'}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c05",
+      "corruption_class": "python_literals",
+      "expected": null,
+      "note": "True/None literals parse, but labels must be an array, not null",
+      "raw": "{\"title\": \"disk full\", \"priority\": 2, \"dry_run\": True, \"labels\": None}",
+      "retry_output": "{\"title\": \"disk full\", \"priority\": 2, \"dry_run\": true, \"labels\": []}",
+      "retry_rounds": 1,
+      "tool": "create_ticket"
+    },
+    {
+      "case_id": "c06",
+      "corruption_class": "truncated",
+      "expected": {
+        "account_id": "ACC-4410",
+        "amount": 250.0
+      },
+      "note": "output cut off mid-object",
+      "raw": "{\"account_id\": \"ACC-4410\", \"amount\": 250.0",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "transfer_funds"
+    },
+    {
+      "case_id": "c07",
+      "corruption_class": "prose_wrapped",
+      "expected": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "note": "assistant prose before the object",
+      "raw": "Sure! Here is the call you asked for:\n{\"query\": \"raft leader election\", \"top_k\": 5}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c08",
+      "corruption_class": "type_coercion",
+      "expected": {
+        "account_id": "ACC-4410",
+        "amount": 250.0,
+        "currency": "USD"
+      },
+      "note": "number emitted as a numeric string",
+      "raw": "{\"account_id\": \"ACC-4410\", \"amount\": \"250.00\", \"currency\": \"USD\"}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "transfer_funds"
+    },
+    {
+      "case_id": "c09",
+      "corruption_class": "type_coercion",
+      "expected": {
+        "dry_run": true,
+        "priority": 2,
+        "title": "disk full"
+      },
+      "note": "integer and boolean emitted as strings",
+      "raw": "{\"title\": \"disk full\", \"priority\": \"2\", \"dry_run\": \"true\"}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "create_ticket"
+    },
+    {
+      "case_id": "c10",
+      "corruption_class": "extra_arg",
+      "expected": null,
+      "note": "invented argument the schema does not declare",
+      "raw": "{\"city\": \"Oslo\", \"unit\": \"c\", \"temperature_unit\": \"celsius\"}",
+      "retry_output": "{\"city\": \"Oslo\", \"unit\": \"c\"}",
+      "retry_rounds": 1,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c11",
+      "corruption_class": "missing_required",
+      "expected": null,
+      "note": "required unit absent; the retry supplies the schema default",
+      "raw": "{\"city\": \"Oslo\"}",
+      "retry_output": "{\"city\": \"Oslo\", \"unit\": \"c\"}",
+      "retry_rounds": 1,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c12",
+      "corruption_class": "enum_violation",
+      "expected": null,
+      "note": "out-of-enum value; the model defends it once",
+      "raw": "{\"city\": \"Oslo\", \"unit\": \"kelvin\"}",
+      "retry_output": "{\"city\": \"Oslo\", \"unit\": \"c\"}",
+      "retry_rounds": 2,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c13",
+      "corruption_class": "silent_semantic",
+      "expected": {
+        "city": "Oslo, NO",
+        "unit": "c"
+      },
+      "note": "schema-valid but the wrong city: no validator can see it",
+      "raw": "{\"city\": \"Oslo\", \"unit\": \"c\"}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c14",
+      "corruption_class": "line_comment",
+      "expected": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "note": "JSON5-style comment inside the object",
+      "raw": "{\"query\": \"raft leader election\", // the user asked for this\n\"top_k\": 5}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c15",
+      "corruption_class": "json_string_unwrap",
+      "expected": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "note": "the object was emitted as a JSON string",
+      "raw": "\"{\\\"query\\\": \\\"raft leader election\\\", \\\"top_k\\\": 5}\"",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c16",
+      "corruption_class": "duplicate_key",
+      "expected": {
+        "account_id": "ACC-4410",
+        "amount": 250.0
+      },
+      "note": "two values for one key: last-wins is a guess, not a repair",
+      "raw": "{\"account_id\": \"ACC-4410\", \"amount\": 250.0, \"amount\": 25.0}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "transfer_funds"
+    },
+    {
+      "case_id": "c17",
+      "corruption_class": "underspecified",
+      "expected": null,
+      "note": "the amount was never in the conversation; no retry can invent it",
+      "raw": "{\"account_id\": \"ACC-4410\"}",
+      "retry_output": "",
+      "retry_rounds": 0,
+      "tool": "transfer_funds"
+    }
+  ],
+  "config": {
+    "coercions": [
+      "numeric string -> integer/number",
+      "'true'/'false' -> boolean"
+    ],
+    "max_retries_grid": [
+      0,
+      1,
+      2,
+      3
+    ],
+    "operators": [
+      "strip_fence",
+      "unwrap_json_string",
+      "extract_object",
+      "strip_comments",
+      "trailing_comma",
+      "unquoted_keys",
+      "single_quotes",
+      "python_literals",
+      "balance_braces"
+    ],
+    "parser": "json.loads, NaN/Infinity rejected, duplicate keys rejected",
+    "retry_prompt_template": "The previous tool call was rejected. Emit ONLY a JSON object that satisfies this schema, with no prose and no code fence.\ntool: {tool}\nschema: {schema}\nrejected output: {raw}\nvalidator error: {error}\n",
+    "token_model": "ceil(chars / 4)"
+  },
+  "config_sha256": "56263f98d2769a017e812c7078c2cd8ef18dcfdff5e5592743e58d7d780d2fba",
+  "dataset_census": {
+    "cases": 17,
+    "cases_by_class": {
+      "code_fence": 1,
+      "duplicate_key": 1,
+      "enum_violation": 1,
+      "extra_arg": 1,
+      "json_string_unwrap": 1,
+      "line_comment": 1,
+      "missing_required": 1,
+      "prose_wrapped": 1,
+      "python_literals": 1,
+      "silent_semantic": 1,
+      "single_quotes": 1,
+      "trailing_comma": 1,
+      "truncated": 1,
+      "type_coercion": 2,
+      "underspecified": 1,
+      "unquoted_keys": 1
+    },
+    "corruption_classes": 16,
+    "raw_chars": 843,
+    "tools": 4
+  },
+  "headline": {
+    "best_overhead_tokens": 507,
+    "best_resolved": 14,
+    "best_tokens_per_resolved_case": 36.21,
+    "local_repair_rate": 0.5882,
+    "locally_repaired": 10,
+    "parse_recovery_rate": 0.9412,
+    "schema_valid_rate": 0.6471,
+    "unrecoverable_cases": [
+      "c13",
+      "c16",
+      "c17"
+    ]
+  },
+  "n_boot": 0,
+  "operator_hits": {
+    "balance_braces": 1,
+    "extract_object": 1,
+    "python_literals": 1,
+    "single_quotes": 1,
+    "strip_comments": 1,
+    "strip_fence": 1,
+    "trailing_comma": 1,
+    "unquoted_keys": 1,
+    "unwrap_json_string": 1
+  },
+  "retry_budgets": [
+    {
+      "cases": [
+        {
+          "attempts": 0,
+          "case_id": "c01",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c02",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c03",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c04",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c05",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c06",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c07",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c08",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c09",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c10",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c11",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c12",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c13",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c14",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c15",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c16",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c17",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        }
+      ],
+      "max_retries": 0,
+      "overhead_tokens": 0,
+      "resolved": 10,
+      "retry_attempts": 0,
+      "tokens_per_resolved_case": 0.0,
+      "unresolved": 7
+    },
+    {
+      "cases": [
+        {
+          "attempts": 0,
+          "case_id": "c01",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c02",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c03",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c04",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c05",
+          "overhead_tokens": 120,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c06",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c07",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c08",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c09",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c10",
+          "overhead_tokens": 103,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c11",
+          "overhead_tokens": 90,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c12",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c13",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c14",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c15",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c16",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c17",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        }
+      ],
+      "max_retries": 1,
+      "overhead_tokens": 313,
+      "resolved": 13,
+      "retry_attempts": 3,
+      "tokens_per_resolved_case": 24.08,
+      "unresolved": 4
+    },
+    {
+      "cases": [
+        {
+          "attempts": 0,
+          "case_id": "c01",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c02",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c03",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c04",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c05",
+          "overhead_tokens": 120,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c06",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c07",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c08",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c09",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c10",
+          "overhead_tokens": 103,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c11",
+          "overhead_tokens": 90,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 2,
+          "case_id": "c12",
+          "overhead_tokens": 194,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c13",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c14",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c15",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c16",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c17",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        }
+      ],
+      "max_retries": 2,
+      "overhead_tokens": 507,
+      "resolved": 14,
+      "retry_attempts": 5,
+      "tokens_per_resolved_case": 36.21,
+      "unresolved": 3
+    },
+    {
+      "cases": [
+        {
+          "attempts": 0,
+          "case_id": "c01",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c02",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c03",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c04",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c05",
+          "overhead_tokens": 120,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c06",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c07",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c08",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c09",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c10",
+          "overhead_tokens": 103,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 1,
+          "case_id": "c11",
+          "overhead_tokens": 90,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 2,
+          "case_id": "c12",
+          "overhead_tokens": 194,
+          "path": "model_retry",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c13",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c14",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c15",
+          "overhead_tokens": 0,
+          "path": "local_repair",
+          "resolved": true
+        },
+        {
+          "attempts": 0,
+          "case_id": "c16",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        },
+        {
+          "attempts": 0,
+          "case_id": "c17",
+          "overhead_tokens": 0,
+          "path": "unresolved",
+          "resolved": false
+        }
+      ],
+      "max_retries": 3,
+      "overhead_tokens": 507,
+      "resolved": 14,
+      "retry_attempts": 5,
+      "tokens_per_resolved_case": 36.21,
+      "unresolved": 3
+    }
+  ],
+  "rows": [
+    {
+      "case_id": "c01",
+      "coercions": [],
+      "corruption_class": "code_fence",
+      "locally_repaired": true,
+      "operators_applied": [
+        "strip_fence"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 52,
+      "repaired_object": {
+        "city": "Oslo",
+        "days": 3,
+        "unit": "c"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c02",
+      "coercions": [],
+      "corruption_class": "trailing_comma",
+      "locally_repaired": true,
+      "operators_applied": [
+        "trailing_comma"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 46,
+      "repaired_object": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c03",
+      "coercions": [],
+      "corruption_class": "unquoted_keys",
+      "locally_repaired": true,
+      "operators_applied": [
+        "unquoted_keys"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 49,
+      "repaired_object": {
+        "dry_run": false,
+        "priority": 2,
+        "title": "disk full"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "create_ticket"
+    },
+    {
+      "case_id": "c04",
+      "coercions": [],
+      "corruption_class": "single_quotes",
+      "locally_repaired": true,
+      "operators_applied": [
+        "single_quotes"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 29,
+      "repaired_object": {
+        "city": "Oslo",
+        "unit": "f"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c05",
+      "coercions": [],
+      "corruption_class": "python_literals",
+      "locally_repaired": false,
+      "operators_applied": [
+        "python_literals"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 70,
+      "repaired_object": {
+        "dry_run": true,
+        "labels": null,
+        "priority": 2,
+        "title": "disk full"
+      },
+      "retry_rounds": 1,
+      "schema_errors": [
+        "labels must be array"
+      ],
+      "schema_valid": false,
+      "semantic_match": false,
+      "tool": "create_ticket"
+    },
+    {
+      "case_id": "c06",
+      "coercions": [],
+      "corruption_class": "truncated",
+      "locally_repaired": true,
+      "operators_applied": [
+        "balance_braces"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 42,
+      "repaired_object": {
+        "account_id": "ACC-4410",
+        "amount": 250.0
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "transfer_funds"
+    },
+    {
+      "case_id": "c07",
+      "coercions": [],
+      "corruption_class": "prose_wrapped",
+      "locally_repaired": true,
+      "operators_applied": [
+        "extract_object"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 83,
+      "repaired_object": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c08",
+      "coercions": [
+        "amount: str->number"
+      ],
+      "corruption_class": "type_coercion",
+      "locally_repaired": true,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 65,
+      "repaired_object": {
+        "account_id": "ACC-4410",
+        "amount": 250.0,
+        "currency": "USD"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "transfer_funds"
+    },
+    {
+      "case_id": "c09",
+      "coercions": [
+        "priority: str->integer",
+        "dry_run: str->boolean"
+      ],
+      "corruption_class": "type_coercion",
+      "locally_repaired": true,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 58,
+      "repaired_object": {
+        "dry_run": true,
+        "priority": 2,
+        "title": "disk full"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "create_ticket"
+    },
+    {
+      "case_id": "c10",
+      "coercions": [],
+      "corruption_class": "extra_arg",
+      "locally_repaired": false,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 60,
+      "repaired_object": {
+        "city": "Oslo",
+        "temperature_unit": "celsius",
+        "unit": "c"
+      },
+      "retry_rounds": 1,
+      "schema_errors": [
+        "undeclared arg temperature_unit"
+      ],
+      "schema_valid": false,
+      "semantic_match": false,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c11",
+      "coercions": [],
+      "corruption_class": "missing_required",
+      "locally_repaired": false,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 16,
+      "repaired_object": {
+        "city": "Oslo"
+      },
+      "retry_rounds": 1,
+      "schema_errors": [
+        "missing required unit"
+      ],
+      "schema_valid": false,
+      "semantic_match": false,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c12",
+      "coercions": [],
+      "corruption_class": "enum_violation",
+      "locally_repaired": false,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 34,
+      "repaired_object": {
+        "city": "Oslo",
+        "unit": "kelvin"
+      },
+      "retry_rounds": 2,
+      "schema_errors": [
+        "unit='kelvin' not in ['c', 'f']"
+      ],
+      "schema_valid": false,
+      "semantic_match": false,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c13",
+      "coercions": [],
+      "corruption_class": "silent_semantic",
+      "locally_repaired": false,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 29,
+      "repaired_object": {
+        "city": "Oslo",
+        "unit": "c"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": false,
+      "tool": "get_weather"
+    },
+    {
+      "case_id": "c14",
+      "coercions": [],
+      "corruption_class": "line_comment",
+      "locally_repaired": true,
+      "operators_applied": [
+        "strip_comments"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 72,
+      "repaired_object": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c15",
+      "coercions": [],
+      "corruption_class": "json_string_unwrap",
+      "locally_repaired": true,
+      "operators_applied": [
+        "unwrap_json_string"
+      ],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 53,
+      "repaired_object": {
+        "query": "raft leader election",
+        "top_k": 5
+      },
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": true,
+      "semantic_match": true,
+      "tool": "search_docs"
+    },
+    {
+      "case_id": "c16",
+      "coercions": [],
+      "corruption_class": "duplicate_key",
+      "locally_repaired": false,
+      "operators_applied": [],
+      "parse_error": "duplicate key 'amount'",
+      "parse_ok": false,
+      "raw_chars": 59,
+      "retry_rounds": 0,
+      "schema_errors": [],
+      "schema_valid": false,
+      "semantic_match": false,
+      "tool": "transfer_funds"
+    },
+    {
+      "case_id": "c17",
+      "coercions": [],
+      "corruption_class": "underspecified",
+      "locally_repaired": false,
+      "operators_applied": [],
+      "parse_error": "",
+      "parse_ok": true,
+      "raw_chars": 26,
+      "repaired_object": {
+        "account_id": "ACC-4410"
+      },
+      "retry_rounds": 0,
+      "schema_errors": [
+        "missing required amount"
+      ],
+      "schema_valid": false,
+      "semantic_match": false,
+      "tool": "transfer_funds"
+    }
+  ],
+  "schema_version": "tool-schema-repair/1",
+  "seed": 42,
+  "seed_policy": "no stochastic component: repair operators, schema validation and the retry-cost model are pure functions over the committed fixture; SEED recorded for census continuity; N_BOOT=0; no wall-clock fields",
+  "study": "tool-calling-schema-repair-retry-cost",
+  "tools": {
+    "create_ticket": {
+      "properties": {
+        "dry_run": "boolean",
+        "labels": "array",
+        "priority": "integer",
+        "title": "string"
+      },
+      "required": [
+        "title",
+        "priority"
+      ]
+    },
+    "get_weather": {
+      "properties": {
+        "city": "string",
+        "days": "integer",
+        "unit": "enum:c,f"
+      },
+      "required": [
+        "city",
+        "unit"
+      ]
+    },
+    "search_docs": {
+      "properties": {
+        "query": "string",
+        "top_k": "integer"
+      },
+      "required": [
+        "query"
+      ]
+    },
+    "transfer_funds": {
+      "properties": {
+        "account_id": "string",
+        "amount": "number",
+        "currency": "enum:USD,EUR,GBP"
+      },
+      "required": [
+        "account_id",
+        "amount"
+      ]
+    }
+  }
+}

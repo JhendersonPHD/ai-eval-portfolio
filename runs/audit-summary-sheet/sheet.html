@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portfolio audit — jonathonhendersonphd.com</title>
+<style>:root{--bg:#070b13;--card:#101828;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--pass:#38bdf8;--warn:#fb7185;--amber:#fbbf24}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.5}.as{max-width:52rem;margin:2rem auto;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:2rem 1.5rem}.as h1{font-size:1.35rem;letter-spacing:0.02em;color:var(--obsidian);margin:0 0 0.3rem}.as-meta{color:var(--muted);font-size:0.85rem;margin:0 0 0.6rem}.as-verdict{border:1px solid var(--line);border-radius:10px;padding:0.8rem 1rem;margin:0 0 0.8rem;display:flex;gap:0.8rem;align-items:flex-start;background:var(--bg)}.as-grade{flex:0 0 auto;min-width:2.4rem;text-align:center;border-radius:10px;padding:0.35rem 0.6rem;font-size:1.5rem;font-family:ui-monospace,monospace;border:2px solid currentColor}.as-grade-pass{color:var(--pass)}.as-grade-amber{color:var(--amber)}.as-grade-warn{color:var(--warn)}.as-head{margin:0;font-size:0.95rem;flex:1}.as-stats{color:var(--pass);font-size:0.8rem;margin:0 0 1.2rem;font-family:ui-monospace,monospace}.as-band{margin-bottom:1.3rem}.as-band>h2{font-size:1rem;color:var(--obsidian);margin:0 0 0.6rem;border-bottom:1px solid var(--line);padding-bottom:0.3rem}.as-sev{border-radius:999px;padding:0.05rem 0.55rem;font-size:0.68rem;font-family:ui-monospace,monospace;border:1px solid currentColor;text-transform:uppercase;letter-spacing:0.06em;margin-right:0.4rem;vertical-align:0.1em}.as-sev-critical{color:var(--warn)}.as-sev-high{color:var(--amber)}.as-sev-medium{color:var(--obsidian)}.as-sev-low{color:var(--pass)}.as-finding{background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:0.8rem 1rem;margin:0 0 0.7rem}.as-finding p{margin:0 0 0.45rem;font-size:0.88rem}.as-chip{color:var(--dim);border:1px solid var(--line);border-radius:999px;padding:0.05rem 0.5rem;font-size:0.68rem;font-family:ui-monospace,monospace;margin-right:0.35rem;vertical-align:0.1em}.as-effort{color:var(--muted)}.as-rec{color:var(--muted)}.as-rec strong{color:var(--text);font-weight:normal;text-transform:uppercase;letter-spacing:0.06em;font-size:0.7rem}.as-ev{color:var(--pass);font-size:0.72rem;font-family:ui-monospace,monospace;overflow-wrap:anywhere}.as-cap{color:var(--dim);font-size:0.72rem;margin-top:1rem;text-transform:uppercase;letter-spacing:0.08em}@media print{body{background:#fff;color:#111}.as{max-width:100%;margin:0;border:none;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.as h1{color:#4c1d95}}</style>
+</head>
+<body>
+<main class="as">
+<h1>Portfolio audit — jonathonhendersonphd.com</h1>
+<p class="as-meta">Jonathon Henderson, PhD &middot; 2026-12-22</p>
+<section class="as-verdict">
+<span class="as-grade as-grade-pass">B</span>
+<p class="as-head">Site is fast and accessible; four prioritized fixes unlock the A band.</p>
+</section>
+<p class="as-stats">6 findings &middot; 1 critical &middot; 2 high &middot; 2 medium &middot; 1 low</p>
+<section class="as-band" id="as-sev-critical">
+<h2>Critical findings (1)</h2>
+<article class="as-finding">
+<p><span class="as-sev as-sev-critical">critical</span>
+<span class="as-chip">performance</span>
+<span class="as-chip as-effort">effort m</span>
+</p>
+<p>LCP on the audit page measures 3.9 s against the 2.5 s budget; the hero image ships unoptimized at 4.1 MB.</p>
+<p class="as-rec"><strong>Next step</strong> Serve an AVIF/WebP hero at 1600 px with fetchpriority=high; expected sub-2 s LCP on the reference device.</p>
+<p><a class="as-ev" href="runs/cwv-budget-audit/report.md">runs/cwv-budget-audit/report.md</a></p>
+</article>
+</section>
+<section class="as-band" id="as-sev-high">
+<h2>High findings (2)</h2>
+<article class="as-finding">
+<p><span class="as-sev as-sev-high">high</span>
+<span class="as-chip">performance</span>
+<span class="as-chip as-effort">effort s</span>
+</p>
+<p>CLS 0.19 because a late-loading webfont shifts the H1 band after first paint.</p>
+<p class="as-rec"><strong>Next step</strong> Preload the woff2 subset and set size-adjust metrics on the fallback face.</p>
+</article>
+<article class="as-finding">
+<p><span class="as-sev as-sev-high">high</span>
+<span class="as-chip">accessibility</span>
+<span class="as-chip as-effort">effort s</span>
+</p>
+<p>Three icon-only nav buttons lack accessible names (axe-core violation, site/index.html).</p>
+<p class="as-rec"><strong>Next step</strong> Add a distinct aria-label per icon button, then re-run axe on every site surface.</p>
+<p><a class="as-ev" href="runs/visual-qa-playwright/results.json">runs/visual-qa-playwright/results.json</a></p>
+</article>
+</section>
+<section class="as-band" id="as-sev-medium">
+<h2>Medium findings (2)</h2>
+<article class="as-finding">
+<p><span class="as-sev as-sev-medium">medium</span>
+<span class="as-chip">content</span>
+<span class="as-chip as-effort">effort m</span>
+</p>
+<p>Two case-study cards ship without a summary line, hurting scannability in the grid.</p>
+<p class="as-rec"><strong>Next step</strong> Backfill 40-60 word summaries from case-studies/*.md frontmatter via the reading-index adapter.</p>
+</article>
+<article class="as-finding">
+<p><span class="as-sev as-sev-medium">medium</span>
+<span class="as-chip">seo</span>
+<span class="as-chip as-effort">effort l</span>
+</p>
+<p>Project explainers use inconsistent H2 hierarchy across six pages.</p>
+<p class="as-rec"><strong>Next step</strong> Adopt the explainer-sheet H2 template and verify with the anchor lint in CI.</p>
+</article>
+</section>
+<section class="as-band" id="as-sev-low">
+<h2>Low findings (1)</h2>
+<article class="as-finding">
+<p><span class="as-sev as-sev-low">low</span>
+<span class="as-chip">hygiene</span>
+<span class="as-chip as-effort">effort s</span>
+</p>
+<p>A stale console warning fires from an analytics snippet removed last quarter.</p>
+<p class="as-rec"><strong>Next step</strong> Delete the dead snippet; the console should be silent on load.</p>
+</article>
+</section>
+<p class="as-cap">severity bands fixed critical &rarr; low &middot; order within a band never sorted &middot; printable one-page client deliverable</p>
+</main>
+</body>
+</html>

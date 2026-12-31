@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Responsive srcset, WebP Fallback, OG Safe-Margin &amp; Fieldset/Skip-Link A11y Lab</title>
+<meta name="description" content="Zero-CDN offline inline-SVG lab (PF-42 / W89-2) uniting 14 read-only stdlib CLI auditors (7,377 lines) and all 4 remaining reports: W166 srcset/sizes, W167 picture WebP fallback, W164 OG safe-margin crop, W165 media aspect-ratio lock, W311 skip-link targets, W314 fieldset/legend pairing (8 live L7 orphan legends), and CSS custom-props, MIME-magic, H1-uniqueness and SVG/asset weight audits.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/responsive-srcset-fieldset-lab.html">
+<meta property="og:title" content="Responsive srcset, WebP Fallback, OG Safe-Margin &amp; Fieldset/Skip-Link A11y Lab">
+<meta property="og:description" content="Zero-CDN offline inline-SVG lab (PF-42 / W89-2) uniting 14 read-only stdlib CLI auditors (7,377 lines) and all 4 remaining reports: W166 srcset/sizes, W167 picture WebP fallback, W164 OG safe-margin crop, W165 media aspect-ratio lock, W311 skip-link targets, W314 fieldset/legend pairing (8 live L7 orphan legends), and CSS custom-props, MIME-magic, H1-uniqueness and SVG/asset weight audits.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/responsive-srcset-fieldset-lab.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/responsive-srcset-fieldset-lab.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Responsive srcset, WebP Fallback, OG Safe-Margin and Fieldset A11y Lab preview card showing four offline inline-SVG views over 14 read-only CLI auditors and 4 reports.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Responsive srcset, WebP Fallback, OG Safe-Margin &amp; Fieldset/Skip-Link A11y Lab">
+<meta name="twitter:description" content="Zero-CDN offline inline-SVG lab (PF-42 / W89-2) uniting 14 read-only stdlib CLI auditors (7,377 lines) and all 4 remaining reports: W166 srcset/sizes, W167 picture WebP fallback, W164 OG safe-margin crop, W165 media aspect-ratio lock, W311 skip-link targets, W314 fieldset/legend pairing, and SVG/asset weight audits.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/responsive-srcset-fieldset-lab.png">
+<meta name="twitter:image:alt" content="Responsive srcset, WebP Fallback, OG Safe-Margin and Fieldset A11y Lab preview card showing four offline inline-SVG views over 14 read-only CLI auditors and 4 reports.">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml" sizes="any">
+<link rel="stylesheet" href="responsive-srcset-fieldset-lab.css">
+<link rel="stylesheet" href="site-search.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "AI-Eval Portfolio Responsive srcset, WebP Fallback, OG Safe-Margin & Fieldset/Skip-Link A11y Lab",
+  "url": "https://jonathonhendersonphd.com/responsive-srcset-fieldset-lab.html",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Any (offline zero-CDN browser)",
+  "description": "Four zero-CDN, offline ARIA-tabbed inline-SVG workbenches uniting 14 read-only stdlib CLI auditors (6 in l3-portfolio/scripts/ + 8 in scripts/, 7,377 lines, 301,845 bytes) and all 4 remaining unwired reports (9,091 bytes): responsive srcset/sizes and picture WebP fallback inspector, OG safe-margin crop and reserved aspect-ratio lock simulator, skip-link target and WHATWG fieldset/legend pairing auditor with live L7 orphan-legend evidence, and CSS custom-props, MIME-magic, H1-uniqueness and SVG/asset weight deck.",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/"
+  },
+  "offers": {
+    "@type": "Offer",
+    "name": "Free offline responsive media, OG safe-margin and fieldset/skip-link a11y lab",
+    "price": "0",
+    "priceCurrency": "USD"
+  }
+}
+</script>
+</head>
+<body>
+<a class="rsf-skip" href="#rsf-main">Skip to responsive media and form accessibility lab</a>
+<div class="rsf-wrap">
+  <nav class="rsf-nav" aria-label="Primary navigation">
+    <div class="rsf-nav-links">
+      <a href="index.html">Home</a>
+      <a href="playground.html">Playground</a>
+      <a href="benchmark-repro-oss-lab.html">Repro &amp; OSS Parity</a>
+      <a href="responsive-srcset-fieldset-lab.html" aria-current="page">Srcset, OG &amp; Fieldset Lab</a>
+    </div>
+    <div class="rsf-nav-right">
+      <button type="button" class="ss-trigger" data-site-search-open aria-haspopup="dialog" aria-controls="site-search-dialog">Search <kbd>Cmd+K</kbd></button>
+      <span class="rsf-offline-pill">100% offline &middot; zero CDN</span>
+    </div>
+  </nav>
+
+  <header class="rsf-hero">
+    <p class="rsf-kicker">Responsive Media, OG Safe-Margin, Skip-Link &amp; Fieldset A11y Lab &middot; PF-42 / W89-2</p>
+    <h1>Responsive <code>srcset</code>, WebP Fallback, OG Safe-Margin &amp; Fieldset A11y Lab</h1>
+    <p class="rsf-lede">Restores <strong>100% baseline coverage</strong> across <code>l3-portfolio/scripts/</code> (<code>&ge; 81</code> non-test scripts) and <code>reports/</code> (<code>&ge; 138</code> JSON reports) by uniting <code>14</code> read-only stdlib CLI auditors (<code>7,377</code> lines / <code>301,845</code> bytes) plus all <code>4</code> remaining unwired reports (<code>9,091</code> bytes). Built with pure <code>textContent</code> DOM rendering, zero external <abbr title="Content Delivery Network">CDN</abbr> calls, <code>&ge; 44px</code> tap targets and sliders, accessible <code>&lt;caption&gt;</code> + <code>scope="col"</code> table twins, formula-safe CSV/JSON export, and a <code>&le; 2</code>-page printable Media &amp; Form-A11y Brief.</p>
+    <p class="rsf-census-note"><strong>Provenance &amp; census note:</strong> Live pre-edit snapshot taken <code>2026-12-25</code>. <code>W311</code>, <code>W314</code>, <code>W165</code>, and all <code>8</code> <code>scripts/</code> auditors ran live over <code>125</code> <code>site/</code> HTML files (including the pre-existing untracked 2-line fragment <code>site/page.html</code>). Because <code>site/</code> currently contains <code>0</code> <code>srcset</code>/<code>sizes</code>, <code>0</code> <code>&lt;picture&gt;</code>, and <code>0</code> <code>og-card</code> descriptors (honest <code>rc=2</code> <code>InputLaw</code>), <code>W164</code>/<code>W166</code>/<code>W167</code> run against deterministic CLI-verified synthetic corpora. This page dogfoods <code>tabindex="-1"</code> on <code>&lt;main&gt;</code> for <code>W311</code>.</p>
+    <p class="rsf-print-url">Canonical URL: https://jonathonhendersonphd.com/responsive-srcset-fieldset-lab.html &middot; Printable &le;2-Page Responsive Media &amp; Form-A11y Brief</p>
+    <ul class="rsf-stats" aria-label="Responsive media, OG safe-margin, skip-link and fieldset summary metrics">
+      <li class="rsf-stat"><strong>14 CLIs &middot; 7,377L</strong><span>6 l3-portfolio (&ge;81) + 8 scripts/</span></li>
+      <li class="rsf-stat"><strong>4 Reports &middot; 100%</strong><span>9,091 B wired (&ge;138 baseline)</span></li>
+      <li class="rsf-stat"><strong>35/35 Fieldsets</strong><span>8 live L7 orphan &lt;legend&gt; &middot; 0 err</span></li>
+      <li class="rsf-stat"><strong>164/165 Locked</strong><span>1 live E1 (videos.html:106) &middot; 89 skips</span></li>
+    </ul>
+  </header>
+
+  <main id="rsf-main" tabindex="-1">
+    <div class="rsf-tabs-bar">
+      <div class="rsf-tablist" role="tablist" aria-label="Responsive srcset and WebP fallback, OG safe-margin and aspect lock, skip-link and fieldset pairing, and CSS/MIME/H1/SVG weight views">
+        <button type="button" class="rsf-tab" role="tab" id="tab-srcset-webp" aria-selected="true" aria-controls="panel-srcset-webp" tabindex="0" data-tab="srcset-webp">
+          <span class="rsf-tab-num">VIEW 01</span>
+          <span class="rsf-tab-title">srcset &amp; WebP Fallback</span>
+        </button>
+        <button type="button" class="rsf-tab" role="tab" id="tab-og-aspect-lock" aria-selected="false" aria-controls="panel-og-aspect-lock" tabindex="-1" data-tab="og-aspect-lock">
+          <span class="rsf-tab-num">VIEW 02</span>
+          <span class="rsf-tab-title">OG Crop &amp; Aspect Lock</span>
+        </button>
+        <button type="button" class="rsf-tab" role="tab" id="tab-skip-fieldset" aria-selected="false" aria-controls="panel-skip-fieldset" tabindex="-1" data-tab="skip-fieldset">
+          <span class="rsf-tab-num">VIEW 03</span>
+          <span class="rsf-tab-title">Skip-Link &amp; Fieldset</span>
+        </button>
+        <button type="button" class="rsf-tab" role="tab" id="tab-reports-weight-deck" aria-selected="false" aria-controls="panel-reports-weight-deck" tabindex="-1" data-tab="reports-weight-deck">
+          <span class="rsf-tab-num">VIEW 04</span>
+          <span class="rsf-tab-title">Reports &amp; Weight Deck</span>
+        </button>
+      </div>
+      <p class="rsf-tab-hint">Keyboard: Left/Right arrows switch views, Home/End jump to first or last view. Every data table carries a <code>&lt;caption&gt;</code> and <code>scope="col"</code> headers.</p>
+    </div>
+
+    <!-- ============ VIEW 01: Responsive srcset/sizes (W166) & <picture> WebP Fallback (W167) ============ -->
+    <section class="rsf-panel" id="panel-srcset-webp" role="tabpanel" aria-labelledby="tab-srcset-webp" tabindex="0">
+      <div class="rsf-panel-head">
+        <div>
+          <h2>Responsive <code>srcset</code>/<code>sizes</code> (W166) &amp; <code>&lt;picture&gt;</code> WebP Fallback (W167) Inspector</h2>
+          <p><code>responsive_srcset_descriptor_cli.py</code> (W166, <code>1,042</code>L) audits WHATWG <code>w</code>/<code>x</code> descriptors and <code>sizes</code> grammar (<code>E1&ndash;E14</code>, <code>A1&ndash;A5</code>). <code>thumbnail_webp_fallback_cli.py</code> (W167, <code>806</code>L) verifies <code>&lt;picture&gt;</code> AVIF/WebP geometry and fallback <code>&lt;img alt&gt;</code> parity (<code>E1&ndash;E7</code>, <code>A1&ndash;A4</code>). Live <code>site/</code> holds <code>0</code> <code>srcset</code>/<code>&lt;picture&gt;</code> elements (<code>rc=2</code>); synthetic CLI corpus verifies <strong>12 scenarios</strong> (<code>12</code> errors, <code>7</code> advisories caught).</p>
+        </div>
+        <div class="rsf-badges">
+          <span class="rsf-badge rsf-badge--info">SYNTH CLI VERIFIED (N=12)</span>
+          <span class="rsf-badge rsf-badge--ok" id="sw-status-badge">VIEWPORT: 760px &rarr; 800w</span>
+        </div>
+      </div>
+
+      <div class="rsf-actions">
+        <button type="button" class="rsf-btn rsf-btn--primary" data-export="csv" data-lab="srcset-webp">Export CSV</button>
+        <button type="button" class="rsf-btn" data-export="json" data-lab="srcset-webp">Export JSON</button>
+        <span class="rsf-status-msg" id="sw-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rsf-controls">
+        <div class="rsf-filter-row" role="group" aria-label="Filter srcset and picture scenarios">
+          <button type="button" class="rsf-chip" data-sw-filter="all" aria-pressed="true">All (12)</button>
+          <button type="button" class="rsf-chip" data-sw-filter="W166" aria-pressed="false">W166 srcset (6)</button>
+          <button type="button" class="rsf-chip" data-sw-filter="W167" aria-pressed="false">W167 &lt;picture&gt; (6)</button>
+          <button type="button" class="rsf-chip" data-sw-filter="error" aria-pressed="false">Errors Only</button>
+        </div>
+        <label class="rsf-field">
+          <span>Search law code or scenario</span>
+          <input type="search" id="sw-search" placeholder="e.g. E3, E7, A1, avif, dup">
+        </label>
+        <div class="rsf-slider-box">
+          <label class="rsf-slider-label" for="sw-vw-slider">
+            <span>Simulated viewport width</span>
+            <strong id="sw-vw-val">760 px</strong>
+          </label>
+          <input type="range" id="sw-vw-slider" min="320" max="1600" step="40" value="760">
+        </div>
+      </div>
+
+      <div class="rsf-kpis" id="sw-kpis"></div>
+
+      <div class="rsf-grid-2">
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3><code>srcset</code> Candidate Picker (1x vs 2x DPR)</h3>
+            <span class="rsf-card-meta">400w &middot; 800w &middot; 1200w &middot; 1600w</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="sw-srcset-svg"></div>
+          <p class="rsf-card-note">Slide viewport width to inspect which <code>w</code> candidate wins at <code>1x</code> and <code>2x</code> DPR under <code>sizes="(max-width:600px) 100vw, (max-width:1024px) 760px, 1120px"</code>.</p>
+        </figure>
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3><code>&lt;picture&gt;</code> AVIF vs WebP vs PNG Transfer &amp; Law Counts</h3>
+            <span class="rsf-card-meta">W166 6 err / 2 adv &middot; W167 6 err / 5 adv</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="sw-picture-svg"></div>
+          <p class="rsf-card-note">Shows byte transfer savings of AVIF and WebP over PNG at the selected candidate width alongside CLI-caught error/advisory totals.</p>
+        </figure>
+      </div>
+
+      <details class="rsf-details">
+        <summary>Data Table: 12 CLI-Verified W166 srcset &amp; W167 &lt;picture&gt; Scenarios</summary>
+        <div class="rsf-table-scroll" tabindex="0" role="region" aria-label="rsf-table-scroll table, scrollable">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="rsf-table" id="sw-table">
+            <caption>Twelve deterministic HTML scenarios executed through responsive_srcset_descriptor_cli.py (W166) and thumbnail_webp_fallback_cli.py (W167).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Tool</th>
+                <th scope="col">Scenario Fixture</th>
+                <th scope="col">Markup Pattern</th>
+                <th scope="col">Laws Triggered</th>
+                <th scope="col">Errors / Adv</th>
+                <th scope="col">Verdict</th>
+              </tr>
+            </thead>
+            <tbody id="sw-tbody"></tbody>
+          </table></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ VIEW 02: OG Safe-Margin Crop (W164) & Reserved Aspect-Ratio Lock (W165) ============ -->
+    <section class="rsf-panel" id="panel-og-aspect-lock" role="tabpanel" aria-labelledby="tab-og-aspect-lock" tabindex="0" hidden>
+      <div class="rsf-panel-head">
+        <div>
+          <h2>OG Safe-Margin Crop (W164) &amp; Reserved Aspect-Ratio Lock (W165) Simulator</h2>
+          <p><code>og_card_safe_margin_cli.py</code> (W164, <code>698</code>L) checks title/logo rectangles against the <code>60px</code> safe rect, X <code>2:1</code> (<code>15px</code> top/bottom crop), LinkedIn <code>1200&times;627</code>, Square <code>1:1</code> (<code>630&times;630</code>), and <code>8px</code> corner arcs. <code>media_aspect_ratio_lock_cli.py</code> (W165, <code>1,005</code>L) ran <strong>live on <code>site/</code></strong> across <strong>125</strong> pages and <strong>165</strong> media elements (<code>109</code> <code>&lt;img&gt;</code> + <code>56</code> <code>&lt;video&gt;</code>): <strong>164/165 locked</strong>, <strong>1 live E1 error</strong> (<code>site/videos.html:106</code>), and <code>78</code> advisories (<code>39</code> A1, <code>39</code> A2).</p>
+        </div>
+        <div class="rsf-badges">
+          <span class="rsf-badge rsf-badge--ok">164 / 165 SITE MEDIA LOCKED</span>
+          <span class="rsf-badge rsf-badge--warn" id="oa-status-badge">SAFE MARGIN: 60px</span>
+        </div>
+      </div>
+
+      <div class="rsf-actions">
+        <button type="button" class="rsf-btn rsf-btn--primary" data-export="csv" data-lab="og-aspect-lock">Export CSV</button>
+        <button type="button" class="rsf-btn" data-export="json" data-lab="og-aspect-lock">Export JSON</button>
+        <span class="rsf-status-msg" id="oa-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rsf-controls">
+        <div class="rsf-filter-row" role="group" aria-label="Filter OG card descriptors">
+          <button type="button" class="rsf-chip" data-oa-filter="all" aria-pressed="true">All Cards (6)</button>
+          <button type="button" class="rsf-chip" data-oa-filter="clean" aria-pressed="false">Clean / Safe</button>
+          <button type="button" class="rsf-chip" data-oa-filter="error" aria-pressed="false">Has Errors</button>
+          <button type="button" class="rsf-chip" data-oa-filter="square" aria-pressed="false">Square-Safe</button>
+        </div>
+        <label class="rsf-field">
+          <span>Search OG card or finding</span>
+          <input type="search" id="oa-search" placeholder="e.g. pf42, overlap, bleed, x-2to1">
+        </label>
+        <div class="rsf-slider-box">
+          <label class="rsf-slider-label" for="oa-margin-slider">
+            <span>OG safe-margin inset</span>
+            <strong id="oa-margin-val">60 px</strong>
+          </label>
+          <input type="range" id="oa-margin-slider" min="20" max="100" step="5" value="60">
+        </div>
+      </div>
+
+      <div class="rsf-kpis" id="oa-kpis"></div>
+
+      <div class="rsf-grid-2">
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3>1200&times;630 Social-Crop &amp; Safe-Margin Geometry Canvas</h3>
+            <span class="rsf-card-meta">X 2:1 &middot; LinkedIn 627 &middot; Square 1:1 &middot; 60px safe</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="oa-crop-svg"></div>
+          <p class="rsf-card-note">Adjust the safe-margin slider to see how title/logo boxes on PF-42 vs defect cards cross the dashed safe rectangle and platform crop bands.</p>
+        </figure>
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3>Live W165 Media Aspect-Ratio Lock Census (165 Elements)</h3>
+            <span class="rsf-card-meta">109 img &middot; 56 video &middot; 1 E1 &middot; 39 A1 &middot; 39 A2</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="oa-lock-svg"></div>
+          <p class="rsf-card-note">Live E1 finding: <code>site/videos.html:106</code> <code>&lt;video id="vh-modal-video"&gt;</code> omits explicit width/height attributes; 39 case-study videos trigger A1/A2.</p>
+        </figure>
+      </div>
+
+      <details class="rsf-details">
+        <summary>Data Table: 6 OG Safe-Margin Card Descriptors &amp; Live W165 Media Lock Findings</summary>
+        <div class="rsf-table-scroll" tabindex="0" role="region" aria-label="rsf-table-scroll table, scrollable">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="rsf-table" id="oa-table">
+            <caption>W164 OG card safe-margin descriptor evaluations plus live W165 media_aspect_ratio_lock_cli.py findings on site/videos.html.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Card / Asset</th>
+                <th scope="col">Canvas</th>
+                <th scope="col">CLI Errors / Adv</th>
+                <th scope="col">Laws</th>
+                <th scope="col">Status @ Margin</th>
+                <th scope="col">Detail</th>
+              </tr>
+            </thead>
+            <tbody id="oa-tbody"></tbody>
+          </table></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ VIEW 03: Skip-Link Target (W311) & WHATWG Fieldset/Legend Pairing (W314) ============ -->
+    <section class="rsf-panel" id="panel-skip-fieldset" role="tabpanel" aria-labelledby="tab-skip-fieldset" tabindex="0" hidden>
+      <div class="rsf-panel-head">
+        <div>
+          <h2>Skip-Link Target (W311) &amp; WHATWG <code>&lt;fieldset&gt;</code>/<code>&lt;legend&gt;</code> Pairing (W314)</h2>
+          <p><code>html_skip_link_target_cli.py</code> (W311, <code>546</code>L) audited all <strong>125</strong> live <code>site/</code> HTML pages: <strong>89</strong> skip claims, <strong>0 errors</strong> (<code>0</code> dangling <code>K2</code>, <code>88</code> first-focusable OK), <strong>89</strong> <code>K5</code> advisories (<code>&lt;main&gt;</code> lacks <code>tabindex="-1"</code> for Safari/VoiceOver), and <strong>1</strong> <code>K7</code> multi-target advisory (<code>site/client-kit.html</code>). <code>html_fieldset_legend_audit_cli.py</code> (W314, <code>945</code>L) verified <strong>35/35</strong> legend-named fieldsets (<code>110</code> controls, <code>0</code> errors) and surfaced <strong>8 live <code>L7</code> orphan-<code>&lt;legend&gt;</code> advisories</strong> across <code>h3-seam-lipsync-explorer.html</code> and <code>oss-tools-hub.html</code>.</p>
+        </div>
+        <div class="rsf-badges">
+          <span class="rsf-badge rsf-badge--ok">0 W311/W314 ERRORS</span>
+          <span class="rsf-badge rsf-badge--warn" id="sf-status-badge">8 LIVE L7 ORPHANS</span>
+        </div>
+      </div>
+
+      <div class="rsf-actions">
+        <button type="button" class="rsf-btn rsf-btn--primary" data-export="csv" data-lab="skip-fieldset">Export CSV</button>
+        <button type="button" class="rsf-btn" data-export="json" data-lab="skip-fieldset">Export JSON</button>
+        <span class="rsf-status-msg" id="sf-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rsf-controls">
+        <div class="rsf-filter-row" role="group" aria-label="Filter skip-link and fieldset findings">
+          <button type="button" class="rsf-chip" data-sf-filter="all" aria-pressed="true">All Findings (21)</button>
+          <button type="button" class="rsf-chip" data-sf-filter="L7" aria-pressed="false">W314 Live L7 (8)</button>
+          <button type="button" class="rsf-chip" data-sf-filter="K7" aria-pressed="false">W311 K7 Dual (1)</button>
+          <button type="button" class="rsf-chip" data-sf-filter="K5" aria-pressed="false">W311 K5 Sample (12)</button>
+        </div>
+        <label class="rsf-field">
+          <span>Search page, code or excerpt</span>
+          <input type="search" id="sf-search" placeholder="e.g. lipsync, oss-tools, client-kit, sigma">
+        </label>
+        <div class="rsf-slider-box">
+          <label class="rsf-slider-label" for="sf-adv-slider">
+            <span>Advisory tolerance ceiling</span>
+            <strong id="sf-adv-val">90 adv</strong>
+          </label>
+          <input type="range" id="sf-adv-slider" min="0" max="100" step="5" value="90">
+        </div>
+      </div>
+
+      <div class="rsf-kpis" id="sf-kpis"></div>
+
+      <div class="rsf-grid-2">
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3>Live W311 Skip-Link Contract Census (125 Pages)</h3>
+            <span class="rsf-card-meta">89 claims &middot; 0 err &middot; 89 K5 &middot; 1 K7</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="sf-skip-svg"></div>
+          <p class="rsf-card-note">Zero broken/dangling targets (<code>K1&ndash;K4</code>, <code>K6</code>, <code>K8&ndash;K9</code> = 0). Adding <code>tabindex="-1"</code> to <code>&lt;main&gt;</code> (as dogfooded here) clears K5.</p>
+        </figure>
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3>Live W314 Fieldset Pairing &amp; 8 L7 Orphan Legends</h3>
+            <span class="rsf-card-meta">35/35 named &middot; 110 controls &middot; 4 + 4 L7</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="sf-fieldset-svg"></div>
+          <p class="rsf-card-note">All 8 live <code>L7</code> advisories come from <code>&lt;legend&gt;</code> placed directly inside <code>&lt;div&gt;</code> on <code>h3-seam-lipsync-explorer.html</code> (L79&ndash;86) and <code>oss-tools-hub.html</code> (L1208&ndash;1215).</p>
+        </figure>
+      </div>
+
+      <details class="rsf-details">
+        <summary>Data Table: 8 Live W314 L7 Orphan-&lt;legend&gt; Findings (HTML &sect;4.10.16)</summary>
+        <div class="rsf-table-scroll" tabindex="0" role="region" aria-label="rsf-table-scroll table, scrollable">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="rsf-table" id="sf-l7-table">
+            <caption>All 8 live L7 orphan-legend advisories emitted by l3-portfolio/scripts/html_fieldset_legend_audit_cli.py on site/.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Page</th>
+                <th scope="col">Line</th>
+                <th scope="col">Legend Excerpt</th>
+                <th scope="col">Detail</th>
+                <th scope="col">Severity</th>
+              </tr>
+            </thead>
+            <tbody id="sf-l7-tbody"></tbody>
+          </table></div>
+        </div>
+      </details>
+
+      <details class="rsf-details">
+        <summary>Data Table: Live W311 Skip-Link K7 &amp; Sample K5 Findings</summary>
+        <div class="rsf-table-scroll" tabindex="0" role="region" aria-label="rsf-table-scroll table, scrollable">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="rsf-table" id="sf-skip-table">
+            <caption>Live W311 skip-link findings from html_skip_link_target_cli.py including client-kit.html K7 dual-target and 12 representative K5 pages.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Code</th>
+                <th scope="col">Page</th>
+                <th scope="col">Target Value</th>
+                <th scope="col">Law / Detail</th>
+                <th scope="col">Severity</th>
+              </tr>
+            </thead>
+            <tbody id="sf-skip-tbody"></tbody>
+          </table></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ VIEW 04: 4 Reports (CSS/MIME/H1/Release-Notes) & 14-Script SVG/Asset Weight Deck ============ -->
+    <section class="rsf-panel" id="panel-reports-weight-deck" role="tabpanel" aria-labelledby="tab-reports-weight-deck" tabindex="0" hidden>
+      <div class="rsf-panel-head">
+        <div>
+          <h2>CSS Custom-Props, MIME-Magic, H1-Uniqueness &amp; SVG/Asset Weight Deck</h2>
+          <p>Wires the final <strong>4</strong> unwired <code>reports/</code> JSON audits (<code>9,091</code> B &rarr; <strong>&ge; 138 / 100% baseline</strong>): <code>css-custom-props.json</code> (<code>113/114</code> used, <code>1</code> U1 <code>--l-glow-em</code>), <code>media-mime-ext-check.json</code> (<strong>132/132</strong> magic matched, <code>0</code> err), <code>page-h1-uniqueness.json</code> (<code>83</code> single-H1, <code>3</code> E1, <code>2</code> E2), and <code>release-notes.json</code> (<code>4/5</code> valid, <code>3</code> findings). Paired with all <strong>8</strong> <code>scripts/</code> media/OG/SVG/CSS/asset/weight auditors (<code>2,335</code>L) + all <strong>6</strong> <code>l3-portfolio/scripts/</code> auditors (<code>5,042</code>L).</p>
+        </div>
+        <div class="rsf-badges">
+          <span class="rsf-badge rsf-badge--ok">100% REPORTS &amp; L3-SCRIPTS BASELINE</span>
+          <span class="rsf-badge rsf-badge--pu" id="rw-status-badge">WEIGHT CAP: 2,500 KB</span>
+        </div>
+      </div>
+
+      <div class="rsf-actions">
+        <button type="button" class="rsf-btn rsf-btn--primary" data-export="csv" data-lab="reports-weight-deck">Export CSV</button>
+        <button type="button" class="rsf-btn" data-export="json" data-lab="reports-weight-deck">Export JSON</button>
+        <span class="rsf-status-msg" id="rw-status" role="status" aria-live="polite"></span>
+      </div>
+
+      <div class="rsf-controls">
+        <div class="rsf-filter-row" role="group" aria-label="Filter 14 CLI auditors">
+          <button type="button" class="rsf-chip" data-rw-filter="all" aria-pressed="true">All 14 CLIs</button>
+          <button type="button" class="rsf-chip" data-rw-filter="l3" aria-pressed="false">l3-portfolio (6)</button>
+          <button type="button" class="rsf-chip" data-rw-filter="repo" aria-pressed="false">scripts/ (8)</button>
+          <button type="button" class="rsf-chip" data-rw-filter="clean" aria-pressed="false">rc=0 Clean (4)</button>
+        </div>
+        <label class="rsf-field">
+          <span>Search script or report name</span>
+          <input type="search" id="rw-search" placeholder="e.g. svg, weight, mime, fieldset, srcset">
+        </label>
+        <div class="rsf-slider-box">
+          <label class="rsf-slider-label" for="rw-weight-slider">
+            <span>Page-weight alert ceiling</span>
+            <strong id="rw-weight-val">2,500 KB</strong>
+          </label>
+          <input type="range" id="rw-weight-slider" min="500" max="15000" step="500" value="2500">
+        </div>
+      </div>
+
+      <div class="rsf-kpis" id="rw-kpis"></div>
+
+      <div class="rsf-grid-2">
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3>Top-10 Heaviest Pages vs Interactive KB Ceiling</h3>
+            <span class="rsf-card-meta">check_page_weight.py &middot; 125 pages &middot; 11 &gt;1920px</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="rw-weight-svg"></div>
+          <p class="rsf-card-note">All 125 pages sit well below the <code>20,480 KB</code> hard cap (heaviest <code>index.html</code> at <code>12,866.8 KB</code>); <code>11</code> charts exceed <code>1920px</code> width.</p>
+        </figure>
+        <figure class="rsf-card">
+          <figcaption class="rsf-card-head">
+            <h3>All 14 Wired CLI Auditors: LOC &amp; Exit Status</h3>
+            <span class="rsf-card-meta">7,377 lines &middot; 301,845 bytes &middot; stdlib only</span>
+          </figcaption>
+          <div class="rsf-svg-slot" id="rw-cli-svg"></div>
+          <p class="rsf-card-note">Color shows live exit code: emerald <code>rc=0</code> (4), amber <code>rc=1</code> (1), rose <code>rc=2</code> findings or empty-corpus InputLaw (9).</p>
+        </figure>
+      </div>
+
+      <h3 class="rsf-subhead">Read-Only CLI Runbook Cards (Copy Only &mdash; 14 Auditors)</h3>
+      <div class="rsf-cli-grid" id="rw-cli-grid"></div>
+
+      <details class="rsf-details">
+        <summary>Data Table: 4 Wired Unwired Reports (9,091 Bytes &rarr; 100% Baseline)</summary>
+        <div class="rsf-table-scroll" tabindex="0" role="region" aria-label="rsf-table-scroll table, scrollable">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="rsf-table" id="rw-reports-table">
+            <caption>Final 4 unwired reports/*.json audits wired into PF-42 to close 100% baseline (&ge;138 reports).</caption>
+            <thead>
+              <tr>
+                <th scope="col">Report File</th>
+                <th scope="col">Bytes</th>
+                <th scope="col">Schema</th>
+                <th scope="col">Scope</th>
+                <th scope="col">Err / Adv</th>
+                <th scope="col">Summary</th>
+              </tr>
+            </thead>
+            <tbody id="rw-reports-tbody"></tbody>
+          </table></div>
+        </div>
+      </details>
+
+      <details class="rsf-details">
+        <summary>Data Table: All 14 Read-Only CLI Auditors (7,377 Lines, 301,845 Bytes)</summary>
+        <div class="rsf-table-scroll" tabindex="0" role="region" aria-label="rsf-table-scroll table, scrollable">
+          <div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="rsf-table" id="rw-scripts-table">
+            <caption>Exact line counts, byte sizes, exit codes, and live summaries for all 6 l3-portfolio/scripts/ + 8 scripts/ auditors wired into PF-42.</caption>
+            <thead>
+              <tr>
+                <th scope="col">Script</th>
+                <th scope="col">Scope / Wave</th>
+                <th scope="col">Lines / Bytes</th>
+                <th scope="col">RC</th>
+                <th scope="col">Live Summary</th>
+              </tr>
+            </thead>
+            <tbody id="rw-scripts-tbody"></tbody>
+          </table></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ============ PRINT BRIEF (<=2 pages letter) ============ -->
+    <section class="rsf-print-brief" id="rsf-print-brief" aria-label="Printable Responsive Media and Form A11y Brief">
+      <h2>Executive Responsive Media &amp; Form-A11y Brief (PF-42 / W89-2)</h2>
+      <div class="rsf-print-grid">
+        <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" data-long-table="1">
+<table class="rsf-print-table">
+          <caption>Four-View Media &amp; Form-A11y Scorecard (2026-12-25)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Axis</th>
+              <th scope="col">Measured</th>
+              <th scope="col">Result</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>W166 srcset/sizes</td><td>site/ 0; synth 7 imgs / 17 cands</td><td>6 err, 2 adv caught</td></tr>
+            <tr><td>W167 &lt;picture&gt; WebP</td><td>site/ 0; synth 6 pics / 8 branches</td><td>6 err, 5 adv caught</td></tr>
+            <tr><td>W164 OG safe-margin</td><td>site/ 0; synth 6 cards (60px safe)</td><td>1 clean, 3 err cards</td></tr>
+            <tr><td>W165 aspect-ratio lock</td><td>125 pages, 165 media (109i+56v)</td><td>164 locked; 1 E1 (videos.html:106)</td></tr>
+            <tr><td>W311 skip-link target</td><td>125 pages, 89 claims, 0 dangling</td><td>0 err; 89 K5, 1 K7 (client-kit)</td></tr>
+            <tr><td>W314 fieldset/legend</td><td>12 files, 35 fieldsets, 110 ctrls</td><td>35/35 named; 8 live L7 orphans</td></tr>
+            <tr><td>css-custom-props.json</td><td>114 declared, 113 used, 3767 refs</td><td>1 U1 (--l-glow-em)</td></tr>
+            <tr><td>media-mime-ext-check</td><td>134 files (132 judged)</td><td>132/132 matched, 0 err</td></tr>
+            <tr><td>page-h1-uniqueness</td><td>89 HTML (88 judged, 1 fragment)</td><td>83 OK; 3 E1, 2 E2</td></tr>
+            <tr><td>release-notes.json</td><td>5 records / 2 months</td><td>4 valid; 3 err, 1 thin</td></tr>
+            <tr><td>8 repo media/SVG CLIs</td><td>186 media, 435 refs, 125 pages</td><td>0 name/ref err; 11 &gt;1920px</td></tr>
+          </tbody>
+        </table>
+</div>
+        <div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" data-long-table="1">
+<table class="rsf-print-table">
+          <caption>14 Read-Only CLI Auditors (7,377 Lines, 301,845 Bytes)</caption>
+          <thead>
+            <tr>
+              <th scope="col">Script</th>
+              <th scope="col">L / B</th>
+              <th scope="col">RC</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr><td>html_skip_link_target_cli.py</td><td>546 / 22,289</td><td>0</td></tr>
+            <tr><td>html_fieldset_legend_audit_cli.py</td><td>945 / 37,320</td><td>0</td></tr>
+            <tr><td>og_card_safe_margin_cli.py</td><td>698 / 29,144</td><td>2 (synth)</td></tr>
+            <tr><td>media_aspect_ratio_lock_cli.py</td><td>1,005 / 39,717</td><td>1 (1 E1)</td></tr>
+            <tr><td>responsive_srcset_descriptor_cli.py</td><td>1,042 / 44,449</td><td>2 (synth)</td></tr>
+            <tr><td>thumbnail_webp_fallback_cli.py</td><td>806 / 34,912</td><td>2 (synth)</td></tr>
+            <tr><td>check_html_media.py</td><td>565 / 24,652</td><td>1 (10 err)</td></tr>
+            <tr><td>check_open_graph_meta.py</td><td>269 / 10,102</td><td>2 (page.html)</td></tr>
+            <tr><td>check_svg_charts.py</td><td>195 / 7,006</td><td>2 (42)</td></tr>
+            <tr><td>check_svg_contrast.py</td><td>336 / 13,309</td><td>2 (57)</td></tr>
+            <tr><td>check_css_usage.py</td><td>296 / 11,985</td><td>2 (1,432)</td></tr>
+            <tr><td>check_asset_filenames.py</td><td>159 / 6,880</td><td>0</td></tr>
+            <tr><td>check_asset_refs.py</td><td>203 / 8,310</td><td>0</td></tr>
+            <tr><td>check_page_weight.py</td><td>312 / 11,770</td><td>2 (11)</td></tr>
+          </tbody>
+        </table>
+</div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="rsf-foot">
+    <span>Jonathon Henderson, PhD &middot; AI-Eval Portfolio PF-42 / W89-2 &middot; Zero-CDN Offline Build</span>
+    <span><a href="print-checklist.html">Print Checklist</a> &middot; <a href="audit.html">Audit Hub</a> &middot; <a href="playground.html">Playground</a></span>
+  </footer>
+</div>
+
+<script src="responsive-srcset-fieldset-lab-data.js" defer></script>
+<script src="responsive-srcset-fieldset-lab.js" defer></script>
+<script src="site-search-index.js" defer></script>
+<script src="site-search.js" defer></script>
+</body>
+</html>

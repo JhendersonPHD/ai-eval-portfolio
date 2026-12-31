@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width">
+<title>Degenerate case — a class that never occurs and is never predicted</title>
+<style>
+body{background:#0f1319;color:#e9edf4;font:16px/1.5 system-ui,sans-serif;margin:0;padding:24px}}
+h1{font-size:1.35rem;margin:0 0 4px}
+.sub{color:#9aa7b4;margin:0 0 16px}
+.card{background:#161b22;border:1px solid #262c36;border-radius:10px;padding:16px;max-width:64rem}}
+table{border-collapse:collapse;width:100%}
+caption{text-align:left;color:#58a6ff;padding-bottom:8px;font-weight:600}
+th,td{border:1px solid #262c36;padding:6px 10px;text-align:right}
+th{background:#1d242e;color:#e9edf4}
+th[scope=row]{text-align:left;color:#e9edf4}
+td.txt{text-align:left}
+.diag{color:#58a6ff;font-weight:700}
+.weak{color:#f0883e;font-weight:700}
+.flag{color:#f0883e;margin:12px 0}
+h2{font-size:1.05rem;color:#58a6ff;margin:20px 0 6px}
+ul{margin:0;padding-left:20px}
+li{margin:2px 0}
+.foot{color:#9aa7b4;margin-top:16px;font-size:.85rem}
+@media print{body{background:#fff;color:#111111}.card{background:#fff;border:1px solid #c9d1d9}th{background:#f2f5f8;color:#111111}th[scope=row]{color:#111111}caption{color:#0b5cad}.diag{color:#0b5cad}.weak{color:#8a4b08}.sub,.foot{color:#3f4a56}}
+</style></head><body>
+<main class="card">
+<h1>Degenerate case — a class that never occurs and is never predicted</h1>
+<p class="sub">rows = actual · columns = predicted · 65 samples · accuracy 0.815 · macro F1 0.808 · weighted F1 0.817</p>
+<p class="flag">Below macro F1: <span class="weak">present_a</span>.</p>
+<p class="sub">Excluded from both averages (no defined F1): <span class="weak">absent_c</span>.</p>
+<h2>Count matrix</h2>
+<table>
+<caption>Counts: rows = actual (actual), columns = predicted (predicted). Diagonal cells are correct predictions.</caption>
+<thead><tr>
+<th scope="col">actual \ predicted</th>
+<th scope="col">present_a</th>
+<th scope="col">present_b</th>
+<th scope="col">absent_c</th>
+<th scope="col">Row total</th>
+</tr></thead><tbody>
+<tr><th scope="row">present_a</th><td class="txt"><span class="diag">20 correct</span></td><td>5</td><td>0</td><td>25</td></tr>
+<tr><th scope="row">present_b</th><td>7</td><td class="txt"><span class="diag">33 correct</span></td><td>0</td><td>40</td></tr>
+<tr><th scope="row">absent_c</th><td>0</td><td>0</td><td class="txt"><span class="diag">0 correct</span></td><td>0</td></tr>
+<tr><th scope="row">Column total</th><td>27</td><td>38</td><td>0</td><td>65</td></tr>
+</tbody></table>
+<table>
+<caption>Per-class support, precision, recall and F1 (exact rationals, displayed to 3 places HALF-UP)</caption>
+<thead><tr>
+<th scope="col">actual (actual)</th>
+<th scope="col">Support</th>
+<th scope="col">Predicted total</th>
+<th scope="col">TP</th><th scope="col">FP</th><th scope="col">FN</th>
+<th scope="col">Precision</th><th scope="col">Recall</th>
+<th scope="col">F1</th><th scope="col">Flag</th>
+</tr></thead><tbody>
+<tr>
+<th scope="row">present_a <span class="weak">WEAK</span></th>
+<td>25</td><td>27</td><td>20</td><td>7</td><td>5</td>
+<td>0.741</td><td>0.8</td><td>0.769</td>
+<td class="txt">below macro</td>
+</tr>
+<tr>
+<th scope="row">present_b</th>
+<td>40</td><td>38</td><td>33</td><td>5</td><td>7</td>
+<td>0.868</td><td>0.825</td><td>0.846</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<th scope="row">absent_c</th>
+<td>0</td><td>0</td><td>0</td><td>0</td><td>0</td>
+<td>—</td><td>—</td><td>—</td>
+<td class="txt">—</td>
+</tr>
+<tr>
+<th scope="row">Macro (defined classes only)</th>
+<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+<td>—</td><td>—</td>
+<td>0.808</td><td></td></tr>
+<tr>
+<th scope="row">Weighted by support</th>
+<td>—</td><td>—</td><td>—</td><td>—</td><td>—</td>
+<td>—</td><td>—</td>
+<td>0.817</td><td></td></tr>
+</tbody></table>
+<h2>Drilldown — what each class is mistaken for</h2>
+<p class="sub">present_a · 5 off-diagonal · top 2</p>
+<ul>
+<li>predicted <strong>present_b</strong> ×5 — 1 of this class's false negatives; and 0.132 of all present_b predictions</li>
+<li>predicted <strong>absent_c</strong> ×0 — 0 of this class's false negatives</li>
+</ul>
+<p class="sub">present_b · 7 off-diagonal · top 2</p>
+<ul>
+<li>predicted <strong>present_a</strong> ×7 — 1 of this class's false negatives; and 0.259 of all present_a predictions</li>
+<li>predicted <strong>absent_c</strong> ×0 — 0 of this class's false negatives</li>
+</ul>
+<p class="sub">absent_c · 0 off-diagonal · top 2</p>
+<ul>
+<li>no confusions — never misclassified</li>
+</ul>
+<p class="foot">l3-portfolio/confusion-matrix-drilldown-card/v1 · accuracy = micro F1 = trace / total = 53 / 65</p>
+</main></body></html>

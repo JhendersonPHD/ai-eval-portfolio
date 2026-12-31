@@ -1,0 +1,41 @@
+/* W71 (wave 71, mm2_visual_media_qa): the 12 s MiniMax H3 visual-hook card on
+ * CS 10 (meta-mcp-tool-discovery-firewall.html). Zero-CDN: the clip, its webp
+ * poster and this file are all committed under site/. Namespace: .h3-hook*.
+ * Tokens (--line, --muted, --fg) come from style.css :root; fallbacks keep the
+ * card readable if the page ever ships without them. */
+
+.h3-hook h2 { margin-bottom: .4rem; }
+.h3-hook-lede { max-width: 72ch; color: var(--muted, #98a6bc); margin: 0 0 1rem; }
+.h3-hook-card { margin: 0; }
+.h3-hook-card video {
+  display: block;
+  width: 100%;
+  max-width: 832px;          /* native 832x480 — never upscaled */
+  height: auto;
+  aspect-ratio: 832 / 480;
+  border-radius: 10px;
+  border: 1px solid var(--line, #242c38);
+  background: #05070c;
+}
+.h3-hook-figcap {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4rem;
+  margin-top: .65rem;
+}
+.h3-chip {
+  font-size: .72rem;
+  letter-spacing: .04em;
+  line-height: 1.4;
+  padding: .25rem .6rem;
+  border: 1px solid var(--line2, #2f3947);
+  border-radius: 999px;
+  color: var(--muted, #98a6bc);
+  background: transparent;
+  white-space: nowrap;
+}
+.h3-chip a { color: var(--fg2, #c2cbda); text-decoration: none; border-bottom: 1px dotted var(--line2, #2f3947); }
+.h3-chip a:hover, .h3-chip a:focus-visible { color: var(--fg, #e9edf4); }
+@media (max-width: 480px) {
+  .h3-chip { white-space: normal; }   /* let long chips wrap on narrow phones */
+}

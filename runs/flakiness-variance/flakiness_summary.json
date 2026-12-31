@@ -1,0 +1,206 @@
+{
+  "cases": [
+    {
+      "bernoulli_variance": 0.0,
+      "c": 6,
+      "flips": 0,
+      "high_variance": false,
+      "k": 3,
+      "n": 6,
+      "name": "golden-harness",
+      "outcomes": "PPPPPP",
+      "pass_at_1": 1.0,
+      "pass_at_k": 1.0,
+      "pass_rate": 1.0,
+      "unstable": false
+    },
+    {
+      "bernoulli_variance": 0.0,
+      "c": 6,
+      "flips": 0,
+      "high_variance": false,
+      "k": 3,
+      "n": 6,
+      "name": "edge-unicode",
+      "outcomes": "PPPPPP",
+      "pass_at_1": 1.0,
+      "pass_at_k": 1.0,
+      "pass_rate": 1.0,
+      "unstable": false
+    },
+    {
+      "bernoulli_variance": 0.0,
+      "c": 0,
+      "flips": 0,
+      "high_variance": false,
+      "k": 3,
+      "n": 6,
+      "name": "always-fail",
+      "outcomes": "FFFFFF",
+      "pass_at_1": 0.0,
+      "pass_at_k": 0.0,
+      "pass_rate": 0.0,
+      "unstable": false
+    },
+    {
+      "bernoulli_variance": 0.22222222222222224,
+      "c": 4,
+      "flips": 1,
+      "high_variance": true,
+      "k": 3,
+      "n": 6,
+      "name": "cold-start",
+      "outcomes": "FFPPPP",
+      "pass_at_1": 0.6666666666666666,
+      "pass_at_k": 1.0,
+      "pass_rate": 0.6666666666666666,
+      "unstable": true
+    },
+    {
+      "bernoulli_variance": 0.25,
+      "c": 3,
+      "flips": 5,
+      "high_variance": true,
+      "k": 3,
+      "n": 6,
+      "name": "flaky-regex",
+      "outcomes": "PFPFPF",
+      "pass_at_1": 0.5,
+      "pass_at_k": 0.95,
+      "pass_rate": 0.5,
+      "unstable": true
+    },
+    {
+      "bernoulli_variance": 0.1388888888888889,
+      "c": 1,
+      "flips": 1,
+      "high_variance": false,
+      "k": 3,
+      "n": 6,
+      "name": "timeout-judge",
+      "outcomes": "FFFFFP",
+      "pass_at_1": 0.16666666666666666,
+      "pass_at_k": 0.5,
+      "pass_rate": 0.16666666666666666,
+      "unstable": true
+    },
+    {
+      "bernoulli_variance": 0.13888888888888887,
+      "c": 5,
+      "flips": 1,
+      "high_variance": false,
+      "k": 3,
+      "n": 6,
+      "name": "nearly-stable",
+      "outcomes": "PPPPPF",
+      "pass_at_1": 0.8333333333333334,
+      "pass_at_k": 1.0,
+      "pass_rate": 0.8333333333333334,
+      "unstable": true
+    },
+    {
+      "bernoulli_variance": 0.22222222222222224,
+      "c": 4,
+      "flips": 3,
+      "high_variance": true,
+      "k": 3,
+      "n": 6,
+      "name": "latency-budget",
+      "outcomes": "PPFPPF",
+      "pass_at_1": 0.6666666666666666,
+      "pass_at_k": 1.0,
+      "pass_rate": 0.6666666666666666,
+      "unstable": true
+    },
+    {
+      "bernoulli_variance": 0.22222222222222224,
+      "c": 4,
+      "flips": 2,
+      "high_variance": true,
+      "k": 3,
+      "n": 6,
+      "name": "schema-drift",
+      "outcomes": "FPPPPF",
+      "pass_at_1": 0.6666666666666666,
+      "pass_at_k": 1.0,
+      "pass_rate": 0.6666666666666666,
+      "unstable": true
+    },
+    {
+      "bernoulli_variance": 0.13888888888888887,
+      "c": 5,
+      "flips": 1,
+      "high_variance": false,
+      "k": 3,
+      "n": 6,
+      "name": "judge-degenerate",
+      "outcomes": "PPPPPF",
+      "pass_at_1": 0.8333333333333334,
+      "pass_at_k": 1.0,
+      "pass_rate": 0.8333333333333334,
+      "unstable": true
+    }
+  ],
+  "census": {
+    "cases": 10,
+    "runs": 6
+  },
+  "counts": {
+    "high_variance": 4,
+    "stable": 3,
+    "unstable": 7
+  },
+  "data_kind": "synthetic — fixed literal outcome table, no RNG, no clock",
+  "high_variance_cases": [
+    "cold-start",
+    "flaky-regex",
+    "latency-budget",
+    "schema-drift"
+  ],
+  "k": 3,
+  "laws": [
+    "pass@k = 1 - C(n-c,k)/C(n,k) (Codex paper unbiased estimator); pass@1 == c/n; k>n -> 1 if c>0 else 0; mean pass@1 over cases == mean per-run pass rate (full grid)",
+    "UNSTABLE iff 0 < c < n; flips = transitions between consecutive runs",
+    "HIGH-VARIANCE band is inclusive [0.25, 0.75] on the empirical pass rate",
+    "suite variance = SAMPLE variance (ddof=1) of per-run pass rates; means via fmean"
+  ],
+  "palette": {
+    "accent": "#5b9dff",
+    "bg": "#0f1319",
+    "good": "#34d399",
+    "grid": "#242c38",
+    "muted": "#98a6bc",
+    "panel": "#141922",
+    "text": "#e9edf4",
+    "warn": "#fbbf24"
+  },
+  "schema": "l3-portfolio/flakiness-variance/v1",
+  "suite": {
+    "mean_pass_at_1": 0.6333333333333333,
+    "mean_pass_at_k": 0.845,
+    "mean_run_pass_rate": 0.6333333333333333,
+    "run_pass_rates": [
+      0.6,
+      0.6,
+      0.7,
+      0.7,
+      0.8,
+      0.4
+    ],
+    "variance_run_pass_rate": 0.018666666666666665
+  },
+  "tool": "tools/flakiness_variance.py",
+  "unstable_cases": [
+    "cold-start",
+    "flaky-regex",
+    "timeout-judge",
+    "nearly-stable",
+    "latency-budget",
+    "schema-drift",
+    "judge-degenerate"
+  ],
+  "variance_band": [
+    0.25,
+    0.75
+  ]
+}

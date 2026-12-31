@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Webfont hints example (synthetic fixture, FT5 W358)</title>
+<!-- Synthetic fixture (NOT dogfood; fonts.example.com only). Plants:
+     L14 preload as=font w/o crossorigin + w/o type -> W1 + A1 advisory;
+     L21 @font-face (Heading Web) w/o font-display -> W2;
+     L28 @font-face (Display Web) font-display: block -> W3;
+     L12 preconnect / L13 crossorigin+type preload / L19 swap = clean.
+-->
+<link rel="preconnect" href="https://fonts.example.com">
+<link rel="preload" as="font" type="font/woff2" crossorigin="anonymous" href="https://fonts.example.com/body.woff2">
+<link rel="preload" as="font" href="https://fonts.example.com/heading.woff2">
+<style>
+@font-face {
+  font-family: "Body Web";
+  src: url("https://fonts.example.com/body.woff2") format("woff2");
+  font-display: swap;
+}
+@font-face {
+  font-family: "Heading Web";
+  src: url("https://fonts.example.com/heading.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Display Web";
+  src: url("https://fonts.example.com/display.woff2") format("woff2");
+  font-display: block;
+}
+</style>
+</head>
+<body>
+<h1>Webfont hints example</h1>
+</body>
+</html>

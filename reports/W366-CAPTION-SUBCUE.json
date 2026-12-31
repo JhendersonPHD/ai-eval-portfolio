@@ -1,0 +1,172 @@
+{
+ "advisory_count": 1,
+ "by_law": {
+  "S1": 1,
+  "S2": 2,
+  "S3": 1,
+  "S4": 1
+ },
+ "cfg": {
+  "max_burst_cps": 20.0,
+  "max_silent_s": 1.0,
+  "max_word_skew": 1,
+  "ms_suspect_s": 10800.0,
+  "tolerance_s": 0.02
+ },
+ "error_count": 4,
+ "files_audited": 5,
+ "files_found": 249,
+ "files_skipped": 244,
+ "findings": [
+  {
+   "cue": 0,
+   "detail": "word 'beta' starts before the previous word ends: 0.5s earlier than 'Alpha'",
+   "file": "runs/caption-sync/caption-sync-v1/word-timeline.json",
+   "law": "S1",
+   "line": 0,
+   "metrics": {
+    "gap_s": -0.5,
+    "label": "beta",
+    "overlap_s": 0.5,
+    "subtype": "adjacent"
+   },
+   "name": "word_negative_gap",
+   "severity": "error"
+  },
+  {
+   "cue": 1,
+   "detail": "word 'Gamma' runs outside its cue: 0.1s of its window lies before the cue starts (4s)",
+   "file": "runs/caption-sync/caption-sync-v1/word-timeline.json",
+   "law": "S2",
+   "line": 0,
+   "metrics": {
+    "label": "Gamma",
+    "over_start_s": 0.1
+   },
+   "name": "word_outside_cue",
+   "severity": "error"
+  },
+  {
+   "cue": 1,
+   "detail": "word 'echo' runs outside its cue: 0.6s past the cue end (8s)",
+   "file": "runs/caption-sync/caption-sync-v1/word-timeline.json",
+   "law": "S2",
+   "line": 0,
+   "metrics": {
+    "label": "echo",
+    "over_end_s": 0.6
+   },
+   "name": "word_outside_cue",
+   "severity": "error"
+  },
+  {
+   "cue": 1,
+   "detail": "word 'pause' window is zero-length: 6.5 -> 6.5 = 0s",
+   "file": "runs/caption-sync/caption-sync-v1/word-timeline.json",
+   "law": "S3",
+   "line": 0,
+   "metrics": {
+    "duration_s": 0.0,
+    "label": "pause"
+   },
+   "name": "word_nonpositive",
+   "severity": "error"
+  },
+  {
+   "cue": 1,
+   "detail": "cue is on screen with no word active for 2.4s (idle 6s -> 8.4s; 2 silent run(s), 2.85s silent of 5.1s spanned)",
+   "file": "runs/caption-sync/caption-sync-v1/word-timeline.json",
+   "law": "S4",
+   "line": 0,
+   "metrics": {
+    "runs": 2,
+    "silent_s": 2.4,
+    "silent_total_s": 2.85
+   },
+   "name": "cue_dead_air",
+   "severity": "advisory"
+  }
+ ],
+ "grounding": {
+  "mdn_cue_timings": "https://developer.mozilla.org/en-US/docs/Web/API/WebVTT_API/Web_Video_Text_Tracks_Format",
+  "netflix_ttsg": "https://partnerhelp.netflixstudios.com/hc/en-us/articles/217350977-English-USA-Timed-Text-Style-Guide",
+  "note": "The 20 CPS default is a Netflix TTSG I.14 delivery convention, not a WCAG requirement; WCAG 1.2.2 asks only that captions exist.",
+  "webvtt_spec": "https://www.w3.org/TR/webvtt1/"
+ },
+ "notes": [
+  "runs/caption-sync/caption-sync-v1/head-gap.json: caption-shaped document with no cue carrying a word timeline",
+  "runs/caption-sync/caption-sync-v1/tail-deadair.json: caption-shaped document with no cue carrying a word timeline",
+  "runs/eval-failure-trend-explorer/results.json: not JSON: Expecting value: line 1 column 1 (char 0)",
+  "runs/eval-pipeline-production/arm_summaries.json: caption-shaped document with no cue carrying a word timeline",
+  "runs/grounding-filter-table/results.json: not JSON: Expecting value: line 1 column 1 (char 0)",
+  "runs/h3-caption-safezone/captions-916.json: caption-shaped document with no cue carrying a word timeline",
+  "runs/h3-subtitle-cps-band/subtitle-cps-band-v1.json: caption-shaped document with no cue carrying a word timeline",
+  "runs/vtt-chapters/intro-chapters.json: caption-shaped document with no cue carrying a word timeline"
+ ],
+ "per_file": [
+  {
+   "cues": 0,
+   "cues_with_sub_timing": 0,
+   "file": "runs/caption-sync/caption-sync-v1/bad-arrow.vtt",
+   "format": "vtt",
+   "malformed": 0,
+   "note": null,
+   "skipped": false,
+   "sub_windows": 0
+  },
+  {
+   "cues": 3,
+   "cues_with_sub_timing": 0,
+   "file": "runs/caption-sync/caption-sync-v1/clean.vtt",
+   "format": "vtt",
+   "malformed": 0,
+   "note": null,
+   "skipped": false,
+   "sub_windows": 0
+  },
+  {
+   "cues": 2,
+   "cues_with_sub_timing": 0,
+   "file": "runs/caption-sync/caption-sync-v1/head-gap.vtt",
+   "format": "vtt",
+   "malformed": 0,
+   "note": null,
+   "skipped": false,
+   "sub_windows": 0
+  },
+  {
+   "cues": 2,
+   "cues_with_sub_timing": 2,
+   "file": "runs/caption-sync/caption-sync-v1/word-timeline.json",
+   "format": "json",
+   "malformed": 0,
+   "note": null,
+   "skipped": false,
+   "sub_windows": 6
+  },
+  {
+   "cues": 2,
+   "cues_with_sub_timing": 0,
+   "file": "runs/caption-sync/caption-sync-v1/words.vtt",
+   "format": "vtt",
+   "malformed": 0,
+   "note": null,
+   "skipped": false,
+   "sub_windows": 0
+  }
+ ],
+ "roots": [
+  "runs"
+ ],
+ "schema": "l3-portfolio/caption-subcue-timing/v1",
+ "strict": false,
+ "tool": "caption_subcue_timing_cli",
+ "totals": {
+  "cues": 9,
+  "cues_with_sub_timing": 2,
+  "malformed": 0,
+  "sub_windows": 6
+ },
+ "unreadable": [],
+ "version": "1.0.0"
+}

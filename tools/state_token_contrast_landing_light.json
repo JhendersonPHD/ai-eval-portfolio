@@ -1,0 +1,248 @@
+{
+  "schema": "l3-portfolio/state-token-contrast/v1",
+  "surface": "#eef1f6",
+  "tokens": {
+    "color": {
+      "bg": {
+        "$value": "#eef1f6",
+        "$source": "landing.css:43 --l-bg"
+      },
+      "bg2": {
+        "$value": "#f7f9fc",
+        "$source": "landing.css:44 --l-bg-2"
+      },
+      "panel": {
+        "$value": "#ffffff",
+        "$source": "landing.css:45 --l-panel"
+      },
+      "panel2": {
+        "$value": "#f4f7fb",
+        "$source": "landing.css:46 --l-panel-2"
+      },
+      "panel3": {
+        "$value": "#e9eef6",
+        "$source": "landing.css:47 --l-panel-3"
+      },
+      "fg": {
+        "$value": "#0a1018",
+        "$source": "landing.css:51 --l-fg"
+      },
+      "fg2": {
+        "$value": "#33415a",
+        "$source": "landing.css:52 --l-fg-2"
+      },
+      "muted": {
+        "$value": "#4d5b73",
+        "$source": "landing.css:53 --l-muted"
+      },
+      "dim": {
+        "$value": "#526074",
+        "$source": "landing.css:54 --l-dim"
+      },
+      "em": {
+        "$value": "#0b8f66",
+        "$source": "landing.css:55 --l-em"
+      },
+      "em_soft": {
+        "$value": "rgba(11,143,102,.10)",
+        "$source": "landing.css:56 --l-em-soft"
+      },
+      "cy": {
+        "$value": "#0a7f9c",
+        "$source": "landing.css:57 --l-cy"
+      },
+      "line2": {
+        "$value": "rgba(16,28,48,.20)",
+        "$source": "landing.css:49 --l-line-2"
+      },
+      "line3": {
+        "$value": "rgba(16,28,48,.32)",
+        "$source": "landing.css:50 --l-line-3"
+      },
+      "accent": {
+        "$value": "#1d4ed8",
+        "$source": "style.css:19 --accent"
+      },
+      "ask_fg": {
+        "$value": "#08543c",
+        "$source": "landing.css:195 [data-theme=light] .btn.nav-ask color"
+      },
+      "ask_hover_fg": {
+        "$value": "#04140e",
+        "$source": "landing.css:196 .btn.nav-ask:hover color (shared with dark)"
+      }
+    },
+    "layer": {
+      "nav_glass": {
+        "$value": "rgba(255,255,255,.72)",
+        "$source": "landing.css:149 background:color-mix(in srgb,var(--l-panel) 72%,transparent) — --l-panel is #ffffff in light (landing.css:45)"
+      },
+      "nav_sheen": {
+        "$value": "rgba(255,255,255,.07)",
+        "$source": "landing.css:157 nav::before linear-gradient(180deg,rgba(255,255,255,.07),transparent 42%)"
+      },
+      "explorer_top": {
+        "$value": "#ffffff",
+        "$source": "landing.css:595 linear-gradient(180deg,var(--l-panel),...) top stop"
+      },
+      "explorer_end": {
+        "$value": "rgba(255,255,255,.62)",
+        "$source": "landing.css:596 ...color-mix(in srgb,var(--l-panel) 62%,transparent)"
+      },
+      "ask_tint_top": {
+        "$value": "rgba(62,224,168,.20)",
+        "$source": "landing.css:192 linear-gradient(180deg,rgba(62,224,168,.20),rgba(62,224,168,.09))"
+      },
+      "ask_active_border": {
+        "$value": "rgba(62,224,168,.42)",
+        "$source": "landing.css:643 .lbtn.active border-color"
+      },
+      "search_focus_border": {
+        "$value": "rgba(62,224,168,.55)",
+        "$source": "landing.css:616 .ex-search input:focus border-color (identical literal in both themes)"
+      }
+    }
+  },
+  "notes": [
+    "Light-theme sibling of state_token_contrast_landing_dark.json: same components, same state list, the [data-theme=light] token block at landing.css:42-64 instead of the :root at 12-26. Every colour is the CSS literal; the tool composites translucent bg/indicators over the per-state `backdrop` stack (bottom layer first), so no value here is hand-rounded.",
+    "The light theme is where the audit FINDS things: .lbtn.active paints var(--l-em) on var(--l-em-soft) = rgba(11,143,102,.10), i.e. an emerald chip only 10% deep on #ffffff, and the focus border of the search input is rgba(62,224,168,.55) on near-white. The dark theme's stronger --l-em-soft (.14 on a dark panel) hides both.",
+    "deliberately NOT audited as SC 1.4.11: button/label borders on text-bearing controls (.lbtn, .fbtn, .vbtn, .nav-ask, .owner-link-pending). Understanding SC 1.4.11 'Boundaries': a control with visible text content needs no visible boundary. The text input's border IS audited — the input is the spec's own example of a boundary you need to see.",
+    "deliberately NOT audited: .ex-search input:focus box-shadow ring rgba(62,224,168,.13) (landing.css:616). A 3px decorative glow behind the border, not the indicator; convicting it would overstate the real finding, which is the border itself.",
+    ".lbtn/.fbtn/.vbtn focus falls through to style.css:22 *:focus-visible{outline:2px solid var(--accent)} -> #1d4ed8 (style.css:19). landing.css:645 names only .cat-btn:focus-visible, and .cat-btn appears 0 times in site/index.html (7 .lbtn, 10 .fbtn, 2 .vbtn, 2 .owner-link-pending).",
+    "font sizes are all sub-threshold, so every text pair is graded at 4.5:1: .nav-links a 13.5px/560 (landing.css:162), .btn.nav-ask 13px/640 (193), .lbtn 12.5px/580 (639), .vbtn 12.5px/600 (627), .ex-search input 14px (611), .owner-link-pending 12.5px (1766). None reaches 24px, and none reaches 18.66px bold.",
+    "worst-case picks: the nav sheen IS included for nav states (white-on-white it is the brightening side); the explorer gradient is sampled at its TOP stop because .lens-bar/.ex-toolbar sit ~74px below the panel top; .nav-ask uses the stronger .20 top stop (the .09 bottom stop only helps)."
+  ],
+  "components": [
+    {
+      "name": "nav-link",
+      "states": {
+        "default": {
+          "fg": "{color.fg2}",
+          "bg": "transparent",
+          "backdrop": [
+            "{layer.nav_glass}",
+            "{layer.nav_sheen}"
+          ]
+        },
+        "hover": {
+          "fg": "{color.fg}",
+          "bg": "{color.panel3}"
+        },
+        "focus": {
+          "outline": "{color.cy}",
+          "backdrop": [
+            "{layer.nav_glass}",
+            "{layer.nav_sheen}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "nav-ask",
+      "states": {
+        "default": {
+          "fg": "{color.ask_fg}",
+          "bg": "{layer.ask_tint_top}",
+          "backdrop": [
+            "{layer.nav_glass}",
+            "{layer.nav_sheen}"
+          ]
+        },
+        "hover": {
+          "fg": "{color.ask_hover_fg}",
+          "bg": "{color.em}"
+        },
+        "focus": {
+          "outline": "{color.cy}",
+          "backdrop": [
+            "{layer.nav_glass}",
+            "{layer.nav_sheen}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "lbtn",
+      "states": {
+        "default": {
+          "fg": "{color.muted}",
+          "bg": "{color.panel2}"
+        },
+        "hover": {
+          "fg": "{color.fg}",
+          "bg": "{color.panel2}"
+        },
+        "active": {
+          "fg": "{color.em}",
+          "bg": "{color.em_soft}",
+          "backdrop": [
+            "{layer.explorer_top}"
+          ]
+        },
+        "focus": {
+          "outline": "{color.accent}",
+          "backdrop": [
+            "{layer.explorer_top}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "vbtn",
+      "states": {
+        "default": {
+          "fg": "{color.muted}",
+          "bg": "transparent",
+          "backdrop": [
+            "{color.bg2}"
+          ]
+        },
+        "hover": {
+          "fg": "{color.fg}",
+          "bg": "transparent",
+          "backdrop": [
+            "{color.bg2}"
+          ]
+        },
+        "active": {
+          "fg": "{color.fg}",
+          "bg": "{color.panel3}"
+        },
+        "focus": {
+          "outline": "{color.accent}",
+          "backdrop": [
+            "{color.bg2}"
+          ]
+        }
+      }
+    },
+    {
+      "name": "ex-search-input",
+      "states": {
+        "default": {
+          "fg": "{color.fg}",
+          "bg": "{color.bg2}"
+        },
+        "placeholder": {
+          "fg": "{color.dim}",
+          "bg": "{color.bg2}"
+        },
+        "focus": {
+          "border": "{layer.search_focus_border}",
+          "adjacent": "{color.bg2}"
+        }
+      }
+    },
+    {
+      "name": "owner-link-pending",
+      "states": {
+        "aria-disabled": {
+          "fg": "{color.muted}",
+          "bg": "{color.panel2}",
+          "border": "{color.line3}",
+          "adjacent": "{color.panel2}"
+        }
+      }
+    }
+  ]
+}

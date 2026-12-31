@@ -1,0 +1,56 @@
+{
+  "schema": "l3-portfolio/audit-summary-sheet/v1",
+  "title": "Portfolio audit — jonathonhendersonphd.com",
+  "client": "Jonathon Henderson, PhD",
+  "audit_date": "2026-12-22",
+  "verdict": {
+    "grade": "B",
+    "headline": "Site is fast and accessible; four prioritized fixes unlock the A band."
+  },
+  "findings": [
+    {
+      "area": "performance",
+      "severity": "critical",
+      "finding": "LCP on the audit page measures 3.9 s against the 2.5 s budget; the hero image ships unoptimized at 4.1 MB.",
+      "recommendation": "Serve an AVIF/WebP hero at 1600 px with fetchpriority=high; expected sub-2 s LCP on the reference device.",
+      "effort": "m",
+      "href": "runs/cwv-budget-audit/report.md"
+    },
+    {
+      "area": "performance",
+      "severity": "high",
+      "finding": "CLS 0.19 because a late-loading webfont shifts the H1 band after first paint.",
+      "recommendation": "Preload the woff2 subset and set size-adjust metrics on the fallback face.",
+      "effort": "s"
+    },
+    {
+      "area": "accessibility",
+      "severity": "high",
+      "finding": "Three icon-only nav buttons lack accessible names (axe-core violation, site/index.html).",
+      "recommendation": "Add a distinct aria-label per icon button, then re-run axe on every site surface.",
+      "effort": "s",
+      "href": "runs/visual-qa-playwright/results.json"
+    },
+    {
+      "area": "content",
+      "severity": "medium",
+      "finding": "Two case-study cards ship without a summary line, hurting scannability in the grid.",
+      "recommendation": "Backfill 40-60 word summaries from case-studies/*.md frontmatter via the reading-index adapter.",
+      "effort": "m"
+    },
+    {
+      "area": "seo",
+      "severity": "medium",
+      "finding": "Project explainers use inconsistent H2 hierarchy across six pages.",
+      "recommendation": "Adopt the explainer-sheet H2 template and verify with the anchor lint in CI.",
+      "effort": "l"
+    },
+    {
+      "area": "hygiene",
+      "severity": "low",
+      "finding": "A stale console warning fires from an analytics snippet removed last quarter.",
+      "recommendation": "Delete the dead snippet; the console should be silent on load.",
+      "effort": "s"
+    }
+  ]
+}

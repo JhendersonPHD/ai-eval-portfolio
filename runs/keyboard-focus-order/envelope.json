@@ -1,0 +1,84 @@
+{
+  "schema": "l3-portfolio/keyboard-focus-order/v1",
+  "title": "CUA keyboard focus-order audit — Wave 288",
+  "source": "cua_keyboard_focus_order_example.jsonl",
+  "n_records": 3,
+  "pages": [
+    "checkout",
+    "forms"
+  ],
+  "verdict": "FAIL",
+  "reasons": [
+    "c1 extras 1 > 0",
+    "f2 skip rate 0.5 > 0.25",
+    "f2 extras 1 > 0"
+  ],
+  "per_page": {
+    "checkout": {
+      "records": 1,
+      "events": 4,
+      "expected_controls": 3,
+      "matches": 3,
+      "skips": 0,
+      "skip_rate": 0.0,
+      "extras": 1,
+      "records_within": 0,
+      "all_within": false
+    },
+    "forms": {
+      "records": 2,
+      "events": 6,
+      "expected_controls": 8,
+      "matches": 5,
+      "skips": 3,
+      "skip_rate": 0.375,
+      "extras": 1,
+      "records_within": 1,
+      "all_within": false
+    }
+  },
+  "records": [
+    {
+      "record_id": "c1",
+      "page_id": "checkout",
+      "expected_controls": 3,
+      "events": 4,
+      "matches": 3,
+      "skips": 0,
+      "skip_rate": 0.0,
+      "extras": 1,
+      "within_budget": false
+    },
+    {
+      "record_id": "f1",
+      "page_id": "forms",
+      "expected_controls": 4,
+      "events": 3,
+      "matches": 3,
+      "skips": 1,
+      "skip_rate": 0.25,
+      "extras": 0,
+      "within_budget": true
+    },
+    {
+      "record_id": "f2",
+      "page_id": "forms",
+      "expected_controls": 4,
+      "events": 3,
+      "matches": 2,
+      "skips": 2,
+      "skip_rate": 0.5,
+      "extras": 1,
+      "within_budget": false
+    }
+  ],
+  "overall": {
+    "events": 10,
+    "expected_controls": 11,
+    "matches": 8,
+    "skips": 3,
+    "skip_rate": 0.273,
+    "extras": 2
+  },
+  "md_sha256": "03fcc482bfc4a2f859c776e5680e8b0c9f7b13bdfa4f8793491db1d6b43b5802"
+}

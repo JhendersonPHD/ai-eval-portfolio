@@ -1,0 +1,489 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-zombie-trace — OTel GenAI Waterfall Demo | Jonathon Henderson, PhD</title>
+<meta name="description" content="Interactive zero-CDN waterfall demo for agent-zombie-trace: per-span OTel GenAI trace timeline with silent-zombie detection rendered from a verified fixture run.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/agent-zombie-trace-waterfall-demo.html">
+<meta property="og:title" content="agent-zombie-trace">
+<meta property="og:description" content="Interactive zero-CDN waterfall demo for agent-zombie-trace: per-span OTel GenAI trace timeline with silent-zombie detection rendered from a verified fixture run.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/agent-zombie-trace-waterfall-demo.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/videos/otel-genai-trace-silent-zombie-30s.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="agent-zombie-trace">
+<meta name="twitter:description" content="Interactive zero-CDN waterfall demo for agent-zombie-trace: per-span OTel GenAI trace timeline with silent-zombie detection rendered from a verified fixture run.">
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"agent-zombie-trace","description":"Interactive zero-CDN waterfall demo for agent-zombie-trace: per-span OTel GenAI trace timeline with silent-zombie detection rendered from a verified fixture run.","url":"https://jonathonhendersonphd.com/agent-zombie-trace-waterfall-demo.html"}
+</script>
+<style>
+:root { color-scheme: dark; }
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px 20px 56px;
+  background: #07090e;
+  color: #eef2f8;
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  line-height: 1.5;
+}
+.shell { max-width: 1080px; margin: 0 auto; }
+.topnav {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: 10px; margin-bottom: 18px;
+  padding-bottom: 12px; border-bottom: 1px solid #233046;
+}
+.topnav-links { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; }
+.topnav a {
+  color: #7dd3fc; text-decoration: none; font-size: 14px; font-weight: 600;
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 6px;
+  border-radius: 6px; transition: background-color 140ms ease, color 140ms ease;
+}
+.topnav a:hover { background: #131a25; color: #eef2f8; }
+.topnav a:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; }
+.pill-offline {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px; color: #6ee7b7; background: rgba(52, 211, 153, 0.12);
+  border: 1px solid rgba(52, 211, 153, 0.4); border-radius: 999px;
+  padding: 4px 11px;
+}
+
+header.card {
+  background: #0e131c; border: 1px solid #233046; border-radius: 14px;
+  padding: 20px 22px; margin-bottom: 16px;
+}
+h1 {
+  font-size: clamp(20px, 2.8vw, 26px); margin: 0 0 8px;
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+}
+h2 { font-size: 16px; margin: 0; color: #eef2f8; }
+header.card > p { margin: 0 0 14px; color: #b9c5d8; max-width: 76ch; }
+.banner {
+  display: inline-block; padding: 3px 11px; border-radius: 999px;
+  font-weight: 700; font-size: 12px; letter-spacing: .05em;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+.cards {
+  display: grid; grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 10px; margin-top: 14px;
+}
+.stat {
+  background: #131a25; border: 1px solid #2a374e; border-radius: 10px;
+  padding: 10px 12px;
+}
+.stat b {
+  display: block; font-size: 20px; color: #eef2f8;
+  font-variant-numeric: tabular-nums;
+}
+.stat span {
+  font-size: 11px; color: #9fb0c9; text-transform: uppercase;
+  letter-spacing: .05em;
+}
+
+/* Takeaway callout */
+.takeaway {
+  background: #131922; border: 1px solid #4a2a30; border-left: 4px solid #f87171;
+  border-radius: 12px; padding: 15px 18px; margin-bottom: 16px;
+}
+.takeaway-grid {
+  display: grid; grid-template-columns: 1.2fr 1fr; gap: 16px; align-items: start;
+}
+.takeaway-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: #fca5a5; margin: 0 0 5px;
+}
+.takeaway p { margin: 0; font-size: 14px; color: #dbe4f0; }
+.takeaway strong { color: #eef2f8; }
+.takeaway code {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px; color: #fecaca; background: #261418;
+  padding: 1px 5px; border-radius: 4px;
+}
+.fix-box {
+  background: #0e151a; border: 1px solid #243e49; border-radius: 9px;
+  padding: 10px 12px;
+}
+.fix-kicker {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; font-weight: 700; letter-spacing: .07em;
+  text-transform: uppercase; color: #6ee7b7; margin: 0 0 4px;
+}
+.fix-box p { font-size: 13px; color: #c7d5e7; }
+
+/* Controls toolbar */
+.controls {
+  display: flex; flex-wrap: wrap; justify-content: space-between;
+  align-items: center; gap: 12px; margin-top: 16px;
+  padding-top: 14px; border-top: 1px solid #233046;
+}
+.ctrl-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.ctrl-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; text-transform: uppercase; letter-spacing: .06em;
+  color: #9fb0c9; margin-right: 4px;
+}
+.filters { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.filters button, .ctrl-btn {
+  border: 1px solid #2f3e57; background: #131a25; color: #d3dceb;
+  border-radius: 999px; padding: 6px 14px; cursor: pointer;
+  font-size: 13px; font-weight: 600; min-height: 44px; min-width: 44px;
+  transition: background-color 140ms ease, border-color 140ms ease, color 140ms ease;
+}
+.filters button:hover, .ctrl-btn:hover { background: #1c2636; border-color: #486085; }
+.filters button:focus-visible, .ctrl-btn:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; }
+.filters button[aria-pressed="true"], .ctrl-btn[aria-pressed="true"] {
+  background: #1d324d; border-color: #7dd3fc; color: #eef2f8;
+}
+.filters button.chip-zombie[aria-pressed="true"] {
+  background: #3a1d22; border-color: #f87171; color: #fecaca;
+}
+.filters button.chip-retry[aria-pressed="true"] {
+  background: #3a2c12; border-color: #fbbf24; color: #fde68a;
+}
+.filters button.chip-clean[aria-pressed="true"] {
+  background: #12301f; border-color: #34d399; color: #bbf7d0;
+}
+.legend {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  font-size: 12px; color: #b9c5d8; margin: 0 0 14px;
+}
+.legend-item { display: inline-flex; align-items: center; gap: 6px; }
+.swatch { width: 12px; height: 12px; border-radius: 3px; display: inline-block; }
+.swatch.ok { background: #34d399; }
+.swatch.zombie { background: #f87171; }
+.swatch.retry { background: #fbbf24; }
+.match-count {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12px; color: #9fb0c9; font-variant-numeric: tabular-nums;
+}
+
+/* Trace cards & waterfall ruler */
+section.trace {
+  background: #0e131c; border: 1px solid #233046; border-radius: 14px;
+  padding: 16px 20px; margin-bottom: 16px;
+}
+section.trace[hidden] { display: none; }
+.trace-head {
+  display: flex; align-items: center; flex-wrap: wrap; gap: 10px;
+  margin-bottom: 10px;
+}
+.trace-head > span:last-child {
+  margin-left: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 12.5px; color: #b9c5d8; font-variant-numeric: tabular-nums;
+}
+.run-note {
+  font-size: 13px; margin: 4px 0 12px; padding: 8px 12px;
+  border-radius: 8px; line-height: 1.45;
+}
+.run-note.zombie { background: #2c1519; border: 1px solid #f87171; color: #fecaca; }
+.run-note.retry { background: #2b210e; border: 1px solid #fbbf24; color: #fde68a; }
+.run-note.ok { background: #12301f; border: 1px solid #34d399; color: #bbf7d0; }
+
+.wf-ruler {
+  display: flex; align-items: center; gap: 10px;
+  padding: 0 4px 6px; margin-bottom: 4px;
+  border-bottom: 1px solid #233046;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px; color: #9fb0c9;
+}
+.wf-ruler .wf-col-label { width: 220px; flex: none; text-transform: uppercase; letter-spacing: .05em; }
+.wf-ruler .wf-col-track {
+  flex: 1; display: flex; justify-content: space-between;
+  font-variant-numeric: tabular-nums;
+}
+.wf-ruler .wf-col-meta { width: 200px; flex: none; text-align: right; text-transform: uppercase; letter-spacing: .05em; }
+
+.row {
+  border-bottom: 1px solid #1d2738; padding: 6px 4px; cursor: pointer;
+  border-radius: 6px; transition: background-color 120ms ease;
+}
+.row:last-of-type { border-bottom: none; }
+.row:hover { background: #161e2b; }
+.row:focus-visible { outline: 2px solid #9cc2ff; outline-offset: -1px; }
+.row[hidden] { display: none; }
+.rowline { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.rowline .label {
+  width: 220px; flex: none; overflow: hidden; text-overflow: ellipsis;
+  white-space: nowrap; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  color: #eef2f8; display: flex; align-items: center; gap: 6px;
+}
+.rowline .label::before {
+  content: "+"; color: #9fb0c9; font-weight: 700; width: 12px; display: inline-block; flex: none;
+}
+.row[aria-expanded="true"] .rowline .label::before { content: "−"; color: #7dd3fc; }
+.row[data-depth="child"] .rowline .label { padding-left: 16px; color: #d6e0ee; }
+.track {
+  position: relative; flex: 1; height: 18px; background: #161e2b;
+  border-radius: 5px; overflow: hidden;
+  background-image: linear-gradient(to right, rgba(159,176,201,.14) 1px, transparent 1px);
+  background-size: 25% 100%;
+}
+.bar {
+  position: absolute; top: 1px; bottom: 1px; border-radius: 4px; min-width: 4px;
+}
+.bar.zombie { background: #f87171; box-shadow: inset 0 0 0 1px rgba(254,202,202,.45); }
+.bar.retry { background: #fbbf24; box-shadow: inset 0 0 0 1px rgba(254,243,199,.45); }
+.bar.ok { background: #34d399; box-shadow: inset 0 0 0 1px rgba(209,250,229,.4); }
+.row.is-stall { background: rgba(248,113,113,.07); box-shadow: inset 3px 0 0 #f87171; }
+.row.is-stall:hover { background: rgba(248,113,113,.13); }
+.row .label { position: relative; }
+.row[data-stall] .label::after {
+  content: attr(data-tooltip); position: absolute; top: calc(100% + 6px); left: 0; z-index: 5;
+  width: max-content; max-width: 320px; padding: 7px 10px; border-radius: 8px;
+  background: #1c2636; border: 1px solid #f87171; color: #fecaca;
+  font-size: 12px; line-height: 1.45; white-space: normal; font-family: system-ui, sans-serif;
+  opacity: 0; pointer-events: none; transition: opacity 120ms ease;
+}
+.row[data-stall]:hover .label::after, .row[data-stall]:focus-visible .label::after { opacity: 1; }
+.bar.is-stall { background: repeating-linear-gradient(45deg, #f87171 0 6px, #fca5a5 6px 12px); }
+.stall-badge {
+  flex: none; font-size: 10px; font-weight: 700; letter-spacing: .04em; color: #fecaca;
+  background: #3a1d22; border: 1px solid #f87171; border-radius: 999px; padding: 1px 7px;
+}
+.swatch.stall { background: repeating-linear-gradient(45deg, #f87171 0 3px, #fca5a5 3px 6px); }
+.filters button.chip-stall[aria-pressed="true"] { background: #3a1d22; border-color: #f87171; color: #fecaca; }
+.rowline .meta {
+  width: 200px; flex: none; color: #b2c1d6; font-size: 12px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap;
+}
+.detail { padding: 8px 4px 4px 230px; }
+.detail pre {
+  margin: 0; background: #0a0e15; border: 1px solid #26344a;
+  border-radius: 8px; padding: 10px 12px; font-size: 12px; color: #d5e1f0;
+  overflow-x: auto; font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+footer {
+  color: #9fb0c9; font-size: 12.5px; margin-top: 20px;
+  padding-top: 14px; border-top: 1px solid #233046;
+}
+footer a { color: #7dd3fc; }
+footer a:focus-visible { outline: 2px solid #9cc2ff; outline-offset: 2px; border-radius: 3px; }
+
+@media (max-width: 820px) {
+  .cards { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .takeaway-grid { grid-template-columns: 1fr; }
+  .trace-head > span:last-child { margin-left: 0; width: 100%; }
+}
+@media (max-width: 600px) {
+  body { padding: 12px 12px 44px; }
+  header.card { padding: 14px; }
+  section.trace { padding: 12px 12px; }
+  .cards { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .controls { flex-direction: column; align-items: stretch; }
+  .ctrl-group { width: 100%; }
+  .filters { width: 100%; }
+  .wf-ruler { display: none; }
+  .row { padding: 8px 4px; }
+  .rowline { flex-wrap: wrap; gap: 6px; }
+  .rowline .label { width: auto; flex: 1 1 55%; min-width: 0; }
+  .row[data-depth="child"] .rowline .label { padding-left: 10px; }
+  .rowline .meta { width: auto; flex: 1 1 auto; order: 2; text-align: right; font-size: 11px; }
+  .track { flex: 1 1 100%; order: 3; height: 20px; }
+  .detail { padding-left: 0; }
+  .detail pre { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .match-count { margin-left: 0; width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important; }
+}
+</style>
+</head>
+<body>
+<div class="shell">
+<nav class="topnav" aria-label="Demo navigation">
+  <div class="topnav-links">
+    <a href="index.html">&larr; Portfolio</a>
+    <a href="otel-genai-trace-silent-zombie.html">CS 32 Case Study</a>
+    <a href="oss-tools-hub.html">OSS Tools Hub</a>
+  </div>
+  <span class="pill-offline">Zero CDN &middot; Verified fixture run</span>
+</nav>
+
+<header class="card">
+<h1><span class="banner" style="color:#fecaca;background:#3a1d22;border:1px solid #f87171;">ZOMBIE</span> agent-zombie-trace</h1>
+<p>OpenTelemetry agent-trace loop audit &mdash; silent-zombie loops, retry loops, zero-delta token burn. Click any span row to inspect its raw OTel payload, or switch scenarios and span families below.</p>
+<div class="cards"><div class="stat"><b>14</b><span>spans</span></div><div class="stat"><b>4,290</b><span>tokens in</span></div><div class="stat"><b>1,010</b><span>tokens out</span></div><div class="stat"><b>3,400</b><span>wasted tokens</span></div><div class="stat"><b>1</b><span>zombie runs</span></div><div class="stat"><b>1</b><span>retry runs</span></div></div>
+<div class="controls">
+  <div class="ctrl-group">
+    <span class="ctrl-label">Scenario</span>
+    <nav class="filters" aria-label="Switch trace scenario">
+      <button type="button" data-scenario="all" aria-pressed="true">All traces (3)</button>
+      <button type="button" class="chip-zombie" data-scenario="zombie" aria-pressed="false">Silent Zombie</button>
+      <button type="button" class="chip-retry" data-scenario="retry" aria-pressed="false">Retry Loop</button>
+      <button type="button" class="chip-clean" data-scenario="clean" aria-pressed="false">Clean Baseline</button>
+    </nav>
+  </div>
+  <div class="ctrl-group">
+    <span class="ctrl-label">Spans</span>
+    <nav class="filters" aria-label="Filter spans by run family"><button type="button" data-filter="all" aria-pressed="true">All spans</button><button type="button" class="chip-zombie" data-filter="zombie" aria-pressed="false">Zombies</button><button type="button" class="chip-retry" data-filter="retry" aria-pressed="false">Retries</button><button type="button" class="chip-stall" data-filter="stall" aria-pressed="false">Step-stalls</button></nav>
+  </div>
+</div>
+</header>
+
+<aside class="takeaway" aria-label="Root-cause takeaway">
+  <div class="takeaway-grid">
+    <div>
+      <p class="takeaway-kicker">Root-cause takeaway</p>
+      <p><strong>94.1% of wasted loop tokens (3,200 / 3,400) returned HTTP OK.</strong> In <code>t-zombie</code>, <code>tool.fetch_page</code> executed 4 consecutive times under <code>z-root</code> with <code>status: OK</code> and <code>output_tokens: 0</code> &mdash; invisible to error-rate alerts while burning 800 input tokens per call.</p>
+    </div>
+    <div class="fix-box">
+      <p class="fix-kicker">Recommended circuit breaker</p>
+      <p>Trip on <strong>&ge; 2 consecutive same-name sibling spans with zero output tokens</strong> under one parent span. Abort the loop before the 3rd wasted call and emit an OTel stall event.</p>
+    </div>
+  </div>
+</aside>
+
+<div class="legend" aria-label="Timeline legend">
+  <span class="legend-item"><i class="swatch ok" aria-hidden="true"></i>Healthy span</span>
+  <span class="legend-item"><i class="swatch zombie" aria-hidden="true"></i>Silent zombie loop (OK + 0 output)</span>
+  <span class="legend-item"><i class="swatch stall" aria-hidden="true"></i>Step-stall (&ge;2 consecutive OK, 0 output) — hover/focus a highlighted row for detail</span>
+  <span class="match-count" id="match-count" aria-live="polite">Showing 14 of 14 spans</span>
+  <button type="button" class="ctrl-btn" id="toggle-details" aria-pressed="false">Expand JSON details</button>
+</div>
+
+<main>
+<section class="trace" data-verdict="clean"><div class="trace-head"><span class="banner" style="color:#bbf7d0;background:#12301f;border:1px solid #34d399;">CLEAN</span><h2>trace <code>t-clean</code></h2><span>tokens in 340 &middot; out 680 &middot; wasted 0</span></div><p class="run-note ok" style="background:#12301f;border:1px solid #34d399;color:#bbf7d0;">No loop runs — every sibling set is distinct or shorter than the loop floor.</p><div class="wf-ruler" aria-hidden="true"><span class="wf-col-label">Span</span><span class="wf-col-track"><span>0 ms</span><span>225 ms</span><span>450 ms</span><span>675 ms</span><span>900 ms</span></span><span class="wf-col-meta">Status &middot; Tokens &middot; Time</span></div><div class="row" data-family="ok" data-trace="t-clean"><div class="rowline"><span class="label">tool.plan</span><span class="track"><span class="bar ok" style="left:0.00%;width:22.22%"></span></span><span class="meta">OK &middot; 130 tok &middot; 200 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 200, &quot;input_tokens&quot;: 50, &quot;name&quot;: &quot;tool.plan&quot;, &quot;output_tokens&quot;: 80, &quot;parent_span_id&quot;: &quot;c-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;c-plan&quot;, &quot;start_ms&quot;: 0, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="ok" data-trace="t-clean"><div class="rowline"><span class="label">agent.run</span><span class="track"><span class="bar ok" style="left:0.00%;width:100.00%"></span></span><span class="meta">OK &middot; 460 tok &middot; 900 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 900, &quot;input_tokens&quot;: 120, &quot;name&quot;: &quot;agent.run&quot;, &quot;output_tokens&quot;: 340, &quot;parent_span_id&quot;: null, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;c-root&quot;, &quot;start_ms&quot;: 0, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="ok" data-trace="t-clean"><div class="rowline"><span class="label">tool.web_search</span><span class="track"><span class="bar ok" style="left:22.22%;width:33.33%"></span></span><span class="meta">OK &middot; 210 tok &middot; 300 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 500, &quot;input_tokens&quot;: 90, &quot;name&quot;: &quot;tool.web_search&quot;, &quot;output_tokens&quot;: 120, &quot;parent_span_id&quot;: &quot;c-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;c-search&quot;, &quot;start_ms&quot;: 200, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="ok" data-trace="t-clean"><div class="rowline"><span class="label">tool.write_summary</span><span class="track"><span class="bar ok" style="left:55.56%;width:44.44%"></span></span><span class="meta">OK &middot; 220 tok &middot; 400 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 900, &quot;input_tokens&quot;: 80, &quot;name&quot;: &quot;tool.write_summary&quot;, &quot;output_tokens&quot;: 140, &quot;parent_span_id&quot;: &quot;c-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;c-write&quot;, &quot;start_ms&quot;: 500, &quot;status&quot;: &quot;OK&quot;}</pre></div></div></section>
+<section class="trace" data-verdict="zombie"><div class="trace-head"><span class="banner" style="color:#fecaca;background:#3a1d22;border:1px solid #f87171;">ZOMBIE</span><h2>trace <code>t-zombie</code></h2><span>tokens in 3,500 &middot; out 220 &middot; wasted 3,200</span></div><p class="run-note zombie"><b>SILENT ZOMBIE LOOP</b>: <code>tool.fetch_page</code> x4 under parent <code>z-root</code> — wasted 3,200 tokens (all OK, zero output)</p><div class="wf-ruler" aria-hidden="true"><span class="wf-col-label">Span</span><span class="wf-col-track"><span>0 ms</span><span>400 ms</span><span>800 ms</span><span>1,200 ms</span><span>1,600 ms</span></span><span class="wf-col-meta">Status &middot; Tokens &middot; Time</span></div><div class="row" data-family="zombie" data-trace="t-zombie"><div class="rowline"><span class="label">tool.fetch_page</span><span class="track"><span class="bar zombie" style="left:0.00%;width:18.75%"></span></span><span class="meta">OK &middot; 800 tok &middot; 300 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 300, &quot;input_tokens&quot;: 800, &quot;name&quot;: &quot;tool.fetch_page&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: &quot;z-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;z-fetch-1&quot;, &quot;start_ms&quot;: 0, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="ok" data-trace="t-zombie"><div class="rowline"><span class="label">agent.run</span><span class="track"><span class="bar ok" style="left:0.00%;width:100.00%"></span></span><span class="meta">OK &middot; 200 tok &middot; 1,600 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 1600, &quot;input_tokens&quot;: 200, &quot;name&quot;: &quot;agent.run&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: null, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;z-root&quot;, &quot;start_ms&quot;: 0, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="zombie" data-trace="t-zombie"><div class="rowline"><span class="label">tool.fetch_page</span><span class="track"><span class="bar zombie" style="left:18.75%;width:18.75%"></span></span><span class="meta">OK &middot; 800 tok &middot; 300 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 600, &quot;input_tokens&quot;: 800, &quot;name&quot;: &quot;tool.fetch_page&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: &quot;z-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;z-fetch-2&quot;, &quot;start_ms&quot;: 300, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="zombie" data-trace="t-zombie"><div class="rowline"><span class="label">tool.fetch_page</span><span class="track"><span class="bar zombie" style="left:37.50%;width:18.75%"></span></span><span class="meta">OK &middot; 800 tok &middot; 300 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 900, &quot;input_tokens&quot;: 800, &quot;name&quot;: &quot;tool.fetch_page&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: &quot;z-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;z-fetch-3&quot;, &quot;start_ms&quot;: 600, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="zombie" data-trace="t-zombie"><div class="rowline"><span class="label">tool.fetch_page</span><span class="track"><span class="bar zombie" style="left:56.25%;width:18.75%"></span></span><span class="meta">OK &middot; 800 tok &middot; 300 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 1200, &quot;input_tokens&quot;: 800, &quot;name&quot;: &quot;tool.fetch_page&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: &quot;z-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;z-fetch-4&quot;, &quot;start_ms&quot;: 900, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="ok" data-trace="t-zombie"><div class="rowline"><span class="label">tool.summarize</span><span class="track"><span class="bar ok" style="left:75.00%;width:25.00%"></span></span><span class="meta">OK &middot; 320 tok &middot; 400 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 1600, &quot;input_tokens&quot;: 100, &quot;name&quot;: &quot;tool.summarize&quot;, &quot;output_tokens&quot;: 220, &quot;parent_span_id&quot;: &quot;z-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;z-finish&quot;, &quot;start_ms&quot;: 1200, &quot;status&quot;: &quot;OK&quot;}</pre></div></div></section>
+<section class="trace" data-verdict="retry"><div class="trace-head"><span class="banner" style="color:#fde68a;background:#3a2c12;border:1px solid #fbbf24;">RETRY</span><h2>trace <code>t-retry</code></h2><span>tokens in 450 &middot; out 110 &middot; wasted 200</span></div><p class="run-note retry"><b>RETRY LOOP</b>: <code>tool.http_call</code> x3 under parent <code>r-root</code> — wasted 200 tokens (mixed status/output)</p><div class="wf-ruler" aria-hidden="true"><span class="wf-col-label">Span</span><span class="wf-col-track"><span>0 ms</span><span>250 ms</span><span>500 ms</span><span>750 ms</span><span>1,000 ms</span></span><span class="wf-col-meta">Status &middot; Tokens &middot; Time</span></div><div class="row" data-family="retry" data-trace="t-retry"><div class="rowline"><span class="label">tool.http_call</span><span class="track"><span class="bar retry" style="left:0.00%;width:20.00%"></span></span><span class="meta">ERROR &middot; 100 tok &middot; 200 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 200, &quot;input_tokens&quot;: 100, &quot;name&quot;: &quot;tool.http_call&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: &quot;r-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;r-http-1&quot;, &quot;start_ms&quot;: 0, &quot;status&quot;: &quot;ERROR&quot;}</pre></div></div><div class="row" data-family="ok" data-trace="t-retry"><div class="rowline"><span class="label">agent.run</span><span class="track"><span class="bar ok" style="left:0.00%;width:100.00%"></span></span><span class="meta">OK &middot; 210 tok &middot; 1,000 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 1000, &quot;input_tokens&quot;: 150, &quot;name&quot;: &quot;agent.run&quot;, &quot;output_tokens&quot;: 60, &quot;parent_span_id&quot;: null, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;r-root&quot;, &quot;start_ms&quot;: 0, &quot;status&quot;: &quot;OK&quot;}</pre></div></div><div class="row" data-family="retry" data-trace="t-retry"><div class="rowline"><span class="label">tool.http_call</span><span class="track"><span class="bar retry" style="left:20.00%;width:20.00%"></span></span><span class="meta">ERROR &middot; 100 tok &middot; 200 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 400, &quot;input_tokens&quot;: 100, &quot;name&quot;: &quot;tool.http_call&quot;, &quot;output_tokens&quot;: 0, &quot;parent_span_id&quot;: &quot;r-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;r-http-2&quot;, &quot;start_ms&quot;: 200, &quot;status&quot;: &quot;ERROR&quot;}</pre></div></div><div class="row" data-family="retry" data-trace="t-retry"><div class="rowline"><span class="label">tool.http_call</span><span class="track"><span class="bar retry" style="left:40.00%;width:30.00%"></span></span><span class="meta">OK &middot; 150 tok &middot; 300 ms</span></div><div class="detail" hidden><pre>{&quot;end_ms&quot;: 700, &quot;input_tokens&quot;: 100, &quot;name&quot;: &quot;tool.http_call&quot;, &quot;output_tokens&quot;: 50, &quot;parent_span_id&quot;: &quot;r-root&quot;, &quot;service&quot;: &quot;vexpivot-agent&quot;, &quot;span_id&quot;: &quot;r-http-3&quot;, &quot;start_ms&quot;: 400, &quot;status&quot;: &quot;OK&quot;}</pre></div></div></section>
+</main>
+<footer>agent-zombie-trace &mdash; loop floor &gt;= 3 consecutive same-name siblings; zombie = all OK + zero output. Filter chips, scenario switcher, and row details are inline JS. <a href="otel-genai-trace-silent-zombie.html">Read CS 32</a>.</footer>
+</div>
+<script>
+(function () {
+  var traces = Array.prototype.slice.call(document.querySelectorAll("section.trace"));
+  var rows = Array.prototype.slice.call(document.querySelectorAll(".row"));
+  var scenarioBtns = Array.prototype.slice.call(document.querySelectorAll("[data-scenario]"));
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll("[data-filter]"));
+  var matchCount = document.getElementById("match-count");
+  var toggleDetailsBtn = document.getElementById("toggle-details");
+  var state = { scenario: "all", filter: "all", expandedAll: false };
+
+  // Tag root vs child spans for clean visual indentation and keyboard toggles.
+  rows.forEach(function (row) {
+    var pre = row.querySelector("pre");
+    if (pre) {
+      try {
+        var data = JSON.parse(pre.textContent);
+        row.setAttribute("data-depth", data.parent_span_id === null ? "root" : "child");
+      } catch (err) { /* ignore */ }
+    }
+    row.setAttribute("tabindex", "0");
+    row.setAttribute("role", "button");
+    row.setAttribute("aria-expanded", "false");
+  });
+  // Step-stall highlight: >=2 consecutive same-name, same-parent spans, all OK + 0 output.
+  function spanData(row) { try { return JSON.parse(row.querySelector("pre").textContent); } catch (e) { return null; } }
+  var cur = [];
+  function flushRun() {
+    if (cur.length >= 2) {
+      cur.forEach(function (item, idx) {
+        var row = item.row, d = item.data;
+        row.classList.add("is-stall");
+        row.setAttribute("data-stall", "true");
+        var bar = row.querySelector(".bar"); if (bar) bar.classList.add("is-stall");
+        var tip = "Step-stall " + (idx + 1) + " of " + cur.length + ": " + d.name + " under " + d.parent_span_id +
+          " — " + d.start_ms + "–" + d.end_ms + " ms, status " + d.status +
+          ", " + d.input_tokens + " in / " + d.output_tokens + " out. Consecutive OK calls with zero output burn tokens invisibly.";
+        row.querySelector(".label").setAttribute("data-tooltip", tip);
+        row.setAttribute("title", tip);
+        var badge = document.createElement("span");
+        badge.className = "stall-badge"; badge.textContent = "STALL " + (idx + 1) + "/" + cur.length;
+        row.querySelector(".label").appendChild(badge);
+      });
+    }
+    cur = [];
+  }
+  rows.forEach(function (row) {
+    var d = spanData(row);
+    if (!d || d.parent_span_id === null) return; // root spans do not break a sibling run
+    if (d.status === "OK" && d.output_tokens === 0 &&
+        cur.length && cur[cur.length - 1].data.name === d.name && cur[cur.length - 1].data.parent_span_id === d.parent_span_id) {
+      cur.push({ row: row, data: d });
+    } else { flushRun(); if (d.status === "OK" && d.output_tokens === 0) cur.push({ row: row, data: d }); }
+  });
+
+  function apply() {
+    var visibleSpans = 0;
+    traces.forEach(function (trace) {
+      var verdict = trace.getAttribute("data-verdict");
+      var scenarioMatch = state.scenario === "all" || verdict === state.scenario;
+      var traceRows = Array.prototype.slice.call(trace.querySelectorAll(".row"));
+      var traceVisible = 0;
+      traceRows.forEach(function (row) {
+        var fam = row.getAttribute("data-family");
+        var show = scenarioMatch && (state.filter === "all" || fam === state.filter || (state.filter === "stall" && row.getAttribute("data-stall") === "true"));
+        row.hidden = !show;
+        if (show) { traceVisible += 1; visibleSpans += 1; }
+      });
+      trace.hidden = !scenarioMatch || (state.filter !== "all" && traceVisible === 0);
+    });
+    if (matchCount) {
+      matchCount.textContent = "Showing " + visibleSpans + " of " + rows.length + " spans";
+    }
+    scenarioBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-scenario") === state.scenario ? "true" : "false");
+    });
+    filterBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-filter") === state.filter ? "true" : "false");
+    });
+  }
+
+  function toggleRow(row) {
+    var detail = row.querySelector(".detail");
+    if (!detail) return;
+    detail.hidden = !detail.hidden;
+    row.setAttribute("aria-expanded", detail.hidden ? "false" : "true");
+  }
+
+  scenarioBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.scenario = btn.getAttribute("data-scenario");
+      apply();
+    });
+  });
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      state.filter = btn.getAttribute("data-filter");
+      apply();
+    });
+  });
+
+  rows.forEach(function (row) {
+    row.addEventListener("click", function () { toggleRow(row); });
+    row.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        toggleRow(row);
+      }
+    });
+  });
+
+  if (toggleDetailsBtn) {
+    toggleDetailsBtn.addEventListener("click", function () {
+      state.expandedAll = !state.expandedAll;
+      rows.forEach(function (row) {
+        if (row.hidden) return;
+        var detail = row.querySelector(".detail");
+        if (!detail) return;
+        detail.hidden = !state.expandedAll;
+        row.setAttribute("aria-expanded", state.expandedAll ? "true" : "false");
+      });
+      toggleDetailsBtn.setAttribute("aria-pressed", state.expandedAll ? "true" : "false");
+      toggleDetailsBtn.textContent = state.expandedAll ? "Collapse JSON details" : "Expand JSON details";
+    });
+  }
+
+  apply();
+})();
+</script>
+</body>
+</html>

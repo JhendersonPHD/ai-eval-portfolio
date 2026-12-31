@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="schema" content="l3-portfolio/prompt-leakage-report/v1">
+<title>Prompt-leakage audit — H3 eval suite — prompt-leakage n-gram audit</title>
+<style>
+  :root { color-scheme: dark; }
+  body { background:#0d1117; color:#e6edf3; margin:0; padding:2rem;
+         font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif; }
+  h1 { font-size:1.5rem; margin:0 0 .25rem; }
+  .badge { display:inline-block; padding:.2rem .7rem; border-radius:999px;
+            font-weight:700; color:#0d1117; background:#f85149; }
+  .score { font-size:2rem; font-weight:800; color:#f85149; }
+  .meta { color:#8b949e; margin:.5rem 0 1.5rem; }
+  table { border-collapse:collapse; width:100%; max-width:64rem; }
+  caption { text-align:left; color:#8b949e; padding-bottom:.5rem; }
+  th, td { border-bottom:1px solid #21262d; padding:.45rem .6rem;
+            text-align:left; vertical-align:middle; }
+  th { color:#8b949e; font-size:.8rem; letter-spacing:.05em; }
+  td code { font-family:ui-monospace,monospace; color:#e6edf3; }
+  .track { background:#161b22; border-radius:4px; height:.7rem;
+            width:12rem; overflow:hidden; }
+  .fill { height:100%; }
+  footer { color:#8b949e; margin-top:1.5rem; font-size:.8rem; }
+  @media print {
+    body { background:#ffffff; color:#111111; }
+    * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+    .track { background:#eeeeee; }
+    footer, .meta, caption, th { color:#444444; }
+  }
+</style>
+</head>
+<body>
+<h1>Prompt-leakage audit — H3 eval suite</h1>
+<p><span class="badge">HIGH LEAKAGE</span>
+<span class="score">54.5%</span> leakage score</p>
+<p class="meta">4 n-gram rows · 22 eval tokens ·
+score thresholds: &ge; 15.0% and &ge; 35.0% ·
+n_gram_size 4</p>
+<table>
+  <caption>Prompt-leakage audit — H3 eval suite — train-vs-eval n-gram overlap counts</caption>
+  <thead>
+    <tr>
+        <th scope="col">N-GRAM</th>
+        <th scope="col">TRAIN</th>
+        <th scope="col">EVAL</th>
+        <th scope="col">LEAK %</th>
+        <th scope="col">BAR</th>
+    </tr>
+  </thead>
+  <tbody>
+      <tr><td><code>the quick brown fox</code></td><td>12</td><td>9</td><td>100.0%</td><td><div class="track" aria-hidden="true"><div class="fill" style="width:100.0%;background:#f85149"></div></div></td></tr>
+      <tr><td><code>a train travels ninety</code></td><td>3</td><td>9</td><td>33.3%</td><td><div class="track" aria-hidden="true"><div class="fill" style="width:33.3%;background:#d29922"></div></div></td></tr>
+      <tr><td><code>benchmark contamination survey llm</code></td><td>0</td><td>4</td><td>0.0%</td><td><div class="track" aria-hidden="true"><div class="fill" style="width:0.0%;background:#3fb950"></div></div></td></tr>
+      <tr><td><code>eval only phrase here</code></td><td>0</td><td>0</td><td>0.0%</td><td><div class="track" aria-hidden="true"><div class="fill" style="width:0.0%;background:#3fb950"></div></div></td></tr>
+  </tbody>
+</table>
+<footer>Generated offline by tools/prompt_leakage_report_html.py — no
+external CDN. Schema l3-portfolio/prompt-leakage-report/v1.</footer>
+</body>
+</html>

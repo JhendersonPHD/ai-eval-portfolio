@@ -1,0 +1,172 @@
+{
+ "advisories": 4,
+ "audited": 5,
+ "clean": false,
+ "config": {
+  "host_max_s": 6.5,
+  "roots": [
+   "tools/chapter_timestamp_examples",
+   "runs/vtt-chapters",
+   "fixtures/chapter-cue-sheet"
+  ],
+  "strict_advisories": false,
+  "tol_s": 0.001
+ },
+ "entries": [
+  {
+   "advisories": 1,
+   "beats": 6,
+   "dialect": "marker",
+   "errors": 1,
+   "file": "clean.json",
+   "host_end_s": 12.0,
+   "host_source": "segment",
+   "host_start_s": 0.0,
+   "marker_dialect": true,
+   "total_s": 96.7,
+   "usable": 6
+  },
+  {
+   "advisories": 1,
+   "beats": 4,
+   "dialect": "pairs",
+   "errors": 0,
+   "file": "clean.json",
+   "host_end_s": null,
+   "host_source": "none",
+   "host_start_s": null,
+   "marker_dialect": false,
+   "total_s": 30.0,
+   "usable": 4
+  },
+  {
+   "advisories": 1,
+   "beats": 10,
+   "dialect": "marker",
+   "errors": 4,
+   "file": "defective.json",
+   "host_end_s": 40.0,
+   "host_source": "segment",
+   "host_start_s": 0.0,
+   "marker_dialect": true,
+   "total_s": 96.7,
+   "usable": 7
+  },
+  {
+   "advisories": 1,
+   "beats": 4,
+   "dialect": "pairs",
+   "errors": 0,
+   "file": "defects.json",
+   "host_end_s": null,
+   "host_source": "none",
+   "host_start_s": null,
+   "marker_dialect": false,
+   "total_s": 30.0,
+   "usable": 4
+  },
+  {
+   "advisories": 0,
+   "beats": 5,
+   "dialect": "pairs",
+   "errors": 0,
+   "file": "intro-chapters.json",
+   "host_end_s": 6.5,
+   "host_source": "cold_open",
+   "host_start_s": 0.0,
+   "marker_dialect": false,
+   "total_s": 90.0,
+   "usable": 5
+  }
+ ],
+ "errors": 5,
+ "findings": [
+  {
+   "detail": "host window ends 12.000s > 6.5s cap by 5.500s (source: segment)",
+   "file": "clean.json",
+   "host_end_s": 12.0,
+   "index": 0,
+   "law": "H1",
+   "level": "error",
+   "name": "host_window_over_cap",
+   "over_s": 5.5,
+   "source": "segment"
+  },
+  {
+   "detail": "no host_end_s/intro_s key and no host-marked first beat; presenter window unstated",
+   "file": "clean.json",
+   "index": 0,
+   "law": "A1",
+   "level": "advisory",
+   "measured_first_start_s": 0.0,
+   "name": "host_window_unidentified"
+  },
+  {
+   "detail": "start-only marker beats: every end is inferred from the next start",
+   "file": "clean.json",
+   "index": 0,
+   "law": "A2",
+   "level": "advisory",
+   "name": "marker_dialect"
+  },
+  {
+   "detail": "beat 1 has no finite start_s/start",
+   "file": "defective.json",
+   "index": 1,
+   "label": "Too Soon",
+   "law": "X1",
+   "level": "error",
+   "name": "malformed_timeline"
+  },
+  {
+   "detail": "beat 8 has no finite start_s/start",
+   "file": "defective.json",
+   "index": 8,
+   "label": "Full-Width Colon",
+   "law": "X1",
+   "level": "error",
+   "name": "malformed_timeline"
+  },
+  {
+   "detail": "beat 9 has no finite start_s/start",
+   "file": "defective.json",
+   "index": 9,
+   "label": "Garbage",
+   "law": "X1",
+   "level": "error",
+   "name": "malformed_timeline"
+  },
+  {
+   "detail": "host window ends 40.000s > 6.5s cap by 33.500s (source: segment)",
+   "file": "defective.json",
+   "host_end_s": 40.0,
+   "index": 0,
+   "law": "H1",
+   "level": "error",
+   "name": "host_window_over_cap",
+   "over_s": 33.5,
+   "source": "segment"
+  },
+  {
+   "detail": "start-only marker beats: every end is inferred from the next start",
+   "file": "defective.json",
+   "index": 0,
+   "law": "A2",
+   "level": "advisory",
+   "name": "marker_dialect"
+  },
+  {
+   "detail": "no host_end_s/intro_s key and no host-marked first beat; presenter window unstated",
+   "file": "defects.json",
+   "index": 0,
+   "law": "A1",
+   "level": "advisory",
+   "measured_first_start_s": 0.0,
+   "name": "host_window_unidentified"
+  }
+ ],
+ "notes": [],
+ "schema": "l3-portfolio/intro-timing/v1",
+ "skipped": 0,
+ "sources": 5
+}

@@ -1,0 +1,91 @@
+{
+  "schema": "l3-portfolio/video-poster-budget/v1",
+  "entries_seen": 4,
+  "findings": [
+    {
+      "id": "adversarial-prompt-guardrail-30s",
+      "law": "B4",
+      "kind": "duration_off_budget",
+      "detail": "duration 10.2s, budget 30.0 +/- 0.5s"
+    },
+    {
+      "id": "adversarial-prompt-guardrail-30s",
+      "law": "B6",
+      "kind": "bitrate_over_budget",
+      "detail": "effective bitrate 705882 bps > cap 640000 bps"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B1",
+      "kind": "dim_mp4_unexpected",
+      "detail": "mp4 1920x1080, budget 1280x720"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B1",
+      "kind": "dim_poster_mismatch",
+      "detail": "poster 640x360 != mp4 1920x1080"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B2",
+      "kind": "codec_unexpected",
+      "detail": "mp4 codec 'vp9', budget 'h264'"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B2",
+      "kind": "poster_codec_unexpected",
+      "detail": "poster codec 'jpeg', budget 'webp'"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B3",
+      "kind": "faststart_missing",
+      "detail": "mp4 faststart False, budget True (moov-atom-first)"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B4",
+      "kind": "duration_off_budget",
+      "detail": "duration 31.8s, budget 30.0 +/- 0.5s"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B5",
+      "kind": "size_over_budget",
+      "detail": "mp4 1400000 bytes vs budget 1258292 (< law, delta +141708)"
+    },
+    {
+      "id": "eval-pipeline-production-30s",
+      "law": "B5",
+      "kind": "size_over_budget",
+      "detail": "poster 70000 bytes vs budget 65536 (<= law, delta +4464)"
+    }
+  ],
+  "advisories": [
+    {
+      "id": "hero-project-overview-30s",
+      "law": "A1",
+      "kind": "near_budget",
+      "detail": "mp4 1150000 bytes >= 90% of budget 1258292"
+    },
+    {
+      "id": "hero-project-overview-30s",
+      "law": "A1",
+      "kind": "near_budget",
+      "detail": "poster 60000 bytes >= 90% of budget 65536"
+    }
+  ],
+  "finding_kinds": {
+    "bitrate_over_budget": 1,
+    "codec_unexpected": 1,
+    "dim_mp4_unexpected": 1,
+    "dim_poster_mismatch": 1,
+    "duration_off_budget": 2,
+    "faststart_missing": 1,
+    "poster_codec_unexpected": 1,
+    "size_over_budget": 2
+  },
+  "error": null
+}

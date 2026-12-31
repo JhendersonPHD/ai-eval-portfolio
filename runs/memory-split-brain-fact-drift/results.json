@@ -1,0 +1,200 @@
+{
+  "study": "memory-split-brain-and-fact-drift-gate",
+  "version": "1.0.0",
+  "seed": 42,
+  "scope": {
+    "what_this_measures": "multi-agent memory namespace split-brain recall@5 loss during bank migration (v2_only vs legacy_only vs dual_recall_canonical) and cross-lane numeric/policy fact-drift detection (prose-only vs deterministic schema + invariant gate)",
+    "offline_deterministic": true,
+    "dependencies": "stdlib only"
+  },
+  "corpus": {
+    "retrieval_queries": 120,
+    "retrieval_strata": 3,
+    "handoff_packets": 96,
+    "drift_classes": 4
+  },
+  "headline": {
+    "v2_only_recall_at_5": 0.4167,
+    "dual_recall_at_5": 1.0,
+    "recall_gain_pp": 58.33,
+    "silent_misses_v2_only": 70,
+    "silent_misses_dual_recall": 0,
+    "prose_drift_recall": 0.1667,
+    "gate_drift_recall": 1.0,
+    "drift_recall_gain_pp": 83.33,
+    "prose_accuracy": 0.5833,
+    "gate_accuracy": 1.0,
+    "gate_clean_fpr": 0.0
+  },
+  "split_brain": {
+    "v2_only_naive": {
+      "n": 120,
+      "hits": 50,
+      "silent_misses": 70,
+      "recall_at_5": 0.4167,
+      "recall_at_5_wilson_95": [
+        0.3324,
+        0.5061
+      ],
+      "silent_loss_rate": 0.5833,
+      "by_stratum": {
+        "recent_v2": {
+          "n": 50,
+          "hits": 50,
+          "recall_at_5": 1.0
+        },
+        "historical_legacy": {
+          "n": 46,
+          "hits": 0,
+          "recall_at_5": 0.0
+        },
+        "cross_lane_split": {
+          "n": 24,
+          "hits": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    "legacy_only": {
+      "n": 120,
+      "hits": 46,
+      "silent_misses": 74,
+      "recall_at_5": 0.3833,
+      "recall_at_5_wilson_95": [
+        0.3012,
+        0.4727
+      ],
+      "silent_loss_rate": 0.6167,
+      "by_stratum": {
+        "recent_v2": {
+          "n": 50,
+          "hits": 0,
+          "recall_at_5": 0.0
+        },
+        "historical_legacy": {
+          "n": 46,
+          "hits": 46,
+          "recall_at_5": 1.0
+        },
+        "cross_lane_split": {
+          "n": 24,
+          "hits": 0,
+          "recall_at_5": 0.0
+        }
+      }
+    },
+    "dual_recall_canonical": {
+      "n": 120,
+      "hits": 120,
+      "silent_misses": 0,
+      "recall_at_5": 1.0,
+      "recall_at_5_wilson_95": [
+        0.969,
+        1.0
+      ],
+      "silent_loss_rate": 0.0,
+      "by_stratum": {
+        "recent_v2": {
+          "n": 50,
+          "hits": 50,
+          "recall_at_5": 1.0
+        },
+        "historical_legacy": {
+          "n": 46,
+          "hits": 46,
+          "recall_at_5": 1.0
+        },
+        "cross_lane_split": {
+          "n": 24,
+          "hits": 24,
+          "recall_at_5": 1.0
+        }
+      }
+    }
+  },
+  "fact_drift": {
+    "prose_only_review": {
+      "n": 96,
+      "correct": 56,
+      "accuracy": 0.5833,
+      "accuracy_wilson_95": [
+        0.4834,
+        0.6769
+      ],
+      "drift_caught": 8,
+      "drift_total": 48,
+      "drift_recall": 0.1667,
+      "drift_recall_wilson_95": [
+        0.087,
+        0.2958
+      ],
+      "clean_false_positives": 0,
+      "clean_total": 48,
+      "clean_fpr": 0.0,
+      "by_drift_class": {
+        "stale_metric_count": {
+          "n": 12,
+          "caught": 0,
+          "recall": 0.0
+        },
+        "policy_gate_inversion": {
+          "n": 12,
+          "caught": 0,
+          "recall": 0.0
+        },
+        "ungrounded_status_claim": {
+          "n": 12,
+          "caught": 6,
+          "recall": 0.5
+        },
+        "schema_field_omission": {
+          "n": 12,
+          "caught": 2,
+          "recall": 0.1667
+        }
+      }
+    },
+    "deterministic_invariant_gate": {
+      "n": 96,
+      "correct": 96,
+      "accuracy": 1.0,
+      "accuracy_wilson_95": [
+        0.9615,
+        1.0
+      ],
+      "drift_caught": 48,
+      "drift_total": 48,
+      "drift_recall": 1.0,
+      "drift_recall_wilson_95": [
+        0.9259,
+        1.0
+      ],
+      "clean_false_positives": 0,
+      "clean_total": 48,
+      "clean_fpr": 0.0,
+      "by_drift_class": {
+        "stale_metric_count": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        },
+        "policy_gate_inversion": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        },
+        "ungrounded_status_claim": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        },
+        "schema_field_omission": {
+          "n": 12,
+          "caught": 12,
+          "recall": 1.0
+        }
+      }
+    }
+  },
+  "raw_sha256": "64ff121394b481a928ebcfbf4cda0e9fa3d2bc928a1c193108fb3962b3a2ef7e"
+}

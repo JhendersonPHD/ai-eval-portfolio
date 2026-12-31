@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1">
+  <url>
+    <loc>https://x.example/a-clean.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://x.example/media/videos/a-clean.webp</video:thumbnail_loc>
+      <video:title>A clean entry</video:title>
+      <video:description>Clean fixture entry exercising no findings.</video:description>
+      <video:content_loc>https://x.example/media/videos/a-clean.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://x.example/b-dur.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://x.example/media/videos/b-dur.webp</video:thumbnail_loc>
+      <video:title>Duration mismatch entry</video:title>
+      <video:description>Sitemap claims 45s against a 30s manifest.</video:description>
+      <video:content_loc>https://x.example/media/videos/b-dur.mp4</video:content_loc>
+      <video:duration>45</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://x.example/c-gone.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://x.example/media/videos/c-gone.webp</video:thumbnail_loc>
+      <video:title>Missing content file entry</video:title>
+      <video:description>content_loc points at an absent file.</video:description>
+      <video:content_loc>https://x.example/media/videos/c-gone.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://x.example/d-empty.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://x.example/media/videos/d-empty.webp</video:thumbnail_loc>
+      <video:title></video:title>
+      <video:description>Empty title law.</video:description>
+      <video:content_loc>https://x.example/media/videos/d-empty.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://x.example/e-bad.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://x.example/media/videos/e-bad.webp</video:thumbnail_loc>
+      <video:title>Unparsable duration entry</video:title>
+      <video:description>duration is not bare seconds nor ISO-8601.</video:description>
+      <video:content_loc>https://x.example/media/videos/e-bad.mp4</video:content_loc>
+      <video:duration>abc</video:duration>
+    </video:video>
+  </url>
+  <url>
+    <loc>https://x.example/z-orphan.html</loc>
+    <video:video>
+      <video:thumbnail_loc>https://x.example/media/videos/z-orphan.webp</video:thumbnail_loc>
+      <video:title>Orphan entry not in manifest</video:title>
+      <video:description>No manifest slug maps to this entry.</video:description>
+      <video:content_loc>https://x.example/media/videos/z-orphan.mp4</video:content_loc>
+      <video:duration>30</video:duration>
+    </video:video>
+  </url>
+</urlset>

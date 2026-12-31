@@ -1,0 +1,132 @@
+# WCAG rule-site SC contrast audit
+
+schema `l3-portfolio/css-contrast-rule-site-sc/v1` v1.0.0 — pairs derived from rules that paint, routed by painted property to SC 1.4.3 (text) / 1.4.11 (UI+graphic) / SC 1.4.6 (AAA advisory); var() resolved per theme, alpha composited source-over.
+
+**3644 errors / 391 advisories** (of 4035); 230 files, 13883 rules, 6357 text + 1416 non-text pairs graded; themes: dark, default, light, media-light.
+
+Law mix: {"A1": 3, "C1": 2738, "C2": 906, "C3": 388}.
+
+Counted not convicted: 453 unknown syntax, 1106 missing var() without fallback, 175 gradient + 0 image backgrounds, 216 keyword sites, 4117 rules on the white-page default canvas, 151 fallbacks used.
+
+| law | SC | sev | file:line | theme | prop | fg | bg | ratio | bar | margin | detail |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:44` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:57` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:139` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:158` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:171` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:194` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:203` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:211` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:252` | default | color | #eef2f8 | #ffffff | 1.12 | 3.0 | -1.88 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:258` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:299` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:305` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:312` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:322` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:348` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:355` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:362` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:387` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:393` | default | color | #b794ff | #f5f0ff | 2.16 | 4.5 | -2.34 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:399` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:405` | default | color | #f7b955 | #fef5e7 | 1.62 | 4.5 | -2.88 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:411` | default | color | #ff8593 | #ffeef0 | 2.07 | 4.5 | -2.43 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:444` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:454` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:461` | default | color | #c4cede | #f5f0ff | 1.42 | 4.5 | -3.08 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:471` | default | color | #b794ff | #ffffff | 2.42 | 4.5 | -2.08 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:475` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:500` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:511` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:536` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:541` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:559` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:570` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:596` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:604` | default | color | #eef2f8 | #ffffff | 1.12 | 3.0 | -1.88 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:610` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:614` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:618` | default | color | #f7b955 | #ffffff | 1.75 | 4.5 | -2.75 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:622` | default | color | #ff8593 | #ffffff | 2.33 | 4.5 | -2.17 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:626` | default | color | #b794ff | #ffffff | 2.42 | 4.5 | -2.08 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:630` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:656` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:662` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:672` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:715` | default | color | #c4cede | #fef5e7 | 1.47 | 4.5 | -3.03 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:725` | default | color | #f7b955 | #ffffff | 1.75 | 4.5 | -2.75 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:755` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:763` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:769` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:806` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:826` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:835` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:843` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:866` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:894` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:912` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:928` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:948` | default | color | #c4cede | #ffffff | 1.59 | 4.5 | -2.91 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:956` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:960` | default | color | #99a9c2 | #ffffff | 2.38 | 4.5 | -2.12 |  |
+| C1 | 1.4.3 | error | `a11y-landmark-motion-lab.css:969` | default | color | #f7b955 | #ffffff | 1.75 | 4.5 | -2.75 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:44` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:57` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:124` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:142` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:147` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:165` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:184` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:209` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:217` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:259` | default | color | #eef2f8 | #e3f9fd | 1.03 | 4.5 | -3.47 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:265` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:279` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:315` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:342` | default | color | #f7b955 | #fef5e7 | 1.62 | 4.5 | -2.88 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:348` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:354` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:360` | default | color | #ff7b89 | #ffedee | 2.20 | 4.5 | -2.30 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:366` | default | color | #b794ff | #f5f0ff | 2.16 | 4.5 | -2.34 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:403` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:414` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:448` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:455` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:485` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:490` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:508` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:514` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:531` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:539` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:572` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:581` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:588` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:589` | default | color | #f7b955 | #ffffff | 1.75 | 4.5 | -2.75 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:590` | default | color | #ff7b89 | #ffffff | 2.49 | 4.5 | -2.01 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:591` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:592` | default | color | #b794ff | #ffffff | 2.42 | 4.5 | -2.08 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:610` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:651` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:655` | default | color | #c2cbda | #fef5e7 | 1.51 | 4.5 | -2.99 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:683` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:715` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:732` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:754` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:800` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-safety-lab.css:805` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:44` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:57` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:124` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:145` | default | color | #3ad6f2 | #e3f9fd | 1.60 | 4.5 | -2.90 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:163` | default | color | #3ee0a8 | #e4fbf3 | 1.56 | 4.5 | -2.94 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:184` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:192` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:200` | default | color | #c2cbda | #ffffff | 1.63 | 4.5 | -2.87 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:207` | default | color | #3ee0a8 | #ffffff | 1.69 | 4.5 | -2.81 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:231` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:236` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:276` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:282` | default | color | #3ad6f2 | #ffffff | 1.74 | 4.5 | -2.76 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:294` | default | color | #95a5bd | #ffffff | 2.50 | 4.5 | -2.00 |  |
+| C1 | 1.4.3 | error | `agent-trajectory-lab.css:323` | default | color | #eef2f8 | #ffffff | 1.12 | 4.5 | -3.38 |  |

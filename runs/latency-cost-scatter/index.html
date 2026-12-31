@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Model latency vs cost scatter - AI-eval portfolio</title>
+<meta name="description" content="Interactive dark-theme scatter of a disclosed synthetic model census: throughput, cost per 1M tokens (log scale) and accuracy, with a three-objective efficiency frontier. Keyboard navigable, zero dependencies, fully offline.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0f13;color:#e5e7eb;
+font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0 .4em}
+h2{font-size:1.15rem;margin:1.8em 0 .5em}
+.lede{color:#94a3b8;max-width:74ch}
+.panel{background:#161b22;border:1px solid #263040;border-radius:10px;
+padding:14px 16px;margin:14px 0}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px;
+align-items:center}
+legend{font-weight:600;padding:0 0 6px}
+label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#4ade80}
+.count{color:#94a3b8;font-variant-numeric:tabular-nums}
+.lcs-svg{display:block;width:100%;height:auto;max-width:100%}
+.pt{cursor:pointer;outline:none}
+.pt[hidden]{display:none}
+.pt:focus .dot,.pt:hover .dot{stroke:#ffffff;stroke-width:3}
+#lcs-tip{position:absolute;z-index:5;max-width:300px;background:#0b0f13;
+border:1px solid #4ade80;border-radius:8px;padding:8px 10px;font-size:13px;
+line-height:1.4;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#lcs-tip[hidden]{display:none}
+#lcs-tip b{color:#4ade80}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #263040;padding:6px 8px;text-align:right}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:#94a3b8;font-weight:600}
+code{background:#0b0f13;border:1px solid #263040;border-radius:4px;padding:1px 4px}
+a{color:#7dd3fc}
+footer{color:#94a3b8;font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>Model latency vs cost scatter</h1>
+<p class="lede">Where does a model sit once latency, price and accuracy are
+read together? Tab into the chart: every marker is focusable, arrow keys move
+between markers, and unchecking a tier recomputes the efficiency frontier over
+what is left. The 20 models are a <strong>synthetic, disclosed
+census</strong> - not a measurement - so the SHAPE of the trade is felt before
+the measured runs. Schema <code>l3-portfolio/latency-cost-scatter/v1</code>.</p>
+
+<div class="panel">
+<fieldset>
+<legend>Filter tiers (frontier recomputes over the visible set)</legend>
+<label><input type="checkbox" data-tier="frontier" checked> frontier</label>
+<label><input type="checkbox" data-tier="mid" checked> mid</label>
+<label><input type="checkbox" data-tier="open" checked> open</label>
+<label><input type="checkbox" data-tier="edge" checked> edge</label>
+<span class="count" id="lcs-count" role="status" aria-live="polite">20 of 20 models shown, 13 on the frontier</span>
+</fieldset>
+</div>
+
+<div class="panel" id="lcs-chart">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" role="img" aria-labelledby="lcs-title lcs-desc" class="lcs-svg">
+<title id="lcs-title">Model latency vs cost scatter — 20 synthetic models</title>
+<desc id="lcs-desc">Scatter of 20 synthetic models. x axis: output throughput in tokens per second (linear). y axis: cost in USD per 1M tokens (log scale). Marker radius encodes accuracy. Markers ringed in green are on the three-objective efficiency frontier; 13 of 20 models are. Every marker is focusable and carries its own title.</desc>
+<rect width="100%" height="100%" fill="#101418"/>
+<line x1="78.00" y1="28" x2="78.00" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="78.00" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">0</text>
+<line x1="314.61" y1="28" x2="314.61" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="314.61" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">250</text>
+<line x1="551.22" y1="28" x2="551.22" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="551.22" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">500</text>
+<line x1="787.83" y1="28" x2="787.83" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="787.83" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">750</text>
+<line x1="78" y1="386.53" x2="852" y2="386.53" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="390.53" fill="#94a3b8" font-size="11" text-anchor="end">$0.1</text>
+<line x1="78" y1="243.00" x2="852" y2="243.00" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="247.00" fill="#94a3b8" font-size="11" text-anchor="end">$1</text>
+<line x1="78" y1="99.47" x2="852" y2="99.47" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="103.47" fill="#94a3b8" font-size="11" text-anchor="end">$10</text>
+<line x1="78" y1="458" x2="852" y2="458" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="78" y1="28" x2="78" y2="458" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="465" y="504" fill="#e5e7eb" font-size="12" text-anchor="middle">throughput (output tokens / second, higher is faster)</text>
+<text x="18" y="243" fill="#e5e7eb" font-size="12" text-anchor="middle" transform="rotate(-90 18 243)">cost (USD / 1M tokens, log scale)</text>
+<circle cx="78.0" cy="12" r="5" fill="#f472b6"/>
+<text x="87.0" y="16" fill="#e5e7eb" font-size="11">frontier</text>
+<circle cx="160.0" cy="12" r="5" fill="#60a5fa"/>
+<text x="169.0" y="16" fill="#e5e7eb" font-size="11">mid</text>
+<circle cx="207.0" cy="12" r="5" fill="#fbbf24"/>
+<text x="216.0" y="16" fill="#e5e7eb" font-size="11">open</text>
+<circle cx="261.0" cy="12" r="5" fill="#a78bfa"/>
+<text x="270.0" y="16" fill="#e5e7eb" font-size="11">edge</text>
+<circle cx="319.0" cy="12" r="6" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<text x="329.0" y="16" fill="#4ade80" font-size="11">efficiency frontier</text>
+<g class="pt" data-i="2" data-tier="frontier" tabindex="0" role="button" aria-label="frontier-pro (frontier): 58 tok/s, $12.50 per 1M tokens, 89.0% accuracy, 7.1 accuracy points per USD, dominated">
+<circle class="dot" cx="132.89" cy="85.56" r="14.93" fill="#f472b6" stroke="#101418" stroke-width="1.0"/>
+<title>frontier-pro (frontier): 58 tok/s, $12.50 per 1M tokens, 89.0% accuracy, 7.1 accuracy points per USD, dominated</title>
+</g>
+<g class="pt" data-i="5" data-tier="frontier" tabindex="0" role="button" aria-label="legacy-xl (frontier): 30 tok/s, $25.00 per 1M tokens, 88.0% accuracy, 3.5 accuracy points per USD, dominated">
+<circle class="dot" cx="106.39" cy="42.35" r="14.66" fill="#f472b6" stroke="#101418" stroke-width="1.0"/>
+<title>legacy-xl (frontier): 30 tok/s, $25.00 per 1M tokens, 88.0% accuracy, 3.5 accuracy points per USD, dominated</title>
+</g>
+<g class="pt" data-i="7" data-tier="mid" tabindex="0" role="button" aria-label="mid-cheap (mid): 165 tok/s, $0.90 per 1M tokens, 78.5% accuracy, 87.2 accuracy points per USD, dominated">
+<circle class="dot" cx="234.16" cy="249.57" r="12.11" fill="#60a5fa" stroke="#101418" stroke-width="1.0"/>
+<title>mid-cheap (mid): 165 tok/s, $0.90 per 1M tokens, 78.5% accuracy, 87.2 accuracy points per USD, dominated</title>
+</g>
+<g class="pt" data-i="8" data-tier="mid" tabindex="0" role="button" aria-label="mid-premium (mid): 80 tok/s, $3.40 per 1M tokens, 79.0% accuracy, 23.2 accuracy points per USD, dominated">
+<circle class="dot" cx="153.72" cy="166.72" r="12.24" fill="#60a5fa" stroke="#101418" stroke-width="1.0"/>
+<title>mid-premium (mid): 80 tok/s, $3.40 per 1M tokens, 79.0% accuracy, 23.2 accuracy points per USD, dominated</title>
+</g>
+<g class="pt" data-i="14" data-tier="open" tabindex="0" role="button" aria-label="open-dense-13b (open): 150 tok/s, $0.30 per 1M tokens, 70.0% accuracy, 233.3 accuracy points per USD, dominated">
+<circle class="dot" cx="219.97" cy="318.05" r="9.83" fill="#fbbf24" stroke="#101418" stroke-width="1.0"/>
+<title>open-dense-13b (open): 150 tok/s, $0.30 per 1M tokens, 70.0% accuracy, 233.3 accuracy points per USD, dominated</title>
+</g>
+<g class="pt" data-i="16" data-tier="open" tabindex="0" role="button" aria-label="chat-tuned-7b (open): 210 tok/s, $0.20 per 1M tokens, 68.0% accuracy, 340.0 accuracy points per USD, dominated">
+<circle class="dot" cx="276.75" cy="343.32" r="9.29" fill="#fbbf24" stroke="#101418" stroke-width="1.0"/>
+<title>chat-tuned-7b (open): 210 tok/s, $0.20 per 1M tokens, 68.0% accuracy, 340.0 accuracy points per USD, dominated</title>
+</g>
+<g class="pt" data-i="18" data-tier="edge" tabindex="0" role="button" aria-label="edge-3b-q4 (edge): 400 tok/s, $0.10 per 1M tokens, 55.0% accuracy, 550.0 accuracy points per USD, dominated">
+<circle class="dot" cx="456.58" cy="386.53" r="5.80" fill="#a78bfa" stroke="#101418" stroke-width="1.0"/>
+<title>edge-3b-q4 (edge): 400 tok/s, $0.10 per 1M tokens, 55.0% accuracy, 550.0 accuracy points per USD, dominated</title>
+</g>
+<g class="pt is-frontier" data-i="0" data-tier="frontier" tabindex="0" role="button" aria-label="reasoning-slow (frontier): 24 tok/s, $22.00 per 1M tokens, 93.0% accuracy, 4.2 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="100.71" cy="50.32" r="16.00" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>reasoning-slow (frontier): 24 tok/s, $22.00 per 1M tokens, 93.0% accuracy, 4.2 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="1" data-tier="frontier" tabindex="0" role="button" aria-label="frontier-xl (frontier): 42 tok/s, $18.00 per 1M tokens, 91.5% accuracy, 5.1 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="117.75" cy="62.83" r="15.60" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>frontier-xl (frontier): 42 tok/s, $18.00 per 1M tokens, 91.5% accuracy, 5.1 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="3" data-tier="frontier" tabindex="0" role="button" aria-label="frontier-fast (frontier): 96 tok/s, $5.00 per 1M tokens, 86.5% accuracy, 17.3 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="168.86" cy="142.68" r="14.26" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>frontier-fast (frontier): 96 tok/s, $5.00 per 1M tokens, 86.5% accuracy, 17.3 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="4" data-tier="frontier" tabindex="0" role="button" aria-label="speculative-xl (frontier): 140 tok/s, $9.00 per 1M tokens, 90.5% accuracy, 10.1 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="210.50" cy="106.04" r="15.33" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>speculative-xl (frontier): 140 tok/s, $9.00 per 1M tokens, 90.5% accuracy, 10.1 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="6" data-tier="mid" tabindex="0" role="button" aria-label="mid-balanced (mid): 120 tok/s, $2.20 per 1M tokens, 82.0% accuracy, 37.3 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="191.57" cy="193.85" r="13.05" fill="#60a5fa" stroke="#4ade80" stroke-width="2.5"/>
+<title>mid-balanced (mid): 120 tok/s, $2.20 per 1M tokens, 82.0% accuracy, 37.3 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="9" data-tier="open" tabindex="0" role="button" aria-label="open-dense-32b (open): 88 tok/s, $0.55 per 1M tokens, 80.5% accuracy, 146.4 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="161.29" cy="280.27" r="12.65" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>open-dense-32b (open): 88 tok/s, $0.55 per 1M tokens, 80.5% accuracy, 146.4 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="10" data-tier="open" tabindex="0" role="button" aria-label="open-moe-35b-a3b (open): 240 tok/s, $0.35 per 1M tokens, 79.5% accuracy, 227.1 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="305.15" cy="308.44" r="12.38" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>open-moe-35b-a3b (open): 240 tok/s, $0.35 per 1M tokens, 79.5% accuracy, 227.1 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="11" data-tier="open" tabindex="0" role="button" aria-label="long-ctx-70b (open): 60 tok/s, $1.20 per 1M tokens, 84.0% accuracy, 70.0 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="134.79" cy="231.64" r="13.59" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>long-ctx-70b (open): 60 tok/s, $1.20 per 1M tokens, 84.0% accuracy, 70.0 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="12" data-tier="open" tabindex="0" role="button" aria-label="batch-econ (open): 45 tok/s, $0.12 per 1M tokens, 72.0% accuracy, 600.0 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="120.59" cy="375.17" r="10.37" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>batch-econ (open): 45 tok/s, $0.12 per 1M tokens, 72.0% accuracy, 600.0 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="13" data-tier="open" tabindex="0" role="button" aria-label="distilled-14b (open): 190 tok/s, $0.25 per 1M tokens, 74.0% accuracy, 296.0 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="257.82" cy="329.41" r="10.90" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>distilled-14b (open): 190 tok/s, $0.25 per 1M tokens, 74.0% accuracy, 296.0 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="15" data-tier="open" tabindex="0" role="button" aria-label="small-instruct-8b (open): 310 tok/s, $0.18 per 1M tokens, 71.0% accuracy, 394.4 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="371.40" cy="349.89" r="10.10" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>small-instruct-8b (open): 310 tok/s, $0.18 per 1M tokens, 71.0% accuracy, 394.4 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="17" data-tier="open" tabindex="0" role="button" aria-label="small-instruct-3b (open): 520 tok/s, $0.08 per 1M tokens, 63.5% accuracy, 793.8 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="570.15" cy="400.44" r="8.09" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>small-instruct-3b (open): 520 tok/s, $0.08 per 1M tokens, 63.5% accuracy, 793.8 accuracy points per USD, on the efficiency frontier</title>
+</g>
+<g class="pt is-frontier" data-i="19" data-tier="edge" tabindex="0" role="button" aria-label="edge-1b (edge): 780 tok/s, $0.04 per 1M tokens, 52.0% accuracy, 1300.0 accuracy points per USD, on the efficiency frontier">
+<circle class="dot" cx="816.22" cy="443.65" r="5.00" fill="#a78bfa" stroke="#4ade80" stroke-width="2.5"/>
+<title>edge-1b (edge): 780 tok/s, $0.04 per 1M tokens, 52.0% accuracy, 1300.0 accuracy points per USD, on the efficiency frontier</title>
+</g>
+</svg>
+</div>
+
+<h2>Disclosed synthetic census</h2>
+<div class="panel">
+<table>
+<thead><tr><th>model</th><th>tier</th><th>tok/s</th><th>$/1M tok</th>
+<th>accuracy %</th><th>acc pts / USD</th><th>frontier</th></tr></thead>
+<tbody>
+<tr><td>reasoning-slow</td><td>frontier</td><td>24</td><td>$22.00</td><td>93.0</td><td>4.2</td><td>frontier</td></tr>
+<tr><td>frontier-xl</td><td>frontier</td><td>42</td><td>$18.00</td><td>91.5</td><td>5.1</td><td>frontier</td></tr>
+<tr><td>frontier-pro</td><td>frontier</td><td>58</td><td>$12.50</td><td>89.0</td><td>7.1</td><td>dominated</td></tr>
+<tr><td>frontier-fast</td><td>frontier</td><td>96</td><td>$5.00</td><td>86.5</td><td>17.3</td><td>frontier</td></tr>
+<tr><td>speculative-xl</td><td>frontier</td><td>140</td><td>$9.00</td><td>90.5</td><td>10.1</td><td>frontier</td></tr>
+<tr><td>legacy-xl</td><td>frontier</td><td>30</td><td>$25.00</td><td>88.0</td><td>3.5</td><td>dominated</td></tr>
+<tr><td>mid-balanced</td><td>mid</td><td>120</td><td>$2.20</td><td>82.0</td><td>37.3</td><td>frontier</td></tr>
+<tr><td>mid-cheap</td><td>mid</td><td>165</td><td>$0.90</td><td>78.5</td><td>87.2</td><td>dominated</td></tr>
+<tr><td>mid-premium</td><td>mid</td><td>80</td><td>$3.40</td><td>79.0</td><td>23.2</td><td>dominated</td></tr>
+<tr><td>open-dense-32b</td><td>open</td><td>88</td><td>$0.55</td><td>80.5</td><td>146.4</td><td>frontier</td></tr>
+<tr><td>open-moe-35b-a3b</td><td>open</td><td>240</td><td>$0.35</td><td>79.5</td><td>227.1</td><td>frontier</td></tr>
+<tr><td>long-ctx-70b</td><td>open</td><td>60</td><td>$1.20</td><td>84.0</td><td>70.0</td><td>frontier</td></tr>
+<tr><td>batch-econ</td><td>open</td><td>45</td><td>$0.12</td><td>72.0</td><td>600.0</td><td>frontier</td></tr>
+<tr><td>distilled-14b</td><td>open</td><td>190</td><td>$0.25</td><td>74.0</td><td>296.0</td><td>frontier</td></tr>
+<tr><td>open-dense-13b</td><td>open</td><td>150</td><td>$0.30</td><td>70.0</td><td>233.3</td><td>dominated</td></tr>
+<tr><td>small-instruct-8b</td><td>open</td><td>310</td><td>$0.18</td><td>71.0</td><td>394.4</td><td>frontier</td></tr>
+<tr><td>chat-tuned-7b</td><td>open</td><td>210</td><td>$0.20</td><td>68.0</td><td>340.0</td><td>dominated</td></tr>
+<tr><td>small-instruct-3b</td><td>open</td><td>520</td><td>$0.08</td><td>63.5</td><td>793.8</td><td>frontier</td></tr>
+<tr><td>edge-3b-q4</td><td>edge</td><td>400</td><td>$0.10</td><td>55.0</td><td>550.0</td><td>dominated</td></tr>
+<tr><td>edge-1b</td><td>edge</td><td>780</td><td>$0.04</td><td>52.0</td><td>1300.0</td><td>frontier</td></tr>
+</tbody>
+</table>
+<p class="lede">Anchors: cheapest <strong>edge-1b</strong>,
+fastest <strong>edge-1b</strong>, most accurate
+<strong>reasoning-slow</strong>, best accuracy per dollar
+<strong>edge-1b</strong>. Price spread
+<strong>625.0x</strong>, throughput spread
+<strong>32.5x</strong>.</p>
+</div>
+
+<h2>How the frontier is defined</h2>
+<div class="panel">
+<p>Model A <em>dominates</em> model B when A is at least as fast
+(throughput &ge;), at least as cheap (cost &le;) and at least as accurate
+(&ge;), with at least one of the three strict. The frontier is the set of
+models no other model dominates; 13 of 20 qualify
+in the full census. Because the y axis is log-scaled, equal vertical distance
+means equal price <em>ratio</em>, not equal price difference.</p>
+</div>
+
+<h2>What this does NOT claim</h2>
+<div class="panel">
+<ul>
+<li>No model was benchmarked for this page: the census is a fixed table,
+byte-reproducible (two generations are sha256-identical).</li>
+<li>Throughput is output tokens per second for a single stream; it is not
+time-to-first-token and it is not a batched-serving number.</li>
+<li>Accuracy is a single synthetic percentage, not a per-task score, and the
+tiers are labels, not vendor quotes.</li>
+</ul>
+</div>
+
+<h2>Citations (live URLs, fetched via search_hub at authoring time)</h2>
+<ul>
+<li><a href="https://santageai.com/learn/research/llm-comparison">Best LLMs in 2026: full model comparison, pricing and cost calculator (blended $/1M tokens, ~100x price spread)</a></li>
+<li><a href="https://futureagi.com/blog/best-llms-march-2026/">Best LLMs March 2026 — benchmark quality vs inference cost scatter</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Pareto_efficiency">Pareto efficiency (dominance definition)</a></li>
+</ul>
+
+<footer>Generated by <code>tools/latency_cost_scatter.py</code> - deterministic,
+offline, zero dependencies, no external resources. Schema
+<code>l3-portfolio/latency-cost-scatter/v1</code>.</footer>
+</main>
+<div id="lcs-tip" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="lcs-model">{"schema":"l3-portfolio/latency-cost-scatter/v1","synthetic":true,"axes":{"x":"throughput_tok_per_s (linear)","y":"cost_usd_per_mtok (log10)","size":"accuracy_pct (radius, monotone)","colour":"efficiency frontier membership (3-objective dominance)"},"tiers":["frontier","mid","open","edge"],"models":[{"name":"reasoning-slow","tier":"frontier","throughput_tok_per_s":24.0,"cost_usd_per_mtok":22.0,"accuracy_pct":93.0,"acc_per_usd":4.2273,"frontier":true},{"name":"frontier-xl","tier":"frontier","throughput_tok_per_s":42.0,"cost_usd_per_mtok":18.0,"accuracy_pct":91.5,"acc_per_usd":5.0833,"frontier":true},{"name":"frontier-pro","tier":"frontier","throughput_tok_per_s":58.0,"cost_usd_per_mtok":12.5,"accuracy_pct":89.0,"acc_per_usd":7.12,"frontier":false},{"name":"frontier-fast","tier":"frontier","throughput_tok_per_s":96.0,"cost_usd_per_mtok":5.0,"accuracy_pct":86.5,"acc_per_usd":17.3,"frontier":true},{"name":"speculative-xl","tier":"frontier","throughput_tok_per_s":140.0,"cost_usd_per_mtok":9.0,"accuracy_pct":90.5,"acc_per_usd":10.0556,"frontier":true},{"name":"legacy-xl","tier":"frontier","throughput_tok_per_s":30.0,"cost_usd_per_mtok":25.0,"accuracy_pct":88.0,"acc_per_usd":3.52,"frontier":false},{"name":"mid-balanced","tier":"mid","throughput_tok_per_s":120.0,"cost_usd_per_mtok":2.2,"accuracy_pct":82.0,"acc_per_usd":37.2727,"frontier":true},{"name":"mid-cheap","tier":"mid","throughput_tok_per_s":165.0,"cost_usd_per_mtok":0.9,"accuracy_pct":78.5,"acc_per_usd":87.2222,"frontier":false},{"name":"mid-premium","tier":"mid","throughput_tok_per_s":80.0,"cost_usd_per_mtok":3.4,"accuracy_pct":79.0,"acc_per_usd":23.2353,"frontier":false},{"name":"open-dense-32b","tier":"open","throughput_tok_per_s":88.0,"cost_usd_per_mtok":0.55,"accuracy_pct":80.5,"acc_per_usd":146.3636,"frontier":true},{"name":"open-moe-35b-a3b","tier":"open","throughput_tok_per_s":240.0,"cost_usd_per_mtok":0.35,"accuracy_pct":79.5,"acc_per_usd":227.1429,"frontier":true},{"name":"long-ctx-70b","tier":"open","throughput_tok_per_s":60.0,"cost_usd_per_mtok":1.2,"accuracy_pct":84.0,"acc_per_usd":70.0,"frontier":true},{"name":"batch-econ","tier":"open","throughput_tok_per_s":45.0,"cost_usd_per_mtok":0.12,"accuracy_pct":72.0,"acc_per_usd":600.0,"frontier":true},{"name":"distilled-14b","tier":"open","throughput_tok_per_s":190.0,"cost_usd_per_mtok":0.25,"accuracy_pct":74.0,"acc_per_usd":296.0,"frontier":true},{"name":"open-dense-13b","tier":"open","throughput_tok_per_s":150.0,"cost_usd_per_mtok":0.3,"accuracy_pct":70.0,"acc_per_usd":233.3333,"frontier":false},{"name":"small-instruct-8b","tier":"open","throughput_tok_per_s":310.0,"cost_usd_per_mtok":0.18,"accuracy_pct":71.0,"acc_per_usd":394.4444,"frontier":true},{"name":"chat-tuned-7b","tier":"open","throughput_tok_per_s":210.0,"cost_usd_per_mtok":0.2,"accuracy_pct":68.0,"acc_per_usd":340.0,"frontier":false},{"name":"small-instruct-3b","tier":"open","throughput_tok_per_s":520.0,"cost_usd_per_mtok":0.08,"accuracy_pct":63.5,"acc_per_usd":793.75,"frontier":true},{"name":"edge-3b-q4","tier":"edge","throughput_tok_per_s":400.0,"cost_usd_per_mtok":0.1,"accuracy_pct":55.0,"acc_per_usd":550.0,"frontier":false},{"name":"edge-1b","tier":"edge","throughput_tok_per_s":780.0,"cost_usd_per_mtok":0.04,"accuracy_pct":52.0,"acc_per_usd":1300.0,"frontier":true}],"frontier":["edge-1b","small-instruct-3b","batch-econ","small-instruct-8b","distilled-14b","open-moe-35b-a3b","open-dense-32b","long-ctx-70b","mid-balanced","frontier-fast","speculative-xl","frontier-xl","reasoning-slow"],"dominated":["chat-tuned-7b","edge-3b-q4","frontier-pro","legacy-xl","mid-cheap","mid-premium","open-dense-13b"],"anchors":{"n_models":20,"n_frontier":13,"cheapest":"edge-1b","fastest":"edge-1b","most_accurate":"reasoning-slow","best_acc_per_usd":"edge-1b","cost_spread_x":625.0,"throughput_spread_x":32.5}}</script>
+<script>
+(function () {
+  var model = JSON.parse(document.getElementById("lcs-model").textContent);
+  var recs = model.models;
+  var pts = Array.prototype.slice.call(document.querySelectorAll(".pt"));
+  var tip = document.getElementById("lcs-tip");
+  var count = document.getElementById("lcs-count");
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[data-tier]"));
+
+  function dominates(a, b) {
+    return a.throughput_tok_per_s >= b.throughput_tok_per_s &&
+      a.cost_usd_per_mtok <= b.cost_usd_per_mtok &&
+      a.accuracy_pct >= b.accuracy_pct &&
+      (a.throughput_tok_per_s > b.throughput_tok_per_s ||
+       a.cost_usd_per_mtok < b.cost_usd_per_mtok ||
+       a.accuracy_pct > b.accuracy_pct);
+  }
+
+  function show(g) {
+    var r = recs[parseInt(g.getAttribute("data-i"), 10)];
+    tip.innerHTML = "<b>" + r.name + "</b> (" + r.tier + ")<br>" +
+      r.throughput_tok_per_s.toFixed(0) + " tok/s &middot; $" +
+      r.cost_usd_per_mtok.toFixed(2) + " / 1M tok<br>" +
+      r.accuracy_pct.toFixed(1) + "% accuracy &middot; " +
+      r.acc_per_usd.toFixed(1) + " acc pts / USD<br>" +
+      (g.classList.contains("is-frontier") ? "efficiency frontier"
+                                           : "dominated");
+    var box = g.getBoundingClientRect();
+    tip.hidden = false;
+    var left = window.scrollX + box.right + 10;
+    var top = window.scrollY + box.top - 8;
+    if (left + tip.offsetWidth > window.scrollX + document.documentElement.clientWidth) {
+      left = window.scrollX + box.left - tip.offsetWidth - 10;
+    }
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  function hide() { tip.hidden = true; }
+
+  function visible() {
+    return pts.filter(function (g) { return !g.hasAttribute("hidden"); });
+  }
+
+  function applyFilter() {
+    var on = {};
+    boxes.forEach(function (b) { on[b.getAttribute("data-tier")] = b.checked; });
+    var shown = pts.filter(function (g) {
+      var keep = on[g.getAttribute("data-tier")];
+      if (keep) { g.removeAttribute("hidden"); } else { g.setAttribute("hidden", "hidden"); }
+      return keep;
+    });
+    // frontier recomputed over the VISIBLE subset only
+    var vis = shown.map(function (g) {
+      return recs[parseInt(g.getAttribute("data-i"), 10)];
+    });
+    var nFront = 0;
+    shown.forEach(function (g, i) {
+      var dom = vis.some(function (o, j) { return j !== i && dominates(o, vis[i]); });
+      if (!dom) { nFront += 1; }
+      g.classList.toggle("is-frontier", !dom);
+      var dot = g.querySelector(".dot");
+      dot.setAttribute("stroke", dom ? "#101418" : "#4ade80");
+      dot.setAttribute("stroke-width", dom ? "1" : "2.5");
+      // keep the accessible name + <title> in step with the live verdict
+      var t = g.querySelector("title");
+      var cut = t.textContent.lastIndexOf(", ");
+      t.textContent = t.textContent.slice(0, cut + 2) +
+        (dom ? "dominated" : "on the efficiency frontier");
+      g.setAttribute("aria-label", t.textContent);
+    });
+    count.textContent = shown.length + " of " + recs.length +
+      " models shown, " + nFront + " on the frontier";
+    hide();
+  }
+
+  pts.forEach(function (g) {
+    g.addEventListener("focus", function () { show(g); });
+    g.addEventListener("blur", hide);
+    g.addEventListener("mouseenter", function () { show(g); });
+    g.addEventListener("mouseleave", hide);
+    g.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { hide(); return; }
+      var vis = visible();
+      var at = vis.indexOf(g);
+      if (at < 0) { return; }
+      var next = -1;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowDown") { next = at + 1; }
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowUp") { next = at - 1; }
+      else if (ev.key === "Home") { next = 0; }
+      else if (ev.key === "End") { next = vis.length - 1; }
+      if (next < 0 || next >= vis.length) { return; }
+      ev.preventDefault();
+      vis[next].focus();
+    });
+  });
+  boxes.forEach(function (b) { b.addEventListener("change", applyFilter); });
+  applyFilter();
+})();
+</script>
+</body>
+</html>

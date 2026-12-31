@@ -1,0 +1,479 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>RAG chunk size vs recall@5 curve - AI-eval portfolio</title>
+<meta name="description" content="Interactive dark-theme curve of a disclosed synthetic RAG chunking sweep: chunk size against recall@5 for three overlap fractions, with index-token and per-query context-token costs. Keyboard navigable, zero dependencies, fully offline.">
+<style>
+:root{color-scheme:dark}
+body{margin:0;background:#0b0f13;color:#e5e7eb;
+font:15px/1.55 ui-sans-serif,system-ui,"Segoe UI",Roboto,Helvetica,Arial,sans-serif}
+main{max-width:960px;margin:0 auto;padding:24px 16px 64px}
+h1{font-size:1.6rem;margin:.2em 0 .4em}
+h2{font-size:1.15rem;margin:1.8em 0 .5em}
+.lede{color:#94a3b8;max-width:74ch}
+.panel{background:#161b22;border:1px solid #263040;border-radius:10px;
+padding:14px 16px;margin:14px 0}
+fieldset{border:0;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:14px;
+align-items:center}
+legend{font-weight:600;padding:0 0 6px}
+label{display:inline-flex;align-items:center;gap:6px;min-height:32px}
+input[type=checkbox]{width:18px;height:18px;accent-color:#4ade80}
+.count{color:#94a3b8;font-variant-numeric:tabular-nums}
+.rcc-svg{display:block;width:100%;height:auto;max-width:100%}
+.pt{cursor:pointer;outline:none}
+.pt[hidden]{display:none}
+.ln[hidden]{display:none}
+.pt:focus .dot,.pt:hover .dot{stroke:#ffffff;stroke-width:3}
+#rcc-tip{position:absolute;z-index:5;max-width:320px;background:#0b0f13;
+border:1px solid #4ade80;border-radius:8px;padding:8px 10px;font-size:13px;
+line-height:1.4;pointer-events:none;box-shadow:0 6px 20px rgba(0,0,0,.6)}
+#rcc-tip[hidden]{display:none}
+#rcc-tip b{color:#4ade80}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13px}
+th,td{border-bottom:1px solid #263040;padding:6px 8px;text-align:right}
+th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}
+th{color:#94a3b8;font-weight:600}
+code{background:#0b0f13;border:1px solid #263040;border-radius:4px;padding:1px 4px}
+a{color:#7dd3fc}
+footer{color:#94a3b8;font-size:13px;margin-top:28px}
+</style>
+</head>
+<body>
+<main>
+<h1>RAG chunk size vs recall@5</h1>
+<p class="lede">Every RAG pipeline sets two numbers early and rarely
+revisits them: chunk size and overlap. Tab into the chart — every marker is
+focusable, arrow keys move between markers, Home/End jump to the ends, Escape
+dismisses the tooltip, and unchecking an overlap fraction recomputes the Pareto
+frontier over what is left. The 24 points are a
+<strong>synthetic, disclosed sweep</strong> - a formula plus a cited anchor
+table, not a measurement - so the SHAPE of the trade is felt before the
+measured runs. Schema <code>l3-portfolio/rag-chunk-curve/v1</code>.</p>
+
+<div class="panel">
+<fieldset>
+<legend>Filter overlap series (frontier recomputes over the visible set)</legend>
+<label><input type="checkbox" data-series="0%" checked> 0% overlap</label>
+<label><input type="checkbox" data-series="10%" checked> 10% overlap</label>
+<label><input type="checkbox" data-series="25%" checked> 25% overlap</label>
+<span class="count" id="rcc-count" role="status" aria-live="polite">24 of 24 points shown, 14 on the frontier</span>
+</fieldset>
+</div>
+
+<div class="panel" id="rcc-chart">
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 880 520" width="880" height="520" role="img" aria-labelledby="rcc-title rcc-desc" class="rcc-svg" preserveAspectRatio="xMidYMid meet">
+<title id="rcc-title">RAG chunk size vs recall@5 — 24 synthetic sweep points</title>
+<desc id="rcc-desc">Line-and-point chart of 24 synthetic RAG chunking sweep points. x axis: chunk size in tokens, log2-spaced (128 to 2048). One line per overlap fraction (0%, 10%, 25%). y axis: recall@5 in percent. Marker radius encodes the index token multiplier, so a bigger marker means a more expensive index. Markers ringed in green are on the three-objective Pareto frontier; 14 of 24 points are. Every marker is focusable and carries its own title.</desc>
+<rect width="100%" height="100%" fill="#101418"/>
+<line x1="78.00" y1="34" x2="78.00" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="78.00" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">128</text>
+<line x1="202.59" y1="34" x2="202.59" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="202.59" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">200</text>
+<line x1="271.50" y1="34" x2="271.50" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="271.50" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">256</text>
+<line x1="396.09" y1="34" x2="396.09" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="396.09" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">400</text>
+<line x1="465.00" y1="34" x2="465.00" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="465.00" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">512</text>
+<line x1="589.59" y1="34" x2="589.59" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="589.59" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">800</text>
+<line x1="658.50" y1="34" x2="658.50" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="658.50" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">1024</text>
+<line x1="852.00" y1="34" x2="852.00" y2="458" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="852.00" y="476" fill="#94a3b8" font-size="11" text-anchor="middle">2048</text>
+<line x1="78" y1="404.89" x2="852" y2="404.89" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="408.89" fill="#94a3b8" font-size="11" text-anchor="end">70%</text>
+<line x1="78" y1="286.58" x2="852" y2="286.58" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="290.58" fill="#94a3b8" font-size="11" text-anchor="end">75%</text>
+<line x1="78" y1="168.27" x2="852" y2="168.27" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="172.27" fill="#94a3b8" font-size="11" text-anchor="end">80%</text>
+<line x1="78" y1="49.96" x2="852" y2="49.96" stroke="#374151" stroke-width="1"/>
+<text class="tick" x="70" y="53.96" fill="#94a3b8" font-size="11" text-anchor="end">85%</text>
+<line x1="78" y1="458" x2="852" y2="458" stroke="#94a3b8" stroke-width="1.5"/>
+<line x1="78" y1="34" x2="78" y2="458" stroke="#94a3b8" stroke-width="1.5"/>
+<text x="465" y="504" fill="#e5e7eb" font-size="12" text-anchor="middle">chunk size (tokens, log2-spaced — each gridline is one doubling step of the sweep grid)</text>
+<text x="18" y="246" fill="#e5e7eb" font-size="12" text-anchor="middle" transform="rotate(-90 18 246)">recall@5 (%, top-5 retrieval)</text>
+<line x1="78.0" y1="16" x2="96.0" y2="16" stroke="#60a5fa" stroke-width="2.5"/>
+<circle cx="87.0" cy="16" r="4" fill="#60a5fa"/>
+<text x="102.0" y="20" fill="#e5e7eb" font-size="11">0% overlap</text>
+<line x1="188.0" y1="16" x2="206.0" y2="16" stroke="#fbbf24" stroke-width="2.5"/>
+<circle cx="197.0" cy="16" r="4" fill="#fbbf24"/>
+<text x="212.0" y="20" fill="#e5e7eb" font-size="11">10% overlap</text>
+<line x1="305.0" y1="16" x2="323.0" y2="16" stroke="#f472b6" stroke-width="2.5"/>
+<circle cx="314.0" cy="16" r="4" fill="#f472b6"/>
+<text x="329.0" y="20" fill="#e5e7eb" font-size="11">25% overlap</text>
+<circle cx="426.0" cy="16" r="6" fill="none" stroke="#4ade80" stroke-width="2.5"/>
+<text x="436.0" y="20" fill="#4ade80" font-size="11">Pareto frontier</text>
+<text x="426.0" y="36" fill="#94a3b8" font-size="11">marker radius = index token cost</text>
+<polyline class="ln" data-series="0%" points="78.00,438.73 202.59,262.68 271.50,190.51 396.09,107.70 465.00,89.71 589.59,109.12 658.50,149.10 852.00,367.03" fill="none" stroke="#60a5fa" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="ln" data-series="10%" points="78.00,375.55 202.59,215.12 271.50,152.18 396.09,85.93 465.00,75.52 589.59,104.62 658.50,147.21 852.00,367.03" fill="none" stroke="#fbbf24" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<polyline class="ln" data-series="25%" points="78.00,280.90 202.59,143.43 271.50,94.68 396.09,53.27 465.00,54.46 589.59,97.76 658.50,144.37 852.00,367.03" fill="none" stroke="#f472b6" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+<g class="pt" data-i="14" data-series="25%" tabindex="0" role="button" aria-label="512-token chunks, 25% overlap (128 tokens): recall@5 84.81%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 2560 context tokens per query, 33.1 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="465.00" cy="54.46" r="11.50" fill="#f472b6" stroke="#101418" stroke-width="1.0"/>
+<title>512-token chunks, 25% overlap (128 tokens): recall@5 84.81%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 2560 context tokens per query, 33.1 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="15" data-series="0%" tabindex="0" role="button" aria-label="800-token chunks, 0% overlap (0 tokens): recall@5 82.50%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 4000 context tokens per query, 20.6 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="589.59" cy="109.12" r="4.50" fill="#60a5fa" stroke="#101418" stroke-width="1.0"/>
+<title>800-token chunks, 0% overlap (0 tokens): recall@5 82.50%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 4000 context tokens per query, 20.6 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="16" data-series="10%" tabindex="0" role="button" aria-label="800-token chunks, 10% overlap (80 tokens): recall@5 82.69%, index multiplier 1.111x (1,111,111 tokens per 1M corpus), 4000 context tokens per query, 20.7 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="589.59" cy="104.62" r="6.83" fill="#fbbf24" stroke="#101418" stroke-width="1.0"/>
+<title>800-token chunks, 10% overlap (80 tokens): recall@5 82.69%, index multiplier 1.111x (1,111,111 tokens per 1M corpus), 4000 context tokens per query, 20.7 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="17" data-series="25%" tabindex="0" role="button" aria-label="800-token chunks, 25% overlap (200 tokens): recall@5 82.98%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 4000 context tokens per query, 20.7 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="589.59" cy="97.76" r="11.50" fill="#f472b6" stroke="#101418" stroke-width="1.0"/>
+<title>800-token chunks, 25% overlap (200 tokens): recall@5 82.98%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 4000 context tokens per query, 20.7 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="18" data-series="0%" tabindex="0" role="button" aria-label="1024-token chunks, 0% overlap (0 tokens): recall@5 80.81%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 5120 context tokens per query, 15.8 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="658.50" cy="149.10" r="4.50" fill="#60a5fa" stroke="#101418" stroke-width="1.0"/>
+<title>1024-token chunks, 0% overlap (0 tokens): recall@5 80.81%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 5120 context tokens per query, 15.8 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="19" data-series="10%" tabindex="0" role="button" aria-label="1024-token chunks, 10% overlap (102 tokens): recall@5 80.89%, index multiplier 1.111x (1,110,629 tokens per 1M corpus), 5120 context tokens per query, 15.8 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="658.50" cy="147.21" r="6.82" fill="#fbbf24" stroke="#101418" stroke-width="1.0"/>
+<title>1024-token chunks, 10% overlap (102 tokens): recall@5 80.89%, index multiplier 1.111x (1,110,629 tokens per 1M corpus), 5120 context tokens per query, 15.8 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="20" data-series="25%" tabindex="0" role="button" aria-label="1024-token chunks, 25% overlap (256 tokens): recall@5 81.01%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 5120 context tokens per query, 15.8 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="658.50" cy="144.37" r="11.50" fill="#f472b6" stroke="#101418" stroke-width="1.0"/>
+<title>1024-token chunks, 25% overlap (256 tokens): recall@5 81.01%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 5120 context tokens per query, 15.8 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="21" data-series="0%" tabindex="0" role="button" aria-label="2048-token chunks, 0% overlap (0 tokens): recall@5 71.60%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 10240 context tokens per query, 7.0 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="852.00" cy="367.03" r="4.50" fill="#60a5fa" stroke="#101418" stroke-width="1.0"/>
+<title>2048-token chunks, 0% overlap (0 tokens): recall@5 71.60%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 10240 context tokens per query, 7.0 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="22" data-series="10%" tabindex="0" role="button" aria-label="2048-token chunks, 10% overlap (205 tokens): recall@5 71.60%, index multiplier 1.111x (1,111,232 tokens per 1M corpus), 10240 context tokens per query, 7.0 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="852.00" cy="367.03" r="6.84" fill="#fbbf24" stroke="#101418" stroke-width="1.0"/>
+<title>2048-token chunks, 10% overlap (205 tokens): recall@5 71.60%, index multiplier 1.111x (1,111,232 tokens per 1M corpus), 10240 context tokens per query, 7.0 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt" data-i="23" data-series="25%" tabindex="0" role="button" aria-label="2048-token chunks, 25% overlap (512 tokens): recall@5 71.60%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 10240 context tokens per query, 7.0 recall points per 1k query tokens, dominated">
+<circle class="dot" cx="852.00" cy="367.03" r="11.50" fill="#f472b6" stroke="#101418" stroke-width="1.0"/>
+<title>2048-token chunks, 25% overlap (512 tokens): recall@5 71.60%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 10240 context tokens per query, 7.0 recall points per 1k query tokens, dominated</title>
+</g>
+<g class="pt is-pareto" data-i="0" data-series="0%" tabindex="0" role="button" aria-label="128-token chunks, 0% overlap (0 tokens): recall@5 68.57%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 640 context tokens per query, 107.1 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="78.00" cy="438.73" r="4.50" fill="#60a5fa" stroke="#4ade80" stroke-width="2.5"/>
+<title>128-token chunks, 0% overlap (0 tokens): recall@5 68.57%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 640 context tokens per query, 107.1 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="1" data-series="10%" tabindex="0" role="button" aria-label="128-token chunks, 10% overlap (13 tokens): recall@5 71.24%, index multiplier 1.113x (1,113,044 tokens per 1M corpus), 640 context tokens per query, 111.3 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="78.00" cy="375.55" r="6.87" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>128-token chunks, 10% overlap (13 tokens): recall@5 71.24%, index multiplier 1.113x (1,113,044 tokens per 1M corpus), 640 context tokens per query, 111.3 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="2" data-series="25%" tabindex="0" role="button" aria-label="128-token chunks, 25% overlap (32 tokens): recall@5 75.24%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 640 context tokens per query, 117.6 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="78.00" cy="280.90" r="11.50" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>128-token chunks, 25% overlap (32 tokens): recall@5 75.24%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 640 context tokens per query, 117.6 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="3" data-series="0%" tabindex="0" role="button" aria-label="200-token chunks, 0% overlap (0 tokens): recall@5 76.01%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 1000 context tokens per query, 76.0 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="202.59" cy="262.68" r="4.50" fill="#60a5fa" stroke="#4ade80" stroke-width="2.5"/>
+<title>200-token chunks, 0% overlap (0 tokens): recall@5 76.01%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 1000 context tokens per query, 76.0 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="4" data-series="10%" tabindex="0" role="button" aria-label="200-token chunks, 10% overlap (20 tokens): recall@5 78.02%, index multiplier 1.111x (1,111,111 tokens per 1M corpus), 1000 context tokens per query, 78.0 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="202.59" cy="215.12" r="6.83" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>200-token chunks, 10% overlap (20 tokens): recall@5 78.02%, index multiplier 1.111x (1,111,111 tokens per 1M corpus), 1000 context tokens per query, 78.0 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="5" data-series="25%" tabindex="0" role="button" aria-label="200-token chunks, 25% overlap (50 tokens): recall@5 81.05%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 1000 context tokens per query, 81.0 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="202.59" cy="143.43" r="11.50" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>200-token chunks, 25% overlap (50 tokens): recall@5 81.05%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 1000 context tokens per query, 81.0 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="6" data-series="0%" tabindex="0" role="button" aria-label="256-token chunks, 0% overlap (0 tokens): recall@5 79.06%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 1280 context tokens per query, 61.8 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="271.50" cy="190.51" r="4.50" fill="#60a5fa" stroke="#4ade80" stroke-width="2.5"/>
+<title>256-token chunks, 0% overlap (0 tokens): recall@5 79.06%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 1280 context tokens per query, 61.8 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="7" data-series="10%" tabindex="0" role="button" aria-label="256-token chunks, 10% overlap (26 tokens): recall@5 80.68%, index multiplier 1.113x (1,113,044 tokens per 1M corpus), 1280 context tokens per query, 63.0 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="271.50" cy="152.18" r="6.87" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>256-token chunks, 10% overlap (26 tokens): recall@5 80.68%, index multiplier 1.113x (1,113,044 tokens per 1M corpus), 1280 context tokens per query, 63.0 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="8" data-series="25%" tabindex="0" role="button" aria-label="256-token chunks, 25% overlap (64 tokens): recall@5 83.11%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 1280 context tokens per query, 64.9 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="271.50" cy="94.68" r="11.50" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>256-token chunks, 25% overlap (64 tokens): recall@5 83.11%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 1280 context tokens per query, 64.9 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="9" data-series="0%" tabindex="0" role="button" aria-label="400-token chunks, 0% overlap (0 tokens): recall@5 82.56%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 2000 context tokens per query, 41.3 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="396.09" cy="107.70" r="4.50" fill="#60a5fa" stroke="#4ade80" stroke-width="2.5"/>
+<title>400-token chunks, 0% overlap (0 tokens): recall@5 82.56%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 2000 context tokens per query, 41.3 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="10" data-series="10%" tabindex="0" role="button" aria-label="400-token chunks, 10% overlap (40 tokens): recall@5 83.48%, index multiplier 1.111x (1,111,111 tokens per 1M corpus), 2000 context tokens per query, 41.7 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="396.09" cy="85.93" r="6.83" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>400-token chunks, 10% overlap (40 tokens): recall@5 83.48%, index multiplier 1.111x (1,111,111 tokens per 1M corpus), 2000 context tokens per query, 41.7 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="11" data-series="25%" tabindex="0" role="button" aria-label="400-token chunks, 25% overlap (100 tokens): recall@5 84.86%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 2000 context tokens per query, 42.4 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="396.09" cy="53.27" r="11.50" fill="#f472b6" stroke="#4ade80" stroke-width="2.5"/>
+<title>400-token chunks, 25% overlap (100 tokens): recall@5 84.86%, index multiplier 1.333x (1,333,333 tokens per 1M corpus), 2000 context tokens per query, 42.4 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="12" data-series="0%" tabindex="0" role="button" aria-label="512-token chunks, 0% overlap (0 tokens): recall@5 83.32%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 2560 context tokens per query, 32.5 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="465.00" cy="89.71" r="4.50" fill="#60a5fa" stroke="#4ade80" stroke-width="2.5"/>
+<title>512-token chunks, 0% overlap (0 tokens): recall@5 83.32%, index multiplier 1.000x (1,000,000 tokens per 1M corpus), 2560 context tokens per query, 32.5 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+<g class="pt is-pareto" data-i="13" data-series="10%" tabindex="0" role="button" aria-label="512-token chunks, 10% overlap (51 tokens): recall@5 83.92%, index multiplier 1.111x (1,110,629 tokens per 1M corpus), 2560 context tokens per query, 32.8 recall points per 1k query tokens, on the Pareto frontier">
+<circle class="dot" cx="465.00" cy="75.52" r="6.82" fill="#fbbf24" stroke="#4ade80" stroke-width="2.5"/>
+<title>512-token chunks, 10% overlap (51 tokens): recall@5 83.92%, index multiplier 1.111x (1,110,629 tokens per 1M corpus), 2560 context tokens per query, 32.8 recall points per 1k query tokens, on the Pareto frontier</title>
+</g>
+</svg>
+</div>
+
+<h2>Disclosed synthetic sweep</h2>
+<div class="panel">
+<div class="tablewrap"><table>
+<thead><tr><th>chunk tok</th><th>overlap</th><th>ov tok</th>
+<th>recall@5 %</th><th>index mult</th><th>query tok</th>
+<th>recall / 1k query tok</th><th>frontier</th></tr></thead>
+<tbody>
+<tr><td>128</td><td>0%</td><td>0</td><td>68.57</td><td>1.000x</td><td>640</td><td>107.1</td><td>frontier</td></tr>
+<tr><td>128</td><td>10%</td><td>13</td><td>71.24</td><td>1.113x</td><td>640</td><td>111.3</td><td>frontier</td></tr>
+<tr><td>128</td><td>25%</td><td>32</td><td>75.24</td><td>1.333x</td><td>640</td><td>117.6</td><td>frontier</td></tr>
+<tr><td>200</td><td>0%</td><td>0</td><td>76.01</td><td>1.000x</td><td>1000</td><td>76.0</td><td>frontier</td></tr>
+<tr><td>200</td><td>10%</td><td>20</td><td>78.02</td><td>1.111x</td><td>1000</td><td>78.0</td><td>frontier</td></tr>
+<tr><td>200</td><td>25%</td><td>50</td><td>81.05</td><td>1.333x</td><td>1000</td><td>81.0</td><td>frontier</td></tr>
+<tr><td>256</td><td>0%</td><td>0</td><td>79.06</td><td>1.000x</td><td>1280</td><td>61.8</td><td>frontier</td></tr>
+<tr><td>256</td><td>10%</td><td>26</td><td>80.68</td><td>1.113x</td><td>1280</td><td>63.0</td><td>frontier</td></tr>
+<tr><td>256</td><td>25%</td><td>64</td><td>83.11</td><td>1.333x</td><td>1280</td><td>64.9</td><td>frontier</td></tr>
+<tr><td>400</td><td>0%</td><td>0</td><td>82.56</td><td>1.000x</td><td>2000</td><td>41.3</td><td>frontier</td></tr>
+<tr><td>400</td><td>10%</td><td>40</td><td>83.48</td><td>1.111x</td><td>2000</td><td>41.7</td><td>frontier</td></tr>
+<tr><td>400</td><td>25%</td><td>100</td><td>84.86</td><td>1.333x</td><td>2000</td><td>42.4</td><td>frontier</td></tr>
+<tr><td>512</td><td>0%</td><td>0</td><td>83.32</td><td>1.000x</td><td>2560</td><td>32.5</td><td>frontier</td></tr>
+<tr><td>512</td><td>10%</td><td>51</td><td>83.92</td><td>1.111x</td><td>2560</td><td>32.8</td><td>frontier</td></tr>
+<tr><td>512</td><td>25%</td><td>128</td><td>84.81</td><td>1.333x</td><td>2560</td><td>33.1</td><td>dominated</td></tr>
+<tr><td>800</td><td>0%</td><td>0</td><td>82.50</td><td>1.000x</td><td>4000</td><td>20.6</td><td>dominated</td></tr>
+<tr><td>800</td><td>10%</td><td>80</td><td>82.69</td><td>1.111x</td><td>4000</td><td>20.7</td><td>dominated</td></tr>
+<tr><td>800</td><td>25%</td><td>200</td><td>82.98</td><td>1.333x</td><td>4000</td><td>20.7</td><td>dominated</td></tr>
+<tr><td>1024</td><td>0%</td><td>0</td><td>80.81</td><td>1.000x</td><td>5120</td><td>15.8</td><td>dominated</td></tr>
+<tr><td>1024</td><td>10%</td><td>102</td><td>80.89</td><td>1.111x</td><td>5120</td><td>15.8</td><td>dominated</td></tr>
+<tr><td>1024</td><td>25%</td><td>256</td><td>81.01</td><td>1.333x</td><td>5120</td><td>15.8</td><td>dominated</td></tr>
+<tr><td>2048</td><td>0%</td><td>0</td><td>71.60</td><td>1.000x</td><td>10240</td><td>7.0</td><td>dominated</td></tr>
+<tr><td>2048</td><td>10%</td><td>205</td><td>71.60</td><td>1.111x</td><td>10240</td><td>7.0</td><td>dominated</td></tr>
+<tr><td>2048</td><td>25%</td><td>512</td><td>71.60</td><td>1.333x</td><td>10240</td><td>7.0</td><td>dominated</td></tr>
+</tbody>
+</table></div>
+<p class="lede">Anchors: cheapest <strong>128 tok @ 0%</strong>,
+best recall@5 <strong>400 tok @ 25%</strong>, best recall per
+1k query tokens <strong>128 tok @ 25%</strong>.
+Per-query context spans <strong>16.0x</strong> across
+the sweep; the index multiplier reaches
+<strong>1.3333x</strong> at 25% overlap. Recall peaks at
+an interior size for every series: 0% overlap peaks at <strong>512 tokens</strong> (83.32%); 10% overlap peaks at <strong>512 tokens</strong> (83.92%); 25% overlap peaks at <strong>400 tokens</strong> (84.86%).</p>
+</div>
+
+<h2>Why the curve has an interior peak</h2>
+<div class="panel">
+<p>Two opposite failures pull in opposite directions, so recall@5 is
+non-monotonic in chunk size:</p>
+<ul>
+<li><strong>Too small &rarr; fragmentation.</strong> An answer that straddles a
+cut is split across two chunks, and top-5 retrieval only sees one of
+them. The loss is largest at the small end and decays as
+<code>exp(-size / 256)</code>, because the straddled span is an
+absolute number of tokens.</li>
+<li><strong>Too large &rarr; dilution.</strong> A big chunk is embedded as one
+vector averaged over many topics, so the passage you actually need stops being
+the nearest neighbour. The penalty is quadratic in
+<code>log2(size / 512)</code>, which is why the x axis is drawn
+log2-spaced: equal horizontal distance is then equal ratio distance.</li>
+</ul>
+<p>Overlap attacks the FIRST failure only. It puts the straddled content back
+whole in a neighbouring chunk, so it buys recall at the small end and almost
+nothing at the large end — which is exactly why the overlap gain decays
+monotonically with size, and why paying for overlap never moves the recall
+optimum to a LARGER chunk: 0% overlap peaks at <strong>512 tokens</strong> (83.32%); 10% overlap peaks at <strong>512 tokens</strong> (83.92%); 25% overlap peaks at <strong>400 tokens</strong> (84.86%). The price is the second cost: each chunk
+advances by
+<code>size - overlap</code> tokens, so the index holds
+<code>size / (size - overlap)</code> copies of the corpus. That is a
+one-off embed-and-store cost, paid once per corpus, whereas
+<code>top_k &times; size</code> context tokens are paid on EVERY query. The
+cheapest point and the best-recall point are different points; the frontier
+between them is the decision.</p>
+</div>
+
+<h2>Is the interior peak an artifact of the formula?</h2>
+<div class="panel">
+<p>The interior peak is the load-bearing claim of this page, so it is checked
+against the shape parameters instead of asserted from one choice. Over
+<strong>750 combinations</strong> of dilution&nbsp;[2.0, 2.5, 3.1, 4.0, 5.0],
+boundary&nbsp;[3.0, 4.0, 5.0, 6.0, 7.0], gain&nbsp;[8.0, 9.0, 10.0, 11.0, 12.0, 13.0] and decay
+scale&nbsp;[128.0, 192.0, 256.0, 384.0, 512.0] tokens, the recall@5 argmax stayed at an INTERIOR
+chunk size in <strong>100.0%</strong> of them, and
+the optimum was non-increasing in overlap across every adjacent step in
+<strong>100.0%</strong> of them, while
+<strong>58.9%</strong> are non-DECREASING instead — the
+two are different laws, and a combination whose peak never moves satisfies both.</p>
+<div class="tablewrap"><table>
+<thead><tr><th>overlap</th><th>peak size (tokens)</th><th>combos</th></tr></thead>
+<tbody>
+<tr><td>0%</td><td>512</td><td>720</td></tr>
+<tr><td>0%</td><td>800</td><td>30</td></tr>
+<tr><td>10%</td><td>512</td><td>750</td></tr>
+<tr><td>25%</td><td>400</td><td>299</td></tr>
+<tr><td>25%</td><td>512</td><td>451</td></tr>
+</tbody>
+</table></div>
+<p class="lede">Reading: the interior peak is robust — not one combination in
+the grid puts it at an edge of the sweep, and not one combination lets overlap
+push the optimum to a LARGER chunk. Its exact position is NOT: at 0% overlap the
+peak is 512 tokens in 720 of 750 combinations. Treat the peak size
+as a range to measure on your own corpus, not a constant.</p>
+</div>
+
+
+<h2>Anchor table this shape is consistent with</h2>
+<div class="panel">
+<div class="tablewrap"><table>
+<thead><tr><th>splitter</th><th>size tok</th><th>overlap tok</th>
+<th>recall</th><th>IoU</th></tr></thead>
+<tbody>
+<tr><td>recursive</td><td>800</td><td>400</td><td>85.4%</td><td>1.5%</td></tr>
+<tr><td>token</td><td>800</td><td>400</td><td>87.9%</td><td>1.4%</td></tr>
+<tr><td>recursive</td><td>400</td><td>200</td><td>88.1%</td><td>3.3%</td></tr>
+<tr><td>recursive</td><td>400</td><td>0</td><td>89.5%</td><td>3.6%</td></tr>
+<tr><td>recursive</td><td>200</td><td>0</td><td>88.1%</td><td>6.9%</td></tr>
+</tbody>
+</table></div>
+<p class="lede">Published token-level retrieval study (five retrieved chunks,
+<code>text-embedding-3-large</code>). Read the direction, not the decimals:
+800/400 is the WORST recall row and 400/0 the BEST, so heavy overlap on large
+chunks lost to no overlap on smaller chunks. The sweep above is its own
+disclosed model; these rows are the reason for its shape, and they are cited
+rather than interpolated.</p>
+</div>
+
+<h2>What this does NOT claim</h2>
+<div class="panel">
+<ul>
+<li>No corpus was chunked for this page: the sweep is a fixed formula,
+byte-reproducible (two generations are sha256-identical).</li>
+<li>Recall@5 is top-5 retrieval recall over a disclosed synthetic
+question set; it is not a per-domain score and not a production number.
+<strong>top-5 is held FIXED across the whole sweep</strong>, so this is a
+fixed-K recall, not a fixed-token-budget recall: a 2,048-token chunk carries
+16x the context of a 128-token chunk for the same one slot. That is why
+<code>query_context_tokens</code> is printed beside it and why
+<code>recall_per_k_query_token</code> is the budget-normalised view — read the
+peak off the fixed-K curve, then check the cost column before believing it.</li>
+<li>Index tokens are a corpus-level embed-and-store count; they say nothing
+about vector-store latency, ANN index build time, or re-embedding on model
+change.</li>
+<li>Query context tokens count prompt tokens only: no system prompt, no
+generated answer, no price per token.</li>
+</ul>
+</div>
+
+<h2>Citations (live URLs, fetched via search_hub at authoring time)</h2>
+<ul>
+<li><a href="https://broadrouter.com/blog/rag-chunk-size-overlap/">RAG chunk size and overlap - retrieval and token cost (broadrouter)</a></li>
+<li><a href="https://redis.io/blog/rag-metrics/">RAG metrics: measure and improve your pipeline (Redis)</a></li>
+<li><a href="https://gigarag.com/blog/chunking-strategies-rag-benchmarked">Chunking strategies for RAG, benchmarked (gigarag)</a></li>
+<li><a href="https://en.wikipedia.org/wiki/Pareto_efficiency">Pareto efficiency (dominance definition)</a></li>
+</ul>
+
+<footer>Generated by <code>tools/rag_chunk_curve.py</code> - deterministic,
+offline, zero dependencies, no external resources. Schema
+<code>l3-portfolio/rag-chunk-curve/v1</code>.</footer>
+</main>
+<div id="rcc-tip" role="status" aria-live="polite" hidden></div>
+<script type="application/json" id="rcc-model">{"schema":"l3-portfolio/rag-chunk-curve/v1","synthetic":true,"top_k":5,"corpus_tokens":1000000,"axes":{"x":"chunk_size tokens (log2-spaced)","series":"overlap fraction","y":"recall_at5_pct (linear)","size":"index_token_multiplier (radius, monotone)","ring":"Pareto frontier over (index tokens, query tokens, recall@5)"},"model":{"peak_size_tokens":512.0,"r0_pct":84.0,"dilution":3.1,"boundary":5.0,"gain":11.0,"ov_scale_tokens":256.0,"ov_max":0.25},"chunk_sizes":[128,200,256,400,512,800,1024,2048],"overlaps":[0.0,0.1,0.25],"series":["0%","10%","25%"],"records":[{"chunk_size":128,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":68.57,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":640,"recall_per_k_query_token":107.1406,"pareto":true},{"chunk_size":128,"overlap_pct":10.0,"overlap_tokens":13,"series":"10%","recall_at5_pct":71.24,"index_token_multiplier":1.113,"index_tokens_per_mtok":1113043.5,"query_context_tokens":640,"recall_per_k_query_token":111.3125,"pareto":true},{"chunk_size":128,"overlap_pct":25.0,"overlap_tokens":32,"series":"25%","recall_at5_pct":75.24,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":640,"recall_per_k_query_token":117.5625,"pareto":true},{"chunk_size":200,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":76.01,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":1000,"recall_per_k_query_token":76.01,"pareto":true},{"chunk_size":200,"overlap_pct":10.0,"overlap_tokens":20,"series":"10%","recall_at5_pct":78.02,"index_token_multiplier":1.1111,"index_tokens_per_mtok":1111111.1,"query_context_tokens":1000,"recall_per_k_query_token":78.02,"pareto":true},{"chunk_size":200,"overlap_pct":25.0,"overlap_tokens":50,"series":"25%","recall_at5_pct":81.05,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":1000,"recall_per_k_query_token":81.05,"pareto":true},{"chunk_size":256,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":79.06,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":1280,"recall_per_k_query_token":61.7656,"pareto":true},{"chunk_size":256,"overlap_pct":10.0,"overlap_tokens":26,"series":"10%","recall_at5_pct":80.68,"index_token_multiplier":1.113,"index_tokens_per_mtok":1113043.5,"query_context_tokens":1280,"recall_per_k_query_token":63.0313,"pareto":true},{"chunk_size":256,"overlap_pct":25.0,"overlap_tokens":64,"series":"25%","recall_at5_pct":83.11,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":1280,"recall_per_k_query_token":64.9297,"pareto":true},{"chunk_size":400,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":82.56,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":2000,"recall_per_k_query_token":41.28,"pareto":true},{"chunk_size":400,"overlap_pct":10.0,"overlap_tokens":40,"series":"10%","recall_at5_pct":83.48,"index_token_multiplier":1.1111,"index_tokens_per_mtok":1111111.1,"query_context_tokens":2000,"recall_per_k_query_token":41.74,"pareto":true},{"chunk_size":400,"overlap_pct":25.0,"overlap_tokens":100,"series":"25%","recall_at5_pct":84.86,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":2000,"recall_per_k_query_token":42.43,"pareto":true},{"chunk_size":512,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":83.32,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":2560,"recall_per_k_query_token":32.5469,"pareto":true},{"chunk_size":512,"overlap_pct":10.0,"overlap_tokens":51,"series":"10%","recall_at5_pct":83.92,"index_token_multiplier":1.1106,"index_tokens_per_mtok":1110629.1,"query_context_tokens":2560,"recall_per_k_query_token":32.7812,"pareto":true},{"chunk_size":512,"overlap_pct":25.0,"overlap_tokens":128,"series":"25%","recall_at5_pct":84.81,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":2560,"recall_per_k_query_token":33.1289,"pareto":false},{"chunk_size":800,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":82.5,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":4000,"recall_per_k_query_token":20.625,"pareto":false},{"chunk_size":800,"overlap_pct":10.0,"overlap_tokens":80,"series":"10%","recall_at5_pct":82.69,"index_token_multiplier":1.1111,"index_tokens_per_mtok":1111111.1,"query_context_tokens":4000,"recall_per_k_query_token":20.6725,"pareto":false},{"chunk_size":800,"overlap_pct":25.0,"overlap_tokens":200,"series":"25%","recall_at5_pct":82.98,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":4000,"recall_per_k_query_token":20.745,"pareto":false},{"chunk_size":1024,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":80.81,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":5120,"recall_per_k_query_token":15.7832,"pareto":false},{"chunk_size":1024,"overlap_pct":10.0,"overlap_tokens":102,"series":"10%","recall_at5_pct":80.89,"index_token_multiplier":1.1106,"index_tokens_per_mtok":1110629.1,"query_context_tokens":5120,"recall_per_k_query_token":15.7988,"pareto":false},{"chunk_size":1024,"overlap_pct":25.0,"overlap_tokens":256,"series":"25%","recall_at5_pct":81.01,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":5120,"recall_per_k_query_token":15.8223,"pareto":false},{"chunk_size":2048,"overlap_pct":0.0,"overlap_tokens":0,"series":"0%","recall_at5_pct":71.6,"index_token_multiplier":1.0,"index_tokens_per_mtok":1000000.0,"query_context_tokens":10240,"recall_per_k_query_token":6.9922,"pareto":false},{"chunk_size":2048,"overlap_pct":10.0,"overlap_tokens":205,"series":"10%","recall_at5_pct":71.6,"index_token_multiplier":1.1112,"index_tokens_per_mtok":1111231.7,"query_context_tokens":10240,"recall_per_k_query_token":6.9922,"pareto":false},{"chunk_size":2048,"overlap_pct":25.0,"overlap_tokens":512,"series":"25%","recall_at5_pct":71.6,"index_token_multiplier":1.3333,"index_tokens_per_mtok":1333333.3,"query_context_tokens":10240,"recall_per_k_query_token":6.9922,"pareto":false}],"by_series":{"0%":[{"chunk_size":128,"recall_at5_pct":68.57},{"chunk_size":200,"recall_at5_pct":76.01},{"chunk_size":256,"recall_at5_pct":79.06},{"chunk_size":400,"recall_at5_pct":82.56},{"chunk_size":512,"recall_at5_pct":83.32},{"chunk_size":800,"recall_at5_pct":82.5},{"chunk_size":1024,"recall_at5_pct":80.81},{"chunk_size":2048,"recall_at5_pct":71.6}],"10%":[{"chunk_size":128,"recall_at5_pct":71.24},{"chunk_size":200,"recall_at5_pct":78.02},{"chunk_size":256,"recall_at5_pct":80.68},{"chunk_size":400,"recall_at5_pct":83.48},{"chunk_size":512,"recall_at5_pct":83.92},{"chunk_size":800,"recall_at5_pct":82.69},{"chunk_size":1024,"recall_at5_pct":80.89},{"chunk_size":2048,"recall_at5_pct":71.6}],"25%":[{"chunk_size":128,"recall_at5_pct":75.24},{"chunk_size":200,"recall_at5_pct":81.05},{"chunk_size":256,"recall_at5_pct":83.11},{"chunk_size":400,"recall_at5_pct":84.86},{"chunk_size":512,"recall_at5_pct":84.81},{"chunk_size":800,"recall_at5_pct":82.98},{"chunk_size":1024,"recall_at5_pct":81.01},{"chunk_size":2048,"recall_at5_pct":71.6}]},"peaks":{"0%":{"chunk_size":512,"recall_at5_pct":83.32},"10%":{"chunk_size":512,"recall_at5_pct":83.92},"25%":{"chunk_size":400,"recall_at5_pct":84.86}},"pareto":["128 tok @ 0%","200 tok @ 0%","256 tok @ 0%","400 tok @ 0%","512 tok @ 0%","512 tok @ 10%","200 tok @ 10%","400 tok @ 10%","128 tok @ 10%","256 tok @ 10%","128 tok @ 25%","200 tok @ 25%","256 tok @ 25%","400 tok @ 25%"],"anchors":{"n_points":24,"n_pareto":14,"cheapest":"128 tok @ 0%","best_recall":"400 tok @ 25%","best_recall_per_k_query_token":"128 tok @ 25%","recall_peak_interior":true,"recall_peak_never_moves_up_with_overlap":true,"query_token_spread_x":16.0,"index_multiplier_max":1.3333},"sensitivity":{"grid":{"dilution":[2.0,2.5,3.1,4.0,5.0],"boundary":[3.0,4.0,5.0,6.0,7.0],"gain":[8.0,9.0,10.0,11.0,12.0,13.0],"ov_scale":[128.0,192.0,256.0,384.0,512.0]},"n_combos":750,"interior_peak_frac":1.0,"peak_shifts_down_frac":1.0,"peak_rises_frac":0.5893,"peak_size_distribution":{"0%":{"512":720,"800":30},"10%":{"512":750},"25%":{"400":299,"512":451}}},"anchor_table":[{"splitter":"recursive","size_tokens":800,"overlap_tokens":400,"recall_pct":85.4,"iou_pct":1.5},{"splitter":"token","size_tokens":800,"overlap_tokens":400,"recall_pct":87.9,"iou_pct":1.4},{"splitter":"recursive","size_tokens":400,"overlap_tokens":200,"recall_pct":88.1,"iou_pct":3.3},{"splitter":"recursive","size_tokens":400,"overlap_tokens":0,"recall_pct":89.5,"iou_pct":3.6},{"splitter":"recursive","size_tokens":200,"overlap_tokens":0,"recall_pct":88.1,"iou_pct":6.9}]}</script>
+<script>
+(function () {
+  var model = JSON.parse(document.getElementById("rcc-model").textContent);
+  var recs = model.records;
+  var pts = Array.prototype.slice.call(document.querySelectorAll(".pt"));
+  var lns = Array.prototype.slice.call(document.querySelectorAll(".ln"));
+  var tip = document.getElementById("rcc-tip");
+  var count = document.getElementById("rcc-count");
+  var boxes = Array.prototype.slice.call(
+    document.querySelectorAll("input[data-series]"));
+
+  function dominates(a, b) {
+    return a.index_token_multiplier <= b.index_token_multiplier &&
+      a.query_context_tokens <= b.query_context_tokens &&
+      a.recall_at5_pct >= b.recall_at5_pct &&
+      (a.index_token_multiplier < b.index_token_multiplier ||
+       a.query_context_tokens < b.query_context_tokens ||
+       a.recall_at5_pct > b.recall_at5_pct);
+  }
+
+  function show(g) {
+    var r = recs[parseInt(g.getAttribute("data-i"), 10)];
+    tip.innerHTML = "<b>" + r.chunk_size + "-token chunks, " + r.series +
+      " overlap (" + r.overlap_tokens + " tokens)</b><br>" +
+      "recall@5 " + r.recall_at5_pct.toFixed(2) + "%<br>" +
+      "index " + r.index_token_multiplier.toFixed(3) + "x &middot; " +
+      r.index_tokens_per_mtok.toLocaleString() + " tok / 1M corpus<br>" +
+      r.query_context_tokens + " context tok per query &middot; " +
+      r.recall_per_k_query_token.toFixed(1) + " recall pts / 1k query tok<br>" +
+      (g.classList.contains("is-pareto") ? "Pareto frontier" : "dominated");
+    var box = g.getBoundingClientRect();
+    tip.hidden = false;
+    var left = window.scrollX + box.right + 10;
+    var top = window.scrollY + box.top - 8;
+    if (left + tip.offsetWidth > window.scrollX + document.documentElement.clientWidth) {
+      left = window.scrollX + box.left - tip.offsetWidth - 10;
+    }
+    tip.style.left = Math.max(8, left) + "px";
+    tip.style.top = Math.max(8, top) + "px";
+  }
+  function hide() { tip.hidden = true; }
+
+  function visible() {
+    return pts.filter(function (g) { return !g.hasAttribute("hidden"); });
+  }
+
+  function applyFilter() {
+    var on = {};
+    boxes.forEach(function (b) { on[b.getAttribute("data-series")] = b.checked; });
+    var shown = pts.filter(function (g) {
+      var keep = on[g.getAttribute("data-series")];
+      if (keep) { g.removeAttribute("hidden"); } else { g.setAttribute("hidden", "hidden"); }
+      return keep;
+    });
+    lns.forEach(function (l) {
+      if (on[l.getAttribute("data-series")]) { l.removeAttribute("hidden"); }
+      else { l.setAttribute("hidden", "hidden"); }
+    });
+    // frontier recomputed over the VISIBLE subset only
+    var vis = shown.map(function (g) {
+      return recs[parseInt(g.getAttribute("data-i"), 10)];
+    });
+    var nFront = 0;
+    shown.forEach(function (g, i) {
+      var dom = vis.some(function (o, j) { return j !== i && dominates(o, vis[i]); });
+      if (!dom) { nFront += 1; }
+      g.classList.toggle("is-pareto", !dom);
+      var dot = g.querySelector(".dot");
+      dot.setAttribute("stroke", dom ? "#101418" : "#4ade80");
+      dot.setAttribute("stroke-width", dom ? "1" : "2.5");
+      // keep the accessible name + <title> in step with the live verdict
+      var t = g.querySelector("title");
+      var cut = t.textContent.lastIndexOf(", ");
+      t.textContent = t.textContent.slice(0, cut + 2) +
+        (dom ? "dominated" : "on the Pareto frontier");
+      g.setAttribute("aria-label", t.textContent);
+    });
+    count.textContent = shown.length + " of " + recs.length +
+      " points shown, " + nFront + " on the frontier";
+    hide();
+  }
+
+  pts.forEach(function (g) {
+    g.addEventListener("focus", function () { show(g); });
+    g.addEventListener("blur", hide);
+    g.addEventListener("mouseenter", function () { show(g); });
+    g.addEventListener("mouseleave", hide);
+    g.addEventListener("keydown", function (ev) {
+      if (ev.key === "Escape") { hide(); return; }
+      var vis = visible();
+      var at = vis.indexOf(g);
+      if (at < 0) { return; }
+      var next = -1;
+      if (ev.key === "ArrowRight" || ev.key === "ArrowUp") { next = at + 1; }
+      else if (ev.key === "ArrowLeft" || ev.key === "ArrowDown") { next = at - 1; }
+      else if (ev.key === "Home") { next = 0; }
+      else if (ev.key === "End") { next = vis.length - 1; }
+      if (next < 0 || next >= vis.length) { return; }
+      ev.preventDefault();
+      vis[next].focus();
+    });
+  });
+  boxes.forEach(function (b) { b.addEventListener("change", applyFilter); });
+  applyFilter();
+})();
+</script>
+</body>
+</html>

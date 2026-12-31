@@ -1,0 +1,97 @@
+/* css_breakpoint_selector_coverage_example.css — mm2 W347 worked fixture.
+   BAD section fires B1+B2 errors and B3/B4/B5 advisories; every GOOD
+   counterpart below stays completely silent. Verify:
+     python3 tools/css_breakpoint_selector_coverage_cli.py \
+       --root tools --file css_breakpoint_selector_coverage_example.css
+   Expect rc2. Component map: .gallery->.panel-wide (B1), .nav->.sidebar
+   (B2), .card-row->.chip (seam/reuse), .hero->.footer (B4), .tile->.sheet
+   (excluded axes). */
+
+/* =========================== BAD =========================== */
+
+/* B1 — .gallery skips 599-900px (iPad mini 768 + iPad Air 834 inside the
+   hole) and never declares a base grid-template-columns. */
+@media (max-width: 599px) {
+  .gallery { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .gallery { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+/* B2 — max-width:600 and min-width:600 BOTH match at exactly 600px
+   (W3C MQ4 range context: inclusive bounds). Same specificity, so the
+   later rule wins and the earlier one is dead at the boundary. */
+@media (max-width: 600px) {
+  .nav { display: block; }
+}
+@media (min-width: 600px) {
+  .nav { display: flex; }
+}
+
+/* B3 — 12px seam under --min-gap-px (24): integer widths mostly covered,
+   but a 600.5px viewport (zoom / fractional DPR) matches neither band. */
+@media (max-width: 600px) {
+  .card-row { padding: 8px; }
+}
+@media (min-width: 612px) {
+  .card-row { padding: 24px; }
+}
+
+/* B4 — 817px solo hand-tuned edge: no ladder device near it, no other
+   breakpoint in the file within 16px, used by exactly one component. */
+@media (min-width: 817px) {
+  .hero { margin: 0 auto; }
+}
+
+/* B5 — non-width axes: these rows are EXCLUDED from B1-B4 and disclosed
+   as opaque_scope instead of being silently dropped. */
+@media (hover: hover) {
+  .tile { visibility: hidden; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile { overflow: hidden; }
+}
+
+/* ========================== GOOD ========================== */
+
+/* base rule fills every viewport; the two bands CONTAIN one another
+   (progressive override) -> no hole, no collision. */
+.panel-wide { grid-template-columns: 1fr; }
+@media (min-width: 600px) {
+  .panel-wide { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (min-width: 900px) {
+  .panel-wide { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* strict MQ4 range with a 1px offset kills the double-match at 600:
+   (width <= 599) and (width >= 600) partition the axis. Base rule means
+   even the 0.5px fractional gap cannot fall through unstyled. */
+.sidebar { position: static; }
+@media (width >= 600px) {
+  .sidebar { position: sticky; }
+}
+
+/* mirrored range syntax, inner band fully contained -> intentional
+   progressive override; endpoints 600/900/1200 all shared with other
+   component groups, so no solo breakpoint. */
+@media (600px <= width <= 1200px) {
+  .footer { gap: 1rem; }
+}
+@media (600px <= width <= 900px) {
+  .footer { gap: 2rem; }
+}
+
+/* overlapping bands carrying the IDENTICAL value -> silent reuse
+   (900/1200/600 endpoints shared with gallery/panel-wide/footer). */
+@media (max-width: 1200px) {
+  .chip { order: 2; }
+}
+@media (min-width: 600px) {
+  .chip { order: 2; }
+}
+
+/* print never matches a screen viewport -> excluded, no finding. */
+@media print {
+  .sheet { display: none; }
+}

@@ -1,0 +1,110 @@
+# Case-study readability cards (W177)
+
+- root: `site` glob `case-studies/*.html` — 6 pages
+- wpm 200, long-sentence threshold > 40 words, reading cap 15 min
+- findings 89  advisories 1  by_law {'R1': 89, 'A1': 1}
+
+| page | words | read | sentences | avg w/s | longest | h1/h2/h3 |
+|---|---|---|---|---|---|---|
+| `case-studies/qwen4-3toad-mtp-cache-agent914.html` | 3861 | 20m | 80 | 48.3 | 511 | 1/10/1 |
+| `case-studies/rdna4-moe-speculative-inference-failover.html` | 2330 | 12m | 31 | 75.2 | 753 | 1/10/2 |
+| `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` | 1189 | 6m | 27 | 44.0 | 148 | 1/8/1 |
+| `case-studies/streaming-voice-vision-taint-a11y-verification.html` | 2509 | 13m | 37 | 67.8 | 380 | 1/11/1 |
+| `case-studies/unified-kv-vulkan-inference-recovery.html` | 1708 | 9m | 33 | 51.8 | 340 | 1/9/2 |
+| `case-studies/zero-flicker-viseme-motion-graph-avatar.html` | 2760 | 14m | 48 | 57.5 | 401 | 1/11/2 |
+
+## Findings
+
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #0 (119 words): "Skip to main content Jonathon Henderson, PhD Case Studies Pr…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #1 (54 words): "The same pool is graded by a computer-use regression that mo…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #3 (76 words): "MTP draft acceptance 43.61% pool mean, 24 live samples Prefi…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #5 (68 words): "Local pool architecture measured 2026-12-05 (benchmark) and …"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #7 (100 words): "File: media/videos/qwen4-3toad-mtp-cache-agent914-30s.mp4 0:…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #8 (61 words): "Pillar 1 — MTP Speculative Decoding on a Local 3-Node Pool T…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #13 (261 words): "MTP / Speculative Decoding Axis Benchmark Harness (2026-12-0…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #16 (48 words): "The prefix cache is 2,560 MiB per node with prefix_resume: n…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #18 (162 words): "Cache / KV Accounting Axis Measured Value Source Pool prefix…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #22 (63 words): "Computer-use regression methodology, measured across 22 date…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #24 (78 words): "Pillar 3 — Evaluation Methodology: Three Scored Metrics, Nev…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #25 (46 words): "The gates are fixed thresholds: click floor 0.55 , click tar…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #29 (61 words): "The runner's audit comment records the intended blast radius…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #30 (42 words): "Leak 2 (waves 25–27): a later the rung-0 rescue path re-intr…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #34 (511 words): "Wave (date) · metric Rows / node Click accuracy (A/B/C) Sche…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #37 (66 words): "Third, the honest post-fix raw-model number is stable in a n…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #40 (59 words): "The same pool also runs a long-horizon consensus sweep over …"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #42 (60 words): "Its service layer runs four verbs — cycle , nudge , opener ,…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #44 (340 words): "Agent914 Architecture Axis Measured / Declared Value Source …"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #50 (112 words): "Input Default (measured) Range Nodes in pool 3 1–3 Streams p…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #66 (68 words): "Source Artifacts (read-only, not published): 3-node Qwen4 be…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #68 (45 words): "On-Site Practice & Templates: Template 05 (OWASP Agentic Red…"
+- R1 `case-studies/qwen4-3toad-mtp-cache-agent914.html` sentence #79 (78 words): "What it does re-run is the page's own structural gate and th…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #0 (374 words): "Skip to main content JH · AI Evaluation ← All case studies P…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #3 (106 words): "File: media/videos/rdna4-moe-speculative-inference-failover-…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #4 (70 words): "Context — Why Naive ROCm MoE Serving Livelocks 15 GiB Host N…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #6 (50 words): "Pinning 19.8 GiB on a 15.49 GiB host triggers immediate kern…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #7 (66 words): "Methodology — NVMe PLE Disk-Tier + 160K×6 KV Geometry + 28-S…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #9 (66 words): "NVMe-Backed PLE Disk Tier ( ngram-placement: disk ): Moves c…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #10 (71 words): "160K×6 KV Geometry Packing ( 18 Simultaneous 160K Streams / …"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #11 (71 words): "28-Slot Gated-DeltaNet Linear-State Prefix Cache ( 10.7× Tur…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #13 (753 words): "Measured Results — KV Geometry, Prefix-Cache & In-VRAM Visio…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #14 (101 words): "PLE Table Placement ngram-placement disk (970 MiB RAM) Specu…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #15 (46 words): "Try the Live CS 22 VRAM & Host-RAM Placement Calculator Mode…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #16 (45 words): "What This Study Does NOT Claim Not a Dense-Model Substitutio…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #20 (62 words): "Related Case Studies & On-Site Practice: CS 21 (Unified-KV V…"
+- R1 `case-studies/rdna4-moe-speculative-inference-failover.html` sentence #30 (74 words): "What it does re-run is the page's own structural gate and th…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #0 (132 words): "Skip to main content Jonathon Henderson, PhD Case Studies Pr…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #1 (93 words): "DiT Video Synthesis 37.05 FPS 647.7 ms steady / 672.7 ms 1st…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #5 (90 words): "File: media/videos/realtime-multimodal-agent-chat-and-fleet-…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #6 (51 words): "Pillar 1 — Mixed-Precision Whisper Stabilization (FP16 + FP3…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #9 (44 words): "Pillar 2 — Dedicated 32 GB GPU 4-Step DiT Video Pipeline A d…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #11 (148 words): "Pipeline Stage Baseline Bottleneck Isolated Architecture Mea…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #13 (77 words): "STT Path (ms) TTS TTFA (ms) First Video Chunk (ms) End-to-En…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #16 (112 words): "Artifacts & Cross-Links Markdown Write-up: case-studies/case…"
+- R1 `case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html` sentence #26 (78 words): "What it does re-run is the page's own structural gate and th…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #0 (326 words): "Skip to main content JH · AI Evaluation ← All case studies P…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #3 (116 words): "File: media/videos/streaming-voice-vision-taint-a11y-verific…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #4 (100 words): "Context — Three Silent Production Bottlenecks Across Voice, …"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #9 (47 words): "SessionTaintGuard ( SessionTaintTracker ) Cross-Node Consens…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #11 (64 words): "Self-Falsified Multi-Viewport A11y & CSS Cascade Probes: Aud…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #12 (49 words): "Pillar 1 — Audio Streaming Optimization ( FISH_STREAM=1 ) Au…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #13 (44 words): "We benchmarked chunked HTTP, WebSocket TTS ( 213–237 ms warm…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #14 (299 words): "Voice / ASR Surface Baseline / Rejected Alternative Measured…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #16 (252 words): "Vision Injection Gate Axis W14 Token-Set Baseline W16 Harden…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #18 (380 words): "Verification Wave Silent Failure / Harness Bug Exposed Fix A…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #19 (111 words): "Audio Streaming (FISH_STREAM=1) Vision SessionTaintGuard (3 …"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #25 (68 words): "Related Case Studies & Surfaces: 15-Second Recruiter TL;DR &…"
+- R1 `case-studies/streaming-voice-vision-taint-a11y-verification.html` sentence #36 (74 words): "What it does re-run is the page's own structural gate and th…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #0 (215 words): "Skip to main content JH · AI Evaluation ← All case studies P…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #1 (111 words): "File: media/videos/unified-kv-vulkan-inference-recovery-30s.…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #4 (43 words): "Any realistic repository diff, evaluation rubric, or multi-t…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #5 (53 words): "Worse, naive attempts to brute-force larger static per-slot …"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #6 (41 words): "Methodology — Unified-KV Pooling + Swap-Wedge Auto-Recovery …"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #7 (71 words): "We replaced static per-slot KV partitioning with Unified-KV …"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #12 (340 words): "Measured Results — Before vs After (2026-12-04 Live Telemetr…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #13 (114 words): "1× 128k Deep Repo Diff 4× 36k Research Sweep 8× 24k Parallel…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #14 (48 words): "Try the Live CS 21 Interactive Router Simulator Adjust promp…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #21 (60 words): "Related Case Studies & On-Site Practice: CS 14 (Multi-Provid…"
+- R1 `case-studies/unified-kv-vulkan-inference-recovery.html` sentence #32 (70 words): "What it does re-run is the page's own structural gate and th…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #0 (298 words): "Skip to main content JH · AI Evaluation ← All case studies P…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #1 (106 words): "File: media/videos/zero-flicker-viseme-motion-graph-avatar-3…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #4 (59 words): "That naive design fails in three measurable ways: (1) mutati…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #5 (54 words): "Methodology — Neutral-Anchor Motion Graph + DP Beam Search +…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #7 (47 words): "Clips with anchor_lock_score ≥ 85.0 ( MSE ≤ 18.0 ) earn invi…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #8 (50 words): "Dynamic-Programming Duration & Viseme Beam Search ( ±0.25s )…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #12 (401 words): "Measured Results — Naive React Remount vs Dual-Buffer Motion…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #16 (400 words): "Act 6 Metric Unguarded / Lexical Baseline Measured (Act 6 Gu…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #17 (75 words): "Verified across an 8 -clip reply ( 10.08 s audio, 650 face-m…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #18 (47 words): "Content-Affinity Beam Search & Non-Adjacent Reuse Penalty: A…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #19 (43 words): "Replaced pre-fix 04,65,04,65 alternation ( 0.00–0.11 affinit…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #20 (45 words): "Interactive Viseme Motion-Graph & Wave 7 Verification Explor…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #21 (103 words): "Dual-Buffer & Prosody V2 9/9 Mid-Clause Barge-In 12-Subject …"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #22 (41 words): "Try the Live CS 23 Viseme Motion-Graph & Beam-Search Sandbox…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #26 (46 words): "V2 Remediation: The initial Act 6 V1 fused prosody matcher m…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #31 (54 words): "Wave 7 Audit Boundaries (Identity Drift & Deterministic Barg…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #33 (59 words): "Phrase-Bank Vocabulary Ceiling (2026-12-09 Beam Audit): Acro…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #36 (60 words): "Related Case Studies & On-Site Practice: CS 12 (Multimodal T…"
+- R1 `case-studies/zero-flicker-viseme-motion-graph-avatar.html` sentence #47 (74 words): "What it does re-run is the page's own structural gate and th…"
+
+## Advisories (rc-independent)
+
+- A1 `case-studies/qwen4-3toad-mtp-cache-agent914.html`: 20m read > 15m cap — explainer/deep-dive split candidate

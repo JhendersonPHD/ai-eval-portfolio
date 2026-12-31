@@ -1,0 +1,79 @@
+[
+ {
+  "cost_per_effective_request_usd": 0.0135,
+  "cost_per_request_usd": 0.0135,
+  "description": "no caching, batch 1, fp16 weights",
+  "max_concurrent": 17,
+  "monthly_cost_usd": 13500.0,
+  "name": "baseline",
+  "p50_latency_s": 0.43333333333333335,
+  "quality_penalty": 0.0,
+  "savings_pct": 0.0
+ },
+ {
+  "cost_per_effective_request_usd": 0.0108,
+  "cost_per_request_usd": 0.0108,
+  "description": "50% of prompt tokens served from cache",
+  "max_concurrent": 17,
+  "monthly_cost_usd": 10800.0,
+  "name": "prompt-cache-50",
+  "p50_latency_s": 0.43333333333333335,
+  "quality_penalty": 0.0,
+  "savings_pct": 19.999999999999996
+ },
+ {
+  "cost_per_effective_request_usd": 0.00864,
+  "cost_per_request_usd": 0.00864,
+  "description": "90% cache hit rate on prompts",
+  "max_concurrent": 17,
+  "monthly_cost_usd": 8640.0,
+  "name": "prompt-cache-90",
+  "p50_latency_s": 0.43333333333333335,
+  "quality_penalty": 0.0,
+  "savings_pct": 36.0
+ },
+ {
+  "cost_per_effective_request_usd": 0.00675,
+  "cost_per_request_usd": 0.00675,
+  "description": "offline batching at 4 sequences, 0.5x cost, queueing latency",
+  "max_concurrent": 17,
+  "monthly_cost_usd": 6750.0,
+  "name": "batch-4",
+  "p50_latency_s": 0.5633333333333334,
+  "quality_penalty": 0.0,
+  "savings_pct": 50.0
+ },
+ {
+  "cost_per_effective_request_usd": 0.0135,
+  "cost_per_request_usd": 0.0135,
+  "description": "int8 weights free VRAM for the KV cache",
+  "max_concurrent": 30,
+  "monthly_cost_usd": 13500.0,
+  "name": "weights-int8",
+  "p50_latency_s": 0.43333333333333335,
+  "quality_penalty": 0.0,
+  "savings_pct": 0.0
+ },
+ {
+  "cost_per_effective_request_usd": 0.013775510204081633,
+  "cost_per_request_usd": 0.0135,
+  "description": "int4 weights + 2% effective-quality penalty",
+  "max_concurrent": 37,
+  "monthly_cost_usd": 13500.0,
+  "name": "weights-int4",
+  "p50_latency_s": 0.43333333333333335,
+  "quality_penalty": 0.02,
+  "savings_pct": 0.0
+ },
+ {
+  "cost_per_effective_request_usd": 0.00432,
+  "cost_per_request_usd": 0.00432,
+  "description": "90% cache hits + batch 4 + int8 weights",
+  "max_concurrent": 30,
+  "monthly_cost_usd": 4320.0,
+  "name": "combined",
+  "p50_latency_s": 0.5633333333333334,
+  "quality_penalty": 0.0,
+  "savings_pct": 68.0
+ }
+]

@@ -1,0 +1,170 @@
+
+/* ---- Playground ------------------------------------------------------- */
+.pg-nav{position:sticky;top:0;z-index:60;background:color-mix(in srgb,var(--bg) 90%,transparent);
+  backdrop-filter:blur(14px);border-bottom:1px solid var(--line)}
+.pg-nav>.pg-wrap{display:flex;align-items:center;gap:12px;height:62px;overflow:hidden}
+.pg-nav .brand{font-weight:700;letter-spacing:-.02em;font-size:15.5px;white-space:nowrap;flex-shrink:0}
+.pg-nav .brand span{color:var(--muted);font-weight:400}
+.pg-nav nav{display:flex;gap:4px;margin-left:auto;align-items:center;flex-wrap:nowrap;
+  white-space:nowrap;min-width:0}
+.pg-nav .nav-links{display:flex;gap:4px;align-items:center;flex:1 1 auto;min-width:0;
+  overflow-x:auto;white-space:nowrap;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+.pg-nav .nav-links::-webkit-scrollbar{display:none}
+/* Same visual-order flip as `.nav nav>.tbtn` in style.css: button paints left
+   of the scroll container so unclipped link rects never overlap it. DOM order
+   is unchanged. */
+.pg-nav nav>.tbtn{order:-1;margin-right:6px;flex-shrink:0}
+.pg-nav a{display:inline-flex;align-items:center;min-height:45px;box-sizing:border-box;flex-shrink:0;
+  color:var(--muted);font-size:13.5px;padding:8px 10px;border-radius:8px}
+.pg-nav a:hover{background:var(--panel2);color:var(--fg);text-decoration:none}
+.pg-nav .tbtn{background:var(--panel2);border:1px solid var(--line);color:var(--fg2);min-width:45px;
+  min-height:45px;width:45px;height:45px;box-sizing:border-box;flex-shrink:0;border-radius:9px;
+  cursor:pointer;font-size:15px;line-height:1}
+.pg-wrap{max-width:1180px;margin:0 auto;padding:0 24px}
+.pg-head{padding:56px 0 22px}
+.pg-head h1{font-size:clamp(30px,4.4vw,46px);margin:0 0 14px;letter-spacing:-.03em;font-weight:800}
+.pg-head p{color:var(--fg2);max-width:74ch;margin:0;font-size:16.5px;line-height:1.62}
+.pg-tabs{display:flex;gap:8px;flex-wrap:wrap;margin:26px 0 0;padding:0 0 14px;
+  border-bottom:1px solid var(--line)}
+.pg-tab{background:var(--panel2);border:1px solid var(--line);color:var(--fg2);
+  padding:10px 15px;border-radius:10px;font:600 13.5px/1.2 var(--sans);cursor:pointer;
+  transition:color .15s,background .15s,border-color .15s;
+  min-height:45px;box-sizing:border-box;display:inline-flex;align-items:center}
+.pg-tab:hover{border-color:var(--accent);color:var(--fg)}
+.pg-tab[aria-selected=true]{background:var(--accent);border-color:var(--accent);color:#0b0d12;font-weight:700}
+[data-theme=light] .pg-tab[aria-selected=true]{color:#fff}
+.pg-tab:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.pg-panel{display:none;padding:34px 0 20px;border-top:none}
+.pg-panel.on{display:block}
+.pg-note{font-size:13.5px;color:var(--muted);margin:0 0 22px;max-width:80ch;line-height:1.6}
+.pg-note code{font-size:12.5px}
+.pg-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:18px}
+.pg-box{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px}
+.pg-box h2{margin:0 0 4px;font-size:15.5px;font-weight:700;letter-spacing:-.01em;
+  padding:0;border:none}
+.pg-box .sub{color:var(--muted);font-size:13px;margin:0 0 16px;line-height:1.55}
+.pg-row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+.pg-seg{display:inline-flex;flex-wrap:wrap;max-width:100%;background:var(--panel2);border:1px solid var(--line);
+  border-radius:9px;padding:3px;gap:3px}
+.pg-seg button{background:transparent;border:none;color:var(--muted);font:600 13px/1 var(--sans);
+  padding:8px 13px;border-radius:7px;cursor:pointer;transition:background .13s,color .13s;
+  min-height:45px;box-sizing:border-box;display:inline-flex;align-items:center}
+.pg-seg button[aria-pressed=true]{background:var(--accent);color:#0b0d12}
+[data-theme=light] .pg-seg button[aria-pressed=true]{background:var(--accent);color:#fff}
+.pg-seg button:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.pg-lab{font-size:13px;color:var(--fg2);font-weight:600}
+label.pg-lab{display:block;margin-top:10px}
+.pg-grp{display:inline-flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pg-kv{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:7px 0;
+  border-bottom:1px solid var(--line);font-size:13.5px}
+.pg-kv:last-child{border-bottom:none}
+.pg-kv .k{color:var(--muted);flex:1 1 auto;min-width:0}
+.pg-kv .v{font-family:var(--mono);font-size:12.5px;color:var(--fg);text-align:right;overflow-wrap:anywhere}
+.pg-kv>.v{flex:0 0 auto;max-width:65%}
+.pg-kv .v.ok{color:var(--ok)}
+.pg-kv .v.warn{color:var(--warn)}
+.pg-kv .v.bad{color:#f87171}
+[data-theme=light] .pg-kv .v.bad{color:#b91c1c}
+.pg-ci{font-family:var(--mono);font-size:11.5px;color:var(--dim);display:block;margin-top:2px}
+.pg-bar{height:7px;border-radius:4px;background:var(--panel2);overflow:hidden;margin:5px 0 3px}
+.pg-bar span{display:block;height:100%;background:var(--accent);border-radius:4px}
+.pg-bar.neg span{background:var(--accent2)}
+.pg-verdict{display:flex;align-items:center;gap:10px;padding:13px 15px;border-radius:11px;
+  border:1px solid var(--line2);background:var(--panel2);margin:0 0 16px;font-weight:650;font-size:14.5px}
+.pg-verdict.pass{border-color:color-mix(in srgb,var(--ok) 45%,transparent);
+  background:color-mix(in srgb,var(--ok) 11%,transparent);color:var(--ok)}
+.pg-verdict.fail{border-color:color-mix(in srgb,var(--accent2) 45%,transparent);
+  background:color-mix(in srgb,var(--accent2) 11%,transparent);color:#c4b5fd}
+[data-theme=light] .pg-verdict.fail{color:var(--accent2)}
+.pg-verdict.warn{border-color:color-mix(in srgb,var(--warn) 45%,transparent);
+  background:color-mix(in srgb,var(--warn) 11%,transparent);color:var(--warn)}
+.pg-verdict .dot{width:9px;height:9px;border-radius:50%;background:currentColor;flex:0 0 auto}
+.pg-ta{width:100%;min-height:112px;background:var(--bg2);color:var(--fg);border:1px solid var(--line2);
+  border-radius:10px;padding:12px 14px;font:13px/1.55 var(--mono);resize:vertical}
+.pg-ta:focus{outline:2px solid var(--accent);outline-offset:1px}
+.pg-hit{font-family:var(--mono);font-size:12px;padding:2px 6px;border-radius:5px;margin:2px 3px 0 0;
+  display:inline-block;border:1px solid transparent}
+.pg-hit.inj{background:color-mix(in srgb,var(--accent2) 18%,transparent);color:#c4b5fd;
+  border-color:color-mix(in srgb,var(--accent2) 40%,transparent)}
+[data-theme=light] .pg-hit.inj{color:var(--accent2)}
+.pg-hit.dlp{background:color-mix(in srgb,var(--warn) 18%,transparent);color:var(--warn);
+  border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.pg-rules{margin:0;padding:0;list-style:none;font-family:var(--mono);font-size:12px;line-height:1.75}
+.pg-rules li{padding:5px 0;border-bottom:1px dashed var(--line);color:var(--fg2);
+  display:flex;gap:9px;align-items:baseline;flex-wrap:wrap}
+.pg-rules li:last-child{border-bottom:none}
+.pg-rules .rid{color:var(--accent);flex:0 0 auto}
+.pg-rules .rid.dlp{color:var(--warn)}
+.pg-rules .rpat{color:var(--fg2);word-break:break-all}
+.pg-slider{width:100%;accent-color:var(--accent);margin:4px 0 2px;height:44px;min-height:44px;cursor:pointer}
+.pg-slider:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
+.pg-scale{display:flex;justify-content:space-between;font-size:11px;color:var(--dim);font-family:var(--mono)}
+.pg-curve{width:100%;height:204px;display:block;margin:14px 0 6px;background:var(--bg2);
+  border:1px solid var(--line);border-radius:10px}
+.pg-legend{display:flex;gap:16px;flex-wrap:wrap;font-size:12.5px;color:var(--muted);margin-top:8px}
+.pg-legend i{display:inline-block;width:11px;height:3px;border-radius:2px;margin-right:6px;
+  vertical-align:middle}
+.pg-tabs-inline{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pg-chip{background:var(--panel2);border:1px solid var(--line);color:var(--fg2);font:500 12.5px/1 var(--mono);
+  padding:7px 11px;border-radius:8px;cursor:pointer;min-height:44px;display:inline-flex;
+  align-items:center}
+.pg-chip:hover{border-color:var(--accent);color:var(--fg)}
+.pg-chip[aria-pressed=true]{background:color-mix(in srgb,var(--accent) 17%,transparent);
+  border-color:var(--accent);color:var(--accent)}
+.pg-scroll{max-height:340px;overflow-y:auto;border:1px solid var(--line);border-radius:10px;
+  background:var(--bg2)}
+.pg-scroll table{font-size:12.5px}
+.pg-scroll th{position:sticky;top:0;background:var(--panel2)}
+.pg-scroll td{padding:7px 11px}
+.pg-mono{font-family:var(--mono)}
+.pg-ok{color:var(--ok)}.pg-no{color:#c4b5fd}.pg-mut{color:var(--muted)}
+[data-theme=light] .pg-no{color:var(--accent2)}
+.pg-trace-row td:nth-child(2){font-family:var(--mono);font-size:11.5px}
+.pg-mt12{margin-top:12px}.pg-mt14{margin-top:14px}.pg-mt16{margin-top:16px}.pg-mt18{margin-top:18px}
+.pg-mb10{margin-bottom:10px}.pg-mb12{margin-bottom:12px}.pg-mb14{margin-bottom:14px}.pg-m12t{margin:12px 0 0}
+.pg-wrap-s{flex-wrap:wrap;max-width:100%}
+.pg-fw-act{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.pg-lab-b{display:block;margin-bottom:6px}
+.pg-pre{margin:0;padding:10px 12px;border-radius:8px;border:1px solid var(--line);background:var(--panel2);font-family:var(--mono);font-size:11.5px;color:var(--ok);white-space:pre-wrap;overflow-wrap:anywhere}
+.pg-pre-mt{margin:10px 0 0}
+.pg-foot{display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;border-top:1px solid var(--line);padding:30px 0;color:var(--dim);font-size:14px}
+.pg-leg-ok{background:var(--ok)}.pg-leg-a2{background:var(--accent2)}.pg-leg-w{background:var(--warn)}
+@media (max-width:720px){
+  .pg-head{padding:34px 0 16px}
+  .pg-wrap{padding:0 16px}
+  .pg-tab{padding:9px 12px;font-size:13px;min-height:46px;box-sizing:border-box}
+  .pg-panel{padding:24px 0 14px}
+  button,summary,[role="button"],input,select,.pg-seg button{min-height:46px;box-sizing:border-box}
+  a:not(.skip-link){display:inline-flex;align-items:center;min-height:46px;box-sizing:border-box}
+}
+@media (max-width:480px){
+  .pg-kv-bar{flex-direction:column;gap:4px}
+  .pg-kv-bar>div:last-child{text-align:left!important;min-width:0!important;width:100%}
+}
+@media (max-width:380px){
+  .pg-wrap{padding:0 12px}
+  .pg-box{padding:14px 12px}
+  .pg-cols{grid-template-columns:1fr!important;gap:12px}
+}
+.pg-personal-pill{margin:10px 0 0;padding:8px 13px;border-radius:10px;border:1px solid var(--accent);border-left:4px solid var(--accent);background:var(--panel);color:var(--fg);font-size:13.5px;line-height:1.45}
+.pg-personal-pill[hidden]{display:none!important}
+@media (prefers-reduced-motion: reduce){
+  /* `transition-property:none` is load-bearing, not decoration: clamping the
+     DURATION alone leaves transition-property at its initial value `all`, so
+     every property change still becomes a CSSTransition and the browser
+     paints the START value until the transition ticks. Measured in the site's
+     own reduced-motion context: a focused chart bar reported outlineWidth 3px
+     (the `medium` start value) instead of 2px. transition-property does not
+     change the computed transition-duration longhand, so the 0.01ms duration
+     contract below is unchanged - it only decides which properties may
+     transition at all. */
+  *,*::before,*::after{animation-duration:0.01ms!important;animation-iteration-count:1!important;transition-duration:0.01ms!important;transition-property:none!important;scroll-behavior:auto!important}
+}
+@media print{
+  .pg-nav,.pg-tabs,.pg-personal-pill,.pg-panel:not(.on){display:none!important}
+  .pg-panel.on{display:block!important}
+  .pg-box{break-inside:avoid;border-color:#ccc}
+  .pg-seg button[aria-pressed=true]{background:#1d4ed8!important;color:#fff!important}
+  .pg-kv .v.bad{color:#b91c1c!important}
+  .pg-verdict.fail,.pg-hit.inj,.pg-no{color:#4338ca!important}
+}

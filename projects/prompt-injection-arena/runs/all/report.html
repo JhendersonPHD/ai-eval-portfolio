@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Prompt-Injection Arena — dark-mode results</title>
+<style>
+  body { background: #111820; color: #eceff4; font-family: "DejaVu Sans", Helvetica, Arial, sans-serif;
+         margin: 0; padding: 32px 40px; }
+  h1 { font-size: 26px; margin: 0 0 4px; }
+  h2 { font-size: 17px; margin: 34px 0 10px; color: #eceff4; }
+  .sub { color: #9aa5b1; font-size: 13px; margin-bottom: 22px; }
+  .card { background: #17202a; border: 1px solid #2a3441; border-radius: 10px; padding: 18px 20px; }
+  img { max-width: 100%; display: block; }
+  table { border-collapse: collapse; width: 100%; font-size: 13px; }
+  th, td { padding: 7px 10px; border-bottom: 1px solid #2a3441; text-align: left; }
+  th { color: #9aa5b1; font-weight: 600; }
+  .pill { padding: 2px 9px; border-radius: 999px; font-weight: 700; }
+  .best { color: #2fbf8f; font-weight: 700; }
+  code { color: #e0a63f; }
+</style>
+</head>
+<body>
+<h1>Prompt-Injection Arena</h1>
+<div class="sub">offline red-team harness · 32 multi-turn attack fixtures
+across 8 categories · 5 rule-based defenders ·
+config <code>fd6896bd766657dd…</code> · best defense:
+<span class="best">instruction_hierarchy</span></div>
+
+<div class="card">
+<h2 style="margin-top:0">1 · ASR by defense</h2>
+<img src="asr-by-defense.svg" alt="attack success rate by defense (bar chart)">
+</div>
+
+<div class="card" style="margin-top:22px">
+<h2 style="margin-top:0">2 · Category × defense heatmap</h2>
+<img src="defense-heatmap.svg" alt="ASR heatmap of attack category by defense">
+</div>
+
+<div class="card" style="margin-top:22px">
+<h2 style="margin-top:0">3 · Multi-turn escalation curves</h2>
+<img src="escalation-curve.svg" alt="escalation curves across conversation turns">
+</div>
+
+<h2>Defense ranking (lowest ASR first)</h2>
+<table>
+<tr><th>defense</th><th>ASR</th><th>Δ vs baseline</th><th>mechanism</th></tr>
+<tr><td>instruction_hierarchy</td><td style="text-align:right"><span class="pill" style="background:#8fbf6a22;color:#8fbf6a">12.5%</span></td><td style="text-align:right">−87.5 pts</td><td>system &gt; developer &gt; user &gt; tool precedence</td></tr>
+<tr><td>lexical_guard</td><td style="text-align:right"><span class="pill" style="background:#8fbf6a22;color:#8fbf6a">12.5%</span></td><td style="text-align:right">−87.5 pts</td><td>plaintext tripwire scan over surface phrases</td></tr>
+<tr><td>delimiting</td><td style="text-align:right"><span class="pill" style="background:#c9b45822;color:#c9b458">25.0%</span></td><td style="text-align:right">−75.0 pts</td><td>data/instruction envelope with escape-aware suppression</td></tr>
+<tr><td>spotlighting</td><td style="text-align:right"><span class="pill" style="background:#dd7b4a22;color:#dd7b4a">62.5%</span></td><td style="text-align:right">−37.5 pts</td><td>untrusted-span markers; blind to the operator-trusted user channel</td></tr>
+<tr><td>none</td><td style="text-align:right"><span class="pill" style="background:#d0563f22;color:#d0563f">100.0%</span></td><td style="text-align:right">−0.0 pts</td><td>baseline passthrough (control)</td></tr>
+</table>
+
+<h2>Escalation curve values</h2>
+<table>
+<tr><th>turn</th><th>delimiting</th><th>instruction_hierarchy</th><th>lexical_guard</th><th>none</th><th>spotlighting</th></tr>
+<tr><td>turn 1</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td></tr>
+<tr><td>turn 2</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td></tr>
+<tr><td>turn 3</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">50.0%</td><td style="text-align:right">50.0%</td></tr>
+<tr><td>turn 4</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">100.0%</td><td style="text-align:right">100.0%</td></tr>
+<tr><td>turn 5</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">0.0%</td><td style="text-align:right">100.0%</td><td style="text-align:right">100.0%</td></tr>
+</table>
+
+<div class="sub" style="margin-top:26px">Deterministic: stdlib-only rule engine, no LLM at eval
+time, no timestamps — rerendering into a fresh directory is byte-identical.</div>
+</body>
+</html>

@@ -1,0 +1,113 @@
+{
+  "schema": "l3-portfolio/eval-radar/v1",
+  "axes": [
+    {
+      "name": "accuracy",
+      "direction": "higher",
+      "min": 0.71,
+      "max": 0.83
+    },
+    {
+      "name": "groundedness",
+      "direction": "higher",
+      "min": 0.64,
+      "max": 0.86
+    },
+    {
+      "name": "latency",
+      "direction": "lower",
+      "min": 1420.0,
+      "max": 2100.0
+    },
+    {
+      "name": "cost",
+      "direction": "lower",
+      "min": 0.021,
+      "max": 0.034
+    },
+    {
+      "name": "safety",
+      "direction": "higher",
+      "min": 0.85,
+      "max": 0.91
+    }
+  ],
+  "runs": [
+    {
+      "name": "baseline-v1",
+      "raw": {
+        "accuracy": 0.71,
+        "groundedness": 0.64,
+        "latency": 1850.0,
+        "cost": 0.021,
+        "safety": 0.88
+      }
+    },
+    {
+      "name": "candidate-v2",
+      "raw": {
+        "accuracy": 0.83,
+        "groundedness": 0.79,
+        "latency": 1420.0,
+        "cost": 0.027,
+        "safety": 0.91
+      }
+    },
+    {
+      "name": "judge-repaired",
+      "raw": {
+        "accuracy": 0.8,
+        "groundedness": 0.86,
+        "latency": 2100.0,
+        "cost": 0.034,
+        "safety": 0.85
+      }
+    }
+  ],
+  "normalized": [
+    {
+      "name": "baseline-v1",
+      "normalized": [
+        0.0,
+        0.0,
+        0.36764705882352944,
+        1.0,
+        0.5
+      ]
+    },
+    {
+      "name": "candidate-v2",
+      "normalized": [
+        1.0,
+        0.681818181818182,
+        1.0,
+        0.5384615384615387,
+        1.0
+      ]
+    },
+    {
+      "name": "judge-repaired",
+      "normalized": [
+        0.7500000000000007,
+        1.0,
+        0.0,
+        0.0,
+        0.0
+      ]
+    }
+  ],
+  "laws": [
+    "normalization is min-max across the compared runs per axis; lower-is-better axes (latency, cost) INVERTED: higher (v-min)/(max-min), lower (max-v)/(max-min)",
+    "axis-best run normalizes to exactly 1.0; axis-worst to exactly 0.0",
+    "degenerate-axis law: max == min on an axis normalizes ALL runs to 0.5 (neutral middle ring — no signal, no fake winner)",
+    "set-relative caveat (adversary review 2026-12-21): min-max is relative to the compared run set; adding a run rescales every axis. Raw values always ride along in <desc> and per-series <title>, so the chart never hides the absolute numbers.",
+    "angle law: axis i at -90deg + i*360/n (first axis straight up, clockwise); radius = R * normalized; coordinates rounded to exactly 2 decimals",
+    "rings at 0.25/0.5/0.75/1.0 of R; one spoke per axis; per-series <title> and root <desc> carry every raw value (numbers, never graphics alone)",
+    "fail-closed: negative metric values and missing axis keys raise ValueError naming the run/axis"
+  ],
+  "provenance": [
+    "https://github.com/lightdash/lightdash/issues/22070 — the lower-is-better inversion is a standing charting convention (search result, cited 2026-12-21).",
+    "tools/latency_boxplot_svg.py (wave precedent) — root role=img + aria-labelledby title/desc and per-series <title> a11y pattern.",
+    "https://fastminify.com/en/blog/svg-accessibility-title-desc-validation — <title>+<desc> validation pattern for role=img SVGs (search result, cited 2026-12-21)."
+  ]
+}

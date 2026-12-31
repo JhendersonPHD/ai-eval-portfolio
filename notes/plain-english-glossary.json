@@ -1,0 +1,78 @@
+{
+ "air_gap": "strict L2/L3: recruiter-first plain English, zero fleet hostnames, zero private project names, zero legal vocabulary",
+ "audience": "recruiters and non-ML stakeholders reading jonathonhendersonphd.com case studies",
+ "generated_utc": "2026-12-21T11:45:00Z",
+ "purpose": "Standalone tooltip source: one-sentence plain-English definitions of the technical AI-eval terms used across the portfolio, so site pages can inject a hover/focus glossary without per-page copy drift (W258 source; W259 added ECE, Brier, ASR; scripts/build_glossary_tooltips.py consumes this file and emits notes/tooltip-definitions.json).",
+ "schema": "l3-portfolio/plain-english-glossary/v1",
+ "sources_live": [
+  "https://arxiv.org/html/2412.19437 (DeepSeek-V3 MTP, multi-token prediction)",
+  "https://lmsys.org/blog/2025-07-17-mtp (MTP speculative decoding)",
+  "http://sebastianraschka.com/llm-architecture-gallery/mtp (MTP training objective)",
+  "https://arxiv.org/html/2508.06225v3 (LLM-as-judge overconfidence: ECE, Brier score, NLL)",
+  "https://www.thethinkloop.com/guides/llm-calibration-metrics (ECE and Brier score for LLM calibration)"
+ ],
+ "style_law": {
+  "banned_tokens": ["leverage", "synergy", "robust", "seamless", "cutting-edge", "paradigm", "state-of-the-art"],
+  "definition_may_not_contain": "the defined term itself or its own expansion acronym",
+  "max_words_per_explanation": 30,
+  "one_sentence": "exactly one sentence, ending in a single terminal period, no semicolons",
+  "tooltip_ready": "no URLs, no markdown, no line breaks — a tooltip injects the raw string"
+ },
+ "terms": [
+  {
+   "aliases": ["kappa", "cohen's k"],
+   "explanation": "A zero-to-one score for how much two judges agree on the same work beyond what pure luck would produce.",
+   "term": "Cohen's kappa",
+   "where_used": ["site/index.html", "runs/judge-consistency/", "runs/text-judge-consistency/"]
+  },
+  {
+   "aliases": ["wilson interval", "wilson score interval"],
+   "explanation": "A confidence interval built for small samples and extreme rates, so ten successful runs never look more certain than they are.",
+   "term": "Wilson CI",
+   "where_used": ["site/index.html", "docs/templates/02-golden-set-curation-and-wilson-gate.md"]
+  },
+  {
+   "aliases": ["multi-token prediction", "MTP head"],
+   "explanation": "A model trained to predict several upcoming tokens at once, which improves data efficiency and lets inference draft multiple tokens per pass.",
+   "term": "MTP",
+   "where_used": ["site/index.html", "runs/moe-kv-slo-eval/"]
+  },
+  {
+   "aliases": ["kv cache", "key-value cache", "attention cache"],
+   "explanation": "Saved attention keys and values from earlier tokens so generation never recomputes them, trading memory for speed on long contexts.",
+   "term": "KV-cache",
+   "where_used": ["site/index.html", "site/live-3toad-moe-kv-slo.html", "runs/moe-kv-slo-eval/"]
+  },
+  {
+   "aliases": ["time to first token"],
+   "explanation": "How many milliseconds pass between sending a prompt and seeing the first character of the answer — the latency a user actually feels.",
+   "term": "TTFT",
+   "where_used": ["site/index.html", "runs/moe-kv-slo-eval/"]
+  },
+  {
+   "aliases": ["SoM", "set of marks prompting"],
+   "explanation": "A prompting technique that overlays numbered labels on image regions so a vision model can name mark seven instead of guessing coordinates.",
+   "term": "Set-of-Marks",
+   "where_used": ["site/index.html", "runs/vlm-grounding-eval/", "runs/coordinate-ruler-perceptual-gate/"]
+  },
+  {
+   "aliases": ["expected calibration error"],
+   "explanation": "A single number for how far a model's stated confidence sits from how often it is actually right across binned predictions.",
+   "term": "ECE",
+   "where_used": ["case-studies/case-study-28-test-time-compute-verifier-eval.md", "site/test-time-compute-verifier-eval.html", "runs/test-time-compute-eval/"]
+  },
+  {
+   "aliases": ["brier score"],
+   "explanation": "The average squared gap between a predicted probability and the outcome that followed, so well-calibrated forecasts score near zero.",
+   "term": "Brier",
+   "where_used": ["case-studies/case-study-28-test-time-compute-verifier-eval.md", "site/test-time-compute-verifier-eval.html"]
+  },
+  {
+   "aliases": ["attack success rate", "bypass rate"],
+   "explanation": "How often an adversarial prompt slips past a defense and still steers the answer, reported lower-is-better against a no-defense control.",
+   "term": "ASR",
+   "where_used": ["projects/prompt-injection-arena/", "site/adversarial-guardrail-rag-eval.html"]
+  }
+ ],
+ "wave": 259
+}

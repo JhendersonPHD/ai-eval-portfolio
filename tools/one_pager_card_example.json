@@ -1,0 +1,16 @@
+{
+  "schema": "l3-portfolio/one-pager-card/v1",
+  "title": "Test-time compute verifier eval",
+  "subtitle": "A cheap verifier that catches expensive reasoning gone wrong",
+  "impact": [
+    {"label": "Wrong-answer rate", "value": "9.4% -> 3.1%", "note": "on 1,200 held-out GSM8K-style items"},
+    {"label": "Verifier cost share", "value": "0.8% of tokens", "note": "one extra pass, no retraining"},
+    {"label": "Judge agreement", "value": "kappa 0.71", "note": "verifier vs human labels"}
+  ],
+  "summary": "A generation-then-verify loop: the model answers, a small verifier re-checks each step, and suspect answers get one revision pass. On synthetic eval packs the loop cut wrong answers roughly threefold while spending under one percent extra tokens, and the verifier agreed with human judges beyond chance (kappa 0.71).",
+  "stack": ["python", "vllm", "qwen4-35b-a3b"],
+  "links": [
+    {"label": "Case study", "href": "#case-study-28"},
+    {"label": "Run data", "href": "https://github.com/jonathonhendersonphd"}
+  ]
+}

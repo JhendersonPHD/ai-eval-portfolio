@@ -1,0 +1,124 @@
+{
+  "schema": "l3-portfolio/keyframe-bitrate-budget/v1",
+  "_comment": "W193 example manifest. SIX synthetic clips chosen so every law K1-K10 and every advisory A1-A6 fires at least once, which makes `--md` render real tables instead of empty ones. No dogfood paths: none of these files exists on disk yet.",
+  "defaults": {
+    "keyframe_max_s": 2.0
+  },
+  "profiles": {
+    "showcase-90s": {
+      "band_s": [60.0, 120.0],
+      "keyframe_max_s": 2.0
+    },
+    "explainer-30s": {
+      "band_s": [15.0, 45.0],
+      "keyframe_max_s": 2.0
+    }
+  },
+  "videos": [
+    {
+      "id": "intro-90s-showcase",
+      "path": "media/intro-90s-showcase.mp4",
+      "profile": "showcase-90s",
+      "duration_s": 91.4,
+      "width": 1920,
+      "height": 1080,
+      "fps": 30.0,
+      "codec": "avc1.640028",
+      "video_bitrate_bps": 7400000,
+      "audio_bitrate_bps": 128000,
+      "keyframe_interval_s": 1.0,
+      "keyframe_count": 91,
+      "bytes": 86007400,
+      "faststart": true,
+      "hero_frame_bytes": 61440,
+      "_note": "CLEAN on every law except A2. 7.528 Mbps sits at 94.1% of the 1080p/30fps 8.0 Mbps ceiling, so A2 fires; a 1.0 s GOP over 91.4 s is what a scrub-friendly intro looks like, and 91 declared keyframes is exactly 91.4 // 1.0."
+    },
+    {
+      "id": "case-study-01-explainer",
+      "path": "media/case-study-01-explainer.mp4",
+      "profile": "explainer-30s",
+      "duration_s": 30.0,
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "codec": "avc1.64001f",
+      "video_bitrate_bps": 9200000,
+      "audio_bitrate_bps": 128000,
+      "keyframe_interval_s": 4.0,
+      "keyframe_count": 7,
+      "bytes": 34980000,
+      "faststart": true,
+      "hero_frame_bytes": 48000,
+      "_note": "K1 + K3. A 720p/30fps clip pushed to 9.328 Mbps (ceiling 5.0) AND a 4 s GOP (cap 2 s): after dragging the timeline the visitor can wait 4 s for the next IDR."
+    },
+    {
+      "id": "case-study-02-explainer",
+      "path": "media/case-study-02-explainer.mp4",
+      "profile": "explainer-30s",
+      "duration_s": 28.0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 29.97,
+      "codec": "avc1.640028",
+      "video_bitrate_bps": 3000000,
+      "audio_bitrate_bps": 1900000,
+      "keyframe_interval_s": 1.9,
+      "keyframe_count": 12,
+      "faststart": false,
+      "_note": "K2 + K4 + K6 + K7 and A1 + A3 + A4. Under-encoded for 1080p (4.9 Mbps against a 5.0 floor) with audio at 38.8% of the total bitrate; 12 keyframes for 28 s at a declared 1.9 s interval means the real average interval is 2.333 s; 1.9 s x 29.97 fps = 56.943 frames, so keyframes land mid-frame and the interval drifts; no moov-at-front, so all of mdat arrives before the first frame paints; no hero-frame measurement at all."
+    },
+    {
+      "id": "case-study-02-explainer",
+      "path": "media/case-study-02-explainer-alt.mp4",
+      "profile": "explainer-60s",
+      "duration_s": 30.0,
+      "width": 1280,
+      "height": 720,
+      "fps": 30.0,
+      "codec": "avc1.64001f",
+      "video_bitrate_bps": 1200000,
+      "audio_bitrate_bps": 96000,
+      "keyframe_interval_s": 2.0,
+      "keyframe_count": 15,
+      "bytes": 12000000,
+      "faststart": true,
+      "hero_frame_bytes": 3600000,
+      "_note": "K4 + K5 + K10 and A1 + A5 + A6. The same clip id as the row above, declared under a second profile (A6); `explainer-60s` is neither built-in nor manifest-resolvable (K10); 12 MB over 30 s implies 3.2 Mbps but only 1.296 Mbps is declared (K5); the poster frame is 30% of the whole file (A5); and the 2.0 s GOP sits exactly on the cap, so A1 fires."
+    },
+    {
+      "id": "flagship-platform-explainer",
+      "path": "media/flagship-platform-explainer.mp4",
+      "profile": "explainer-30s",
+      "duration_s": 45.0,
+      "width": 1920,
+      "height": 1080,
+      "fps": 60.0,
+      "codec": "avc1.640034",
+      "video_bitrate_bps": 7900000,
+      "audio_bitrate_bps": 128000,
+      "keyframe_interval_s": 2.0,
+      "keyframe_count": 22,
+      "bytes": 45157500,
+      "faststart": true,
+      "hero_frame_bytes": 98304,
+      "_note": "CLEAN on every law and every advisory. 8.028 Mbps at 1080p/60fps clears the 8.0 floor and stays at 66.9% of the 12.0 ceiling, so neither K3 nor A2 fires; 45.0 // 2.0 = 22 keyframes, so K2 is silent; bytes x 8 / duration reproduces the declared bitrate exactly, so K5 is silent. This is the target shape for the 30 s explainers."
+    },
+    {
+      "id": "hero-loop-4k-plus",
+      "path": "media/hero-loop-4k-plus.mp4",
+      "profile": "showcase-90s",
+      "duration_s": 12.0,
+      "width": 4096,
+      "height": 2304,
+      "fps": 30.0,
+      "codec": "avc1.640034",
+      "video_bitrate_bps": 40000000,
+      "audio_bitrate_bps": 128000,
+      "keyframe_interval_s": 2.0,
+      "keyframe_count": 6,
+      "faststart": true,
+      "hero_frame_bytes": 120000,
+      "_note": "K8 + K9. A 4096 long edge is past the 3840 top of the ladder, so no bitrate band resolves at all and K3/K4 cannot fire; and 12.0 s is outside the showcase-90s band [60, 120], so the budget applied is not the profile's."
+    }
+  ]
+}

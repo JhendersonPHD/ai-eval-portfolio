@@ -1,0 +1,85 @@
+{
+  "title": "Checkout suite locator repair batch — 2026-12-21 drift run",
+  "repairs": [
+    {
+      "id": "s1",
+      "element": "Checkout submit button",
+      "page": "/checkout",
+      "before": "div.cta-btn > span:nth-child(2)",
+      "before_strategy": "css",
+      "after": "page.getByRole('button', { name: 'Complete order' })",
+      "after_strategy": "role",
+      "confidence": 0.93
+    },
+    {
+      "id": "s2",
+      "element": "Add-to-cart button",
+      "page": "/product",
+      "before": "button#atc-7731",
+      "before_strategy": "css",
+      "after": "page.getByTestId('add-to-cart')",
+      "after_strategy": "testid",
+      "confidence": 0.88
+    },
+    {
+      "id": "s3",
+      "element": "Email field",
+      "page": "/signup",
+      "before": "input[name='email']",
+      "before_strategy": "css",
+      "after": "page.getByLabel('Email address')",
+      "after_strategy": "label",
+      "confidence": 0.85
+    },
+    {
+      "id": "s4",
+      "element": "Search icon",
+      "page": "/",
+      "before": "span.icon.search",
+      "before_strategy": "css",
+      "after": "page.getByRole('img', { name: 'Search' })",
+      "after_strategy": "role",
+      "confidence": 0.72
+    },
+    {
+      "id": "s5",
+      "element": "Cookie banner close",
+      "page": "/",
+      "before": "xpath=//div[@id='cb']//button",
+      "before_strategy": "xpath",
+      "after": "xpath=//div[@class='cb']//button[text()='Accept']",
+      "after_strategy": "xpath",
+      "confidence": 0.65
+    },
+    {
+      "id": "s6",
+      "element": "Profile menu link",
+      "page": "/account",
+      "before": "div.menu >> text=Profile",
+      "before_strategy": "text",
+      "after": "css=.profile-link",
+      "after_strategy": "css",
+      "confidence": 0.599
+    },
+    {
+      "id": "s7",
+      "element": "Cart badge",
+      "page": "/",
+      "before": "page.getByTestId('cart-count')",
+      "before_strategy": "testid",
+      "after": "page.getByTestId('cart-count')",
+      "after_strategy": "testid",
+      "confidence": 1.0
+    },
+    {
+      "id": "s8",
+      "element": "Newsletter submit",
+      "page": "/footer",
+      "before": "form button.btn-primary",
+      "before_strategy": "css",
+      "after": "page.getByRole('button', { name: 'Subscribe' })",
+      "after_strategy": "role",
+      "confidence": 0.99
+    }
+  ]
+}

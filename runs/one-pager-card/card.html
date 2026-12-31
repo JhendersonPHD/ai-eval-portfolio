@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Test-time compute verifier eval</title>
+<style>:root{--bg:#070b13;--card:#101828;--card-hi:#142033;--line:rgba(148, 163, 184, 0.16);--text:#e6edf7;--muted:#93a4bc;--dim:#64748b;--obsidian:#a882ff;--obsidian-soft:rgba(168, 130, 255, 0.13)}*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Georgia,'Times New Roman',serif;line-height:1.55}.opc{max-width:46rem;margin:0 auto;padding:2rem 1.25rem;background:var(--card);border:1px solid var(--line);border-radius:12px;margin-top:2rem;margin-bottom:2rem}.opc h1{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:1.45rem;letter-spacing:0.02em;color:var(--obsidian);margin:0 0 0.4rem}.opc-sub{color:var(--muted);font-size:1.02rem;margin:0 0 1.2rem;font-style:italic}.opc-impact{width:100%;border-collapse:collapse;margin:0 0 1.2rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:0.92rem}.opc-impact caption{text-align:left;color:var(--dim);text-transform:uppercase;letter-spacing:0.08em;font-size:0.72rem;padding-bottom:0.4rem}.opc-impact th{text-align:left;color:var(--obsidian);padding:0.45rem 0.6rem;border-bottom:1px solid var(--line);white-space:nowrap;font-weight:600}.opc-impact td{padding:0.45rem 0.6rem;border-bottom:1px solid var(--line);color:var(--text)}.opc-impact td.opc-note{color:var(--muted);font-size:0.82rem}.opc-summary{background:var(--obsidian-soft);border-left:3px solid var(--obsidian);padding:0.8rem 1rem;border-radius:0 8px 8px 0;margin:0 0 1.2rem}.opc-stack{list-style:none;display:flex;flex-wrap:wrap;gap:0.4rem;padding:0;margin:0 0 1.2rem}.opc-stack li{background:var(--card-hi);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:0.15rem 0.7rem;font-size:0.78rem;font-family:ui-monospace,SFMono-Regular,Menlo,monospace}.opc-links a{color:var(--obsidian);margin-right:1rem;font-size:0.92rem}@media print{body{background:#fff;color:#111}.opc{max-width:100%;margin:0;border:none;background:#fff;-webkit-print-color-adjust:exact;print-color-adjust:exact}.opc h1{color:#4c1d95}.opc-sub,.opc-impact td.opc-note{color:#444}.opc-impact th{color:#4c1d95}.opc-impact td,.opc-impact th{border-color:#ccc}.opc-summary{background:#f3eefe;border-color:#4c1d95;color:#111}.opc-stack li{background:#f3eefe;border-color:#ccc;color:#333}.opc-links a{color:#4c1d95}}</style>
+</head>
+<body>
+<main class="opc">
+<h1>Test-time compute verifier eval</h1>
+<p class="opc-sub">A cheap verifier that catches expensive reasoning gone wrong</p>
+<table class="opc-impact">
+<caption>Impact</caption>
+<tbody>
+<tr><th scope="row">Wrong-answer rate</th><td>9.4% -&gt; 3.1%</td><td class="opc-note">on 1,200 held-out GSM8K-style items</td></tr>
+<tr><th scope="row">Verifier cost share</th><td>0.8% of tokens</td><td class="opc-note">one extra pass, no retraining</td></tr>
+<tr><th scope="row">Judge agreement</th><td>kappa 0.71</td><td class="opc-note">verifier vs human labels</td></tr>
+</tbody>
+</table>
+<p class="opc-summary">A generation-then-verify loop: the model answers, a small verifier re-checks each step, and suspect answers get one revision pass. On synthetic eval packs the loop cut wrong answers roughly threefold while spending under one percent extra tokens, and the verifier agreed with human judges beyond chance (kappa 0.71).</p>
+<ul class="opc-stack">
+<li>python</li>
+<li>vllm</li>
+<li>qwen4-35b-a3b</li>
+</ul>
+<nav class="opc-links">
+<a href="#case-study-28">Case study</a>
+<a href="https://github.com/jonathonhendersonphd" rel="noopener">Run data</a>
+</nav>
+</main>
+</body>
+</html>

@@ -1,0 +1,49 @@
+/* font_family_stacks_example.css — input for
+   tools/check_font_family_stacks.py. Demonstrates every law:
+
+   G1  body copy has no generic tail
+   G2  Times New Roman unquoted multi-identifier
+   G3  .kitchen-sink exceeds the default 5-family limit
+   G4  Arial listed twice (ASCII case-insensitive)
+   A1  .early-generic puts sans-serif before a dead tail entry
+   A2  .themed resolves through var()
+   excluded: the @font-face descriptor below is a name definition, not a stack
+   skipped: the inherit declaration is CSS-wide
+*/
+@font-face {
+  font-family: GlassThorn Display; /* single name definition — never judged */
+  src: local("Georgia");
+}
+
+body {
+  font-family: "Inter", "Helvetica Neue";
+}
+
+h1 {
+  font-family: Times New Roman, serif;
+}
+
+.kitchen-sink {
+  font-family: Inter, Roboto, "Helvetica Neue", Arial, "Noto Sans",
+    "Liberation Sans", sans-serif;
+}
+
+.duplicate {
+  font-family: Arial, Verdana, arial, sans-serif;
+}
+
+.early-generic {
+  font-family: Georgia, serif, "Apple Color Emoji";
+}
+
+.themed {
+  font-family: var(--brand-font), system-ui;
+}
+
+.quoted-generic-is-a-name {
+  font-family: Arial, "sans-serif";
+}
+
+.reset {
+  font-family: inherit;
+}

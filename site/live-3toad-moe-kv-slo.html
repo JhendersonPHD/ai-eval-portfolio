@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof — Jonathon Henderson</title>
+<meta name="description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html">
+<meta property="og:title" content="CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof">
+<meta property="og:description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs (17/18), 5.2x Concurrency Scaling &amp; a 154k-Token Ceiling Proof">
+<meta name="twitter:description" content="Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="theme-color" content="#0b0d12">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="kv-slo-cliff.css">
+<link rel="stylesheet" href="kvsb-card.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT & TPOT SLOs (17/18), 5.2x Concurrency Scaling & a 154k-Token Ceiling Proof",
+  "description": "Six SLOs measured against live Prometheus histograms from three running Qwen4-35B-A3B radiance nodes (197,844/18,614/26,582 lifetime TTFT observations): 17/18 attained, the one miss named (Node-B TPOT p95 42.8 ms vs 30 ms). The concurrency curve buys 5.199x aggregate decode for 10.446x TTFT-p95 growth with zero errors at every level; a 148k multi-needle ladder answers 4/4 needles under 7,460 MiB of spare RAM; warm-prefix 154,067-token prompts reach first token in 222-293 ms (10.7x turn-2 cache speedup); lifetime MTP acceptance (43.2/47.7/44.1%) confirms the CS 25 operating-point correction on a third window. Profiler md5-pinned, 10 CI pins, $0.00 spend.",
+  "url": "https://jonathonhendersonphd.com/live-3toad-moe-kv-slo.html",
+  "datePublished": "2026-12-18",
+  "author": {
+    "@type": "Person",
+    "name": "Jonathon Henderson",
+    "url": "https://jonathonhendersonphd.com/"
+  }
+}
+</script>
+<style>
+.proof-strip{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:10px;margin:0 0 22px}
+.ps-card{background:var(--panel);border:1px solid var(--line2);border-left:3px solid var(--ok);border-radius:10px;padding:11px 13px}
+.ps-k{display:block;font-size:11px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted);margin-bottom:3px}
+.ps-v{display:block;font-family:var(--mono,ui-monospace,monospace);font-size:14.5px;font-weight:700;color:var(--ok);margin-bottom:3px}
+.ps-s{display:block;font-size:12px;color:var(--fg2);line-height:1.4}
+.cs-table{width:100%;border-collapse:collapse;font-size:13.5px;margin:10px 0 18px}
+.cs-table th,.cs-table td{border:1px solid var(--line2);padding:8px 9px;text-align:left;vertical-align:top}
+.cs-table th{background:var(--panel2);color:var(--fg)}
+.cs-table code{font-family:var(--mono,ui-monospace,monospace);font-size:12.5px}
+.cs-fig{margin:14px 0 22px}
+.cs-fig img{display:block;max-width:100%;width:100%;height:auto;border:1px solid var(--line2);border-radius:10px}
+pre{max-width:100%;overflow-x:auto}
+.cs-fig figcaption{font-size:12px;color:var(--muted);margin-top:5px}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html?case=cs31">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap" style="max-width:980px;margin:0 auto;padding:28px 18px 60px">
+<p><a href="index.html">← Portfolio</a> · <a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-31-live-3toad-moe-kv-slo.md">Markdown version</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/moe-kv-slo-eval">runs/moe-kv-slo-eval/</a></p>
+<h1>CS 31 — Live 3-Node Sparse-MoE Distributed KV-Cache: Prefill/Decode TTFT &amp; TPOT SLOs, Concurrency Curve &amp; Long-Context Profiler</h1>
+<p><strong>Audience:</strong> inference-infrastructure &amp; agentic-systems engineering teams. <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-18. <strong>Spend:</strong> $0.00.</p>
+<p><em>Sanitization:</em> zero secrets, zero LAN IPs, zero hostnames. Every number comes from a committed artifact: a 2026-12-18 live <code>/metrics</code> scrape (3/3 nodes, 0 failures), the 2026-12-05 three-node benchmark, the proxy-contention artifact, the 148k multi-needle RAM ladder, the 156k ceiling proof, the 24×7 lane live stats, and the CS 25 live-gauge window. Profiler output md5-pinned <code>cebf2a928b36bd9d123e8185d8708d71</code>, re-derived byte-identically in CI.</p>
+
+<div class="proof-strip">
+<div class="ps-card"><span class="ps-k">SLO attainment</span><span class="ps-v">17 / 18</span><span class="ps-s">Node-A 6/6 · Node-C 6/6 · Node-B 5/6 — the miss is named: TPOT p95 42.8 ms &gt; 30 ms on the slowest node.</span></div>
+<div class="ps-card"><span class="ps-k">Chat-path TTFT p95</span><span class="ps-v">2,626.0 ms</span><span class="ps-s">SLO-1 evaluated on the measured contention curve (c=1..12), not on lifetime p95 dominated by 148k benchmark prefill.</span></div>
+<div class="ps-card"><span class="ps-k">Concurrency scaling</span><span class="ps-v">5.199×</span><span class="ps-s">Aggregate decode 146.4 → 761.2 tok/s for 10.446× TTFT-p95 growth; zero errors at every level.</span></div>
+<div class="ps-card"><span class="ps-k">Warm-cache 154k ceiling</span><span class="ps-v">222–293 ms</span><span class="ps-s">154,067-token prompts, 3/3 needles, against 21–59 s cold prefill at 148k. Turn-2 cache speedup 10.7×.</span></div>
+<div class="ps-card"><span class="ps-k">Lifetime MTP acceptance</span><span class="ps-v">43.2 / 47.7 / 44.1%</span><span class="ps-s">Confirms the CS 25 operating-point correction (gauge 43.2/45.4/42.3%) on a third independent window.</span></div>
+</div>
+
+<h2>Node mapping — the CS 25 identity rule, re-applied</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Node mapping — the CS 25 identity rule, re-applied</caption>
+<tr><th scope="col">Label</th><th scope="col">Identity rule</th><th scope="col">Single-stream decode</th><th scope="col">Fixed-harness MTP acceptance</th></tr>
+<tr><td><strong>Node-A</strong></td><td>Highest single-stream decode</td><td><code>370.6 tok/s</code></td><td><code>80.8%</code></td></tr>
+<tr><td><strong>Node-B</strong></td><td>Second-highest</td><td><code>346.6 tok/s</code></td><td><code>74.9%</code></td></tr>
+<tr><td><strong>Node-C</strong></td><td>Lowest</td><td><code>278.7 tok/s</code></td><td><code>72.2%</code></td></tr>
+</table></div>
+<p>Fleet single-stream sum <code>995.9 tok/s</code>; four-stream aggregate <code>1,234.9 tok/s</code>; distributed KV budget <code>983,040 tokens/card</code> (<code>2,949,120</code> fleet-wide, i8 cache, 2,560 MiB prefix cache per node).</p>
+
+<h2>The six SLOs</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The six SLOs</caption>
+<tr><th scope="col">SLO</th><th scope="col">Definition</th><th scope="col">Node-A</th><th scope="col">Node-B</th><th scope="col">Node-C</th></tr>
+<tr><td>SLO-1</td><td>chat-path TTFT p95 ≤ 3,000 ms</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td><td>2,626.0 ✅</td></tr>
+<tr><td>SLO-2</td><td>TPOT p95 ≤ 30 ms</td><td>24.1 ✅</td><td><strong>42.8 ❌</strong></td><td>23.7 ✅</td></tr>
+<tr><td>SLO-3</td><td>queue time p95 ≤ 1,000 ms</td><td>823.1 ✅</td><td>419.5 ✅</td><td>295.7 ✅</td></tr>
+<tr><td>SLO-4</td><td>KV-cache usage ≤ 90%</td><td>66.1% ✅</td><td>71.4% ✅</td><td>62.5% ✅</td></tr>
+<tr><td>SLO-5</td><td>prefix-cache hit ratio ≥ 50%</td><td>91.4% ✅</td><td>92.4% ✅</td><td>94.1% ✅</td></tr>
+<tr><td>SLO-6</td><td>masked-fault density ≤ 100 / Mtok</td><td>15.0 ✅</td><td>3.1 ✅</td><td>2.0 ✅</td></tr>
+</table></div>
+<p>Published design decisions: SLO-1 uses the chat-path contention curve (lifetime p95 — 7,327.5 / 4,373.1 / 2,451.6 ms — is dominated by 148k ladder prefill and is reported separately); SLO-6 counts faults, not the chunked-prefill and prefix-cut <em>indicators</em> (61,185 / 3,588 / 4,843 chunks-capped events mark where long contexts were absorbed silently).</p>
+
+<h2>Latency percentiles (lifetime histograms, capture 2026-12-18)</h2>
+<div class="tw max-h" tabindex="0" role="region" aria-label="Table, scrollable"><table class="cs-table"><caption>Latency percentiles (lifetime histograms, capture 2026-12-18)</caption>
+<tr><th scope="col">Metric</th><th scope="col">Node</th><th scope="col">p50</th><th scope="col">p95</th><th scope="col">p99</th><th scope="col">n</th></tr>
+<tr><td>TTFT (ms)</td><td>A</td><td>237.1</td><td>7,327.5</td><td>36,417.6</td><td>197,844</td></tr>
+<tr><td>TTFT (ms)</td><td>B</td><td>249.6</td><td>4,373.1</td><td>26,027.8</td><td>18,614</td></tr>
+<tr><td>TTFT (ms)</td><td>C</td><td>225.5</td><td>2,451.6</td><td>17,381.0</td><td>26,582</td></tr>
+<tr><td>TPOT (ms)</td><td>A</td><td>7.4</td><td>24.1</td><td>46.1</td><td>197,790</td></tr>
+<tr><td>TPOT (ms)</td><td>B</td><td><strong>17.5</strong></td><td><strong>42.8</strong></td><td><strong>64.8</strong></td><td>18,596</td></tr>
+<tr><td>TPOT (ms)</td><td>C</td><td>7.5</td><td>23.7</td><td>41.3</td><td>26,580</td></tr>
+<tr><td>Queue (ms)</td><td>A</td><td>165.7</td><td>823.1</td><td>17,965.2</td><td>197,914</td></tr>
+<tr><td>Queue (ms)</td><td>B</td><td>162.4</td><td>419.5</td><td>742.8</td><td>18,614</td></tr>
+<tr><td>Queue (ms)</td><td>C</td><td>155.6</td><td>295.7</td><td>501.1</td><td>26,583</td></tr>
+</table></div>
+<p><em>Measurement notes, published with the leak:</em> histograms export seconds (converted to ms; the first run's “0.237 ms” was a unit trap, now CI-pinned); radiance exports identical TPOT and ITL histograms (single-token decode steps — equality by construction); quantiles interpolate linearly inside the bracketing bucket, +Inf targets return the largest finite boundary.</p>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_latency_percentiles.png" alt="CS 31 latency percentiles per node" loading="lazy" decoding="async" width="2700" height="828"><figcaption>CS 31 — live TTFT/TPOT/ITL percentiles (log scale) from radiance histograms, capture 2026-12-18.</figcaption></figure>
+
+<h2>The concurrency curve — 5.2× aggregate vs 10.4× tail</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>The concurrency curve — 5.2× aggregate vs 10.4× tail</caption>
+<tr><th scope="col">Concurrency</th><th scope="col">TTFT p50 (ms)</th><th scope="col">TTFT p95 (ms)</th><th scope="col">ITL p50 (ms)</th><th scope="col">Aggregate decode (tok/s)</th><th scope="col">Per-stream (tok/s)</th><th scope="col">Errors</th></tr>
+<tr><td>1</td><td>251.4</td><td>251.4</td><td>13.7</td><td>146.4</td><td>146.4</td><td>0</td></tr>
+<tr><td>3</td><td>306.4</td><td>713.0</td><td>15.4</td><td>419.0</td><td>139.7</td><td>0</td></tr>
+<tr><td>6</td><td>1,055.5</td><td>1,415.2</td><td>18.7</td><td>540.6</td><td>90.1</td><td>0</td></tr>
+<tr><td>12</td><td>1,296.8</td><td>2,626.0</td><td>21.6</td><td>761.2</td><td>63.4</td><td>0</td></tr>
+</table></div>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_concurrency_curve.png" alt="CS 31 concurrency curve" loading="lazy" decoding="async" width="1440" height="900"><figcaption>CS 31 — concurrency curve: aggregate throughput vs TTFT tail on sticky 2-turn conversations; zero errors at every level.</figcaption></figure>
+
+<h2>Long-context memory scaling — 148k ladder + 156k ceiling</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Long-context memory scaling — 148k ladder + 156k ceiling</caption>
+<tr><th scope="col">Prompt tokens</th><th scope="col">TTFT (ms)</th><th scope="col">Decode (tok/s)</th><th scope="col">Needle correct</th></tr>
+<tr><td>51,761</td><td>21,032.5</td><td>107.0</td><td>✅</td></tr>
+<tr><td>77,553</td><td>31,600.8</td><td>18.6</td><td>✅</td></tr>
+<tr><td>103,352</td><td>35,746.4</td><td>171.7</td><td>✅</td></tr>
+<tr><td>119,475</td><td>58,660.8</td><td>156.3</td><td>✅</td></tr>
+</table></div>
+<p>4/4 needles; host RAM never below 7,460 MiB available — the KV cache is the binding resource, not host memory. Ceiling proof: warm-prefix <strong>154,067-token</strong> prompts in <strong>254.3 / 221.8 / 293.3 ms</strong> TTFT, 3/3 needles. Cold prefill 8,320–8,688 tok/s; peak decode 409.4 tok/s; turn-2 cache speedup <strong>10.7×</strong>.</p>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_long_context_scaling.png" alt="CS 31 long-context scaling" loading="lazy" decoding="async" width="1440" height="900"><figcaption>CS 31 — long-context scaling: prefill TTFT grows with depth while decode holds; needles stay correct.</figcaption></figure>
+
+<h2>MTP speculative decoding — ceiling vs operating point vs lifetime</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>MTP speculative decoding — ceiling vs operating point vs lifetime</caption>
+<tr><th scope="col">Node</th><th scope="col">Fixed harness (2026-12-05)</th><th scope="col">Live gauge (CS 25)</th><th scope="col">Lifetime cumulative (2026-12-18)</th><th scope="col">Current gauge</th><th scope="col">Adaptive draft depth</th></tr>
+<tr><td>Node-A</td><td>80.8%</td><td>43.20%</td><td>43.21% (79.0M / 182.9M)</td><td>43.2%</td><td>5.75</td></tr>
+<tr><td>Node-B</td><td>74.9%</td><td>45.39%</td><td>47.72% (6.7M / 14.0M)</td><td>47.7%</td><td>2.0</td></tr>
+<tr><td>Node-C</td><td>72.2%</td><td>42.25%</td><td>44.05% (11.2M / 25.5M)</td><td>44.1%</td><td>5.0</td></tr>
+</table></div>
+<p>The CS 25 correction holds on a third window: lifetime acceptance lands within ~2.5 points of the 24-sample live gauge on every node. Anomaly published, not smoothed: per-position acceptance <em>rises</em> with draft depth (Node-A 64.9% at position 0 → 83.6% at position 6) — the binding cost is the first drafted token, not the last.</p>
+<figure class="cs-fig"><img src="media/charts/moe-kv-slo-eval/charts/chart_mtp_acceptance.png" alt="CS 31 MTP acceptance" loading="lazy" decoding="async" width="1620" height="900"><figcaption>CS 31 — MTP acceptance: fixed-harness ceiling vs live gauge vs lifetime cumulative, per node.</figcaption></figure>
+
+<h2>Masked faults &amp; indicators</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table"><table class="cs-table"><caption>Masked faults indicators</caption>
+<tr><th scope="col">Node</th><th scope="col">Client disconnects</th><th scope="col">Other faults</th><th scope="col">Total</th><th scope="col">Density / Mtok</th><th scope="col">Chunks-capped (indicator)</th><th scope="col">Prefix-hit cuts (indicator)</th></tr>
+<tr><td>Node-A</td><td>2,003</td><td>0</td><td>2,003</td><td>15.0</td><td>61,185</td><td>113,526</td></tr>
+<tr><td>Node-B</td><td>35</td><td>0</td><td>35</td><td>3.1</td><td>3,588</td><td>12,787</td></tr>
+<tr><td>Node-C</td><td>37</td><td>0</td><td>37</td><td>2.0</td><td>4,843</td><td>15,411</td></tr>
+</table></div>
+<p>Two masking layers: the proxy absorbs affinity misses by spillover (rate 0.717 — never reaching a node's error counter), and the engine absorbs long contexts via chunked prefill and prefix-window seeding. Lane 24×7 stats agree: 13 errors / 39,341 inspections (0.033%), 97.23% cross-node agreement, 386 unanimous passes.</p>
+
+<section aria-labelledby="ksl-h" id="kv-slo-cliff-preview">
+<h2 id="ksl-h">Interactive Preview — kv-slo-bench SLO Cliff: TTFT / TPOT / Prefix-Hit</h2>
+<p>A live preview of the <code>kv-slo-bench</code> CLI verdict laws over the committed 12-request MoE prefix-hit trace fixture (<code>oss-tools/kv-slo-bench/src/kv_slo_bench/fixtures/toad_moe_prefix_hit_trace.jsonl</code>, sha256-pinned). Drag the TTFT / TPOT SLO sliders to re-run the verdict — strict <code>&gt;</code> breaches are <strong>VIOLATED</strong>, inclusive <code>&ge;80%</code> KV-pressure warnings or rank-quartile prefix degradation are <strong>DEGRADED</strong>, else <strong>OK</strong> — and click a request id (or a chart dot) to inspect its numbers. Fully offline; data is derived by <code>scripts/build_kv_slo_cliff_data.py</code>. A companion <a href="kv-slo-simulator.html">live KV-cache pressure &amp; tail-latency simulator &rarr;</a> adds concurrency, context, KV-cache capacity, prefix-hit and headroom-floor sliders with client-side P50/P95/P99 latency and headroom curves.</p>
+<div class="ksl-root" id="ksl-root">
+<div class="ksl-controls">
+<div class="ksl-slider">
+<label for="ksl-ttft-slo">TTFT SLO (ms)</label>
+<input type="range" id="ksl-ttft-slo" min="100" max="1000" step="10" value="500">
+<output id="ksl-ttft-slo-val" for="ksl-ttft-slo">500</output>
+</div>
+<div class="ksl-slider">
+<label for="ksl-tpot-slo">TPOT SLO (ms)</label>
+<input type="range" id="ksl-tpot-slo" min="10" max="120" step="1" value="50">
+<output id="ksl-tpot-slo-val" for="ksl-tpot-slo">50</output>
+</div>
+<p class="ksl-verdict" id="ksl-verdict" role="status" aria-live="polite"></p>
+</div>
+<div id="ksl-chart" class="ksl-chart"></div>
+<div class="tw" tabindex="0" role="region" aria-label="Scrollable data table" id="ksl-table-wrap"></div>
+<div class="ksl-panel" id="ksl-detail" hidden></div>
+<p class="ksl-status" id="ksl-status"></p>
+<p class="ksl-note" id="ksl-zoo"></p>
+</div>
+<noscript><p class="ksl-note">JavaScript is off — the fixture verdicts at the kv-slo-bench defaults (TTFT SLO 500 ms, TPOT SLO 50 ms, pressure warning 80%): <strong>VIOLATED</strong> (m09: TTFT 612.4 ms &gt; 500 ms and TPOT 61.81 ms &gt; 50 ms); prefix-hit DEGRADED across rank-quartile bucket means 92.97% &rarr; 60.00% &rarr; 23.33% &rarr; 3.33%; KV pressure warnings on m09–m12 (85.9 / 90.6 / 95.3 / 100.0%); m11 TPOT n/a (output_tokens = 1); rejection zoo 2 lines (bad_json, bad_cached) + 1 blank line skipped.</p></noscript>
+</section>
+
+<section id="kvsb-envelope-preview" class="kvsb-preview" aria-labelledby="kvsb-envelope-h">
+<h2 id="kvsb-envelope-h">The same verdicts as a TTFT/TPOT latency envelope — interactive, zero CDN</h2>
+<p>The <code>kv-slo-bench</code> CLI splits each request's wall-clock latency into prefill (<strong>TTFT</strong>, first token) and decode (<strong>TPOT</strong> &times; (output_tokens &minus; 1)), then flags strict SLO breaches and inclusive KV-pressure warnings. This card previews the bundled fixture (<code>demo_trace.jsonl</code>, 14 requests + 4 rejection-zoo rows) through a self-contained interactive latency-envelope demo built verbatim from the CLI's JSON report.</p>
+<div class="kvsb-card">
+  <div class="kvsb-card-head">
+    <span class="kvsb-badge kvsb-badge-violated">VIOLATED</span>
+    <span class="kvsb-card-title">kv-slo-bench — TTFT/TPOT latency envelope</span>
+  </div>
+  <ul class="kvsb-stats">
+    <li><b>14</b><span>requests</span></li>
+    <li><b>640.0</b><span>TTFT p95 ms</span></li>
+    <li><b>61.3</b><span>TPOT p95 ms</span></li>
+    <li><b>3</b><span>SLO breaches</span></li>
+  </ul>
+  <div class="kvsb-mini" role="img" aria-label="14 per-request envelope bars in CLI order: 9 clean, 2 pressure-warn only, 3 SLO violations (r09 TTFT 640.0 ms, r11 TPOT 52.37 ms, r12 TPOT 61.3 ms).">
+    <i class="kvsb-o"></i><i class="kvsb-o"></i><i class="kvsb-w"></i><i class="kvsb-w"></i><i class="kvsb-o"></i><i class="kvsb-o"></i><i class="kvsb-v"></i><i class="kvsb-o"></i><i class="kvsb-o"></i><i class="kvsb-v"></i><i class="kvsb-o"></i><i class="kvsb-o"></i><i class="kvsb-v"></i><i class="kvsb-o"></i>
+  </div>
+  <p class="kvsb-mini-legend"><span><i class="kvsb-o"></i>9 clean</span><span><i class="kvsb-w"></i>2 pressure-warn only</span><span><i class="kvsb-v"></i>3 SLO breach</span></p>
+  <p class="kvsb-actions">
+    <a class="kvsb-btn" href="kv-slo-envelope-demo.html">Open the interactive latency-envelope demo →</a>
+    <a class="kvsb-link" href="oss-tools-hub.html">kv-slo-bench in the OSS Tools Hub →</a>
+  </p>
+  <p class="kvsb-note">Filter chips <code>All</code> / <code>SLO breach</code> / <code>Pressure warn</code> / <code>Clean</code>, click any request row to expand its tokens, TTFT, TPOT, wall-clock latency, prefix-hit and KV-pressure numbers, and the verdict ladder <code>OK</code> · <code>DEGRADED</code> · <code>VIOLATED</code>. The demo is a single 21.4 KB HTML file — zero external requests.</p>
+</div>
+<noscript><p class="kvsb-note">The demo page needs JavaScript for the filter chips and click-to-expand detail rows; the fixture verdicts above (14 requests, 4 rejected, TTFT p95 640.0 ms, TPOT p95 61.3 ms, 3 SLO breaches: r09 TTFT 640.0 &gt; 500; r11 TPOT 52.37 &gt; 50; r12 TPOT 61.3 &gt; 50; 5 KV-pressure warnings on r09–r12 + r14; prefix degraded; 1 blank line skipped) are rendered without it.</p></noscript>
+</section>
+
+<h2>Reproducibility</h2>
+<pre><code>cd runs/moe-kv-slo-eval
+/usr/bin/python3 capture_live_telemetry.py 2026-12-18   # network step: 3-node /metrics scrape
+/usr/bin/python3 moe_kv_slo_profiler.py                 # offline: results.json (md5 cebf2a928b36bd9d123e8185d8708d71) + 4 charts
+/usr/bin/python3 -m pytest tests/test_moe_kv_slo_eval.py -q   # 10 offline pins</code></pre>
+<p><a href="https://github.com/JhendersonPHD/ai-eval-portfolio/blob/main/case-studies/case-study-31-live-3toad-moe-kv-slo.md">Full Markdown case study →</a> · <a href="index.html">Portfolio index →</a></p>
+<p style="color:var(--muted);font-size:12.5px">Case Study 31 · 2026-12-18 · built on Case Study 25's pool, identity rule, and correction discipline.</p>
+</main>
+<footer class="cs-foot">
+  <div class="wrap">
+    <span>Jonathon Henderson, PhD — AI Evaluation &amp; Agentic Systems</span>
+    <nav class="foot-nav" aria-label="Footer">
+      <a href="index.html">Home</a>
+      <a href="proof-matrix.html">Proof Matrix</a>
+      <a href="playground.html">Playground</a>
+      <a href="architecture.html">Architecture</a>
+    </nav>
+  </div>
+</footer>
+<script src="kv-slo-cliff-data.js" defer></script>
+<script src="kv-slo-cliff.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

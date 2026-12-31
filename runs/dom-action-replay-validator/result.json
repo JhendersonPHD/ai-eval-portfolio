@@ -1,0 +1,81 @@
+{
+  "schema": "l3-portfolio/dom-action-replay-validator/v2",
+  "trace_id": "synthetic-replay-001",
+  "census": {
+    "steps": 9,
+    "defects": 9,
+    "missing_target": 1,
+    "duplicate_timestamp": 4,
+    "unreachable": 4,
+    "verdict": "FAIL"
+  },
+  "findings": [
+    {
+      "order": 1,
+      "step_id": "s3",
+      "timestamp": 200,
+      "defect": "missing_target",
+      "detail": "targeted action `type` has no target"
+    },
+    {
+      "order": 2,
+      "step_id": "s3",
+      "timestamp": 200,
+      "defect": "duplicate_timestamp",
+      "detail": "shares timestamp 200 with s4"
+    },
+    {
+      "order": 3,
+      "step_id": "s4",
+      "timestamp": 200,
+      "defect": "duplicate_timestamp",
+      "detail": "shares timestamp 200 with s3"
+    },
+    {
+      "order": 4,
+      "step_id": "s5",
+      "timestamp": 300,
+      "defect": "unreachable",
+      "detail": "depends on unknown step sX"
+    },
+    {
+      "order": 5,
+      "step_id": "s6",
+      "timestamp": 400,
+      "defect": "unreachable",
+      "detail": "depends on unreachable s5"
+    },
+    {
+      "order": 6,
+      "step_id": "s7",
+      "timestamp": 500,
+      "defect": "duplicate_timestamp",
+      "detail": "shares timestamp 500 with s8"
+    },
+    {
+      "order": 7,
+      "step_id": "s7",
+      "timestamp": 500,
+      "defect": "unreachable",
+      "detail": "dependency cycle via s8"
+    },
+    {
+      "order": 8,
+      "step_id": "s8",
+      "timestamp": 500,
+      "defect": "duplicate_timestamp",
+      "detail": "shares timestamp 500 with s7"
+    },
+    {
+      "order": 9,
+      "step_id": "s8",
+      "timestamp": 500,
+      "defect": "unreachable",
+      "detail": "dependency cycle via s7"
+    }
+  ],
+  "top_n": 3,
+  "findings_kept": 3,
+  "findings_dropped": 6,
+  "markdown_sha256": "eb0e6fee7fe67aa9ca6edc67a1d84f311a010fb09de5e2bf2ca147e0e827f3fa"
+}

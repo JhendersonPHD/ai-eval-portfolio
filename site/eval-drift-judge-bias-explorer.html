@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Eval-Drift &amp; Judge-Bias Explorer — Calibration Drift, Position Bias, Rubric Sensitivity — Jonathon Henderson</title>
+<meta name="description" content="Zero-CDN interactive explorer: calibration drift between two judge snapshots, A/B swap position bias with a clickable swap matrix, and live rubric weight sensitivity with rank bump charts. Every number re-derived from committed runs JSON by a pin test.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/eval-drift-judge-bias-explorer.html">
+<meta property="og:title" content="Eval-Drift &amp; Judge-Bias Explorer — Calibration Drift, Position Bias, Rubric Sensitivity — Jonathon Henderson">
+<meta property="og:description" content="Zero-CDN interactive explorer: calibration drift between two judge snapshots, A/B swap position bias with a clickable swap matrix, and live rubric weight sensitivity with rank bump charts. Every number re-derived from committed runs JSON by a pin test.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/eval-drift-judge-bias-explorer.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="Eval-Drift &amp; Judge-Bias Explorer — Calibration Drift, Position Bias, Rubric Sensitivity — Jonathon Henderson">
+<meta name="twitter:description" content="Interactive zero-CDN explorer: reliability-diagram drift, an A/B swap matrix with slot-bias laws, and live rubric weight sliders that re-rank five models.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="alternate" type="text/plain" href="llms.txt" title="llms.txt">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="landing.css">
+<link rel="stylesheet" href="edb.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "WebApplication",
+      "name": "Eval-Drift & Judge-Bias Explorer",
+      "description": "Zero-dependency interactive explorer over committed evaluation artifacts: calibration drift between a 15-item judge roster and a 204-item reliability snapshot (reliability diagram + per-bin gap drift + Wilson CI overlay), A/B judge position bias (clickable 3x3 swap matrix, first/second-slot win shares, tie rate, flipped-pair table), and rubric weight sensitivity (live sliders recomputing composites, ranks and a bump chart for five models, plus annotator score-disagreement bars). A pin test re-ties the data island to the source JSON/CSV files on every run.",
+      "url": "https://jonathonhendersonphd.com/eval-drift-judge-bias-explorer.html",
+      "applicationCategory": "UtilitiesApplication",
+      "browserRequirements": "Requires JavaScript. Works offline; no CDN, no backend.",
+      "offers": {
+        "@type": "Offer",
+        "price": "0",
+        "priceCurrency": "USD"
+      },
+      "provider": {
+        "@type": "Person",
+        "name": "Jonathon Henderson",
+        "url": "https://jonathonhendersonphd.com/",
+        "jobTitle": "AI Evaluation & Agentic Systems Engineer",
+        "email": "jhendersonphd@gmail.com",
+        "sameAs": [
+          "https://github.com/JhendersonPHD/ai-eval-portfolio",
+          "https://www.linkedin.com/in/jonathon-henderson-phd/"
+        ]
+      }
+    }
+  ]
+}
+</script>
+<script>(function(){var d=document.documentElement;d.classList.add('js');try{var t=localStorage.getItem('theme');if(t!=='light'&&t!=='dark'){try{localStorage.removeItem('theme');}catch(_){}t='dark';}d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})();</script>
+</head>
+<body>
+<a class="skip-link" href="#main">Skip to main content</a>
+<header class="nav cs-nav">
+  <div class="wrap">
+    <a class="brand" href="index.html" aria-label="Jonathon Henderson portfolio home"><span class="brand-mark">JH</span><span class="brand-name">AI Evaluation</span></a>
+    <nav aria-label="Primary">
+      <div class="nav-links">
+        <a href="index.html">Home</a>
+        <a href="proof-matrix.html">Proof Matrix</a>
+        <a href="playground.html">Playground</a>
+        <a href="architecture.html">Architecture</a>
+        <a href="audit.html">5-Day Audit</a>
+      </div>
+      <button type="button" class="tbtn theme" onclick="__toggleTheme()" aria-label="Switch between dark and light theme" title="Toggle theme"><span class="theme-ico" aria-hidden="true"></span></button>
+    </nav>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap" style="max-width:1080px;margin:0 auto;padding:28px 18px 60px">
+<p><a href="index.html">&larr; Portfolio</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/judge-calibration">runs/judge-calibration/</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/calibration-reliability">runs/calibration-reliability/</a> · <a href="https://github.com/jhendersonphd/ai-eval-portfolio/tree/main/runs/rubric-weight-sensitivity">runs/rubric-weight-sensitivity/</a></p>
+<h1>Eval-Drift &amp; Judge-Bias Explorer</h1>
+<p><strong>Audience:</strong> teams adopting LLM-as-judge who need to see WHERE a judge misleads — calibration drift, order sensitivity, rubric fragility — not just that it does. <strong>Author:</strong> Jonathon Henderson, PhD. <strong>Date:</strong> 2026-12-23. <strong>Spend:</strong> $0.00.</p>
+<p><em>Provenance:</em> zero dependencies, fully offline. The data island (<code>site/edb-sim-data.js</code>) is generated by <code>scripts/build_edb_sim_data.py</code> from seven committed artifacts — two calibration snapshots, the ECE-curve Wilson bins, the A/B position-bias swap CSV, the rubric weight-sensitivity CSV plus its published results, and the rubric score-disagreement results. The builder RECOMPUTES both rubric scenarios from raw scores and aborts unless they reconcile with <code>runs/rubric-weight-sensitivity/results.json</code>; a pin test re-ties every law on each run. External framing follows the 2026 judge-bias literature (swap-flip audits, calibration-vs-bias taxonomies: <a href="https://futureagi.com/blog/evaluating-llm-judge-bias-mitigation-2026/">futureagi.com</a>, <a href="https://ai-tldr.dev/learn/evaluation-safety/llm-as-judge/pairwise-vs-rubric-judging/">ai-tldr.dev</a>, <a href="https://5sigmas.com/en/series/evaluating-ai-systems-production/03-llm-as-judge-evaluacion-humana-cal">5sigmas.com</a>).</p>
+
+<div class="edb-proof">
+<div class="edb-card"><span class="edb-k">Calibration drift (ECE A&minus;B)</span><span class="edb-v">0.293 &rarr; 0.109 (&Delta; 0.185)</span><span class="edb-s">The 15-item judge roster is 2.7&times; less calibrated than the 204-item synthetic reliability snapshot; 7 of 10 bins are comparable, bin 2 swings +0.83.</span></div>
+<div class="edb-card"><span class="edb-k">Position bias (swap flips)</span><span class="edb-v">3 of 6 pairs flip (50%)</span><span class="edb-s">Same answer pair, order swapped: p2, p4, p5 change verdict. A judge that flips half its pairs is a coin-flip judge unless the swaps are averaged out.</span></div>
+<div class="edb-card"><span class="edb-k">First-slot win share</span><span class="edb-v">5/9 = 55.6%</span><span class="edb-s">Of 9 decisive votes the candidate shown FIRST wins 5 — a +5.6 pt order preference on a 6-pair corpus, exactly the shape swap-audits report at larger n.</span></div>
+<div class="edb-card"><span class="edb-k">Rubric fragility</span><span class="edb-v">delta moves #5 &rarr; #1</span><span class="edb-s">Shift cost weight 1&rarr;3 and the worst model under the equal-weight rubric becomes the best. Rank shifts up to 4 places from rubric weights alone.</span></div>
+</div>
+
+<section class="edb-panel" id="edb-panel-cal">
+<h2>Panel A — Calibration drift explorer</h2>
+<p class="edb-note">Switch snapshots on the reliability diagram (marker size &prop; bin n; dashed line = perfect calibration), toggle the Wilson 95% CI overlay from the separate <code>ece-calibration-curve</code> corpus (n=26), and read the per-bin drift law <code>drift(bin) = gap_A &minus; gap_B</code> with <code>gap = accuracy &minus; mean confidence</code>. The snapshots are DIFFERENT corpora (n=15 roster vs n=204 synthetic) — drift is the per-bin delta between the two studies, not a time series; empty-B bins are marked.</p>
+<div class="edb-seg" id="edb-cal-seg" role="group" aria-label="Calibration snapshot selector">
+  <button type="button" data-mode="a" aria-pressed="true">A — judge roster (n=15)</button>
+  <button type="button" data-mode="b" aria-pressed="false">B — reliability synthetic (n=204)</button>
+  <button type="button" data-mode="both" aria-pressed="false">Both + drift</button>
+</div>
+<label class="edb-check"><input type="checkbox" id="edb-wilson"> Wilson 95% CI overlay (ece-calibration-curve corpus, n=26)</label>
+<div class="edb-stats" id="edb-cal-stats"></div>
+<div class="edb-chart edb-svgbox" id="edb-rel-chart"></div>
+<p class="edb-cap" id="edb-rel-cap"></p>
+<h3>Per-bin calibration drift (A &minus; B)</h3>
+<div class="edb-chart edb-svgbox" id="edb-drift-chart"></div>
+<p class="edb-cap" id="edb-drift-cap"></p>
+</section>
+
+<section class="edb-panel" id="edb-panel-pos">
+<h2>Panel B — Judge position-bias explorer (A/B swap)</h2>
+<p class="edb-note">The same answer pair was judged in BOTH presentation orders (<code>verdict_ab</code>, <code>verdict_ba</code>; the verdict names the winning candidate). Laws, identical to <code>tools/judge_position_bias_card_html.py</code>: a pair FLIPS when the verdicts disagree; <code>first_wins = #(ab==&ldquo;a&rdquo;) + #(ba==&ldquo;b&rdquo;)</code> because candidate <em>a</em> is first in the _ab run and candidate <em>b</em> is first in the _ba run; first-share is over decisive votes; tie rate counts tie verdicts across both runs over 2n. Click a matrix cell to highlight the pairs that produced it — off-diagonal cells are order-sensitive.</p>
+<div class="edb-matrix" id="edb-matrix" role="group" aria-label="Swap matrix: verdict in AB order versus verdict in BA order"></div>
+<p class="edb-cap" id="edb-matrix-cap" aria-live="polite"></p>
+<div class="edb-bars" id="edb-slot-bars"></div>
+<div id="edb-pair-table"></div>
+</section>
+
+<section class="edb-panel" id="edb-panel-rubric">
+<h2>Panel C — Rubric weight-sensitivity explorer</h2>
+<p class="edb-note">Drag the four criterion weights (0&ndash;3, step 0.25) or load a preset. Composite = <code>&Sigma;(w&middot;s)/&Sigma;w</code> recomputed live from the raw per-criterion scores in <code>tools/rubric_weight_sensitivity_example.csv</code>; the baseline preset reproduces <code>runs/rubric-weight-sensitivity/results.json</code> exactly (the builder asserts it). The bump chart traces each model from its baseline rank to its live rank; click a bar to isolate one model. Below: annotator score-disagreement bars (spread &ge; threshold flags an item).</p>
+<div class="edb-seg" id="edb-preset-seg" role="group" aria-label="Rubric weight presets">
+  <button type="button" data-preset="baseline" aria-pressed="true">Baseline (equal weights)</button>
+  <button type="button" data-preset="alternative" aria-pressed="false">Alternative (cost-heavy)</button>
+</div>
+<div class="edb-ctl" id="edb-weight-ctl"></div>
+<div class="edb-bars" id="edb-comp-bars"></div>
+<p class="edb-cap" id="edb-rubric-cap"></p>
+<h3>Rank bump chart — baseline &rarr; live weights</h3>
+<div class="edb-chart edb-svgbox" id="edb-bump-chart"></div>
+<h3>Annotator disagreement (rubric-score-disagreement)</h3>
+<div class="edb-bars" id="edb-dis-strip"></div>
+</section>
+
+<p class="edb-note">Related: <a href="judge-inter-run-consistency.html">CS 07 judge inter-run consistency</a> · <a href="multimodal-temporal-qa-calibration.html">multimodal temporal QA calibration</a> · <a href="judge-prompt-variant-matrix.html">judge prompt variant matrix</a> · <a href="tradeoff-calculator.html">measured tradeoff calculator</a>.</p>
+</main>
+<script src="edb-sim-data.js" defer></script>
+<script src="edb.js" defer></script>
+<script src="app.js" defer></script>
+</body>
+</html>

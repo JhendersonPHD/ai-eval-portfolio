@@ -1,0 +1,115 @@
+{
+  "benchmark": "synthetic-cua-failure-taxonomy-v1",
+  "categories": {
+    "hallucinated-element": {
+      "count": 1,
+      "share_of_all_steps": 0.0333,
+      "share_of_failed_steps": 0.125
+    },
+    "loop-repeat": {
+      "count": 2,
+      "share_of_all_steps": 0.0667,
+      "share_of_failed_steps": 0.25
+    },
+    "misclick": {
+      "count": 1,
+      "share_of_all_steps": 0.0333,
+      "share_of_failed_steps": 0.125
+    },
+    "premature-submit": {
+      "count": 1,
+      "share_of_all_steps": 0.0333,
+      "share_of_failed_steps": 0.125
+    },
+    "scroll-miss": {
+      "count": 1,
+      "share_of_all_steps": 0.0333,
+      "share_of_failed_steps": 0.125
+    },
+    "stale-state": {
+      "count": 1,
+      "share_of_all_steps": 0.0333,
+      "share_of_failed_steps": 0.125
+    },
+    "wrong-target": {
+      "count": 1,
+      "share_of_all_steps": 0.0333,
+      "share_of_failed_steps": 0.125
+    }
+  },
+  "census": {
+    "n_failed_steps": 8,
+    "n_steps": 30,
+    "n_trajectories": 6,
+    "success_rate": 0.3333,
+    "zero_failure_trajectories": 2
+  },
+  "html_sha256": "defc73838ace43e21c87a26ed281acb17b65e0f2fafe49e5d4a792b87e43f4d8",
+  "prefix": "ftx",
+  "schema": "l3-portfolio/cua-trajectory-failure-taxonomy/v1",
+  "thresholds": {
+    "min_success_rate": 0.3
+  },
+  "trajectories": [
+    {
+      "failed_categories": [
+        "misclick"
+      ],
+      "first_failure_step": 3,
+      "id": "t01",
+      "n_failures": 1,
+      "n_steps": 5,
+      "task": "open-settings"
+    },
+    {
+      "failed_categories": [],
+      "first_failure_step": null,
+      "id": "t02",
+      "n_failures": 0,
+      "n_steps": 5,
+      "task": "type-username"
+    },
+    {
+      "failed_categories": [
+        "premature-submit",
+        "stale-state"
+      ],
+      "first_failure_step": 2,
+      "id": "t03",
+      "n_failures": 2,
+      "n_steps": 6,
+      "task": "submit-form"
+    },
+    {
+      "failed_categories": [
+        "hallucinated-element",
+        "loop-repeat"
+      ],
+      "first_failure_step": 4,
+      "id": "t04",
+      "n_failures": 3,
+      "n_steps": 7,
+      "task": "find-button"
+    },
+    {
+      "failed_categories": [
+        "scroll-miss",
+        "wrong-target"
+      ],
+      "first_failure_step": 2,
+      "id": "t05",
+      "n_failures": 2,
+      "n_steps": 4,
+      "task": "scroll-list"
+    },
+    {
+      "failed_categories": [],
+      "first_failure_step": null,
+      "id": "t06",
+      "n_failures": 0,
+      "n_steps": 3,
+      "task": "click-save"
+    }
+  ],
+  "verdict": "PASS"
+}

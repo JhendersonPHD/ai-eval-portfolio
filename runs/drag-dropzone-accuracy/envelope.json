@@ -1,0 +1,41 @@
+{
+  "schema": "l3-portfolio/drag-dropzone-accuracy/v1",
+  "title": "CUA drag-and-drop dropzone accuracy benchmark — Wave 285",
+  "source": "cua_drag_dropzone_accuracy_benchmark_example.jsonl",
+  "n_records": 4,
+  "zones": [
+    "archive",
+    "inbox"
+  ],
+  "verdict": "FAIL",
+  "reasons": [
+    "archive mean offset 18.4 > 12.0",
+    "archive snap rate 0.4 < 0.75"
+  ],
+  "per_zone": {
+    "archive": {
+      "records": 2,
+      "drags": 5,
+      "offset_sum": 92,
+      "mean_offset": 18.4,
+      "snaps": 2,
+      "snap_rate": 0.4,
+      "within_budget": false
+    },
+    "inbox": {
+      "records": 2,
+      "drags": 5,
+      "offset_sum": 27,
+      "mean_offset": 5.4,
+      "snaps": 4,
+      "snap_rate": 0.8,
+      "within_budget": true
+    }
+  },
+  "overall": {
+    "drags": 10,
+    "mean_offset": 11.9,
+    "snap_rate": 0.6
+  },
+  "md_sha256": "b57fec604be8731005f0e29d52761fbea97beaae4585b1439f1f04c12df46ca5"
+}

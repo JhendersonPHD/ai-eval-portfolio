@@ -1,0 +1,1961 @@
+{
+ "config": {
+  "ARTIFACT_METADATA_FIELDS": [
+   "seed",
+   "seed_policy",
+   "config",
+   "config_sha256"
+  ],
+  "FORCE_EAGER_JS": "\nasync () => {\n  const imgs = Array.from(document.querySelectorAll('img[loading=\"lazy\"]'));\n  imgs.forEach(i => { i.loading = 'eager'; });\n  // Determinism: preload=\"none\" videos may never start a decode\n  // attempt at all \u2014 with a <source> child, load() alone is a NO-OP\n  // (resource selection fetches nothing while preload=\"none\"), so\n  // the error/loaded events below never fired and the H.264\n  // advisories went dark in the bundled browser. Force\n  // preload=\"auto\" BEFORE load(): selection + fetch then run, every\n  // video reaches a deterministic terminal state (error -> advisory\n  // in the bundled H.264-less browser; loadeddata in snap chromium),\n  // and we AWAIT each one's error/loaded event (bounded 8s) instead\n  // of polling against a fixed deadline \u2014 the old poll raced the\n  // slowest video's error event and flipped advisories 14 vs 15\n  // between runs (W381: rdna4 mobile cell).\n  const vids = Array.from(document.querySelectorAll('video'));\n  vids.forEach(v => { try { v.preload = 'auto'; v.load(); } catch (e) { /* no source */ } });\n  const settled = v => v.error !== null || v.readyState >= 1\n    || v.networkState === 3;\n  await Promise.all(vids.map(v => new Promise(r => {\n    if (settled(v)) return r();\n    const done = () => r();\n    v.addEventListener('error', done, {once: true});\n    v.addEventListener('loadeddata', done, {once: true});\n    v.addEventListener('loadedmetadata', done, {once: true});\n    setTimeout(done, 8000);\n  })));\n  const deadline = Date.now() + 2000;\n  while (Date.now() < deadline && !imgs.every(i => i.complete)) {\n    await new Promise(r => setTimeout(r, 100));\n  }\n  return {imgs: imgs.length, vids: vids.length};\n}\n",
+  "MEDIA_EXTS": [
+   ".mp4",
+   ".webm",
+   ".mov",
+   ".m4v",
+   ".webp",
+   ".png",
+   ".jpg",
+   ".jpeg",
+   ".svg"
+  ],
+  "PROBE_JS": "\n() => {\n  const vw = document.documentElement.clientWidth;\n  const out = {vw: vw, docW: document.documentElement.scrollWidth,\n               elements: [], text: [], unresolved: [], media: []};\n\n  // An <svg> root clips its own descendants to the viewBox by spec; that\n  // is viewport geometry, not a layout defect, so it never counts as a\n  // clipping ancestor.  Keep walking to the nearest HTML scroll context.\n  const overflowCtx = el => {\n    let n = el.parentElement;\n    while (n) {\n      if (n.tagName.toLowerCase() !== 'svg') {\n        const o = getComputedStyle(n).overflowX;\n        if (o === 'auto' || o === 'scroll' || o === 'hidden' || o === 'clip')\n          return {mode: o, sel: n.tagName + '.' + String(n.className || '').slice(0, 40)};\n      }\n      n = n.parentElement;\n    }\n    return null;\n  };\n\n  for (const el of document.querySelectorAll('body *')) {\n    const r = el.getBoundingClientRect();\n    if (!r.width && !r.height) continue;\n    if (r.right <= vw + 1) continue;\n    const ctx = overflowCtx(el);\n    out.elements.push({\n      tag: el.tagName,\n      cls: String(el.className && el.className.baseVal !== undefined\n                  ? el.className.baseVal : el.className || '').slice(0, 50),\n      right: Math.round(r.right),\n      ctx: ctx ? ctx.mode : 'none',\n      ctxSel: ctx ? ctx.sel : ''\n    });\n  }\n\n  const chan = s => (s.match(/[\\d.]+/g) || []).map(Number);\n  const lum = c => {\n    const s = c.slice(0, 3).map(v => {\n      v /= 255;\n      return v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4);\n    });\n    return 0.2126 * s[0] + 0.7152 * s[1] + 0.0722 * s[2];\n  };\n  const ratio = (a, b) => {\n    const L1 = lum(a), L2 = lum(b);\n    return (Math.max(L1, L2) + 0.05) / (Math.min(L1, L2) + 0.05);\n  };\n  // Source-over compositing of a possibly translucent colour onto an\n  // opaque backdrop, the way the browser paints it.\n  const over = (fg, bg) => {\n    const a = fg.length > 3 ? fg[3] : 1;\n    if (a >= 1) return fg.slice(0, 3);\n    return [0, 1, 2].map(i => Math.round(fg[i] * a + bg[i] * (1 - a)));\n  };\n  const solidBg = el => {\n    let n = el;\n    while (n) {\n      const c = chan(getComputedStyle(n).backgroundColor);\n      if (c.length >= 3 && (c.length < 4 || c[3] > 0.9)) return c.slice(0, 3);\n      n = n.parentElement;\n    }\n    return [255, 255, 255];\n  };\n\n  for (const el of document.querySelectorAll(\n        'p,span,a,h1,h2,h3,h4,h5,h6,li,td,th,button,label,div,code,pre')) {\n    const txt = Array.from(el.childNodes)\n      .filter(n => n.nodeType === 3).map(n => n.textContent.trim()).join('');\n    if (txt.length < 3) continue;\n    const cs = getComputedStyle(el);\n    if (cs.visibility === 'hidden' || cs.display === 'none') continue;\n    if (parseFloat(cs.opacity) < 0.5) continue;\n    const r = el.getBoundingClientRect();\n    if (r.width < 2 || r.height < 2) continue;\n    const fgRaw = chan(cs.color);\n    if (fgRaw.length < 3 || (fgRaw.length > 3 && fgRaw[3] < 0.5)) continue;\n\n    let candidates;\n    // Walk UP for the first layer that actually paints something: the\n    // text sits on the nearest painted ancestor, not on the element's\n    // own (possibly transparent) box.  An ancestor `url()` image is the\n    // case a self-only check silently mis-measures against white.\n    let painted = null, paintedNode = null, imageAncestor = null;\n    for (let n = el; n && !painted; n = n.parentElement) {\n      const ns = getComputedStyle(n);\n      const img = ns.backgroundImage && ns.backgroundImage !== 'none'\n        ? ns.backgroundImage : '';\n      if (/url\\(/.test(img)) { imageAncestor = img; break; }\n      if (/gradient\\(/.test(img)) {\n        painted = {kind: 'gradient', value: img}; paintedNode = n; break;\n      }\n      const bgc = chan(ns.backgroundColor);\n      if (bgc.length >= 3 && (bgc.length < 4 || bgc[3] > 0.9)) {\n        painted = {kind: 'solid', rgb: bgc.slice(0, 3)}; paintedNode = n; break;\n      }\n    }\n    if (imageAncestor) {\n      out.unresolved.push({text: txt.slice(0, 60),\n        why: 'text over a background image', bgImage: imageAncestor.slice(0, 120)});\n      continue;\n    }\n    // What a translucent stop composites over: the first opaque colour\n    // BELOW the painted layer.\n    const backdrop = paintedNode ? solidBg(paintedNode.parentElement)\n                                 : [255, 255, 255];\n    if (painted && painted.kind === 'gradient') {\n      // The FIRST layer paints on top, so its stops are what the text\n      // actually sits on.\n      const layer = painted.value.slice(painted.value.indexOf('gradient('));\n      const stops = (layer.match(/rgba?\\([^)]+\\)/g) || []).map(chan)\n        .filter(c => c.length >= 3);\n      if (!stops.length) { out.unresolved.push({text: txt.slice(0, 60),\n        why: 'gradient stops not parseable', bgImage: painted.value.slice(0, 120)}); continue; }\n      // Sample along every stretch: browsers blend the STORED sRGB\n      // channels, and the blend can be darker than either stop, so\n      // measuring the stops alone can pass text that fails mid-gradient.\n      candidates = [];\n      for (let i = 0; i < stops.length; i++) {\n        candidates.push(stops[i]);\n        if (i === stops.length - 1) break;\n        const a = stops[i], b = stops[i + 1];\n        for (let s = 1; s < 48; s++) {\n          const t = s / 48;\n          candidates.push([0, 1, 2].map(k => a[k] + (b[k] - a[k]) * t)\n            .concat([(a.length > 3 ? a[3] : 1)\n              + ((b.length > 3 ? b[3] : 1) - (a.length > 3 ? a[3] : 1)) * t]));\n        }\n      }\n      candidates = candidates.map(c => over(c, backdrop));\n    } else {\n      candidates = [painted ? painted.rgb : [255, 255, 255]];\n    }\n\n    let worst = null;\n    for (const bg of candidates) {\n      const rt = ratio(over(fgRaw, bg), bg);\n      if (worst === null || rt < worst.ratio)\n        worst = {ratio: Math.round(rt * 100) / 100, bg: 'rgb(' + bg.join(',') + ')'};\n    }\n    const px = parseFloat(cs.fontSize);\n    const bold = parseInt(cs.fontWeight, 10) >= 700;\n    const need = (px >= 24 || (px >= 18.66 && bold)) ? 3.0 : 4.5;\n    if (worst && worst.ratio < need) {\n      out.text.push({text: txt.slice(0, 60), fg: cs.color, bg: worst.bg,\n                     ratio: worst.ratio, need: need,\n                     px: Math.round(px * 10) / 10,\n                     cls: String(el.className || '').slice(0, 50)});\n    }\n  }\n\n  // NB: JS arrays have no negative indexing \u2014 index by length - 1, never [-1].\n  const tail = (s, sep) => { const p = String(s || '').split(sep); return p[p.length - 1]; };\n  for (const img of document.querySelectorAll('img')) {\n    out.media.push({\n      kind: 'img',\n      src: tail(img.getAttribute('src') || img.currentSrc, '/site/'),\n      complete: img.complete, nw: img.naturalWidth\n    });\n  }\n  for (const v of document.querySelectorAll('video')) {\n    const err = v.error ? v.error.code : (v.networkState === 3 ? 3 : null);\n    out.media.push({kind: 'video',\n                    src: tail(v.getAttribute('src') || v.currentSrc, '/site/'),\n                    error: err});\n  }\n  // Codec capability matrix of THIS engine (W387): avc1 (H.264 in mp4),\n  // vp9 (webm), av01 (AV1). The bundled Playwright Chromium has no\n  // proprietary codec (playwright#7942), so every H.264 mp4 that\n  // attempts decode reports error 3 there no matter how healthy the file\n  // is; classify() uses out.h264 to demote those to advisories.\n  // canPlayType vocabulary per HTML spec: \"\" | \"maybe\" | \"probably\".\n  const _cv = document.createElement('video');\n  out.codecs = {\n    avc1: _cv.canPlayType('video/mp4; codecs=\"avc1.42E01E\"'),\n    vp9: _cv.canPlayType('video/webm; codecs=\"vp9\"'),\n    av01: _cv.canPlayType('video/mp4; codecs=\"av01.0.05M.08\"')\n  };\n  out.h264 = out.codecs.avc1; // back-compat key read by classify()\n  return out;\n}\n",
+  "SEED": null,
+  "SEED_POLICY": "unseeded deterministic QA - fixed page list and contrast/tap thresholds rendered by Playwright; no RNG; timestamp-free results.json",
+  "VENDOR_CHROMIUM_CANDIDATES": [
+   "/snap/bin/chromium",
+   "/usr/bin/chromium-browser",
+   "/usr/bin/google-chrome-stable",
+   "/usr/bin/google-chrome"
+  ],
+  "VIEWPORTS": {
+   "desktop": [
+    1440,
+    900
+   ],
+   "mobile": [
+    390,
+    844
+   ]
+  }
+ },
+ "config_sha256": "6928832c9ff13a426d954c38377a6b9936b282bb5b164eeaab423619b1f0ada5",
+ "report": {
+  "engine": {
+   "reason": "default: bundled Playwright Chromium lacks H.264 (playwright#7942); vendor build carries proprietary codecs",
+   "requested": null,
+   "resolved": "/snap/bin/chromium"
+  },
+  "pages": [
+   "index.html",
+   "case-studies/qwen4-3toad-mtp-cache-agent914.html",
+   "case-studies/rdna4-moe-speculative-inference-failover.html",
+   "case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html",
+   "case-studies/streaming-voice-vision-taint-a11y-verification.html",
+   "case-studies/unified-kv-vulkan-inference-recovery.html",
+   "case-studies/zero-flicker-viseme-motion-graph-avatar.html",
+   "oss-tools-hub.html",
+   "kv-slo-cliff-explorer.html",
+   "agent-zombie-trace-walkthrough.html",
+   "cua-ruler-bench-walkthrough.html",
+   "h3-video-eval-walkthrough.html",
+   "jepa-occlusion-probe-walkthrough.html",
+   "judge-drift-check-walkthrough.html",
+   "mcp-firewall-scan-walkthrough.html",
+   "rag-injection-fuzz-walkthrough.html"
+  ],
+  "results": {
+   "desktop:agent-zombie-trace-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:case-studies/qwen4-3toad-mtp-cache-agent914.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:case-studies/rdna4-moe-speculative-inference-failover.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:case-studies/streaming-voice-vision-taint-a11y-verification.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:case-studies/unified-kv-vulkan-inference-recovery.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:case-studies/zero-flicker-viseme-motion-graph-avatar.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:cua-ruler-bench-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:h3-video-eval-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:index.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:jepa-occlusion-probe-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:judge-drift-check-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:kv-slo-cliff-explorer.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:mcp-firewall-scan-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:oss-tools-hub.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "desktop:rag-injection-fuzz-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 1440,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 1440
+   },
+   "mobile:agent-zombie-trace-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:case-studies/qwen4-3toad-mtp-cache-agent914.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.nav-links",
+      "right": 443,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 661,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 506,
+      "tag": "rect"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 479,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 532,
+      "tag": "line"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 473,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 473,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 473,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 473,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 473,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 473,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 406,
+      "tag": "CODE"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:case-studies/rdna4-moe-speculative-inference-failover.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.nav-links",
+      "right": 428,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 661,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 508,
+      "tag": "rect"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 491,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 530,
+      "tag": "line"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 481,
+      "tag": "STRONG"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 424,
+      "tag": "CODE"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.nav-links",
+      "right": 443,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 661,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 513,
+      "tag": "rect"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 496,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 535,
+      "tag": "line"
+     },
+     {
+      "cls": "cs26-table",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 468,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 467,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 467,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 467,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 467,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 467,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 434,
+      "tag": "STRONG"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 434,
+      "tag": "CODE"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:case-studies/streaming-voice-vision-taint-a11y-verification.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.nav-links",
+      "right": 428,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 661,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 444,
+      "tag": "rect"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 426,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 465,
+      "tag": "line"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 457,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 457,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 457,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 457,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 457,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 457,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 418,
+      "tag": "STRONG"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 418,
+      "tag": "CODE"
+     },
+     {
+      "cls": "language-python",
+      "ctx": "auto",
+      "ctxSel": "PRE.",
+      "right": 747,
+      "tag": "CODE"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:case-studies/unified-kv-vulkan-inference-recovery.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.nav-links",
+      "right": 428,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 661,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 504,
+      "tag": "rect"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 486,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 529,
+      "tag": "line"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 490,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 490,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 490,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 490,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 490,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 490,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 460,
+      "tag": "STRONG"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 434,
+      "tag": "CODE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 451,
+      "tag": "SUP"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:case-studies/zero-flicker-viseme-motion-graph-avatar.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.nav-links",
+      "right": 428,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 661,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 508,
+      "tag": "rect"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 482,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "FIGURE.arch-box",
+      "right": 530,
+      "tag": "line"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 487,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 487,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 487,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 487,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 487,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 487,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 458,
+      "tag": "STRONG"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 417,
+      "tag": "CODE"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:cua-ruler-bench-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:h3-video-eval-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:index.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "compact-table",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 423,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "cm-row",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 497,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 423,
+      "tag": "TD"
+     },
+     {
+      "cls": "more",
+      "ctx": "auto",
+      "ctxSel": "DIV.tw",
+      "right": 483,
+      "tag": "A"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 940,
+      "tag": "svg"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 449,
+      "tag": "text"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 928,
+      "tag": "line"
+     },
+     {
+      "cls": "hb-row",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 823,
+      "tag": "g"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 590,
+      "tag": "rect"
+     },
+     {
+      "cls": "hb-tip",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 419,
+      "tag": "text"
+     },
+     {
+      "cls": "hb-hit",
+      "ctx": "auto",
+      "ctxSel": "DIV.hb-chart",
+      "right": 590,
+      "tag": "rect"
+     },
+     {
+      "cls": "oc-table",
+      "ctx": "auto",
+      "ctxSel": "DIV.oc-wrap",
+      "right": 667,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "oc-v",
+      "ctx": "auto",
+      "ctxSel": "DIV.oc-wrap",
+      "right": 501,
+      "tag": "SPAN"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:jepa-occlusion-probe-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:judge-drift-check-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:kv-slo-cliff-explorer.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:mcp-firewall-scan-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:oss-tools-hub.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [
+     {
+      "cls": "sl-svg",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 789,
+      "tag": "svg"
+     },
+     {
+      "cls": "sl-band",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 777,
+      "tag": "rect"
+     },
+     {
+      "cls": "sl-mono sl-fg2",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 702,
+      "tag": "text"
+     },
+     {
+      "cls": "sl-arrow",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 502,
+      "tag": "line"
+     },
+     {
+      "cls": "sl-arrowhead",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 506,
+      "tag": "polygon"
+     },
+     {
+      "cls": "sl-mono sl-accent",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 539,
+      "tag": "text"
+     },
+     {
+      "cls": "sl-box sl-box-ok",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 403,
+      "tag": "rect"
+     },
+     {
+      "cls": "sl-dot-ok",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 395,
+      "tag": "circle"
+     },
+     {
+      "cls": "sl-box sl-box-warn",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 403,
+      "tag": "rect"
+     },
+     {
+      "cls": "sl-dot-warn",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 395,
+      "tag": "circle"
+     },
+     {
+      "cls": "sl-mono",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 510,
+      "tag": "text"
+     },
+     {
+      "cls": "sl-mono sl-ok",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 540,
+      "tag": "text"
+     },
+     {
+      "cls": "sl-mono sl-warn",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 741,
+      "tag": "text"
+     },
+     {
+      "cls": "sl-mono sl-muted",
+      "ctx": "auto",
+      "ctxSel": "DIV.sl-archwrap",
+      "right": 605,
+      "tag": "text"
+     },
+     {
+      "cls": "ocm-t",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 839,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 839,
+      "tag": "CAPTION"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 839,
+      "tag": "THEAD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 839,
+      "tag": "TR"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 468,
+      "tag": "TH"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 839,
+      "tag": "TBODY"
+     },
+     {
+      "cls": "ocm-ver",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 468,
+      "tag": "TD"
+     },
+     {
+      "cls": "ocm-vwarn",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 454,
+      "tag": "SPAN"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 593,
+      "tag": "TD"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 579,
+      "tag": "A"
+     },
+     {
+      "cls": "ocm-vok",
+      "ctx": "auto",
+      "ctxSel": "DIV.ocm-wrap",
+      "right": 418,
+      "tag": "SPAN"
+     },
+     {
+      "cls": "jdt-heat",
+      "ctx": "auto",
+      "ctxSel": "DIV.jdt-wrap",
+      "right": 499,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "jdt-cell jdt-tie",
+      "ctx": "auto",
+      "ctxSel": "DIV.jdt-wrap",
+      "right": 429,
+      "tag": "SPAN"
+     },
+     {
+      "cls": "jdt-cell",
+      "ctx": "auto",
+      "ctxSel": "DIV.jdt-wrap",
+      "right": 490,
+      "tag": "SPAN"
+     },
+     {
+      "cls": "jdt-cell jdt-drop",
+      "ctx": "auto",
+      "ctxSel": "DIV.jdt-wrap",
+      "right": 490,
+      "tag": "SPAN"
+     },
+     {
+      "cls": "rifpm-grid",
+      "ctx": "auto",
+      "ctxSel": "DIV.rifpm-wrap",
+      "right": 1105,
+      "tag": "TABLE"
+     },
+     {
+      "cls": "",
+      "ctx": "auto",
+      "ctxSel": "DIV.rifpm-wrap",
+      "right": 507,
+      "tag": "BR"
+     },
+     {
+      "cls": "rifpm-celltd",
+      "ctx": "auto",
+      "ctxSel": "DIV.rifpm-wrap",
+      "right": 512,
+      "tag": "TD"
+     },
+     {
+      "cls": "rifpm-cell m",
+      "ctx": "auto",
+      "ctxSel": "DIV.rifpm-wrap",
+      "right": 511,
+      "tag": "BUTTON"
+     },
+     {
+      "cls": "rifpm-rec",
+      "ctx": "auto",
+      "ctxSel": "DIV.rifpm-wrap",
+      "right": 1104,
+      "tag": "TD"
+     },
+     {
+      "cls": "rifpm-cell d",
+      "ctx": "auto",
+      "ctxSel": "DIV.rifpm-wrap",
+      "right": 511,
+      "tag": "BUTTON"
+     }
+    ],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   },
+   "mobile:rag-injection-fuzz-walkthrough.html": {
+    "codecs": {
+     "av01": "probably",
+     "avc1": "probably",
+     "vp9": "probably"
+    },
+    "console_errors": [],
+    "contrast": [],
+    "document_width": 390,
+    "media": [],
+    "media_advisories": [],
+    "page_overflow": false,
+    "request_failures": [],
+    "scrollable": [],
+    "uncontained": [],
+    "unresolved_contrast": [],
+    "viewport_width": 390
+   }
+  },
+  "schema": "mm2.visual_qa/1",
+  "site": "site",
+  "viewports": {
+   "desktop": [
+    1440,
+    900
+   ],
+   "mobile": [
+    390,
+    844
+   ]
+  }
+ },
+ "seed": null,
+ "seed_policy": "unseeded deterministic QA - fixed page list and contrast/tap thresholds rendered by Playwright; no RNG; timestamp-free results.json",
+ "summary": {
+  "clean": true,
+  "engine": {
+   "reason": "default: bundled Playwright Chromium lacks H.264 (playwright#7942); vendor build carries proprietary codecs",
+   "requested": null,
+   "resolved": "/snap/bin/chromium"
+  },
+  "engine_codecs": {
+   "av01": "probably",
+   "avc1": "probably",
+   "vp9": "probably"
+  },
+  "per_page": {
+   "desktop:agent-zombie-trace-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:case-studies/qwen4-3toad-mtp-cache-agent914.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:case-studies/rdna4-moe-speculative-inference-failover.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:case-studies/streaming-voice-vision-taint-a11y-verification.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:case-studies/unified-kv-vulkan-inference-recovery.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:case-studies/zero-flicker-viseme-motion-graph-avatar.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:cua-ruler-bench-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:h3-video-eval-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:index.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:jepa-occlusion-probe-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:judge-drift-check-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:kv-slo-cliff-explorer.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:mcp-firewall-scan-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:oss-tools-hub.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "desktop:rag-injection-fuzz-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:agent-zombie-trace-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:case-studies/qwen4-3toad-mtp-cache-agent914.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 12,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:case-studies/rdna4-moe-speculative-inference-failover.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 13,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:case-studies/realtime-multimodal-agent-chat-and-fleet-orchestration.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 13,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:case-studies/streaming-voice-vision-taint-a11y-verification.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 14,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:case-studies/unified-kv-vulkan-inference-recovery.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 14,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:case-studies/zero-flicker-viseme-motion-graph-avatar.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 13,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:cua-ruler-bench-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:h3-video-eval-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:index.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 17,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:jepa-occlusion-probe-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:judge-drift-check-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:kv-slo-cliff-explorer.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:mcp-firewall-scan-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:oss-tools-hub.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 35,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   },
+   "mobile:rag-injection-fuzz-walkthrough.html": {
+    "console_errors": 0,
+    "contrast": 0,
+    "media": 0,
+    "media_advisories": 0,
+    "page_overflow": false,
+    "request_failures": 0,
+    "scrollable_info": 0,
+    "uncontained": 0,
+    "unresolved_contrast": 0
+   }
+  },
+  "totals": {
+   "console_errors": 0,
+   "contrast": 0,
+   "media": 0,
+   "media_advisories": 0,
+   "page_overflow": 0,
+   "request_failures": 0,
+   "uncontained": 0,
+   "unresolved_contrast": 0
+  }
+ }
+}

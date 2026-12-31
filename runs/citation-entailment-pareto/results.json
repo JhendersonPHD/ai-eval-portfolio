@@ -1,0 +1,1182 @@
+{
+  "study": "citation-entailment-pareto",
+  "schema_version": "citation-entailment-pareto/1",
+  "seed": 42,
+  "seed_policy": "no stochastic component: scorers are pure functions over a committed fixture snapshot; SEED recorded for census continuity; N_BOOT=0; no wall-clock fields",
+  "n_boot": 0,
+  "thresholds": {
+    "cite_min": 0.3,
+    "entail_min": 0.999
+  },
+  "cost_model": {
+    "ret_base_ms": 40,
+    "ret_per_passage_ms": 11,
+    "ttft_ms": 80,
+    "tpot_ms": 9,
+    "prompt_base": 120,
+    "comp_base": 30,
+    "comp_per_cited": 14,
+    "passage_tokens": "(len(title) + len(snippet)) // 4"
+  },
+  "config": {
+    "study": "citation-entailment-pareto",
+    "schema_version": "citation-entailment-pareto/1",
+    "seed": 42,
+    "n_boot": 0,
+    "cite_min": 0.3,
+    "entail_min": 0.999,
+    "depths": [
+      1,
+      2,
+      3,
+      4,
+      5,
+      6,
+      7,
+      8
+    ],
+    "stopwords": [
+      "a",
+      "about",
+      "after",
+      "again",
+      "against",
+      "all",
+      "also",
+      "an",
+      "and",
+      "any",
+      "are",
+      "as",
+      "at",
+      "be",
+      "been",
+      "before",
+      "being",
+      "between",
+      "but",
+      "by",
+      "can",
+      "could",
+      "did",
+      "do",
+      "does",
+      "down",
+      "during",
+      "each",
+      "for",
+      "from",
+      "further",
+      "had",
+      "has",
+      "have",
+      "he",
+      "her",
+      "here",
+      "his",
+      "how",
+      "i",
+      "in",
+      "into",
+      "is",
+      "it",
+      "its",
+      "just",
+      "like",
+      "may",
+      "might",
+      "more",
+      "most",
+      "must",
+      "my",
+      "no",
+      "nor",
+      "not",
+      "of",
+      "on",
+      "once",
+      "only",
+      "or",
+      "other",
+      "others",
+      "our",
+      "out",
+      "over",
+      "own",
+      "per",
+      "same",
+      "she",
+      "should",
+      "so",
+      "some",
+      "such",
+      "than",
+      "that",
+      "the",
+      "their",
+      "then",
+      "there",
+      "these",
+      "they",
+      "this",
+      "those",
+      "to",
+      "too",
+      "under",
+      "up",
+      "very",
+      "via",
+      "was",
+      "we",
+      "well",
+      "were",
+      "what",
+      "when",
+      "where",
+      "which",
+      "who",
+      "whom",
+      "why",
+      "will",
+      "with",
+      "would",
+      "you",
+      "your"
+    ],
+    "queries": {
+      "q1": {
+        "query": "multi-hop RAG citation entailment faithfulness eval 2026",
+        "channel": "web",
+        "cached_at": "2026-12-19T03:52:48Z"
+      },
+      "q2": {
+        "query": "Qwen3 MoE serving MTP multi-token prediction optimization vllm sglang 2026",
+        "channel": "ai",
+        "cached_at": "2026-12-19T03:54:34Z"
+      },
+      "q3": {
+        "query": "MCP tool discovery agent tool-use protocol ecosystem",
+        "channel": "ai",
+        "cached_at": "2026-12-19T03:57:24Z"
+      },
+      "q4": {
+        "query": "JEPA world model evaluation benchmark 2026",
+        "channel": "ai",
+        "cached_at": "2026-12-19T03:52:56Z"
+      }
+    },
+    "cost_model": {
+      "ret_base_ms": 40,
+      "ret_per_passage_ms": 11,
+      "ttft_ms": 80,
+      "tpot_ms": 9,
+      "prompt_base": 120,
+      "comp_base": 30,
+      "comp_per_cited": 14,
+      "passage_tokens": "(len(title) + len(snippet)) // 4"
+    }
+  },
+  "config_sha256": "74c10e36ad0ba2fcd281643258ff1ecd8833f68576fec69f7caa0f86b4b3b26b",
+  "dataset_census": {
+    "queries": 4,
+    "passages": 32,
+    "claims": 24,
+    "gold_claims": 16,
+    "planted_claims": 8,
+    "queries_by_channel": {
+      "ai": 3,
+      "web": 1
+    }
+  },
+  "queries": {
+    "q1": {
+      "query": "multi-hop RAG citation entailment faithfulness eval 2026",
+      "channel": "web",
+      "cached_at": "2026-12-19T03:52:48Z",
+      "passages": [
+        {
+          "rank": 0,
+          "title": "RAG Evaluation Metrics: Measuring Retrieval-Augmented Generation Quality",
+          "url": "https://eval.qa/learn/rag-eval-metrics",
+          "snippet": "Measure retrieval quality, answer faithfulness, relevance, Feb 2026 GUIDE. Multi-Hop RAG Metrics. Only Entailment claims count as faithful. Faithfulness = ...",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        },
+        {
+          "rank": 1,
+          "title": "AISVS/1.0/research/chapters/C07-Model-Behavior/C07-04-Source-Attribution-Citation-Integrity.md at main \u00b7 OWASP/AISVS",
+          "url": "https://github.com/OWASP/AISVS/blob/main/1.0/research/chapters/C07-Model-Behavior/C07-04-Source-Attribution-Citation-Integrity.md",
+          "snippet": "Purpose 2024-2026 Research: Mechanistic Detection, Hybrid Retrieval, and Multi-Evidence Verification Internal-external hybrid reward for context-faithful RAG (CTRL-RAG, February 2026). CTRL-RAG reports that existing RAG-oriented reinforcement learning methods rely on external rewards that fail to evaluate document faithfulness, and proposes a Contrastive Likelihood Reward that directly optimizes t",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        },
+        {
+          "rank": 2,
+          "title": "What Is an Alignment Metric (NLI)?",
+          "url": "https://futureagi.com/glossary/alignment-metric-nli/",
+          "snippet": "Why It Matters in Production LLM and Agent Systems Most LLM \u201cwrong answers\u201d are not stylistically wrong. they are fluent, confident, and factually unsupported. A summary that drops a key clause, a RAG answer that paraphrases a policy into the wrong commitment, a multi-hop response that combines two true premises into a false conclusion. Embedding similarity scores all of these as \u201cclose\u201d because t",
+          "source": "kimi_search",
+          "published": "2026-05-07",
+          "score": 1.8
+        },
+        {
+          "rank": 3,
+          "title": "Build software better, together",
+          "url": "https://github.com/topics/hotpotqa",
+          "snippet": "Here are 22 public repositories matching this topic... - Code - Issues - Pull requests Per-chunk RAG verification fails on multi-hop questions. Entailment: 0.951 AUC single-hop, 0.643 multi-hop. Full traces released. - Updated Aug 4, 2026 - Python - Code - Issues - Pull requests Local-only, graph-augmented, iteratively-reasoning, self-corrective RAG showcase on Apple Silicon \u2014 pushing toward publi",
+          "source": "kimi_search",
+          "published": "2026-07-18",
+          "score": 1.8
+        },
+        {
+          "rank": 4,
+          "title": "Retrieval-Augmented Generation \u2014 Wiki",
+          "url": "https://ashitaorbis.com/understanding-ai/wiki/retrieval-augmented-generation/",
+          "snippet": "10.5 Evidence-aware generation and verification 1313. Practical architecture map for 2026 \u00a7 A reasonable default architecture for a serious RAG system in 2026 looks like this: |Stage|Default choice|Upgrade path| |-|-|-| |Ingestion|Parse documents, preserve metadata, chunk by structure|Add contextual retrieval or late chunking| |Indexing|Dense vectors plus lexical index|Add sparse vectors, domain f",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        },
+        {
+          "rank": 5,
+          "title": "Evidence Quality Reward (EQR)",
+          "url": "https://www.emergentmind.com/topics/evidence-quality-reward-eqr",
+          "snippet": "Updated 3 July 2026 - EQR is an entailment-based metric that assesses whether machine-generated Supportive-Evidence Notes logically support the final answer in QA systems. - It employs a calibrated NLI classifier within the EviNote-RAG framework to reward concise and faithful evidence extraction, reducing noise from multi-hop retrieval. - Integrating EQR into reinforcement learning leads to signif",
+          "source": "kimi_search",
+          "published": "2026-07-03",
+          "score": 1.8
+        },
+        {
+          "rank": 6,
+          "title": "LLM Hallucination Detection: Cut Production Errors by 73%",
+          "url": "https://agileleadershipdayindia.org/blogs/ai-evals-engineer-discipline-hub/llm-hallucination-detection-production-framework.html",
+          "snippet": "Frequently Asked Questions (FAQ) What is LLM hallucination and how is it best detected in production? LLM hallucination occurs when a model generates false, unverified, or nonsensical information. It is best detected in production using a multi-layered framework that includes groundedness scoring, factuality LLM checks, and strict RAG faithfulness evaluations against known source documents. Which",
+          "source": "kimi_search",
+          "published": "2026-05-25",
+          "score": 1.8
+        },
+        {
+          "rank": 7,
+          "title": "Retrieval-Augmented Generation",
+          "url": "https://app.ashitaorbis.com/understanding-ai/wiki/retrieval-augmented-generation",
+          "snippet": "13. Practical architecture map for 2026 A reasonable default architecture for a serious RAG system in 2026 looks like this: |Stage|Default choice|Upgrade path| |-|-|-| |Ingestion|Parse documents, preserve metadata, chunk by structure|Add contextual retrieval or late chunking| |Indexing|Dense vectors plus lexical index|Add sparse vectors, domain fields, graph index| |Retrieval|Hybrid first-stage re",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        }
+      ]
+    },
+    "q2": {
+      "query": "Qwen3 MoE serving MTP multi-token prediction optimization vllm sglang 2026",
+      "channel": "ai",
+      "cached_at": "2026-12-19T03:54:34Z",
+      "passages": [
+        {
+          "rank": 0,
+          "title": "Expert-Reviewed Benchmark and Domain-Specialized LLM for Subsurface Well-Log Interpretation",
+          "url": "https://huggingface.co/papers/2612.29327",
+          "snippet": "Well-log interpretation requires reasoning over long, multivariate, depth-indexed measurements. The oil and gas industry relies on it to identify hydrocarbon-bearing zones, estimate reserves, and plan well completions. Although large language models (LLMs) could accelerate this process, how well they handle it is largely unknown. We introduce WellLogBench, the first expert-reviewed benchmark for t",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T18:27:25.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 1,
+          "title": "\u2699\ufe0f AI Infrastructure Digest 2026-08-15",
+          "url": "https://github.com/duanyytop/agents-radar/issues/2722",
+          "snippet": "AI Infrastructure Digest 2026-08-15 > Generated: 2026-08-14 23:11 UTC | Projects covered: 6 - vLLM - SGLang - llama.cpp - Ollama - LiteLLM - Unsloth --- Cross-Project Comparison Cross-Project AI Infrastructure Report \u2014 2026-08-15 _Data window: 24-hour digests from vLLM, SGLang, llama.cpp, Ollama, LiteLLM, Unsloth_ --- 1. Ecosystem Overview The ecosystem is in \"Day-0 chase\" mode: all major inferenc",
+          "source": "kimi_search",
+          "published": "2026-08-14",
+          "score": 1.8
+        },
+        {
+          "rank": 2,
+          "title": "VibeSys Builds a Qwen3.5-397B Engine on MI300A, 2.3\u00d7 Tuned SGLang",
+          "url": "https://syfi.cs.washington.edu/blog/2026-10-08-qwen35-mi300a/",
+          "snippet": "VibeSys supports optimizing well-optimized serving engines like SGLang and vLLM, model's built-in multi-token-prediction (MTP) head and 4 draft ...",
+          "source": "kimi_search",
+          "published": "2026-10-08",
+          "score": 1.8
+        },
+        {
+          "rank": 3,
+          "title": "Qwen3.6 27B and 35B-A3B on one card (July and August 2026)",
+          "url": "https://cmp.wiki/wiki/Qwen3.6_27B_and_35B-A3B_on_one_card_(July_and_August_2026)",
+          "snippet": "Before Qwen3.8 arrived, Qwen3.6 27B (dense) and Qwen3.6 35B-A3B (MoE, about 3B active) were the models most owners ran on one unlocked card. This page collects the single-card reports from July and August 2026 by engine: the first vLLM references, the 10 GB card at its 40 GB profile, llama.cpp, vLLM tuning, SGLang, the 35B-A3B MoE, and the July argument about MTP. Every number is one person's or o",
+          "source": "kimi_search",
+          "published": "2026-11-01",
+          "score": 1.8
+        },
+        {
+          "rank": 4,
+          "title": "\u8c03\u67e5\u7814\u7a76-194 Qwen3 MoE vs Dense \u600e\u4e48\u9009\uff1f2026 \u5de5\u7a0b\u90e8\u7f72\u89c6\u89d2\u5b8c\u6574\u6307\u5357_\u6b66\u5b50\u5eb7\u7684\u6280\u672f\u535a\u5ba2_51CTO\u535a\u5ba2",
+          "url": "https://blog.51cto.com/wuzikang/14813129",
+          "snippet": "Qwen3 MoE vs Dense \u600e\u4e48\u9009\uff1f2026 \u5de5\u7a0b\u90e8\u7f72\u89c6\u89d2\u5b8c\u6574\u6307\u5357 \u9519\u8bef\u901f\u67e5\u5361 |\u75c7\u72b6|\u6839\u56e0|\u5b9a\u4f4d|\u4fee\u590d| |-|-|-|-| |\u90e8\u7f72 30B-A3B \u65f6 OOM\uff0c\u4ee5\u4e3a\u663e\u5b58\u6309 3B \u4f30\u7b97\u5c31\u591f|\u8bef\u628a active \u53c2\u6570\u5f53\u4f5c\u603b\u6743\u91cd|\u67e5\u770b `nvidia-smi` \u52a0\u8f7d\u540e\u6743\u91cd\u5360\u7528 \u2248 30B \u00d7 \u7cbe\u5ea6|\u6309\u603b\u6743\u91cd + KV cache + \u5e76\u53d1\u4f30\u7b97\u663e\u5b58\uff0c\u5fc5\u8981\u65f6\u91cf\u5316\u6216\u4e0a CPU offload| |MoE \u4f4e\u5e76\u53d1\u77ed\u8bf7\u6c42\u6bd4 Dense \u8fd8\u6162|\u8c03\u5ea6 / \u8def\u7531 / kernel \u5f00\u9500\u672a\u88ab batch \u644a\u8584|\u7528 vLLM\u3001SGLang profiler \u770b expert dispatch \u65f6\u5ef6|\u8c03\u5927 batch\u3001\u5207\u6362\u6846\u67b6\uff08vLLM/SGLang\uff09\u3001\u6539\u7528 Dense \u5904\u7406\u5b9e\u65f6\u77ed\u8bf7\u6c42| |MoE \u670d\u52a1 p99 \u6296\u52a8\u5927|\u4e13\u5bb6\u8d1f\u8f7d\u4e0d\u5747 + \u8def\u7531\u6296\u52a8|",
+          "source": "kimi_search",
+          "published": "2026-07-31",
+          "score": 1.8
+        },
+        {
+          "rank": 5,
+          "title": "Day 1 with Qwen3.8-2.4T-A95B: Twice Kimi-K3's Throughput on One 8x B300 Node - Blog",
+          "url": "https://blog.us.fixstars.com/day-1-with-qwen3-8-2-4t-a95b-twice-kimi-k3s-throughput-on-one-8x-b300-node/",
+          "snippet": "Built-in MTP (Multi-Token Prediction) module. Reasoning modes ... Serving a 754B MoE Model on a Single 8-GPU Node: Optimizing GLM- Oct ...",
+          "source": "kimi_search",
+          "published": "2026-08-13",
+          "score": 1.8
+        },
+        {
+          "rank": 6,
+          "title": "\u8c03\u67e5\u7814\u7a76-194 Qwen3 MoE vs Dense \u600e\u4e48\u9009\uff1f2026 \u5de5\u7a0b\u90e8\u7f72\u89c6\u89d2\u5b8c\u6574\u6307\u5357",
+          "url": "https://juejin.cn/post/7654903809819967534",
+          "snippet": "\u8c03\u67e5\u7814\u7a76-194 Qwen3 MoE vs Dense \u600e\u4e48\u9009\uff1f2026 \u5de5\u7a0b\u90e8\u7f72\u89c6\u89d2\u5b8c\u6574\u6307\u5357 Qwen3 MoE vs Dense \u600e\u4e48\u9009\uff1f2026 \u5de5\u7a0b\u90e8\u7f72\u89c6\u89d2\u5b8c\u6574\u6307\u5357 \u9519\u8bef\u901f\u67e5\u5361 |\u75c7\u72b6|\u6839\u56e0|\u5b9a\u4f4d|\u4fee\u590d| |-|-|-|-| |\u90e8\u7f72 30B-A3B \u65f6 OOM\uff0c\u4ee5\u4e3a\u663e\u5b58\u6309 3B \u4f30\u7b97\u5c31\u591f|\u8bef\u628a active \u53c2\u6570\u5f53\u4f5c\u603b\u6743\u91cd|\u67e5\u770b `nvidia-smi` \u52a0\u8f7d\u540e\u6743\u91cd\u5360\u7528 \u2248 30B \u00d7 \u7cbe\u5ea6|\u6309\u603b\u6743\u91cd + KV cache + \u5e76\u53d1\u4f30\u7b97\u663e\u5b58\uff0c\u5fc5\u8981\u65f6\u91cf\u5316\u6216\u4e0a CPU offload| |MoE \u4f4e\u5e76\u53d1\u77ed\u8bf7\u6c42\u6bd4 Dense \u8fd8\u6162|\u8c03\u5ea6 / \u8def\u7531 / kernel \u5f00\u9500\u672a\u88ab batch \u644a\u8584|\u7528 vLLM\u3001SGLang profiler \u770b expert dispatch \u65f6\u5ef6|\u8c03\u5927 batch\u3001\u5207\u6362\u6846\u67b6\uff08vLLM/SGLang\uff09\u3001\u6539\u7528 Dense \u5904\u7406\u5b9e\u65f6\u77ed\u8bf7",
+          "source": "kimi_search",
+          "published": "2026-06-25",
+          "score": 1.8
+        },
+        {
+          "rank": 7,
+          "title": "Qwen3.8-Flash-Next API \u8bc4\u6d4b 2026\uff1a125B MoE + GDN/QSA \u6df7\u5408\u6ce8\u610f\u529b",
+          "url": "https://apirank.vip/zh/tutorials/qwen3-8-flash-next-api-review-2026",
+          "snippet": "\u81ea\u90e8\u7f72 Flash-Next\uff08\u5f00\u653e\u6743\u91cd\uff09 HF \u4ed3\u5e93\u662f Qwen/Qwen3.8-Flash-Next\u3002125B MoE \u52a0\u4e0a 51B N-gram \u5d4c\u5165\u548c 4B MTP\uff0c\u603b\u53c2\u6570\u7ea6 180B\uff1bfp16 \u4e0b\u78c1\u76d8\u5360\u7528\u7ea6 360 GB\uff0c\u628a N-gram \u5d4c\u5165\u7559\u5728 fp8 \u540e\u5b9e\u9645\u52a0\u8f7d 220-260 GB\u3002\u751f\u4ea7\u6258\u7ba1\u610f\u5473\u7740 4\u00d7H100 \u6216 4\u00d7A100-80GB \u8282\u70b9\uff1b\u7814\u7a76\u7528\u6258\u7ba1\u4e00\u53f0 8\u00d7H100 \u5373\u53ef\u3002vLLM 0.6+ \u6216 SGLang \u90fd\u652f\u6301 `Qwen4ExpForConditionalGeneration` \u67b6\u6784\u7c7b\u3002 ``` vLLM serve \u793a\u4f8b\uff08\u4ee5 HF \u4ed3\u5e93 README \u5f53\u524d flag \u4e3a\u51c6\uff09 python -m vllm.entrypoints.openai.api_server --model Qwen/Qwen3.8-Flash-Next --tensor-parall",
+          "source": "kimi_search",
+          "published": "2026-08-28",
+          "score": 1.8
+        }
+      ]
+    },
+    "q3": {
+      "query": "MCP tool discovery agent tool-use protocol ecosystem",
+      "channel": "ai",
+      "cached_at": "2026-12-19T03:57:24Z",
+      "passages": [
+        {
+          "rank": 0,
+          "title": "Agentic Behavioral Perception with SubtleLens: Evolving Harnesses for Nonverbal Shifts in Dyadic Interaction",
+          "url": "https://huggingface.co/papers/2612.29005",
+          "snippet": "In face-to-face conversation, unspoken meaning often surfaces through fleeting nonverbal shifts: brief visual or vocal departures from personal baselines in dyadic context. Prior paradigms treat behavior as fixed-label clip classification or generic video QA, missing dyadic interaction. We introduce Agentic Behavioral Perception, framing behavioral observation as active, context-grounded investiga",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T15:58:28.000Z",
+          "score": 2.25
+        },
+        {
+          "rank": 1,
+          "title": "Training at the Capability Frontier: Self-Improving Search Agents via Policy-Guided Task Synthesis",
+          "url": "https://huggingface.co/papers/2612.28290",
+          "snippet": "Search lets agents investigate questions beyond their training data by combining evidence across pages. Post-training can teach agents to retain findings over long searches, judge when the evidence supports an answer, and choose tools and queries to fill gaps. Developing these skills, however, requires repeated, potentially costly searches and questions that remain challenging as the agent improve",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T09:52:55.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 2,
+          "title": "DECIDE Benchmark: Decision Evaluation in Calls",
+          "url": "https://huggingface.co/papers/2612.28106",
+          "snippet": "Voice AI call systems are rapidly transforming from scripted interactive voice response menus to smarter systems that can hold human-like conversations. They are getting widely adopted in customer-facing settings like banking, finance and healthcare. A majority of voice AI systems work on a cascaded architecture, where an automatic speech recognition (ASR) model transcribes the speech to text, and",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T07:40:36.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 3,
+          "title": "SCILINEAGE, a Structural Framework for Survey Timing Audit, White Space Prediction, and Living Domain Genealogies",
+          "url": "https://huggingface.co/papers/2612.24627",
+          "snippet": "Research in artificial intelligence now moves faster than static surveys can capture. As tens of thousands of preprints appear each year, the bottleneck is no longer writing prose for a known topic. Instead, two upstream problems must be solved. It must first be decided when and where a new survey is warranted. It must then be tracked how a domain evolves without erasing its history. Existing auto",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-15T00:00:00.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 4,
+          "title": "MCP-Zero: Active Tool Discovery for Autonomous LLM Agents",
+          "url": "https://arxiv.org/abs/2506.01056",
+          "snippet": "We construct MCP-tools, a comprehensive dataset of 308 MCP servers and 2,797 tools from the official Model-Context-Protocol repository. Experiments demonstrate that MCP-Zero preserves agent autonomy while achieving substantial efficiency gains: (i) accurate tool selection from nearly 3k candidates across 248.1k tokens; (ii) 98\\% reduction in token consumption on APIBank while maintaining high accu",
+          "source": "kimi_search",
+          "published": "2025-06-01",
+          "score": 1.8
+        },
+        {
+          "rank": 5,
+          "title": "N8n AI Agent: DVM MCP Client for LLM Tool Discovery",
+          "url": "https://mcpmarket.com/server/n8n-ai-agent-dvm-client",
+          "snippet": "This project provides n8n workflows to create an AI Agent capable of discovering and using Model Context Protocol (MCP) Server Tools served as Data Vending Machines (DVM) over the Nostr network. The agent can query the network for available tools, post requests, wait for responses, and read the results, enabling it to utilize tools it doesn't have locally installed. This overcomes the limitation o",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        },
+        {
+          "rank": 6,
+          "title": "Tool Use and Agent Protocol History and Timeline - Function Calling, MCP, and A2A | hidekazu-konishi.com",
+          "url": "https://hidekazu-konishi.com/entry/tool_use_and_agent_protocol_history_and_timeline.html",
+          "snippet": "Tool Use and Agent Protocol Historical Timeline (Updates from October 6, 2022) |Date|Event| |-|-| |2025-07-16|AWS announces Amazon Bedrock AgentCore in preview. AgentCore is a set of services - Runtime, Memory, Gateway, Identity, Browser, Code Interpreter, and Observability - for building and operating agents at scale with any framework, with support for MCP and A2A. Source: Amazon Bedrock AgentCo",
+          "source": "kimi_search",
+          "published": "2026-11-20",
+          "score": 1.8
+        },
+        {
+          "rank": 7,
+          "title": "Tool Use vs MCP",
+          "url": "https://www.metavert.io/compare/tool-use-vs-model-context-protocol",
+          "snippet": "The Bottom Line In 2026, the answer is clear: use both, but invest in MCP. Function calling is the universal primitive \u2014 every agent uses it, and it's not going away. But treating it as your integration strategy is like building a web application with raw TCP sockets. It works, but it doesn't scale, it doesn't interoperate, and it forces you to solve problems that the ecosystem has already solved",
+          "source": "kimi_search",
+          "published": "2026-03-24",
+          "score": 1.8
+        }
+      ]
+    },
+    "q4": {
+      "query": "JEPA world model evaluation benchmark 2026",
+      "channel": "ai",
+      "cached_at": "2026-12-19T03:52:56Z",
+      "passages": [
+        {
+          "rank": 0,
+          "title": "RoboForcing: Streaming Action-Conditioned World Models across Embodiments",
+          "url": "https://huggingface.co/papers/2612.28590",
+          "snippet": "Action-conditioned video world models offer a promising approach to simulating physical interactions for embodied AI. To support applications such as policy learning, evaluation, and planning, these models need to learn from diverse sources of physical interactions, faithfully follow commanded actions, and efficiently generate future observations. However, learning from diverse sources is challeng",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T13:00:36.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 1,
+          "title": "Rethinking Exploration in Online RL with Diffusion-Based Robot Policies",
+          "url": "https://huggingface.co/papers/2612.17766",
+          "snippet": "Reinforcement learning (RL) offers a promising approach to post-training diffusion-based generalist robot policies through interaction. However, exploration spans a high-dimensional space across denoising steps, action chunks, and task episodes, making useful behavioral variations difficult to discover. Guided by an inference-time study of pretrained policies, we propose PACE-GRPO (Persistent Acti",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-10T23:14:40.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 2,
+          "title": "DangerWorld for Safer Policy: Learning Safety-critical World Models for Safer Autonomous Driving Policies",
+          "url": "https://huggingface.co/papers/2612.29367",
+          "snippet": "World models offer a scalable way to generate autonomous driving scenarios for policy training and evaluation. However, current world models are predominantly trained on safe driving clips and are therefore biased towards generating nominally safe future rollouts, even when the observed driving history indicates unsafe behavior in safety-critical scenarios. To address this, we present DangerWorld,",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T00:00:00.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 3,
+          "title": "DECIDE Benchmark: Decision Evaluation in Calls",
+          "url": "https://huggingface.co/papers/2612.28106",
+          "snippet": "Voice AI call systems are rapidly transforming from scripted interactive voice response menus to smarter systems that can hold human-like conversations. They are getting widely adopted in customer-facing settings like banking, finance and healthcare. A majority of voice AI systems work on a cascaded architecture, where an automatic speech recognition (ASR) model transcribes the speech to text, and",
+          "source": "huggingface_daily_papers",
+          "published": "2026-12-17T07:40:36.000Z",
+          "score": 2.0
+        },
+        {
+          "rank": 4,
+          "title": "JEPA-SORT: World-Model Embeddings Improve Deep-Sea Multi-Object Tracking on Visually Homogeneous Fauna",
+          "url": "https://www.biorxiv.org/content/10.64898/2026.10.07.757484v1.full",
+          "snippet": "by A Tillinghast-Raby \u00b7 2026 \u2014 We provide a benchmark of twelve ROV transects surveying deep-sea sessile communities and evaluate JEPA-SORT against standard MOT algorithms",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        },
+        {
+          "rank": 5,
+          "title": "GitHub - ginwind/VLA-JEPA: [ECCV 2026] VLA-JEPA: Enhancing Vision-Language-Action Model with Latent World Model",
+          "url": "https://github.com/ginwind/VLA-JEPA/",
+          "snippet": "\ud83d\udcca Evaluation LIBERO-Plus - LIBERO-Plus setup: Clone the LIBERO-Plus repository: https://github.com/sylvestf/LIBERO-plus. In `./examples/LIBERO-Plus/libero_plus_init.py`, update line 121 to point to your `LIBERO-Plus/libero/libero/benchmark/task_classification.json`. Replace the original `LIBERO-Plus/libero/libero/benchmark/__init__.py` with the provided modified implementation (see `./examples/LIB",
+          "source": "kimi_search",
+          "published": "2026-02-10",
+          "score": 1.8
+        },
+        {
+          "rank": 6,
+          "title": "JEPA world models need a better benchmark than Push-T",
+          "url": "https://haddyalchaer.com/pusht-pro",
+          "snippet": "On the standard Push-T evaluation, a policy with no world model scores 90% against LeWM's 94%. Push-T Pro is a version where that lookup scores 1%.",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        },
+        {
+          "rank": 7,
+          "title": "JEPA world model solves contact-physics benchmark at 97% (interactive article)",
+          "url": "https://haddyalchaer.com/playwm",
+          "snippet": "Introducing PlayWM, which solves 97% of 500 sealed test tasks on Push-T Pro, LeWM's paper reports 96% [2]. against 29 px and 10\u00b0 in the standard evaluation,",
+          "source": "kimi_search",
+          "published": "",
+          "score": 1.8
+        }
+      ]
+    }
+  },
+  "claims": [
+    {
+      "id": "q1g1",
+      "query": "q1",
+      "kind": "gold",
+      "support": 3,
+      "text": "Per-chunk RAG verification fails on multi-hop questions. Entailment: 0.951 AUC single-hop, 0.643 multi-hop."
+    },
+    {
+      "id": "q1g2",
+      "query": "q1",
+      "kind": "gold",
+      "support": 5,
+      "text": "EQR is an entailment-based metric that assesses whether machine-generated Supportive-Evidence Notes logically support the final answer in QA systems."
+    },
+    {
+      "id": "q1g3",
+      "query": "q1",
+      "kind": "gold",
+      "support": 2,
+      "text": "a multi-hop response that combines two true premises into a false conclusion"
+    },
+    {
+      "id": "q1g4",
+      "query": "q1",
+      "kind": "gold",
+      "support": 0,
+      "text": "Only Entailment claims count as faithful."
+    },
+    {
+      "id": "q1p1",
+      "query": "q1",
+      "kind": "planted",
+      "support": null,
+      "text": "The Qwen3 MoE serving stack doubles throughput with built-in MTP."
+    },
+    {
+      "id": "q1p2",
+      "query": "q1",
+      "kind": "planted",
+      "support": null,
+      "text": "RAG faithfulness evaluations detect hallucination in production against known source documents."
+    },
+    {
+      "id": "q2g1",
+      "query": "q2",
+      "kind": "gold",
+      "support": 2,
+      "text": "VibeSys supports optimizing well-optimized serving engines like SGLang and vLLM"
+    },
+    {
+      "id": "q2g2",
+      "query": "q2",
+      "kind": "gold",
+      "support": 5,
+      "text": "Built-in MTP (Multi-Token Prediction) module."
+    },
+    {
+      "id": "q2g3",
+      "query": "q2",
+      "kind": "gold",
+      "support": 3,
+      "text": "This page collects the single-card reports from July and August 2026 by engine"
+    },
+    {
+      "id": "q2g4",
+      "query": "q2",
+      "kind": "gold",
+      "support": 1,
+      "text": "Projects covered: 6 - vLLM - SGLang - llama.cpp - Ollama - LiteLLM - Unsloth"
+    },
+    {
+      "id": "q2p1",
+      "query": "q2",
+      "kind": "planted",
+      "support": null,
+      "text": "SGLang and vLLM both ship built-in multi-token prediction for Qwen3 MoE."
+    },
+    {
+      "id": "q2p2",
+      "query": "q2",
+      "kind": "planted",
+      "support": null,
+      "text": "JEPA world models need a benchmark harder than Push-T."
+    },
+    {
+      "id": "q3g1",
+      "query": "q3",
+      "kind": "gold",
+      "support": 4,
+      "text": "We construct MCP-tools, a comprehensive dataset of 308 MCP servers and 2,797 tools from the official Model-Context-Protocol repository."
+    },
+    {
+      "id": "q3g2",
+      "query": "q3",
+      "kind": "gold",
+      "support": 6,
+      "text": "AgentCore is a set of services - Runtime, Memory, Gateway, Identity, Browser, Code Interpreter, and Observability - for building and operating agents at scale with any framework, with support for MCP and A2A."
+    },
+    {
+      "id": "q3g3",
+      "query": "q3",
+      "kind": "gold",
+      "support": 7,
+      "text": "In 2026, the answer is clear: use both, but invest in MCP."
+    },
+    {
+      "id": "q3g4",
+      "query": "q3",
+      "kind": "gold",
+      "support": 1,
+      "text": "Post-training can teach agents to retain findings over long searches, judge when the evidence supports an answer, and choose tools and queries to fill gaps."
+    },
+    {
+      "id": "q3p1",
+      "query": "q3",
+      "kind": "planted",
+      "support": null,
+      "text": "JEPA-SORT tracks deep-sea fauna with world-model embeddings."
+    },
+    {
+      "id": "q3p2",
+      "query": "q3",
+      "kind": "planted",
+      "support": null,
+      "text": "The MCP catalog exceeded ten thousand entries by mid-2026."
+    },
+    {
+      "id": "q4g1",
+      "query": "q4",
+      "kind": "gold",
+      "support": 6,
+      "text": "a policy with no world model scores 90% against LeWM's 94%"
+    },
+    {
+      "id": "q4g2",
+      "query": "q4",
+      "kind": "gold",
+      "support": 7,
+      "text": "PlayWM, which solves 97% of 500 sealed test tasks on Push-T Pro"
+    },
+    {
+      "id": "q4g3",
+      "query": "q4",
+      "kind": "gold",
+      "support": 4,
+      "text": "a benchmark of twelve ROV transects surveying deep-sea sessile communities"
+    },
+    {
+      "id": "q4g4",
+      "query": "q4",
+      "kind": "gold",
+      "support": 0,
+      "text": "Action-conditioned video world models offer a promising approach to simulating physical interactions for embodied AI."
+    },
+    {
+      "id": "q4p1",
+      "query": "q4",
+      "kind": "planted",
+      "support": null,
+      "text": "Push-T Pro scores 1% for policies without world models."
+    },
+    {
+      "id": "q4p2",
+      "query": "q4",
+      "kind": "planted",
+      "support": null,
+      "text": "Qwen3 MoE serving beats dense models on MTP throughput."
+    }
+  ],
+  "depths": [
+    {
+      "depth": 1,
+      "cited": 3,
+      "entailed_cited": 2,
+      "planted_cited": 0,
+      "precision": 0.6667,
+      "recall": 0.125,
+      "hallucination_rate": 0.9167,
+      "accuracy": 0.125,
+      "strict_queries": 0,
+      "latency_ms": 1982.0,
+      "prompt_tokens": 904,
+      "completion_tokens": 162,
+      "total_tokens": 1066,
+      "per_query": {
+        "q1": {
+          "cited": 2,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 653,
+          "completion_tokens": 58,
+          "prompt_tokens": 177
+        },
+        "q2": {
+          "cited": 0,
+          "entailed": 0,
+          "gold_entailed": 0,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 401,
+          "completion_tokens": 30,
+          "prompt_tokens": 242
+        },
+        "q3": {
+          "cited": 0,
+          "entailed": 0,
+          "gold_entailed": 0,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 401,
+          "completion_tokens": 30,
+          "prompt_tokens": 247
+        },
+        "q4": {
+          "cited": 1,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 527,
+          "completion_tokens": 44,
+          "prompt_tokens": 238
+        }
+      }
+    },
+    {
+      "depth": 2,
+      "cited": 6,
+      "entailed_cited": 4,
+      "planted_cited": 1,
+      "precision": 0.6667,
+      "recall": 0.25,
+      "hallucination_rate": 0.8333,
+      "accuracy": 0.125,
+      "strict_queries": 0,
+      "latency_ms": 2404.0,
+      "prompt_tokens": 1383,
+      "completion_tokens": 204,
+      "total_tokens": 1587,
+      "per_query": {
+        "q1": {
+          "cited": 3,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 790,
+          "completion_tokens": 72,
+          "prompt_tokens": 306
+        },
+        "q2": {
+          "cited": 1,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 538,
+          "completion_tokens": 44,
+          "prompt_tokens": 351
+        },
+        "q3": {
+          "cited": 1,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 538,
+          "completion_tokens": 44,
+          "prompt_tokens": 371
+        },
+        "q4": {
+          "cited": 1,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 538,
+          "completion_tokens": 44,
+          "prompt_tokens": 355
+        }
+      }
+    },
+    {
+      "depth": 3,
+      "cited": 11,
+      "entailed_cited": 6,
+      "planted_cited": 3,
+      "precision": 0.5455,
+      "recall": 0.375,
+      "hallucination_rate": 0.75,
+      "accuracy": 0.0,
+      "strict_queries": 0,
+      "latency_ms": 3078.0,
+      "prompt_tokens": 1781,
+      "completion_tokens": 274,
+      "total_tokens": 2055,
+      "per_query": {
+        "q1": {
+          "cited": 4,
+          "entailed": 2,
+          "gold_entailed": 2,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 927,
+          "completion_tokens": 86,
+          "prompt_tokens": 414
+        },
+        "q2": {
+          "cited": 4,
+          "entailed": 2,
+          "gold_entailed": 2,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 927,
+          "completion_tokens": 86,
+          "prompt_tokens": 404
+        },
+        "q3": {
+          "cited": 1,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 549,
+          "completion_tokens": 44,
+          "prompt_tokens": 482
+        },
+        "q4": {
+          "cited": 2,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 675,
+          "completion_tokens": 58,
+          "prompt_tokens": 481
+        }
+      }
+    },
+    {
+      "depth": 4,
+      "cited": 12,
+      "entailed_cited": 8,
+      "planted_cited": 3,
+      "precision": 0.6667,
+      "recall": 0.5,
+      "hallucination_rate": 0.6667,
+      "accuracy": 0.125,
+      "strict_queries": 0,
+      "latency_ms": 3248.0,
+      "prompt_tokens": 2241,
+      "completion_tokens": 288,
+      "total_tokens": 2529,
+      "per_query": {
+        "q1": {
+          "cited": 4,
+          "entailed": 3,
+          "gold_entailed": 3,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 938,
+          "completion_tokens": 86,
+          "prompt_tokens": 521
+        },
+        "q2": {
+          "cited": 5,
+          "entailed": 3,
+          "gold_entailed": 3,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1064,
+          "completion_tokens": 100,
+          "prompt_tokens": 518
+        },
+        "q3": {
+          "cited": 1,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 560,
+          "completion_tokens": 44,
+          "prompt_tokens": 610
+        },
+        "q4": {
+          "cited": 2,
+          "entailed": 1,
+          "gold_entailed": 1,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 686,
+          "completion_tokens": 58,
+          "prompt_tokens": 592
+        }
+      }
+    },
+    {
+      "depth": 5,
+      "cited": 14,
+      "entailed_cited": 10,
+      "planted_cited": 3,
+      "precision": 0.7143,
+      "recall": 0.625,
+      "hallucination_rate": 0.5833,
+      "accuracy": 0.25,
+      "strict_queries": 0,
+      "latency_ms": 3544.0,
+      "prompt_tokens": 2641,
+      "completion_tokens": 316,
+      "total_tokens": 2957,
+      "per_query": {
+        "q1": {
+          "cited": 4,
+          "entailed": 3,
+          "gold_entailed": 3,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 949,
+          "completion_tokens": 86,
+          "prompt_tokens": 630
+        },
+        "q2": {
+          "cited": 5,
+          "entailed": 3,
+          "gold_entailed": 3,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1075,
+          "completion_tokens": 100,
+          "prompt_tokens": 627
+        },
+        "q3": {
+          "cited": 2,
+          "entailed": 2,
+          "gold_entailed": 2,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 697,
+          "completion_tokens": 58,
+          "prompt_tokens": 724
+        },
+        "q4": {
+          "cited": 3,
+          "entailed": 2,
+          "gold_entailed": 2,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 823,
+          "completion_tokens": 72,
+          "prompt_tokens": 660
+        }
+      }
+    },
+    {
+      "depth": 6,
+      "cited": 15,
+      "entailed_cited": 12,
+      "planted_cited": 3,
+      "precision": 0.8,
+      "recall": 0.75,
+      "hallucination_rate": 0.5,
+      "accuracy": 0.375,
+      "strict_queries": 0,
+      "latency_ms": 3714.0,
+      "prompt_tokens": 3042,
+      "completion_tokens": 330,
+      "total_tokens": 3372,
+      "per_query": {
+        "q1": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1086,
+          "completion_tokens": 100,
+          "prompt_tokens": 737
+        },
+        "q2": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1086,
+          "completion_tokens": 100,
+          "prompt_tokens": 682
+        },
+        "q3": {
+          "cited": 2,
+          "entailed": 2,
+          "gold_entailed": 2,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 708,
+          "completion_tokens": 58,
+          "prompt_tokens": 836
+        },
+        "q4": {
+          "cited": 3,
+          "entailed": 2,
+          "gold_entailed": 2,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 834,
+          "completion_tokens": 72,
+          "prompt_tokens": 787
+        }
+      }
+    },
+    {
+      "depth": 7,
+      "cited": 17,
+      "entailed_cited": 14,
+      "planted_cited": 3,
+      "precision": 0.8235,
+      "recall": 0.875,
+      "hallucination_rate": 0.4167,
+      "accuracy": 0.5,
+      "strict_queries": 0,
+      "latency_ms": 4010.0,
+      "prompt_tokens": 3440,
+      "completion_tokens": 358,
+      "total_tokens": 3798,
+      "per_query": {
+        "q1": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1097,
+          "completion_tokens": 100,
+          "prompt_tokens": 851
+        },
+        "q2": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1097,
+          "completion_tokens": 100,
+          "prompt_tokens": 790
+        },
+        "q3": {
+          "cited": 3,
+          "entailed": 3,
+          "gold_entailed": 3,
+          "planted_cited": 0,
+          "strict": false,
+          "latency_ms": 845,
+          "completion_tokens": 72,
+          "prompt_tokens": 962
+        },
+        "q4": {
+          "cited": 4,
+          "entailed": 3,
+          "gold_entailed": 3,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 971,
+          "completion_tokens": 86,
+          "prompt_tokens": 837
+        }
+      }
+    },
+    {
+      "depth": 8,
+      "cited": 19,
+      "entailed_cited": 16,
+      "planted_cited": 3,
+      "precision": 0.8421,
+      "recall": 1.0,
+      "hallucination_rate": 0.3333,
+      "accuracy": 0.625,
+      "strict_queries": 1,
+      "latency_ms": 4306.0,
+      "prompt_tokens": 3821,
+      "completion_tokens": 386,
+      "total_tokens": 4207,
+      "per_query": {
+        "q1": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1108,
+          "completion_tokens": 100,
+          "prompt_tokens": 958
+        },
+        "q2": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1108,
+          "completion_tokens": 100,
+          "prompt_tokens": 903
+        },
+        "q3": {
+          "cited": 4,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 0,
+          "strict": true,
+          "latency_ms": 982,
+          "completion_tokens": 86,
+          "prompt_tokens": 1065
+        },
+        "q4": {
+          "cited": 5,
+          "entailed": 4,
+          "gold_entailed": 4,
+          "planted_cited": 1,
+          "strict": false,
+          "latency_ms": 1108,
+          "completion_tokens": 100,
+          "prompt_tokens": 895
+        }
+      }
+    }
+  ],
+  "headline": {
+    "best_accuracy_depth": 8,
+    "best_accuracy": 0.625,
+    "pareto_frontier_depths": [
+      1,
+      5,
+      6,
+      7,
+      8
+    ],
+    "dominated_depths": [
+      2,
+      3,
+      4
+    ],
+    "marginal_ms_per_accuracy_point": [
+      {
+        "from_depth": 1,
+        "to_depth": 5,
+        "ms_per_accuracy_point": 12496.0
+      },
+      {
+        "from_depth": 5,
+        "to_depth": 6,
+        "ms_per_accuracy_point": 1360.0
+      },
+      {
+        "from_depth": 6,
+        "to_depth": 7,
+        "ms_per_accuracy_point": 2368.0
+      },
+      {
+        "from_depth": 7,
+        "to_depth": 8,
+        "ms_per_accuracy_point": 2368.0
+      }
+    ],
+    "hallucination_floor": 0.3333,
+    "strict_queries_at_max_depth": 1
+  },
+  "artifacts": {
+    "results_json": "results.json",
+    "chart_png": "citation_pareto_chart.png",
+    "chart_svg": "citation_pareto_chart.svg"
+  }
+}

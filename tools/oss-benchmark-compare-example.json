@@ -1,0 +1,27 @@
+{
+  "schema": "l3-portfolio/oss-benchmark-compare/v1",
+  "title": "OSS eval-tool benchmark comparison (wave-441 dogfood)",
+  "source": "oss-tools/SUITE-VERIFICATION-MATRIX.md 2026-12-23T15:19:27Z (pytest counts) + tool READMEs; judge-drift-check version from its live pyproject.toml (0.4.0)",
+  "tools": [
+    {
+      "name": "judge-drift-check",
+      "version": "0.4.0",
+      "metrics": [
+        {"key": "pytest_passed", "label": "pytest tests passed", "value": 63, "scale": [0, 100], "higher_is_better": true},
+        {"key": "pytest_delta", "label": "pytest delta vs prior wave", "value": 21, "scale": [0, 40], "higher_is_better": true},
+        {"key": "mean_kappa", "label": "mean Cohen kappa (11 swap pairs)", "value": 0.43, "scale": [-1, 1], "higher_is_better": true},
+        {"key": "rubric_max_delta", "label": "rubric max-delta (lower better)", "value": 0.921, "scale": [0, 1], "higher_is_better": false}
+      ]
+    },
+    {
+      "name": "rag-injection-fuzz",
+      "version": "0.1.0",
+      "metrics": [
+        {"key": "pytest_passed", "label": "pytest tests passed", "value": 60, "scale": [0, 100], "higher_is_better": true},
+        {"key": "pytest_delta", "label": "pytest delta vs prior wave", "value": 0, "scale": [0, 40], "higher_is_better": true},
+        {"key": "attack_families", "label": "attack families (README)", "value": 3, "scale": [0, 6], "higher_is_better": true},
+        {"key": "attack_pairs", "label": "injection/defense pairs (README)", "value": 8, "scale": [0, 12], "higher_is_better": true}
+      ]
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+/* defects.css — one fault of each kind the checker knows about.
+ *
+ * Expected findings: M1 (unguarded animation), M2 (unguarded spatial
+ * transition), M3 (empty fallback block), M4 (no neutraliser anywhere),
+ * M5 (infinite shorthand), M6 (unreferenced keyframes), M11 (a fallback that
+ * re-enables the motion it was meant to stop).
+ * Expected advisories: A1 (inert fallback), A4 (long duration).
+ * The colour-only transition must NOT raise M2.
+ */
+
+@keyframes slide {
+  from { transform: translateX(0); }
+  to { transform: translateX(120px); }
+}
+
+@keyframes orphan {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+.hero {
+  animation: slide 4s ease-in-out infinite;
+}
+
+.badge {
+  transition: transform 300ms ease;
+}
+
+.chip {
+  transition: color 200ms ease;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero {
+    animation: slide 4s ease-in-out;
+  }
+
+  .empty {
+  }
+
+  .chip {
+    color: red;
+  }
+}

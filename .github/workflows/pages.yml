@@ -1,0 +1,60 @@
+name: Deploy portfolio site to GitHub Pages
+
+# The site lives in site/ and is a PROJECT page, so it is served from the
+# subdirectory https://<owner>.github.io/ai-eval-portfolio/ .
+# A project site cannot use the "Deploy from a branch" folder picker for an
+# arbitrary folder (only / and /docs are offered), so Pages is deployed with
+# the official Actions workflow and the site/ directory is the artifact root.
+#
+# The site is committed to the repo (built by
+# ../l3-portfolio/build_portfolio_site.py), so there is no build step here:
+# checkout -> upload site/ -> deploy.
+
+on:
+  push:
+    branches: ["main"]
+    paths:
+      - "site/**"
+      - ".github/workflows/pages.yml"
+      - ".nojekyll"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: "pages"
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v6
+
+      - name: Configure GitHub Pages
+        id: pages
+        uses: actions/configure-pages@v6
+
+      - name: Upload GitHub Pages artifact
+        uses: actions/upload-pages-artifact@v5
+        with:
+          # site/ is the artifact root so the published site is served at
+          # /ai-eval-portfolio/ and its relative links resolve unchanged.
+          path: "./site"
+          # upload-pages-artifact excludes dotfiles by default
+          # (--exclude=.[^/]* in its tar step), which would drop
+          # site/.nojekyll and let Jekyll try to process the site.
+          # The pages are plain HTML with no front matter, so Jekyll would
+          # pass them through, but .nojekyll makes that explicit.
+          include-hidden-files: true
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v5

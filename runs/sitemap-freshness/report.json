@@ -1,0 +1,96 @@
+{
+ "tool": "check_sitemap_freshness",
+ "schema": "l3-portfolio/check-sitemap-freshness/v1",
+ "files": [
+  "bad_dates.xml",
+  "bad_prefix.xml",
+  "dup.xml",
+  "good.xml"
+ ],
+ "total_locs": 17,
+ "canonical_prefix": "https://example.com",
+ "canonical_prefix_source": "derived",
+ "as_of": "2026-12-15",
+ "as_of_source": "derived-max-lastmod",
+ "stale_days": 90,
+ "findings": [
+  {
+   "priority": 1,
+   "file": "bad_dates.xml",
+   "line": 4,
+   "kind": "malformed_lastmod",
+   "found": "https://example.com/a | lastmod=not-a-date"
+  },
+  {
+   "priority": 1,
+   "file": "bad_dates.xml",
+   "line": 8,
+   "kind": "malformed_lastmod",
+   "found": "https://example.com/b | lastmod=2026-13-01"
+  },
+  {
+   "priority": 1,
+   "file": "bad_dates.xml",
+   "line": 12,
+   "kind": "malformed_lastmod",
+   "found": "https://example.com/c | lastmod="
+  },
+  {
+   "priority": 1,
+   "file": "bad_prefix.xml",
+   "line": 12,
+   "kind": "off_canonical_prefix",
+   "found": "http://example.com/b"
+  },
+  {
+   "priority": 1,
+   "file": "bad_prefix.xml",
+   "line": 16,
+   "kind": "off_canonical_prefix",
+   "found": "https://www.example.com/c"
+  },
+  {
+   "priority": 1,
+   "file": "dup.xml",
+   "line": 12,
+   "kind": "duplicate_loc",
+   "found": "https://example.com/ (x2, lines 4,12)"
+  },
+  {
+   "priority": 1,
+   "file": "dup.xml",
+   "line": 16,
+   "kind": "duplicate_loc",
+   "found": "https://example.com/about (x2, lines 8,16)"
+  },
+  {
+   "priority": 2,
+   "file": "bad_dates.xml",
+   "line": 16,
+   "kind": "missing_lastmod",
+   "found": "https://example.com/d"
+  },
+  {
+   "priority": 2,
+   "file": "bad_dates.xml",
+   "line": 19,
+   "kind": "stale_lastmod",
+   "found": "https://example.com/e lastmod 2026-01-05 (344d old)"
+  }
+ ],
+ "totals": {
+  "findings": 9,
+  "by_priority": {
+   "1": 7,
+   "2": 2
+  },
+  "by_kind": {
+   "duplicate_loc": 2,
+   "malformed_lastmod": 3,
+   "missing_lastmod": 1,
+   "off_canonical_prefix": 2,
+   "stale_lastmod": 1
+  }
+ },
+ "rc": 2
+}

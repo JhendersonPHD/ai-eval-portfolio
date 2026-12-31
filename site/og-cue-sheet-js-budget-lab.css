@@ -1,0 +1,1030 @@
+/* ===========================================================================
+   og-cue-sheet-js-budget-lab.css — Obsidian dark-editorial styling for
+   site/og-cue-sheet-js-budget-lab.html (PF-37 / W79-2).
+   Zero CDN, zero external fonts, zero network requests.
+   MANDATORY: Every interactive control including input[type="range"] and
+   <summary> has min-height: 44px; (W76-D1..D3 parity).
+   Every --ocj-* custom property declared here is actively referenced.
+   =========================================================================== */
+:root {
+  --ocj-bg: #07090e;
+  --ocj-panel: #0e131c;
+  --ocj-panel-2: #131a25;
+  --ocj-panel-3: #182130;
+  --ocj-fg: #eef2f8;
+  --ocj-fg-2: #c4cede;
+  --ocj-fg-3: #99a9c2;
+  --ocj-em: #3ee0a8;
+  --ocj-em-soft: rgba(62, 224, 168, 0.14);
+  --ocj-cy: #3ad6f2;
+  --ocj-cy-soft: rgba(58, 214, 242, 0.14);
+  --ocj-am: #f7b955;
+  --ocj-am-soft: rgba(247, 185, 85, 0.14);
+  --ocj-pu: #b794ff;
+  --ocj-pu-soft: rgba(183, 148, 255, 0.14);
+  --ocj-rd: #ff8593;
+  --ocj-line: #233046;
+  --ocj-line-2: #31425e;
+  --ocj-radius: 14px;
+  --ocj-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  --ocj-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, system-ui, sans-serif;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  color-scheme: dark;
+  overflow-x: clip;
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  overflow-x: clip;
+  background:
+    radial-gradient(960px 440px at 8% -4%, rgba(58, 214, 242, 0.08), transparent 62%),
+    radial-gradient(880px 440px at 92% 0%, rgba(183, 148, 255, 0.07), transparent 60%),
+    var(--ocj-bg);
+  color: var(--ocj-fg);
+  font: 16px/1.55 var(--ocj-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+a {
+  color: var(--ocj-cy);
+}
+
+abbr[title] {
+  text-decoration: underline dotted var(--ocj-fg-3);
+  text-underline-offset: 3px;
+  cursor: help;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 2px solid var(--ocj-cy);
+  outline-offset: 2px;
+}
+
+code,
+pre,
+kbd {
+  font-family: var(--ocj-mono);
+}
+
+.ocj-skip {
+  position: fixed;
+  top: 12px;
+  left: 12px;
+  z-index: 1200;
+  min-height: 44px;
+  padding: 10px 16px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 8px;
+  background: var(--ocj-cy);
+  color: var(--ocj-bg);
+  font-weight: 700;
+  font-size: 0.9rem;
+  text-decoration: none;
+  opacity: 0;
+  pointer-events: none;
+  transform: translateY(-220%);
+}
+
+.ocj-skip:focus,
+.ocj-skip:focus-visible {
+  opacity: 1;
+  pointer-events: auto;
+  transform: translateY(0);
+}
+
+.ocj-wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 0 20px 64px;
+}
+
+/* ---- Navigation ---- */
+.ocj-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 0;
+  border-bottom: 1px solid var(--ocj-line);
+}
+
+.ocj-nav-links,
+.ocj-nav-right {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ocj-nav-links a {
+  min-height: 44px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  color: var(--ocj-fg-2);
+  font-size: 0.9rem;
+  text-decoration: none;
+  transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+}
+
+.ocj-nav-links a:hover {
+  background: var(--ocj-panel-2);
+  border-color: var(--ocj-line-2);
+  color: var(--ocj-fg);
+}
+
+.ocj-nav-links a[aria-current="page"] {
+  background: var(--ocj-cy-soft);
+  border-color: var(--ocj-cy);
+  color: var(--ocj-cy);
+  font-weight: 600;
+}
+
+.ocj-nav-right .ss-trigger {
+  min-height: 44px;
+  padding: 8px 14px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.ocj-offline-pill {
+  min-height: 44px;
+  padding: 8px 12px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  border: 1px solid var(--ocj-line-2);
+  background: var(--ocj-panel);
+  color: var(--ocj-em);
+  font: 600 0.78rem/1 var(--ocj-mono);
+}
+
+/* ---- Hero ---- */
+.ocj-hero {
+  padding: 28px 0 22px;
+}
+
+.ocj-kicker {
+  margin: 0 0 8px;
+  color: var(--ocj-cy);
+  font: 700 0.78rem/1.3 var(--ocj-mono);
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.ocj-hero h1 {
+  margin: 0 0 12px;
+  font-size: clamp(1.85rem, 3.3vw, 2.55rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+}
+
+.ocj-lede {
+  margin: 0;
+  max-width: 82ch;
+  color: var(--ocj-fg-2);
+  font-size: 1rem;
+}
+
+.ocj-lede code {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: var(--ocj-panel-2);
+  color: var(--ocj-cy);
+  font-size: 0.88em;
+}
+
+.ocj-census-note {
+  margin: 12px 0 0;
+  padding: 10px 14px;
+  border-radius: 10px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel);
+  color: var(--ocj-fg-3);
+  font-size: 0.84rem;
+}
+
+.ocj-census-note strong {
+  color: var(--ocj-am);
+}
+
+.ocj-census-note code {
+  color: var(--ocj-fg-2);
+}
+
+.ocj-print-url {
+  display: none;
+  margin: 8px 0 0;
+  font: 500 0.78rem/1.3 var(--ocj-mono);
+}
+
+.ocj-stats {
+  margin: 20px 0 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ocj-stat {
+  padding: 14px 16px;
+  border-radius: var(--ocj-radius);
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel);
+}
+
+.ocj-stat strong {
+  display: block;
+  font: 700 1.25rem/1.2 var(--ocj-mono);
+  color: var(--ocj-fg);
+}
+
+.ocj-stat span {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.82rem;
+  color: var(--ocj-fg-3);
+}
+
+/* ---- Tabs ---- */
+.ocj-tabs-bar {
+  margin: 10px 0 18px;
+}
+
+.ocj-tablist {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.ocj-tab {
+  min-height: 60px;
+  padding: 10px 14px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 3px;
+  border-radius: 12px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel);
+  color: var(--ocj-fg-2);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.ocj-tab:hover {
+  border-color: var(--ocj-line-2);
+  background: var(--ocj-panel-2);
+  color: var(--ocj-fg);
+}
+
+.ocj-tab[aria-selected="true"] {
+  border-color: var(--ocj-cy);
+  background: var(--ocj-cy-soft);
+  color: var(--ocj-fg);
+}
+
+.ocj-tab-num {
+  font: 700 0.7rem/1 var(--ocj-mono);
+  letter-spacing: 0.08em;
+  color: var(--ocj-cy);
+}
+
+.ocj-tab-title {
+  font-size: 0.9rem;
+  font-weight: 600;
+  line-height: 1.25;
+}
+
+.ocj-tab-hint {
+  margin: 10px 0 0;
+  font-size: 0.82rem;
+  color: var(--ocj-fg-3);
+}
+
+/* ---- Panels ---- */
+.ocj-panel {
+  padding: 24px;
+  border-radius: var(--ocj-radius);
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel);
+}
+
+.ocj-panel[hidden] {
+  display: none;
+}
+
+.ocj-panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 14px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid var(--ocj-line);
+}
+
+.ocj-panel-head h2 {
+  margin: 0 0 6px;
+  font-size: 1.35rem;
+  letter-spacing: -0.01em;
+}
+
+.ocj-panel-head p {
+  margin: 0;
+  max-width: 78ch;
+  color: var(--ocj-fg-2);
+  font-size: 0.92rem;
+}
+
+.ocj-panel-head code {
+  padding: 1px 5px;
+  border-radius: 4px;
+  background: var(--ocj-panel-2);
+  color: var(--ocj-cy);
+  font-size: 0.86em;
+}
+
+.ocj-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ocj-badge {
+  min-height: 30px;
+  padding: 4px 10px;
+  display: inline-flex;
+  align-items: center;
+  border-radius: 999px;
+  font: 700 0.72rem/1 var(--ocj-mono);
+  letter-spacing: 0.04em;
+  border: 1px solid var(--ocj-line-2);
+  background: var(--ocj-panel-2);
+  color: var(--ocj-fg-2);
+}
+
+.ocj-badge--audit {
+  border-color: var(--ocj-cy);
+  background: var(--ocj-cy-soft);
+  color: var(--ocj-cy);
+}
+
+.ocj-badge--ok {
+  border-color: var(--ocj-em);
+  background: var(--ocj-em-soft);
+  color: var(--ocj-em);
+}
+
+.ocj-badge--warn {
+  border-color: var(--ocj-am);
+  background: var(--ocj-am-soft);
+  color: var(--ocj-am);
+}
+
+.ocj-badge--info {
+  border-color: var(--ocj-pu);
+  background: var(--ocj-pu-soft);
+  color: var(--ocj-pu);
+}
+
+/* ---- Actions & Controls ---- */
+.ocj-actions {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px;
+}
+
+.ocj-btn {
+  min-height: 44px;
+  padding: 8px 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 10px;
+  border: 1px solid var(--ocj-line-2);
+  background: var(--ocj-panel-2);
+  color: var(--ocj-fg);
+  font: 600 0.88rem/1 var(--ocj-sans);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+
+.ocj-btn:hover {
+  border-color: var(--ocj-cy);
+  background: var(--ocj-panel-3);
+}
+
+.ocj-btn--primary {
+  border-color: var(--ocj-cy);
+  background: var(--ocj-cy-soft);
+  color: var(--ocj-cy);
+}
+
+.ocj-status-msg {
+  font: 500 0.82rem/1.3 var(--ocj-mono);
+  color: var(--ocj-em);
+}
+
+.ocj-controls {
+  margin-top: 16px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: 14px;
+}
+
+.ocj-filter-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.ocj-chip {
+  min-height: 44px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--ocj-line-2);
+  background: var(--ocj-panel-2);
+  color: var(--ocj-fg-2);
+  font: 600 0.82rem/1.15 var(--ocj-sans);
+  cursor: pointer;
+  transition: border-color 0.16s ease, background 0.16s ease, color 0.16s ease;
+}
+
+.ocj-chip:hover {
+  border-color: var(--ocj-cy);
+  color: var(--ocj-fg);
+}
+
+.ocj-chip[aria-pressed="true"] {
+  border-color: var(--ocj-cy);
+  background: var(--ocj-cy-soft);
+  color: var(--ocj-cy);
+}
+
+.ocj-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 240px;
+  flex: 1 1 240px;
+  max-width: 340px;
+}
+
+.ocj-field span {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ocj-fg-3);
+}
+
+.ocj-field input[type="search"] {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  border: 1px solid var(--ocj-line-2);
+  background: var(--ocj-panel-2);
+  color: var(--ocj-fg);
+  font: 500 0.9rem/1.2 var(--ocj-sans);
+}
+
+.ocj-slider-box {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 220px;
+  flex: 1 1 220px;
+  max-width: 290px;
+}
+
+.ocj-slider-label {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--ocj-fg-3);
+}
+
+.ocj-slider-label strong {
+  color: var(--ocj-cy);
+  font: 700 0.85rem/1 var(--ocj-mono);
+}
+
+.ocj-slider-box input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  height: 44px;
+  margin: 0;
+  accent-color: var(--ocj-cy);
+  cursor: pointer;
+  background: transparent;
+}
+
+/* ---- KPI Row ---- */
+.ocj-kpis {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.ocj-kpi {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.ocj-kpi-val {
+  font: 700 1.25rem/1.15 var(--ocj-mono);
+  color: var(--ocj-fg);
+}
+
+.ocj-kpi-val--em {
+  color: var(--ocj-em);
+}
+
+.ocj-kpi-val--cy {
+  color: var(--ocj-cy);
+}
+
+.ocj-kpi-val--am {
+  color: var(--ocj-am);
+}
+
+.ocj-kpi-val--pu {
+  color: var(--ocj-pu);
+}
+
+.ocj-kpi-val--rd {
+  color: var(--ocj-rd);
+}
+
+.ocj-kpi-lbl {
+  font-size: 0.8rem;
+  color: var(--ocj-fg-3);
+}
+
+/* ---- Charts Grid ---- */
+.ocj-grid-2 {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.ocj-card {
+  margin: 0;
+  padding: 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel-2);
+  min-width: 0;
+}
+
+.ocj-card-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.ocj-card-head h3 {
+  margin: 0;
+  font-size: 0.98rem;
+  color: var(--ocj-fg);
+}
+
+.ocj-card-head code {
+  color: var(--ocj-cy);
+  font-size: 0.88em;
+}
+
+.ocj-card-meta {
+  font: 500 0.75rem/1.2 var(--ocj-mono);
+  color: var(--ocj-fg-3);
+}
+
+.ocj-svg-slot {
+  width: 100%;
+  overflow-x: auto;
+}
+
+.ocj-svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-width: 100%;
+}
+
+/* ---- CLI Runbook Cards ---- */
+.ocj-cli-grid {
+  margin-top: 18px;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.ocj-cli-card {
+  padding: 14px 16px;
+  border-radius: 12px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel-2);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+
+.ocj-cli-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 10px;
+}
+
+.ocj-cli-title {
+  margin: 0;
+  font: 700 0.9rem/1.3 var(--ocj-mono);
+  color: var(--ocj-fg);
+  word-break: break-word;
+}
+
+.ocj-cli-meta {
+  margin: 2px 0 0;
+  font: 500 0.74rem/1.2 var(--ocj-mono);
+  color: var(--ocj-fg-3);
+}
+
+.ocj-cli-copy {
+  min-height: 44px;
+  min-width: 96px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ocj-line-2);
+  background: var(--ocj-panel-3);
+  color: var(--ocj-cy);
+  font: 600 0.78rem/1 var(--ocj-mono);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.ocj-cli-copy:hover {
+  border-color: var(--ocj-cy);
+  background: var(--ocj-cy-soft);
+}
+
+.ocj-cli-desc {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--ocj-fg-2);
+}
+
+.ocj-cli-cmd {
+  margin: 0;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-bg);
+  color: var(--ocj-em);
+  font-size: 0.76rem;
+  line-height: 1.4;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-break: break-all;
+}
+
+/* ---- Accessible Details Table ---- */
+.ocj-details {
+  margin-top: 18px;
+  border-radius: 12px;
+  border: 1px solid var(--ocj-line);
+  background: var(--ocj-panel-2);
+  overflow: hidden;
+}
+
+.ocj-details summary {
+  min-height: 44px;
+  padding: 10px 16px;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: var(--ocj-fg);
+  list-style-position: inside;
+}
+
+.ocj-details summary:hover {
+  background: var(--ocj-panel-3);
+}
+
+.ocj-table-scroll {
+  overflow-x: auto;
+  border-top: 1px solid var(--ocj-line);
+}
+
+.ocj-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+}
+
+.ocj-table caption {
+  padding: 10px 14px;
+  text-align: left;
+  color: var(--ocj-fg-3);
+  font-size: 0.8rem;
+  border-bottom: 1px solid var(--ocj-line);
+}
+
+.ocj-table th,
+.ocj-table td {
+  padding: 9px 12px;
+  text-align: left;
+  vertical-align: top;
+  border-bottom: 1px solid var(--ocj-line);
+}
+
+.ocj-table thead th {
+  background: var(--ocj-panel-3);
+  color: var(--ocj-fg);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.ocj-table td code {
+  color: var(--ocj-cy);
+  font-size: 0.82em;
+}
+
+.ocj-mono {
+  font-family: var(--ocj-mono);
+}
+
+.ocj-pill-live {
+  color: var(--ocj-em);
+  font-weight: 600;
+}
+
+.ocj-pill-fix {
+  color: var(--ocj-pu);
+  font-weight: 600;
+}
+
+.ocj-pill-warn {
+  color: var(--ocj-am);
+  font-weight: 600;
+}
+
+.ocj-pill-err {
+  color: var(--ocj-rd);
+  font-weight: 600;
+}
+
+.ocj-empty {
+  color: var(--ocj-fg-3);
+  font-style: italic;
+}
+
+/* ---- Print-only Brief ---- */
+.ocj-print-brief {
+  display: none;
+}
+
+.ocj-print-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr;
+  gap: 12px;
+}
+
+.ocj-print-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.74rem;
+}
+
+.ocj-print-table caption {
+  text-align: left;
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.ocj-print-table th,
+.ocj-print-table td {
+  padding: 4px 6px;
+  border: 1px solid #888888;
+  text-align: left;
+}
+
+/* ---- Footer ---- */
+.ocj-foot {
+  margin-top: 26px;
+  padding-top: 16px;
+  border-top: 1px solid var(--ocj-line);
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 10px;
+  color: var(--ocj-fg-3);
+  font-size: 0.82rem;
+}
+
+.ocj-foot code {
+  color: var(--ocj-fg-2);
+}
+
+/* ---- Responsive ---- */
+@media (max-width: 960px) {
+  .ocj-stats,
+  .ocj-tablist,
+  .ocj-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ocj-grid-2,
+  .ocj-cli-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+@media (max-width: 600px) {
+  .ocj-wrap {
+    padding: 0 14px 48px;
+  }
+  .ocj-panel {
+    padding: 16px 14px;
+  }
+  .ocj-stats,
+  .ocj-tablist,
+  .ocj-kpis {
+    grid-template-columns: 1fr;
+  }
+  .ocj-field,
+  .ocj-slider-box {
+    min-width: 100%;
+    max-width: none;
+  }
+  .ocj-cli-head {
+    flex-direction: column;
+  }
+}
+
+/* ---- Reduced Motion ---- */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* ---- @media print (<= 2-page OG & JS-Budget Compliance Brief) ---- */
+@media print {
+  @page {
+    size: letter;
+    margin: 0.45in;
+  }
+  html,
+  body {
+    color-scheme: light;
+    background: #ffffff !important;
+    color: #111111 !important;
+    font-size: 9pt;
+  }
+  .ocj-skip,
+  .ocj-nav,
+  .ocj-tabs-bar,
+  .ocj-panel,
+  .ocj-foot,
+  .ss-trigger,
+  .ss-backdrop {
+    display: none !important;
+  }
+  .ocj-wrap {
+    max-width: none;
+    padding: 0;
+  }
+  .ocj-hero {
+    padding: 0 0 8px;
+    border-bottom: 1.5px solid #222222;
+    margin-bottom: 10px;
+  }
+  .ocj-kicker,
+  .ocj-lede,
+  .ocj-lede code,
+  .ocj-census-note,
+  .ocj-census-note strong,
+  .ocj-census-note code,
+  .ocj-stat strong,
+  .ocj-stat span {
+    color: #111111 !important;
+    background: transparent !important;
+  }
+  .ocj-census-note {
+    border: 1px solid #999999;
+    padding: 4px 8px;
+    font-size: 7.8pt;
+  }
+  .ocj-hero h1 {
+    font-size: 15pt;
+    margin-bottom: 6px;
+  }
+  .ocj-print-url {
+    display: block;
+    color: #333333;
+  }
+  .ocj-stats {
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-top: 8px;
+  }
+  .ocj-stat {
+    background: #f5f5f5 !important;
+    border: 1px solid #999999;
+    padding: 5px 8px;
+  }
+  .ocj-stat strong {
+    font-size: 9.5pt;
+  }
+  .ocj-print-brief {
+    display: block !important;
+    break-inside: avoid;
+  }
+  .ocj-print-brief h2 {
+    margin: 4px 0 6px;
+    font-size: 11pt;
+  }
+  .ocj-print-brief p {
+    margin: 0 0 8px;
+    font-size: 8.2pt;
+    color: #222222;
+  }
+  .ocj-print-table thead th {
+    background: #eeeeee !important;
+    color: #111111 !important;
+  }
+}
+
+/* W218: bare-table mobile scroll (same law as style.css:1580) — lab pages
+   load only their own CSS, so the shared rule never reached them. */
+@media (max-width:640px){
+  main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;scrollbar-width:thin;overscroll-behavior-x:contain;box-shadow:inset -14px 0 14px -14px currentColor}
+  main table:not(.tw table):not(.oc-wrap table):not(.ar-scroll table):not(.ck-table-wrap table):not(.bro-table-scroll table) thead th{position:sticky;top:0;z-index:1}
+}
+
+/* W404: .tw scroll region (b24a0bc stripped the inline overflow-x:auto
+   off these wrappers without a CSS rule; same convention as
+   benchmark-repro-oss-lab.css:998). */
+.tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain}
+
+/* W439 (2026-12-30): the .tw box scrolled but never SHOWED it —
+   NN/g mobile tables: "Clearly Indicate if Horizontal Scrolling Is
+   Needed" nngroup.com/articles/mobile-tables. Port of the
+   canonical W404 scrolling-shadows pair from style.css using this
+   source's own colors: the var(--ocj-panel) covers pin `local` (a cover is only
+   on-screen when the content edge is at the box edge, hiding that
+   side's shadow exactly when there is nothing more to scroll); the
+   var(--ocj-line) shadows pin `scroll` to the viewport edges. Zero JS, zero
+   layout shift. */
+.tw{background:
+   linear-gradient(90deg,var(--ocj-panel) 45%,transparent) left/24px 100% no-repeat local,
+   linear-gradient(-90deg,var(--ocj-panel) 45%,transparent) right/24px 100% no-repeat local,
+   linear-gradient(90deg,transparent,color-mix(in srgb,var(--ocj-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+   linear-gradient(-90deg,transparent,color-mix(in srgb,var(--ocj-line) 55%,transparent)) right/24px 100% no-repeat scroll,
+   var(--ocj-panel)}

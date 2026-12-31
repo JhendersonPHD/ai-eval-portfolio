@@ -1,0 +1,548 @@
+{
+  "advisories": [
+    {
+      "detail": "title: 43 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+      "kind": "surface_unjudged_no_cap",
+      "law": "A3",
+      "limit": null,
+      "line": 4,
+      "page": "tools/card_length_examples/clean.html",
+      "value": 43
+    },
+    {
+      "detail": "meta_description: 69 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+      "kind": "surface_unjudged_no_cap",
+      "law": "A3",
+      "limit": null,
+      "line": 5,
+      "page": "tools/card_length_examples/clean.html",
+      "value": 69
+    },
+    {
+      "detail": "title: 14 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+      "kind": "surface_unjudged_no_cap",
+      "law": "A3",
+      "limit": null,
+      "line": 3,
+      "page": "tools/card_length_examples/defective.html",
+      "value": 14
+    },
+    {
+      "detail": "twitter:image: //jonathonhendersonphd.com/og/defective.png is scheme-relative \u2014 legal, and it resolves to the page's own scheme, but crawlers prefer an absolute https URL",
+      "kind": "url_protocol_relative",
+      "law": "A4",
+      "limit": null,
+      "line": 10,
+      "page": "tools/card_length_examples/defective.html",
+      "value": "//jonathonhendersonphd.com/og/defective.png"
+    },
+    {
+      "detail": "og:description: 178 characters is over the strict 160 but inside the 155-200 band most platforms tolerate",
+      "kind": "description_within_platform_band",
+      "law": "A2",
+      "limit": 200,
+      "line": 6,
+      "page": "tools/card_length_examples/oversized.html",
+      "value": 178
+    },
+    {
+      "detail": "title: 59 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+      "kind": "surface_unjudged_no_cap",
+      "law": "A3",
+      "limit": null,
+      "line": 3,
+      "page": "tools/card_length_examples/oversized.html",
+      "value": 59
+    },
+    {
+      "detail": "meta_description: 74 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+      "kind": "surface_unjudged_no_cap",
+      "law": "A3",
+      "limit": null,
+      "line": 4,
+      "page": "tools/card_length_examples/oversized.html",
+      "value": 74
+    }
+  ],
+  "findings": [
+    {
+      "detail": "twitter:card: 'hero' is not one of summary, summary_large_image, app, player",
+      "kind": "card_type_invalid",
+      "law": "C1",
+      "limit": null,
+      "line": 9,
+      "page": "tools/card_length_examples/defective.html",
+      "value": "hero"
+    },
+    {
+      "detail": "og:url: http://jonathonhendersonphd.com/case-studies/defective/ is http:// \u2014 the card image and the share URL should both be https",
+      "kind": "url_scheme_not_https",
+      "law": "U1",
+      "limit": "https",
+      "line": 6,
+      "page": "tools/card_length_examples/defective.html",
+      "value": "http://jonathonhendersonphd.com/case-studies/defective/"
+    },
+    {
+      "detail": "og:image:secure_url: http://jonathonhendersonphd.com/og/defective.png is http:// \u2014 the card image and the share URL should both be https",
+      "kind": "url_scheme_not_https",
+      "law": "U1",
+      "limit": "https",
+      "line": 8,
+      "page": "tools/card_length_examples/defective.html",
+      "value": "http://jonathonhendersonphd.com/og/defective.png"
+    },
+    {
+      "detail": "twitter:player: http://jonathonhendersonphd.com/embed/defective is http:// \u2014 the card image and the share URL should both be https",
+      "kind": "url_scheme_not_https",
+      "law": "U1",
+      "limit": "https",
+      "line": 11,
+      "page": "tools/card_length_examples/defective.html",
+      "value": "http://jonathonhendersonphd.com/embed/defective"
+    },
+    {
+      "detail": "og:image: /og/defective.png is page-relative; a share crawler needs an absolute URL with a scheme",
+      "kind": "url_not_absolute",
+      "law": "U2",
+      "limit": null,
+      "line": 7,
+      "page": "tools/card_length_examples/defective.html",
+      "value": "/og/defective.png"
+    },
+    {
+      "detail": "og:title: 119 characters exceeds the 60-character cap by 59; the platform truncates at Case study: a retrieval-grounded evaluation harness that cut\u2026",
+      "kind": "title_oversized",
+      "law": "L1",
+      "limit": 60,
+      "line": 5,
+      "page": "tools/card_length_examples/oversized.html",
+      "value": 119
+    },
+    {
+      "detail": "twitter:title: 98 characters exceeds the 70-character cap by 28; the platform truncates at Case study: a retrieval-grounded evaluation harness that cut hallucina\u2026",
+      "kind": "title_oversized",
+      "law": "L1",
+      "limit": 70,
+      "line": 8,
+      "page": "tools/card_length_examples/oversized.html",
+      "value": 98
+    },
+    {
+      "detail": "og:description: 178 characters exceeds the 160-character cap by 18; the platform truncates at How a forty page evaluation harness, written over one winter, cut hallucination\u2026\u2026",
+      "kind": "description_oversized",
+      "law": "L2",
+      "limit": 160,
+      "line": 6,
+      "page": "tools/card_length_examples/oversized.html",
+      "value": 178
+    }
+  ],
+  "matrix": [
+    {
+      "cap": null,
+      "length": 69,
+      "line": 5,
+      "page": "tools/card_length_examples/clean.html",
+      "surface": "meta_description",
+      "verdict": "unjudged"
+    },
+    {
+      "cap": 160,
+      "length": 69,
+      "line": 7,
+      "page": "tools/card_length_examples/clean.html",
+      "surface": "og:description",
+      "verdict": "fits"
+    },
+    {
+      "cap": 60,
+      "length": 43,
+      "line": 6,
+      "page": "tools/card_length_examples/clean.html",
+      "surface": "og:title",
+      "verdict": "fits"
+    },
+    {
+      "cap": null,
+      "length": 43,
+      "line": 4,
+      "page": "tools/card_length_examples/clean.html",
+      "surface": "title",
+      "verdict": "unjudged"
+    },
+    {
+      "cap": 420,
+      "length": 33,
+      "line": 14,
+      "page": "tools/card_length_examples/clean.html",
+      "surface": "twitter:image:alt",
+      "verdict": "fits"
+    },
+    {
+      "cap": 160,
+      "length": 44,
+      "line": 5,
+      "page": "tools/card_length_examples/defective.html",
+      "surface": "og:description",
+      "verdict": "fits"
+    },
+    {
+      "cap": 60,
+      "length": 14,
+      "line": 4,
+      "page": "tools/card_length_examples/defective.html",
+      "surface": "og:title",
+      "verdict": "fits"
+    },
+    {
+      "cap": null,
+      "length": 14,
+      "line": 3,
+      "page": "tools/card_length_examples/defective.html",
+      "surface": "title",
+      "verdict": "unjudged"
+    },
+    {
+      "cap": null,
+      "length": 74,
+      "line": 4,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "meta_description",
+      "verdict": "unjudged"
+    },
+    {
+      "cap": 160,
+      "length": 178,
+      "line": 6,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "og:description",
+      "verdict": "truncated_by_18"
+    },
+    {
+      "cap": 60,
+      "length": 119,
+      "line": 5,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "og:title",
+      "verdict": "truncated_by_59"
+    },
+    {
+      "cap": null,
+      "length": 59,
+      "line": 3,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "title",
+      "verdict": "unjudged"
+    },
+    {
+      "cap": 200,
+      "length": 185,
+      "line": 9,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "twitter:description",
+      "verdict": "fits"
+    },
+    {
+      "cap": 420,
+      "length": 191,
+      "line": 10,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "twitter:image:alt",
+      "verdict": "fits"
+    },
+    {
+      "cap": 70,
+      "length": 98,
+      "line": 8,
+      "page": "tools/card_length_examples/oversized.html",
+      "surface": "twitter:title",
+      "verdict": "truncated_by_28"
+    }
+  ],
+  "pages": 3,
+  "results": [
+    {
+      "advisories": [
+        {
+          "detail": "title: 43 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+          "kind": "surface_unjudged_no_cap",
+          "law": "A3",
+          "limit": null,
+          "line": 4,
+          "page": "tools/card_length_examples/clean.html",
+          "value": 43
+        },
+        {
+          "detail": "meta_description: 69 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+          "kind": "surface_unjudged_no_cap",
+          "law": "A3",
+          "limit": null,
+          "line": 5,
+          "page": "tools/card_length_examples/clean.html",
+          "value": 69
+        }
+      ],
+      "findings": [],
+      "matrix": [
+        {
+          "cap": null,
+          "length": 69,
+          "line": 5,
+          "page": "tools/card_length_examples/clean.html",
+          "surface": "meta_description",
+          "verdict": "unjudged"
+        },
+        {
+          "cap": 160,
+          "length": 69,
+          "line": 7,
+          "page": "tools/card_length_examples/clean.html",
+          "surface": "og:description",
+          "verdict": "fits"
+        },
+        {
+          "cap": 60,
+          "length": 43,
+          "line": 6,
+          "page": "tools/card_length_examples/clean.html",
+          "surface": "og:title",
+          "verdict": "fits"
+        },
+        {
+          "cap": null,
+          "length": 43,
+          "line": 4,
+          "page": "tools/card_length_examples/clean.html",
+          "surface": "title",
+          "verdict": "unjudged"
+        },
+        {
+          "cap": 420,
+          "length": 33,
+          "line": 14,
+          "page": "tools/card_length_examples/clean.html",
+          "surface": "twitter:image:alt",
+          "verdict": "fits"
+        }
+      ],
+      "page": "tools/card_length_examples/clean.html"
+    },
+    {
+      "advisories": [
+        {
+          "detail": "title: 14 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+          "kind": "surface_unjudged_no_cap",
+          "law": "A3",
+          "limit": null,
+          "line": 3,
+          "page": "tools/card_length_examples/defective.html",
+          "value": 14
+        },
+        {
+          "detail": "twitter:image: //jonathonhendersonphd.com/og/defective.png is scheme-relative \u2014 legal, and it resolves to the page's own scheme, but crawlers prefer an absolute https URL",
+          "kind": "url_protocol_relative",
+          "law": "A4",
+          "limit": null,
+          "line": 10,
+          "page": "tools/card_length_examples/defective.html",
+          "value": "//jonathonhendersonphd.com/og/defective.png"
+        }
+      ],
+      "findings": [
+        {
+          "detail": "twitter:card: 'hero' is not one of summary, summary_large_image, app, player",
+          "kind": "card_type_invalid",
+          "law": "C1",
+          "limit": null,
+          "line": 9,
+          "page": "tools/card_length_examples/defective.html",
+          "value": "hero"
+        },
+        {
+          "detail": "og:url: http://jonathonhendersonphd.com/case-studies/defective/ is http:// \u2014 the card image and the share URL should both be https",
+          "kind": "url_scheme_not_https",
+          "law": "U1",
+          "limit": "https",
+          "line": 6,
+          "page": "tools/card_length_examples/defective.html",
+          "value": "http://jonathonhendersonphd.com/case-studies/defective/"
+        },
+        {
+          "detail": "og:image:secure_url: http://jonathonhendersonphd.com/og/defective.png is http:// \u2014 the card image and the share URL should both be https",
+          "kind": "url_scheme_not_https",
+          "law": "U1",
+          "limit": "https",
+          "line": 8,
+          "page": "tools/card_length_examples/defective.html",
+          "value": "http://jonathonhendersonphd.com/og/defective.png"
+        },
+        {
+          "detail": "twitter:player: http://jonathonhendersonphd.com/embed/defective is http:// \u2014 the card image and the share URL should both be https",
+          "kind": "url_scheme_not_https",
+          "law": "U1",
+          "limit": "https",
+          "line": 11,
+          "page": "tools/card_length_examples/defective.html",
+          "value": "http://jonathonhendersonphd.com/embed/defective"
+        },
+        {
+          "detail": "og:image: /og/defective.png is page-relative; a share crawler needs an absolute URL with a scheme",
+          "kind": "url_not_absolute",
+          "law": "U2",
+          "limit": null,
+          "line": 7,
+          "page": "tools/card_length_examples/defective.html",
+          "value": "/og/defective.png"
+        }
+      ],
+      "matrix": [
+        {
+          "cap": 160,
+          "length": 44,
+          "line": 5,
+          "page": "tools/card_length_examples/defective.html",
+          "surface": "og:description",
+          "verdict": "fits"
+        },
+        {
+          "cap": 60,
+          "length": 14,
+          "line": 4,
+          "page": "tools/card_length_examples/defective.html",
+          "surface": "og:title",
+          "verdict": "fits"
+        },
+        {
+          "cap": null,
+          "length": 14,
+          "line": 3,
+          "page": "tools/card_length_examples/defective.html",
+          "surface": "title",
+          "verdict": "unjudged"
+        }
+      ],
+      "page": "tools/card_length_examples/defective.html"
+    },
+    {
+      "advisories": [
+        {
+          "detail": "og:description: 178 characters is over the strict 160 but inside the 155-200 band most platforms tolerate",
+          "kind": "description_within_platform_band",
+          "law": "A2",
+          "limit": 200,
+          "line": 6,
+          "page": "tools/card_length_examples/oversized.html",
+          "value": 178
+        },
+        {
+          "detail": "title: 59 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+          "kind": "surface_unjudged_no_cap",
+          "law": "A3",
+          "limit": null,
+          "line": 3,
+          "page": "tools/card_length_examples/oversized.html",
+          "value": 59
+        },
+        {
+          "detail": "meta_description: 74 characters, but no published cap exists for this surface, so this tool neither passes nor fails it",
+          "kind": "surface_unjudged_no_cap",
+          "law": "A3",
+          "limit": null,
+          "line": 4,
+          "page": "tools/card_length_examples/oversized.html",
+          "value": 74
+        }
+      ],
+      "findings": [
+        {
+          "detail": "og:title: 119 characters exceeds the 60-character cap by 59; the platform truncates at Case study: a retrieval-grounded evaluation harness that cut\u2026",
+          "kind": "title_oversized",
+          "law": "L1",
+          "limit": 60,
+          "line": 5,
+          "page": "tools/card_length_examples/oversized.html",
+          "value": 119
+        },
+        {
+          "detail": "twitter:title: 98 characters exceeds the 70-character cap by 28; the platform truncates at Case study: a retrieval-grounded evaluation harness that cut hallucina\u2026",
+          "kind": "title_oversized",
+          "law": "L1",
+          "limit": 70,
+          "line": 8,
+          "page": "tools/card_length_examples/oversized.html",
+          "value": 98
+        },
+        {
+          "detail": "og:description: 178 characters exceeds the 160-character cap by 18; the platform truncates at How a forty page evaluation harness, written over one winter, cut hallucination\u2026\u2026",
+          "kind": "description_oversized",
+          "law": "L2",
+          "limit": 160,
+          "line": 6,
+          "page": "tools/card_length_examples/oversized.html",
+          "value": 178
+        }
+      ],
+      "matrix": [
+        {
+          "cap": null,
+          "length": 74,
+          "line": 4,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "meta_description",
+          "verdict": "unjudged"
+        },
+        {
+          "cap": 160,
+          "length": 178,
+          "line": 6,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "og:description",
+          "verdict": "truncated_by_18"
+        },
+        {
+          "cap": 60,
+          "length": 119,
+          "line": 5,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "og:title",
+          "verdict": "truncated_by_59"
+        },
+        {
+          "cap": null,
+          "length": 59,
+          "line": 3,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "title",
+          "verdict": "unjudged"
+        },
+        {
+          "cap": 200,
+          "length": 185,
+          "line": 9,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "twitter:description",
+          "verdict": "fits"
+        },
+        {
+          "cap": 420,
+          "length": 191,
+          "line": 10,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "twitter:image:alt",
+          "verdict": "fits"
+        },
+        {
+          "cap": 70,
+          "length": 98,
+          "line": 8,
+          "page": "tools/card_length_examples/oversized.html",
+          "surface": "twitter:title",
+          "verdict": "truncated_by_28"
+        }
+      ],
+      "page": "tools/card_length_examples/oversized.html"
+    }
+  ],
+  "schema": "l3-portfolio/og-card-lengths/v1"
+}

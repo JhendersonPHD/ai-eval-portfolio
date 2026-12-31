@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>jepa-occlusion-probe — latent-collapse curve demo</title>
+<meta name="description" content="Interactive zero-CDN latent-collapse curve: RankMe rank retention versus occlusion for the jepa-occlusion-probe fixture, with toggleable cosine-drift and collapse gates.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/jepa-collapse-curve-demo.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="jepa-occlusion-probe — latent-collapse curve demo">
+<meta property="og:description" content="Interactive zero-CDN latent-collapse curve: RankMe rank retention versus occlusion for the jepa-occlusion-probe fixture, with toggleable cosine-drift and collapse gates.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/jepa-collapse-curve-demo.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/jepa-collapse-curve-demo.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="jepa-occlusion-probe latent-collapse curve demo preview card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="jepa-occlusion-probe — latent-collapse curve demo">
+<meta name="twitter:description" content="Interactive zero-CDN latent-collapse curve: RankMe rank retention versus occlusion for the jepa-occlusion-probe fixture, with toggleable cosine-drift and collapse gates.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/jepa-collapse-curve-demo.png">
+<meta name="twitter:image:alt" content="jepa-occlusion-probe latent-collapse curve demo preview card.">
+<style>/* jepa-occlusion-probe latent-collapse curve card styles — sub4 wave 251.
+   Committed for review; the demo and the hub island inline these same rules. */
+.jcc-wrap{background:var(--jcc-bg,#0b1020);color:var(--jcc-fg,#e6ecf7);font:14px/1.5 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;padding:18px;max-width:980px;margin:0 auto}
+.jcc-h1{font-size:22px;margin:0 0 6px;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.jcc-h2{font-size:16px;margin:26px 0 8px;border-bottom:1px solid var(--jcc-line,#26324d);padding-bottom:6px}
+.jcc-badge{font-size:11px;letter-spacing:.08em;padding:3px 8px;border-radius:6px;border:1px solid var(--jcc-line,#26324d);text-transform:uppercase}
+.jcc-badge.v-block{background:#3a1214;border-color:#7a1f26;color:var(--jcc-viol,#ff6b6b)}
+.jcc-badge.v-warn{background:#33270c;border-color:#7a5a17;color:var(--jcc-warn,#f7b955)}
+.jcc-badge.v-pass{background:#0e2e1e;border-color:#1d6a43;color:var(--jcc-ok,#37d67a)}
+.jcc-meta{color:var(--jcc-muted,#9aa8c0);font-size:12px;margin:0 0 14px;word-break:break-word}
+.jcc-controls{display:flex;flex-wrap:wrap;gap:14px;margin:14px 0}
+.jcc-controls fieldset{border:1px solid var(--jcc-line,#26324d);border-radius:10px;padding:8px 10px;margin:0;min-width:0;flex:1 1 260px}
+.jcc-controls legend{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--jcc-muted,#9aa8c0);padding:0 6px}
+.jcc-chips{display:flex;flex-wrap:wrap;gap:8px}
+.jcc-chip{min-height:44px;min-width:44px;padding:8px 12px;border-radius:9px;border:1px solid var(--jcc-line,#26324d);background:transparent;color:inherit;font:inherit;font-size:12.5px;cursor:pointer}
+.jcc-chip[aria-pressed="true"]{border-color:var(--jcc-accent,#7aa2ff);background:#16233f;color:var(--jcc-accent,#7aa2ff)}
+.jcc-chip:focus-visible{outline:2px solid var(--jcc-accent,#7aa2ff);outline-offset:2px}
+.jcc-slider{display:flex;align-items:center;gap:10px;min-height:44px}
+.jcc-slider input[type=range]{width:100%;max-width:340px;accent-color:var(--jcc-accent,#7aa2ff);height:32px}
+.jcc-slider output{min-width:48px;font-variant-numeric:tabular-nums}
+.jcc-summary{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0;padding:0;list-style:none}
+.jcc-stat{background:var(--jcc-panel,#121a2e);border:1px solid var(--jcc-line,#26324d);border-radius:10px;padding:8px 12px;min-width:130px;flex:1 1 130px}
+.jcc-stat .k{display:block;font-size:11px;color:var(--jcc-muted,#9aa8c0);text-transform:uppercase;letter-spacing:.06em}
+.jcc-stat b{font-size:19px;display:block;margin:2px 0}
+.jcc-stat .s{font-size:11px;color:var(--jcc-muted,#9aa8c0)}
+.jcc-chart{width:100%;height:auto;background:var(--jcc-panel,#121a2e);border:1px solid var(--jcc-line,#26324d);border-radius:12px;margin:10px 0;display:block}
+.jcc-chart text{fill:var(--jcc-muted,#9aa8c0);font:11px ui-monospace,Menlo,Consolas,monospace}
+.jcc-chart .jcc-axis{stroke:var(--jcc-line,#26324d);stroke-width:1}
+.jcc-chart .jcc-grid{stroke:#20304e;stroke-width:1}
+.jcc-chart .jcc-thr{stroke-dasharray:5 4;stroke-width:1.5}
+.jcc-chart .jcc-ln{stroke-width:2;fill:none}
+.jcc-chart circle.jcc-pt{stroke:#0b1020;stroke-width:1.5;cursor:pointer}
+.jcc-chart circle.jcc-pt:hover{stroke:#e6ecf7}
+.jcc-chart circle.jcc-pt:focus{outline:none}
+.jcc-chart circle.jcc-pt:focus-visible{stroke:#e6ecf7;stroke-width:2.5;outline:2px solid var(--jcc-accent,#7aa2ff);outline-offset:1px}
+.jcc-chart circle.jcc-pt.jcc-sel{stroke:#e6ecf7;stroke-width:2.5}
+.jcc-chart .jcc-lbl{font-weight:600}
+.jcc-legend{display:flex;flex-wrap:wrap;gap:14px;font-size:12px;color:var(--jcc-muted,#9aa8c0);margin:4px 0 10px}
+.jcc-legend i{display:inline-block;width:14px;height:3px;vertical-align:middle;margin-right:6px}
+.jcc-table{border-collapse:collapse;width:100%;font-size:12.5px;margin:8px 0}
+.jcc-table th,.jcc-table td{border:1px solid var(--jcc-line,#26324d);padding:6px 8px;text-align:left;word-break:break-word}
+.jcc-table th{color:var(--jcc-muted,#9aa8c0);font-weight:600;text-transform:uppercase;font-size:11px;letter-spacing:.05em}
+.jcc-bars{display:flex;align-items:flex-end;gap:4px;height:90px;background:var(--jcc-panel,#121a2e);border:1px solid var(--jcc-line,#26324d);border-radius:10px;padding:10px}
+.jcc-bar{flex:1 1 0;max-width:34px;background:var(--jcc-accent,#7aa2ff);border-radius:3px 3px 0 0;min-height:2px}
+.jcc-prov{margin-top:22px;color:var(--jcc-muted,#9aa8c0);font-size:12px;border-top:1px solid var(--jcc-line,#26324d);padding-top:10px;word-break:break-word}
+.jcc-reset{min-height:44px;min-width:44px;padding:8px 14px;border-radius:9px;border:1px solid var(--jcc-accent,#7aa2ff);background:#16233f;color:var(--jcc-accent,#7aa2ff);font:inherit;font-size:12.5px;cursor:pointer}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}
+/* W439: scrolling-shadows cue, port of style.css W404 pair (NN/g mobile-tables: indicate h-scroll). #16233f covers pin local, #33415e shadows pin scroll. */
+.tw{background:linear-gradient(90deg,#16233f 45%,transparent) left/24px 100% no-repeat local,linear-gradient(-90deg,#16233f 45%,transparent) right/24px 100% no-repeat local,linear-gradient(90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) left/24px 100% no-repeat scroll,linear-gradient(-90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) right/24px 100% no-repeat scroll,#16233f}
+.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body style="margin:0;background:#0b1020">
+<div class="jcc-wrap" data-jcc-root>
+<h1 class="jcc-h1">jepa-occlusion-probe — latent-collapse curve <span class="jcc-badge v-block" data-jcc="sum">BLOCK</span></h1>
+<p class="jcc-meta">RankMe effective-rank retention (eff_rank(occlusion) / eff_rank(0)) across the 0–80% occlusion ladder · 18 probes, 2 models · thresholds 0.80/0.60 cosine · 0.60/0.35 ratio · <span data-jcc="cos"></span></p>
+<div class="jcc-controls">
+<fieldset><legend>verdict gates</legend><div class="jcc-chips">
+<button type="button" class="jcc-chip" data-jcc-gate="cos" aria-pressed="true">cosine drift gate</button>
+<button type="button" class="jcc-chip" data-jcc-gate="ratio" aria-pressed="true">RankMe collapse gate</button>
+</div></fieldset>
+<fieldset><legend>collapse-ratio thresholds</legend>
+<div class="jcc-slider"><label for="jcc-pr-d">pass_ratio</label><input type="range" id="jcc-pr-d" data-jcc="pr" min="0" max="1" step="0.01"><output data-jcc="pr-out"></output></div>
+<div class="jcc-slider"><label for="jcc-wr-d">warn_ratio</label><input type="range" id="jcc-wr-d" data-jcc="wr" min="0" max="1" step="0.01"><output data-jcc="wr-out"></output></div>
+</fieldset>
+<button type="button" class="jcc-reset" data-jcc="reset" aria-label="reset gates and thresholds to the CLI defaults">reset</button>
+</div>
+<noscript><div class="jcc-noscript"><p class="jcc-meta">JavaScript is off, so the live gates, sliders and curve are unavailable. This is the static verdict ladder from the same CLI fixture run (<b>BLOCK</b>, rc 2; thresholds cosine 0.80/0.60 · ratio 0.60/0.35):</p><div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="jcc-table"><caption>jepa-occlusion-probe — latent-collapse curve BLOCK</caption><tr><th scope="col">model</th><th scope="col">cos@max</th><th scope="col">rank ratio</th><th scope="col">verdict</th></tr><tr><td>jepa-base</td><td>0.86</td><td>0.93</td><td><span class="jcc-badge v-pass">pass</span></td></tr><tr><td>jepa-weak</td><td>0.41</td><td>0.65</td><td><span class="jcc-badge v-block">block</span></td></tr></table>
+</div><p class="jcc-meta">Run the CLI for the full probe table: <code>jepa-occlusion-probe --fixture --json-out report.json</code> (exit code 2 = block).</p></div></noscript>
+<ul class="jcc-summary" data-jcc="stats"></ul>
+<h2 class="jcc-h2">Latent-collapse curve</h2>
+<svg class="jcc-chart" role="img" aria-label="RankMe rank-retention versus occlusion per model" data-jcc="curve"></svg>
+<div class="jcc-legend" role="presentation"><span><i style="background:#7aa2ff"></i>jepa-base</span><span><i style="background:#ff6b6b"></i>jepa-weak</span><span>- - dashed: pass / warn ratio gates</span></div>
+<h2 class="jcc-h2">Verdict ladder (live)</h2>
+<div class="tw" tabindex="0" role="region" aria-label="Table, scrollable" style="overflow-x:auto">
+<table class="jcc-table" data-jcc="tbl"><caption>Verdict ladder (live)</caption></table>
+</div>
+<h2 class="jcc-h2">Probe spectrum</h2>
+<p class="jcc-meta" data-jcc="spec" aria-live="polite" aria-atomic="true"></p>
+<div class="jcc-bars" data-jcc="bars"></div>
+<p class="jcc-meta" data-jcc="specinfo"></p>
+<p class="jcc-prov">Derived from one live run of the jepa-occlusion-probe fixture CLI (BLOCK, rc 2). RankMe: exp(Shannon entropy of the normalized squared spectrum), Garrido et al. 2023, arXiv 2303.07276. Zero CDN: all CSS/JS/data inline, no external requests. Builder: scripts/build_jepa_collapse_curve_demo.py.</p>
+<script type="application/json" class="jcc-data">{"rc":2,"suite":"jepa-occlusion-demo","decision":"block","t":{"pc":0.8,"wc":0.6,"pr":0.6,"wr":0.35},"models":[{"label":"jepa-base","probes":[{"id":"p-base-00","occ":0,"cos":0.99,"drift":0.01,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-10","occ":10,"cos":0.98,"drift":0.02,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-20","occ":20,"cos":0.97,"drift":0.03,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-30","occ":30,"cos":0.95,"drift":0.05,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-40","occ":40,"cos":0.93,"drift":0.07,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-50","occ":50,"cos":0.91,"drift":0.09,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-60","occ":60,"cos":0.89,"drift":0.11,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-70","occ":70,"cos":0.87,"drift":0.13,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-base-80","occ":80,"cos":0.86,"drift":0.14,"er":4.71,"ret":0.9253,"sp":[1.0,0.8,0.62,0.48,0.36,0.26,0.17,0.1]}],"ce":0.86,"dw":0.14,"ee":4.71,"eb":5.09,"rr":0.93,"dec":"pass"},{"label":"jepa-weak","probes":[{"id":"p-weak-00","occ":0,"cos":0.98,"drift":0.02,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-10","occ":10,"cos":0.95,"drift":0.05,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-20","occ":20,"cos":0.9,"drift":0.1,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-30","occ":30,"cos":0.83,"drift":0.17,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-40","occ":40,"cos":0.75,"drift":0.25,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-50","occ":50,"cos":0.66,"drift":0.34,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-60","occ":60,"cos":0.57,"drift":0.43,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-70","occ":70,"cos":0.48,"drift":0.52,"er":5.09,"ret":1.0,"sp":[1.0,0.85,0.7,0.55,0.42,0.3,0.2,0.12]},{"id":"p-weak-80","occ":80,"cos":0.41,"drift":0.59,"er":3.29,"ret":0.6464,"sp":[1.0,0.92,0.6,0.3,0.12,0.06,0.02,0.01]}],"ce":0.41,"dw":0.59,"ee":3.29,"eb":5.09,"rr":0.65,"dec":"block"}]}</script>
+</div>
+<script>(function(){
+  /* jepa-occlusion-probe latent-collapse curve card — sub4 wave 251.
+     Zero CDN, zero fetch: reads the embedded application/json block.
+     Verdict ladder + RankMe mirror of jepa_occlusion_probe.model; the
+     in-page q2 matches the CLI for every fixture ratio (pinned test-side).
+     Gate chips disable one gate of the ladder (disabled = always
+     satisfied); ratio sliders re-derive verdicts + the curve gate lines. */
+  window.jccInit = function(scope){
+    var MODEL = JSON.parse(scope.querySelector("script.jcc-data").textContent);
+    var T = MODEL.t;
+    var st = {cos:true, ratio:true, pr:T.pr, wr:T.wr};
+    var sel = null;
+    var COLORS = ["#7aa2ff", "#ff6b6b"];
+    function q2(v){ return Math.round(v * 100) / 100; }
+    function fmt(v){ return v == null ? "n/a" : v.toFixed(2); }
+    function rankme(sp){
+      var e = sp.map(function(x){ return x * x; });
+      var t = e.reduce(function(a,b){ return a + b; }, 0);
+      var H = 0;
+      e.forEach(function(x){ if (x > 0){ var p = x / t; H += p * Math.log(p); } });
+      return Math.exp(-H);
+    }
+    function judge(m){
+      var pr = (m.ee != null && m.eb) ? q2(m.ee / m.eb) : null;
+      var cosPass = m.ce >= T.pc, cosWarn = m.ce >= T.wc;
+      var rPass = pr === null || pr >= st.pr, rWarn = pr === null || pr >= st.wr;
+      var pass = (!st.cos || cosPass) && (!st.ratio || rPass);
+      var warn = (!st.cos || cosWarn) && (!st.ratio || rWarn);
+      var fired = [];
+      if (st.cos && m.ce < T.pc) fired.push("cosine");
+      if (st.ratio && pr !== null && pr < st.pr) fired.push("collapse");
+      return {dec: pass ? "pass" : warn ? "warn" : "block", pr: pr, fired: fired};
+    }
+    function suiteDec(){
+      var order = {pass:0, warn:1, block:2};
+      var worst = "pass";
+      MODEL.models.forEach(function(m){
+        if (order[judge(m).dec] > order[worst]) worst = judge(m).dec;
+      });
+      return worst;
+    }
+    var el = {};
+    ["cos","sum","stats","tbl","curve","spec","bars","specinfo","reset"].forEach(function(k){
+      el[k] = scope.querySelector("[data-jcc=" + k + "]");
+    });
+    el.rp = scope.querySelector("[data-jcc=pr]");
+    el.rwr = scope.querySelector("[data-jcc=wr]");
+    el.outP = scope.querySelector("[data-jcc=pr-out]");
+    el.outW = scope.querySelector("[data-jcc=wr-out]");
+    function chip(btn){
+      var on = st[btn.getAttribute("data-jcc-gate")];
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    }
+    function clamp(){
+      /* CLI ordering law: warn_ratio <= pass_ratio (SessionError
+         otherwise). Dragging one under its sibling snaps the other. */
+      if (st.wr > st.pr) st.pr = st.wr;
+      el.rp.value = String(st.pr);
+      el.rwr.value = String(st.wr);
+      el.outP.textContent = st.pr.toFixed(2);
+      el.outW.textContent = st.wr.toFixed(2);
+    }
+    function curve(){
+      var W = 620, H = 260, L = 52, R = 14, Tp = 14, B = 34;
+      var yMax = 1.05, xMax = 80;
+      var px = function(x){ return L + x / xMax * (W - L - R); };
+      var py = function(y){ return Tp + (1 - Math.min(y, yMax) / yMax) * (H - Tp - B); };
+      var o = [];
+      [0, 0.25, 0.5, 0.75, 1].forEach(function(gv){
+        o.push('<line x1="' + L + '" y1="' + py(gv).toFixed(1) + '" x2="' + (W - R) + '" y2="' + py(gv).toFixed(1) + '" class="jcc-grid"/>');
+        o.push('<text x="' + (L - 6) + '" y="' + (py(gv) + 4).toFixed(1) + '" text-anchor="end">' + gv.toFixed(2) + "</text>");
+      });
+      for (var gx = 0; gx <= xMax; gx += 20){
+        o.push('<text x="' + px(gx).toFixed(1) + '" y="' + (H - 14) + '" text-anchor="middle">' + gx + "%</text>");
+      }
+      o.push('<text x="' + ((L + W - R) / 2) + '" y="' + (H - 2) + '" text-anchor="middle">occlusion rate</text>');
+      o.push('<line x1="' + L + '" y1="' + py(0).toFixed(1) + '" x2="' + L + '" y2="' + py(1).toFixed(1) + '" class="jcc-axis"/>');
+      [[st.pr, "#37d67a", "pass_ratio " + st.pr.toFixed(2)],
+       [st.wr, "#f7b955", "warn_ratio " + st.wr.toFixed(2)]].forEach(function(th){
+        o.push('<line x1="' + L + '" y1="' + py(th[0]).toFixed(1) + '" x2="' + (W - R) + '" y2="' + py(th[0]).toFixed(1) + '" stroke="' + th[1] + '" class="jcc-thr"/>');
+        o.push('<text x="' + (W - R - 2) + '" y="' + (py(th[0]) - 5).toFixed(1) + '" text-anchor="end" fill="' + th[1] + '">' + th[2] + "</text>");
+      });
+      MODEL.models.forEach(function(m, mi){
+        var c = COLORS[mi % COLORS.length];
+        var pts = m.probes.filter(function(p){ return p.ret != null; });
+        if (!pts.length) return;
+        var dpath = "";
+        pts.forEach(function(p, i){
+          dpath += (i ? " L" : "M") + px(p.occ).toFixed(1) + " " + py(p.ret).toFixed(1);
+        });
+        o.push('<path d="' + dpath + '" class="jcc-ln" stroke="' + c + '"/>');
+        pts.forEach(function(p){
+          o.push('<circle class="jcc-pt" cx="' + px(p.occ).toFixed(1) + '" cy="' + py(p.ret).toFixed(1) + '" r="4.5" fill="' + c
+            + '" data-jcc-pt="' + p.id + '" tabindex="0" role="img" aria-label="' + m.label + ' at ' + p.occ
+            + ' percent occlusion, retention ' + p.ret.toFixed(2) + ', RankMe ' + p.er.toFixed(2)
+            + '. Press Enter to inspect this probe."><title>'
+            + m.label + " @" + p.occ + "% retention " + p.ret.toFixed(2) + " (RankMe " + p.er.toFixed(2) + ")</title></circle>");
+        });
+        var last = pts[pts.length - 1];
+        o.push('<text class="jcc-lbl" x="' + px(80) + '" y="' + (py(last.ret) - 8).toFixed(1) + '" text-anchor="end" fill="' + c + '">' + m.label + "</text>");
+      });
+      /* w268 keyboard law: curve() rebuilds innerHTML on every render, so it
+         must remember the keyboard user's place instead of dropping focus to
+         the top of the page after Enter selects a point. */
+      var keep = document.activeElement;
+      keep = keep && keep.getAttribute ? keep.getAttribute("data-jcc-pt") : null;
+      el.curve.setAttribute("viewBox", "0 0 " + W + " " + H);
+      el.curve.innerHTML = o.join("");
+      el.curve.querySelectorAll("circle.jcc-pt").forEach(function(c){
+        var id = c.getAttribute("data-jcc-pt");
+        if (id === sel) c.classList.add("jcc-sel");
+        function pick(){
+          sel = id;
+          el.curve.querySelectorAll("circle.jcc-pt").forEach(function(x){
+            x.classList.toggle("jcc-sel", x.getAttribute("data-jcc-pt") === id);
+          });
+          spec();
+        }
+        c.addEventListener("click", pick);
+        c.addEventListener("keydown", function(e){
+          if (e.key === "Enter" || e.key === " " || e.key === "Spacebar"){
+            e.preventDefault();
+            pick();
+          }
+        });
+      });
+      if (keep){
+        var kn = el.curve.querySelector('circle[data-jcc-pt="' + keep + '"]');
+        if (kn) kn.focus({preventScroll: true});
+      }
+    }
+    function worstRet(){
+      var w = 1;
+      MODEL.models.forEach(function(m){
+        m.probes.forEach(function(p){ if (p.ret != null && p.ret < w) w = p.ret; });
+      });
+      return w;
+    }
+    function stats(){
+      var s = suiteDec(), nB = 0, nW = 0, nP = 0;
+      MODEL.models.forEach(function(m){
+        var d = judge(m).dec;
+        if (d === "block") nB++; else if (d === "warn") nW++; else nP++;
+      });
+      el.cos.textContent = "gates: cosine " + (st.cos ? "ON" : "off") + " · collapse " + (st.ratio ? "ON" : "off");
+      el.sum.textContent = s.toUpperCase();
+      el.sum.className = "jcc-badge v-" + s;
+      el.stats.innerHTML =
+        '<li class="jcc-stat"><span class="k">suite (live law)</span><b>' + s + '</b><span class="s">CLI truth: ' + MODEL.decision + ' rc ' + MODEL.rc + '</span></li>' +
+        '<li class="jcc-stat"><span class="k">models</span><b>' + MODEL.models.length + '</b><span class="s">' + nP + ' pass · ' + nW + ' warn · ' + nB + ' block</span></li>' +
+        '<li class="jcc-stat"><span class="k">worst retention</span><b>' + worstRet().toFixed(2) + '</b><span class="s">eff_rank(occ) / eff_rank(0)</span></li>';
+    }
+    function table(){
+      var h = '<tr><th scope="col">model</th><th scope="col">cos@max</th><th scope="col">rank ratio</th><th scope="col">gates fired</th><th scope="col">verdict</th></tr>';
+      MODEL.models.forEach(function(m){
+        var j = judge(m);
+        h += '<tr><td>' + m.label + '</td><td>' + m.ce.toFixed(2) + '</td><td>' + fmt(j.pr)
+          + '</td><td>' + (j.fired.length ? j.fired.join(" + ") : "none")
+          + '</td><td><span class="jcc-badge v-' + j.dec + '">' + j.dec + '</span></td></tr>';
+      });
+      el.tbl.innerHTML = h;
+    }
+    function spec(){
+      var found = null, fm = MODEL.models[0];
+      MODEL.models.forEach(function(mm){
+        mm.probes.forEach(function(pp){ if (pp.id === sel) { fm = mm; found = pp; } });
+      });
+      if (!found) found = fm.probes[fm.probes.length - 1];
+      var p = found;
+      el.spec.textContent = "probe " + p.id + " — " + fm.label + " @" + p.occ + "% occlusion — RankMe "
+        + p.er.toFixed(2) + " · cosine " + p.cos.toFixed(2) + " · drift " + p.drift.toFixed(2);
+      var mx = Math.max.apply(null, p.sp);
+      el.bars.innerHTML = p.sp.map(function(v){
+        return '<div class="jcc-bar" style="height:' + Math.max(2, Math.round(v / mx * 74)) + 'px"></div>';
+      }).join("");
+      var rm = rankme(p.sp);
+      el.specinfo.textContent = "RankMe mirror: exp(entropy) of normalized squared spectrum = "
+        + rm.toFixed(4) + " → q2 " + q2(rm).toFixed(2) + " (CLI reports " + p.er.toFixed(2) + ")";
+    }
+    function render(){ curve(); stats(); table(); spec(); }
+    scope.querySelectorAll("[data-jcc-gate]").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var k = btn.getAttribute("data-jcc-gate");
+        st[k] = !st[k];
+        chip(btn);
+        render();
+      });
+      chip(btn);
+    });
+    el.rp.addEventListener("input", function(){ st.pr = parseFloat(el.rp.value); clamp(); render(); });
+    el.rwr.addEventListener("input", function(){ st.wr = parseFloat(el.rwr.value); clamp(); render(); });
+    el.reset.addEventListener("click", function(){
+      st = {cos:true, ratio:true, pr:T.pr, wr:T.wr};
+      scope.querySelectorAll("[data-jcc-gate]").forEach(chip);
+      clamp(); render();
+    });
+    clamp();
+    render();
+  };
+})();
+document.addEventListener("DOMContentLoaded",function(){var r=document.querySelector("[data-jcc-root]");if(window.jccInit&&r)window.jccInit(r);});</script>
+<p class="jcc-prov" style="max-width:980px;margin:0 auto;padding:0 18px 24px">Back to <a style="color:#7aa2ff" href="oss-tools-hub.html">the OSS tools hub</a>.</p>
+</body>
+</html>

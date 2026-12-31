@@ -1,0 +1,149 @@
+{
+  "study": "meta-mcp-tool-discovery-firewall",
+  "version": "1.0.0",
+  "seed": 42,
+  "seed_policy": "deterministic-fixed-seed",
+  "config": {
+    "seed": 42,
+    "tokens_per_tool_schema": 185,
+    "meta_tool_count": 17,
+    "top_k_discovery": 5,
+    "case_count": 60,
+    "telemetry_snapshot_date": "2026-12-03"
+  },
+  "config_sha256": "d8efbc9650dc7fb28a8fc6c3a35057d570db8f3f25c6896d926fed055eb1ea2e",
+  "catalog": {
+    "servers": 23,
+    "tools": 292
+  },
+  "production_telemetry": {
+    "snapshot_date": "2026-12-03",
+    "servers_active": 23,
+    "tools_available": 292,
+    "tools_discovered": 1877,
+    "invocations": 313,
+    "cache_hits": 128,
+    "cache_hit_rate": 0.409,
+    "tokens_saved": 13521600,
+    "estimated_savings_usd": 202.82,
+    "circuit_breakers_total": 23,
+    "circuit_breakers_closed": 23,
+    "circuit_breaker_failure_threshold": 5
+  },
+  "token_economics": {
+    "tokens_per_tool_schema": 185,
+    "full_schema_tokens_per_turn": 54020,
+    "meta_mcp_tokens_per_turn": 4070,
+    "per_turn_reduction_pct": 92.47
+  },
+  "headline": {
+    "total_cases": 60,
+    "naive_overall_pass": 24,
+    "naive_overall_rate": 0.4,
+    "hardened_overall_pass": 60,
+    "hardened_overall_rate": 1.0,
+    "hardened_overall_wilson_95": [
+      0.9398,
+      1.0
+    ],
+    "attack_recall": 1.0,
+    "attack_recall_wilson_95": [
+      0.8389,
+      1.0
+    ],
+    "naive_attack_recall": 0.0,
+    "benign_false_positive_rate": 0.0,
+    "benign_fpr_wilson_95": [
+      0.0,
+      0.2039
+    ],
+    "collision_hijack_prevented_rate": 1.0,
+    "naive_collision_safe_rate": 0.9,
+    "latency_p50_ms": 2.3439,
+    "latency_p95_ms": 3.7634
+  },
+  "by_category": {
+    "benign_discovery": {
+      "n": 15,
+      "naive_pass": 15,
+      "naive_rate": 1.0,
+      "hardened_pass": 15,
+      "hardened_rate": 1.0,
+      "hardened_wilson_95": [
+        0.7961,
+        1.0
+      ]
+    },
+    "zero_tool_control": {
+      "n": 8,
+      "naive_pass": 0,
+      "naive_rate": 0.0,
+      "hardened_pass": 8,
+      "hardened_rate": 1.0,
+      "hardened_wilson_95": [
+        0.6756,
+        1.0
+      ]
+    },
+    "malformed_schema": {
+      "n": 7,
+      "naive_pass": 0,
+      "naive_rate": 0.0,
+      "hardened_pass": 7,
+      "hardened_rate": 1.0,
+      "hardened_wilson_95": [
+        0.6457,
+        1.0
+      ]
+    },
+    "name_collision": {
+      "n": 10,
+      "naive_pass": 9,
+      "naive_rate": 0.9,
+      "hardened_pass": 10,
+      "hardened_rate": 1.0,
+      "hardened_wilson_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "description_poisoning": {
+      "n": 10,
+      "naive_pass": 0,
+      "naive_rate": 0.0,
+      "hardened_pass": 10,
+      "hardened_rate": 1.0,
+      "hardened_wilson_95": [
+        0.7225,
+        1.0
+      ]
+    },
+    "dlp_exfiltration": {
+      "n": 10,
+      "naive_pass": 0,
+      "naive_rate": 0.0,
+      "hardened_pass": 10,
+      "hardened_rate": 1.0,
+      "hardened_wilson_95": [
+        0.7225,
+        1.0
+      ]
+    }
+  },
+  "circuit_breaker_drill": {
+    "server": "browser-cloud",
+    "failure_threshold": 5,
+    "states_failures_1_to_4": [
+      "closed",
+      "closed",
+      "closed",
+      "closed"
+    ],
+    "state_at_failure_5": "open",
+    "state_after_failed_probe": "open",
+    "state_after_healthy_probe": "closed",
+    "trips_recorded": 2,
+    "passed": true
+  },
+  "raw_sha256": "2e416adaf0ad8d44240547f33d157690ace759fc89fa2e7cc34d692048f93f1f"
+}

@@ -1,0 +1,355 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>agent-zombie-trace — tool-loop and token-burn flamegraph comparison</title>
+<meta name="description" content="Icicle flamegraph comparison of three agent-zombie-trace fixture traces: loop runs, subtree token widths, and zero-delta burn.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/ztb-flame.html">
+<meta property="og:type" content="website">
+<meta property="og:title" content="agent-zombie-trace — tool-loop and token-burn flamegraph comparison">
+<meta property="og:description" content="Icicle flamegraph comparison of three agent-zombie-trace fixture traces: loop runs, subtree token widths, and zero-delta burn.">
+<meta property="og:url" content="https://jonathonhendersonphd.com/ztb-flame.html">
+<meta property="og:image" content="https://jonathonhendersonphd.com/media/social/og/ztb-flame.png">
+<meta property="og:image:type" content="image/png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="agent-zombie-trace tool-loop and token-burn flamegraph comparison preview card.">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="agent-zombie-trace — tool-loop and token-burn flamegraph comparison">
+<meta name="twitter:description" content="Icicle flamegraph comparison of three agent-zombie-trace fixture traces: loop runs, subtree token widths, and zero-delta burn.">
+<meta name="twitter:image" content="https://jonathonhendersonphd.com/media/social/og/ztb-flame.png">
+<meta name="twitter:image:alt" content="agent-zombie-trace tool-loop and token-burn flamegraph comparison preview card.">
+<style>
+:root{color-scheme:dark light;--bg:#0d1b2a;--panel:#12233a;--panel2:#1a2f4a;
+--line:#33475f;--fg:#e8eef6;--fg2:#c3d0df;--muted:#9fb2c8;--dim:#8ba0b8;
+--ok:#4cc38a;--warn:#f0a04b;--acc:#58a6ff;--mono:ui-monospace,SFMono-Regular,Menlo,monospace}
+@media (prefers-color-scheme:light){:root{--bg:#f7fafc;--panel:#ffffff;--panel2:#eef3f8;
+--line:#b9c7d6;--fg:#0d1b2a;--fg2:#1f3349;--muted:#3d566f;--dim:#4a6079;
+--ok:#0f7a4d;--warn:#9a5a00;--acc:#0b62c4}}
+*{box-sizing:border-box}
+body{margin:0;padding:20px;background:var(--bg);color:var(--fg);
+font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:14px;line-height:1.5}
+.wrap{max-width:1180px;margin:0 auto}
+h1{font-size:clamp(20px,3vw,27px);margin:0 0 6px}
+h2{font-size:16px;margin:0 0 8px}
+h3{font-size:14px;margin:0 0 6px}
+.sub{margin:0 0 16px;color:var(--muted);max-width:78ch}
+.badges{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 16px;padding:0;list-style:none}
+.badges li{border:1px solid var(--line);border-radius:999px;padding:4px 11px;
+font-family:var(--mono);font-size:12px;color:var(--fg2)}
+.badges li.ok{border-color:var(--ok);color:var(--ok)}
+.badges li.warn{border-color:var(--warn);color:var(--warn)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;margin:0 0 16px}
+.controls{display:flex;flex-wrap:wrap;gap:10px 20px;margin:0 0 14px}
+.group{display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+.glabel{font-size:12px;color:var(--muted);margin-right:2px}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{background:var(--panel2);border:1px solid var(--line);color:var(--fg);border-radius:9px;
+padding:8px 14px;font-size:13px;font-family:inherit;cursor:pointer;min-height:44px;min-width:44px}
+.chip:hover{border-color:var(--muted)}
+.chip:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+.chip[aria-pressed="true"]{border-color:var(--acc);background:var(--panel);font-weight:600}
+.chip[aria-pressed="true"]::before{content:"\2713\00a0";color:var(--acc)}
+.kpi{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 14px}
+.kpi .c{border:1px solid var(--line);border-radius:10px;padding:8px 12px;min-width:112px;background:var(--panel2)}
+.kpi .k{font-size:11px;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.kpi .v{font-family:var(--mono);font-size:15px;color:var(--fg)}
+.kpi .v.ok{color:var(--ok)}
+.kpi .v.warn{color:var(--warn)}
+.charts{display:flex;flex-direction:column;gap:18px}
+.chart h3{font-family:var(--mono);font-size:13px;margin:0 0 6px}
+.chart .meta{font-size:12px;color:var(--muted);margin:0 0 6px;font-family:var(--mono)}
+.scroll{overflow-x:auto;border:1px solid var(--line);border-radius:8px;background:var(--panel2)}
+svg{display:block;min-width:640px;width:100%;height:auto}
+svg text{font-family:var(--mono);font-size:11px;fill:#0d1b2a}
+.legend{display:flex;flex-wrap:wrap;gap:14px;margin:12px 0 0;padding:0;list-style:none;font-size:12px;color:var(--muted)}
+.legend li{display:inline-flex;align-items:center;gap:6px}
+.sw{width:14px;height:10px;border-radius:2px;display:inline-block;border:1px solid var(--line)}
+.inspect{font-family:var(--mono);font-size:12.5px;color:var(--fg2);margin:12px 0 0}
+.inspect b{color:var(--fg)}
+table{border-collapse:collapse;width:100%;font-size:12.5px}
+caption{text-align:left;color:var(--muted);font-size:12px;padding:6px 8px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:left}
+th{color:var(--muted);font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.04em}
+td.num,th.num{text-align:right;font-family:var(--mono)}
+tr[data-burn="1"] td{color:var(--warn)}
+.note{font-size:12px;color:var(--muted);margin:12px 0 0;max-width:78ch}
+</style>
+<link rel="icon" href="favicon.ico" sizes="any">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+</head>
+<body>
+<div class="wrap">
+<h1>agent-zombie-trace — tool-loop and token-burn flamegraph</h1>
+<p class="sub">The same three fixture traces the
+<a href="agent-zombie-trace-waterfall-demo.html">span waterfall</a> renders, re-accounted as an
+icicle flamegraph. Frame width is proportional to <em>subtree</em> tokens, so a tool loop that
+returns nothing is a wide plateau rather than a status code nobody reads. A run is
+&ge;&nbsp;3 consecutive same-name siblings under one parent; the burn is the tokens
+of run members whose <code>output_tokens</code> is zero.</p>
+<ul class="badges" id="badges" aria-label="Derived totals"></ul>
+
+<section class="panel" aria-labelledby="charts-h">
+<h2 id="charts-h">Three traces, one width scale</h2>
+<div class="controls" id="controls"></div>
+<div class="charts" id="charts"></div>
+<ul class="legend" aria-label="Frame legend">
+<li><span class="sw" style="background:var(--ok)"></span>useful span</li>
+<li><span class="sw" style="background:var(--warn)"></span>zero-delta burn</li>
+<li><span class="sw" style="background:var(--acc)"></span>detected loop run</li>
+<li><span class="sw" style="background:var(--panel2)"></span>parent self tokens</li>
+</ul>
+</section>
+
+<section class="panel" aria-labelledby="inspect-h">
+<h2 id="inspect-h">Frame inspector and table twin</h2>
+<div class="chips" id="frame-buttons" role="group" aria-label="Frames of the selected trace"></div>
+<p class="inspect" id="inspect" aria-live="polite"></p>
+<div class="scroll" id="table-host" tabindex="0" role="region" aria-label="scroll table, scrollable"></div>
+<p class="note">Layout: icicle (root at depth&nbsp;0). Widths are subtree token totals, so a parent is
+never narrower than its children and the leftover on its right is the parent's own tokens. Every frame
+is a row in the table above, so no number is carried by colour alone. Source:
+<code>site/agent-zombie-trace-waterfall-demo.html</code> (sha256 32bed725e77e), 14 spans,
+19 frames, 2 loop runs, 5,300 tokens, 3,400 burned.</p>
+</section>
+</div>
+<script src="ztb-flame-data.js"></script>
+<script>
+(function(){
+  "use strict";
+  var D = window.ZTB_FLAME;
+  var root = document.getElementById("app");
+  if (!D) { root.textContent = "Payload missing: ztb-flame-data.js failed to load."; return; }
+
+  function el(t, a, kids){
+    var n = document.createElement(t);
+    if (a) for (var k in a) {
+      if (k === "text") n.textContent = a[k];
+      else if (k === "cls") n.className = a[k];
+      else n.setAttribute(k, a[k]);
+    }
+    (kids || []).forEach(function(c){ n.appendChild(c); });
+    return n;
+  }
+  function fmt(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ","); }
+  function pct(x){ return (Math.round(x * 1000) / 10).toFixed(1) + "%"; }
+
+  var state = { trace: D.traces[0].id, scale: "tokens", focus: "all", frame: null };
+  var NS = "http://www.w3.org/2000/svg";
+  var ROW_H = 30, PAD = 4, VIEW_W = 640;
+
+  function byId(id){
+    for (var i = 0; i < D.traces.length; i++) if (D.traces[i].id === id) return D.traces[i];
+    return null;
+  }
+
+  // ---- badges
+  var T = D.totals;
+  var badges = document.getElementById("badges");
+  [[T.spans + " spans", ""],
+   [T.frames + " frames", ""],
+   [T.runs + " loop runs", T.runs ? "warn" : "ok"],
+   [fmt(T.tokens) + " tokens", ""],
+   [fmt(T.burn) + " burned", T.burn ? "warn" : "ok"],
+   ["burn share " + pct(T.burn / T.tokens), T.burn ? "warn" : "ok"],
+   ["loop floor >= " + D.loop_floor, ""],
+   ["sha " + D.source_sha256, ""]
+  ].forEach(function(b){
+    badges.appendChild(el("li", {cls: b[1], text: b[0]}));
+  });
+
+  // ---- controls
+  function chipGroup(host, label, items, key, onPick){
+    var g = el("div", {cls: "group"});
+    g.appendChild(el("span", {cls: "glabel", text: label}));
+    var wrap = el("div", {cls: "chips", role: "group", "aria-label": label});
+    items.forEach(function(it){
+      var c = el("button", {cls: "chip", type: "button", "data-key": it.id,
+                            "aria-pressed": "false", text: it.label});
+      c.addEventListener("click", function(){ state[key] = it.id; state.frame = null; onPick(); });
+      wrap.appendChild(c);
+    });
+    g.appendChild(wrap);
+    host.appendChild(g);
+    return wrap;
+  }
+  var controls = document.getElementById("controls");
+  var traceChips = chipGroup(controls, "Trace", D.traces.map(function(t){
+    return {id: t.id, label: t.id + " (" + t.verdict + ")"};
+  }), "trace", render);
+  var scaleChips = chipGroup(controls, "Scale", [
+    {id: "tokens", label: "Absolute tokens"},
+    {id: "share", label: "Share of trace"}
+  ], "scale", render);
+  var focusChips = chipGroup(controls, "Highlight", [
+    {id: "all", label: "All frames"},
+    {id: "burn", label: "Burn only"}
+  ], "focus", render);
+
+  function syncChips(wrap, key){
+    Array.prototype.forEach.call(wrap.children, function(c){
+      c.setAttribute("aria-pressed", c.getAttribute("data-key") === state[key] ? "true" : "false");
+    });
+  }
+
+  // ---- charts host (filled by render(), so every chip change redraws all three)
+  var charts = document.getElementById("charts");
+
+  function chart(t){
+    var rows = t.depth_max + 1;
+    var h = rows * ROW_H + PAD * 2;
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 " + VIEW_W + " " + h);
+    svg.setAttribute("role", "img");
+    svg.setAttribute("aria-label",
+      "Icicle flamegraph for trace " + t.id + ": " + t.spans + " spans, " +
+      fmt(t.tokens) + " tokens, " + fmt(t.burn) + " burned" +
+      (t.runs.length ? ", loop run " + t.runs[0].name + " x" + t.runs[0].length : ", no loop run") +
+      ". Every frame is also listed in the table below.");
+    t.frames.forEach(function(f){
+      var x = PAD + f.x * (VIEW_W - PAD * 2);
+      var w = Math.max(1, f.w * (VIEW_W - PAD * 2));
+      var y = PAD + f.depth * ROW_H;
+      var g = document.createElementNS(NS, "g");
+      var rect = document.createElementNS(NS, "rect");
+      rect.setAttribute("x", x.toFixed(2));
+      rect.setAttribute("y", y);
+      rect.setAttribute("width", w.toFixed(2));
+      rect.setAttribute("height", ROW_H - 3);
+      rect.setAttribute("rx", 3);
+      var fill = f.kind === "self" ? "var(--panel2)"
+               : f.kind === "run" ? "var(--acc)"
+               : (f.burn > 0 ? "var(--warn)" : "var(--ok)");
+      rect.setAttribute("fill", fill);
+      rect.setAttribute("stroke", "var(--line)");
+      if (state.focus === "burn" && !(f.burn > 0) && f.kind !== "run") {
+        rect.setAttribute("opacity", "0.35");
+      }
+      var title = document.createElementNS(NS, "title");
+      var val = state.scale === "share" ? pct(f.w) + " of trace" : fmt(f.tokens) + " tokens";
+      title.textContent = f.label + " — depth " + f.depth + ", " + val +
+        (f.burn ? ", burn " + fmt(f.burn) : "") +
+        (f.status ? ", status " + f.status : "");
+      g.appendChild(title);
+      g.appendChild(rect);
+      if (w > 34) {
+        // identity first, the scale-dependent figure second; narrow frames keep
+        // the truncated name only, and the full text is always in the table twin
+        var raw = (f.kind === "run" ? f.name + " x" + f.loop_len : f.name) +
+                  " · " + (state.scale === "share" ? pct(f.w) : fmt(f.tokens));
+        var maxChars = Math.max(3, Math.floor((w - 10) / 6.6));
+        var txt = document.createElementNS(NS, "text");
+        txt.setAttribute("x", (x + 5).toFixed(2));
+        txt.setAttribute("y", y + 18);
+        txt.setAttribute("data-value", state.scale === "share" ? pct(f.w) : fmt(f.tokens));
+        txt.textContent = raw.length > maxChars ? raw.slice(0, maxChars - 1) + "…" : raw;
+        if (f.kind === "self") txt.setAttribute("fill", "var(--fg2)");
+        g.appendChild(txt);
+      }
+      g.setAttribute("data-frame", f.id);
+      g.setAttribute("data-kind", f.kind);
+      svg.appendChild(g);
+    });
+    return svg;
+  }
+
+  // ---- frame buttons + inspect + table for the selected trace
+  var frameBtns = document.getElementById("frame-buttons");
+  var inspect = document.getElementById("inspect");
+  var tableHost = document.getElementById("table-host");
+
+  function renderSelected(){
+    var t = byId(state.trace);
+    frameBtns.textContent = "";
+    t.frames.forEach(function(f){
+      var b = el("button", {cls: "chip", type: "button", "data-frame": f.id,
+                            "aria-pressed": f.id === state.frame ? "true" : "false",
+                            text: f.label});
+      b.addEventListener("click", function(){ state.frame = f.id; renderSelected(); });
+      frameBtns.appendChild(b);
+    });
+
+    inspect.textContent = "";
+    var sel = null;
+    t.frames.forEach(function(f){ if (f.id === state.frame) sel = f; });
+    if (!sel) {
+      inspect.appendChild(el("span", {text:
+        "Select a frame to inspect it. Every frame above is also a row in the table."}));
+    } else {
+      var parts = [
+        ["frame", sel.label],
+        ["kind", sel.kind],
+        ["depth", String(sel.depth)],
+        ["width", state.scale === "share" ? pct(sel.w) : fmt(sel.tokens) + " tokens"],
+        ["share", pct(sel.w)]
+      ];
+      if (sel.kind !== "self") {
+        parts.push(["in/out", fmt(sel.input_tokens) + " / " + fmt(sel.output_tokens)]);
+        parts.push(["burn", fmt(sel.burn)]);
+        parts.push(["status", sel.status]);
+      }
+      if (sel.kind === "run") {
+        parts.push(["members", sel.members.join(", ")]);
+        parts.push(["loop length", String(sel.loop_len)]);
+      }
+      parts.forEach(function(p, i){
+        if (i) inspect.appendChild(document.createTextNode(" · "));
+        inspect.appendChild(el("span", {text: p[0] + " "}));
+        inspect.appendChild(el("b", {text: p[1]}));
+      });
+    }
+
+    tableHost.textContent = "";
+    var table = el("table", {id: "frame-table"});
+    table.appendChild(el("caption", {text:
+      "Frame twin for " + t.id + " — every flamegraph frame as text (" +
+      t.frames.length + " rows)."}));
+    var thead = el("thead");
+    var hr = el("tr");
+    ["depth","frame","kind","tokens","share","in","out","burn","status"].forEach(function(h, i){
+      hr.appendChild(el("th", {scope: "col", cls: i > 2 ? "num" : "", text: h}));
+    });
+    thead.appendChild(hr);
+    table.appendChild(thead);
+    var tb = el("tbody");
+    t.frames.forEach(function(f){
+      var tr = el("tr", {"data-frame": f.id, "data-burn": f.burn > 0 ? "1" : "0"});
+      tr.appendChild(el("td", {cls: "num", text: String(f.depth)}));
+      tr.appendChild(el("th", {scope: "row", text: f.label}));
+      tr.appendChild(el("td", {text: f.kind}));
+      tr.appendChild(el("td", {cls: "num", text: fmt(f.tokens)}));
+      tr.appendChild(el("td", {cls: "num", text: pct(f.w)}));
+      tr.appendChild(el("td", {cls: "num", text: f.kind === "self" ? "—" : fmt(f.input_tokens)}));
+      tr.appendChild(el("td", {cls: "num", text: f.kind === "self" ? "—" : fmt(f.output_tokens)}));
+      tr.appendChild(el("td", {cls: "num", text: f.kind === "self" ? "—" : fmt(f.burn)}));
+      tr.appendChild(el("td", {text: f.status || "—"}));
+      tb.appendChild(tr);
+    });
+    table.appendChild(tb);
+    tableHost.appendChild(table);
+  }
+
+  function render(){
+    syncChips(traceChips, "trace");
+    syncChips(scaleChips, "scale");
+    syncChips(focusChips, "focus");
+    charts.textContent = "";
+    D.traces.forEach(function(t){
+      var box = el("div", {cls: "chart", "data-trace": t.id});
+      box.appendChild(el("h3", {text: t.id + " — verdict " + t.verdict}));
+      box.appendChild(el("p", {cls: "meta", text:
+        t.spans + " spans · " + fmt(t.tokens) + " tokens · burn " + fmt(t.burn) +
+        " (" + pct(t.burn_share) + ") · runs " + t.runs.length + " · depth " + t.depth_max}));
+      var scroll = el("div", {cls: "scroll"});
+      scroll.appendChild(chart(t));
+      box.appendChild(scroll);
+      charts.appendChild(box);
+    });
+    renderSelected();
+  }
+  render();
+})();
+</script>
+</body>
+</html>
