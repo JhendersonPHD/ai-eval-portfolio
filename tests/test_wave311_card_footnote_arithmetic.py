@@ -1,4 +1,4 @@
-import importlib.util, subprocess, sys
+import importlib.util, re, subprocess, sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -34,4 +34,8 @@ def test_live_five_pages_agree():
     r = subprocess.run([sys.executable, str(ROOT / "scripts" / "check_card_footnote_arithmetic.py")],
                        capture_output=True, text=True)
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "498 pinned, 5954+5 collect" in r.stdout
+    # W581: format-anchored, not value-frozen — restamp waves move the census
+    # every day (5954 -> 6242 -> 6317 -> 6320 while this file slept), and the
+    # gate itself enforces five-page agreement on the key; the frozen literal
+    # was rot, not a law (same defect class W437 swept in test files).
+    assert re.search(r"498 pinned, \d[\d,]*\+5 collect", r.stdout), r.stdout

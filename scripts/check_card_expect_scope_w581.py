@@ -48,6 +48,12 @@ LAWS:
 
 --root is the ai-eval-portfolio repo root; PAGES fixed. `--json-out PATH`
 writes the envelope; `--strict` escalates E3.
+Industry shape: docsdrift-ci re-runs only OPT-IN doc examples so an
+output claim fails CI, not the reader (github.com/lizhong0525/docsdrift-ci);
+Sphinx's doctest extension exists for exactly "ensure the documentation
+stays up-to-date with the code". This gate audits the CLAIM-vs-paste pair
+statically — no suite run — so CI budget stays ~0.3s and the law holds even
+where the collect census drifts mid-wave.
 """
 from __future__ import annotations
 
