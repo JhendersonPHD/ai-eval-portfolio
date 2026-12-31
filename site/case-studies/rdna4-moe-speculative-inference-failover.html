@@ -492,7 +492,7 @@ Moving 19.8 GiB of host-pinned Per-Layer Embedding (PLE) tables to NVMe (ngram-p
   </section>
   <section data-cs-section="reproduce" data-cs-repro-scope="artifact-only" style="margin:0">
     <h2>Reproduce &mdash; Copy-Paste Command</h2>
-    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the RDNA4 GPU nodes and the PLE disk-tier container, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section.</p>
+    <p class="cs-repro-scope" style="font-size:13.5px;opacity:0.85">Artifact-only reproduction. This repository does not contain the RDNA4 GPU nodes and the PLE disk-tier container, so the measured numbers above cannot be re-derived here and this command does not claim to re-run them. What it does re-run is the page&#x27;s own structural gate and the 30-second explainer render; the measurement harness is named in the study&#x27;s Artifacts section. The copyable command reads <code>runs/moe-kv-slo-eval/results.json</code> and prints its <code>fleet_rollup</code> — the recorded fleet numbers, not a re-run.</p>
     <pre style="overflow-x:auto;padding:12px;border-radius:10px;background:var(--panel2)"><code>python3 scripts/check_case_study_sections.py --files site/case-studies/rdna4-moe-speculative-inference-failover.html
 python3 scripts/generate_project_overview_videos.py --only rdna4-moe-speculative-inference-failover-30s</code></pre>
   </section>

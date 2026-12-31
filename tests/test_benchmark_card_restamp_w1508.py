@@ -17,7 +17,9 @@ COUNT_RE = re.compile(r"([\d,]+) in tests/ \+ (\d+) in matcher-bench/tests, meas
 def test_json_and_pages_agree_on_collect_count():
     card = json.loads((ROOT / "site" / "recruiter-benchmark-card.json").read_text())
     fn = card["footnote"]
-    assert fn["tests_collected"] == 6317 and fn["matcher_bench_collected"] == 5
+    assert fn["matcher_bench_collected"] == 5
+    assert fn["measured_date"] == "2026-12-31"
+    assert fn["tests_collected"] >= 6317  # restamped 6,242 -> 6,317 (2026-12-31), then drifted up
     for name in PAGES:
         text = (ROOT / "site" / name).read_text()
         m = COUNT_RE.search(text)
@@ -27,9 +29,10 @@ def test_json_and_pages_agree_on_collect_count():
         assert m.group(3) == fn["measured_date"], name
 
 
-def test_no_stale_6242_in_any_card_page():
+def test_no_stale_6242_or_6317_in_any_card_page():
     for name in PAGES:
         assert "6,242" not in (ROOT / "site" / name).read_text(), name
+        assert "6,317" not in (ROOT / "site" / name).read_text(), name
 
 
 def test_pinned_subset_unchanged_by_restamp():
