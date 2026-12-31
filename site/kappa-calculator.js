@@ -467,7 +467,7 @@
       kappa: stats.kappa,
       degenerate: stats.degenerate,
       ci: ci,
-      interpretation: interp,
+      ciExcludesZero: ci.low > 0 ? 'above-chance' : ci.high < 0 ? 'below-chance' : 'includes-zero',
       prevalenceIndex: prevalenceIndex,
       biasIndex: biasIndex
     };

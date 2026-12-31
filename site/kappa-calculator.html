@@ -61,7 +61,7 @@
     <p><strong>Bottom line:</strong> Cohen&rsquo;s &kappa; corrects raw agreement for chance, but high agreement can still yield &kappa; near 0 when one class dominates.</p>
     <p><strong>What:</strong> This 100% client-side lab computes &kappa;, observed agreement p<sub>o</sub>, expected agreement p<sub>e</sub>, and a seeded bootstrap 95% CI from pasted labels or a 2&times;2 matrix.</p>
     <p><strong>Evidence:</strong> The prevalence-paradox preset shows p<sub>o</sub>=1.000 with p<sub>e</sub>=1.000, giving &kappa;=0.000 despite perfect agreement.</p>
-    <p><strong>Boundary:</strong> Two raters, categorical labels, browser-only; no statistical significance test beyond the bootstrap CI.</p>
+    <p><strong>Boundary:</strong> Two raters, categorical labels, browser-only; the only significance reading is whether the bootstrap 95% CI excludes 0.</p>
     <p><strong>So what:</strong> Report &kappa; alongside prevalence, never as a lone accuracy score.</p>
     <p><strong>Next:</strong> Load a preset, then paste your own two label columns to compare.</p>
       <p><strong>Next:</strong> <a href="proof-matrix.html">proof matrix</a></p>
@@ -450,13 +450,20 @@
     if (res.prevalenceIndex !== null && res.biasIndex !== null) {
       extras += ' · PI ' + res.prevalenceIndex.toFixed(3) + ' · BI ' + res.biasIndex.toFixed(3);
     }
+    if (res.ciExcludesZero === 'above-chance') {
+      extras += ' · CI excludes 0 (above chance)';
+    } else if (res.ciExcludesZero === 'below-chance') {
+      extras += ' · CI excludes 0 (below chance)';
+    } else {
+      extras += ' · CI includes 0 (not distinguishable from chance)';
+    }
     if (mode === 'paste' && res.headerSkipped) {
       extras += ' · header row skipped';
     }
     metaNote.textContent = extras;
 
     lastSummary = [
-      "Cohen's κ = " + res.kappa.toFixed(3) + ' (95% CI [' + res.ci.low.toFixed(3) + ', ' + res.ci.high.toFixed(3) + '])',
+      "Cohen's κ = " + res.kappa.toFixed(3) + ' (95% CI [' + res.ci.low.toFixed(3) + ', ' + res.ci.high.toFixed(3) + ']; CI ' + res.ciExcludesZero.replace('-', ' ') + ')',
       'p_o = ' + res.po.toFixed(3) + ', p_e = ' + res.pe.toFixed(3) + ', N = ' + res.n + ', disagreements = ' + res.disagree,
       'Interpretation: ' + res.interpretation.band + ' — ' + res.interpretation.summary,
       'Bootstrap: seed=' + res.ci.seed + ', resamples=' + res.ci.resamples
