@@ -1148,6 +1148,20 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 .ar-flowmap{margin:0 0 4px}
 .ar-flowmap svg,.ar-chart-wrap svg{width:100%;height:auto;display:block;min-width:620px}
 .ar-scroll,.ar-chart-wrap{overflow-x:auto}
+/* W575: tone key. Bars encode tone as colour PLUS a pattern (45 deg hatch /
+   dot / 135 deg hatch, WCAG G111) and flowmap tone is only a 1.4px stroke on
+   --panel2, yet nothing on the page ever said what ok/warn/accent mean. The key
+   is DOM text inserted ABOVE the scroll container, so it wraps at phone width
+   instead of being dragged sideways with the 620px-minimum SVG. */
+.ar-legend{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;
+  margin:0 0 9px;font-size:12px;line-height:1.45;color:var(--fg)}
+.ar-legend-h{flex:1 1 100%;font-size:11.5px;font-weight:600;color:var(--fg2)}
+.ar-legend-i{display:inline-flex;align-items:baseline;gap:7px;min-width:0}
+.ar-legend-s{display:inline-flex;flex:0 0 auto;align-self:center}
+.ar-legend .ar-swatch{width:22px;height:13px;min-width:0;display:block;
+  box-sizing:border-box;border:1px solid var(--line2);border-radius:4px}
+.ar-legend-t{min-width:0;color:var(--fg)}
+.ar-chart-wrap:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ar-tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px;padding:4px;border:1px solid var(--line);
   border-radius:11px;background:var(--panel2)}
 .ar-tab{min-height:46px;min-width:46px;padding:9px 14px;border-radius:8px;border:1px solid var(--line);
@@ -1796,3 +1810,31 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    Firefox unsupported, not Baseline (caniuse
    wf-container-scroll-state-queries) — the static inset shadow stays the
    whole law. */
+
+/* W575: .ar-chart-wrap is itself the scroll container for the five benchmark
+   bar charts (line ~1150 overflow-x:auto) but it was missing from the W547
+   right-edge fade list, so a clipped bar label looked like a rendering glitch
+   on a phone. Separate rule rather than widening the pinned W547 selector list,
+   which tests/test_wave275_exec_summary_mobile_tables.py matches byte-exactly.
+   The legend is a sibling of the scroller, so it needs no overflow handling at
+   all; 12px -> 11.5px is the only phone tweak, and it stays above the 11px
+   readability floor. */
+@media (max-width:640px){
+  .ar-chart-wrap{box-shadow:inset -14px 0 14px -14px var(--muted)}
+  .ar-legend{font-size:11.5px;gap:5px 12px}
+}
+
+/* Wave 1486: unify keyboard focus rings on EVERY horizontal-scroll table
+   wrapper. W1472 gave only .tw the 5px accent halo + :focus fallback; the
+   other seven wrappers (.oc-wrap, .ck-table-wrap, .ar-scroll, .ocm-wrap,
+   .rifpm-wrap, *-table-scroll, *-table-wrap) kept a bare 2px outline, so
+   keyboard users could not tell at a glance which scrollport had focus.
+   Same 2px outline + 5px halo everywhere, :focus fallback first so
+   :focus-visible (later, same specificity) wins in supporting browsers.
+   At <=640px the halo combines with the W547/W610 inset fade instead of
+   replacing it, so scroll position stays legible while focused. */
+.tw:focus,.oc-wrap:focus,.ck-table-wrap:focus,.ar-scroll:focus,.ocm-wrap:focus,.rifpm-wrap:focus,[class$="-table-scroll"]:focus,[class$="-table-wrap"]:focus{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}
+.tw:focus-visible,.oc-wrap:focus-visible,.ck-table-wrap:focus-visible,.ar-scroll:focus-visible,.ocm-wrap:focus-visible,.rifpm-wrap:focus-visible,[class$="-table-scroll"]:focus-visible,[class$="-table-wrap"]:focus-visible{outline:2px solid var(--accent);outline-offset:2px;box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent)}
+@media (max-width:640px){
+  .tw:focus-visible,.oc-wrap:focus-visible,.ck-table-wrap:focus-visible,.ar-scroll:focus-visible,.ocm-wrap:focus-visible,.rifpm-wrap:focus-visible,[class$="-table-scroll"]:focus-visible,[class$="-table-wrap"]:focus-visible{box-shadow:0 0 0 5px color-mix(in srgb,var(--accent) 30%,transparent),inset -14px 0 14px -14px var(--muted)}
+}

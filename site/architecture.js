@@ -73,6 +73,105 @@ var sp=cut.lastIndexOf(' ');
 if(sp>max*0.5) cut=cut.slice(0,sp);
 return cut+'…';
 }
+/* ---------- W575: tone key + keyboard-reachable scroll regions ----------
+Tone was double-encoded (colour + overlay pattern) but never explained: no
+key existed anywhere on the page, and the row aria-labels carried no tone
+word, so a greyscale or screen-reader reader had no way to learn what green,
+amber, and blue mean. The key below is built from the rows actually present
+in a chart, so it can never claim a tone that chart does not use. It is DOM,
+not SVG, and is mounted OUTSIDE the scroll container so it wraps at phone
+width instead of being dragged sideways with the figure. */
+var TONE_META = {
+ok: {name:'ok', pattern:'45\u00b0 hatch', fill:'var(--ok)', rot:45},
+warn: {name:'warn', pattern:'dot overlay', fill:'var(--warn)', rot:0},
+accent: {name:'accent', pattern:'135\u00b0 hatch', fill:'var(--accent)', rot:135}
+};
+var LG_UID=0;
+function toneMeta(t){ return TONE_META[t] || TONE_META.accent; }
+function toneSwatch(tone){
+var m=toneMeta(tone), id='lg'+(++LG_UID)+'-'+m.name;
+var box=el('span','ar-legend-s');
+box.innerHTML='<svg class="ar-swatch" viewBox="0 0 22 13" aria-hidden="true" focusable="false">'+
+'<defs><pattern id="'+id+'" width="7" height="7" patternUnits="userSpaceOnUse"'+
+(m.rot?' patternTransform="rotate('+m.rot+')"><line x1="0" y1="0" x2="0" y2="7" stroke="var(--bg)" stroke-opacity=".66" stroke-width="2.2"/>':
+'><circle cx="3.5" cy="3.5" r="1.7" fill="var(--bg)" fill-opacity=".66"/>')+
+'</pattern></defs>'+
+'<rect x="0" y="0" width="22" height="13" rx="3" fill="'+m.fill+'"/>'+
+'<rect x="0" y="0" width="22" height="13" rx="3" fill="url(#'+id+')"/></svg>';
+return box;
+}
+function toneLegend(rows, label, cue){
+var box=el('div','ar-legend');
+box.setAttribute('role','group');
+box.setAttribute('aria-label','Tone key for '+label);
+box.appendChild(el('span','ar-legend-h','Tone key \u2014 every tone is named in text, so it never depends on colour alone'));
+['ok','warn','accent'].forEach(function(t){
+var mine=rows.filter(function(r){ return (r.tone||'accent')===t; });
+if(!mine.length) return;
+var item=el('span','ar-legend-i');
+item.appendChild(toneSwatch(t));
+item.appendChild(el('span','ar-legend-t', t+' tone \u00b7 '+cue(t)+' \u00b7 '+
+mine.length+(mine.length===1?' row':' rows')+': '+mine.map(function(r){return r.label;}).join(', ')));
+box.appendChild(item);
+});
+return box;
+}
+function barCue(t){ return toneMeta(t).pattern; }
+function flowCue(t){ return 'node outline'; }
+/* WCAG 2.1.1 / ACT rule 0ssw9k: a horizontally scrollable figure must be
+operable without a pointer. A container only becomes a tab stop while it
+ACTUALLY overflows, so desktop gets no dead stop; role/aria-label arrive with
+the tab stop because an unlabelled region is noise in a landmark list. The
+syncers are registered per element and re-run on resize AND on tab activation:
+the four non-fleet panes are display:none at load, so they measure 0x0 at boot
+and would otherwise never be wired when the reader opens them. */
+var SCROLL_SYNC = [];
+function _applyScrollRegion(host){
+var label = host.getAttribute('data-ar-sr-label');
+if(label === null) return;
+var over = host.scrollWidth > host.clientWidth + 1;
+if(over){
+host.setAttribute('tabindex','0');
+host.setAttribute('role','region');
+host.setAttribute('aria-label', label+' \u2014 scrollable');
+host.setAttribute('data-ar-scrollable','true');
+} else {
+host.removeAttribute('tabindex');
+host.removeAttribute('role');
+host.removeAttribute('aria-label');
+host.removeAttribute('data-ar-scrollable');
+}
+}
+function syncScrollRegions(){
+for(var i=0;i<SCROLL_SYNC.length;i++) _applyScrollRegion(SCROLL_SYNC[i]);
+}
+function wireScrollRegion(host, label){
+if(!host) return;
+host.setAttribute('data-ar-sr-label', label);
+var seen=false;
+for(var i=0;i<SCROLL_SYNC.length;i++){ if(SCROLL_SYNC[i]===host) seen=true; }
+if(!seen) SCROLL_SYNC.push(host);
+_applyScrollRegion(host);
+}
+if(typeof window.addEventListener === 'function')
+window.addEventListener('resize', syncScrollRegions);
+function insertLegend(host, legend){
+var p=host.parentNode;
+if(!p) return;
+var old=p.querySelector('.ar-legend[data-ar-for="'+host.id+'"]');
+if(old) old.parentNode.removeChild(old);
+legend.setAttribute('data-ar-for', host.id||'');
+p.insertBefore(legend, host);
+}
+function mountChart(host, title, rows, maxVal, ariaLabel){
+if(!host) return;
+host.innerHTML='';
+var holder=el('div','ar-chart');
+holder.innerHTML=barChartSvg(title, rows, maxVal, ariaLabel);
+host.appendChild(holder);
+insertLegend(host, toneLegend(rows, ariaLabel, barCue));
+wireScrollRegion(host, ariaLabel);
+}
 function drawFlowmap(sys){
 var host=document.querySelector('#flowmap-'+sys.id);
 if(!host) return;
@@ -89,7 +188,8 @@ comps.forEach(function(c,i){
 var x=pad+i*(boxW+gap);
 var tone=c.tone==='ok'?'var(--ok)':(c.tone==='warn'?'var(--warn)':'var(--accent)');
 out+='<g class="ar-svg-node" role="button" tabindex="0" data-id="'+c.id+'" '+
-'aria-label="'+_esc(c.label)+' — '+_esc(c.sub)+'. '+c.stats.map(function(s){return s[0]+': '+s[1];}).join('. ')+'">';
+'aria-label="'+_esc(c.label)+' — '+_esc(c.sub)+'. '+c.stats.map(function(s){return s[0]+': '+s[1];}).join('. ')+
+'. Tone: '+toneMeta(c.tone).name+'">';
 out+='<title>'+_esc(c.label)+' — '+_esc(c.sub)+'</title>';
 out+='<rect x="'+x.toFixed(1)+'" y="30" width="'+boxW.toFixed(1)+'" height="74" rx="9" '+
 'fill="var(--panel2)" stroke="'+tone+'" stroke-width="1.4"/>';
@@ -109,8 +209,13 @@ out+='<line x1="'+(ax+3).toFixed(1)+'" y1="'+ay+'" x2="'+(ax+gap-3).toFixed(1)+'
 '" stroke="var(--accent)" stroke-width="1.6" marker-end="url(#fm-'+sys.id+')"/>';
 }
 });
-host.innerHTML='<div class="ar-scroll"><svg viewBox="0 0 '+W+' '+H+'" role="group" '+
-'aria-label="'+_esc(sys.title)+' pipeline">'+out+'</svg></div>';
+host.innerHTML='';
+var scroller=el('div','ar-scroll');
+scroller.innerHTML='<svg viewBox="0 0 '+W+' '+H+'" role="group" '+
+'aria-label="'+_esc(sys.title)+' pipeline">'+out+'</svg>';
+host.appendChild(scroller);
+insertLegend(host, toneLegend(comps, sys.title+' pipeline', flowCue));
+wireScrollRegion(scroller, sys.title+' pipeline');
 }
 var AR_UID=0;
 function arWrap(s,n){
@@ -162,7 +267,7 @@ s+='<rect x="'+lx+'" y="'+L.y+'" width="'+w.toFixed(1)+'" height="16" rx="4" fil
 for(var k=0;k<L.vl.length;k++) s+=tx(vx,bc+(k-(bl-1)/2)*lh+3.8,0,10.5,col,L.vl[k]);
 for(var k=0;k<L.t.length;k++) s+='<text class="ar-tip" x="12" y="'+(tb+k*tp).toFixed(1)+'" font-size="10.5" font-weight="700" font-family="var(--mono)" fill="var(--fg2)">'+_esc(L.t[k])+'</text>';
 s+='<rect class="ar-hit" x="'+lx+'" y="'+L.y+'" width="'+barMax+'" height="16" rx="4" fill="transparent" '+
-'tabindex="0" role="img" aria-label="'+_esc(r.label+': '+r.valText)+'"/></g>';
+'tabindex="0" role="img" aria-label="'+_esc(r.label+': '+r.valText+'. Tone: '+toneMeta(r.tone).name)+'"/></g>';
 });
 return '<svg viewBox="0 0 '+W+' '+H+'" role="group" aria-label="'+_esc(ariaLabel)+'"><defs>'+df+'</defs>'+s+'</svg>';
 }
@@ -174,7 +279,7 @@ document.querySelectorAll('[data-fleet-mode]').forEach(function(b){
 b.setAttribute('aria-pressed', b.getAttribute('data-fleet-mode')===fleetMode ? 'true' : 'false');
 });
 if(fleetMode==='e2e4'){
-host.innerHTML = barChartSvg(
+mountChart(host,
 '3-NODE RDNA4 4-STREAM E2E THROUGHPUT (CS 22 · TOK/S)',
 [
 {label:'Unified-KV 8-Slot (CS 21)', v:40.78, valText:'40.78 tok/s · 196,608 ctx', tone:'accent'},
@@ -187,7 +292,7 @@ host.innerHTML = barChartSvg(
 'Bar chart comparing 4-stream aggregate E2E throughput up to 1,234.9 tok/s'
 );
 } else {
-host.innerHTML = barChartSvg(
+mountChart(host,
 'SINGLE-STREAM DECODE LADDER & PREFIX CACHE (CS 21/22)',
 [
 {label:'Unified-KV Vulkan (CS 21)', v:40.78, valText:'40.78 tok/s · +0.00 GiB VRAM', tone:'accent'},
@@ -209,7 +314,7 @@ document.querySelectorAll('[data-gates-mode]').forEach(function(b){
 b.setAttribute('aria-pressed', b.getAttribute('data-gates-mode')===gatesMode ? 'true' : 'false');
 });
 if(gatesMode === 'gates'){
-gHost.innerHTML = barChartSvg(
+mountChart(gHost,
 'NAIVE VS HARDENED EVAL & ROUTING GATES (CS 10 / 11 / 14 / 24)',
 [
 {label:'CS 14 Naive Burned Rungs', v:28.6, valText:'18 / 63 burned (naive)', tone:'warn'},
@@ -222,7 +327,7 @@ gHost.innerHTML = barChartSvg(
 'Bar chart comparing hardened eval and routing gates at 100 percent against naive baselines'
 );
 } else {
-gHost.innerHTML = barChartSvg(
+mountChart(gHost,
 'CS 14 · 9-POOL LATENCY (MS) & CONCURRENCY SLOTS (SHA 4E875E668FFC)',
 [
 {label:'local-queueing (1 slot trap)', v:121, valText:'121 ms · 1 slot (queues under load)', tone:'warn'},
@@ -245,7 +350,7 @@ document.querySelectorAll('[data-cua-mode]').forEach(function(b){
 b.setAttribute('aria-pressed', b.getAttribute('data-cua-mode')===cuaMode ? 'true' : 'false');
 });
 if(cuaMode === 'ladder'){
-cHost.innerHTML = barChartSvg(
+mountChart(cHost,
 'CUA GROUNDING & POST-CLICK ROI PROGRESSION (CS 16)',
 [
 {label:'Offline Raw Pixel (all / <=28px)', v:44.2, valText:'44.2% (16.7% compact)', tone:'warn'},
@@ -259,7 +364,7 @@ cHost.innerHTML = barChartSvg(
 'Bar chart showing CUA grounding lift from 44.2 percent to 98.3 percent offline and 72.9 percent live'
 );
 } else {
-cHost.innerHTML = barChartSvg(
+mountChart(cHost,
 'CS 16 · RULER + SOM HIT RATE BY UI TARGET CLASS (N=120 TARGETS)',
 [
 {label:'Primary Button (n=30)', v:100.0, valText:'100.0% (from 86.7% raw · 2.23 px)', tone:'ok'},
@@ -281,7 +386,7 @@ document.querySelectorAll('[data-matcher-mode]').forEach(function(b){
 b.setAttribute('aria-pressed', b.getAttribute('data-matcher-mode')===matcherMode ? 'true' : 'false');
 });
 if(matcherMode === 'signals'){
-mHost.innerHTML = barChartSvg(
+mountChart(mHost,
 'MATCHER-BENCH · 3 SAME-PERSON VLM JUDGE SIGNALS (12-PAIR CORPUS)',
 [
 {label:'(a) Direct Q&A Overall', v:85.0, valText:'0.850 accuracy (seed 20261005)', tone:'accent'},
@@ -294,7 +399,7 @@ mHost.innerHTML = barChartSvg(
 'Bar chart of matcher-bench 3-signal multimodal judge evaluation metrics'
 );
 } else {
-mHost.innerHTML = barChartSvg(
+mountChart(mHost,
 'MULTIMODAL JUDGE CALIBRATION & DECOY ROSTER RIGOR (CS 03 / CS 15)',
 [
 {label:'qwen-vl Correlation (CS 03)', v:98.4, valText:'r=0.984 · MAE 0.0121 (n=8)', tone:'ok'},
@@ -315,7 +420,7 @@ document.querySelectorAll('[data-viseme-mode]').forEach(function(b){
 b.setAttribute('aria-pressed', b.getAttribute('data-viseme-mode')===visemeMode ? 'true' : 'false');
 });
 if(visemeMode==='shipped'){
-host.innerHTML = barChartSvg(
+mountChart(host,
 'SHIPPED SYNCHRONIZED AVATAR & STREAMING VOICE (CS 23 / 24)',
 [
 {label:'AudioContext Start Skew', v:45.2, valText:'45.2 ms (from 2,443.3 ms)', tone:'ok'},
@@ -328,7 +433,7 @@ host.innerHTML = barChartSvg(
 'Bar chart of shipped avatar sync metrics showing 45.2 ms start skew and zero black frames'
 );
 } else {
-host.innerHTML = barChartSvg(
+mountChart(host,
 'NAIVE BASELINE FAILURES BEFORE CLOCK & BEAM REMEDIATION',
 [
 {label:'Pre-Fix Clock Start Skew', v:2443.3, valText:'2,443.3 ms (54x target)', tone:'warn'},
@@ -361,6 +466,9 @@ Object.keys(tabPanes).forEach(function(k){
 if(tabPanes[k]) tabPanes[k].classList.toggle('on', k === target);
 });
 if(moveFocus) btn.focus();
+/* non-active panes are display:none, so their containers measured 0x0 at boot;
+re-apply the tab stop / region label now that real widths exist */
+syncScrollRegions();
 }
 tabBtns.forEach(function(btn, idx){
 btn.addEventListener('click', function(){ activateTab(btn, false); });
