@@ -42,7 +42,10 @@ nav a{color:#9ecbff;margin-right:1rem}
 h1,h2{color:#fff} a{color:#9ecbff} code{background:#141a24;padding:.1em .35em;border-radius:4px}
 table{border-collapse:collapse;width:100%} th,td{border:1px solid #2a3444;padding:.5rem;text-align:left}
 .skip{position:absolute;left:-9999px} .skip:focus{left:1rem;top:1rem;background:#fff;color:#000;padding:.5rem}
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}
+/* W439: scrolling-shadows cue, port of style.css W404 pair (NN/g mobile-tables: indicate h-scroll). #141a24 covers pin local, #33415e shadows pin scroll. */
+.tw{background:linear-gradient(90deg,#141a24 45%,transparent) left/24px 100% no-repeat local,linear-gradient(-90deg,#141a24 45%,transparent) right/24px 100% no-repeat local,linear-gradient(90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) left/24px 100% no-repeat scroll,linear-gradient(-90deg,transparent,color-mix(in srgb,#33415e 55%,transparent)) right/24px 100% no-repeat scroll,#141a24}
+.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}
 .exec-summary{max-width:68ch;margin:16px 0;padding:14px 16px;border:1px solid var(--line,#30363d);border-left:3px solid var(--acc,#58a6ff);border-radius:10px;background:var(--panel,#161b22)}.exec-summary{scroll-margin-top:24px}
 .exec-summary h2{margin:0 0 8px;font-size:1.05rem}
 .exec-summary p:first-of-type{font-size:16px;line-height:1.6;margin:0 0 10px}

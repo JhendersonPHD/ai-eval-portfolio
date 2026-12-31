@@ -1008,6 +1008,22 @@ input[type="range"] {
   overscroll-behavior-x: contain;
   scrollbar-width: thin;
 }
+
+/* W439 (2026-12-30): the .tw box scrolled but never SHOWED it —
+   NN/g mobile tables: "Clearly Indicate if Horizontal Scrolling Is
+   Needed" nngroup.com/articles/mobile-tables. Port of the
+   canonical W404 scrolling-shadows pair from style.css using this
+   source's own colors: the var(--bro-panel) covers pin `local` (a cover is only
+   on-screen when the content edge is at the box edge, hiding that
+   side's shadow exactly when there is nothing more to scroll); the
+   var(--bro-line) shadows pin `scroll` to the viewport edges. Zero JS, zero
+   layout shift. */
+.tw{background:
+   linear-gradient(90deg,var(--bro-panel) 45%,transparent) left/24px 100% no-repeat local,
+   linear-gradient(-90deg,var(--bro-panel) 45%,transparent) right/24px 100% no-repeat local,
+   linear-gradient(90deg,transparent,color-mix(in srgb,var(--bro-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+   linear-gradient(-90deg,transparent,color-mix(in srgb,var(--bro-line) 55%,transparent)) right/24px 100% no-repeat scroll,
+   var(--bro-panel)}
 .tw:focus-visible {
   outline: 2px solid var(--bro-cy);
   outline-offset: 2px;

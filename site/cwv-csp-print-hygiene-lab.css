@@ -1002,6 +1002,22 @@ input[type="range"] {
 /* W410: anywhere counts toward min-content (CSS Text 3 / MDN overflow-wrap),
    so long id tokens in cells cannot push a column past a 390px viewport. */
 .tw{overflow-x:auto;max-width:100%;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;overflow-wrap:anywhere}
+
+/* W439 (2026-12-30): the .tw box scrolled but never SHOWED it —
+   NN/g mobile tables: "Clearly Indicate if Horizontal Scrolling Is
+   Needed" nngroup.com/articles/mobile-tables. Port of the
+   canonical W404 scrolling-shadows pair from style.css using this
+   source's own colors: the var(--ccp-panel) covers pin `local` (a cover is only
+   on-screen when the content edge is at the box edge, hiding that
+   side's shadow exactly when there is nothing more to scroll); the
+   var(--ccp-line) shadows pin `scroll` to the viewport edges. Zero JS, zero
+   layout shift. */
+.tw{background:
+   linear-gradient(90deg,var(--ccp-panel) 45%,transparent) left/24px 100% no-repeat local,
+   linear-gradient(-90deg,var(--ccp-panel) 45%,transparent) right/24px 100% no-repeat local,
+   linear-gradient(90deg,transparent,color-mix(in srgb,var(--ccp-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+   linear-gradient(-90deg,transparent,color-mix(in srgb,var(--ccp-line) 55%,transparent)) right/24px 100% no-repeat scroll,
+   var(--ccp-panel)}
 /* W301: long id tokens in print-table cells must break, not push columns past 390px. */
 .ccp-print-table{overflow-wrap:anywhere}
 /* W567: long-table scrollport law (style.css:460/823 lineage, W559/W560).

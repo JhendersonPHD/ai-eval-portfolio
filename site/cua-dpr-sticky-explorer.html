@@ -129,7 +129,10 @@ footer code{background:var(--panel2);padding:1px 5px;border-radius:3px;overflow-
   .kpi .v{font-size:17px}
   .band span{font-size:10px}
 }
-.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
+.tw{overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:thin;overscroll-behavior-x:contain;margin:16px 0}
+/* W439: scrolling-shadows cue, port of style.css W404 pair (NN/g mobile-tables: indicate h-scroll). var(--panel) covers pin local, var(--line) shadows pin scroll. */
+.tw{background:linear-gradient(90deg,var(--panel) 45%,transparent) left/24px 100% no-repeat local,linear-gradient(-90deg,var(--panel) 45%,transparent) right/24px 100% no-repeat local,linear-gradient(90deg,transparent,color-mix(in srgb,var(--line) 55%,transparent)) left/24px 100% no-repeat scroll,linear-gradient(-90deg,transparent,color-mix(in srgb,var(--line) 55%,transparent)) right/24px 100% no-repeat scroll,var(--panel)}
+.tw:focus-visible{outline:2px solid #58a6ff;outline-offset:2px}.tw table{min-width:min(480px,100%)}.tw thead th{position:sticky;top:0;z-index:1}</style>
 <link rel="icon" href="favicon.ico" sizes="any">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
