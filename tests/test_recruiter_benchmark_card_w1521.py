@@ -1,8 +1,8 @@
 """Wave 1521: benchmark card collect-count re-stamp #2.
 
-Live collect measured 2026-12-31: 6,781 tests in tests/ + 5 in
+Live collect measured 2026-12-31: 6,819 tests in tests/ + 5 in
 matcher-bench/tests (was 6,624 at W1532; +32 from waves landing since).
-All five audit-90s pages + the JSON twin must carry 6,781, and the
+All five audit-90s pages + the JSON twin must carry 6,819, and the
 Expect line must match the live run_all_benchmarks.py --summary output.
 """
 import json, subprocess, sys
@@ -12,10 +12,10 @@ ROOT = Path(__file__).resolve().parent.parent
 PAGES = ["site/index.html", "site/proof-matrix.html",
          "site/recruiter-pack.html", "site/eval-reproduction-guide.html",
          "site/recruiter-benchmark-card.html"]
-FOOTNOTE = "6,781 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31"
+FOOTNOTE = "6,819 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31"
 
 
-def test_all_five_pages_carry_6781_footnote():
+def test_all_five_pages_carry_6819_footnote():
     for page in PAGES:
         text = (ROOT / page).read_text()
         assert FOOTNOTE in text, page
@@ -23,9 +23,9 @@ def test_all_five_pages_carry_6781_footnote():
         assert "6,320 in tests/" not in text, page
 
 
-def test_json_twin_matches_6781():
+def test_json_twin_matches_6819():
     d = json.loads((ROOT / "site/recruiter-benchmark-card.json").read_text())
-    assert d["footnote"]["tests_collected"] == 6781
+    assert d["footnote"]["tests_collected"] == 6819
     assert d["footnote"]["matcher_bench_collected"] == 5
     assert d["footnote"]["measured_date"] == "2026-12-31"
     assert d["pinned_subset"] == {"passed": 498, "verified_date": "2026-12-31"}

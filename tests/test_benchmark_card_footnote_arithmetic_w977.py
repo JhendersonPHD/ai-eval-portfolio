@@ -17,7 +17,7 @@ def test_live_card_aligned():
 
 
 def test_wrong_total_caught():
-    bad = HTML.replace("= 6,486 total", "= 6,485 total")
+    bad = HTML.replace("= 6,824 total", "= 6,485 total")
     assert any("arithmetic" in i for i in check(bad, DATA))
 
 
