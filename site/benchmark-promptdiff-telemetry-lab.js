@@ -89,6 +89,11 @@
     return t;
   }
 
+
+  /* W939: singular/plural so counts read "1 prompt flagged", not "1 prompts". */
+  function plural(n, word) {
+    return word + (n === 1 ? "" : "s");
+  }
   function safeCsvCell(val) {
     var s = String(val === undefined || val === null ? "" : val);
     if (/^[=+\-@\t\r]/.test(s)) {
@@ -380,13 +385,13 @@
     }
     var badge = document.getElementById("pf-status-badge");
     if (badge) {
-      badge.textContent = "FLAKY GATE: \u2265" + cap + "% (" + flagged + " FLAG)";
+      badge.textContent = "FLAKY GATE \u2265" + cap + "% \u2014 " + flagged + " of " + pf.flakiness_prompts.length + " " + plural(pf.flakiness_prompts.length, "prompt") + " flagged";
       badge.className = "bpt-badge " + (flagged > 2 ? "bpt-badge--warn" : "bpt-badge--ok");
     }
 
     var kpis = document.getElementById("pf-kpis");
     clearNode(kpis);
-    kpis.appendChild(makeKpi(flagged + " / 7 flagged", "Prompts \u2265 " + cap + "% flakiness", flagged > 2 ? "bpt-kpi-val--rd" : "bpt-kpi-val--ok"));
+    kpis.appendChild(makeKpi(flagged + " / " + pf.flakiness_prompts.length + " flagged", "Prompts \u2265 " + cap + "% flakiness", flagged > 2 ? "bpt-kpi-val--rd" : "bpt-kpi-val--ok"));
     kpis.appendChild(makeKpi("29 cells / 13 rag", "7x6 matrix (var 0.021963)", "bpt-kpi-val--cy"));
     kpis.appendChild(makeKpi("61.5% -> 84.6%", "JSON repair (4 rescues / 1 break)", "bpt-kpi-val--ok"));
     kpis.appendChild(makeKpi("+3 / -1 / 3 chg", "Template diff + 4 output diffs", "bpt-kpi-val--pu"));
@@ -495,8 +500,14 @@
       };
     });
     if (!rows.length) {
+      /* W939: name what is actually filtering, and how to get rows back. */
+      var why = [];
+      if (state.pfFilter !== "all") { why.push('filter "' + state.pfFilter + '"'); }
+      if (state.pfSearch) { why.push('search "' + state.pfSearch + '"'); }
       var tr0 = el("tr");
-      var td0 = el("td", "bpt-empty", "No prompt-diff, flakiness, repair, or refusal rows match the filter.");
+      var td0 = el("td", "bpt-empty", "No prompt-diff, flakiness, repair, or refusal rows match "
+        + (why.length ? why.join(" and ") : "the current view")
+        + ". Clear the filter or search to see all " + pf.records.length + " rows.");
       td0.setAttribute("colspan", "5");
       tr0.appendChild(td0);
       tbody.appendChild(tr0);
