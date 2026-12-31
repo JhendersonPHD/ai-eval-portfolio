@@ -123,20 +123,55 @@ def check_card(card: object, html: str, root: Path) -> dict:
                        "mit_licenses": len(licenses)}}
 
 
+def demo_data() -> tuple[dict, str]:
+    """Synthetic card + HTML pair (no file IO): outline, 3 commands,
+    footnote 15 = 10 + 5, pinned 3, no leaks. Caller supplies a temp root."""
+    html = (
+        "<h1>Recruiter Benchmark Card</h1><h2>In 15 seconds</h2>"
+        "<pre>python3 run_all_benchmarks.py --summary\n"
+        "pytest -q &amp;&amp; pytest -q matcher-bench/tests\n"
+        "python3 ../build/preflight_publish_audit.py --dry-run</pre>"
+    )
+    card = {
+        "heading_outline": [{"level": 1, "text": "Recruiter Benchmark Card"},
+                            {"level": 2, "text": "In 15 seconds"}],
+        "commands": ["python3 run_all_benchmarks.py --summary",
+                     "pytest -q && pytest -q matcher-bench/tests",
+                     "python3 ../build/preflight_publish_audit.py --dry-run"],
+        "air_gap_leaks": [],
+        "footnote": {"tests_collected": 10, "matcher_bench_collected": 5,
+                     "total_collected": 15},
+        "pinned_subset": {"passed": 3},
+    }
+    return card, html
+
+
 def main(argv=None) -> int:
     ap = _ArgParser(description="Recruiter benchmark card gate")
+    ap.add_argument("--demo", action="store_true",
+                    help="check a synthetic in-memory card (no files read)")
     ap.add_argument("--html", default="site/recruiter-benchmark-card.html")
     ap.add_argument("--json", dest="json_file", default="site/recruiter-benchmark-card.json")
     ap.add_argument("--root", default=".")
     ap.add_argument("--as-json", action="store_true")
     args = ap.parse_args(argv)
-    try:
-        html = _load(args.html, "html")
-        card = _load_json(args.json_file, "card")
-        result = check_card(card, html, Path(args.root))
-    except ValueError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
+    if args.demo:
+        import tempfile
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "site/oss-tools/demo").mkdir(parents=True)
+            (root / "site/oss-tools/token_f1_gate.py").write_text('"""MIT-licensed."""')
+            (root / "site/oss-tools/demo/LICENSE").write_text("MIT License")
+            card, html = demo_data()
+            result = check_card(card, html, root)
+    else:
+        try:
+            html = _load(args.html, "html")
+            card = _load_json(args.json_file, "card")
+            result = check_card(card, html, Path(args.root))
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     if args.as_json:
         print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     else:

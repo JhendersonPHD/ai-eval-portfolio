@@ -72,3 +72,17 @@ def test_cli_real_files_exit_0():
 def test_cli_missing_file_exit_2(tmp_path):
     assert main(["--html", str(tmp_path / "nope.html"), "--json", str(tmp_path / "nope.json"),
                  "--root", str(tmp_path)]) == 2
+
+def test_demo_data_passes_with_temp_root(tmp_path):
+    from benchmark_card_gate import demo_data
+    card, html = demo_data()
+    (tmp_path / "site/oss-tools/demo").mkdir(parents=True)
+    (tmp_path / "site/oss-tools/token_f1_gate.py").write_text('"""MIT-licensed."""')
+    (tmp_path / "site/oss-tools/demo/LICENSE").write_text("MIT License")
+    assert check_card(card, html, tmp_path)["passes"]
+
+
+def test_cli_demo_exit_0():
+    p = subprocess.run([sys.executable, str(Path(__file__).parent / "benchmark_card_gate.py"),
+                        "--demo"], capture_output=True, text=True)
+    assert p.returncode == 0 and p.stdout.startswith("PASS"), p.stdout + p.stderr
