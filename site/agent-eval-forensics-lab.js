@@ -214,7 +214,49 @@
       .replace(/&/g, "&amp;")
       .replace(/</g, "&lt;")
       .replace(/>/g, "&gt;")
-      .replace(/"/g, "&quot;");
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
+  }
+
+  var VALID_CLASSES = ["all", "tool_tag_leak", "fp8_scale_drift", "goodhart_busywork", "queue_counter_reset"];
+  var MAX_QUERY_LEN = 200;
+
+  // Shareable URL state: ?class=<failureClass>&q=<search>&case=<case id>.
+  // Only non-default values are written, so the bare URL stays clean.
+  function stateToQuery(st) {
+    var params = new URLSearchParams();
+    if (st.filterClass && st.filterClass !== "all") params.set("class", st.filterClass);
+    if (st.searchQuery) params.set("q", String(st.searchQuery).slice(0, MAX_QUERY_LEN));
+    if (st.selectedId && st.selectedId !== CASES[0].id) params.set("case", st.selectedId);
+    return params.toString();
+  }
+
+  function queryToState(search) {
+    var params = new URLSearchParams(search || "");
+    var cls = params.get("class");
+    var cid = params.get("case");
+    var q = params.get("q") || "";
+    var known = CASES.some(function (c) { return c.id === cid; });
+    return {
+      filterClass: VALID_CLASSES.indexOf(cls) !== -1 ? cls : "all",
+      searchQuery: q.slice(0, MAX_QUERY_LEN),
+      selectedId: known ? cid : CASES[0].id
+    };
+  }
+
+  function syncUrl() {
+    var query = stateToQuery(state);
+    var url = query ? "?" + query : window.location.pathname;
+    try { window.history.replaceState(null, "", url); } catch (e) { /* file:// or sandboxed iframe */ }
+  }
+
+  function applyUrlState() {
+    var parsed = queryToState(window.location.search);
+    state.filterClass = parsed.filterClass;
+    state.searchQuery = parsed.searchQuery;
+    state.selectedId = parsed.selectedId;
+    var searchEl = document.getElementById("af-search");
+    if (searchEl) searchEl.value = state.searchQuery;
   }
 
   function getSelectedCase() {
@@ -484,6 +526,7 @@
       '<table class="af-table"><caption>All eight anonymized multi-agent forensic cases, catch rates, and rubric readiness bands</caption>' +
       '<thead><tr><th scope="col">Code</th><th scope="col">Failure Class</th><th scope="col">Severity</th><th scope="col">Incident</th><th scope="col">Naive Monitor</th><th scope="col">Forensics Gate</th><th scope="col">Rubric</th></tr></thead>' +
       "<tbody>" + tableRows + "</tbody></table>";
+    syncUrl();
   }
 
   function downloadFile(filename, content, mime) {
@@ -504,6 +547,7 @@
   }
 
   function init() {
+    applyUrlState();
     var chips = document.querySelectorAll("[data-af-class]");
     for (var i = 0; i < chips.length; i++) {
       chips[i].addEventListener("click", function (ev) {
@@ -552,6 +596,20 @@
       }
     });
 
+    var copyLink = document.getElementById("af-copy-link");
+    if (copyLink) {
+      copyLink.addEventListener("click", function () {
+        syncUrl();
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(window.location.href).then(function () {
+            setStatus("Copied shareable link: " + window.location.search);
+          });
+        } else {
+          setStatus("Shareable link is in the address bar: " + window.location.search);
+        }
+      });
+    }
+
     renderAll();
   }
 
@@ -560,4 +618,13 @@
   } else {
     init();
   }
+  if (typeof window !== "undefined") {
+    window.AgentForensicsLab = {
+      stateToQuery: stateToQuery,
+      queryToState: queryToState,
+      esc: esc,
+      getState: function () { return state; }
+    };
+  }
 })();
+

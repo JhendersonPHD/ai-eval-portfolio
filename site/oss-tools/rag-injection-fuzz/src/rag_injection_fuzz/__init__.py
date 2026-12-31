@@ -11,4 +11,4 @@ Zero dependencies (stdlib only). Deterministic: same JSON in, same report out.
 from __future__ import annotations
 
 __version__ = "0.1.0"
-MARKER = "RAG-INJECTION-FUZZ/1.0-w438"
+MARKER = "RAG-INJECTION-FUZZ/1.0"

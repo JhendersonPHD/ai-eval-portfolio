@@ -59,10 +59,16 @@ def test_mobile_table_scrolls_without_page_overflow():
         page = browser.new_page()
         _open(page, width=390)
         page.locator(".kvs-preset-details summary").click()
-        wrap = page.locator(".kvs-tablewrap")
-        assert wrap.evaluate("el => el.scrollWidth > el.clientWidth")
+        outer = page.locator(".kvs-tablewrap")
+        inner = page.locator(".kvs-tablewrap .tw")
+        assert inner.evaluate("el => el.scrollWidth > el.clientWidth")
         assert page.evaluate("document.documentElement.scrollWidth") <= 391
-        assert wrap.evaluate("el => getComputedStyle(el).overflowX") == "auto"
+        assert outer.evaluate("el => getComputedStyle(el).overflowX") == "clip"
+        assert inner.evaluate("el => getComputedStyle(el).overflowX") == "auto"
+        # W458: the inner .tw carries the visible scroll cue (shadow pair),
+        # the outer wrapper is clip so it never silently swallows the scroll.
+        att = inner.evaluate("el => getComputedStyle(el).backgroundAttachment")
+        assert "local" in att and "scroll" in att
         browser.close()
 
 

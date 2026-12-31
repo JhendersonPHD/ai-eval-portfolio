@@ -670,8 +670,47 @@ def render_diff(diff: Dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
+# ---- F1: per-file size budgets (images / SVG / JSON fixtures) -----------
+# The HTML laws above price transfer and inline payloads; nothing priced
+# the asset FILES themselves. Budgets sit just above the live maxima
+# measured 2026-12-31 (site og png 327.1 KiB, svg 148.4 KiB) so a new
+# oversized asset trips without flagging the corpus. Default roots are
+# the transfer corpus only (site/, assets/); runs/ holds QA screenshots
+# and evidence charts, not shipped assets.
+DEFAULT_FILE_BUDGETS_KB = {".png": 350, ".jpg": 350, ".jpeg": 350,
+                           ".webp": 350, ".gif": 350, ".svg": 150,
+                           ".json": 512}
+DEFAULT_FILE_BUDGET_ROOTS = ("site", "assets")
+
+
+def scan_file_budgets(roots, budgets=None):
+    """Return [(path, kind, size_kib, budget_kib)] for files over budget.
+
+    ``roots`` may be Paths or strings; missing roots are skipped. Only
+    extensions in ``budgets`` are considered; comparison is strict
+    greater-than (a file exactly at budget passes).
+    """
+    budgets = DEFAULT_FILE_BUDGETS_KB if budgets is None else budgets
+    over = []
+    for root in roots:
+        root = Path(root)
+        if not root.is_dir():
+            continue
+        for path in sorted(root.rglob("*")):
+            if not path.is_file() or ".git" in path.parts:
+                continue
+            budget = budgets.get(path.suffix.lower())
+            if budget is not None and path.stat().st_size > budget * 1024:
+                over.append((str(path), path.suffix.lower(),
+                             _kb(path.stat().st_size), budget))
+    return over
+
+
 def main(argv: Optional[List[str]] = None) -> int:
     ap = argparse.ArgumentParser(description="Offline asset transfer/inline/duplicate budget audit.")
+    ap.add_argument("--file-budgets", action="store_true",
+                    help="scan site/assets asset FILES (images, SVG, JSON) "
+                         "against per-extension KB budgets instead of HTML laws")
     ap.add_argument("--site", default=str(DEFAULT_SITE), help="site root (default: repo site/)")
     ap.add_argument("--files", nargs="*", default=None,
                     help="explicit page list instead of rglob over --site")
@@ -696,6 +735,24 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="write this run's report as JSON to PATH (the file "
                          "--baseline later compares against)")
     args = ap.parse_args(argv)
+
+    if args.file_budgets:
+        roots = [REPO / r for r in DEFAULT_FILE_BUDGET_ROOTS]
+        over = scan_file_budgets(roots)
+        if args.json:
+            print(json.dumps({"checked_roots": [str(r) for r in roots],
+                              "budgets_kb": DEFAULT_FILE_BUDGETS_KB,
+                              "over_budget": [
+                                  {"file": p, "kind": k, "size_kib": s,
+                                   "budget_kib": b}
+                                  for p, k, s, b in over]}, indent=2))
+        else:
+            for path, kind, size, budget in over:
+                print(f"  {path}: {kind} {size} KiB > {budget} KiB budget")
+            print(f"OVER_BUDGET ({len(over)}): "
+                  + ("all asset files within KB budgets" if not over
+                     else "see files above"))
+        return 1 if over else 0
 
     site = Path(args.site).expanduser()
     if not site.is_dir():

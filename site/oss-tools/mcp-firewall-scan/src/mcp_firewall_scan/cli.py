@@ -70,7 +70,10 @@ def run(
     err = stderr if stderr is not None else sys.stderr
     args = build_parser().parse_args(argv)
 
-    scanned_at = datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ")
+    # --fixture is a fixed synthetic artifact: pin the clock (epoch sentinel)
+    # so two runs are byte-identical; live scans keep wall-clock time.
+    scanned_at = ("1970-01-01T00:00:00Z" if getattr(args, "fixture", False)
+                  else datetime.now(timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"))
 
     if args.fixture:
         tools: List[Dict[str, Any]] = load_fixture()

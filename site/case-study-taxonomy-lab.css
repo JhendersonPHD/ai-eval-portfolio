@@ -786,6 +786,25 @@ kbd {
   overscroll-behavior-x: contain;
   padding: 0 14px 14px;
 }
+/* W460: .cst-table-wrap is this page's ONLY scrollpath (JS builds every
+   table straight into it — no inner .tw), and overflow alone is invisible:
+   NN/g mobile tables, "Clearly Indicate if Horizontal Scrolling Is Needed"
+   (https://www.nngroup.com/articles/mobile-tables). The canonical W404
+   scrolling-shadows pair (https://lea.verou.me/blog/2012/04/background-attachment-local/,
+   background-attachment:local support per MDN/caniuse) in this source's own
+   colors: --cst-panel-2 covers (the .cst-table-details backdrop, line 755)
+   pin `local`, so a cover hides its side's shadow exactly when there is
+   nothing left to scroll; --cst-line shadows pin `scroll` to the viewport
+   edges. The W439 gate could not see this page: has_tw_class() skips pages
+   without a bare `tw` token — named-scroll-wrapper blind spot. Zero JS,
+   zero layout shift; overflow-x:auto stays (w407 pin) — single scrollpath. */
+.cst-table-wrap {
+  background:
+    linear-gradient(90deg,var(--cst-panel-2) 45%,transparent) left/24px 100% no-repeat local,
+    linear-gradient(-90deg,var(--cst-panel-2) 45%,transparent) right/24px 100% no-repeat local,
+    linear-gradient(90deg,transparent,color-mix(in srgb,var(--cst-line) 55%,transparent)) left/24px 100% no-repeat scroll,
+    linear-gradient(-90deg,transparent,color-mix(in srgb,var(--cst-line) 55%,transparent)) right/24px 100% no-repeat scroll;
+}
 .cst-table-wrap:focus-visible {
   outline: 2px solid var(--cst-cy);
   outline-offset: 2px;

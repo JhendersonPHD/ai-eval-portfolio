@@ -126,9 +126,70 @@ def resolve(page: Path, site: Path, value: str) -> Path:
         return (site / v.lstrip("/")).resolve()
     return (page.parent / v).resolve()
 
+_MD_REF_RE = re.compile(r"(!?)\[[^\]]*\]\(([^)\s]+)(?:\s+\"[^\"]*\")?\)")
+_FENCE_RE = re.compile(r"```.*?```", re.S)
+_ID_RE = re.compile(r"""(?<![\w-])(?:id|name)\s*=\s*(?:"([^"]*)"|'([^']*)')""", re.I)
+_HEADING_RE = re.compile(r"^#{1,6}\s+(.+?)\s*$", re.M)
+
+
+def _strip_md_code_fences(text: str) -> str:
+    """Drop fenced code blocks so example links inside them are not refs."""
+    return _FENCE_RE.sub("", text)
+
+
+def extract_md_refs(page: Path, text: str) -> List[Tuple[str, str, str, str]]:
+    """Inline Markdown links/images as (page_key, attr, value, class).
+
+    ``attr`` is ``md-image`` for ``![...](...)`` and ``md-link``
+    otherwise. Reference-style links (``[text][id]``) are not parsed —
+    they are rare in this repo and a missed ref beats a guessed one.
+    """
+    page_key = page if isinstance(page, str) else str(page)
+    out: List[Tuple[str, str, str, str]] = []
+    for m in _MD_REF_RE.finditer(_strip_md_code_fences(text)):
+        out.append((page_key, "md-image" if m.group(1) else "md-link",
+                    m.group(2), classify(m.group(2))))
+    return out
+
+
+def html_anchor_ids(text: str) -> set:
+    """All ``id=`` / ``name=`` anchor targets in an HTML document."""
+    return {(m.group(1) or m.group(2) or "") for m in _ID_RE.finditer(text)}
+
+
+def md_heading_slugs(text: str) -> set:
+    """GitHub-style slugs for ATX headings (lowercase, punctuation
+    dropped, spaces -> hyphens). Duplicate headings get ``-1``,
+    ``-2`` suffixes, as GitHub does."""
+    slugs, seen = set(), {}
+    for m in _HEADING_RE.finditer(_strip_md_code_fences(text)):
+        slug = re.sub(r"[^\w\s-]", "", m.group(1).strip().lower())
+        slug = re.sub(r"\s+", "-", slug).strip("-")
+        if slug in seen:
+            seen[slug] += 1
+            slug = f"{slug}-{seen[slug]}"
+        else:
+            seen[slug] = 0
+        slugs.add(slug)
+    # Docs also carry explicit <a id="..."></a> anchors (e.g.
+    # part-1-intake in onsite-enterprise-ai-eval-practice.md) that
+    # heading slugs do not produce; they are valid fragment targets.
+    slugs |= html_anchor_ids(text)
+    return slugs
+
+
+def _anchor_targets(path: Path, cache: Dict[str, set]) -> set:
+    """Anchor set for an existing .html/.md target, cached by path."""
+    key = str(path)
+    if key not in cache:
+        text = path.read_text(encoding="utf-8", errors="replace")
+        cache[key] = (html_anchor_ids(text) if path.suffix.lower() == ".html"
+                      else md_heading_slugs(text))
+    return cache[key]
 
 def _scan_pages(pages: List[Path], roots: Tuple[Path, ...],
-                key_from, repo_relative: bool = False
+                key_from, repo_relative: bool = False,
+                extract_fn=extract_refs, anchors: bool = False
                 ) -> Tuple[int, int, Dict[str, int],
                            List[Tuple[str, str, str, str]]]:
     """Shared scan loop: returns (refs_total, checked, skips, broken).
@@ -146,12 +207,18 @@ def _scan_pages(pages: List[Path], roots: Tuple[Path, ...],
     checked = 0
     skips: Dict[str, int] = {}
     broken: List[Tuple[str, str, str, str]] = []
+    anchor_cache: Dict[str, set] = {}
     for page in pages:
         rel = key_from(page)
-        refs = extract_refs(rel, page.read_text(encoding="utf-8",
-                                                 errors="replace"))
+        page_text = page.read_text(encoding="utf-8", errors="replace")
+        refs = extract_fn(rel, page_text)
         refs_total += len(refs)
         for _rel, attr, value, klass in refs:
+            if klass == "fragment" and anchors:
+                frag = value.strip().lstrip("#").split("?", 1)[0]
+                if frag and frag not in _anchor_targets(page, anchor_cache):
+                    broken.append((rel, attr, value, rel + value))
+                continue
             if klass != "file":
                 skips[klass] = skips.get(klass, 0) + 1
                 continue
@@ -173,11 +240,51 @@ def _scan_pages(pages: List[Path], roots: Tuple[Path, ...],
                 except ValueError:
                     tkey = str(target)
                 broken.append((rel, attr, value, tkey))
+                continue
+            if anchors and "#" in value:
+                frag = value.split("#", 1)[1].split("?", 1)[0]
+                if frag:
+                    hit = next((c for c in cands
+                                if c.exists() and c.suffix.lower() in (".html", ".md")), None)
+                    if hit is not None and frag not in _anchor_targets(hit, anchor_cache):
+                        try:
+                            tkey = hit.relative_to(REPO).as_posix()
+                        except ValueError:
+                            tkey = str(hit)
+                        broken.append((rel, attr, value, tkey + "#" + frag))
     return refs_total, checked, skips, broken
 
 
+def check_markdown(root: Path, repo: Optional[Path] = None) -> Dict[str, Any]:
+    """Walk ``root/**/*.md`` and check inline links/images.
+
+    Refs resolve against the Markdown file's own directory first,
+    then the repo root (docs link ``../site/...`` and
+    ``../case-studies/...`` page-dir style). ``#fragment`` targets
+    are validated against heading slugs (Markdown) or ``id=``
+    anchors (HTML targets). Same result shape as ``check_site``;
+    keys are repo-relative.
+    """
+    base = repo if repo is not None else REPO
+
+    def _key(page: Path) -> str:
+        try:
+            return page.relative_to(base).as_posix()
+        except ValueError:
+            return page.as_posix()
+
+    pages = sorted(root.rglob("*.md"))
+    refs_total, checked, skips, broken = _scan_pages(
+        pages, (root, base), _key, repo_relative=True,
+        extract_fn=extract_md_refs, anchors=True)
+    broken.sort()
+    return {"pages": len(pages), "refs_total": refs_total,
+            "refs_checked": checked, "skips": dict(sorted(skips.items())),
+            "broken": broken}
+
+
 def check_site(site: Path, extra_roots: Tuple[Path, ...] = (),
-               repo: Optional[Path] = None) -> Dict[str, Any]:
+               repo: Optional[Path] = None, anchors: bool = False) -> Dict[str, Any]:
     """Walk ``site/**/*.html`` (plus optional ``extra_roots``) and
     return the measurement dict: pages, refs_total, refs_checked,
     skips (class -> count), and the sorted broken list
@@ -202,7 +309,7 @@ def check_site(site: Path, extra_roots: Tuple[Path, ...] = (),
 
     pages = sorted(site.rglob("*.html"))
     refs_total, checked, skips, broken = _scan_pages(pages, (site,),
-                                                     _site_key)
+                                                     _site_key, anchors=anchors)
     pages_total = len(pages)
     for root in extra_roots:
         root_pages = sorted(root.rglob("*.html"))
@@ -235,6 +342,14 @@ def main(argv: Optional[List[str]] = None) -> int:
                     help="additional HTML root (absolute or repo-relative) "
                          "to scan; its file refs resolve against the page "
                          "dir OR the repo root. Repeatable (wave 400).")
+    ap.add_argument("--anchors", action="store_true",
+                    help="validate #fragment targets against id= anchors "
+                         "(HTML) and heading slugs (Markdown)")
+    ap.add_argument("--docs", action="store_true",
+                    help="also scan <repo>/docs/**/*.md")
+    ap.add_argument("--markdown", action="append", default=[],
+                    metavar="DIR",
+                    help="additional Markdown root to scan (repeatable)")
     args = ap.parse_args(argv)
 
     site = Path(args.site)
@@ -252,7 +367,26 @@ def main(argv: Optional[List[str]] = None) -> int:
             return 1
         extra_roots.append(p)
 
-    result = check_site(site, extra_roots=tuple(extra_roots))
+    result = check_site(site, extra_roots=tuple(extra_roots), anchors=args.anchors)
+    md_roots: List[Path] = []
+    if args.docs:
+        md_roots.append(REPO / "docs")
+    for spec in args.markdown:
+        p = Path(spec)
+        md_roots.append(p if p.is_absolute() else REPO / p)
+    for root in md_roots:
+        if not root.is_dir():
+            print(f"markdown root not found: {root}", file=sys.stderr)
+            return 1
+        md = check_markdown(root)
+        result["pages"] += md["pages"]
+        result["refs_total"] += md["refs_total"]
+        result["refs_checked"] += md["refs_checked"]
+        for klass, n in md["skips"].items():
+            result["skips"][klass] = result["skips"].get(klass, 0) + n
+        result["broken"].extend(md["broken"])
+    result["broken"].sort()
+    result["skips"] = dict(sorted(result["skips"].items()))
     broken = result["broken"]
 
     if args.json:

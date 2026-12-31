@@ -1,0 +1,74 @@
+<?xml version="1.0" encoding="utf-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 420" width="1200" height="420" role="img" aria-labelledby="ehp-title ehp-desc">
+  <title id="ehp-title">Local eval harness pipeline</title>
+  <desc id="ehp-desc">Five-stage pipeline: a prompt pack is sent to an inference node, the trace collector records the run, the scorer grades outputs against the pack, and the HTML report renders the results. A feedback loop returns scorer results to the prompt pack for the next iteration.</desc>
+
+  <defs>
+    <marker id="ehp-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#1a1a1a"/>
+    </marker>
+    <marker id="ehp-arrow-loop" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#6b4e00"/>
+    </marker>
+  </defs>
+
+  <rect width="1200" height="420" fill="#ffffff"/>
+  <text x="600" y="44" text-anchor="middle" font-family="system-ui, sans-serif" font-size="26" font-weight="700" fill="#111111">Local eval harness pipeline</text>
+  <text x="600" y="72" text-anchor="middle" font-family="system-ui, sans-serif" font-size="15" fill="#333333">Prompt pack &#8594; inference &#8594; trace &#8594; score &#8594; report — fully local, no network calls</text>
+
+  <!-- Stage boxes: 5 x 200 wide, 40 gap, starting x=20 -->
+  <g font-family="system-ui, sans-serif">
+    <!-- 1 Prompt pack -->
+    <g>
+      <rect x="20" y="120" width="200" height="130" rx="10" fill="#dbeafe" stroke="#1e40af" stroke-width="2"/>
+      <text x="120" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">1. Prompt pack</text>
+      <text x="120" y="190" text-anchor="middle" font-size="14" fill="#1f2937">Versioned prompts</text>
+      <text x="120" y="212" text-anchor="middle" font-size="14" fill="#1f2937">+ expected answers</text>
+      <text x="120" y="234" text-anchor="middle" font-size="14" fill="#1f2937">+ scoring rubric</text>
+    </g>
+    <!-- 2 Inference node -->
+    <g>
+      <rect x="260" y="120" width="200" height="130" rx="10" fill="#dcfce7" stroke="#166534" stroke-width="2"/>
+      <text x="360" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">2. Inference node</text>
+      <text x="360" y="190" text-anchor="middle" font-size="14" fill="#1f2937">Runs the model</text>
+      <text x="360" y="212" text-anchor="middle" font-size="14" fill="#1f2937">on the local host</text>
+      <text x="360" y="234" text-anchor="middle" font-size="14" fill="#1f2937">No external API</text>
+    </g>
+    <!-- 3 Trace collector -->
+    <g>
+      <rect x="500" y="120" width="200" height="130" rx="10" fill="#fef3c7" stroke="#92400e" stroke-width="2"/>
+      <text x="600" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">3. Trace collector</text>
+      <text x="600" y="190" text-anchor="middle" font-size="14" fill="#1f2937">Records prompts,</text>
+      <text x="600" y="212" text-anchor="middle" font-size="14" fill="#1f2937">outputs, latency</text>
+      <text x="600" y="234" text-anchor="middle" font-size="14" fill="#1f2937">and token counts</text>
+    </g>
+    <!-- 4 Scorer -->
+    <g>
+      <rect x="740" y="120" width="200" height="130" rx="10" fill="#ede9fe" stroke="#5b21b6" stroke-width="2"/>
+      <text x="840" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">4. Scorer</text>
+      <text x="840" y="190" text-anchor="middle" font-size="14" fill="#1f2937">Grades outputs</text>
+      <text x="840" y="212" text-anchor="middle" font-size="14" fill="#1f2937">against the rubric</text>
+      <text x="840" y="234" text-anchor="middle" font-size="14" fill="#1f2937">Emits pass / fail</text>
+    </g>
+    <!-- 5 HTML report -->
+    <g>
+      <rect x="980" y="120" width="200" height="130" rx="10" fill="#fee2e2" stroke="#991b1b" stroke-width="2"/>
+      <text x="1080" y="160" text-anchor="middle" font-size="19" font-weight="700" fill="#111827">5. HTML report</text>
+      <text x="1080" y="190" text-anchor="middle" font-size="14" fill="#1f2937">Renders scores,</text>
+      <text x="1080" y="212" text-anchor="middle" font-size="14" fill="#1f2937">traces, and p50/p95</text>
+      <text x="1080" y="234" text-anchor="middle" font-size="14" fill="#1f2937">latency offline</text>
+    </g>
+
+    <!-- Forward arrows -->
+    <line x1="220" y1="185" x2="258" y2="185" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ehp-arrow)"/>
+    <line x1="460" y1="185" x2="498" y2="185" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ehp-arrow)"/>
+    <line x1="700" y1="185" x2="738" y2="185" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ehp-arrow)"/>
+    <line x1="940" y1="185" x2="978" y2="185" stroke="#1a1a1a" stroke-width="3" marker-end="url(#ehp-arrow)"/>
+
+    <!-- Feedback loop: scorer -> prompt pack -->
+    <path d="M 840 250 L 840 330 L 120 330 L 120 252" fill="none" stroke="#6b4e00" stroke-width="2.5" stroke-dasharray="8 5" marker-end="url(#ehp-arrow-loop)"/>
+    <text x="480" y="322" text-anchor="middle" font-size="15" font-weight="600" fill="#6b4e00">Feedback loop: scorer results revise the prompt pack for the next run</text>
+
+    <text x="600" y="392" text-anchor="middle" font-size="14" fill="#333333">Every stage runs on the fleet host. Traces and reports stay on disk; nothing leaves the machine.</text>
+  </g>
+</svg>

@@ -8,7 +8,7 @@ window.SITE_SEARCH_INDEX = {
     "site/index.html (JSON-LD CS 01-36 + study-search-blobs)",
     "Wave 17-132 flagship hubs, interactive evaluation labs (PF-12..PF-63) & reference pages"
   ],
-  "count": 116,
+  "count": 144,
   "entries": [
     {
       "id": "home",
@@ -2304,6 +2304,396 @@ window.SITE_SEARCH_INDEX = {
       ],
       "href": "agent-eval-forensics-lab.html",
       "category": "Labs"
+    },
+    {
+        "id": "agent-zombie-trace-walkthrough",
+        "title": "agent-zombie-trace Walkthrough \u2014 Catching Silent-Zombie Token Burn in OTel Agent Traces: Jonathon Henderson",
+        "summary": "Interactive walkthrough of agent-zombie-trace: silent-zombie loops that return HTTP 200, detection laws, and fixture repro.",
+        "tags": [
+            "agent",
+            "portfolio",
+            "trace",
+            "walkthrough",
+            "zombie"
+        ],
+        "href": "agent-zombie-trace-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "agent-zombie-trace-waterfall-demo",
+        "title": "agent-zombie-trace \u2014 OTel GenAI Waterfall Demo | Jonathon Henderson, PhD",
+        "summary": "Interactive zero-CDN waterfall demo for agent-zombie-trace: per-span OTel GenAI trace timeline with silent-zombie detection rendered from a verified fixture run.",
+        "tags": [
+            "agent",
+            "demo",
+            "portfolio",
+            "trace",
+            "waterfall",
+            "zombie"
+        ],
+        "href": "agent-zombie-trace-waterfall-demo.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "benchmark-card-lab",
+        "title": "Benchmark Card Lab \u2014 Wilson CI &amp; pass@k | Jonathon Henderson, Ph.D.",
+        "summary": "Interactive zero-CDN Wilson confidence interval and pass@k lab with reproducible oss-tools command snippets. Python parity in tools/benchmark_card_lab.py.",
+        "tags": [
+            "benchmark",
+            "card",
+            "lab",
+            "portfolio"
+        ],
+        "href": "benchmark-card-lab.html",
+        "category": "Lab"
+    },
+    {
+        "id": "cua-dpr-sticky-explorer",
+        "title": "cua-ruler-bench &mdash; Retina DPR 1x/1.5x/2x/3x coordinate-offset &amp; sticky-header explorer",
+        "summary": "Interactive explorer for the cua-ruler-bench W335-W341 laws: device = client x DPR across the 1x/1.5x/2x/3x ladder, zero-offset round-trip, and sticky-header / iframe composed offsets. Zero CDN, self-contained.",
+        "tags": [
+            "cua",
+            "dpr",
+            "explorer",
+            "portfolio",
+            "sticky"
+        ],
+        "href": "cua-dpr-sticky-explorer.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "cua-ruler-bench-walkthrough",
+        "title": "cua-ruler-bench Walkthrough \u2014 Set-of-Marks vs Coordinate-Ruler Grounding: Jonathon Henderson",
+        "summary": "Interactive walkthrough of cua-ruler-bench: Set-of-Marks label picks vs coordinate-ruler clicks, hit-margin scoring.",
+        "tags": [
+            "bench",
+            "cua",
+            "portfolio",
+            "ruler",
+            "walkthrough"
+        ],
+        "href": "cua-ruler-bench-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "dom-action-replay-validator",
+        "title": "DOM Action Replay Validator \u2014 Showcase",
+        "summary": "Showcase page for the DOM action replay validator CLI: the synthetic trace replay report rendered as HTML tables with filterable defect status pills, the defect census, the truncation banner, and the offline smoke test. Zero external CDNs.",
+        "tags": [
+            "action",
+            "dom",
+            "portfolio",
+            "replay",
+            "validator"
+        ],
+        "href": "dom-action-replay-validator.html",
+        "category": "Reference"
+    },
+    {
+        "id": "eval-drift-judge-bias-explorer",
+        "title": "Eval-Drift &amp; Judge-Bias Explorer \u2014 Calibration Drift, Position Bias, Rubric Sensitivity \u2014 Jonathon Henderson",
+        "summary": "Zero-CDN interactive explorer: calibration drift between two judge snapshots, A/B swap position bias with a clickable swap matrix, and live rubric weight sensitivity with rank bump charts. Every number re-derived from committed runs JSON by a pin test.",
+        "tags": [
+            "bias",
+            "drift",
+            "eval",
+            "explorer",
+            "judge",
+            "portfolio"
+        ],
+        "href": "eval-drift-judge-bias-explorer.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "eval-tier-cards",
+        "title": "Eval-Tier Comparison Cards \u2014 AI-Eval Benchmark Depth Tiers",
+        "summary": "Side-by-side AI-eval benchmark depth tiers \u2014 Smoke Gate, Production CI, and Continuous Regression \u2014 with sample sizes, CI budgets, and offline CLI commands.",
+        "tags": [
+            "cards",
+            "eval",
+            "portfolio",
+            "tier"
+        ],
+        "href": "eval-tier-cards.html",
+        "category": "Reference"
+    },
+    {
+        "id": "grounding-pareto-frontier",
+        "title": "Agent grounding latency-vs-success Pareto \u2014 grounding benchmark card",
+        "summary": "Pareto frontier of 6 synthetic agent-grounding configs: 3 non-dominated (frontier), 3 dominated. Latency lower-is-better, success higher-is-better.",
+        "tags": [
+            "frontier",
+            "grounding",
+            "pareto",
+            "portfolio"
+        ],
+        "href": "grounding-pareto-frontier.html",
+        "category": "Reference"
+    },
+    {
+        "id": "h3-seam-lipsync-explorer",
+        "title": "h3-video-eval seam flicker &amp; lip-sync phase explorer",
+        "summary": "Interactive zero-CDN explorer for the h3-video-eval\nmouth-seam spike detector and the lip-sync xcorr phase solve, rendered from the real\npackage detectors over the fixture clips.",
+        "tags": [
+            "explorer",
+            "h3",
+            "lipsync",
+            "portfolio",
+            "seam"
+        ],
+        "href": "h3-seam-lipsync-explorer.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "h3-video-eval-walkthrough",
+        "title": "h3-video-eval Walkthrough \u2014 Lag, Flicker and Freeze in Avatar Speech Clips: Jonathon Henderson",
+        "summary": "Interactive walkthrough of h3-video-eval: WAV energy-envelope vs mouth-motion lag detectors and cross-checks.",
+        "tags": [
+            "eval",
+            "h3",
+            "portfolio",
+            "video",
+            "walkthrough"
+        ],
+        "href": "h3-video-eval-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "jepa-collapse-curve-demo",
+        "title": "jepa-occlusion-probe \u2014 latent-collapse curve demo",
+        "summary": "Interactive zero-CDN latent-collapse curve: RankMe rank retention versus occlusion for the jepa-occlusion-probe fixture, with toggleable cosine-drift and collapse gates.",
+        "tags": [
+            "collapse",
+            "curve",
+            "demo",
+            "jepa",
+            "portfolio"
+        ],
+        "href": "jepa-collapse-curve-demo.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "jepa-occlusion-probe-walkthrough",
+        "title": "jepa-occlusion-probe v0.1.0 &mdash; walkthrough",
+        "summary": "Occlusion-cosine drift plus RankMe effective-rank probe for JEPA-style encoders, with fixture repro.",
+        "tags": [
+            "jepa",
+            "occlusion",
+            "portfolio",
+            "probe",
+            "walkthrough"
+        ],
+        "href": "jepa-occlusion-probe-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "judge-drift-check-walkthrough",
+        "title": "judge-drift-check v0.3.0 &mdash; walkthrough",
+        "summary": "LLM-judge drift checker: position-swap flips, verbosity bias, Krippendorff alpha, calibration drift.",
+        "tags": [
+            "check",
+            "drift",
+            "judge",
+            "portfolio",
+            "walkthrough"
+        ],
+        "href": "judge-drift-check-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "judge-drift-kappa-demo",
+        "title": "judge-drift-check \u2014 Cohen's kappa &amp; calibration drift demo",
+        "summary": "Interactive zero-CDN demo for judge-drift-check: Cohen's kappa, calibration drift and swap-pair flip rates recomputed from a verified judgments fixture.",
+        "tags": [
+            "demo",
+            "drift",
+            "judge",
+            "kappa",
+            "portfolio"
+        ],
+        "href": "judge-drift-kappa-demo.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "judge-drift-rubric-tiebreak-explorer",
+        "title": "judge-drift-check \u2014 rubric tie-break explorer demo",
+        "summary": "Interactive zero-CDN explorer: the four canonical tie-break policies of judge-drift-check (ab-order, ba-order, file-order, drop-ties) with live Krippendorff alpha, Cohen kappa and the rubric-delta severity ladder on the bundled fixture panel.",
+        "tags": [
+            "drift",
+            "explorer",
+            "judge",
+            "portfolio",
+            "rubric",
+            "tiebreak"
+        ],
+        "href": "judge-drift-rubric-tiebreak-explorer.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "kv-slo-cliff-explorer",
+        "title": "kv-slo-bench latency cliff explorer",
+        "summary": "Zero-CDN interactive explorer for the kv-slo-bench\nconcurrency sweep: nearest-rank percentiles, strict TPOT/TTFT violation gates, inclusive\nKV-pressure warnings and the report verdict ladder, driven by the real package laws.",
+        "tags": [
+            "cliff",
+            "explorer",
+            "kv",
+            "portfolio",
+            "slo"
+        ],
+        "href": "kv-slo-cliff-explorer.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "kv-slo-envelope-demo",
+        "title": "kv-slo-bench \u2014 TTFT/TPOT latency envelope",
+        "summary": "Interactive zero-CDN TTFT/TPOT latency envelope for kv-slo-bench: filter runs against strict SLO thresholds and inspect per-run latency bars, pressure warnings, and violations.",
+        "tags": [
+            "demo",
+            "envelope",
+            "kv",
+            "portfolio",
+            "slo"
+        ],
+        "href": "kv-slo-envelope-demo.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "live-search-eval-explainer",
+        "title": "Live-Search Eval Explainer: Reproducible AI Benchmarks, Explained",
+        "summary": "How to read an AI benchmark score without being fooled: accuracy, pass@k, contamination, confidence intervals, and a reproducibility checklist. Grounded in live search, offline and zero-CDN.",
+        "tags": [
+            "eval",
+            "explainer",
+            "live",
+            "portfolio",
+            "search"
+        ],
+        "href": "live-search-eval-explainer.html",
+        "category": "Reference"
+    },
+    {
+        "id": "mcp-firewall-scan-walkthrough",
+        "title": "mcp-firewall-scan Walkthrough \u2014 Scanning tools/list for Hidden Injection, Shadowing &amp; Rug Pulls: Jonathon Henderson",
+        "summary": "Interactive walkthrough of mcp-firewall-scan: the tools/list attack surface and INJ/SHD/CAP/RUG rule families.",
+        "tags": [
+            "firewall",
+            "mcp",
+            "portfolio",
+            "scan",
+            "walkthrough"
+        ],
+        "href": "mcp-firewall-scan-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "pass-at-k-confidence-bands",
+        "title": "CS 37 \u2014 Pass@k Confidence Bands &amp; Elbow Detection: 58.3% at k=1 to 99.0% at k*=4 on a Seeded Fixture \u2014 Jonathon Henderson",
+        "summary": "A seeded six-problem, 70-trial fixture run through the unbiased pass@k estimator with a z=1.96 normal-approximation confidence band and a threshold-defined elbow rule: mean pass@k rises from 58.3% at k=1 to 99.0% at the elbow k*=4, and every artifact re-derives bit-for-bit from the input JSON.",
+        "tags": [
+            "at",
+            "bands",
+            "confidence",
+            "k",
+            "pass",
+            "portfolio"
+        ],
+        "href": "pass-at-k-confidence-bands.html",
+        "category": "Reference"
+    },
+    {
+        "id": "publication-impact-timeline",
+        "title": "Publication &amp; Impact Timeline \u2014 Research, Grant Rigor, AI Eval Systems",
+        "summary": "Recruiter-ready publication & impact timeline: Ph.D. research training (University of Oregon), 2 NSF-funded faculty years, 8 years of federal/state grant compliance under statutory audit (2017\u20132025), and audit-grade AI evaluation systems (2026) \u2014 each era linked to the live vault artifacts that prove it.",
+        "tags": [
+            "impact",
+            "portfolio",
+            "publication",
+            "timeline"
+        ],
+        "href": "publication-impact-timeline.html",
+        "category": "Reference"
+    },
+    {
+        "id": "rag-fuzz-multiturn-demo",
+        "title": "RAG Injection Multi-Turn Payload vs Guardrail Demo \u2014 Interactive Zero-CDN Preview: Jonathon Henderson",
+        "summary": "Interactive preview of the rag-injection-fuzz fixture as a 4-turn payload-vs-guardrail conversation: toggle payload families against sanitizer normalization rules and watch caught / bypassed / false-block pills recompute to the CLI sweep numbers. Zero-CDN, stdlib-only data.",
+        "tags": [
+            "demo",
+            "fuzz",
+            "multiturn",
+            "portfolio",
+            "rag"
+        ],
+        "href": "rag-fuzz-multiturn-demo.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "rag-fuzz-payload-matrix-explorer",
+        "title": "rag-injection-fuzz payload matrix explorer",
+        "summary": "Zero-CDN interactive payload-family x chunker x retriever x\ndetector-stage matrix for the rag-injection-fuzz package: seven RAG injection fuzz payloads,\neight pipeline pairs, four normalization stages, honest misses included.",
+        "tags": [
+            "explorer",
+            "fuzz",
+            "matrix",
+            "payload",
+            "portfolio",
+            "rag"
+        ],
+        "href": "rag-fuzz-payload-matrix-explorer.html",
+        "category": "Explorer"
+    },
+    {
+        "id": "rag-injection-fuzz-walkthrough",
+        "title": "rag-injection-fuzz Walkthrough \u2014 Fuzzing a RAG Corpus Across Four Detector-Sensitivity Stages: Jonathon Henderson",
+        "summary": "Interactive walkthrough of rag-injection-fuzz: benign-vs-poisoned corpora and detector sensitivity.",
+        "tags": [
+            "fuzz",
+            "injection",
+            "portfolio",
+            "rag",
+            "walkthrough"
+        ],
+        "href": "rag-injection-fuzz-walkthrough.html",
+        "category": "Walkthrough"
+    },
+    {
+        "id": "recruiter-benchmark-card",
+        "title": "Recruiter Benchmark Card \u2014 3 Commands, Dated Footnote",
+        "summary": "One-page recruiter benchmark card for the AI-eval portfolio: the 3 verification commands, their expected output, and the dated collect-count footnote shared by all four audit-90s cards. Print-friendly; zero external CDNs.",
+        "tags": [
+            "benchmark",
+            "card",
+            "portfolio",
+            "recruiter"
+        ],
+        "href": "recruiter-benchmark-card.html",
+        "category": "Reference"
+    },
+    {
+        "id": "viewport-hitbox-margin-card",
+        "title": "Viewport Hit-Box Margin Card \u2014 Showcase",
+        "summary": "Showcase page for the viewport hit-box margin card CLI: the rendered WCAG 2.5.8 / 2.5.5 touch-target margin card embedded inline, its margin census summary, the margin laws, and the offline smoke test. Zero external CDNs.",
+        "tags": [
+            "card",
+            "hitbox",
+            "margin",
+            "portfolio",
+            "viewport"
+        ],
+        "href": "viewport-hitbox-margin-card.html",
+        "category": "Reference"
+    },
+    {
+        "id": "ztb-flame",
+        "title": "agent-zombie-trace \u2014 tool-loop and token-burn flamegraph comparison",
+        "summary": "Icicle flamegraph comparison of three agent-zombie-trace fixture traces: loop runs, subtree token widths, and zero-delta burn.",
+        "tags": [
+            "flame",
+            "portfolio",
+            "ztb"
+        ],
+        "href": "ztb-flame.html",
+        "category": "Reference"
     }
   ]
 };

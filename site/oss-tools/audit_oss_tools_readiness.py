@@ -564,6 +564,10 @@ def audit_oss_tools_root(
         p
         for p in root_dir.iterdir()
         if p.is_dir() and not p.is_symlink() and not p.name.startswith(".") and p.name not in _SKIP_DIRS
+        # Package-like only: a pyproject.toml or a tests/ dir. Output dirs
+        # such as runs/ (receipts only) are not packages and must not be
+        # reported as blocked_hygiene scaffolds.
+        and ((p / "pyproject.toml").is_file() or (p / "tests").is_dir())
     )
     packages = [audit_single_package(p, run_pytest=run_pytest, timeout_s=timeout_s) for p in pkg_dirs]
     packages.sort(key=lambda r: (int(r["verdict_rank"]), str(r["package"])))

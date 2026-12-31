@@ -96,23 +96,51 @@ class _ArgParser(argparse.ArgumentParser):
         raise SystemExit(2)
 
 
+def demo_pages() -> dict:
+    """One built-in synthetic case-study page that PASSES every law above.
+    Fixed strings only — no clock, no RNG, no disk: byte-deterministic and
+    zero-leak (the whole point of --demo: reviewers run it without our site/).
+    """
+    summary = ("Evaluated 12 judge pairs across 3 model families; "
+               "kappa 0.71, 240 runs, zero regressions.")
+    html = (
+        "<!doctype html><html><head><title>Demo</title></head><body>\n"
+        "<h1>Case study: demo judge drift</h1>\n"
+        f'<p data-cite="{summary}">{summary}</p>\n'
+        f'<pre class="cite-pre">{summary}</pre>\n'
+        '<div class="tw" tabindex="0" aria-label="Scrollable data table: demo">\n'
+        "<table><tr><th>run</th><th>kappa</th></tr>"
+        "<tr><td>1</td><td>0.71</td></tr></table>\n"
+        "</div></body></html>")
+    return {"demo-case-study.html": html}
+
+
 def main(argv=None) -> int:
     ap = _ArgParser(description="Case-study exec-summary gate")
     ap.add_argument("--dir", default="site/case-studies")
     ap.add_argument("--file", action="append", default=[])
+    ap.add_argument("--demo", action="store_true",
+                    help="check the built-in synthetic page instead of site files")
     ap.add_argument("--as-json", action="store_true")
     args = ap.parse_args(argv)
-    files = [Path(f) for f in args.file] or sorted(Path(args.dir).glob("*.html"))
-    if not files:
-        print("error: no case-study files found", file=sys.stderr)
+    if args.demo and (args.file or args.dir != "site/case-studies"):
+        print("--demo and --file/--dir are mutually exclusive", file=sys.stderr)
         return 2
-    results = {}
-    try:
-        for f in files:
-            results[_safe_label(f.name)] = check_page(_read_page(f))
-    except ValueError as exc:
-        print(f"error: {exc}", file=sys.stderr)
-        return 2
+    if args.demo:
+        results = {name: check_page(text)
+                   for name, text in sorted(demo_pages().items())}
+    else:
+        files = [Path(f) for f in args.file] or sorted(Path(args.dir).glob("*.html"))
+        if not files:
+            print("error: no case-study files found", file=sys.stderr)
+            return 2
+        results = {}
+        try:
+            for f in files:
+                results[_safe_label(f.name)] = check_page(_read_page(f))
+        except ValueError as exc:
+            print(f"error: {exc}", file=sys.stderr)
+            return 2
     ok = all(r["passes"] for r in results.values())
     if args.as_json:
         print(json.dumps({"passes": ok, "files": results}, indent=2,

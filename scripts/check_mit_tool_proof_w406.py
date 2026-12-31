@@ -9,9 +9,13 @@ so the card's proof line can never drift from the tools it cites.
 Stdlib only. Exit 0 = aligned, 1 = drift, 2 = usage.
 
 Roster history: seven (W406) -> ten (W421) -> eleven (W422) -> twelve
-(W598, after et1 W1571 added mcnemar_gate to the card). TOOLS and WORDS
+(W598, after et1 W1571 added mcnemar_gate to the card) -> fourteen
+(W462, after rouge_l_gate + token_f1_gate joined the card). TOOLS and WORDS
 are a hand-maintained copy of the card's proof bullets; W599-A tracks
 deriving them from the card so a sibling card edit cannot red this gate.
+Until then tests/test_mit_tool_proof_roster_sync_w462.py triangulates this
+roster against the card and the W461 --demo map: any surface moving alone
+trips that test, and this file must be updated in the same wave as the card.
 """
 import argparse
 import os
@@ -31,7 +35,9 @@ TOOLS = [("judge_kappa_gate.py", "kappa=0.5238"),
          ("bootstrap_ci_gate.py", "Bootstrap CI [0.7400, 0.9400]"),
          ("mcc_gate.py", "MCC=0.5604"),
          ("logloss_gate.py", "Log-loss 0.1643"),
-         ("mcnemar_gate.py", "chi2=4.2667 p=0.0389")]
+         ("mcnemar_gate.py", "chi2=4.2667 p=0.0389"),
+         ("rouge_l_gate.py", "mean_f1=0.5833"),
+         ("token_f1_gate.py", "mean token F1=0.8364")]
 
 
 def check_card(text: str) -> list[str]:
@@ -60,7 +66,10 @@ def check_tool(root: Path, name: str) -> list[str]:
     return issues
 
 
-WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
+WORDS = {i: w for i, w in enumerate(
+    ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+     "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+     "sixteen", "seventeen", "eighteen", "nineteen", "twenty"], start=0)}
 
 
 def check_count(html: str, n: int) -> list[str]:

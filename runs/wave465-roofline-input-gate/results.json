@@ -1,0 +1,38 @@
+{
+ "schema": "mm2.roofline_input_gate/1",
+ "wave": 465,
+ "date": "2026-12-31",
+ "lane": "mm4_ci_portfolio",
+ "targets": [
+  "tools/llm_serving_roofline.py",
+  "site/llm-serving-roofline-lab.css",
+  "site/llm-serving-roofline-lab.html (read-only)"
+ ],
+ "gate": {
+  "before": {"garbage_exit_code": 0, "behavior": "silent clamp in evaluate_point; --concurrency 0 / --context -1000 / --concurrency 64 all printed plausible JSON for the WRONG operating point"},
+  "after": {"garbage_exit_code": 2, "stderr_prefix": "error:", "stdout_on_reject": ""},
+  "rejected_samples": {
+   "--concurrency 0": "concurrency must be an integer in [1, 32], got 0",
+   "--concurrency 64": "concurrency must be an integer in [1, 32], got 64",
+   "--context -1000": "context tokens must be >= 512, got -1000",
+   "--prefix-hit 99": "prefix cache hit rate must be finite and within [0, 98], got 99.0",
+   "--decode-share 0.05": "decode share must be finite and within [0.15, 1.0], got 0.05",
+   "--output-tokens 1": "average output tokens must be >= 16, got 1"
+  },
+  "boundary_accepts": ["--concurrency 32", "--decode-share 0.15", "--prefix-hit 98", "ctx 512", "out 16", "conc 1", "hit 0"],
+  "non_finite": {"nan": "rejected", "inf": "rejected", "None": "rejected", "str": "rejected"},
+  "clamp_band_fix": {"evaluate_point_concurrency_max": {"before": 64, "after": 32}, "decode_share_floor": {"before": 0.1, "after": 0.15}, "parity": "CLI help, module docstring, HTML sliders (rf-conc 1..32, rf-decode 15..100) and JS SWEEP_CONCURRENCIES [1..32] now all agree with the engine"}
+ },
+ "tap_audit": {
+  "viewport": "375x800",
+  "before": {"visible_interactive": 29, "under_24px": 3, "failures": ["A 'CS 21' 36x19", "A 'CS 22' 36x19", "A 'CS 31' 36x19"]},
+  "fix": ".rf-caveat a { padding: 3px 2px; border-radius: 4px; } — WCAG 2.2 inline exception keeps prose flow while lifting the hit box to >=24px",
+  "after": {"under_24px": 0, "controls_under_44px": 0, "document_scroll_width": 375}
+ },
+ "tests": {
+  "new_files": ["tests/test_roofline_inputs_gate_w465.py", "tests/test_roofline_tap_targets_w465.py"],
+  "command": "python3 -m pytest tests/test_roofline_inputs_gate_w465.py tests/test_roofline_tap_targets_w465.py tests/test_llm_serving_roofline.py tests/test_roofline_mobile_375_w438.py -q",
+  "result": "58 passed in 4.42s"
+ },
+ "air_gap": {"zero_push": true, "zero_spend": true, "consulting_copy_touched": false, "out_of_scope_archives_edited": false}
+}

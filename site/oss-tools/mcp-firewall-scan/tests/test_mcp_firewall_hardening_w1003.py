@@ -1,7 +1,7 @@
 """W1003 CLI hardening pins for mcp-firewall-scan (distinct from test_scanner.py).
 
 End-to-end through ``cli.run`` / ``python -m`` with tiny ``tmp_path`` fixtures:
---fixture file outputs, byte-determinism modulo scanned_at, --before/--after
+-- fixture file outputs, full byte-determinism (fixture mode pins the clock),
 drift from files, stdin, no-source rc, --quiet, and zero-leak JSON+HTML.
 Baseline measured live 2026-12-31: fixture -> block, 8 tools, score 155,
 counts critical=1 high=4 medium=5 low=0 info=0, rc=2.
@@ -69,13 +69,14 @@ def test_fixture_file_outputs_match_live_baseline(tmp_path):
     assert 'src="http' not in html and 'href="http' not in html and "<link" not in html
 
 
-def test_fixture_json_deterministic_modulo_scanned_at(tmp_path):
+def test_fixture_json_deterministic_including_scanned_at(tmp_path):
+    # W464: --fixture pins the clock to the epoch sentinel, so the JSON is
+    # byte-identical across runs — no "modulo scanned_at" carve-out left.
     first, second = tmp_path / "a.json", tmp_path / "b.json"
     assert _run(["--fixture", "--json-out", str(first)])[0] == 2
     assert _run(["--fixture", "--json-out", str(second)])[0] == 2
-    a, b = json.loads(first.read_text()), json.loads(second.read_text())
-    a.pop("scanned_at"), b.pop("scanned_at")
-    assert a == b
+    assert first.read_bytes() == second.read_bytes()
+    assert json.loads(first.read_text())["scanned_at"] == "1970-01-01T00:00:00Z"
 
 
 def test_before_after_files_detect_rug_pull_drift(tmp_path):

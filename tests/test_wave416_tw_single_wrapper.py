@@ -29,7 +29,6 @@ N2_ACCEPTED = {
     'architecture.html',
     'benchmark-promptdiff-telemetry-lab.html',
     'benchmark-repro-oss-lab.html',
-    'benchmark-seed-delta-h3-lra-pacing-lab.html',
     'calibration-pareto-safety-eval-lab.html',
     'canonical-csp-keyboard-lab.html',
     'case-study-readability-lab.html',
@@ -41,11 +40,8 @@ N2_ACCEPTED = {
     'eval-pareto-ci-tiebreak-h3-telemetry-lab.html',
     'eval-schema-transcript-lab.html',
     'exec-brief-grant-evidence-budget-lab.html',
-    'img-policy-budget-canonical-csp-videoobject-lab.html',
     'jsonld-sitemap-readability-lab.html',
     'jsonld-social-schema-lab.html',
-    'kv-slo-simulator.html',
-    'landmark-font-og-print-anchor-governance-lab.html',
     'link-social-css-jsonld-og-inventory-lab.html',
     'media-font-budget-lab.html',
     'mobile-cls-weight-a11y-lab.html',
@@ -54,13 +50,11 @@ N2_ACCEPTED = {
     'oss-rag-cua-h3-showcase-lab.html',
     'oss-tools-hub.html',
     'picture-svg-srcset-figcaption-a11y-lab.html',
-    'print-checklist.html',
     'print-viewport-iframe-nav-a11y-lab.html',
     'responsive-srcset-fieldset-lab.html',
     'svg-css-print-a11y-lab.html',
     'svg-picture-zindex-a11y-lab.html',
     'svg-table-lang-form-details-canonical-lab.html',
-    'table-wrap-grid-lazy-button-type-lab.html',
     'video-og-link-aspect-lab.html',
     'video-storyboard-pareto-glossary-lab.html',
 }
@@ -334,8 +328,13 @@ def test_real_site_nested_scrollport_drift_is_recorded() -> None:
     finding and 2 lab pages (architecture, exec-brief-grant-evidence-budget-lab)
     that carried N2 all along entered the tally: 37 pages, 180 tables whose
     `.tw` sits inside a NON-`.tw` scroll container (`.oc-wrap`, `.pin`, a
-    sticky-grid cell, …). That nesting is physical markup, unchanged by W447;
-    the flattening made the census honest, it did not create it.
+    sticky-grid cell, …). W458 clipped six lab/tool wrappers (bsd, ipb,
+    kv-slo-simulator, lfp, print-checklist, twg) so their `.tw` is the only
+    scroll container again: those 6 pages / 27 tables LEFT the tally — the
+    drop is the fix, each outer wrapper could never overflow (inner capped at
+    max-width:100%). The remaining nesting is physical markup (`.oc-wrap`,
+    `.pin`, sticky-grid cells); W447 made the census honest, it did not
+    create it.
 
     This pin freezes the accepted N2 set: any NEW page joining it is red.
     N2 is advisory (rc 0), so the gate does not block on it — this test does."""
@@ -345,5 +344,5 @@ def test_real_site_nested_scrollport_drift_is_recorded() -> None:
     drift = {f["page"] for f in rep["findings"] if f["law"] == "N2"}
     assert drift == N2_ACCEPTED, (
         "new N2 page(s): %s" % sorted(drift - N2_ACCEPTED))
-    assert rep["census"]["tables_nested_scrollport"] == 180
+    assert rep["census"]["tables_nested_scrollport"] == 153
     assert rep["census"]["tables_multi_tw"] == 0

@@ -68,6 +68,8 @@
   * { box-sizing: border-box; }
   body { margin: 0; background: var(--tc-bg); color: var(--tc-fg); font-family: system-ui, -apple-system, "Segoe UI", sans-serif; line-height: 1.55; }
   main { max-width: 1080px; margin: 0 auto; padding: 28px 20px 48px; }
+  header.tc-header { max-width: 1080px; margin: 0 auto; padding: 28px 20px 0; }
+  footer.tc-footer { max-width: 1080px; margin: 0 auto; padding: 0 20px 48px; }
   h1 { font-size: 1.7rem; margin: 6px 0 4px; color: var(--tc-paper); }
   h2 { font-size: 1.2rem; margin: 30px 0 10px; color: var(--tc-fg); }
   h3 { font-size: 1.02rem; margin: 0 0 6px; }
@@ -79,6 +81,19 @@
   a:focus-visible, summary:focus-visible { outline: 2px solid var(--tc-obsidian); outline-offset: 2px; border-radius: 3px; }
   code { font-family: var(--mono); font-size: 0.84em; color: var(--tc-fg); overflow-wrap: anywhere; }
 
+
+  .tc-filter { background: var(--tc-bg2); border: 1px solid #24334d; border-radius: 10px; padding: 14px 16px; margin: 14px 0 6px; }
+  .tc-filter legend { font-weight: 700; color: var(--tc-fg); padding: 0 6px; }
+  .tc-filter fieldset { border: 0; margin: 0; padding: 0; }
+  .tc-filter .tc-filter-row { display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: center; margin-top: 8px; }
+  .tc-filter label { color: var(--tc-fg2); font-size: 0.92rem; cursor: pointer; }
+  .tc-filter input[type="radio"] { accent-color: var(--tc-obsidian); }
+  .tc-filter input[type="search"] { background: var(--tc-bg); color: var(--tc-fg); border: 1px solid #24334d; border-radius: 8px; padding: 7px 10px; font: inherit; min-width: min(320px, 100%); }
+  .tc-filter input[type="search"]:focus-visible, .tc-filter button:focus-visible { outline: 2px solid var(--tc-obsidian); outline-offset: 2px; }
+  .tc-filter button { background: var(--tc-card); color: var(--tc-fg); border: 1px solid #24334d; border-radius: 8px; padding: 7px 12px; font: inherit; cursor: pointer; }
+  .tc-filter-status { margin: 10px 0 0; font-family: var(--mono); font-size: 0.85rem; color: var(--tc-fg3); }
+  .tc-card[hidden] { display: none !important; }
+  @media print { .tc-filter { display: none; } }
   .tc-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 14px 0 6px; }
   .tc-card { background: var(--tc-card); border: 1px solid #24334d; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; min-width: 0; }
   .tc-card h3 { color: var(--tc-fg); }
@@ -129,23 +144,42 @@
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
 </head>
 <body>
-<main>
+<a class="skip-link" href="#tc-main">Skip to benchmark depth tiers</a>
+<header class="tc-header">
+  <h1>AI-Eval Benchmark Depth Tiers</h1>
+  <p class="lede">Three open-source evaluation depth tiers, side by side: sample sizes, CI runtime budgets,
+    reproducible offline commands, and clear fit criteria. Pair with the
+    <a href="eval-cost-estimator.html">eval-cost estimator</a> to model token and judge compute for any dataset size.</p>
+</header>
+<main id="tc-main" tabindex="-1">
   <nav class="vaultnav" aria-label="Vault navigation">
     <a href="index.html">jonathonhendersonphd.com</a> <span class="vw-sep">/</span>
     <a href="agent-index.html">agent-index</a> <span class="vw-sep">/</span>
     <strong>eval-tier-cards</strong>
   </nav>
 
-  <h1>AI-Eval Benchmark Depth Tiers</h1>
-  <p class="lede">Three open-source evaluation depth tiers, side by side: sample sizes, CI runtime budgets,
-    reproducible offline commands, and clear fit criteria. Pair with the
-    <a href="eval-cost-estimator.html">eval-cost estimator</a> to model token and judge compute for any dataset size.</p>
-
   <section aria-labelledby="tc-cards-h">
     <h2 id="tc-cards-h">Smoke Gate vs Production CI vs Continuous Regression</h2>
+    <form class="tc-filter" id="tc-filter-form" aria-label="Filter benchmark depth tiers">
+      <fieldset>
+        <legend>Filter by tier</legend>
+        <div class="tc-filter-row" role="radiogroup" aria-label="Tier">
+          <label><input type="radio" name="tc-tier" value="all" checked> All tiers</label>
+          <label><input type="radio" name="tc-tier" value="1"> Tier 1: Smoke Gate</label>
+          <label><input type="radio" name="tc-tier" value="2"> Tier 2: Production CI</label>
+          <label><input type="radio" name="tc-tier" value="3"> Tier 3: Continuous Regression</label>
+        </div>
+        <div class="tc-filter-row">
+          <label for="tc-search">Search card text</label>
+          <input type="search" id="tc-search" name="tc-search" autocomplete="off" placeholder="e.g. Wilson, kappa, latency">
+          <button type="button" id="tc-reset">Reset filters</button>
+        </div>
+      </fieldset>
+      <p class="tc-filter-status" id="tc-filter-status" role="status" aria-live="polite">Showing 3 of 3 tiers. All cards visible without JavaScript.</p>
+    </form>
     <div class="tc-grid">
 
-      <article class="tc-card" id="tc-smoke" aria-labelledby="tc-smoke-h">
+      <article class="tc-card" id="tc-smoke" data-tier="1" data-cadence="per-pr" data-offline="true" aria-labelledby="tc-smoke-h">
         <h3 id="tc-smoke-h">Tier 1: Smoke Gate</h3>
         <p class="tc-scope">N = 20&ndash;50 items &middot; &lt; 60 s CI<small>per-PR</small></p>
         <ul class="tc-included">
@@ -158,7 +192,7 @@
         <p class="tc-fit"><strong>Fits:</strong> every pull request and local commit — catches prompt regressions, broken tool schemas, and degenerate false-accepts before merge.</p>
       </article>
 
-      <article class="tc-card" id="tc-production-ci" aria-labelledby="tc-production-ci-h">
+      <article class="tc-card" id="tc-production-ci" data-tier="2" data-cadence="pre-merge" data-offline="false" aria-labelledby="tc-production-ci-h">
         <h3 id="tc-production-ci-h">Tier 2: Production CI</h3>
         <p class="tc-scope">N = 100&ndash;500 items &middot; 3&ndash;10 min CI<small>pre-merge</small></p>
         <ul class="tc-included">
@@ -171,7 +205,7 @@
         <p class="tc-fit"><strong>Fits:</strong> model upgrades, prompt-template rewrites, and release candidates where statistical confidence and hard-negative FPR bounds matter.</p>
       </article>
 
-      <article class="tc-card" id="tc-continuous" aria-labelledby="tc-continuous-h">
+      <article class="tc-card" id="tc-continuous" data-tier="3" data-cadence="nightly" data-offline="false" aria-labelledby="tc-continuous-h">
         <h3 id="tc-continuous-h">Tier 3: Continuous Regression</h3>
         <p class="tc-scope">N = 1,000+ items &middot; multi-seed<small>nightly / scheduled</small></p>
         <ul class="tc-included">
@@ -261,9 +295,56 @@
     <a href="index.html">portfolio home</a>
   </div>
 
-  <footer>
+</main>
+  <footer class="tc-footer">
+    <p><strong>Jonathon Henderson, Ph.D.</strong> — AI Evaluation &amp; LLM Pipeline Engineering</p>
+    <nav aria-label="Portfolio">
+      <a href="index.html">Portfolio Home</a> ·
+      <a href="agent-eval-forensics-lab.html">Forensics Lab</a> ·
+      <a href="llm-serving-roofline-lab.html">Roofline Lab</a> ·
+      <a href="oss-tools-hub.html">OSS Tools</a>
+    </nav>
     <p>jonathonhendersonphd.com vault · Obsidian-style static page · zero external CDNs · inline CSS only · Wave 273 (2026-12-21) · open-source benchmark depth tiers.</p>
   </footer>
-</main>
+<script>
+/* Tier filter: progressive enhancement. Without JS all cards stay visible.
+   Filters by data-tier radio + case-insensitive card-text search; announces
+   the visible count via the aria-live status region. No dependencies. */
+(function () {
+  "use strict";
+  var form = document.getElementById("tc-filter-form");
+  if (!form) return;
+  var cards = Array.prototype.slice.call(document.querySelectorAll(".tc-card[data-tier]"));
+  var search = document.getElementById("tc-search");
+  var reset = document.getElementById("tc-reset");
+  var status = document.getElementById("tc-filter-status");
+  function selectedTier() {
+    var checked = form.querySelector('input[name="tc-tier"]:checked');
+    return checked ? checked.value : "all";
+  }
+  function applyFilter() {
+    var tier = selectedTier();
+    var query = (search.value || "").trim().toLowerCase();
+    var visible = 0;
+    cards.forEach(function (card) {
+      var tierOk = tier === "all" || card.getAttribute("data-tier") === tier;
+      var textOk = !query || card.textContent.toLowerCase().indexOf(query) !== -1;
+      var show = tierOk && textOk;
+      card.hidden = !show;
+      if (show) visible += 1;
+    });
+    status.textContent = "Showing " + visible + " of " + cards.length + " tiers.";
+  }
+  form.addEventListener("change", applyFilter);
+  search.addEventListener("input", applyFilter);
+  reset.addEventListener("click", function () {
+    form.querySelector('input[name="tc-tier"][value="all"]').checked = true;
+    search.value = "";
+    applyFilter();
+    search.focus();
+  });
+  form.addEventListener("submit", function (event) { event.preventDefault(); });
+})();
+</script>
 </body>
 </html>

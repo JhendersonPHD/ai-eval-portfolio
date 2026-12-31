@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark Card Lab — Wilson CI &amp; pass@k | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Interactive zero-CDN Wilson confidence interval and pass@k lab with reproducible oss-tools command snippets. Python parity in tools/benchmark_card_lab.py.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/benchmark-card-lab.html">
+<meta property="og:title" content="Benchmark Card Lab — Wilson CI &amp; pass@k">
+<meta property="og:description" content="Interactive zero-CDN Wilson confidence interval and pass@k lab with reproducible command snippets.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/benchmark-card-lab.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Benchmark Card Lab — Wilson CI &amp; pass@k">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="benchmark-card-lab.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Benchmark Card Lab","url":"https://jonathonhendersonphd.com/benchmark-card-lab.html","description":"Interactive zero-CDN Wilson confidence interval and pass@k lab with reproducible command snippets.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="bcl-skip" href="#bcl-main">Skip to lab</a>
+<div class="bcl-wrap">
+  <nav class="bcl-nav" aria-label="Benchmark Card Lab navigation">
+    <a href="index.html">&larr; Portfolio</a>
+    <a href="recruiter-benchmark-card.html">Benchmark Card</a>
+    <a href="agent-eval-forensics-lab.html">Forensics Lab</a>
+    <a href="proof-matrix.html">Proof Matrix</a>
+    <span class="bcl-pill">zero CDN &middot; stdlib parity</span>
+  </nav>
+  <header class="bcl-hero">
+    <p class="bcl-kicker">Interactive Lab &middot; Reproducible Benchmark Cards</p>
+    <h1>Benchmark Card Lab</h1>
+    <p class="bcl-lede">Compute a <strong>Wilson 95% confidence interval</strong> or a <strong>pass@k</strong> estimate in the browser, see the interval charted, and copy the exact <code>oss-tools</code> command that reproduces it offline. Same formulas as <code>tools/benchmark_card_lab.py</code> and the shipped gates &mdash; no network, no keys.</p>
+    <ul class="bcl-stats" aria-label="Grounded benchmark card facts">
+      <li><strong>498 passed</strong><span>pinned subset, 0 failed, 0 network calls</span></li>
+      <li><strong>14 / 14</strong><span>offline harnesses reproduce byte-for-byte</span></li>
+      <li><strong>7,105</strong><span>tests collected (7,100 + 5 matcher-bench, measured 2026-12-31)</span></li>
+      <li><strong>z = 1.96</strong><span>Wilson 95% interval, lower-bound gate 0.70</span></li>
+    </ul>
+  </header>
+  <main id="bcl-main" tabindex="-1">
+    <section aria-labelledby="bcl-calc">
+      <h2 id="bcl-calc">Calculator</h2>
+      <form id="bcl-form">
+        <label for="bcl-mode">Mode</label>
+        <select id="bcl-mode" name="mode">
+          <option value="wilson" selected>Wilson CI (proportion)</option>
+          <option value="pass_at_k">pass@k</option>
+        </select>
+        <fieldset id="bcl-wilson-fields">
+          <legend>Wilson CI inputs</legend>
+          <label for="bcl-correct">Correct (successes)</label>
+          <input id="bcl-correct" name="correct" type="number" min="0" step="1" value="42">
+          <label for="bcl-total">Total trials</label>
+          <input id="bcl-total" name="total" type="number" min="1" step="1" value="50">
+        </fieldset>
+        <fieldset id="bcl-passk-fields">
+          <legend>pass@k inputs</legend>
+          <label for="bcl-successes">Successful attempts per problem</label>
+          <input id="bcl-successes" name="successes" type="number" min="0" step="1" value="3">
+          <label for="bcl-n">Attempts sampled (n)</label>
+          <input id="bcl-n" name="n" type="number" min="1" step="1" value="10">
+          <label for="bcl-k">k (attempts allowed)</label>
+          <input id="bcl-k" name="k" type="number" min="1" step="1" value="3">
+        </fieldset>
+      </form>
+      <p id="bcl-result" role="status" aria-live="polite"></p>
+      <div id="bcl-chart"></div>
+      <h3>Reproduce it offline</h3>
+      <pre id="bcl-snippet" tabindex="0"></pre>
+      <button type="button" id="bcl-copy">Copy command</button>
+    </section>
+    <section aria-labelledby="bcl-how">
+      <h2 id="bcl-how">How the numbers work</h2>
+      <p>Wilson interval (z = 1.96): <code>denom = 1 + z&sup2;/n</code>, centre and half-width per <code>site/oss-tools/wilson_ci_gate.py</code>. The gate passes only when the <strong>lower</strong> bound clears 0.70, so a small sample cannot pass on a lucky point estimate alone. pass@k = <code>1 &minus; C(n&minus;c, k) / C(n, k)</code>, matching <code>site/oss-tools/pass_at_k_gate.py</code> (demo: n=10, c=3, k=3 &rarr; 0.7083).</p>
+      <p>Python parity: <code>tools/benchmark_card_lab.py</code> (stdlib only, deterministic). Tests: <code>tests/test_benchmark_card_lab.py</code>.</p>
+    </section>
+  </main>
+</div>
+<script src="benchmark-card-lab.js"></script>
+</body>
+</html>

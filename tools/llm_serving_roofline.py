@@ -158,6 +158,64 @@ PROFILE_ORDER: tuple[str, ...] = (
     "dgx_b200_nvfp4",
 )
 
+MIN_CONTEXT_TOKENS = 512
+MIN_CONCURRENCY = 1
+MAX_CONCURRENCY = 32
+MIN_DECODE_SHARE = 0.15
+MIN_OUTPUT_TOKENS = 16
+
+
+def validate_inputs(
+    *,
+    context_tokens: int,
+    concurrency: int,
+    prefix_cache_hit_pct: float,
+    avg_output_tokens: int,
+    decode_share: float,
+) -> None:
+    """Reject out-of-range workload inputs at the CLI/report boundary.
+
+    Wave 465: previously every out-of-range value was silently clamped in
+    evaluate_point, so `--concurrency 0` or `--context -1000` exited 0 with
+    plausible-looking output for the wrong operating point. A reproducible
+    analytical CLI must refuse garbage loudly instead. The clamp math stays
+    in evaluate_point as a library safety net for programmatic callers.
+    """
+    errors: list[str] = []
+
+    def _as_int(value: Any) -> int | None:
+        try:
+            f = float(value)
+        except (TypeError, ValueError):
+            return None
+        return int(f) if math.isfinite(f) and f == int(f) else None
+
+    conc_i = _as_int(concurrency)
+    if conc_i is None:
+        errors.append(f"concurrency must be an integer, got {concurrency!r}")
+    elif not MIN_CONCURRENCY <= conc_i <= MAX_CONCURRENCY:
+        errors.append(
+            f"concurrency must be an integer in [{MIN_CONCURRENCY}, {MAX_CONCURRENCY}], got {concurrency!r}"
+        )
+    ctx_i = _as_int(context_tokens)
+    if ctx_i is None:
+        errors.append(f"context tokens must be an integer, got {context_tokens!r}")
+    elif ctx_i < MIN_CONTEXT_TOKENS:
+        errors.append(f"context tokens must be >= {MIN_CONTEXT_TOKENS}, got {context_tokens!r}")
+    hit = float(prefix_cache_hit_pct)
+    if not math.isfinite(hit) or not 0.0 <= hit <= 98.0:
+        errors.append(f"prefix cache hit rate must be finite and within [0, 98], got {prefix_cache_hit_pct!r}")
+    out_i = _as_int(avg_output_tokens)
+    if out_i is None:
+        errors.append(f"average output tokens must be an integer, got {avg_output_tokens!r}")
+    elif out_i < MIN_OUTPUT_TOKENS:
+        errors.append(f"average output tokens must be >= {MIN_OUTPUT_TOKENS}, got {avg_output_tokens!r}")
+    share = float(decode_share)
+    if not math.isfinite(share) or not MIN_DECODE_SHARE <= share <= 1.0:
+        errors.append(f"decode share must be finite and within [{MIN_DECODE_SHARE}, 1.0], got {decode_share!r}")
+    if errors:
+        raise ValueError("; ".join(errors))
+
 
 def kv_bytes_per_token(profile: HardwareProfile) -> float:
     """Exact K+V bytes stored per token for GQA/MHA attention."""
@@ -179,11 +237,11 @@ def evaluate_point(
     decode_share: float,
 ) -> dict[str, Any]:
     """Evaluate one operating point on the analytical serving roofline."""
-    ctx = max(512, int(context_tokens))
-    conc = max(1, min(64, int(concurrency)))
+    ctx = max(MIN_CONTEXT_TOKENS, int(context_tokens))
+    conc = max(MIN_CONCURRENCY, min(MAX_CONCURRENCY, int(concurrency)))
     hit_frac = max(0.0, min(0.99, float(prefix_cache_hit_pct) / 100.0))
-    out_tok = max(16, int(avg_output_tokens))
-    dec_share = max(0.10, min(1.0, float(decode_share)))
+    out_tok = max(MIN_OUTPUT_TOKENS, int(avg_output_tokens))
+    dec_share = max(MIN_DECODE_SHARE, min(1.0, float(decode_share)))
 
     kv_bpt = kv_bytes_per_token(profile)
     shared_prefix_tokens = ctx * hit_frac
@@ -355,6 +413,13 @@ def build_report(
     """Build full deterministic JSON report comparing all 4 hardware presets."""
     if preset not in HARDWARE_PROFILES:
         raise ValueError(f"Unknown preset {preset!r}. Choose from: {', '.join(PROFILE_ORDER)}")
+    validate_inputs(
+        context_tokens=context_tokens,
+        concurrency=concurrency,
+        prefix_cache_hit_pct=prefix_cache_hit_pct,
+        avg_output_tokens=avg_output_tokens,
+        decode_share=decode_share,
+    )
 
     active_profile = HARDWARE_PROFILES[preset]
     comparisons = [
@@ -433,14 +498,17 @@ def main(argv: Sequence[str] | None = None) -> int:
     parser.add_argument("--format", choices=("json", "markdown"), default="json", help="Output format")
     args = parser.parse_args(argv)
 
-    report = build_report(
-        preset=args.preset,
-        context_tokens=args.context,
-        concurrency=args.concurrency,
-        prefix_cache_hit_pct=args.prefix_hit,
-        avg_output_tokens=args.output_tokens,
-        decode_share=args.decode_share,
-    )
+    try:
+        report = build_report(
+            preset=args.preset,
+            context_tokens=args.context,
+            concurrency=args.concurrency,
+            prefix_cache_hit_pct=args.prefix_hit,
+            avg_output_tokens=args.output_tokens,
+            decode_share=args.decode_share,
+        )
+    except ValueError as exc:
+        parser.exit(2, f"error: {exc}\n")
     if args.format == "markdown":
         sys.stdout.write(render_markdown(report))
     else:

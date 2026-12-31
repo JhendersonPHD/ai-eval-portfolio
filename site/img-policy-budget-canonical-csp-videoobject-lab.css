@@ -804,7 +804,21 @@ input[type="range"] {
 
 .ipb-table-wrap {
   width: 100%;
+  overflow-x: clip;
+}
+
+.tw {
   overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  max-width: 100%;
+  scrollbar-width: thin;
+  overscroll-behavior-x: contain;
+  background:
+    linear-gradient(90deg, var(--ipb-panel-2) 45%, transparent) left / 24px 100% no-repeat local,
+    linear-gradient(-90deg, var(--ipb-panel-2) 45%, transparent) right / 24px 100% no-repeat local,
+    linear-gradient(90deg, transparent, color-mix(in srgb, var(--ipb-line) 55%, transparent)) left / 24px 100% no-repeat scroll,
+    linear-gradient(-90deg, transparent, color-mix(in srgb, var(--ipb-line) 55%, transparent)) right / 24px 100% no-repeat scroll,
+    var(--ipb-panel-2);
 }
 
 .ipb-table {

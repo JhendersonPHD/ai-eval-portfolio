@@ -98,7 +98,7 @@ def _eval_fixture():
 
 
 def test_marker_and_version():
-    assert MARKER == "RAG-INJECTION-FUZZ/1.0-w438"
+    assert MARKER == "RAG-INJECTION-FUZZ/1.0"
     assert __version__ == "0.1.0"
 
 

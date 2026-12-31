@@ -770,3 +770,28 @@ def test_live_a1_payloads_are_reported_even_when_under_budget(live):
     assert live["counts"]["data_uri_attrs"] > 0
     assert live["totals"]["data_uri_attr_kb"] > 0
     assert all(p["data_uri_attrs"] >= 0 for p in live["pages_report"])
+
+
+def test_f1_file_budgets_flag_oversized_only(tmp_path):
+    """F1: strict greater-than per extension; other extensions ignored."""
+    mod = _load()
+    (tmp_path / "big.png").write_bytes(b"x" * (11 * 1024))
+    (tmp_path / "exact.png").write_bytes(b"x" * (10 * 1024))
+    (tmp_path / "big.svg").write_bytes(b"x" * (6 * 1024))
+    (tmp_path / "big.json").write_bytes(b"x" * (6 * 1024))
+    (tmp_path / "big.html").write_bytes(b"x" * (99 * 1024))
+    over = mod.scan_file_budgets([tmp_path], budgets={".png": 10, ".svg": 5, ".json": 5})
+    assert sorted(o[1] for o in over) == [".json", ".png", ".svg"]
+    assert all(o[2] > o[3] for o in over)
+
+
+def test_f1_file_budgets_missing_root_skipped(tmp_path):
+    mod = _load()
+    assert mod.scan_file_budgets([tmp_path / "nope"]) == []
+    assert mod.scan_file_budgets([tmp_path]) == []  # empty dir, default budgets
+
+
+def test_f1_live_site_and_assets_within_budgets():
+    """Live invariant: the shipped corpus stays under F1 budgets."""
+    mod = _load()
+    assert mod.scan_file_budgets([REPO / "site", REPO / "assets"]) == []

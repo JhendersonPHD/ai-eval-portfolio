@@ -256,6 +256,56 @@ def test_w400_extra_root_repo_base_merge(tmp_path):
     # tkey falls back to the absolute path (tmp is outside the repo).
     assert res["broken"][0][3] == str((deep / "gone.txt").resolve())
 
+def test_md_refs_and_check_markdown(tmp_path):
+    """Markdown links/images resolve page-dir first; fences ignored."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "ok.md").write_text("ok", encoding="utf-8")
+    (docs / "a.md").write_text(
+        "[ok](ok.md) [gone](gone.md) ![img](pic.png)\n"
+        "```\n[fenced](fenced.md)\n```\n", encoding="utf-8")
+    res = CIL.check_markdown(docs, repo=tmp_path)
+    assert res["pages"] == 2
+    assert [b[:3] for b in res["broken"]] == [
+        ("docs/a.md", "md-image", "pic.png"),
+        ("docs/a.md", "md-link", "gone.md"),
+    ]
+
+
+def test_md_anchor_heading_slug_and_explicit_id(tmp_path):
+    """#frag validates against heading slugs and <a id> anchors."""
+    docs = tmp_path / "docs"
+    docs.mkdir()
+    (docs / "target.md").write_text(
+        "# Real Heading\n<a id=\"explicit-anchor\"></a>\n",
+        encoding="utf-8")
+    (docs / "a.md").write_text(
+        "# Real Heading\n"
+        "[slug](target.md#real-heading) "
+        "[slug](target.md#real-heading) "
+        "[id](target.md#explicit-anchor) "
+        "[bad](target.md#no-such-anchor) "
+        "[self](#real-heading)", encoding="utf-8")
+    res = CIL.check_markdown(docs, repo=tmp_path)
+    assert [b[:3] for b in res["broken"]] == [
+        ("docs/a.md", "md-link", "target.md#no-such-anchor"),
+    ]
+
+
+def test_html_anchor_and_missing_poster(tmp_path):
+    """--anchors catches bad id= fragments; missing poster is broken."""
+    site = tmp_path / "site"
+    site.mkdir()
+    (site / "ok.html").write_text(
+        '<h1 id="real">x</h1><video poster="gone.webp"></video>'
+        '<a href="#real">ok</a><a href="#nope">bad</a>',
+        encoding="utf-8")
+    res = CIL.check_site(site, anchors=True)
+    assert [b[:3] for b in res["broken"]] == [
+        ("ok.html", "href", "#nope"),
+        ("ok.html", "poster", "gone.webp"),
+    ]
+
 
 if __name__ == "__main__":
     raise SystemExit(pytest.main([__file__, "-q"]))
