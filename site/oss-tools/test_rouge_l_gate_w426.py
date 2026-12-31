@@ -60,6 +60,7 @@ def test_cli_input_and_usage_errors(tmp_path):
     f = tmp_path / "pairs.json"
     f.write_text(json.dumps([{"prediction": "a b", "reference": "a b"}]))
     assert main(["--input", str(f)]) == 0
-    assert main(["--input", str(f), "--min-f1", "1.1"]) == 1
+    # W1573 made an out-of-domain threshold a usage error, not a verdict.
+    assert main(["--input", str(f), "--min-f1", "1.1"]) == 2
     assert main([]) == 2
     assert main(["--input", str(tmp_path / "missing.json")]) == 2

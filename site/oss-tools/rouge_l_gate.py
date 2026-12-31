@@ -48,6 +48,24 @@ def rouge_l(prediction: str, reference: str) -> dict:
             "pred_tokens": len(pred), "ref_tokens": len(ref)}
 
 
+def _load_input(path: Path) -> object:
+    """Parse a JSON input file without echoing its path or content (CWE-209)."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("input file is not valid UTF-8 text") from None
+    except OSError:
+        raise ValueError("input file could not be read") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"input file is not valid JSON (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("input JSON is nested too deeply") from None
+
+
 def _finite_float(v: object, name: str) -> float:
     if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
         raise ValueError(f"{name} must be a finite number; got {v}")
@@ -82,7 +100,6 @@ def demo_data() -> list[dict]:
     ]
 
 
-
 class _ArgParser(argparse.ArgumentParser):
     """ArgumentParser whose errors never quote an argv token (CWE-209)."""
 
@@ -91,6 +108,8 @@ class _ArgParser(argparse.ArgumentParser):
         print(f"{self.prog}: error: invalid command line (argument value withheld)",
               file=sys.stderr)
         raise SystemExit(2)
+
+
 def main(argv=None) -> int:
     ap = _ArgParser(description="ROUGE-L gate")
     ap.add_argument("--demo", action="store_true")
@@ -102,13 +121,13 @@ def main(argv=None) -> int:
         print("error: pass exactly one of --demo or --input", file=sys.stderr)
         return 2
     try:
-        data = demo_data() if args.demo else json.loads(Path(args.input).read_text(encoding="utf-8"))
+        data = demo_data() if args.demo else _load_input(args.input)
         result = score_rouge_l(data, args.min_f1)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if args.json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     else:
         print(f"{'PASS' if result['passes'] else 'FAIL'} mean_f1={result['mean_f1']} "
               f"min_f1={result['min_f1']} n_pairs={result['n_pairs']}")
