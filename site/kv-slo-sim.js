@@ -294,5 +294,39 @@
     el.addEventListener("change", render);
   });
 
+  /* Presets (W347): real <button>s, so Tab/Enter/Space work natively.
+     Values mirror the preset-values table in the HTML. */
+  var PRESETS = {
+    defaults: { conc: 8, ctx: 4096, cap: 32, hit: 45, floor: 20, ttft: 500, tpot: 50 },
+    pressure: { conc: 48, ctx: 16384, cap: 4, hit: 0, floor: 20, ttft: 500, tpot: 50 },
+    safe: { conc: 1, ctx: 1024, cap: 64, hit: 100, floor: 5, ttft: 1200, tpot: 90 },
+    reset: { conc: 8, ctx: 4096, cap: 32, hit: 45, floor: 20, ttft: 500, tpot: 50 }
+  };
+  var presetBtns = Array.prototype.slice.call(document.querySelectorAll(".kvs-preset"));
+  function setPressed(name) {
+    presetBtns.forEach(function (b) {
+      b.setAttribute("aria-pressed", b.getAttribute("data-preset") === name ? "true" : "false");
+    });
+  }
+  presetBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      var p = PRESETS[btn.getAttribute("data-preset")];
+      if (!p) { return; }
+      els.conc.value = String(p.conc);
+      els.ctx.value = String(p.ctx);
+      els.cap.value = String(p.cap);
+      els.hit.value = String(p.hit);
+      els.floor.value = String(p.floor);
+      els.ttft.value = String(p.ttft);
+      els.tpot.value = String(p.tpot);
+      setPressed(btn.getAttribute("data-preset"));
+      render();
+    });
+  });
+  /* Manual slider moves clear the pressed state: no preset describes them. */
+  [els.conc, els.ctx, els.cap, els.hit, els.floor, els.ttft, els.tpot].forEach(function (el) {
+    el.addEventListener("input", function () { setPressed(null); });
+  });
+
   render();
 })();
