@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Multi-class confusion matrix with macro/micro/weighted F1 over label JSONL.
+"""Multi-class confusion matrix with macro/micro/weighted F1 and balanced
+accuracy over label JSONL.
 
 Input: one record per item, ``{"pred": "cat", "gold": "cat"}``
 (pred aliases: prediction/predicted; gold aliases: label/true/actual).
@@ -8,9 +9,13 @@ pred. Per class: support, predicted count, TP/FP/FN, precision,
 recall, F1 (zero-division => 0.0). Macro averages are unweighted over
 the classes in the matrix; micro pools TP/FP/FN globally (for
 single-label data micro F1 == accuracy); weighted averages by gold
-support. ``--labels a,b,c`` fixes class order and includes absent
+support. Balanced accuracy is the unweighted mean recall over classes
+with support > 0 only (absent classes excluded, unlike macro_recall),
+so a majority-class classifier cannot score high on imbalanced data.
+``--labels a,b,c`` fixes class order and includes absent
 classes (support 0); otherwise classes are the sorted union of
-observed gold/pred labels. ``--min-macro-f1`` exits 2 iff below.
+observed gold/pred labels. ``--min-macro-f1`` / ``--min-balanced-accuracy``
+exit 2 iff below.
 ``--generate N --seed S --mode good|random|bad`` builds deterministic
 synthetic rows over ``--labels`` (default ``a,b,c``): good is 80%
 correct, random is uniform, bad is always the next class cyclically.
@@ -120,17 +125,21 @@ def analyze(rows: list[tuple[object, object]], labels: list | None = None) -> di
         return sum(c[key] * w for c, w in zip(per_class, weights)) / total if total else 0.0
     micro_p = micro_r = tp_tot / len(rows)  # single-label: FP total == FN total == n - TP
     micro_f1 = micro_p  # precision == recall == accuracy
+    supported = [c for c in per_class if c["support"] > 0]
+    balanced_accuracy = (sum(c["recall"] for c in supported) / len(supported)
+                         if supported else 0.0)
     return {"schema": SCHEMA, "n": len(rows), "labels": labels, "matrix": matrix,
             "accuracy": tp_tot / len(rows), "per_class": per_class,
             "macro_precision": _mean("precision"), "macro_recall": _mean("recall"),
             "macro_f1": _mean("f1"), "micro_precision": micro_p, "micro_recall": micro_r,
             "micro_f1": micro_f1, "weighted_precision": _mean("precision", [c["support"] for c in per_class]),
             "weighted_recall": _mean("recall", [c["support"] for c in per_class]),
-            "weighted_f1": _mean("f1", [c["support"] for c in per_class])}
+            "weighted_f1": _mean("f1", [c["support"] for c in per_class]),
+            "balanced_accuracy": balanced_accuracy}
 
 
 def main(argv=None) -> int:
-    p = argparse.ArgumentParser(description="Multi-class confusion matrix + macro/micro F1 over label JSONL")
+    p = argparse.ArgumentParser(description="Multi-class confusion matrix + macro/micro F1 + balanced accuracy over label JSONL")
     p.add_argument("--input", default=None, help="JSONL {pred, gold} (or - for stdin); omit with --generate")
     p.add_argument("--generate", type=int, default=None, help="generate N synthetic predictions")
     p.add_argument("--seed", type=int, default=42)
@@ -138,6 +147,7 @@ def main(argv=None) -> int:
     p.add_argument("--labels", default=None, help="comma-separated class order (default: sorted union)")
     p.add_argument("--emit-jsonl", action="store_true", help="with --generate, print rows instead of analysis")
     p.add_argument("--min-macro-f1", type=float, default=None, help="exit 2 iff macro F1 below this")
+    p.add_argument("--min-balanced-accuracy", type=float, default=None, help="exit 2 iff balanced accuracy below this")
     p.add_argument("--json", action="store_true")
     args = p.parse_args(argv)
     labels = args.labels.split(",") if args.labels else None
@@ -161,11 +171,14 @@ def main(argv=None) -> int:
     else:
         print(f"n={result['n']} accuracy={result['accuracy']:.4f} "
               f"macro_f1={result['macro_f1']:.4f} micro_f1={result['micro_f1']:.4f} "
-              f"weighted_f1={result['weighted_f1']:.4f}")
+              f"weighted_f1={result['weighted_f1']:.4f} "
+              f"balanced_accuracy={result['balanced_accuracy']:.4f}")
         for c in result["per_class"]:
             print(f"  {c['label']!r} support={c['support']} predicted={c['predicted']} "
                   f"P={c['precision']:.4f} R={c['recall']:.4f} F1={c['f1']:.4f}")
     if args.min_macro_f1 is not None and result["macro_f1"] < args.min_macro_f1:
+        return 2
+    if args.min_balanced_accuracy is not None and result["balanced_accuracy"] < args.min_balanced_accuracy:
         return 2
     return 0
 
