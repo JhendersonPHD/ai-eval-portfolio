@@ -3,7 +3,7 @@
 
 Distinct from W403 (498 footnote), W400 (copy lines visible), W405
 (kappa math): the printable recruiter-benchmark-card.html must name
-three MIT CLIs with their exact --demo outputs, and each CLI file must
+four MIT CLIs with their exact --demo outputs, and each CLI file must
 exist, be executable, and carry "MIT-licensed" in its docstring — so
 the card's proof line can never drift from the tools it cites.
 Stdlib only. Exit 0 = aligned, 1 = drift, 2 = usage.
@@ -16,7 +16,8 @@ from pathlib import Path
 CARD = "recruiter-benchmark-card.html"
 TOOLS = [("judge_kappa_gate.py", "kappa=0.5238"),
          ("retry_latency_budget.py", "p90=4500.0ms"),
-         ("pass_at_k_gate.py", "pass@3=0.3542")]
+         ("pass_at_k_gate.py", "pass@3=0.3542"),
+         ("wilson_ci_gate.py", "Wilson CI [0.7149, 0.9166]")]
 
 
 def check_card(text: str) -> list[str]:
