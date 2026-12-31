@@ -36,6 +36,8 @@ def lcs_length(a: list[str], b: list[str]) -> int:
 
 
 def rouge_l(prediction: str, reference: str) -> dict:
+    if not isinstance(prediction, str) or not isinstance(reference, str):
+        raise ValueError("prediction and reference must be strings")
     pred, ref = tokenize(prediction), tokenize(reference)
     lcs = lcs_length(pred, ref)
     precision = lcs / len(pred) if pred else 0.0
@@ -54,13 +56,16 @@ def _finite_float(v: object, name: str) -> float:
 
 def score_rouge_l(data: object, min_f1: float = DEFAULT_MIN_F1) -> dict:
     min_f1 = _finite_float(min_f1, "min_f1")
+    if not 0.0 <= min_f1 <= 1.0:
+        raise ValueError(f"min_f1 must be in [0, 1]; got {min_f1}")
     if not isinstance(data, list) or not data:
         raise ValueError("input must be a non-empty JSON list of {prediction, reference} pairs")
     scores = []
     for i, pair in enumerate(data):
         if not isinstance(pair, dict) or not isinstance(pair.get("prediction"), str) \
-                or not isinstance(pair.get("reference"), str):
-            raise ValueError(f"pair {i} needs string prediction and reference")
+                or not isinstance(pair.get("reference"), str) \
+                or not pair["prediction"].strip() or not pair["reference"].strip():
+            raise ValueError(f"pair {i} needs non-empty string prediction and reference")
         scores.append(rouge_l(pair["prediction"], pair["reference"]))
     mean = sum(s["f1"] for s in scores) / len(scores)
     return {"passes": mean >= min_f1, "min_f1": min_f1, "mean_f1": round(mean, 4),
@@ -77,8 +82,17 @@ def demo_data() -> list[dict]:
     ]
 
 
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token (CWE-209)."""
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="ROUGE-L gate")
+    ap = _ArgParser(description="ROUGE-L gate")
     ap.add_argument("--demo", action="store_true")
     ap.add_argument("--input", help="JSON file: list of {prediction, reference}")
     ap.add_argument("--json", action="store_true")
