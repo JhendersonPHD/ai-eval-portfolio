@@ -23,6 +23,10 @@ lists, non-dict attempts, and unknown error kinds raise ValueError.
 
 Rates are rounded to 4 decimals; empty input scores all-zero rates with
 total 0 (no division by zero). Deterministic: no clock, no randomness.
+Input is parsed with strict JSON: the non-standard literals ``NaN``,
+``Infinity`` and ``-Infinity`` are rejected, and ``latency_ms`` must be a
+finite non-negative number (guards against a lone NaN poisoning every
+percentile and against OverflowError on arbitrary-precision ints).
 
 Output contract: stdout carries ONLY aggregate metrics (no ``task_id``,
 no input paths); validation/IO errors go to stderr with exit 2.
@@ -31,6 +35,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import math
 import sys
 from pathlib import Path
 
@@ -60,8 +65,16 @@ def _validate(episode: object, index: int) -> list[dict]:
                 raise ValueError(
                     f"episodes[{index}].attempts[{j}].error_kind: one of {list(ERROR_KINDS)}")
         lat = a.get("latency_ms")
-        if lat is not None and (isinstance(lat, bool) or not isinstance(lat, (int, float)) or lat < 0):
-            raise ValueError(f"episodes[{index}].attempts[{j}].latency_ms: non-negative number required")
+        if lat is not None:
+            if isinstance(lat, bool) or not isinstance(lat, (int, float)):
+                raise ValueError(f"episodes[{index}].attempts[{j}].latency_ms: number required")
+            try:
+                lat_f = float(lat)
+            except OverflowError:
+                lat_f = math.inf
+            if not math.isfinite(lat_f) or lat_f < 0:
+                raise ValueError(
+                    f"episodes[{index}].attempts[{j}].latency_ms: finite non-negative number required")
     return attempts
 
 
@@ -167,6 +180,11 @@ DEMO_EPISODES = [
 ]
 
 
+def _reject_constant(name: str) -> float:
+    """json.loads(parse_constant=...) hook: RFC 8259 has no NaN/Infinity."""
+    raise ValueError(f"{name} is not valid strict JSON input")
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description=__doc__)
     ap.add_argument("--input", type=Path, help="episodes JSON file")
@@ -177,7 +195,9 @@ def main(argv=None) -> int:
     if args.demo == bool(args.input):
         ap.error("exactly one of --input or --demo required")
     try:
-        episodes = DEMO_EPISODES if args.demo else load_episodes(json.loads(args.input.read_text()))
+        raw = args.input.read_text() if args.input else None
+        episodes = DEMO_EPISODES if args.demo else load_episodes(
+            json.loads(raw, parse_constant=_reject_constant))
         result = score_episodes(episodes, max_attempts=args.max_attempts)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
         print(f"mcp_recovery_scorer: {exc}", file=sys.stderr)
