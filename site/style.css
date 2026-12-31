@@ -1865,3 +1865,13 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
 @media (max-width:640px){
   .exec-summary h2{font-size:16px}
 }
+
+/* Wave 1496 et1: exec-summary accent rail + .tw focus scroll-margin.
+   W1311's 1px-all-sides border replaced the W342 accent left rail, so
+   the verdict block reads as a generic panel. Restore a 3px accent top
+   rail (keeps the W1311 box) so the Bottom line scans first. Focused
+   .tw scrollports also need scroll-margin-top: without it, keyboard
+   focus scrolls the wrapper under the sticky nav (same 84px as
+   .exec-summary's W616 scroll-margin). */
+.exec-summary{border-top:3px solid var(--accent)}
+.tw{scroll-margin-top:84px}
