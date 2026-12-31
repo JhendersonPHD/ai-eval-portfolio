@@ -20,6 +20,61 @@ _HEADING_RE = re.compile(r"<h([12])[^>]*>(.*?)</h\1>", re.S | re.I)
 _TAG_RE = re.compile(r"<[^>]+>")
 
 
+def _kind(v: object) -> str:
+    """JSON type name of v.
+
+    W598 zero-leak law: a validation error reports the TYPE of the offending
+    field, never its value (CWE-209), so a malformed card can never echo its
+    content into a CI log.
+    """
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, int):
+        return "int"
+    if isinstance(v, float):
+        return "float"
+    if isinstance(v, str):
+        return "str"
+    if isinstance(v, list):
+        return "list"
+    if isinstance(v, dict):
+        return "dict"
+    return type(v).__name__
+
+
+def _load(path: str, what: str) -> str:
+    """Read a text input without echoing its path or content (CWE-209)."""
+    try:
+        return Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ValueError(f"{what} file is not valid UTF-8 text") from None
+    except OSError:
+        raise ValueError(f"{what} file could not be read") from None
+
+
+def _load_json(path: str, what: str) -> object:
+    try:
+        return json.loads(_load(path, what))
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"{what} file is not valid JSON (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError(f"{what} JSON is nested too deeply") from None
+
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token (CWE-209)."""
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
+
+
 def extract_headings(html: str) -> list[dict]:
     out = []
     for level, inner in _HEADING_RE.findall(html):
@@ -37,13 +92,17 @@ def check_card(card: object, html: str, root: Path) -> dict:
     outline = extract_headings(html)
     if card.get("heading_outline") != outline:
         errors.append("heading_outline does not match HTML h1/h2 outline")
-    for cmd in card.get("commands", []):
+    for i, cmd in enumerate(card.get("commands", [])):
         if cmd not in html:
-            errors.append(f"command missing from HTML: {cmd}")
+            errors.append(f"commands[{i}] missing from HTML")
     if not card.get("commands") or len(card["commands"]) != 3:
         errors.append("expected exactly 3 commands")
-    if card.get("air_gap_leaks"):
-        errors.append(f"air_gap_leaks non-empty: {card['air_gap_leaks']}")
+    leaks_found = card.get("air_gap_leaks")
+    if leaks_found:
+        errors.append(
+            f"air_gap_leaks must be empty; got {_kind(leaks_found)} "
+            f"with {len(leaks_found) if hasattr(leaks_found, '__len__') else '?'} entries"
+        )
     for leak in LEAKS:
         if leak in html:
             errors.append(f"air-gap leak in HTML: {leak}")
@@ -65,21 +124,21 @@ def check_card(card: object, html: str, root: Path) -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="Recruiter benchmark card gate")
+    ap = _ArgParser(description="Recruiter benchmark card gate")
     ap.add_argument("--html", default="site/recruiter-benchmark-card.html")
     ap.add_argument("--json", dest="json_file", default="site/recruiter-benchmark-card.json")
     ap.add_argument("--root", default=".")
     ap.add_argument("--as-json", action="store_true")
     args = ap.parse_args(argv)
     try:
-        html = Path(args.html).read_text(encoding="utf-8")
-        card = json.loads(Path(args.json_file).read_text(encoding="utf-8"))
-    except (OSError, json.JSONDecodeError) as exc:
+        html = _load(args.html, "html")
+        card = _load_json(args.json_file, "card")
+        result = check_card(card, html, Path(args.root))
+    except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
-    result = check_card(card, html, Path(args.root))
     if args.as_json:
-        print(json.dumps(result, indent=2, sort_keys=True))
+        print(json.dumps(result, indent=2, sort_keys=True, allow_nan=False))
     else:
         print("PASS" if result["passes"] else "FAIL")
         for e in result["errors"]:

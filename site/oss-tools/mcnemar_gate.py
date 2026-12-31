@@ -29,22 +29,95 @@ from pathlib import Path
 
 DEFAULT_ALPHA = 0.05
 
+# Counts are squared and divided, so an integer beyond float64 range overflows
+# the division. Reject above 2**53, the largest integer float64 represents
+# exactly, instead of crashing with OverflowError.
+_INT_MAX = 2 ** 53
+
 
 def _is_int(v: object) -> bool:
     return isinstance(v, int) and not isinstance(v, bool)
 
 
+def _kind(v: object) -> str:
+    """JSON type name of v.
+
+    W598 zero-leak law: a validation error reports the TYPE of the offending
+    field, never its value (CWE-209). Duplicated per file on purpose: this is
+    a standalone single-file CLI a reader can copy out of the README.
+    """
+    if v is None:
+        return "null"
+    if isinstance(v, bool):
+        return "bool"
+    if isinstance(v, int):
+        return "int"
+    if isinstance(v, float):
+        return "float"
+    if isinstance(v, str):
+        return "str"
+    if isinstance(v, list):
+        return "list"
+    if isinstance(v, dict):
+        return "dict"
+    return type(v).__name__
+
+
 def _finite_float(v: object, name: str) -> float:
-    if isinstance(v, bool) or not isinstance(v, (int, float)) or not math.isfinite(v):
-        raise ValueError(f"{name} must be a finite number; got {v}")
-    return float(v)
+    if isinstance(v, bool) or not isinstance(v, (int, float)):
+        raise ValueError(f"{name} must be a finite number; got {_kind(v)}")
+    try:
+        f = float(v)
+    except OverflowError:
+        raise ValueError(
+            f"{name} must be a finite number; got {_kind(v)} beyond float64 range"
+        ) from None
+    if not math.isfinite(f):
+        raise ValueError(f"{name} must be a finite number; got non-finite {_kind(v)}")
+    return f
+
+
+def _count(v: object, name: str) -> int:
+    if not _is_int(v) or v < 0:
+        raise ValueError(f"{name} must be an integer >= 0; got {_kind(v)}")
+    if v > _INT_MAX:
+        raise ValueError(
+            f"{name} must be an integer >= 0; got {_kind(v)} beyond {_INT_MAX}"
+        )
+    return v
+
+
+def _load_input(path: Path) -> object:
+    """Parse a JSON input file without echoing its path or content (CWE-209)."""
+    try:
+        text = Path(path).read_text(encoding="utf-8")
+    except UnicodeDecodeError:
+        raise ValueError("input file is not valid UTF-8 text") from None
+    except OSError:
+        raise ValueError("input file could not be read") from None
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError as exc:
+        raise ValueError(
+            f"input file is not valid JSON (line {exc.lineno}, column {exc.colno})"
+        ) from None
+    except RecursionError:
+        raise ValueError("input JSON is nested too deeply") from None
+
+
+class _ArgParser(argparse.ArgumentParser):
+    """ArgumentParser whose errors never quote an argv token (CWE-209)."""
+
+    def error(self, message: str):
+        self.print_usage(sys.stderr)
+        print(f"{self.prog}: error: invalid command line (argument value withheld)",
+              file=sys.stderr)
+        raise SystemExit(2)
 
 
 def compute_mcnemar(b: int, c: int) -> tuple[float, float]:
-    if not _is_int(b) or b < 0:
-        raise ValueError(f"b must be an integer >= 0; got {b}")
-    if not _is_int(c) or c < 0:
-        raise ValueError(f"c must be an integer >= 0; got {c}")
+    b = _count(b, "b")
+    c = _count(c, "c")
     if b + c == 0:
         return 0.0, 1.0
     chi2 = (abs(b - c) - 1) ** 2 / (b + c)
@@ -54,13 +127,14 @@ def compute_mcnemar(b: int, c: int) -> tuple[float, float]:
 def score_mcnemar(data: object, alpha: float = DEFAULT_ALPHA) -> dict:
     alpha = _finite_float(alpha, "alpha")
     if not 0.0 < alpha < 1.0:
-        raise ValueError(f"alpha must be within (0, 1); got {alpha}")
+        raise ValueError("alpha must be within (0, 1)")
     if isinstance(data, dict):
         b, c = data.get("b"), data.get("c")
     elif isinstance(data, list) and len(data) == 2:
         b, c = data
     else:
         raise ValueError("input: {'b': int, 'c': int} or a [b, c] pair required")
+    b, c = _count(b, "b"), _count(c, "c")
     chi2, p = compute_mcnemar(b, c)
     return {
         "b": b, "c": c, "discordant": b + c,
@@ -75,7 +149,7 @@ def demo_data() -> dict:
 
 
 def main(argv=None) -> int:
-    ap = argparse.ArgumentParser(description="McNemar paired-comparison gate")
+    ap = _ArgParser(description="McNemar paired-comparison gate")
     ap.add_argument("--input", type=Path, help="discordant-counts JSON file")
     ap.add_argument("--demo", action="store_true", help="score built-in demo counts")
     ap.add_argument("--json", action="store_true", help="emit JSON instead of text")
@@ -88,14 +162,14 @@ def main(argv=None) -> int:
         if args.demo:
             data = demo_data()
         elif args.input:
-            data = json.loads(args.input.read_text(encoding="utf-8"))
+            data = _load_input(args.input)
         else:
             ap.print_help(sys.stderr)
             return 2
         result = score_mcnemar(data, args.alpha)
         payload = (json.dumps(result, indent=1, sort_keys=True, allow_nan=False)
                    if args.json else None)
-    except (ValueError, json.JSONDecodeError, OSError) as exc:
+    except ValueError as exc:
         print(f"error: {exc}", file=sys.stderr)
         return 2
     if payload is not None:
