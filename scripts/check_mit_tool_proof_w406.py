@@ -3,10 +3,15 @@
 
 Distinct from W403 (498 footnote), W400 (copy lines visible), W405
 (kappa math): the printable recruiter-benchmark-card.html must name
-seven MIT CLIs with their exact --demo outputs, and each CLI file must
-exist, be executable, and carry "MIT-licensed" in its docstring — so
-the card's proof line can never drift from the tools it cites.
+every MIT CLI in TOOLS with its exact --demo output, and each CLI file
+must exist, be executable, and carry "MIT-licensed" in its docstring —
+so the card's proof line can never drift from the tools it cites.
 Stdlib only. Exit 0 = aligned, 1 = drift, 2 = usage.
+
+Roster history: seven (W406) -> ten (W421) -> eleven (W422) -> twelve
+(W598, after et1 W1571 added mcnemar_gate to the card). TOOLS and WORDS
+are a hand-maintained copy of the card's proof bullets; W599-A tracks
+deriving them from the card so a sibling card edit cannot red this gate.
 """
 import argparse
 import os
@@ -25,7 +30,8 @@ TOOLS = [("judge_kappa_gate.py", "kappa=0.5238"),
          ("brier_gate.py", "Brier 0.025"),
          ("bootstrap_ci_gate.py", "Bootstrap CI [0.7400, 0.9400]"),
          ("mcc_gate.py", "MCC=0.5604"),
-         ("logloss_gate.py", "Log-loss 0.1643")]
+         ("logloss_gate.py", "Log-loss 0.1643"),
+         ("mcnemar_gate.py", "chi2=4.2667 p=0.0389")]
 
 
 def check_card(text: str) -> list[str]:
@@ -54,7 +60,7 @@ def check_tool(root: Path, name: str) -> list[str]:
     return issues
 
 
-WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven"}
+WORDS = {1: "one", 2: "two", 3: "three", 4: "four", 5: "five", 6: "six", 7: "seven", 8: "eight", 9: "nine", 10: "ten", 11: "eleven", 12: "twelve"}
 
 
 def check_count(html: str, n: int) -> list[str]:
