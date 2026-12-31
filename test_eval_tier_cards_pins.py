@@ -1,8 +1,9 @@
-"""Wave 273 pins: site/eval-tier-cards.html — Starter/Production/Retainer comparison cards.
+"""Wave 273 pins: site/eval-tier-cards.html — AI-Eval Benchmark Depth Tiers.
 
 Zero-JS native <details>/<summary> FAQ (Chrome accordion guide + WebAIM disclosures law),
-Obsidian palette inline, canonical jonathonhendersonphd.com, cross-file drift law vs
-audit-scope-estimator.html TIERS. Pure stdlib; run: python3 -m pytest test_eval_tier_cards_pins.py -q
+Obsidian palette inline, canonical jonathonhendersonphd.com, open-source depth-tier guide
+(Smoke Gate / Production CI / Continuous Regression) with zero consulting or dollar-rate copy.
+Pure stdlib; run: python3 -m pytest test_eval_tier_cards_pins.py -q
 """
 from __future__ import annotations
 
@@ -12,27 +13,44 @@ from pathlib import Path
 
 ROOT = Path(__file__).parent
 PAGE = ROOT / "site" / "eval-tier-cards.html"
-ESTIMATOR = ROOT / "site" / "audit-scope-estimator.html"
+ESTIMATOR = ROOT / "site" / "eval-cost-estimator.html"
 SITEMAP = ROOT / "site" / "sitemap.xml"
 
 PALETTE = ["#a882ff", "#38bdf8", "#34d399", "#fbbf24",
            "#0d1422", "#101828", "#142033", "#e6edf7",
            "#c2cbda", "#93a4bc", "#74849c"]
 
-# The twelve deliverable strings + price numbers, single-sourced from the estimator TIERS.
+# The twelve open-source benchmark depth deliverables across the three tiers.
 INCLUDED = [
-    "Surface + UX walkthrough of up to 8 pages",
-    "12 findings with severity ratings",
-    "Prioritized fix list",
-    "One revision pass",
-    "Full depth audit on every selected track",
-    "Regression baseline on up to 25 pages",
-    "Measured before/after metrics",
-    "30-day fix support",
-    "Continuous monthly audit, all pages",
-    "Living regression dashboard",
-    "Quarterly deep-dive",
-    "Async support channel",
+    "Zero-credential offline fixture replay (seed 42)",
+    "Negative-control and JSON-schema sanity checks",
+    "Deterministic CLI exit-code gate (0 pass / non-zero fail)",
+    "Sub-minute local pre-commit feedback loop",
+    "Negative-enriched golden set with Wilson 95% CIs",
+    "Inter-run judge stability (Cohen&rsquo;s kappa + McNemar diff)",
+    "Adversarial guardrail precision/recall and latency SLO checks",
+    "Byte-exact reproducer parity across committed baselines",
+    "Multi-seed pass@k coverage and variance tracking",
+    "Longitudinal judge drift and calibration monitoring (ECE/Brier)",
+    "Append-only regression ledger with Pareto frontier snapshots",
+    "Contamination, quota-rot, and tail-latency canary alerts",
+]
+
+FORBIDDEN_CONSULTING = [
+    "Starter Audit",
+    "Production Audit",
+    "Retainer",
+    "$400",
+    "$1,200",
+    "$950",
+    "$25/page",
+    "$40/page",
+    "$15/page",
+    "Statement of Work",
+    "discovery call",
+    "fixed price",
+    "price law",
+    "per-month",
 ]
 
 
@@ -47,7 +65,7 @@ def test_p1_meta_contract():
     assert 'name="viewport"' in h
     assert '<html lang="en"' in h
     assert '<link rel="canonical" href="https://jonathonhendersonphd.com/eval-tier-cards.html">' in h
-    assert '<title>Eval-Tier Comparison Cards' in h
+    assert '<title>Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers</title>' in h
     for prop in ("og:title", "og:description", "og:type", "og:url", "og:image"):
         assert f'property="{prop}"' in h, prop
     for name in ("twitter:card", "twitter:title", "twitter:description", "twitter:image"):
@@ -68,24 +86,33 @@ def test_p2_zero_cdn_zero_js():
     assert all('type="application/ld+json"' in s for s in scripts), scripts
 
 
-def test_p3_tier_card_facts():
-    """L2: three cards with the estimator's exact price law numbers and cadences."""
+def test_p3_tier_card_facts_and_zero_consulting():
+    """L2: three open-source benchmark depth cards with sample sizes, CI budgets, and zero consulting copy."""
     h = _html()
-    for tid, label in (("tc-starter", "Starter Audit"), ("tc-production", "Production Audit"),
-                       ("tc-retainer", "Retainer Audit")):
+    for tid, label in (
+        ("tc-smoke", "Tier 1: Smoke Gate"),
+        ("tc-production-ci", "Tier 2: Production CI"),
+        ("tc-continuous", "Tier 3: Continuous Regression"),
+    ):
         assert f'id="{tid}"' in h, tid
         assert label in h, label
-    assert "$400 base + $25/page" in h
-    assert "$1,200 base + $40/page" in h
-    assert "$950 base + $15/page over 20 included" in h
-    assert h.count("<small>one-off</small>") == 2
-    assert "<small>per-month</small>" in h
+    assert "<small>per-PR</small>" in h
+    assert "<small>pre-merge</small>" in h
+    assert "<small>nightly / scheduled</small>" in h
+    assert "benchmark_card_gate.py --demo" in h
+    assert "run_all_benchmarks.py" in h
+    assert "collect_drift.py --help" in h
+
+    lower = h.lower()
+    for bad in FORBIDDEN_CONSULTING:
+        assert bad.lower() not in lower, f"consulting string leaked: {bad!r}"
 
 
 def test_p4_included_deliverables_intact():
-    """L1: every deliverable string stays present in eval-tier-cards.html."""
+    """L1: every benchmark depth deliverable stays present in eval-tier-cards.html."""
+    h = _html()
     for s in INCLUDED:
-        assert s in _html(), f"page lost {s!r}"
+        assert s in h, f"page lost {s!r}"
 
 
 def test_p5_faq_disclosure_law():
@@ -101,6 +128,7 @@ def test_p5_faq_disclosure_law():
     assert blocks, "no JSON-LD block"
     ld = json.loads(blocks[0])
     assert ld["@type"] == "FAQPage"
+    assert ld.get("name")
     assert len(ld["mainEntity"]) >= 3
 
 
@@ -134,6 +162,7 @@ def test_p9_footer_vaultnav_backlinks():
     assert bl
     for target in ("eval-cost-estimator.html", "agent-index.html", "index.html"):
         assert f'href="{target}"' in bl.group(0), target
+    assert ESTIMATOR.exists()
 
 
 def test_p10_a11y_contract():

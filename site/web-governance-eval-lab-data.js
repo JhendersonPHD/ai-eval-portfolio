@@ -1838,7 +1838,7 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
         "kind": "meta_description_too_long",
         "page": "eval-tier-cards.html",
         "line": 6,
-        "found": "meta_description=241 chars: Side-by-side comparison of the three AI-eval audit deliverables — Starter, Production, and Retain...",
+        "found": "meta_description=156 chars: Side-by-side AI-eval benchmark depth tiers — Smoke Gate, Production CI, and Continuous Regressi...",
         "fix": "shorten the meta description to <= 160 characters"
       },
       {
@@ -1846,7 +1846,7 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
         "kind": "og_title_too_long",
         "page": "eval-tier-cards.html",
         "line": 9,
-        "found": "og_title=62 chars: Eval-Tier Comparison Cards — Starter vs Production vs Retainer",
+        "found": "og_title=58 chars: Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers",
         "fix": "shorten og:title to <= 60 characters"
       },
       {
@@ -1854,7 +1854,7 @@ window.WEB_GOVERNANCE_EVAL_LAB_DATA = {
         "kind": "title_too_long",
         "page": "eval-tier-cards.html",
         "line": 18,
-        "found": "title=62 chars: Eval-Tier Comparison Cards — Starter vs Production vs Retainer",
+        "found": "title=58 chars: Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers",
         "fix": "shorten <title> to <= 60 characters"
       },
       {

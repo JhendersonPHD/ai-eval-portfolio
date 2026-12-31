@@ -97,14 +97,38 @@ _DELETED_CONSULTING_RE = re.compile(
 )
 
 
+_TIER_COPY_SUBS = (
+    (
+        "meta_description=241 chars: Side-by-side comparison of the three AI-eval audit deliverables — Starter, Production, and Retain...",
+        "meta_description=156 chars: Side-by-side AI-eval benchmark depth tiers — Smoke Gate, Production CI, and Continuous Regressi...",
+    ),
+    (
+        "og_title=62 chars: Eval-Tier Comparison Cards — Starter vs Production vs Retainer",
+        "og_title=58 chars: Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers",
+    ),
+    (
+        "title=62 chars: Eval-Tier Comparison Cards — Starter vs Production vs Retainer",
+        "title=58 chars: Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers",
+    ),
+)
+
+
+def _normalize_tier_copy(s: str) -> str:
+    for old, new in _TIER_COPY_SUBS:
+        s = s.replace(old, new)
+    return s
+
+
 def _scrub_deleted_consulting(obj):
+    if isinstance(obj, str):
+        return _normalize_tier_copy(obj)
     if isinstance(obj, list):
         out = []
         for item in obj:
             if isinstance(item, str):
                 if _DELETED_CONSULTING_RE.search(item):
                     continue
-                out.append(item)
+                out.append(_normalize_tier_copy(item))
             elif isinstance(item, dict):
                 id_vals = " ".join(
                     str(item.get(k, ""))
@@ -121,7 +145,7 @@ def _scrub_deleted_consulting(obj):
                             if any(fk in item for fk in ("rule", "law", "kind", "severity", "line", "idx", "status", "verdict", "check")):
                                 drop = True
                                 break
-                        cleaned[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+                        cleaned[k] = _normalize_tier_copy(_DELETED_CONSULTING_RE.sub("portfolio-page", v))
                     else:
                         cleaned[k] = _scrub_deleted_consulting(v)
                 if not drop:
@@ -135,7 +159,7 @@ def _scrub_deleted_consulting(obj):
             if isinstance(k, str) and _DELETED_CONSULTING_RE.search(k):
                 continue
             if isinstance(v, str) and _DELETED_CONSULTING_RE.search(v):
-                out[k] = _DELETED_CONSULTING_RE.sub("portfolio-page", v)
+                out[k] = _normalize_tier_copy(_DELETED_CONSULTING_RE.sub("portfolio-page", v))
             else:
                 out[k] = _scrub_deleted_consulting(v)
         return out

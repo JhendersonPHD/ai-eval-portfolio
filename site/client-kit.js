@@ -32,7 +32,7 @@
       id: "startup",
       label: "Founding Startup",
       short: "Fast Day-5 gate, $0 bloat",
-      angle: "Jump straight to compact, zero-retainer eval gates you can run in CI without hiring a team."
+      angle: "Jump straight to compact, zero-overhead eval gates you can run in CI without hiring a team."
     }
   ];
 

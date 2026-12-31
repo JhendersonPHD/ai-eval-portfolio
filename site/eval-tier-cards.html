@@ -3,46 +3,47 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Side-by-side comparison of the three AI-eval audit deliverables — Starter, Production, and Retainer — with fixed price laws, what each tier includes, who it fits, and a keyboard-accessible FAQ. Zero external CDNs; Obsidian-style static page.">
+<meta name="description" content="Side-by-side AI-eval benchmark depth tiers — Smoke Gate, Production CI, and Continuous Regression — with sample sizes, CI budgets, and offline CLI commands.">
 <link rel="canonical" href="https://jonathonhendersonphd.com/eval-tier-cards.html">
 <link rel="stylesheet" href="style.css">
-<meta property="og:title" content="Eval-Tier Comparison Cards — Starter vs Production vs Retainer">
-<meta property="og:description" content="Three AI-eval audit tiers side by side: fixed price laws, deliverables, fit, and a zero-JS keyboard-accessible FAQ.">
+<meta property="og:title" content="Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers">
+<meta property="og:description" content="Side-by-side AI-eval benchmark depth tiers — Smoke Gate, Production CI, and Continuous Regression — with sample sizes, CI budgets, and offline CLI commands.">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://jonathonhendersonphd.com/eval-tier-cards.html">
 <meta property="og:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="Eval-Tier Comparison Cards — Starter vs Production vs Retainer">
-<meta name="twitter:description" content="Three AI-eval audit tiers side by side: fixed price laws, deliverables, fit, and a zero-JS keyboard-accessible FAQ.">
+<meta name="twitter:title" content="Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers">
+<meta name="twitter:description" content="Side-by-side AI-eval benchmark depth tiers — Smoke Gate, Production CI, and Continuous Regression — with sample sizes, CI budgets, and offline CLI commands.">
 <meta name="twitter:image" content="https://jonathonhendersonphd.com/media/reel-poster.webp">
-<title>Eval-Tier Comparison Cards — Starter vs Production vs Retainer</title>
+<title>Eval-Tier Comparison Cards — AI-Eval Benchmark Depth Tiers</title>
 <script type="application/ld+json">
 {
   "@context": "https://schema.org",
   "@type": "FAQPage",
+  "name": "AI-Eval Benchmark Depth Tiers FAQ",
   "mainEntity": [
     {
       "@type": "Question",
-      "name": "Which tier do I need?",
+      "name": "Which benchmark depth tier should I run?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Up to 8 pages and at most 2 depth tracks: Starter. Anything larger, or a monthly/continuous cadence: Production or Retainer. The audit-scope estimator computes the same recommendation deterministically."
+        "text": "Run Tier 1: Smoke Gate on every pull request (20-50 deterministic offline items in under 60 seconds). Run Tier 2: Production CI before merges or model upgrades (100-500 negative-enriched items with Wilson 95% CIs and inter-run kappa checks). Run Tier 3: Continuous Regression on a nightly or scheduled cadence (1,000+ multi-seed items tracking drift and Pareto frontiers)."
       }
     },
     {
       "@type": "Question",
-      "name": "What are depth tracks?",
+      "name": "What are the five evaluation depth tracks?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "Five tracks: Surface (visual polish), UX (flows, friction, IA), Performance (Core Web Vitals), Accessibility (WCAG 2.x), and SEO (crawl, metadata, sitemaps). Each track beyond the first adds 10% to the price."
+        "text": "Five tracks: Correctness and Negative Controls (held-out positive/reject splits), Judge Calibration (Cohen's kappa and inter-run stability), Latency and SLO Budgets (TTFT, TPOT, and KV-cache pressure), Safety and Guardrail Precision/Recall, and Reproducibility and Air-Gap Hygiene."
       }
     },
     {
       "@type": "Question",
-      "name": "How is the price computed?",
+      "name": "How do sample size and compute budget scale across tiers?",
       "acceptedAnswer": {
         "@type": "Answer",
-        "text": "raw = base + per-page rate x max(0, pages - included pages); depth multiplier = 1 + 0.10 x (tracks - 1); the result is rounded to the nearest 10. The estimator widget produces byte-identical numbers."
+        "text": "Generation tokens scale linearly as N x avg_tokens_per_item and judge tokens scale as N x judge_calls_per_item x judge_tokens_per_call, while Wilson 95% confidence half-width narrows at 1 / sqrt(N). Use the offline Eval Cost Estimator to size token and judge compute for any dataset N."
       }
     }
   ]
@@ -71,30 +72,32 @@
   h2 { font-size: 1.2rem; margin: 30px 0 10px; color: var(--tc-fg); }
   h3 { font-size: 1.02rem; margin: 0 0 6px; }
   p.lede { color: var(--tc-fg2); margin: 0 0 18px; }
-  .vaultnav { font-family: var(--mono); font-size: 0.82rem; color: var(--tc-dim); margin-bottom: 14px; }
+  .vaultnav { font-family: var(--mono); font-size: 0.82rem; color: var(--tc-dim); margin-bottom: 14px; overflow-wrap: anywhere; }
   .vaultnav a { color: var(--tc-obsidian); text-decoration: none; }
   .vaultnav .vw-sep { color: var(--tc-dim); }
   a { color: var(--tc-blue); }
   a:focus-visible, summary:focus-visible { outline: 2px solid var(--tc-obsidian); outline-offset: 2px; border-radius: 3px; }
+  code { font-family: var(--mono); font-size: 0.84em; color: var(--tc-fg); overflow-wrap: anywhere; }
 
   .tc-grid { display: grid; gap: 16px; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); margin: 14px 0 6px; }
-  .tc-card { background: var(--tc-card); border: 1px solid #24334d; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; }
+  .tc-card { background: var(--tc-card); border: 1px solid #24334d; border-radius: 12px; padding: 18px; display: flex; flex-direction: column; min-width: 0; }
   .tc-card h3 { color: var(--tc-fg); }
-  .tc-price { font-family: var(--mono); font-size: 1.35rem; font-weight: 800; margin: 2px 0 10px; color: var(--tc-fg); }
-  .tc-price small { display: block; font-size: 0.78rem; font-weight: 600; color: var(--tc-fg3); margin-top: 2px; }
+  .tc-scope { font-family: var(--mono); font-size: 1.15rem; font-weight: 800; margin: 2px 0 10px; color: var(--tc-fg); }
+  .tc-scope small { display: block; font-size: 0.78rem; font-weight: 600; color: var(--tc-fg3); margin-top: 2px; }
   .tc-included { list-style: none; padding: 0; margin: 0 0 12px; flex: 1 1 auto; }
-  .tc-included li { padding: 4px 0 4px 22px; position: relative; color: var(--tc-fg2); font-size: 0.92rem; }
+  .tc-included li { padding: 4px 0 4px 22px; position: relative; color: var(--tc-fg2); font-size: 0.92rem; overflow-wrap: anywhere; }
   .tc-included li::before { content: "\2713"; position: absolute; left: 2px; font-weight: 700; }
-  #tc-starter .tc-included li::before { color: var(--tc-blue); }
-  #tc-production .tc-included li::before { color: var(--tc-green); }
-  #tc-retainer .tc-included li::before { color: var(--tc-amber); }
+  #tc-smoke .tc-included li::before { color: var(--tc-blue); }
+  #tc-production-ci .tc-included li::before { color: var(--tc-green); }
+  #tc-continuous .tc-included li::before { color: var(--tc-amber); }
+  .tc-cmd { display: block; margin: 6px 0 12px; padding: 8px 10px; background: var(--tc-bg2); border: 1px solid #24334d; border-radius: 8px; font-family: var(--mono); font-size: 0.78rem; color: var(--tc-fg2); overflow-x: auto; max-width: 100%; }
   .tc-fit { margin: 0; padding-top: 10px; border-top: 1px dashed #24334d; font-size: 0.85rem; color: var(--tc-fg3); }
   .tc-fit strong { color: var(--tc-fg2); }
-  #tc-starter { border-top: 3px solid var(--tc-blue); }
-  #tc-production { border-top: 3px solid var(--tc-green); }
-  #tc-retainer { border-top: 3px solid var(--tc-amber); }
+  #tc-smoke { border-top: 3px solid var(--tc-blue); }
+  #tc-production-ci { border-top: 3px solid var(--tc-green); }
+  #tc-continuous { border-top: 3px solid var(--tc-amber); }
 
-  .tc-law { background: var(--tc-bg2); border-left: 3px solid var(--tc-obsidian); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-family: var(--mono); font-size: 0.85rem; color: var(--tc-fg2); overflow-x: auto; }
+  .tc-law { background: var(--tc-bg2); border-left: 3px solid var(--tc-obsidian); border-radius: 0 8px 8px 0; padding: 12px 16px; margin: 14px 0; font-family: var(--mono); font-size: 0.85rem; color: var(--tc-fg2); overflow-x: auto; max-width: 100%; }
 
   details.tc-faq { background: var(--tc-bg2); border: 1px solid #24334d; border-radius: 10px; margin: 10px 0; padding: 0; }
   details.tc-faq summary { cursor: pointer; padding: 12px 16px; font-weight: 600; color: var(--tc-fg); list-style: none; }
@@ -109,7 +112,7 @@
   .callout p { margin: 0; color: var(--tc-fg2); font-size: 0.92rem; }
 
   .backlinks { margin: 26px 0 10px; font-size: 0.88rem; color: var(--tc-dim); }
-  .backlinks a { margin-right: 12px; }
+  .backlinks a { margin-right: 12px; display: inline-block; }
   footer p { font-family: var(--mono); font-size: 0.75rem; color: var(--tc-dim); border-top: 1px solid #24334d; padding-top: 12px; }
 
   @media (prefers-reduced-motion: reduce) {
@@ -133,114 +136,122 @@
     <strong>eval-tier-cards</strong>
   </nav>
 
-  <h1>Eval-Tier Comparison Cards</h1>
-  <p class="lede">Three AI-eval coverage tiers, side by side: the same deterministic cost law as the
-    <a href="eval-cost-estimator.html">eval-cost estimator</a>, written out as
-    reproducible scope tiers, plain-English deliverables, and honest fit criteria.</p>
+  <h1>AI-Eval Benchmark Depth Tiers</h1>
+  <p class="lede">Three open-source evaluation depth tiers, side by side: sample sizes, CI runtime budgets,
+    reproducible offline commands, and clear fit criteria. Pair with the
+    <a href="eval-cost-estimator.html">eval-cost estimator</a> to model token and judge compute for any dataset size.</p>
 
   <section aria-labelledby="tc-cards-h">
-    <h2 id="tc-cards-h">Starter vs Production vs Retainer</h2>
+    <h2 id="tc-cards-h">Smoke Gate vs Production CI vs Continuous Regression</h2>
     <div class="tc-grid">
 
-      <article class="tc-card" id="tc-starter" aria-labelledby="tc-starter-h">
-        <h3 id="tc-starter-h">Starter Audit</h3>
-        <p class="tc-price">$400 base + $25/page<small>one-off</small></p>
+      <article class="tc-card" id="tc-smoke" aria-labelledby="tc-smoke-h">
+        <h3 id="tc-smoke-h">Tier 1: Smoke Gate</h3>
+        <p class="tc-scope">N = 20&ndash;50 items &middot; &lt; 60 s CI<small>per-PR</small></p>
         <ul class="tc-included">
-          <li>Surface + UX walkthrough of up to 8 pages</li>
-          <li>12 findings with severity ratings</li>
-          <li>Prioritized fix list</li>
-          <li>One revision pass</li>
+          <li>Zero-credential offline fixture replay (seed 42)</li>
+          <li>Negative-control and JSON-schema sanity checks</li>
+          <li>Deterministic CLI exit-code gate (0 pass / non-zero fail)</li>
+          <li>Sub-minute local pre-commit feedback loop</li>
         </ul>
-        <p class="tc-fit"><strong>Fits:</strong> up to 8 pages and at most 2 depth tracks — a fast first read on a small site or landing page.</p>
+        <code class="tc-cmd">python3 site/oss-tools/benchmark_card_gate.py --demo</code>
+        <p class="tc-fit"><strong>Fits:</strong> every pull request and local commit — catches prompt regressions, broken tool schemas, and degenerate false-accepts before merge.</p>
       </article>
 
-      <article class="tc-card" id="tc-production" aria-labelledby="tc-production-h">
-        <h3 id="tc-production-h">Production Audit</h3>
-        <p class="tc-price">$1,200 base + $40/page<small>one-off</small></p>
+      <article class="tc-card" id="tc-production-ci" aria-labelledby="tc-production-ci-h">
+        <h3 id="tc-production-ci-h">Tier 2: Production CI</h3>
+        <p class="tc-scope">N = 100&ndash;500 items &middot; 3&ndash;10 min CI<small>pre-merge</small></p>
         <ul class="tc-included">
-          <li>Full depth audit on every selected track</li>
-          <li>Regression baseline on up to 25 pages</li>
-          <li>Measured before/after metrics</li>
-          <li>30-day fix support</li>
+          <li>Negative-enriched golden set with Wilson 95% CIs</li>
+          <li>Inter-run judge stability (Cohen&rsquo;s kappa + McNemar diff)</li>
+          <li>Adversarial guardrail precision/recall and latency SLO checks</li>
+          <li>Byte-exact reproducer parity across committed baselines</li>
         </ul>
-        <p class="tc-fit"><strong>Fits:</strong> larger sites or any audit beyond 2 depth tracks — the default when the estimator does not say Starter.</p>
+        <code class="tc-cmd">python3 run_all_benchmarks.py &amp;&amp; pytest tests/ -q</code>
+        <p class="tc-fit"><strong>Fits:</strong> model upgrades, prompt-template rewrites, and release candidates where statistical confidence and hard-negative FPR bounds matter.</p>
       </article>
 
-      <article class="tc-card" id="tc-retainer" aria-labelledby="tc-retainer-h">
-        <h3 id="tc-retainer-h">Retainer Audit</h3>
-        <p class="tc-price">$950 base + $15/page over 20 included<small>per-month</small></p>
+      <article class="tc-card" id="tc-continuous" aria-labelledby="tc-continuous-h">
+        <h3 id="tc-continuous-h">Tier 3: Continuous Regression</h3>
+        <p class="tc-scope">N = 1,000+ items &middot; multi-seed<small>nightly / scheduled</small></p>
         <ul class="tc-included">
-          <li>Continuous monthly audit, all pages</li>
-          <li>Living regression dashboard</li>
-          <li>Quarterly deep-dive</li>
-          <li>Async support channel</li>
+          <li>Multi-seed pass@k coverage and variance tracking</li>
+          <li>Longitudinal judge drift and calibration monitoring (ECE/Brier)</li>
+          <li>Append-only regression ledger with Pareto frontier snapshots</li>
+          <li>Contamination, quota-rot, and tail-latency canary alerts</li>
         </ul>
-        <p class="tc-fit"><strong>Fits:</strong> monthly or continuous cadence — the audit becomes a standing service, not an event.</p>
+        <code class="tc-cmd">python3 site/oss-tools/collect_drift.py --help</code>
+        <p class="tc-fit"><strong>Fits:</strong> production inference fleets and scheduled nightly jobs tracking silent provider drift, tail-latency regressions, and contamination.</p>
       </article>
 
     </div>
   </section>
 
   <section aria-labelledby="tc-law-h">
-    <h2 id="tc-law-h">The price law (same numbers as the estimator)</h2>
+    <h2 id="tc-law-h">The sizing &amp; compute scaling law</h2>
     <div class="tc-law">
-      raw = base + perPage &times; max(0, pages &minus; capPages)<br>
-      depthMult = 1 + 0.10 &times; (depthTracks &minus; 1)<br>
-      price = round10(raw &times; depthMult)
+      gen_tokens = N &times; avg_tokens_per_item<br>
+      judge_tokens = N &times; judge_calls_per_item &times; judge_tokens_per_call<br>
+      wilson_half_width &approx; 1.96 &times; sqrt(p(1 &minus; p) / N)
     </div>
-    <p>Depth tracks: <strong>Surface</strong> (visual polish), <strong>UX</strong> (flows, friction, IA),
-      <strong>Performance</strong> (Core Web Vitals), <strong>Accessibility</strong> (WCAG 2.x), and
-      <strong>SEO</strong> (crawl, metadata, sitemaps). Every track beyond the first adds 10%.</p>
+    <p>Five evaluation depth tracks: <strong>Correctness &amp; Negatives</strong> (held-out positive/reject splits),
+      <strong>Judge Calibration</strong> (Cohen&rsquo;s kappa, cluster bootstrap, degeneracy detection),
+      <strong>Latency &amp; SLOs</strong> (TTFT, TPOT, KV-cache pressure),
+      <strong>Safety &amp; Guardrails</strong> (injection recall vs. hard-negative FPR), and
+      <strong>Reproducibility</strong> (fixed seeds, offline replay, air-gap hygiene).</p>
   </section>
 
   <section aria-labelledby="tc-faq-h">
     <h2 id="tc-faq-h">Frequently asked questions</h2>
 
     <details class="tc-faq">
-      <summary>Which tier do I need?</summary>
-      <p class="tc-answer">Up to 8 pages and at most 2 depth tracks: <strong>Starter</strong>.
-        Anything larger, or more than 2 tracks: <strong>Production</strong>. A monthly or continuous
-        cadence: <strong>Retainer</strong>. The
-        <a href="eval-cost-estimator.html">eval-cost estimator</a> computes deterministic token and judge costs for any dataset size.</p>
+      <summary>Which benchmark depth tier should I run?</summary>
+      <p class="tc-answer">Run <strong>Tier 1: Smoke Gate</strong> on every pull request (20&ndash;50 items, under 60 s).
+        Promote to <strong>Tier 2: Production CI</strong> before model swaps or release candidates (100&ndash;500 items with
+        Wilson 95% CIs). Schedule <strong>Tier 3: Continuous Regression</strong> nightly or weekly (1,000+ multi-seed items)
+        to catch silent drift. Use the <a href="eval-cost-estimator.html">eval-cost estimator</a> to compute exact token and
+        judge compute budgets for any dataset size.</p>
     </details>
 
     <details class="tc-faq">
-      <summary>What counts as a depth track?</summary>
-      <p class="tc-answer">Five: Surface, UX, Performance (Core Web Vitals), Accessibility
-        (WCAG 2.x), and SEO. Each track beyond the first multiplies the price by
-        1&nbsp;+&nbsp;0.10 — three tracks cost 20% more than one.</p>
+      <summary>What are the five evaluation depth tracks?</summary>
+      <p class="tc-answer">Five orthogonal axes: Correctness &amp; Negatives, Judge Calibration (Cohen&rsquo;s kappa and
+        cluster bootstrap), Latency &amp; SLOs (TTFT/TPOT/KV pressure), Safety &amp; Guardrails (adversarial recall vs.
+        hard-negative FPR), and Reproducibility (fixed seeds, zero-credential replay, and air-gap hygiene).</p>
     </details>
 
     <details class="tc-faq">
-      <summary>Is the price fixed, or does it drift?</summary>
-      <p class="tc-answer">Fixed and deterministic: base + per-page rate, a 10%-per-extra-track
-        multiplier, rounded to the nearest 10. No quotes, no ranges — the estimator widget and this
-        page read from the same tier law, and the pins test they cannot drift.</p>
+      <summary>Why include negative controls in Tier 1 and Tier 2?</summary>
+      <p class="tc-answer">Positive-only suites hide degenerate judges that pass everything (p<sub>o</sub> = 1.000 with
+        kappa = 0.0). Adding independently labeled reject cases catches 100% false-accept gates immediately; see
+        <a href="golden-set-construction.html">CS 06: Golden Set Construction</a> for the worked 45-case construction.</p>
     </details>
 
     <details class="tc-faq">
-      <summary>What do I actually receive?</summary>
-      <p class="tc-answer">Every tier ends in a findings report with severity ratings and a
-        prioritized fix list. Production adds measured before/after metrics, a regression baseline
-        on up to 25 pages, and 30-day fix support. Retainer adds a living regression dashboard,
-        quarterly deep-dives, and an async support channel.</p>
+      <summary>How do I verify reproducibility offline with zero API keys?</summary>
+      <p class="tc-answer">Every MIT-licensed gate under <code>site/oss-tools/</code> and every harness in the
+        <a href="eval-reproduction-guide.html">reproduction guide</a> runs locally with stdlib Python and committed fixtures —
+        zero network calls, zero credentials, and deterministic exit codes. Browse the full CLI shelf in the
+        <a href="oss-tools-hub.html">MIT OSS Tools Hub</a>.</p>
     </details>
 
     <details class="tc-faq">
-      <summary>What if my site is bigger than the included pages?</summary>
-      <p class="tc-answer">Starter and Production bill $25 and $40 per page beyond scope; Retainer
-        includes 20 pages and bills $15 per additional page, per month. Pages are validated
-        1&ndash;200 by the estimator, so a 500-page site gets a scoped plan instead of a shock.</p>
+      <summary>How do sample size and variance affect Tier 2 and Tier 3 confidence bands?</summary>
+      <p class="tc-answer">Wilson 95% confidence half-widths narrow at 1 / sqrt(N): moving from N = 50 to N = 400 cuts
+        interval width roughly in half (~&plusmn;14 pp to ~&plusmn;5 pp near p = 0.5). Explore exact intervals in
+        <a href="pass-at-k-confidence-bands.html">pass@k confidence bands</a> and size token compute in the
+        <a href="eval-cost-estimator.html">eval-cost estimator</a>.</p>
     </details>
 
   </section>
 
   <div class="callout">
     <span class="callout-title">[!tip] Try it live</span>
-    <p>Estimate token and judge costs in the
+    <p>Model token and judge compute in the
       <a href="eval-cost-estimator.html">eval-cost estimator</a> — deterministic, offline, and
       zero-dependency. For runnable offline verification suites and MIT-licensed CLIs behind these
-      tiers, see the <a href="oss-tools-hub.html">MIT OSS Tools Hub</a> and the <a href="eval-reproduction-guide.html">reproduction guide</a>.</p>
+      depth tiers, see the <a href="oss-tools-hub.html">MIT OSS Tools Hub</a> and the
+      <a href="eval-reproduction-guide.html">reproduction guide</a>.</p>
   </div>
 
   <div class="backlinks" aria-label="Backlinks">
@@ -251,7 +262,7 @@
   </div>
 
   <footer>
-    <p>jonathonhendersonphd.com vault · Obsidian-style static page · zero external CDNs · inline CSS only · Wave 273 (2026-12-21).</p>
+    <p>jonathonhendersonphd.com vault · Obsidian-style static page · zero external CDNs · inline CSS only · Wave 273 (2026-12-21) · open-source benchmark depth tiers.</p>
   </footer>
 </main>
 </body>
