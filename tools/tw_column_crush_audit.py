@@ -83,13 +83,15 @@ SCHEMA = "mm2.tw_column_crush_audit/1"
 CRUSH_CH = 10.0
 
 # The W446 floor, cancelled for --baseline measurement. Kept in sync with
-# site/style.css by tests/test_tw_column_crush_audit.py — including the
-# `:not(.tw .tw table)` scope, because an out-of-scope cancel would silently
-# leave the real floor applied and the before/after delta would read as zero.
+# site/style.css by tests/test_tw_column_crush_audit.py. Wave 447 flattened
+# every doubled `.tw` wrapper (W416 N1: 62 -> 0), so the floor's original
+# `:not(.tw .tw table)` scope now matches nothing and was removed from both
+# files together — a cancel whose scope drifted from the live rule would
+# silently leave the floor applied and read the before/after delta as zero.
 BASELINE_CANCEL = (
     "@media screen and (max-width:640px){"
-    ".tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody td{min-width:0}"
-    ".tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody th{min-width:0}}"
+    ".tw table:has(thead th:nth-child(4)) tbody td{min-width:0}"
+    ".tw table:has(thead th:nth-child(4)) tbody th{min-width:0}}"
 )
 
 STYLE_LINK = re.compile(r'<link\b[^>]*href="(?:\.\./)?style\.css"')

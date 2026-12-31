@@ -1928,21 +1928,21 @@ kbd{font-family:var(--mono);font-size:12px;background:var(--panel2);color:var(--
    with the floors zeroed still exceeds its container) and no new page-level
    overflow. `tbody th` keeps the smaller 8em floor so the sticky pinned first
    column stays narrow while the data columns take the width.
-   `:not(.tw .tw table)` is load-bearing, not tidiness: 48 of the 118 gated
-   tables sit inside a doubled wrapper (.tw > .tw, e.g. index.html .oc-wrap).
-   The inner scrollport absorbs the overflow, so the OUTER .tw reports
-   scrollWidth == clientWidth while its table box is wide — the W404
-   forcedWide check reads that as content clipped by a forced-wide table.
-   Measured: with the floor applied to nested tables too, forcedWide goes
-   3 -> 17 and tests/test_readability_w404.py::test_390px_scroll_behaviour
-   fails on index.html, eval-pipeline-production.html and
-   golden-set-construction.html; excluding them holds forcedWide at the
-   pre-existing 3. Those nested tables stay crushed until the doubled
-   wrappers are flattened (queued: W560 already flags nested .tw).
+   `:not(.tw .tw table)` was load-bearing until Wave 447: 48 of the 118
+   gated tables sat inside a doubled wrapper (.tw > .tw, e.g. index.html
+   .oc-wrap). The inner scrollport absorbed the overflow, so the OUTER .tw
+   reported scrollWidth == clientWidth while its table box was wide — the
+   W404 forcedWide check read that as content clipped by a forced-wide
+   table, and flooring the nested tables took forcedWide 3 -> 17. Those
+   nested tables stayed crushed while the exclusion held. tools/
+   unwrap_nested_tw_w447.py flattened all 44 doubled wrappers (W416 gate
+   N1: 62 -> 0), so the exclusion now matches nothing and is gone: every
+   4+ column table in a `.tw` gets the floor, and the N1 law is what keeps
+   it that way.
    `screen` scope is deliberate: paper has no scrollbar, so a floor there
    would clip columns (measured at 794px print: identical row heights with
    and without these rules). */
 @media screen and (max-width:640px){
-  .tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody td{min-width:11em}
-  .tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody th{min-width:8em}
+  .tw table:has(thead th:nth-child(4)) tbody td{min-width:11em}
+  .tw table:has(thead th:nth-child(4)) tbody th{min-width:8em}
 }

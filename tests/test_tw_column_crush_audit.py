@@ -1,7 +1,7 @@
 """Wave 446 (mm2) — the cell-level column-crush audit and the floor it guards.
 
-The W446 stylesheet floor (`.tw table:has(thead th:nth-child(4)):not(.tw .tw
-table)` cell `min-width` inside `@media screen and (max-width:640px)`) exists because the
+The W446/W447 stylesheet floor (`.tw table:has(thead th:nth-child(4))` cell
+`min-width` inside `@media screen and (max-width:640px)`) exists because the
 table-level clamp `min(480px,100%)` collapses to the container on a phone: the
 wrapper stops scrolling and every column crushes instead. The failure is
 invisible to the incumbent audits — `mobile_viewport_overflow_audit.py` sees no
@@ -13,12 +13,12 @@ isolate each law in both directions, then against the real corpus to prove the
 floor is load-bearing: with it, zero gated crushed cells; with `--baseline`
 cancelling it, thousands.
 
-The `:not(.tw .tw table)` scope is part of the contract, not cosmetics: a
-doubled `.tw` wrapper already clips the wide table at the outer scrollport
-(outer scrollWidth == clientWidth while the inner port scrolls), which the
-incumbent W404 `forcedWide` law reads as content forced wide with no way to
-reach it. These tests pin both halves — the floor clears crush where it
-applies, and it stays out where applying it would break that law.
+The `:not(.tw .tw table)` scope was part of the wave-446 contract: a doubled
+`.tw` wrapper already clipped the wide table at the outer scrollport, and
+flooring through it turned that pair into an absorbed wrapper. Wave 447 then
+flattened every doubled wrapper on the site (62 N1 violations -> 0), so the
+guard lost its live subject and the shipped floor is unscoped. `FLOOR_SCOPED`
+keeps the legacy shape measured, not asserted in prose.
 """
 import importlib.util
 import json
@@ -34,13 +34,15 @@ mod = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(mod)
 
 FLOOR = ("@media screen and (max-width:640px){"
-         ".tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody td{min-width:11em}"
-         ".tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody th{min-width:8em}}")
-# The same floor WITHOUT the scope guard — the shape this wave rejected, kept
-# here so the hazard it creates is measured, not asserted in prose.
-FLOOR_BLANKET = ("@media screen and (max-width:640px){"
-                 ".tw table:has(thead th:nth-child(4)) tbody td{min-width:11em}"
-                 ".tw table:has(thead th:nth-child(4)) tbody th{min-width:8em}}")
+         ".tw table:has(thead th:nth-child(4)) tbody td{min-width:11em}"
+         ".tw table:has(thead th:nth-child(4)) tbody th{min-width:8em}}")
+# The wave-446 shape: the SAME floor WITH the old `:not(.tw .tw table)` scope
+# guard. Kept so the difference is measured, not asserted in prose — since
+# wave 447 flattened every doubled `.tw` wrapper on the site, the guard has no
+# live subject left, and the unscoped form is what style.css ships.
+FLOOR_SCOPED = ("@media screen and (max-width:640px){"
+                ".tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody td{min-width:11em}"
+                ".tw table:has(thead th:nth-child(4)):not(.tw .tw table) tbody th{min-width:8em}}")
 HEAD = ('<!doctype html><meta name="viewport" '
         'content="width=device-width,initial-scale=1">'
         '<style>body{margin:0;font-size:14px}'
@@ -154,25 +156,28 @@ def test_page_overflow_is_reported_but_never_gates(tmp_path):
     assert rep["summary"]["clean"] is True
 
 
-def test_floor_stays_out_of_doubled_wrappers(tmp_path):
-    """`.tw > .tw` tables are excluded: flooring them kills the outer scrollport."""
+def test_live_floor_covers_nested_wrapper_fixtures(tmp_path):
+    """Wave 447: the shipped floor is unscoped, so a synthetic doubled `.tw`
+    pair — the shape the site no longer carries — is floored and honestly
+    reported as absorbed (the table fits its own cell floor, so the outer port
+    stops scrolling). The legacy scoped floor still leaves the pair alone."""
     nested = f"<div class='tw oc-wrap'>{_table(4, 3, LONG)}</div>"
 
     t, v = _only(_run(_site(tmp_path, _page(nested)), "p.html"))
     assert t["nested"] is True and t["crushed"] == 4, t
     assert v["absorbed_wrappers"] == 0, v
 
-    scoped = _site(tmp_path / "b", _page(nested, FLOOR))
+    scoped = _site(tmp_path / "b", _page(nested, FLOOR_SCOPED))
     t2, v2 = _only(_run(scoped, "p.html"))
-    assert t2["crushed"] == 4, t2                        # untouched on purpose
+    assert t2["crushed"] == 4, t2                        # legacy guard: untouched
     assert v2["nested_tables"] == 1 and v2["gated_tables"] == 0, v2
     assert v2["nested_crushed_cells"] == t2["crushed"], v2
-    assert v2["gated_crushed_cells"] == 0, v2            # out of gate, not clean
+    assert v2["gated_crushed_cells"] == 0, v2
     assert v2["absorbed_wrappers"] == 0, v2
 
-    blanket = _site(tmp_path / "c", _page(nested, FLOOR_BLANKET))
+    blanket = _site(tmp_path / "c", _page(nested, FLOOR))
     t3, v3 = _only(_run(blanket, "p.html"))
-    assert t3["crushed"] == 0, t3                        # floor reached it
+    assert t3["crushed"] == 0, t3                        # live floor reaches it
     assert v3["absorbed_wrappers"] == 1, v3              # outer port can no longer scroll
 
 
@@ -201,13 +206,19 @@ def test_cli_exit_codes_and_deterministic_output(tmp_path):
 
 @pytest.mark.parametrize("baseline", [False, True])
 def test_live_corpus_floor_is_load_bearing(baseline):
-    """Real corpus: the floor is what removes the crush, and it adds no swipes."""
+    """Real corpus: the floor is what removes the crush, and it adds no swipes.
+
+    Wave 447 numbers: every doubled `.tw` wrapper is gone, so the audit sees
+    nested_tables == 0 and the whole 4+-column population is gated
+    (gated_tables == wide_tables == 100). Baseline = floor cancelled."""
     rep = mod.audit(viewports={"w375": (375, 800)}, baseline=baseline)
     v = rep["per_viewport"]["w375"]
     assert v["pages"] >= 60, v
-    assert v["wide_tables"] > 100 and v["gated_tables"] > 60, v
-    assert v["nested_tables"] > 30, v
+    assert v["wide_tables"] >= 100 and v["gated_tables"] >= 90, v
+    assert v["gated_tables"] == v["wide_tables"], v      # nothing escapes the gate
+    assert v["nested_tables"] == 0, v                    # W447 flattening holds
     assert v["artificial_scroll"] == 0, v
+    assert v["absorbed_wrappers"] == 0, v
     if baseline:
         assert v["gated_crushed_cells"] > 1000, v
         assert v["numeric_breaks"] > 300, v

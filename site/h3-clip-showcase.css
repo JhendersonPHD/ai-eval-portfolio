@@ -92,3 +92,12 @@
 .tw:focus-visible{outline:2px solid #7dd3fc;outline-offset:2px}
 .tw table{border-collapse:collapse;min-width:560px}
 .tw thead th{position:sticky;top:0;z-index:1;background:#0f1722}
+
+/* W447: this page ships .exec-summary markup but never linked style.css, so
+   the W1311 plain-language block rendered at full body width — 157-char
+   lines at 1280px, far past the 45–75ch readability measure (uxpin 2026,
+   WCAG 1.4.8 SC range). Same block as style.css:1704 with this page's own
+   tokens (#0f1722 panel / #223047 border, as used by .tw above). */
+.exec-summary{max-width:78ch;margin:24px auto;padding:16px 18px;border:1px solid #223047;border-radius:12px;background:#0f1722}
+.exec-summary h2{margin:0 0 8px;font-size:18px}
+.exec-summary p{margin:0 0 8px;line-height:1.6}
