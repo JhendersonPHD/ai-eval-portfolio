@@ -23,6 +23,9 @@ lists, non-dict attempts, and unknown error kinds raise ValueError.
 
 Rates are rounded to 4 decimals; empty input scores all-zero rates with
 total 0 (no division by zero). Deterministic: no clock, no randomness.
+
+Output contract: stdout carries ONLY aggregate metrics (no ``task_id``,
+no input paths); validation/IO errors go to stderr with exit 2.
 """
 from __future__ import annotations
 
@@ -177,7 +180,7 @@ def main(argv=None) -> int:
         episodes = DEMO_EPISODES if args.demo else load_episodes(json.loads(args.input.read_text()))
         result = score_episodes(episodes, max_attempts=args.max_attempts)
     except (OSError, json.JSONDecodeError, ValueError) as exc:
-        print(f"mcp_recovery_scorer: {exc}")
+        print(f"mcp_recovery_scorer: {exc}", file=sys.stderr)
         return 2
     if args.json:
         print(json.dumps(result, indent=2))

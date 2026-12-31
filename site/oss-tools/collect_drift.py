@@ -7,10 +7,15 @@ Runs a collect command exactly once, parses the trailing
 
 Usage: python3 collect_drift.py --collect-cmd "<pytest --collect-only -q>"
        --docs <file>... [--json]
-Exit 0 = all stamped == live, 1 = any drift, 2 = collect unparseable.
+Exit 0 = all stamped == live, 1 = any drift, 2 = collect unparseable,
+collect command unrunnable, or a doc unreadable (message on stderr).
 MIT, stdlib only.
 """
-import argparse, json, re, subprocess, sys
+import argparse
+import json
+import re
+import subprocess
+import sys
 from pathlib import Path
 
 FOOTNOTE = re.compile(r"(\d[\d,]*)\s+in\s+tests/\s*\+\s*(\d[\d,]*)\s+in\s+(\S+)")
@@ -22,7 +27,10 @@ def parse_count(s):
 
 
 def run_collect(cmd, timeout=180):
-    r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    try:
+        r = subprocess.run(cmd, shell=True, capture_output=True, text=True, timeout=timeout)
+    except (OSError, subprocess.SubprocessError):
+        return None
     m = COLLECTED.search(r.stdout + r.stderr)
     return parse_count(m.group(1)) if m else None
 
@@ -30,7 +38,11 @@ def run_collect(cmd, timeout=180):
 def check_docs(docs, live):
     out = []
     for doc in docs:
-        t = Path(doc).read_text(errors="ignore")
+        try:
+            t = Path(doc).read_text(errors="ignore")
+        except OSError as exc:
+            raise ValueError(
+                f"doc unreadable: {Path(doc).name} ({exc.strerror})") from None
         for m in FOOTNOTE.finditer(t):
             stamped, suite_n, suite = parse_count(m.group(1)), parse_count(m.group(2)), m.group(3)
             out.append({"file": doc, "stamped": stamped, "suite_stamped": suite_n,
@@ -48,7 +60,11 @@ def main(argv=None):
     if live is None:
         print("collect output unparseable: no 'N tests collected' line", file=sys.stderr)
         return 2
-    rows = check_docs(args.docs, live)
+    try:
+        rows = check_docs(args.docs, live)
+    except ValueError as exc:
+        print(f"collect-drift: error: {exc}", file=sys.stderr)
+        return 2
     if args.json:
         print(json.dumps({"live": live, "rows": rows}, indent=2))
     else:
