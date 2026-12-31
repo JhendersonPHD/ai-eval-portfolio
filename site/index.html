@@ -116,7 +116,7 @@ d.setAttribute('data-theme',t);}catch(e){d.setAttribute('data-theme','dark');}})
 <main id="main" tabindex="-1">
 <div id="audit-90s" class="audit90 audit90-compact" role="region" aria-label="Audit Me in 90 Seconds CLI Verification"><div class="audit90-head"><div><span class="audit90-k">Audit Me in 90 Seconds &middot; Public Workload &middot; Zero-Key CLI</span><strong class="audit90-t">3 Commands: Recompute 14 Reproduced Harnesses, 498 Tests &amp; Leak Scan</strong></div><div class="audit90-acts"><button type="button" class="btn p audit90-copy" id="audit-90s-copy-all" data-copy-cmd="python3 run_all_benchmarks.py --summary&#10;pytest -q &amp;&amp; pytest -q matcher-bench/tests&#10;python3 ../build/preflight_publish_audit.py --dry-run" data-copy-label="all 3 verification commands">Copy All 3 Commands</button><span id="audit-90s-status" class="audit90-status" role="status" aria-live="polite"></span></div></div><pre class="audit90-cmd"><code>python3 run_all_benchmarks.py --summary
 pytest -q &amp;&amp; pytest -q matcher-bench/tests
-python3 ../build/preflight_publish_audit.py --dry-run</code></pre><div class="audit90-out">0:00&ndash;1:30 &middot; Expect: <code>SUMMARY: 5 not-reproducible &middot; 14 reproduced</code> &middot; <code>498 passed (0 failed, 0 network calls)</code> &middot; <code>PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)</code>.</div><p class="audit90-note">Footnote: 498 is the pinned offline-check subset verified 2026-12-31; bare <code>pytest -q</code> collects more (6,592 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,597 total &mdash; re-run the 3 commands to re-verify; third command runs from ai-eval-portfolio/ (script lives in ../build/). All counts above are scoped to the tests/ suite (plus matcher-bench/tests); the second command's bare <code>pytest -q</code>, run unscoped from the repository root, also collects root-level and experiment suites, so it prints a larger number than the counts disclosed here.</p></div>
+python3 ../build/preflight_publish_audit.py --dry-run</code></pre><div class="audit90-out">0:00&ndash;1:30 &middot; Expect: <code>SUMMARY: 5 not-reproducible &middot; 14 reproduced</code> &middot; <code>498 passed (0 failed, 0 network calls)</code> &middot; <code>PREFLIGHT AUDIT: findings listed (exit 1 = scrub needed)</code>.</div><p class="audit90-note">Footnote: 498 is the pinned offline-check subset verified 2026-12-31; bare <code>pytest -q</code> collects more (6,790 in tests/ + 5 in matcher-bench/tests, measured 2026-12-31) = 6,795 total &mdash; re-run the 3 commands to re-verify; third command runs from ai-eval-portfolio/ (script lives in ../build/). All counts above are scoped to the tests/ suite (plus matcher-bench/tests); the second command's bare <code>pytest -q</code>, run unscoped from the repository root, also collects root-level and experiment suites, so it prints a larger number than the counts disclosed here.</p></div>
 
 <section id="demo">
   <div class="wrap">
@@ -1337,7 +1337,7 @@ with every study’s detail is on its own page:
       <button type="button" class="oc-pill" data-group="verdict" data-value="blocked_hygiene" aria-pressed="false">Hygiene-blocked</button>
     </div>
     <p class="oc-count" id="oc-count" aria-live="polite">Showing 5 of 5 tools</p>
-    <div class="tw oc-wrap" tabindex="0" role="region" aria-label="OSS evaluation suite comparison table, scrollable"><div class="tw" tabindex="0" role="region" aria-label="Table, scroll horizontally on small screens"><table class="oc-table"><caption>OSS Evaluation Suite — Comparison Matrix</caption>
+    <div class="tw oc-wrap" tabindex="0" role="region" aria-label="OSS evaluation suite comparison table, scrollable"><table class="oc-table"><caption>OSS Evaluation Suite — Comparison Matrix</caption>
         <thead>
           <tr><th scope="col">Tool</th><th scope="col">Version</th><th scope="col">Capability</th><th scope="col">What it measures</th><th scope="col">Launch verdict</th><th scope="col">Tests (pytest)</th><th scope="col">Hygiene scan</th></tr>
         </thead>
@@ -1348,7 +1348,7 @@ with every study’s detail is on its own page:
           <tr data-cat="world-model" data-verdict="launch_ready"><th scope="row">jepa-occlusion-probe</th><td>0.1.0</td><td>World model</td><td>JEPA latent-prediction occlusion probe (pixels-vs-latent bakeoff, CS 27)</td><td><span class="oc-v" data-v="launch_ready">launch_ready</span></td><td>46 passed / 0 failed</td><td>0 L2 refs, 0 secrets, 0 RFC1918</td></tr>
           <tr data-cat="video" data-verdict="launch_ready"><th scope="row">h3-video-eval <a href="h3-clip-showcase.html">clip showcase &rarr;</a></th><td>0.1.0</td><td>Video</td><td>H3 clip quality eval: codec, hook timing, payoff placement</td><td><span class="oc-v" data-v="launch_ready">launch_ready</span></td><td>72 passed / 0 failed</td><td>0 L2 refs, 0 secrets, 0 RFC1918</td></tr>
         </tbody>
-      </table></div></div> </div>
+      </table></div> </div>
     <p class="oc-sub">The full eight-package shelf — including agent-zombie-trace, kv-slo-bench and rag-injection-fuzz — lives on the hub: <a href="oss-tools-hub.html">open the OSS Tools Hub →</a> · <a href="oss-tools-hub.html#suite-launcher">8-tool architecture &amp; demo launcher →</a></p>
   </div>
 <script>
