@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Slice Error Lab — Confusion-Matrix Metrics | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Interactive zero-CDN slice error analysis lab: accuracy, precision, recall, specificity, F1 and balanced accuracy from confusion counts, charted, with reproducible oss-tools command snippets.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/slice-error-lab.html">
+<meta property="og:title" content="Slice Error Lab — Confusion-Matrix Metrics">
+<meta property="og:description" content="Interactive zero-CDN slice error analysis lab with reproducible command snippets.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/slice-error-lab.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Slice Error Lab — Confusion-Matrix Metrics">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="slice-error-lab.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Slice Error Lab","url":"https://jonathonhendersonphd.com/slice-error-lab.html","description":"Interactive zero-CDN slice error analysis lab with reproducible command snippets.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="sel-skip" href="#sel-main">Skip to lab</a>
+<div class="sel-wrap">
+  <nav class="sel-nav" aria-label="Slice Error Lab navigation">
+    <a href="index.html">&larr; Portfolio</a>
+    <a href="benchmark-card-lab.html">Benchmark Card Lab</a>
+    <a href="agent-eval-forensics-lab.html">Forensics Lab</a>
+    <a href="proof-matrix.html">Proof Matrix</a>
+    <span class="sel-pill">zero CDN &middot; stdlib parity</span>
+  </nav>
+  <header class="sel-hero">
+    <p class="sel-kicker">Interactive Lab &middot; Slice Error Analysis</p>
+    <h1>Slice Error Lab</h1>
+    <p class="sel-lede">Enter confusion counts for one evaluation slice and compute <strong>accuracy, precision, recall, specificity, F1</strong> and <strong>balanced accuracy</strong> in the browser, see them charted, and copy the exact <code>oss-tools</code> command that reproduces the same numbers offline. Same formulas as <code>tools/slice_error_metrics.py</code> and <code>site/oss-tools/confusion_matrix_gate.py</code> &mdash; no network, no keys.</p>
+  </header>
+  <main id="sel-main" tabindex="-1">
+    <section aria-labelledby="sel-calc">
+      <h2 id="sel-calc">Calculator</h2>
+      <form id="sel-form">
+        <label for="sel-tp">True positives (TP)</label>
+        <input id="sel-tp" name="tp" type="number" min="0" step="1" value="90" required>
+        <label for="sel-fp">False positives (FP)</label>
+        <input id="sel-fp" name="fp" type="number" min="0" step="1" value="5" required>
+        <label for="sel-tn">True negatives (TN)</label>
+        <input id="sel-tn" name="tn" type="number" min="0" step="1" value="90" required>
+        <label for="sel-fn">False negatives (FN)</label>
+        <input id="sel-fn" name="fn" type="number" min="0" step="1" value="5" required>
+        <button type="submit">Compute slice metrics</button>
+      </form>
+      <p id="sel-error" role="alert"></p>
+      <h3>Worked examples</h3>
+      <p>Synthetic counts only &mdash; load one to see how a starved slice moves the metrics.</p>
+      <button type="button" data-example="0">Clean slice (90/5/90/5)</button>
+      <button type="button" data-example="1">Recall-starved slice (40/5/90/35)</button>
+      <button type="button" data-example="2">Precision-starved slice (40/35/90/5)</button>
+    </section>
+    <section aria-labelledby="sel-results">
+      <h2 id="sel-results">Results</h2>
+      <p>Total evaluated: <strong id="sel-total">—</strong></p>
+      <table>
+        <thead><tr><th scope="col">Metric</th><th scope="col">Value</th></tr></thead>
+        <tbody id="sel-results-body"></tbody>
+      </table>
+      <svg id="sel-chart" viewBox="0 0 560 260" width="560" height="260" role="img" aria-label="Bar chart of slice metrics"></svg>
+      <h3>Reproduce offline</h3>
+      <pre><code id="sel-snippet">Submit counts to generate the command.</code></pre>
+    </section>
+  </main>
+</div>
+<script src="slice-error-lab.js"></script>
+</body>
+</html>
