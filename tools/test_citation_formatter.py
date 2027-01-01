@@ -48,7 +48,7 @@ def test_format_entries_sorted_and_missing_title():
                              {"authors": ["No Title"], "year": 2024}])
     assert result["keys"] == sorted(result["keys"])
     assert result["missing_title"] == ["title2024"]
-    assert result["bibtex"].index("zebra") > result["bibtex"].index("notitle") or True
+    assert result["bibtex"].index("zebra") > result["bibtex"].index("title2024")
     assert result["bibtex"].startswith("@misc{alpha2025zebra")
 
 
