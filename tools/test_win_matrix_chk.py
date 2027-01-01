@@ -1,5 +1,6 @@
 import json, subprocess, sys
 from pathlib import Path
+import pytest
 from tools.win_matrix_chk import audit, ingest
 
 CLI = Path(__file__).with_name("win_matrix_chk.py")
