@@ -31,9 +31,10 @@ def test_orphan_last_row():
 
 def test_span_packing():
     cards = [{"id": "wide", "title": "Wide", "span": 2},
-             {"id": "a", "title": "A"}, {"id": "b", "title": "B"}, {"id": "c", "title": "C"}]
+             {"id": "a", "title": "A"}, {"id": "b", "title": "B"},
+             {"id": "c", "title": "C"}, {"id": "d", "title": "D"}]
     rows, _ = audit_grids({"columns": 3, "cards": cards})
-    assert rows[0]["ok"] and rows[0]["rows"] == [["wide", "a"], ["b", "c"]]
+    assert rows[0]["ok"] and rows[0]["rows"] == [["wide", "a"], ["b", "c", "d"]]
     rows, _ = audit_grids({"columns": 2, "cards": [
         {"id": "w1", "title": "W1", "span": 2}, {"id": "w2", "title": "W2", "span": 2}]})
     assert rows[0]["ok"] and rows[0]["rows"] == [["w1"], ["w2"]]
