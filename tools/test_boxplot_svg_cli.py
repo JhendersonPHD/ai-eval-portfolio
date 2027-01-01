@@ -379,6 +379,11 @@ def test_census_encode_deterministic():
     cen = B.census_payload(series, title, [0.0, 1.0], 1.5)
     assert B.census_encode(cen) == B.census_encode(cen)
     assert len(B.census_sha(cen)) == 16
+    # census_sha is a digest, not a base64 prefix: every small gzip payload
+    # shares its first 16 chars, so a prefix would make --check vacuous
+    assert not B.census_sha(cen).startswith("H4sI")
+    other = B.census_payload(*_demo_series()[:1], "other title", [0.0, 1.0], 1.5)
+    assert B.census_sha(cen) != B.census_sha(other)
 
 
 def test_svg_carries_extractable_census():

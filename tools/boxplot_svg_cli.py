@@ -51,6 +51,7 @@ from __future__ import annotations
 import argparse
 import base64
 import gzip
+import hashlib
 import io
 import json
 import math
@@ -531,7 +532,9 @@ def census_decode(tag: str) -> dict | None:
 
 
 def census_sha(payload: dict) -> str:
-    return census_encode(payload)[:16]
+    # digest of the encoded census, not a prefix of it: the gzip header makes
+    # the first 16 base64 chars identical across every small payload
+    return hashlib.sha256(census_encode(payload).encode("ascii")).hexdigest()[:16]
 
 
 # ------------------------------------------------------------- protection ---
