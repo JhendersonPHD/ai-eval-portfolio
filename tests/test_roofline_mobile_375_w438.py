@@ -3,7 +3,8 @@ import re
 from pathlib import Path
 
 import pytest
-from playwright.sync_api import sync_playwright
+pytest.importorskip("playwright")
+from playwright.sync_api import sync_playwright  # noqa: E402
 
 HERE = Path(__file__).resolve().parent.parent  # ai-eval-portfolio/
 HTML = HERE / "site" / "llm-serving-roofline-lab.html"

@@ -61,6 +61,7 @@ def extract(text):
         "footnote": {
             "tests_collected": int(m_count[0].replace(",", "")),
             "matcher_bench_collected": int(m_count[1]),
+            "total_collected": int(m_count[0].replace(",", "")) + int(m_count[1]),
             "measured_date": m_count[2],
         },
         "pinned_subset": {
