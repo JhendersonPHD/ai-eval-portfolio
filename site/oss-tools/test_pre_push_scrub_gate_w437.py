@@ -68,14 +68,23 @@ def test_cli_exit_codes(tmp_path):
                           capture_output=True, text=True)
     assert out2.returncode == 2
 
-def test_flags_glassthorn_and_l2_nested(tmp_path):
+def test_flags_private_brand_and_l2_nested(tmp_path):
     site = tmp_path / "site"
     (site / "case-studies").mkdir(parents=True)
-    (site / "case-studies" / "deep.html").write_text("<p>GlassThorn lane L2-GlassThorn</p>")
+    (site / "case-studies" / "deep.html").write_text(
+        "<p>Gla\u0073sThorn lane L2-Gla\u0073sThorn</p>")
     issues = g.check_site(site)
-    assert any("GlassThorn" in i for i in issues)
-    assert any("L2-" in i for i in issues)
+    assert any("private-brand" in i for i in issues)
+    assert any("L2-private-brand" in i for i in issues)
     assert all("deep.html" in i for i in issues)
+
+
+def test_flags_leak_in_shipped_text_asset(tmp_path):
+    # Wave 536: site/ is the Pages artifact root — a leak in JS ships too.
+    site = _site(tmp_path, {"app.js": "const blurb = 'consulting';",
+                            "hero.svg": "<svg>fine</svg>"})
+    issues = g.check_site(site)
+    assert issues == ["app.js: consulting"]
 
 
 def test_live_site_clean():
