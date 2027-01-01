@@ -68,6 +68,15 @@ def test_cli_exit_codes(tmp_path):
                           capture_output=True, text=True)
     assert out2.returncode == 2
 
+def test_flags_glassthorn_and_l2_nested(tmp_path):
+    site = tmp_path / "site"
+    (site / "case-studies").mkdir(parents=True)
+    (site / "case-studies" / "deep.html").write_text("<p>GlassThorn lane L2-GlassThorn</p>")
+    issues = g.check_site(site)
+    assert any("GlassThorn" in i for i in issues)
+    assert any("L2-" in i for i in issues)
+    assert all("deep.html" in i for i in issues)
+
 
 def test_live_site_clean():
     site = HERE.parent  # site/

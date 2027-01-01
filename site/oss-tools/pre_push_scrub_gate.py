@@ -19,6 +19,8 @@ from pathlib import Path
 # (pattern, label) — matched case-insensitively except PrivateLaneBrand.
 _PATTERNS = [
     (re.compile(r"PrivateLaneBrand"), "private-lane-brand"),
+    (re.compile(r"GlassThorn", re.IGNORECASE), "GlassThorn"),
+    (re.compile(r"L2[-/]GlassThorn", re.IGNORECASE), "L2-GlassThorn"),
     (re.compile(r"consulting", re.IGNORECASE), "consulting"),
     (re.compile(r'href="[^"]*audit[^"]*\.html"', re.IGNORECASE), "audit*.html link"),
     (re.compile(r"\bSOW\b"), "SOW"),
@@ -33,7 +35,7 @@ def check_site(site: Path) -> list[str]:
     issues: list[str] = []
     if not site.is_dir():
         raise ValueError("site directory could not be read")
-    for html in sorted(site.glob("*.html")):
+    for html in sorted(site.rglob("*.html")):
         try:
             text = html.read_text(encoding="utf-8", errors="replace")
         except OSError:
