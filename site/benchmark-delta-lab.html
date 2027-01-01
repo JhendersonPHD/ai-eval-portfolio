@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Benchmark Delta Lab — run-to-run score &amp; rank deltas | Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Interactive zero-CDN lab comparing two eval runs: relative score improvements, rank deltas, and a reproducible benchmark_delta_lab.py command.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/benchmark-delta-lab.html">
+<meta property="og:title" content="Benchmark Delta Lab — run-to-run score &amp; rank deltas">
+<meta property="og:description" content="Paste two eval runs, see relative improvements and rank deltas charted, and copy the exact offline command that reproduces them.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/benchmark-delta-lab.html">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="Benchmark Delta Lab">
+<meta name="theme-color" content="#07090e">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="benchmark-delta-lab.css">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"Benchmark Delta Lab","url":"https://jonathonhendersonphd.com/benchmark-delta-lab.html","description":"Interactive zero-CDN lab comparing two eval runs: relative score improvements, rank deltas, and a reproducible benchmark_delta_lab.py command.","applicationCategory":"DeveloperApplication","operatingSystem":"Any","isAccessibleForFree":true,"author":{"@type":"Person","name":"Jonathon Henderson","url":"https://jonathonhendersonphd.com/"}}</script>
+</head>
+<body>
+<a class="bdl-skip" href="#bdl-main">Skip to lab</a>
+<div class="bdl-wrap">
+  <nav class="bdl-nav" aria-label="Benchmark Delta Lab navigation">
+    <a href="index.html">&larr; Portfolio</a>
+    <a href="benchmark-card-lab.html">Benchmark Card Lab</a>
+    <a href="benchmark-playgrounds.html">Benchmark Playgrounds</a>
+    <span class="bdl-pill">zero CDN &middot; stdlib parity</span>
+  </nav>
+  <header class="bdl-hero">
+    <p class="bdl-kicker">Interactive Lab &middot; Reproducible Benchmark Cards</p>
+    <h1>Benchmark Delta Lab</h1>
+    <p class="bdl-lede">Paste a baseline eval run and a current run as JSON. The lab computes <strong>relative score improvements</strong> and <strong>rank deltas</strong> per benchmark (rank 1 = best, per-benchmark direction), charts them, and shows the exact <code>benchmark_delta_lab.py</code> command that reproduces the table offline. Same formulas as <code>benchmark_table_sort.py</code> — no network, no keys.</p>
+    <ul class="bdl-stats" aria-label="Grounded benchmark delta facts">
+      <li><strong>2 runs</strong><span>baseline vs current, union of benchmarks</span></li>
+      <li><strong>0 network calls</strong><span>pure client-side JSON parsing</span></li>
+      <li><strong>stdlib only</strong><span>Python parity in benchmark_delta_lab.py</span></li>
+      <li><strong>rank 1 = best</strong><span>competition ranking, ties share a rank</span></li>
+    </ul>
+  </header>
+  <main id="bdl-main" tabindex="-1">
+    <section aria-labelledby="bdl-calc">
+      <h2 id="bdl-calc">Compare two runs</h2>
+      <label for="bdl-baseline">Baseline run JSON</label>
+      <textarea id="bdl-baseline" rows="8" spellcheck="false">{"run_id": "v1", "scores": {"accuracy": 0.80, "latency_ms": 200.0, "recall": 0.60, "legacy": 0.50}}</textarea>
+      <label for="bdl-current">Current run JSON</label>
+      <textarea id="bdl-current" rows="8" spellcheck="false">{"run_id": "v2", "scores": {"accuracy": 0.84, "latency_ms": 180.0, "recall": 0.60, "newbench": 0.90}}</textarea>
+      <label for="bdl-lower">Lower-is-better benchmarks (comma-separated)</label>
+      <input id="bdl-lower" type="text" value="latency_ms">
+      <button type="button" id="bdl-run">Compare runs</button>
+      <p id="bdl-result" role="status" aria-live="polite"></p>
+      <div id="bdl-table"></div>
+      <div id="bdl-chart"></div>
+      <h3>Reproduce it offline</h3>
+      <pre id="bdl-snippet" tabindex="0"></pre>
+      <button type="button" id="bdl-copy">Copy command</button>
+    </section>
+    <section aria-labelledby="bdl-how">
+      <h2 id="bdl-how">How the numbers work</h2>
+      <p>Relative improvement is direction-aware: for higher-is-better metrics it is <code>(current &minus; baseline) / |baseline|</code>; for lower-is-better metrics (e.g. latency) the sign flips, so a drop is positive. A zero baseline has no relative change. Ranks are computed within each run against the other benchmarks in that run, using each benchmark's own direction; <code>rank_delta = baseline_rank &minus; current_rank</code>, so positive means the benchmark moved up. Benchmarks in only one run are reported as <code>new</code> or <code>dropped</code>.</p>
+      <p>Python parity: <code>benchmark_delta_lab.py</code> (stdlib only, deterministic). Tests: <code>tests/test_benchmark_delta_lab.py</code>.</p>
+    </section>
+  </main>
+</div>
+<script src="benchmark-delta-lab.js"></script>
+</body>
+</html>
