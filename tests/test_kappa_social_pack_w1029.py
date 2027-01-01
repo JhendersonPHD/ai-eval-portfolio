@@ -1,8 +1,11 @@
 import importlib.util, json, subprocess, sys
 from pathlib import Path
+import pytest
 
 ROOT = Path(__file__).resolve().parents[1]
 PACKS = ROOT.parent / "content-packs"
+if not (PACKS / "verify_kappa_social_pack.py").is_file():
+    pytest.skip("requires sibling l3-portfolio/content-packs (standalone CI checkout)", allow_module_level=True)
 SPEC = importlib.util.spec_from_file_location(
     "ksp", PACKS / "verify_kappa_social_pack.py")
 ksp = importlib.util.module_from_spec(SPEC); SPEC.loader.exec_module(ksp)

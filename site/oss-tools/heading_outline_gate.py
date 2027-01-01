@@ -91,7 +91,7 @@ def main(argv=None) -> int:
             return 2
     ok = all(r["passes"] for r in results.values())
     if args.as_json:
-        print(json.dumps({"passes": ok, "files": results}, indent=2, sort_keys=True))
+        print(json.dumps({"passes": ok, "files": results}, indent=2, sort_keys=True, allow_nan=False))
     else:
         for name, r in results.items():
             print(("PASS " if r["passes"] else "FAIL ") + name)
