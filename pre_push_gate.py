@@ -7,8 +7,9 @@ per finding, so callers can gate a push without touching the filesystem.
 
 Laws (case-insensitive unless noted): ``consulting`` word, standalone
 ``SOW``, ``href="...audit...html"`` links, ``audit*.html`` page names,
-``GlassThorn`` / ``glass-thorn``, ``L2`` lane references (``L2-``,
-``L2/``, or ``lane 2``), and ``PrivateLaneBrand`` (case-sensitive, the
+``GlassThorn`` / ``glass-thorn``, ``L2`` lane references (``L2-GlassThorn``
+or ``lane 2`` only — bare ``L2/L3`` air-gap prose and ``L1-L2`` gate codes
+are not leaks), and ``PrivateLaneBrand`` (case-sensitive, the
 private lane brand). ``allowlist`` maps a page name to a set of kinds
 that are legitimate prose there; default allows ``sow`` in
 ``phd-grant-eval-crosswalk.html`` (SOW = scope-of-work there).
@@ -27,7 +28,7 @@ _PATTERNS = [
     ("sow", re.compile(r"\bSOW\b")),
     ("audit_link", re.compile(r'href="[^"]*audit[^"]*\.html"', re.IGNORECASE)),
     ("glassthorn", re.compile(r"glass[- ]?thorn", re.IGNORECASE)),
-    ("l2_ref", re.compile(r"\bL2[-/]\w+|\blane 2\b", re.IGNORECASE)),
+    ("l2_ref", re.compile(r"\bL2[-/]GlassThorn|\blane 2\b", re.IGNORECASE)),
     ("private_lane", re.compile(r"PrivateLaneBrand")),
 ]
 

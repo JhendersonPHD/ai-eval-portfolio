@@ -53,3 +53,14 @@ def test_validation_and_sorting():
     out = check_pre_push({"b.html": "<p>consulting</p>",
                           "a.html": "<p>GlassThorn</p>"})
     assert [f["page"] for f in out["findings"]] == ["a.html", "b.html"]
+
+def test_l2_ref_false_positives_are_clean():
+    # Wave 608: live pages use "L2/L3 air-gap", "L1/L2/L3/L4" and "L1-L2"
+    # gate codes — none of these are L2 lane leaks.
+    for prose in ("strict L2/L3 air-gap", "L1/L2/L3/L4 lazy",
+                  "W198 F1-F4/C1-C2/L1-L2/A1", "L2/L3"):
+        assert check_pre_push({"x.html": f"<p>{prose}</p>"})["ok"], prose
+    # The real leak forms still fire.
+    assert check_pre_push({"x.html": "<p>L2-GlassThorn</p>"})["counts"] == {
+        "glassthorn": 1, "l2_ref": 1}
+    assert check_pre_push({"x.html": "<p>L2/GlassThorn</p>"})["counts"]["l2_ref"] == 1
