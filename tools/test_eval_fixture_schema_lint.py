@@ -144,6 +144,40 @@ def test_partial_sample_size_coverage_is_advisory():
     assert "A1" in laws(record)
 
 
+def test_empty_histogram_bin_is_data_not_a_malformed_count():
+    # reliability_overlay_example.json ships bins with n: 0 — an empty bin is a
+    # measured result, not a malformed sample size.
+    record = lint_document({
+        "seed": 1,
+        "n": 240,
+        "bin_records": [
+            {"index": 0, "lower": 0.0, "upper": 0.1, "n": 0, "accuracy": 0.0},
+            {"index": 1, "lower": 0.1, "upper": 0.2, "n": 19, "accuracy": 0.0},
+        ],
+    })
+    assert "E4" not in laws(record)
+    assert record["findings"] == []
+
+
+def test_zero_count_outside_a_bin_stays_malformed():
+    record = lint_document({"seed": 1, "runs": [{"pass_rate": 0.5, "n": 0}]})
+    assert "E4" in laws(record)
+
+
+def test_negative_count_inside_a_bin_stays_malformed():
+    record = lint_document({
+        "seed": 1,
+        "n": 240,
+        "bin_records": [{"index": 0, "lower": 0.0, "upper": 0.1, "n": -3, "accuracy": 0.0}],
+    })
+    assert "E4" in laws(record)
+
+
+def test_bin_without_declared_geometry_does_not_excuse_a_zero_count():
+    record = lint_document({"seed": 1, "n": 240, "bin_records": [{"index": 0, "n": 0, "accuracy": 0.0}]})
+    assert "E4" in laws(record)
+
+
 # --- JSONL --------------------------------------------------------------
 
 

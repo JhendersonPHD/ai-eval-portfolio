@@ -34,7 +34,10 @@ Laws (schema ``l3-portfolio/eval-fixture-schema-lint/v1``):
   E4 ``malformed_value``      a seed key holds bool / float / negative int /
                               empty string / null; a count key holds a
                               non-positive int, a non-integer float, a
-                              string or a bool.
+                              string or a bool. A count of 0 inside a
+                              histogram bin (numeric ``lower`` and
+                              ``upper``) is an empty bin — data, not a
+                              malformed n.
   A1 ``sample_size_partial``  counts exist, but at least one metric-bearing
                               container declares none of its own.
   A2 ``unit_by_prose``        the unit is recoverable only from a sibling
@@ -162,6 +165,21 @@ def _valid_count(value):
     return isinstance(value, int) and not isinstance(value, bool) and value > 0
 
 
+def _empty_bin_count(container):
+    """Return True when ``container`` is a histogram bin whose ``n`` may be 0.
+
+    An empty bin is measured data, not a malformed sample size:
+    reliability_overlay_example.json ships bins with ``n: 0`` and
+    ``direction: "empty"``. A bin is recognised by declared interval geometry
+    (numeric ``lower`` and ``upper``); a count of 0 anywhere else, or a
+    negative count inside a bin, stays E4.
+    """
+    if not isinstance(container, dict):
+        return False
+    low, high = container.get("lower"), container.get("upper")
+    return _is_number(low) and _is_number(high) and low < high
+
+
 def _prose_unit(container):
     """Return the prose field text that names a unit, or None."""
     if not isinstance(container, dict):
@@ -258,9 +276,13 @@ def _scan(documents):
     if not counts:
         findings.append(_finding("E3", "sample_size", "no sample-count-like key anywhere in the fixture"))
     else:
-        for kl, value, _container in counts:
-            if not _valid_count(value):
-                findings.append(_finding("E4", kl, f"count must be a positive integer, got {value!r}"))
+        for kl, value, container in counts:
+            if _valid_count(value):
+                continue
+            if value == 0 and isinstance(value, int) and not isinstance(value, bool) \
+                    and _empty_bin_count(container):
+                continue  # an empty histogram bin is data, not a malformed n
+            findings.append(_finding("E4", kl, f"count must be a positive integer, got {value!r}"))
         uncovered = sorted({
             ".".join(path[:-1]) or "<root>"
             for path, _kl, _value, container in metrics
