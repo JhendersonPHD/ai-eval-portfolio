@@ -34,6 +34,21 @@
     return 1 - comb(n - numSuccesses, k) / comb(n, k);
   }
 
+  function deltaCi(correct1, total1, correct2, total2, z) {
+    z = z || 1.96;
+    var a1 = wilsonCi(correct1, total1, z);
+    var a2 = wilsonCi(correct2, total2, z);
+    var diff = a1.proportion - a2.proportion;
+    var lower = diff - Math.sqrt(Math.pow(a1.proportion - a1.lower, 2) +
+                                 Math.pow(a2.upper - a2.proportion, 2));
+    var upper = diff + Math.sqrt(Math.pow(a1.upper - a1.proportion, 2) +
+                                 Math.pow(a2.proportion - a2.lower, 2));
+    return { correct1: correct1, total1: total1, correct2: correct2,
+             total2: total2, difference: diff, z: z,
+             lower: Math.max(-1, lower), upper: Math.min(1, upper),
+             significant: lower > 0 };
+  }
+
   function commandSnippet(kind, v) {
     if (kind === "wilson") {
       return "printf '{\"correct\": " + v.correct + ", \"total\": " + v.total + "}\\n' > /tmp/wilson-input.json\n" +
@@ -41,6 +56,12 @@
     }
     return "printf '{\"problems\": [{\"n\": " + v.n + ", \"c\": " + v.successes + "}]}' > /tmp/pass-at-k-input.json\n" +
            "python3 site/oss-tools/pass_at_k_gate.py --input /tmp/pass-at-k-input.json --k " + v.k;
+    if (kind === "delta") {
+      return "printf '{\"correct1\": " + v.correct1 + ", \"total1\": " + v.total1 +
+             ", \"correct2\": " + v.correct2 + ", \"total2\": " + v.total2 +
+             "}\\n' > /tmp/delta-input.json\n" +
+             "python3 tools/benchmark_card_lab.py --delta /tmp/delta-input.json";
+    }
   }
 
   function fmt(x) { return (x * 100).toFixed(2) + "%"; }
@@ -168,6 +189,48 @@
     );
   }
 
+  function renderDeltaChart(container, result) {
+    var NS = "http://www.w3.org/2000/svg";
+    var svg = document.createElementNS(NS, "svg");
+    svg.setAttribute("viewBox", "0 0 560 96");
+    svg.setAttribute("role", "img");
+    var x = function (v) { return 40 + (v + 1) * 240; }; // [-1, 1] -> [40, 520]
+    svg.setAttribute("aria-label", "Difference bullet chart: " +
+      (result.difference * 100).toFixed(2) + "%, 95% CI " +
+      (result.lower * 100).toFixed(2) + "% to " + (result.upper * 100).toFixed(2) + "%");
+    var bg = document.createElementNS(NS, "rect");
+    bg.setAttribute("x", 40); bg.setAttribute("width", 480);
+    bg.setAttribute("y", 28); bg.setAttribute("height", 22); bg.setAttribute("fill", "#232a3a");
+    svg.appendChild(bg);
+    var bar = document.createElementNS(NS, "rect");
+    bar.setAttribute("x", x(result.lower));
+    bar.setAttribute("width", Math.max(2, x(result.upper) - x(result.lower)));
+    bar.setAttribute("y", 28); bar.setAttribute("height", 22); bar.setAttribute("fill", "#3ad6f2");
+    svg.appendChild(bar);
+    var zero = document.createElementNS(NS, "line");
+    zero.setAttribute("x1", x(0)); zero.setAttribute("x2", x(0));
+    zero.setAttribute("y1", 20); zero.setAttribute("y2", 58);
+    zero.setAttribute("stroke", "#e8edf5"); zero.setAttribute("stroke-width", "3");
+    svg.appendChild(zero);
+    var dot = document.createElementNS(NS, "circle");
+    dot.setAttribute("cx", x(result.difference)); dot.setAttribute("cy", 39);
+    dot.setAttribute("r", 7); dot.setAttribute("fill", "#f7b955");
+    svg.appendChild(dot);
+    [["-100%", 40], ["0%", 280], ["100%", 520]].forEach(function (t) {
+      var el = document.createElementNS(NS, "text");
+      el.setAttribute("x", t[1]); el.setAttribute("y", 72);
+      el.setAttribute("text-anchor", "middle"); el.setAttribute("fill", "#c7cede");
+      el.setAttribute("font-size", "12"); el.textContent = t[0]; svg.appendChild(el);
+    });
+    container.textContent = "";
+    container.appendChild(svg);
+    renderSummaryTable(container,
+      ["Metric", "Difference", "95% CI Lower", "95% CI Upper", "Significant"],
+      ["p1 - p2", (result.difference * 100).toFixed(2) + "%",
+       (result.lower * 100).toFixed(2) + "%", (result.upper * 100).toFixed(2) + "%",
+       result.significant ? "YES" : "NO"]);
+  }
+
   function update() {
     var mode = document.getElementById("bcl-mode").value;
     var out = document.getElementById("bcl-result");
@@ -183,6 +246,18 @@
           (r.lower >= 0.7 ? "PASS" : "FAIL");
         renderChart(chart, r);
         snippetEl.textContent = commandSnippet("wilson", { correct: correct, total: total });
+      } else if (mode === "delta") {
+        var c1 = parseInt(document.getElementById("bcl-correct1").value, 10);
+        var t1 = parseInt(document.getElementById("bcl-total1").value, 10);
+        var c2 = parseInt(document.getElementById("bcl-correct2").value, 10);
+        var t2 = parseInt(document.getElementById("bcl-total2").value, 10);
+        var d = deltaCi(c1, t1, c2, t2);
+        out.textContent = "Difference " + (d.difference * 100).toFixed(2) + "%  |  95% Newcombe CI [" +
+          (d.lower * 100).toFixed(2) + "%, " + (d.upper * 100).toFixed(2) +
+          "%]  |  significant (lower > 0): " + (d.significant ? "YES" : "NO");
+        renderDeltaChart(chart, d);
+        snippetEl.textContent = commandSnippet("delta",
+          { correct1: c1, total1: t1, correct2: c2, total2: t2 });
       } else {
         var successes = parseInt(document.getElementById("bcl-successes").value, 10);
         var n = parseInt(document.getElementById("bcl-n").value, 10);
@@ -201,7 +276,8 @@
   }
 
   if (typeof document !== "undefined") document.addEventListener("DOMContentLoaded", function () {
-    ["bcl-mode", "bcl-correct", "bcl-total", "bcl-successes", "bcl-n", "bcl-k"]
+    ["bcl-mode", "bcl-correct", "bcl-total", "bcl-successes", "bcl-n", "bcl-k",
+     "bcl-correct1", "bcl-total1", "bcl-correct2", "bcl-total2"]
       .forEach(function (id) {
         var el = document.getElementById(id);
         if (el) el.addEventListener("input", update);
@@ -216,6 +292,6 @@
   });
 
   if (typeof module !== "undefined" && module.exports) {
-    module.exports = { wilsonCi: wilsonCi, passAtK: passAtK, commandSnippet: commandSnippet };
+    module.exports = { wilsonCi: wilsonCi, passAtK: passAtK, deltaCi: deltaCi, commandSnippet: commandSnippet };
   }
 })();

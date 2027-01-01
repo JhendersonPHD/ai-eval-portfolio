@@ -53,9 +53,26 @@ def pass_at_k(num_problems: int, num_successes: int, n: int, k: int) -> float:
         return 1.0
     return 1.0 - math.comb(n - num_successes, k) / math.comb(n, k)
 
+def delta_ci(correct1: int, total1: int, correct2: int, total2: int,
+             z: float = DEFAULT_Z) -> dict[str, Any]:
+    """Newcombe (method 3) CI for p1 - p2 from per-arm Wilson intervals."""
+    arm1 = wilson_ci(correct1, total1, z)
+    arm2 = wilson_ci(correct2, total2, z)
+    diff = arm1["proportion"] - arm2["proportion"]
+    lower = diff - math.sqrt((arm1["proportion"] - arm1["lower"]) ** 2
+                             + (arm2["upper"] - arm2["proportion"]) ** 2)
+    upper = diff + math.sqrt((arm1["upper"] - arm1["proportion"]) ** 2
+                             + (arm2["proportion"] - arm2["lower"]) ** 2)
+    return {"correct1": correct1, "total1": total1, "correct2": correct2,
+            "total2": total2, "difference": diff, "z": z,
+            "lower": max(-1.0, lower), "upper": min(1.0, upper),
+            "significant": lower > 0}
+
 
 def command_snippet(kind: str, *, correct: int | None = None, total: int | None = None,
-                    n: int | None = None, k: int | None = None, successes: int | None = None) -> str:
+                    n: int | None = None, k: int | None = None, successes: int | None = None,
+                    correct1: int | None = None, total1: int | None = None,
+                    correct2: int | None = None, total2: int | None = None) -> str:
     """Reproducible CLI snippet for the matching oss-tools gate."""
     if kind == "wilson":
         if correct is None or total is None:
@@ -71,4 +88,12 @@ def command_snippet(kind: str, *, correct: int | None = None, total: int | None 
             f'printf \'{{"problems": [{{"n": {n}, "c": {successes}}}]}}\\n\' > /tmp/pass-at-k-input.json\n'
             f"python3 site/oss-tools/pass_at_k_gate.py --input /tmp/pass-at-k-input.json --k {k}"
         )
+    if kind == "delta":
+        if None in (correct1, total1, correct2, total2):
+            raise ValueError("delta snippet needs correct1, total1, correct2, total2")
+        return (
+            f'printf \'{{"correct1": {correct1}, "total1": {total1}, "correct2": {correct2}, "total2": {total2}}}\\n\' > /tmp/delta-input.json\n'
+            f"python3 tools/benchmark_card_lab.py --delta /tmp/delta-input.json"
+        )
+
     raise ValueError(f"unknown kind: {kind!r}")

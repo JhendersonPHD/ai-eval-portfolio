@@ -45,6 +45,7 @@
         <label for="bcl-mode">Mode</label>
         <select id="bcl-mode" name="mode">
           <option value="wilson" selected>Wilson CI (proportion)</option>
+          <option value="delta">Difference CI (Newcombe)</option>
           <option value="pass_at_k">pass@k</option>
         </select>
         <fieldset id="bcl-wilson-fields">
@@ -62,6 +63,17 @@
           <input id="bcl-n" name="n" type="number" min="1" step="1" value="10">
           <label for="bcl-k">k (attempts allowed)</label>
           <input id="bcl-k" name="k" type="number" min="1" step="1" value="3">
+        </fieldset>
+        <fieldset id="bcl-delta-fields">
+          <legend>Difference CI inputs (arm 1 vs arm 2)</legend>
+          <label for="bcl-correct1">Arm 1 correct (successes)</label>
+          <input id="bcl-correct1" name="correct1" type="number" min="0" step="1" value="42">
+          <label for="bcl-total1">Arm 1 total trials</label>
+          <input id="bcl-total1" name="total1" type="number" min="1" step="1" value="50">
+          <label for="bcl-correct2">Arm 2 correct (successes)</label>
+          <input id="bcl-correct2" name="correct2" type="number" min="0" step="1" value="30">
+          <label for="bcl-total2">Arm 2 total trials</label>
+          <input id="bcl-total2" name="total2" type="number" min="1" step="1" value="50">
         </fieldset>
       </form>
       <p id="bcl-result" role="status" aria-live="polite"></p>
