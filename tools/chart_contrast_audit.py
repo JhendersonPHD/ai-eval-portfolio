@@ -21,6 +21,14 @@ COMPOSITES a translucent foreground onto the declared background before judging
 replacement colour for every failing pair, and reports a colour-vision-deficiency
 advisory per pair.
 
+Scope honesty: SC 1.4.11 requires each graphical object to reach 3:1 against its
+ADJACENT colours. Understanding 1.4.11 (Figure 20) states that chart lines with
+little overlap "do not need to contrast with each other", so a series-vs-series
+C1 finding is STRICTER than WCAG requires — it flags an indistinguishable
+adjacent pair (e.g. a pie slice, a stacked bar segment, or crossing lines),
+which the criterion covers only when the marks are adjacent. Series-vs-background
+findings are the ones the criterion requires outright.
+
 Input: one or more JSON palette files (``--file``) and/or ad-hoc pairs
 (``--pair FG,BG``), or ``-`` for stdin. A palette is an object:
 
