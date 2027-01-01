@@ -196,6 +196,25 @@ def test_video_missing_poster(tmp_path):
         _audit(_site(tmp_path, html, files=files)))
 
 
+def test_js_managed_player_is_exempt_from_static_attribute_laws(tmp_path):
+    """A modal player whose src/poster the script assigns at open time has no
+    static poster or dimensions to audit; byte laws still apply to whatever
+    it does resolve (the w957 page-parity gate owns poster<->thumbnailUrl)."""
+    html = _page('<video controls playsinline preload="none" '
+                 'data-js-managed="true"></video>')
+    assert _rules(_audit(_site(tmp_path, html))) == set()
+
+
+def test_js_managed_player_still_pays_preload_and_byte_laws(tmp_path):
+    html = _page('<video controls preload="metadata" data-js-managed="true" '
+                 'src="media/videos/x-30s.mp4"></video>')
+    rules = _rules(_audit(_site(
+        tmp_path, html,
+        files={"media/videos/x-30s.mp4": (mod.DEFAULT_MAX_EXPLAINER_KB + 1) * KB})))
+    assert {"video_preload_tax", "explainer_oversized_bytes"} <= rules
+    assert "video_missing_poster" not in rules
+
+
 def test_video_asset_missing(tmp_path):
     html, _ = _video(files={})
     assert "video_asset_missing" in _rules(_audit(_site(tmp_path, html)))
@@ -337,3 +356,14 @@ def test_live_site_derived_invariants():
     for f in payload["findings"]:
         assert f["page"] in pages
         assert f["rule"] in rules
+
+
+def test_live_site_has_no_oversized_explainer_clip():
+    """V6 as a site invariant, not a count pin: no clip under media/videos/
+    may exceed the 30s-explainer byte target. Wave 532 re-encoded
+    mcp-firewall-scan-h3-hook-12s.mp4 (4693.7 KB -> 908.8 KB) after this law
+    flagged it on two walkthrough pages."""
+    payload = mod.audit_site(SITE, None)
+    offenders = [f for f in payload["findings"]
+                 if f["rule"] == "explainer_oversized_bytes"]
+    assert offenders == [], offenders

@@ -278,7 +278,15 @@ def audit_page(page: Path, site: Path, *,
         poster = a.get("poster", "")
         srcs = ([a["src"]] if a.get("src") else []) + list(video["sources"])
         element = f"video[{ordinal}] src={(srcs[0] if srcs else '(none)')[:70]}"
-        if not _reserved(a):
+        # V1/V3 apply to STATIC markup only. A ``data-js-managed`` player has
+        # no static src and no static poster: the hub script assigns both
+        # from the catalog when the modal opens (videos-hub.js openModal),
+        # and a placeholder poster would be the wrong frame for whichever
+        # clip the user picked. Same exemption as
+        # scripts/check_explainer_posters_w1581.py; byte laws (V4-V7) still
+        # apply to whatever the script resolves at runtime.
+        js_managed = "data-js-managed" in a
+        if not js_managed and not _reserved(a):
             add("video_missing_dimensions", element,
                 f"width={a.get('width') or None} height={a.get('height') or None} "
                 "and no inline aspect-ratio reserve")
@@ -286,7 +294,9 @@ def audit_page(page: Path, site: Path, *,
             add("video_preload_tax", element,
                 f'preload={a.get("preload") or None!r} (spec requires "none")')
         if not poster:
-            add("video_missing_poster", element, "<video> has no poster attribute")
+            if not js_managed:
+                add("video_missing_poster", element,
+                    "<video> has no poster attribute")
         else:
             got = account(poster)
             if got is not None:
