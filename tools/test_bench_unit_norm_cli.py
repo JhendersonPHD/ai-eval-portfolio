@@ -10,7 +10,7 @@ CLEAN = {"tables": [{"id": "eval-latency", "columns": [
     {"name": "accuracy", "unit": "percent"},
     {"name": "latency", "unit": "seconds"}],
     "rows": [{"accuracy": "94%", "latency": "1.2 s"},
-             {"accuracy": 88, "latency": "2400 ms"}]}]}
+             {"accuracy": 88, "latency": "2.4 s"}]}]}
 
 
 def test_clean_table_normalizes():

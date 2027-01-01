@@ -67,7 +67,7 @@ def parse_cell(cell, where):
         unit = ""
     family = _family(unit, where)
     if family == "bare":
-        family = "fraction" if 0 <= value <= 1 else "number"
+        family = "fraction" if -1 <= value <= 1 else "number"
     return float(value), family
 
 
@@ -117,7 +117,7 @@ def audit_tables(data, require_units=False):
         if re.search(r"\bL2\b|GlassThorn", table_id, re.IGNORECASE):
             issues.append({"kind": "air_gap", "column": None,
                            "detail": "L2 reference breaks the strict L3 air-gap"})
-        col_families, normalized_rows = {}, []
+        col_families, col_units, normalized_rows = {}, {}, []
         for ci, column in enumerate(columns):
             if not isinstance(column, dict) or not isinstance(column.get("name"), str) \
                     or not column["name"].strip():
@@ -131,6 +131,7 @@ def audit_tables(data, require_units=False):
                 issues.append({"kind": "air_gap", "column": name,
                                "detail": "L2 reference breaks the strict L3 air-gap"})
             col_families[name] = set()
+            col_units[name] = set()
         for ri, row in enumerate(rows_data, 1):
             if not isinstance(row, dict):
                 raise InputError(f"{table_id} row {ri}: object required")
@@ -145,6 +146,9 @@ def audit_tables(data, require_units=False):
                 if "unit" in column and family == "number":
                     family = _family(column["unit"], where)
                 col_families[name].add(family)
+                raw_unit = _cell_unit(row[name]).strip().lower()
+                if raw_unit:
+                    col_units[name].add(raw_unit)
                 if "unit" in column and family != _family(column["unit"], where):
                     issues.append({"kind": "unit_mismatch", "column": name,
                                    "detail": f"row {ri}: {family} cell in "
@@ -164,6 +168,9 @@ def audit_tables(data, require_units=False):
             if len(families) > 1:
                 issues.append({"kind": "mixed_units", "column": name,
                                "detail": f"column mixes {sorted(families)}"})
+            if len(col_units[name]) > 1:
+                issues.append({"kind": "mixed_units", "column": name,
+                               "detail": f"column mixes sub-units {sorted(col_units[name])}"})
         rows.append({"id": table_id.strip(), "ok": not issues, "issues": issues,
                      "normalized": normalized_rows})
     summary = {"schema": SCHEMA, "tables": len(rows),
