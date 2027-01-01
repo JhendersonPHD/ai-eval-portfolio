@@ -1,4 +1,5 @@
 import json
+import pytest
 import sys
 from pathlib import Path
 
@@ -19,7 +20,7 @@ def test_perfect_and_worst_rankings():
     assert pr_auc(pr_curve(perfect)) == 1.0
     worst = [{"score": 0.9, "label": 0}, {"score": 0.8, "label": 0},
              {"score": 0.2, "label": 1}, {"score": 0.1, "label": 1}]
-    assert average_precision(pr_curve(worst)) == 5 / 12  # 0.5*(1/3) + 0.5*(1/2)
+    assert average_precision(pr_curve(worst)) == pytest.approx(5 / 12)  # 0.5*(1/3) + 0.5*(1/2)
     assert 0.0 < pr_auc(pr_curve(worst)) < 1.0
 
 
