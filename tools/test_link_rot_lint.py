@@ -11,7 +11,7 @@ from link_rot_lint import (  # noqa: E402
 def test_clean_urls():
     assert check_url("https://jonathonhendersonphd.com/case-studies/x.html") == []
     assert check_url("https://sub.jonathonhendersonphd.com/path") == []  # dotted host, not placeholder
-    assert check_url("#section") == []
+    assert check_url("#section", "Section") == []
 
 
 def test_bare_and_fragment_anchors():
