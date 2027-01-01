@@ -34,6 +34,8 @@ def _first(entry, keys):
         value = entry.get(key)
         if isinstance(value, str) and value.strip():
             return value.strip()
+        if isinstance(value, (int, float)) and not isinstance(value, bool):
+            return value
     return None
 
 
