@@ -37,26 +37,31 @@ def _extract_metrics(document):
             return [{**v, "name": k} for k, v in document.items()]
     raise ValueError("registry must be a list, a {'metrics': [...]} document, or a name->spec mapping")
 
-
 def load_metrics(path):
     text = Path(path).read_text(encoding="utf-8")
+
     try:
-        return _extract_metrics(json.loads(text))
+        document = json.loads(text)
     except json.JSONDecodeError:
-        metrics = []
-        for line_no, line in enumerate(text.splitlines(), 1):
-            if not line.strip():
-                continue
-            try:
-                record = json.loads(line)
-            except json.JSONDecodeError as exc:
-                raise ValueError(f"line {line_no}: invalid JSON: {exc}") from exc
-            if not isinstance(record, dict):
-                raise ValueError(f"line {line_no}: metric must be an object")
-            metrics.append(record)
-        if not metrics:
-            raise ValueError("no metrics found")
-        return metrics
+        document = None
+    if isinstance(document, (list, dict)) and (
+            isinstance(document, list) or isinstance(document.get("metrics"), list)
+            or all(isinstance(v, dict) for v in document.values())):
+        return _extract_metrics(document)
+    metrics = []
+    for line_no, line in enumerate(text.splitlines(), 1):
+        if not line.strip():
+            continue
+        try:
+            record = json.loads(line)
+        except json.JSONDecodeError as exc:
+            raise ValueError(f"line {line_no}: invalid JSON: {exc}") from exc
+        if not isinstance(record, dict):
+            raise ValueError(f"line {line_no}: metric must be an object")
+        metrics.append(record)
+    if not metrics:
+        raise ValueError("no metrics found")
+    return metrics
 
 
 def lint_metrics(metrics):
