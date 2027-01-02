@@ -19,7 +19,9 @@ from mm2_css_var_contrast import (  # noqa: E402
     AA_NORMAL,
     AA_UI,
     RGBA,
+    _split_background,
     audit,
+    audit_documents,
     classify_token_roles,
     composite_over,
     contrast_ratio,
@@ -34,6 +36,7 @@ from mm2_css_var_contrast import (  # noqa: E402
     resolve_token,
     scope_layers,
     specificity,
+    strip_comments,
 )
 
 
@@ -649,3 +652,132 @@ def test_html_line_numbers_survive_the_style_block_offset(tmp_path):
         encoding="utf-8")
     rules, _ = load_rules([page])
     assert rules[0].line >= 5
+
+
+# --------------------------------------------------------------------------
+# wave-564 fix batch: live-sweep defects (audit sweep of site/ + tools/)
+# --------------------------------------------------------------------------
+def test_audit_documents_keeps_each_origin_cascade_isolated():
+    # A <style> in one document can never feed another document's cascade:
+    # --shared declared only in a.css must not resolve b.css's reference.
+    rules = (parse_css(":root{--shared:#000} .a{background:var(--shared);"
+                       "color:#fff}", "a.css")
+             + parse_css(".b{background:var(--shared);color:#fff}", "b.css"))
+    rep = audit_documents(rules)
+    b_pairs = [p for p in rep.pairs if p.origin == "b.css"]
+    assert b_pairs == []
+    a_pairs = [p for p in rep.pairs if p.origin == "a.css"]
+    assert len(a_pairs) == 1
+    c5 = [f for f in rep.advisories
+          if f.code == "C5" and f.origin == "b.css"]
+    assert c5 and c5[0].detail["token"] == "--shared"
+
+
+def test_translucent_backdrop_flattens_over_an_under_layer_var():
+    # body paints var(--page); .panel's 50% scrim must composite over THAT,
+    # not over an assumed white — resolving under-layer var() through the
+    # chain was silently dropped before the fix.
+    rules = parse_css(
+        ":root{--page:#ffffff}"
+        "body{background:var(--page)}"
+        ".panel{background:rgba(16,24,32,0.5);color:#0f172a}", "t.css")
+    rep = audit(rules)
+    assert [f for f in rep.advisories if f.code == "C7"] == []
+    assert len(rep.pairs) == 1
+
+
+def test_theme_qualified_scope_inherits_its_own_class_backdrop():
+    # `[data-theme=light] .fo-dot` IS `.fo-dot` plus a qualifier: it must
+    # inherit .fo-dot's own background instead of being measured against an
+    # invented white (the white-on-white 1.00 bug).
+    rules = parse_css(
+        ":root{--fg:#0a0a0a}"
+        ".fo-dot{background:#ffffff}"
+        "[data-theme=light] .fo-dot{color:var(--fg)}", "t.css")
+    rep = audit(rules)
+    assert len(rep.pairs) == 1
+    assert rep.pairs[0].bg_value == "#ffffff"
+    assert rep.errors == []
+
+
+def test_theme_qualified_sibling_does_not_inherit_a_different_class():
+    rules = parse_css(
+        ":root{--fg:#0a0a0a}"
+        ".fo-dot{background:#ffffff}"
+        "[data-theme=light] .other{color:var(--fg)}", "t.css")
+    rep = audit(rules)
+    assert rep.pairs == []
+
+
+def test_same_token_fg_and_bg_yields_c8_not_a_fabricated_error():
+    # A fill painted from the very token the scope's background paints is
+    # decorative; asserting 1.00:1 text contrast invents a WCAG failure.
+    rules = parse_css(
+        ":root{--s-ok:#3be095}"
+        ".stat{background:var(--s-ok);color:var(--s-ok)}", "t.css")
+    rep = audit(rules)
+    assert rep.errors == []
+    c8 = [f for f in rep.advisories if f.code == "C8"]
+    assert len(c8) == 1 and c8[0].detail["token"] == "--s-ok"
+
+
+def test_c8_is_not_emitted_when_the_fg_token_differs():
+    rules = parse_css(
+        ":root{--s-ok:#3be095;--deep:#052014}"
+        ".stat{background:var(--s-ok);color:var(--deep)}", "t.css")
+    rep = audit(rules)
+    assert [f for f in rep.advisories if f.code == "C8"] == []
+    assert len(rep.pairs) == 1
+
+
+def test_multi_line_comments_do_not_shift_later_rule_lines():
+    css = (":root {\n  /*\n   * banner\n   */\n  --bg: #fff;\n}\n"
+           ".x { background: var(--bg); color: #000; }\n")
+    rules = parse_css(css, "t.css")
+    assert [r.line for r in rules] == [1, 7]
+    kept = strip_comments("a /* x */ b")
+    assert "a" in kept and "b" in kept and kept.count("\n") == 0
+
+
+def test_embedded_var_in_backdrop_function_is_c6_not_a_substituted_pair():
+    # color-mix(in srgb, var(--s-ok) 12%, transparent): the inner token is
+    # NOT the painted colour; substituting it fabricated a 1.00:1 C1.
+    rules = parse_css(
+        ":root{--s-ok:#3be095}"
+        ".badge{background:color-mix(in srgb, var(--s-ok) 12%, transparent);"
+        "color:#052014}", "t.css")
+    rep = audit(rules)
+    assert rep.pairs == []
+    c6 = [f for f in rep.advisories if f.code == "C6"]
+    assert len(c6) == 1
+    assert [f for f in rep.advisories
+            if f.code == "C5" and f.detail.get("token") == "--s-ok"] == []
+
+
+def test_image_only_backdrop_is_c6_not_c5_with_a_null_token():
+    rules = parse_css(
+        ":root{--ink:#111111}.x{background:url(a.png);color:var(--ink)}",
+        "t.css")
+    rep = audit(rules)
+    assert rep.pairs == []
+    assert [f for f in rep.advisories if f.code == "C5"] == []
+    assert len([f for f in rep.advisories if f.code == "C6"]) == 1
+
+
+def test_background_layer_stack_rests_on_its_flat_final_layer():
+    # CSS Backgrounds: the colour lives in the LAST layer; a gradient above
+    # it does not remove the backdrop.
+    base, layers = _split_background(
+        "radial-gradient(circle, red, blue), var(--panel)")
+    assert base == "var(--panel)"
+    assert layers == ["radial-gradient(circle, red, blue)"]
+    base, layers = _split_background(
+        "color-mix(in srgb, var(--x) 12%, transparent)")
+    assert base is None and len(layers) == 1
+    rules = parse_css(
+        ":root{--panel:#101820}"
+        ".hero{background:radial-gradient(circle, rgba(0,0,0,.2), transparent),"
+        " var(--panel); color:#e6edf3}", "t.css")
+    rep = audit(rules)
+    assert len(rep.pairs) == 1
+    assert rep.pairs[0].bg_token == "--panel"

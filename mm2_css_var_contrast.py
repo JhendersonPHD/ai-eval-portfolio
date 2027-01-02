@@ -123,6 +123,11 @@ KNOWN LIMITATIONS (stated, never silently approximated)
     print sheet's backdrop never pairs with a screen scope's foreground.
   * A pair is only measured when the scope's chain resolves a backdrop. A
     scope that paints no background at all is skipped, not assumed white.
+  * A ``background`` layer STACK is understood (``radial-gradient(…) ,
+    var(--panel)`` rests on ``--panel``, per CSS Backgrounds), but a gradient
+    painted ON TOP of the flat base is not blended into the measured backdrop:
+    the pair is reported against the flat base and flagged C6 when the base is
+    missing.
 
 LAWS
 ----
@@ -146,6 +151,13 @@ LAWS
     C7 backdrop_assumed       a translucent background was composited over an
                               assumed white backdrop because the chain had no
                               opaque layer.
+    C8 self_fill              a foreground or border is painted from the very
+                              token the scope's own background paints (a dot
+                              sharing ``--ok`` with its pill's ``background:
+                              var(--ok)``). The colour it must be measured
+                              against lies outside the scope, so no ratio is
+                              asserted — an error here would measure the wrong
+                              reference.
 
 Exit codes: 0 clean / 2 errors / 1 bad input.
 Schema: ``l3-portfolio/mm2-css-var-contrast/v1``.
@@ -215,6 +227,7 @@ _THEME_ATTR_RE = re.compile(r"""data-theme\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s\]]
 _PREFERS_RE = re.compile(r"prefers-color-scheme\s*:\s*([A-Za-z-]+)", re.I)
 _PROP_RE = re.compile(r"^\s*(--[A-Za-z0-9_-]+|[A-Za-z-]+)\s*:\s*([\s\S]*)$")
 _FONT_SIZE_RE = re.compile(r"(-?\d*\.?\d+)\s*(px|pt|rem|em)?", re.I)
+_HEX_RE = re.compile(r"#[0-9a-fA-F]{3,8}")
 
 
 # --------------------------------------------------------------------------
@@ -291,6 +304,31 @@ def _num(token: str, scale: float = 1.0) -> Optional[float]:
         return float(token)
     except ValueError:
         return None
+
+
+def _top_level_split(value: str, seps: str = ",") -> List[str]:
+    """Split on characters that sit outside every bracket.
+
+    ``radial-gradient(1, 2), var(--bg)`` has one top-level comma, so it
+    splits into two background LAYERS; the commas inside ``radial-gradient``
+    belong to the function, not the layer list. ``rgba(0, 0, 0, .5)`` and
+    ``color-mix(in srgb, var(--x) 10%, transparent)`` therefore stay whole.
+    """
+    out: List[str] = []
+    buf: List[str] = []
+    depth = 0
+    for ch in value:
+        if ch in "([":
+            depth += 1
+        elif ch in ")]":
+            depth = max(0, depth - 1)
+        if ch in seps and depth == 0:
+            out.append("".join(buf))
+            buf = []
+        else:
+            buf.append(ch)
+    out.append("".join(buf))
+    return [p.strip() for p in out if p.strip()]
 
 
 def _split_args(inner: str) -> List[str]:
@@ -445,7 +483,18 @@ class Rule:
 
 
 def strip_comments(text: str) -> str:
-    return _COMMENT_RE.sub(" ", text)
+    """Blank out ``/* … */`` while preserving every newline's position.
+
+    Replacing a comment with a single space shifted every later rule's line
+    number up by the comment's newline count, so a finding pointed at the
+    wrong line. Each comment is replaced by the same number of newlines it
+    contained, keeping the byte-offset-to-line mapping exact.
+    """
+    def blank(m: re.Match) -> str:
+        # Same length, newlines kept, everything else a space: line numbers
+        # stay exact and two tokens either side of a comment stay separated.
+        return "".join("\n" if c == "\n" else " " for c in m.group(0))
+    return _COMMENT_RE.sub(blank, text)
 
 
 def _split_selectors(head: str) -> Tuple[str, ...]:
@@ -701,21 +750,73 @@ def _selector_depth(selector: str) -> int:
     return len([p for p in re.split(r"[\s>+~]+", selector.strip()) if p])
 
 
-def _is_ancestor_selector(layer_sel: str, scope_sel: str) -> bool:
-    """True when *layer_sel* can only match an ancestor of *scope_sel*.
+_COMPOUND_SPLIT_RE = re.compile(r"[\s>+~]+")
+_QUALIFIER_RE = re.compile(
+    r"\[[^\]]*\]|::[A-Za-z-]+|:[A-Za-z-]+(?:\([^)]*\))?|[.#][A-Za-z0-9_-]+"
+    r"|[A-Za-z][A-Za-z0-9-]*")
 
-    Documented approximation: a layer selector qualifies when it is the same
-    selector, a descendant/child prefix of the scope selector, or a rootish
-    selector strictly nearer the root than the scope. Sibling and
-    unrelated-compound layers are excluded, because measuring them together
-    would pair a foreground with a backdrop no shared element ever paints —
-    a false positive, not a finding.
+
+def _compounds(selector: str) -> List[str]:
+    return [p for p in _COMPOUND_SPLIT_RE.split(selector.strip()) if p]
+
+
+def _qualifiers(compound: str) -> Set[str]:
+    """The qualifier tokens of one compound, as a comparable set.
+
+    ``.fo-dot`` -> {".fo-dot"}; ``.fo-dot.big`` -> {".fo-dot", ".big"};
+    ``[data-theme=light]`` -> {"[data-theme=light]"}. A theme attribute is
+    kept verbatim, so ``[data-theme=light]`` never satisfies a layer written
+    ``[data-theme=dark]``.
+    """
+    return {m.group(0) for m in _QUALIFIER_RE.finditer(compound)}
+
+
+def _compound_subset(layer: str, scope: str) -> bool:
+    """True when every qualifier *layer* requires is also required by *scope*.
+
+    ``.fo-dot`` is satisfied by ``.fo-dot.big`` and by
+    ``.fo-dot[aria-pressed="true"]``: the same element, more specific. It is
+    NOT satisfied by ``.fo-dot:focus-visible`` in the layer — a state the
+    scope does not require.
+    """
+    lq = _qualifiers(layer)
+    return bool(lq) and lq <= _qualifiers(scope)
+
+
+def _is_ancestor_selector(layer_sel: str, scope_sel: str) -> bool:
+    """True when *layer_sel* can only match an ancestor-or-self of *scope_sel*.
+
+    Documented approximation over compound lists, combinator-insensitive:
+
+    * prefix alignment — the layer's compounds match a leading run of the
+      scope's compounds, so the layer's last compound is an ancestor;
+    * suffix alignment — the layer's compounds match a trailing run, so the
+      layer's last compound is the scope's own element (this is what makes
+      ``[data-theme=light] .fo-dot`` inherit the unqualified ``.fo-dot``
+      rule, which real CSS requires);
+    * rootish — a rootish layer strictly nearer the root than a non-rootish
+      scope.
+
+    Each aligned pair must be a qualifier subset, so an unrelated compound, a
+    sibling, or a state the scope does not require is still excluded: pairing
+    a foreground with a backdrop no shared element ever paints would be a
+    false positive, not a finding.
     """
     if scope_sel == layer_sel:
         return True
-    if scope_sel.startswith(layer_sel + " ") or \
-            scope_sel.startswith(layer_sel + ">"):
-        return True
+    lparts = _compounds(layer_sel)
+    sparts = _compounds(scope_sel)
+    if not lparts or not sparts or len(lparts) > len(sparts):
+        lrank = _root_rank(layer_sel)
+        if lrank is None:
+            return False
+        srank = _root_rank(scope_sel)
+        return srank is None or srank > lrank
+    span = len(sparts) - len(lparts)
+    for start in {0, span}:
+        if all(_compound_subset(lparts[i], sparts[start + i])
+               for i in range(len(lparts))):
+            return True
     lrank = _root_rank(layer_sel)
     if lrank is None:
         return False
@@ -819,32 +920,166 @@ def resolve_token(name: str, chain: Sequence[Rule], seen: Optional[Set[str]] = N
     return None, reason or f"undeclared:{inner}"
 
 
+def _split_background(value: str) -> Tuple[Optional[str], List[str]]:
+    """Split a ``background`` / ``background-color`` value into (base, layers).
+
+    *base* is the flat colour the declaration paints; *layers* are the other
+    top-level comma components — images, gradients, ``none`` — in paint order,
+    first layer on top.
+
+    Per CSS Backgrounds the colour lives in the FINAL layer only, so the base
+    is the LAST component that is a plain colour, the keyword ``transparent``,
+    or a bare ``var()`` reference. A ``var()`` NESTED inside a function
+    (``color-mix(in srgb, var(--x) 12%, transparent)``) is NOT the flat colour:
+    substituting it reports a colour no pixel was painted in, so such a
+    declaration yields no base and surfaces as C6.
+
+    Splitting is at TOP-LEVEL commas only: ``radial-gradient(1, 2),
+    var(--bg)`` is two layers, not four tokens.
+    """
+    components = _top_level_split(value, ",")
+    base: Optional[str] = None
+    for comp in components:
+        if parse_color(comp) is not None or VAR_RE.fullmatch(comp):
+            base = comp
+    layers = [c for c in components if c != base]
+    return base, layers
+
+
 def _backdrop_winner(chain: Sequence[Rule]
-                     ) -> Tuple[Optional[str], bool, Optional[Rule]]:
-    best: Optional[str] = None
-    best_is_token = False
-    best_rule: Optional[Rule] = None
+                     ) -> List[Tuple[Rule, Optional[str], List[str]]]:
+    """Backdrop layers in cascade order, last = what is painted on top.
+
+    Each entry is the declaring rule plus that declaration split into a flat
+    base colour and its image layers.
+    """
+    winners: List[Tuple[Rule, Optional[str], List[str]]] = []
     for rule in chain:
         if "background-color" in rule.decls:
-            val = rule.decls["background-color"]
+            winners.append((rule, rule.decls["background-color"].strip(), []))
         elif "background" in rule.decls:
-            val = rule.decls["background"]
-        else:
-            continue
-        best, best_is_token, best_rule = val, bool(_var_refs(val)), rule
-    return best, best_is_token, best_rule
+            base, layers = _split_background(rule.decls["background"])
+            winners.append((rule, base, layers))
+    return winners
 
 
 def effective_backdrop(chain: Sequence[Rule]) -> Tuple[Optional[str], bool]:
     """The painted backdrop at a scope: token reference or literal.
 
-    Returns ``(value_text, is_token)``. The LAST layer in cascade order that
-    declares either property wins, matching the cascade. Within one layer
-    ``background-color`` wins over the ``background`` shorthand, because the
-    shorthand may carry an image with no flat colour.
+    Returns ``(value_text, is_token)`` — the FLAT base colour the cascade
+    paints, ignoring any image layer stacked above it. The LAST layer in
+    cascade order that carries a colour (via ``background-color``, or as the
+    final component of a ``background`` layer stack) wins, matching the
+    cascade: per CSS Backgrounds, the background-color of a multi-layer
+    background paints beneath every image layer, so a stack like
+    ``radial-gradient(…) 50%/12px 12px no-repeat, var(--panel)`` really does
+    rest on ``--panel``.
+
+    A value whose only colour is nested inside an unparseable function —
+    ``color-mix(in srgb, var(--s-ok) 12%, transparent)`` — yields no base
+    colour. Reporting the inner token there measures text against a colour no
+    pixel was ever painted in, so it is left unresolved and surfaces as C6.
     """
-    best, best_is_token, _ = _backdrop_winner(chain)
-    return best, best_is_token
+    winners = _backdrop_winner(chain)
+    if not winners:
+        return None, False
+    base = winners[-1][1]
+    if base is None:
+        return None, False
+    return base, bool(VAR_RE.fullmatch(base))
+
+
+def _flatten_backdrop(chain: Sequence[Rule], rules: Sequence[Rule],
+                      bg_rule: Optional[Rule], bg_color: RGBA,
+                      layer_cache: Optional[Dict[str, List[Rule]]] = None
+                      ) -> Tuple[RGBA, bool]:
+    """Composite *bg_color* over everything painted beneath it.
+
+    Returns ``(colour, assumed_white)``. Layers are walked back-to-front,
+    stopping at the nearest opaque one. Each LOWER cascade layer contributes
+    its own flat colour and its image layers, resolved through the ancestors
+    THAT layer can see — resolving an under-layer's ``var()`` against
+    ``[layer]`` alone left ``background: var(--bg)`` undeclared, dropped the
+    layer, and forced the assumed-white base, which fabricates a ratio instead
+    of measuring one.
+
+    Image layers stacked INSIDE the winning declaration are not under-paint
+    (``background-color`` paints below them), so they are not folded here; a
+    gradient wash that covers the base makes the measured pair the base plus
+    that wash, which is why such scopes are documented as a limit rather than
+    guessed.
+
+    *layer_cache* memoises ``scope_layers`` per rule so the fold stays linear
+    over the document rather than quadratic.
+    """
+    beneath: List[Tuple[str, Sequence[Rule]]] = []
+    for rule, base, images in reversed(_backdrop_winner(chain)):
+        if rule is bg_rule:
+            continue
+        own = _layer_chain(rule, rules, layer_cache)
+        if base is not None:
+            beneath.append((base, own))
+        beneath.extend((image, own) for image in reversed(images))
+    under: Optional[RGBA] = None
+    for piece, own in beneath:
+        u_color = _layer_color(piece, own)
+        if u_color is None:
+            continue
+        under = u_color if under is None else composite_over(u_color, under)
+        if under.opaque:
+            break
+    if under is None or not under.opaque:
+        return composite_over(bg_color, RGBA(255, 255, 255, 1.0)), True
+    return composite_over(bg_color, under), False
+
+
+def _layer_chain(rule: Rule, rules: Sequence[Rule],
+                 cache: Optional[Dict[str, List[Rule]]] = None) -> List[Rule]:
+    """The cascade chain *rule* itself sits in, memoised in *cache*."""
+    if cache is not None and rule.key in cache:
+        return cache[rule.key]
+    own = scope_layers(rule, rules) or [rule]
+    if cache is not None:
+        cache[rule.key] = own
+    return own
+
+
+def _layer_color(piece: str, chain: Sequence[Rule]) -> Optional[RGBA]:
+    """Colour a single background layer contributes to what is beneath it.
+
+    A plain colour parses directly; a bare ``var()`` resolves through *chain*.
+    An unparseable function (a gradient, a ``color-mix()`` wash) is read as the
+    first colour it mentions: opaque if that colour is opaque (an
+    ``#18283d`` panel gradient covers what is under it), otherwise a
+    translucent wash at no less than half strength — which is what the
+    ``color-mix(… 12%, transparent)`` soft-badge pattern paints. ``None`` for
+    a layer that carries no colour at all (``url(x.png)``, ``none``).
+    """
+    text = piece.strip()
+    if not text or text.lower() == "none":
+        return None
+    direct = parse_color(text)
+    if direct is not None:
+        return direct
+    m = VAR_RE.fullmatch(text)
+    if m:
+        val, _reason = resolve_token(m.group(1), chain)
+        return parse_color(val) if val else None
+    colour: Optional[RGBA] = None
+    refs = _var_refs(text)
+    if refs:
+        val, _reason = resolve_token(refs[0][0], chain)
+        colour = parse_color(val) if val else None
+    if colour is None:
+        for tok in _HEX_RE.findall(text):
+            colour = parse_color(tok)
+            if colour is not None:
+                break
+    if colour is None:
+        return None
+    if colour.a >= 0.999:
+        return colour
+    return RGBA(colour.r, colour.g, colour.b, max(colour.a, 0.5))
 
 
 def _resolve_backdrop(chain: Sequence[Rule]
@@ -854,17 +1089,29 @@ def _resolve_backdrop(chain: Sequence[Rule]
 
     Returns ``(value, token, reason, winning_layer)``. The token is resolved
     through *chain*, so an under-layer written as ``background: var(--bg)``
-    is a real colour, not an unparseable string.
+    is a real colour, not an unparseable string. A backdrop that carries no
+    flat colour at all (an image-only stack, a nested ``color-mix()``) comes
+    back with ``reason="no-flat-color"`` so the scope surfaces C6 instead of
+    being measured against a colour nobody painted.
     """
-    text, is_token, winner = _backdrop_winner(chain)
-    if text is None:
+    winners = _backdrop_winner(chain)
+    if not winners:
         return None, None, "no-backdrop", None
-    token: Optional[str] = None
-    if is_token:
-        refs = _var_refs(text)
-        if refs:
-            token = refs[0][0]
-    value, reason = (resolve_token(token, chain) if token else (text, None))
+    winner, base, _layers = winners[-1]
+    if base is None:
+        # An image-only stack (``background: url(x.png)``, a gradient with no
+        # flat colour) paints no measurable backdrop. The raw text is handed
+        # back so the caller's ``parse_color`` rejects it and the scope
+        # surfaces as C6 (unparseable colour), NOT C5 — C5 means an undeclared
+        # ``var()`` reference, which this is not.
+        raw = (winner.decls.get("background-color")
+               or winner.decls.get("background") or "").strip()
+        return (raw or None), None, "no-flat-color", winner
+    m = VAR_RE.fullmatch(base.strip())
+    if not m:
+        return base, None, None, winner
+    token = m.group(1)
+    value, reason = resolve_token(token, chain)
     return value, token, reason, winner
 
 
@@ -1089,9 +1336,15 @@ def audit(rules: Sequence[Rule], max_pairs_per_scope: int = 400,
         report.findings.append(finding)
 
     audited_scopes: Set[str] = set()
+    layer_cache: Dict[str, List[Rule]] = {}
+    chain_cache: Dict[str, List[Rule]] = {}
 
     for scope in rules:
-        chain = scope_layers(scope, rules)
+        if scope.key in chain_cache:
+            chain = chain_cache[scope.key]
+        else:
+            chain = scope_layers(scope, rules)
+            chain_cache[scope.key] = chain
         if not chain:
             continue
         # Two rules with the same selector share one cascade scope; auditing
@@ -1182,35 +1435,15 @@ def audit(rules: Sequence[Rule], max_pairs_per_scope: int = 400,
             continue
 
         if not bg_color.opaque:
-            # Fold through every translucent backdrop up the chain, in
-            # cascade order, over the nearest opaque one. Truncating the chain
-            # by index was wrong: the winning layer is not always last.
-            layers = [r for r in chain
-                      if r is not bg_rule
-                      and ("background-color" in r.decls
-                           or "background" in r.decls)]
-            under: Optional[RGBA] = None
-            for layer in layers:
-                u_val, _u_tok, _u_reason, _ = _resolve_backdrop([layer])
-                if u_val is None:
-                    continue
-                u_color = parse_color(u_val)
-                if u_color is None:
-                    continue
-                under = u_color if under is None else composite_over(
-                    u_color, under)
-                if under.opaque:
-                    break
-            if under is None or not under.opaque:
-                if emit_advisories:
-                    add(Finding(
-                        "C7", SEVERITY_ADVISORY, scope.origin, scope.line,
-                        scope.scope_label(),
-                        "translucent backdrop composited over an ASSUMED "
-                        "white base — the chain has no opaque layer",
-                        {"token": bg_token, "value": bg_val}))
-                under = RGBA(255, 255, 255, 1.0)
-            bg_color = composite_over(bg_color, under)
+            bg_color, assumed_white = _flatten_backdrop(
+                chain, rules, bg_rule, bg_color, layer_cache)
+            if assumed_white and emit_advisories:
+                add(Finding(
+                    "C7", SEVERITY_ADVISORY, scope.origin, scope.line,
+                    scope.scope_label(),
+                    "translucent backdrop composited over an ASSUMED "
+                    "white base — the chain has no opaque layer",
+                    {"token": bg_token, "value": bg_val}))
 
         large = _is_large_text(scope, chain)
         scope_pairs = 0
@@ -1255,6 +1488,29 @@ def audit(rules: Sequence[Rule], max_pairs_per_scope: int = 400,
             if not painted_fg.opaque:
                 painted_fg = composite_over(painted_fg,
                                             RGBA(255, 255, 255, 1.0))
+            if fg_color == bg_color and (role == "ui"
+                                         or (name is not None
+                                             and name == bg_token)):
+                # A border/outline painted in the scope's own fill colour is
+                # invisible BY CONSTRUCTION: SC 1.4.11 measures a boundary
+                # against what lies OUTSIDE it, which this cascade model does
+                # not resolve. Likewise a foreground taken from the SAME token
+                # the scope's own background paints (a dot icon sharing
+                # ``--ok`` with its pill's ``background: var(--ok)``) is a
+                # decorative fill, not text on a panel — asserting 1.00:1
+                # against it fabricates a WCAG failure. Either way the honest
+                # output is an advisory naming the unmodelled reference.
+                if emit_advisories:
+                    add(Finding(
+                        "C8", SEVERITY_ADVISORY, scope.origin, scope.line,
+                        scope.scope_label(),
+                        f"{name or 'literal'} ({fg_val}) is painted from "
+                        f"this scope's own backdrop colour — the adjacent "
+                        f"colour it must be measured against lies outside the "
+                        f"scope and is not modelled, so no ratio is asserted",
+                        {"token": name, "value": fg_val,
+                         "bg_token": bg_token, "bg_value": bg_val}))
+                continue
             ratio = contrast_ratio(painted_fg, bg_color)
             label = name if name is not None else f"literal:{raw_fg}"
             dedupe = (scope.key, label, bg_token or bg_val)
@@ -1290,6 +1546,38 @@ def audit(rules: Sequence[Rule], max_pairs_per_scope: int = 400,
                                         f.origin, f.line, f.code, f.scope))
     report.pairs.sort(key=lambda p: (p.origin, p.line, p.ratio))
     return report
+
+
+def audit_documents(rules: Sequence[Rule], max_pairs_per_scope: int = 400,
+                    emit_advisories: bool = True) -> Report:
+    """Audit every source document independently, then merge the reports.
+
+    A ``<style>`` block in one document can never feed another document's
+    cascade, so merging all rules into one list would both invent cross-file
+    pairings and make the audit quadratic in the total rule count. Each
+    origin is audited on its own, which is the correct model and the fast one.
+
+    ``report.tokens`` is the SUM of per-document token counts, so a property
+    declared in several documents counts once per document.
+    """
+    groups: Dict[str, List[Rule]] = {}
+    for rule in rules:
+        groups.setdefault(rule.origin, []).append(rule)
+    merged = Report()
+    for origin in sorted(groups):
+        sub = audit(groups[origin],
+                    max_pairs_per_scope=max_pairs_per_scope,
+                    emit_advisories=emit_advisories)
+        merged.rules += sub.rules
+        merged.scopes += sub.scopes
+        merged.tokens += sub.tokens
+        merged.pairs.extend(sub.pairs)
+        merged.findings.extend(sub.findings)
+        merged.truncated_scopes.extend(sub.truncated_scopes)
+    merged.findings.sort(key=lambda f: (f.severity != SEVERITY_ERROR,
+                                        f.origin, f.line, f.code, f.scope))
+    merged.pairs.sort(key=lambda p: (p.origin, p.line, p.ratio))
+    return merged
 
 
 # --------------------------------------------------------------------------
@@ -1402,8 +1690,9 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for p in problems:
             print(f"error: {p}", file=sys.stderr)
         return 1
-    report = audit(rules, max_pairs_per_scope=max(1, args.max_pairs_per_scope),
-                   emit_advisories=not args.no_advisories)
+    report = audit_documents(
+        rules, max_pairs_per_scope=max(1, args.max_pairs_per_scope),
+        emit_advisories=not args.no_advisories)
     report.findings.extend(
         Finding("C6", SEVERITY_ADVISORY, p, 0, "<input>", p)
         for p in problems)
