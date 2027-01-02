@@ -1,0 +1,1827 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem("oss-kits-color-scheme");
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (saved === "light" || saved === "dark") {
+      if (m) m.content = saved;
+      document.documentElement.setAttribute("data-theme", saved);
+    } else {
+      if (m) m.content = "light dark";
+      var prefersLight = window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches;
+      document.documentElement.setAttribute("data-theme", prefersLight ? "light" : "dark");
+    }
+  } catch (e) {}
+})();
+</script>
+<title>MIT OSS Kits &amp; Interactive Showcase Hub — Jonathon Henderson, Ph.D.</title>
+<meta name="description" content="Zero-dependency MIT Python toolkits for LLM evaluation, agent trace forensics, prompt regression diffing, RAG citation verification, video funnel packaging, and AI explainer storyboarding — plus the live Public Housing &amp; Grant Tracker dashboard.">
+<link rel="canonical" href="https://jonathonhendersonphd.com/oss-kits/">
+<meta property="og:title" content="MIT OSS Kits &amp; Interactive Showcase Hub — Jonathon Henderson, Ph.D.">
+<meta property="og:description" content="Six standalone MIT zero-dependency Python toolkits plus the live Public Housing &amp; Grant Tracker + AI Readiness Dashboard. Pure offline HTML/SVG, zero CDNs.">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://jonathonhendersonphd.com/oss-kits/">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0e14'/%3E%3Cpath d='M7 11l9-5 9 5v10l-9 5-9-5V11z' fill='none' stroke='%2334d399' stroke-width='2.2'/%3E%3Ccircle cx='16' cy='16' r='3.2' fill='%2360a5fa'/%3E%3C/svg%3E">
+<style>
+:root {
+  color-scheme: light dark;
+  --bg: #090c12;
+  --bg2: #0e131d;
+  --panel: #121824;
+  --panel2: #182030;
+  --code-bg: #0c111a;
+  --line: #232d40;
+  --line2: #32405a;
+  --fg: #edf2f9;
+  --fg2: #c5d0e0;
+  --muted: #93a2b8;
+  --accent: #60a5fa;
+  --accent-soft: rgba(96, 165, 250, 0.14);
+  --ok: #34d399;
+  --ok-soft: rgba(52, 211, 153, 0.14);
+  --warn: #f59e0b;
+  --warn-soft: rgba(245, 158, 11, 0.15);
+  --cyan: #38bdf8;
+  --cyan-soft: rgba(56, 189, 248, 0.14);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+  --shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  --radius: 14px;
+  --radius-sm: 9px;
+  --sans: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="dark"]) {
+  color-scheme: dark;
+}
+
+:root:has(> head > meta[name="color-scheme"][content="light"]),
+html[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f5f7fb;
+  --bg2: #ebf0f7;
+  --panel: #ffffff;
+  --panel2: #f1f5fa;
+  --code-bg: #eef2f8;
+  --line: #d7e0ec;
+  --line2: #bcc9db;
+  --fg: #0f172a;
+  --fg2: #293548;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --accent-soft: rgba(29, 78, 216, 0.10);
+  --ok: #047857;
+  --ok-soft: rgba(4, 120, 87, 0.10);
+  --warn: #b45309;
+  --warn-soft: rgba(180, 83, 9, 0.11);
+  --cyan: #0369a1;
+  --cyan-soft: rgba(3, 105, 161, 0.10);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.10);
+  --shadow: 0 10px 26px rgba(15, 23, 42, 0.08);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--bg);
+  color: var(--fg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background:
+    radial-gradient(900px 420px at 12% -6%, var(--accent-soft), transparent 60%),
+    radial-gradient(760px 380px at 88% -8%, var(--ok-soft), transparent 60%),
+    var(--bg);
+  color: var(--fg);
+  overflow-x: clip;
+}
+
+.tabular { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 999;
+  min-block-size: 44px;
+  padding: 10px 16px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:where(a, button, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Sticky Topbar */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  background: color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.nav-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg2);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 600;
+  transition: border-color 140ms ease, color 140ms ease, background-color 140ms ease;
+}
+
+.nav-pill:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+  background: var(--panel2);
+}
+
+.brand-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.brand-mark {
+  display: inline-grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9px;
+  background: linear-gradient(135deg, var(--accent-soft), var(--ok-soft));
+  border: 1px solid var(--line2);
+  font-family: var(--mono);
+  font-weight: 700;
+  font-size: 0.85rem;
+  color: var(--fg);
+  flex-shrink: 0;
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.brand-kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ok);
+  font-weight: 700;
+}
+
+.brand-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 15px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.btn:hover {
+  border-color: var(--accent);
+  background: var(--panel2);
+}
+
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .btn-primary { color: #06101d; }
+.btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+.btn-ok {
+  background: var(--ok-soft);
+  border-color: color-mix(in srgb, var(--ok) 48%, var(--line));
+  color: var(--ok);
+}
+
+.btn-ok:hover {
+  border-color: var(--ok);
+  background: color-mix(in srgb, var(--ok) 20%, transparent);
+}
+
+/* Main Wrapper */
+.wrap {
+  max-width: 1320px;
+  margin: 0 auto;
+  padding: 28px 20px 64px;
+}
+
+/* Hero */
+.hero {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 28px 28px 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 22px;
+}
+
+.hero-top {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 24px;
+  align-items: start;
+}
+
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--fg2);
+  margin-bottom: 12px;
+}
+
+.eyebrow-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+
+.hero h1 {
+  margin: 0 0 10px;
+  font-size: clamp(1.65rem, 3.2vw, 2.5rem);
+  line-height: 1.12;
+  letter-spacing: -0.028em;
+}
+
+.hero h1 em {
+  font-style: normal;
+  color: var(--accent);
+}
+
+.hero-lede {
+  margin: 0 0 18px;
+  color: var(--fg2);
+  font-size: 1rem;
+  max-width: 66ch;
+}
+
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+}
+
+.kpi-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 15px;
+}
+
+.kpi-val {
+  display: block;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.kpi-lbl {
+  display: block;
+  margin-top: 4px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+/* Filter Toolbar */
+.filter-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+  padding: 14px 18px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 22px;
+}
+
+.filter-chips {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  min-block-size: 44px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--fg2);
+  font-family: var(--sans);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.chip-btn:hover {
+  border-color: var(--accent);
+  color: var(--fg);
+}
+
+.chip-btn[aria-pressed="true"] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+html[data-theme="dark"] .chip-btn[aria-pressed="true"] {
+  color: #06101d;
+}
+
+.chip-count {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  opacity: 0.86;
+}
+
+.filter-status {
+  font-family: var(--mono);
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Section Headers */
+.sec-head {
+  margin: 0 0 14px;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sec-kicker {
+  display: block;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent);
+  font-weight: 700;
+  margin-bottom: 4px;
+}
+
+.sec-head h2 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.2vw, 1.65rem);
+  letter-spacing: -0.02em;
+}
+
+.sec-sub {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 0.92rem;
+  max-width: 74ch;
+}
+
+/* Featured Flagship Card (/grant-tracker/) */
+.flagship-card {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 22px;
+  padding: 24px;
+  border-radius: var(--radius);
+  border: 1px solid color-mix(in srgb, var(--ok) 46%, var(--line));
+  background:
+    linear-gradient(135deg, color-mix(in srgb, var(--ok) 8%, var(--panel)) 0%, var(--panel) 55%, color-mix(in srgb, var(--accent) 8%, var(--panel)) 100%);
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+
+.flagship-card[hidden] { display: none; }
+
+.flagship-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.73rem;
+  font-weight: 600;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--fg2);
+}
+
+.badge-ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ok); }
+.badge-accent { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+.badge-warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 45%, transparent); color: var(--warn); }
+.badge-cyan { background: var(--cyan-soft); border-color: color-mix(in srgb, var(--cyan) 45%, transparent); color: var(--cyan); }
+
+.flagship-card h3 {
+  margin: 0 0 8px;
+  font-size: clamp(1.2rem, 2.2vw, 1.55rem);
+  letter-spacing: -0.02em;
+}
+
+.flagship-card p {
+  margin: 0 0 14px;
+  color: var(--fg2);
+  font-size: 0.94rem;
+}
+
+.flagship-points {
+  margin: 0 0 18px;
+  padding-left: 18px;
+  color: var(--fg2);
+  font-size: 0.89rem;
+  display: grid;
+  gap: 5px;
+}
+
+.flagship-preview {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.flagship-preview svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.flagship-stats {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-kpi {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 10px;
+}
+
+.mini-kpi strong {
+  display: block;
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+.mini-kpi span {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+/* Toolkit Cards Grid */
+.kits-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 20px;
+  margin-bottom: 34px;
+}
+
+.kit-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  box-shadow: var(--shadow);
+  min-width: 0;
+  transition: border-color 150ms ease, transform 150ms ease;
+}
+
+.kit-card:hover {
+  border-color: var(--line2);
+  transform: translateY(-2px);
+}
+
+.kit-card[hidden] { display: none; }
+
+.kit-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.kit-title-wrap {
+  min-width: 0;
+}
+
+.kit-pkg {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--fg);
+  margin: 0 0 4px;
+  word-break: break-word;
+}
+
+.kit-tagline {
+  margin: 0;
+  color: var(--fg2);
+  font-size: 0.9rem;
+}
+
+.kit-features {
+  margin: 0;
+  padding-left: 18px;
+  color: var(--fg2);
+  font-size: 0.875rem;
+  display: grid;
+  gap: 5px;
+}
+
+.kit-bench {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.bench-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.bench-title {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.bench-note {
+  font-family: var(--mono);
+  font-size: 0.7rem;
+  color: var(--ok);
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--ok-soft);
+}
+
+.bench-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.bm-cell {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  padding: 8px 9px;
+  min-width: 0;
+}
+
+.bm-k {
+  display: block;
+  font-size: 0.71rem;
+  color: var(--muted);
+}
+
+.bm-v {
+  display: block;
+  margin-top: 2px;
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: var(--fg);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Copyable CLI Quickstart (Modern Web Guidance copy-button pattern) */
+.cli-block {
+  background: var(--code-bg);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  margin-top: auto;
+}
+
+.cli-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 6px 10px 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.cli-label {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.copy {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.copy-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-block-size: 44px;
+  min-inline-size: 44px;
+  padding: 0 12px;
+  border-radius: 7px;
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 140ms ease, background-color 140ms ease, color 140ms ease;
+}
+
+.copy-button:hover {
+  border-color: var(--accent);
+  background: var(--panel2);
+}
+
+.copy-button[data-copied] {
+  border-color: var(--ok);
+  background: var(--ok-soft);
+  color: var(--ok);
+}
+
+.copy-button[data-failed] {
+  border-color: var(--danger);
+  background: var(--danger-soft);
+  color: var(--danger);
+}
+
+.copy-button .ico-check { display: none; }
+.copy-button[data-copied] .ico-copy { display: none; }
+.copy-button[data-copied] .ico-check { display: inline-block; }
+
+.copy .tip {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  color: var(--ok);
+  opacity: 0;
+  transition: opacity 160ms ease;
+  white-space: nowrap;
+}
+
+.copy-button[data-copied] + .tip { opacity: 1; color: var(--ok); }
+.copy-button[data-failed] + .tip { opacity: 1; color: var(--danger); }
+
+.cli-pre {
+  margin: 0;
+  padding: 12px 14px;
+  overflow-x: auto;
+  font-family: var(--mono);
+  font-size: 0.79rem;
+  line-height: 1.5;
+  color: var(--fg);
+}
+
+.cli-pre code {
+  font-family: inherit;
+  white-space: pre;
+}
+
+/* Architecture Diagram Section */
+.panel-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px;
+  box-shadow: var(--shadow);
+  margin-bottom: 28px;
+}
+
+.arch-figure {
+  margin: 14px 0 0;
+}
+
+.arch-svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--code-bg);
+  padding: 12px;
+}
+
+.arch-svg {
+  width: 100%;
+  min-width: 680px;
+  height: auto;
+  display: block;
+}
+
+.arch-figure figcaption {
+  margin-top: 10px;
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+/* Comparison Table */
+.table-wrap {
+  width: 100%;
+  overflow-x: auto;
+  margin-top: 14px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+table.summary-table {
+  width: 100%;
+  border-collapse: collapse;
+  min-width: 680px;
+  font-size: 0.87rem;
+}
+
+.summary-table caption {
+  text-align: left;
+  padding: 10px 14px;
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-bottom: 1px solid var(--line);
+  background: var(--panel2);
+}
+
+.summary-table th,
+.summary-table td {
+  text-align: left;
+  padding: 11px 14px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: top;
+}
+
+.summary-table thead th {
+  font-family: var(--mono);
+  font-size: 0.75rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+  background: var(--panel2);
+}
+
+.summary-table tbody tr:last-child th,
+.summary-table tbody tr:last-child td {
+  border-bottom: 0;
+}
+
+.summary-table tbody th {
+  font-family: var(--mono);
+  font-size: 0.84rem;
+  color: var(--fg);
+  white-space: nowrap;
+}
+
+.summary-table a {
+  color: var(--accent);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.summary-table a:hover { text-decoration: underline; }
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 24px 20px 42px;
+  background: var(--bg2);
+}
+
+.footer-inner {
+  max-width: 1320px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+}
+
+.footer-links {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.footer-links a {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  padding: 0 10px;
+  color: var(--fg2);
+  text-decoration: none;
+  font-size: 0.86rem;
+  font-weight: 600;
+  border-radius: 7px;
+}
+
+.footer-links a:hover {
+  color: var(--accent);
+  background: var(--panel);
+}
+
+.footer-meta {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 980px) {
+  .hero-top,
+  .flagship-card,
+  .kits-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .topbar-inner { padding: 10px 14px; }
+  .wrap { padding: 18px 14px 48px; }
+  .hero,
+  .flagship-card,
+  .kit-card,
+  .panel-section { padding: 16px; }
+  .bench-metrics,
+  .flagship-stats { grid-template-columns: minmax(0, 1fr); }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .brand-sub { display: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+</style>
+</head>
+<body>
+<a class="skip-link visually-hidden" href="#main-content">Skip to main content</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="nav-pill" href="/" aria-label="Back to AI Evaluation Portfolio">&larr; Portfolio</a>
+      <div class="brand-badge">
+        <span class="brand-mark" aria-hidden="true">JH</span>
+        <div class="brand-text">
+          <span class="brand-kicker">MIT Open-Source Kits</span>
+          <span class="brand-sub">Zero-CDN &middot; Python Stdlib &middot; Offline Reproducible</span>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar-actions">
+      <a class="btn btn-ok" href="/grant-tracker/">Live Grant Tracker &rarr;</a>
+      <button type="button" class="btn" id="theme-toggle" aria-label="Switch color theme" title="Toggle light and dark theme">
+        <span id="theme-ico" aria-hidden="true">&#9788;</span>
+        <span id="theme-lbl">Light mode</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main id="main-content" class="wrap" tabindex="-1">
+  <section class="hero" aria-labelledby="hub-title">
+    <div class="hero-top">
+      <div>
+        <span class="eyebrow"><span class="eyebrow-dot" aria-hidden="true"></span>MIT Licensed &middot; Zero External Dependencies &middot; Strictly SFW</span>
+        <h1 id="hub-title">Standalone <em>AI-Eval, Agent &amp; Media</em> Toolkits</h1>
+        <p class="hero-lede">Six self-contained Python standard-library toolkits built for deterministic CI gates, statistical rigor, and offline HTML/SVG audit reporting &mdash; paired with a live public-sector grant readiness dashboard. Every benchmark figure below is transparently labeled from deterministic synthetic fixture demos.</p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/grant-tracker/">Open Live Grant Tracker &rarr;</a>
+          <a class="btn" href="#toolkits-section">Browse 6 MIT Toolkits</a>
+          <a class="btn" href="#architecture">Pipeline Architecture</a>
+        </div>
+      </div>
+      <div class="kpi-grid" aria-label="Showcase hub summary metrics">
+        <div class="kpi-card">
+          <span class="kpi-val tabular">6</span>
+          <span class="kpi-lbl">Standalone MIT Python kits</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-val tabular">1</span>
+          <span class="kpi-lbl">Live civic readiness app</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-val tabular">0</span>
+          <span class="kpi-lbl">Runtime deps or CDN calls</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-val tabular">exit 2</span>
+          <span class="kpi-lbl">Deterministic CI gate code</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="filter-bar" aria-label="Filter projects by category">
+    <div class="filter-chips" role="group" aria-label="Category filter chips">
+      <button type="button" class="chip-btn" data-filter="all" aria-pressed="true">All <span class="chip-count">(7)</span></button>
+      <button type="button" class="chip-btn" data-filter="evaluation" aria-pressed="false">Evaluation <span class="chip-count">(2)</span></button>
+      <button type="button" class="chip-btn" data-filter="agents" aria-pressed="false">Agents <span class="chip-count">(1)</span></button>
+      <button type="button" class="chip-btn" data-filter="rag" aria-pressed="false">RAG <span class="chip-count">(1)</span></button>
+      <button type="button" class="chip-btn" data-filter="media" aria-pressed="false">Media <span class="chip-count">(2)</span></button>
+      <button type="button" class="chip-btn" data-filter="public-sector" aria-pressed="false">Public Sector <span class="chip-count">(1)</span></button>
+    </div>
+    <div id="filter-status" class="filter-status" role="status" aria-live="polite">Showing 7 of 7 items (6 MIT kits + 1 flagship app)</div>
+  </section>
+
+  <!-- Featured Flagship Card: /grant-tracker/ -->
+  <section id="flagship-section" aria-labelledby="flagship-heading">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">Featured Live Flagship App</span>
+        <h2 id="flagship-heading">Public Sector Grant &amp; AI Governance</h2>
+      </div>
+    </div>
+    <article class="flagship-card" data-showcase-item data-category="public-sector">
+      <div>
+        <div class="flagship-badges">
+          <span class="badge badge-ok">Live Interactive Dashboard</span>
+          <span class="badge badge-cyan">Public Sector</span>
+          <span class="badge">Zero-CDN &middot; MIT</span>
+          <span class="badge">Synthetic Demo Portfolio</span>
+        </div>
+        <h3>Public Housing &amp; Grant Tracker + AI Readiness Dashboard</h3>
+        <p>Built from 8 years leading federal and state grant compliance reporting: tracks HUD, WA Commerce, LIHTC, Weatherization, and Supportive Housing funding pipelines alongside a six-pillar institutional AI readiness assessment &mdash; 100% client-side with zero external scripts.</p>
+        <ul class="flagship-points">
+          <li>Interactive funding funnel, draw-down burn gauges, and statutory compliance Gantt milestones with filterable risk states.</li>
+          <li>What-if scenario simulator for match-funding shifts, obligation deadlines, and staffing allocation without leaving the browser.</li>
+          <li>Six-dimension AI Readiness radar scoring governance, data lineage, auditability, privacy controls, and human-in-the-loop review.</li>
+        </ul>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="/grant-tracker/">Launch /grant-tracker/ Dashboard &rarr;</a>
+          <a class="btn" href="/">Portfolio Home</a>
+        </div>
+      </div>
+      <div class="flagship-preview">
+        <svg viewBox="0 0 360 175" role="img" aria-label="Preview illustration of the Public Housing and Grant Tracker funnel and AI readiness radar">
+          <title>Public Housing &amp; Grant Tracker Preview</title>
+          <rect x="0" y="0" width="360" height="175" rx="10" fill="var(--code-bg)" stroke="var(--line)"/>
+          <text x="16" y="24" fill="var(--muted)" font-size="10" font-family="var(--mono)" font-weight="700">GRANT PIPELINE &amp; AI READINESS</text>
+          <rect x="16" y="38" width="168" height="16" rx="4" fill="var(--accent-soft)" stroke="var(--accent)"/>
+          <rect x="16" y="38" width="142" height="16" rx="4" fill="var(--accent)" opacity="0.72"/>
+          <text x="22" y="50" fill="var(--fg)" font-size="9" font-family="var(--mono)">HUD / LIHTC Active</text>
+          <rect x="16" y="62" width="168" height="16" rx="4" fill="var(--ok-soft)" stroke="var(--ok)"/>
+          <rect x="16" y="62" width="118" height="16" rx="4" fill="var(--ok)" opacity="0.72"/>
+          <text x="22" y="74" fill="var(--fg)" font-size="9" font-family="var(--mono)">WA Commerce Drawdown</text>
+          <rect x="16" y="86" width="168" height="16" rx="4" fill="var(--warn-soft)" stroke="var(--warn)"/>
+          <rect x="16" y="86" width="92" height="16" rx="4" fill="var(--warn)" opacity="0.72"/>
+          <text x="22" y="98" fill="var(--fg)" font-size="9" font-family="var(--mono)">Weatherization Audits</text>
+          <rect x="16" y="110" width="168" height="16" rx="4" fill="var(--cyan-soft)" stroke="var(--cyan)"/>
+          <rect x="16" y="110" width="128" height="16" rx="4" fill="var(--cyan)" opacity="0.72"/>
+          <text x="22" y="122" fill="var(--fg)" font-size="9" font-family="var(--mono)">Supportive Housing</text>
+          <g transform="translate(274, 88)">
+            <polygon points="0,-50 43,-25 43,25 0,50 -43,25 -43,-25" fill="none" stroke="var(--line2)" stroke-width="1"/>
+            <polygon points="0,-32 28,-16 28,16 0,32 -28,16 -28,-16" fill="none" stroke="var(--line)" stroke-width="1"/>
+            <polygon points="0,-42 36,-18 32,20 0,38 -30,15 -34,-21" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="2"/>
+            <circle cx="0" cy="-42" r="3" fill="var(--ok)"/>
+            <circle cx="36" cy="-18" r="3" fill="var(--ok)"/>
+            <circle cx="32" cy="20" r="3" fill="var(--ok)"/>
+            <circle cx="0" cy="38" r="3" fill="var(--ok)"/>
+            <circle cx="-30" cy="15" r="3" fill="var(--ok)"/>
+            <circle cx="-34" cy="-21" r="3" fill="var(--ok)"/>
+            <text x="0" y="66" text-anchor="middle" fill="var(--muted)" font-size="9" font-family="var(--mono)">6-Pillar Readiness</text>
+          </g>
+          <text x="16" y="156" fill="var(--ok)" font-size="9.5" font-family="var(--mono)">Synthetic Civic Demo &middot; Zero-CDN HTML/SVG</text>
+        </svg>
+        <div class="flagship-stats">
+          <div class="mini-kpi"><strong class="tabular">5</strong><span>Grant programs</span></div>
+          <div class="mini-kpi"><strong class="tabular">6-Pillar</strong><span>AI readiness radar</span></div>
+          <div class="mini-kpi"><strong class="tabular">0 CDN</strong><span>Offline single file</span></div>
+        </div>
+      </div>
+    </article>
+  </section>
+
+  <!-- 6 MIT Toolkits Grid -->
+  <section id="toolkits-section" aria-labelledby="toolkits-heading">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">Standalone MIT Zero-Dependency Toolkits</span>
+        <h2 id="toolkits-heading">Six Python Stdlib Kits &amp; Verified Synthetic Demo Outputs</h2>
+        <p class="sec-sub">Each toolkit requires only Python 3.9+ (plus local FFmpeg/ffprobe for video packaging), ships with deterministic synthetic fixtures, and emits zero-CDN interactive reports.</p>
+      </div>
+    </div>
+
+    <div class="kits-grid" id="toolkits-grid">
+      <!-- 1. llm-eval-bench-studio -->
+      <article class="kit-card" data-showcase-item data-category="evaluation">
+        <div class="kit-head">
+          <div class="kit-title-wrap">
+            <h3 class="kit-pkg">llm-eval-bench-studio</h3>
+            <p class="kit-tagline">Statistical LLM benchmark comparison &amp; self-contained HTML/SVG reporting.</p>
+          </div>
+          <div class="flagship-badges">
+            <span class="badge badge-accent">Evaluation</span>
+            <span class="badge">MIT &middot; Stdlib</span>
+          </div>
+        </div>
+        <ul class="kit-features">
+          <li>Percentile bootstrap CIs (<code>n_boot=4000</code>, deterministic seed) and paired bootstrap &Delta; CIs across item-aligned runs.</li>
+          <li>Exact two-sided McNemar test computed in log-space (<code>math.lgamma</code>) with continuity-corrected &chi;&sup2; and odds ratio.</li>
+          <li>Brier score with Murphy decomposition (reliability, resolution, uncertainty), ECE/MCE/ACE, and cost-vs-quality Pareto frontier.</li>
+        </ul>
+        <div class="kit-bench">
+          <div class="bench-head">
+            <span class="bench-title">Verified Demo Benchmark</span>
+            <span class="bench-note">Synthetic Demo Fixture (N=240)</span>
+          </div>
+          <div class="bench-metrics">
+            <div class="bm-cell"><span class="bm-k">Accuracy &Delta;</span><span class="bm-v">56.3% &rarr; 77.1%</span></div>
+            <div class="bm-cell"><span class="bm-k">Exact McNemar</span><span class="bm-v">p = 2.86e-9</span></div>
+            <div class="bm-cell"><span class="bm-k">Brier / ECE</span><span class="bm-v">0.126 / 0.048</span></div>
+          </div>
+        </div>
+        <div class="cli-block">
+          <div class="cli-bar">
+            <span class="cli-label">CLI Quickstart</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cli-llm-eval-bench" aria-label="Copy llm-eval-bench-studio quickstart commands">
+                <svg class="ico-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ico-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="cli-pre" tabindex="0"><code id="cli-llm-eval-bench">pip install -e .
+llm-eval-bench demo --output-dir ./demo_out
+llm-eval-bench compare --baseline baseline.json --candidate candidate.json --output report.html --json-out summary.json</code></pre>
+        </div>
+      </article>
+
+      <!-- 2. agent-trace-forensics -->
+      <article class="kit-card" data-showcase-item data-category="agents">
+        <div class="kit-head">
+          <div class="kit-title-wrap">
+            <h3 class="kit-pkg">agent-trace-forensics</h3>
+            <p class="kit-tagline">Multi-agent JSONL pathology detector &amp; interactive swimlane waterfall.</p>
+          </div>
+          <div class="flagship-badges">
+            <span class="badge badge-warn">Agents</span>
+            <span class="badge">MIT &middot; Stdlib</span>
+          </div>
+        </div>
+        <ul class="kit-features">
+          <li>Detects consecutive retry loops, cross-agent ping-pong cycles (<code>cycle_len=2..4</code>), and non-consecutive duplicate tool calls.</li>
+          <li>Flags silent inter-event wall-clock gap stalls, hung tool spans, step token bloat spikes, and early-to-late context growth.</li>
+          <li>Computes bookkeeping busywork ratios (<code>substantive</code> vs <code>bookkeeping</code>/<code>coordination</code>/<code>error_retry</code>) and 0&ndash;100 health score.</li>
+        </ul>
+        <div class="kit-bench">
+          <div class="bench-head">
+            <span class="bench-title">Verified Demo Benchmark</span>
+            <span class="bench-note">Synthetic Demo Fixture (17 events)</span>
+          </div>
+          <div class="bench-metrics">
+            <div class="bm-cell"><span class="bm-k">Health Score</span><span class="bm-v">46 / 100 (D)</span></div>
+            <div class="bm-cell"><span class="bm-k">Loops / Stalls</span><span class="bm-v">2 loops · 2 stalls</span></div>
+            <div class="bm-cell"><span class="bm-k">Wasted Loop Tok</span><span class="bm-v">7,140 / 31.7k</span></div>
+          </div>
+        </div>
+        <div class="cli-block">
+          <div class="cli-bar">
+            <span class="cli-label">CLI Quickstart</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cli-agent-trace" aria-label="Copy agent-trace-forensics quickstart commands">
+                <svg class="ico-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ico-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="cli-pre" tabindex="0"><code id="cli-agent-trace">pip install -e .
+agent-trace-forensics demo --output-dir ./demo_out
+agent-trace-forensics analyze trace.jsonl --output waterfall.html --json-out summary.json</code></pre>
+        </div>
+      </article>
+
+      <!-- 3. prompt-eval-diff -->
+      <article class="kit-card" data-showcase-item data-category="evaluation">
+        <div class="kit-head">
+          <div class="kit-title-wrap">
+            <h3 class="kit-pkg">prompt-eval-diff</h3>
+            <p class="kit-tagline">Paired v1 vs v2 prompt diffing with multi-seed flaky variance separation.</p>
+          </div>
+          <div class="flagship-badges">
+            <span class="badge badge-accent">Evaluation</span>
+            <span class="badge">MIT &middot; CI Exit 2</span>
+          </div>
+        </div>
+        <ul class="kit-features">
+          <li>5-bucket per-case classifier (<code>regressed</code>, <code>flaky</code>, <code>improved</code>, <code>unchanged_pass</code>, <code>unchanged_fail</code>) isolates real drops from seed noise.</li>
+          <li>Computes per-dimension rubric deltas, Wilson 95% CIs, paired bootstrap CIs, exact McNemar p-values, and P50/P95 latency &amp; cost shifts.</li>
+          <li>Emits GitHub PR Markdown comments, zero-CDN HTML reports, and deterministic CI failure gate via <code>--fail-on-regression</code> (exit 2).</li>
+        </ul>
+        <div class="kit-bench">
+          <div class="bench-head">
+            <span class="bench-title">Verified Demo Benchmark</span>
+            <span class="bench-note">Synthetic Demo Fixture (24 cases, 3 seeds)</span>
+          </div>
+          <div class="bench-metrics">
+            <div class="bm-cell"><span class="bm-k">Noise Separated</span><span class="bm-v">3 reg · 4 flaky</span></div>
+            <div class="bm-cell"><span class="bm-k">Pass Rate</span><span class="bm-v">66.7% &rarr; 73.6%</span></div>
+            <div class="bm-cell"><span class="bm-k">P95 Latency</span><span class="bm-v">958 &rarr; 702 ms</span></div>
+          </div>
+        </div>
+        <div class="cli-block">
+          <div class="cli-bar">
+            <span class="cli-label">CLI Quickstart</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cli-prompt-diff" aria-label="Copy prompt-eval-diff quickstart commands">
+                <svg class="ico-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ico-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="cli-pre" tabindex="0"><code id="cli-prompt-diff">pip install -e .
+prompt-eval-diff demo --output-dir ./demo_out
+prompt-eval-diff compare --v1 v1.jsonl --v2 v2_multiseed.jsonl --markdown-out pr.md --html-out report.html --fail-on-regression</code></pre>
+        </div>
+      </article>
+
+      <!-- 4. rag-citation-verifier -->
+      <article class="kit-card" data-showcase-item data-category="rag">
+        <div class="kit-head">
+          <div class="kit-title-wrap">
+            <h3 class="kit-pkg">rag-citation-verifier</h3>
+            <p class="kit-tagline">Sentence-level RAG citation grounding, numeric contradiction &amp; CI gate.</p>
+          </div>
+          <div class="flagship-badges">
+            <span class="badge badge-cyan">RAG</span>
+            <span class="badge">MIT &middot; CI Exit 2</span>
+          </div>
+        </div>
+        <ul class="kit-features">
+          <li>Verifies every factual sentence against cited corpus chunks with Wilson 95% CIs for groundedness, precision, recall, and faithfulness.</li>
+          <li>Flags numeric contradictions, polarity flips, phantom doc IDs, unretrieved citations, and orphan citations in structured audit reports.</li>
+          <li>Enforces configurable CI quality gates via <code>--gate-metric</code> and <code>--fail-below</code> (exit code <code>2</code> on threshold miss).</li>
+        </ul>
+        <div class="kit-bench">
+          <div class="bench-head">
+            <span class="bench-title">Verified Demo Benchmark</span>
+            <span class="bench-note">Synthetic Demo Fixtures (Grounded vs Hallucinated)</span>
+          </div>
+          <div class="bench-metrics">
+            <div class="bm-cell"><span class="bm-k">Grounded Set</span><span class="bm-v">100.0% (15/15)</span></div>
+            <div class="bm-cell"><span class="bm-k">Hallucinated Set</span><span class="bm-v">44.4% (FAIL)</span></div>
+            <div class="bm-cell"><span class="bm-k">Contradictions</span><span class="bm-v">6 num · 3 pol</span></div>
+          </div>
+        </div>
+        <div class="cli-block">
+          <div class="cli-bar">
+            <span class="cli-label">CLI Quickstart</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cli-rag-cite" aria-label="Copy rag-citation-verifier quickstart commands">
+                <svg class="ico-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ico-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="cli-pre" tabindex="0"><code id="cli-rag-cite">pip install -e .
+rag-citation-verifier demo --output-dir ./demo_out
+rag-citation-verifier verify --answers answers.jsonl --corpus chunks.json --fail-below 0.85 --html-out audit.html</code></pre>
+        </div>
+      </article>
+
+      <!-- 5. video-funnel-packager -->
+      <article class="kit-card" data-showcase-item data-category="media">
+        <div class="kit-head">
+          <div class="kit-title-wrap">
+            <h3 class="kit-pkg">video-funnel-packager</h3>
+            <p class="kit-tagline">3-tier 9:16 hook slicing, chaptered omnibus builds, -14 LUFS &amp; metadata scrubbing.</p>
+          </div>
+          <div class="flagship-badges">
+            <span class="badge badge-warn">Media</span>
+            <span class="badge">MIT &middot; FFmpeg</span>
+          </div>
+        </div>
+        <ul class="kit-features">
+          <li>Tier-1 9:16 vertical hook slicer (<code>1080&times;1920</code>, <code>crop</code> or <code>blur-pad</code>) with presets for 18&ndash;22s Reels/TikTok and 30&ndash;35s Shorts.</li>
+          <li>Tier-3 omnibus packager writing <code>FFMETADATA1</code> chapter markers with <code>-14 LUFS</code> loudness normalization and JSON build manifests.</li>
+          <li>Mandatory metadata scrub (<code>-map_metadata -1</code>, <code>-map_chapters -1</code>) plus ffprobe leak auditor scanning 25 sensitive keys, paths, and IPs.</li>
+        </ul>
+        <div class="kit-bench">
+          <div class="bench-head">
+            <span class="bench-title">Verified Spec &amp; Audit Rules</span>
+            <span class="bench-note">Synthetic Spec / Fixture Config</span>
+          </div>
+          <div class="bench-metrics">
+            <div class="bm-cell"><span class="bm-k">Tier-1 Vertical</span><span class="bm-v">1080&times;1920 30fps</span></div>
+            <div class="bm-cell"><span class="bm-k">Omnibus Audio</span><span class="bm-v">-14 LUFS</span></div>
+            <div class="bm-cell"><span class="bm-k">Privacy Scrub</span><span class="bm-v">25 tag keys</span></div>
+          </div>
+        </div>
+        <div class="cli-block">
+          <div class="cli-bar">
+            <span class="cli-label">CLI Quickstart</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cli-video-funnel" aria-label="Copy video-funnel-packager quickstart commands">
+                <svg class="ico-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ico-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="cli-pre" tabindex="0"><code id="cli-video-funnel">pip install -e .
+video-funnel-packager slice --input source.mp4 --platform youtube_shorts --framing blur-pad --output hook_9x16.mp4
+video-funnel-packager omnibus --clips ./clips/ --lufs -14 --scrub-metadata --output omnibus.mp4</code></pre>
+        </div>
+      </article>
+
+      <!-- 6. ai-explainer-studio -->
+      <article class="kit-card" data-showcase-item data-category="media">
+        <div class="kit-head">
+          <div class="kit-title-wrap">
+            <h3 class="kit-pkg">ai-explainer-studio</h3>
+            <p class="kit-tagline">Structured brief validator, WPM &amp; 3s pattern-interrupt compiler, HyperFrames + SVG storyboard.</p>
+          </div>
+          <div class="flagship-badges">
+            <span class="badge badge-warn">Media</span>
+            <span class="badge">MIT &middot; Stdlib</span>
+          </div>
+        </div>
+        <ul class="kit-features">
+          <li>Validates structured JSON video briefs across <code>short_18_22s</code>, <code>short_30_35s</code>, and <code>youtube_120s</code> duration and WPM bounds.</li>
+          <li>Compiles shot timecodes, phrase-level caption chunks, and ~3s visual pattern-interrupt cadence checks (<code>3.5s</code> Shorts / <code>4.0s</code> YouTube).</li>
+          <li>Exports frame-quantized HyperFrames JSON timeline manifests plus self-contained dark/light HTML + inline SVG storyboards.</li>
+        </ul>
+        <div class="kit-bench">
+          <div class="bench-head">
+            <span class="bench-title">Verified Demo Benchmark</span>
+            <span class="bench-note">Synthetic Demo Fixture (3 formats, 13 briefs)</span>
+          </div>
+          <div class="bench-metrics">
+            <div class="bm-cell"><span class="bm-k">Short 18&ndash;22s</span><span class="bm-v">20.0s · 138 WPM</span></div>
+            <div class="bm-cell"><span class="bm-k">Short 30&ndash;35s</span><span class="bm-v">31.0s · 153 WPM</span></div>
+            <div class="bm-cell"><span class="bm-k">YouTube 120s</span><span class="bm-v">107s · 139 WPM</span></div>
+          </div>
+        </div>
+        <div class="cli-block">
+          <div class="cli-bar">
+            <span class="cli-label">CLI Quickstart</span>
+            <span class="copy">
+              <button type="button" class="copy-button" command="--copy" commandfor="cli-explainer" aria-label="Copy ai-explainer-studio quickstart commands">
+                <svg class="ico-copy" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                <svg class="ico-check" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><path d="M20 6L9 17l-5-5"/></svg>
+                <span>Copy</span>
+              </button>
+              <span class="tip" role="status"></span>
+            </span>
+          </div>
+          <pre class="cli-pre" tabindex="0"><code id="cli-explainer">pip install -e .
+ai-explainer-studio demo --output-dir ./demo_out
+ai-explainer-studio export-storyboard scripts_bank/youtube/01_rigorous_llm_eval_beyond_accuracy.json --output storyboard.html</code></pre>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- Inline SVG Architecture / Pipeline Diagram -->
+  <section id="architecture" class="panel-section" aria-labelledby="arch-heading">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">End-to-End Architecture</span>
+        <h2 id="arch-heading">Air-Gapped Verification &amp; Packaging Pipeline</h2>
+        <p class="sec-sub">Every kit reads deterministic local artifacts, runs pure Python standard-library engines with zero outbound calls, and emits inspectable HTML/SVG reports or fail-closed CI exit codes.</p>
+      </div>
+    </div>
+    <figure class="arch-figure">
+      <div class="arch-svg-wrap" tabindex="0" role="region" aria-label="Scrollable pipeline architecture diagram">
+        <svg class="arch-svg" viewBox="0 0 980 340" role="img" aria-labelledby="arch-svg-title arch-svg-desc">
+          <title id="arch-svg-title">Air-Gapped MIT OSS Kits Pipeline Architecture</title>
+          <desc id="arch-svg-desc">Flow diagram connecting deterministic local inputs on the left through six MIT zero-dependency toolkits in the center to self-contained HTML reports, CI exit-2 gates, scrubbed media packages, and the live Grant Tracker dashboard on the right.</desc>
+          <defs>
+            <marker id="arrow-acc" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--accent)"/>
+            </marker>
+            <marker id="arrow-ok" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--ok)"/>
+            </marker>
+            <marker id="arrow-warn" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--warn)"/>
+            </marker>
+          </defs>
+
+          <!-- Column Headers -->
+          <text x="24" y="24" fill="var(--muted)" font-size="11" font-family="var(--mono)" font-weight="700">01 &middot; DETERMINISTIC INPUTS</text>
+          <text x="330" y="24" fill="var(--muted)" font-size="11" font-family="var(--mono)" font-weight="700">02 &middot; ZERO-DEP STDLIB ENGINES</text>
+          <text x="706" y="24" fill="var(--muted)" font-size="11" font-family="var(--mono)" font-weight="700">03 &middot; VERIFIED ARTIFACTS &amp; GATES</text>
+
+          <!-- Left Column Boxes -->
+          <g>
+            <rect x="24" y="42" width="236" height="58" rx="9" fill="var(--panel)" stroke="var(--accent)" stroke-width="1.3"/>
+            <text x="38" y="65" fill="var(--fg)" font-size="12.5" font-weight="700">Benchmark &amp; Prompt JSONL</text>
+            <text x="38" y="85" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">item-aligned v1/v2 &middot; multi-seed</text>
+          </g>
+          <g>
+            <rect x="24" y="114" width="236" height="58" rx="9" fill="var(--panel)" stroke="var(--cyan)" stroke-width="1.3"/>
+            <text x="38" y="137" fill="var(--fg)" font-size="12.5" font-weight="700">Agent Traces &amp; RAG Chunks</text>
+            <text x="38" y="157" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">tool spans &middot; cited corpus JSON</text>
+          </g>
+          <g>
+            <rect x="24" y="186" width="236" height="58" rx="9" fill="var(--panel)" stroke="var(--warn)" stroke-width="1.3"/>
+            <text x="38" y="209" fill="var(--fg)" font-size="12.5" font-weight="700">Video Briefs &amp; Raw Clips</text>
+            <text x="38" y="229" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">brief.json &middot; local MP4 sources</text>
+          </g>
+          <g>
+            <rect x="24" y="264" width="236" height="56" rx="9" fill="var(--panel)" stroke="var(--ok)" stroke-width="1.3"/>
+            <text x="38" y="287" fill="var(--fg)" font-size="12.5" font-weight="700">Civic Grant &amp; Audit Models</text>
+            <text x="38" y="306" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">HUD / LIHTC / Readiness pillars</text>
+          </g>
+
+          <!-- Center Column Engines -->
+          <g>
+            <rect x="330" y="42" width="302" height="58" rx="9" fill="var(--panel2)" stroke="var(--accent)" stroke-width="1.5"/>
+            <text x="344" y="64" fill="var(--accent)" font-size="11.5" font-family="var(--mono)" font-weight="700">llm-eval-bench-studio + prompt-eval-diff</text>
+            <text x="344" y="84" fill="var(--fg2)" font-size="10.5">Bootstrap CIs &middot; Exact McNemar &middot; Brier/Pareto &middot; Flaky split</text>
+          </g>
+          <g>
+            <rect x="330" y="114" width="302" height="58" rx="9" fill="var(--panel2)" stroke="var(--cyan)" stroke-width="1.5"/>
+            <text x="344" y="136" fill="var(--cyan)" font-size="11.5" font-family="var(--mono)" font-weight="700">agent-trace-forensics + rag-citation-verifier</text>
+            <text x="344" y="156" fill="var(--fg2)" font-size="10.5">Loops &middot; Stalls &middot; Busywork &middot; Numeric/polarity entailment</text>
+          </g>
+          <g>
+            <rect x="330" y="186" width="302" height="58" rx="9" fill="var(--panel2)" stroke="var(--warn)" stroke-width="1.5"/>
+            <text x="344" y="208" fill="var(--warn)" font-size="11.5" font-family="var(--mono)" font-weight="700">ai-explainer-studio + video-funnel-packager</text>
+            <text x="344" y="228" fill="var(--fg2)" font-size="10.5">WPM / 3s interrupts &middot; 9:16 hooks &middot; -14 LUFS &middot; Scrub</text>
+          </g>
+          <g>
+            <rect x="330" y="264" width="302" height="56" rx="9" fill="var(--ok-soft)" stroke="var(--ok)" stroke-width="1.5"/>
+            <text x="344" y="286" fill="var(--ok)" font-size="11.5" font-family="var(--mono)" font-weight="700">/grant-tracker/ Client-Side Engine</text>
+            <text x="344" y="305" fill="var(--fg2)" font-size="10.5">Pure inline JS/SVG funnel, burn gauges &amp; simulator</text>
+          </g>
+
+          <!-- Right Column Outputs -->
+          <g>
+            <rect x="706" y="42" width="250" height="58" rx="9" fill="var(--panel)" stroke="var(--ok)" stroke-width="1.4"/>
+            <text x="720" y="65" fill="var(--fg)" font-size="12.5" font-weight="700">CI Exit-2 Gate &amp; PR Markdown</text>
+            <text x="720" y="85" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">--fail-on-regression / --fail-below</text>
+          </g>
+          <g>
+            <rect x="706" y="114" width="250" height="58" rx="9" fill="var(--panel)" stroke="var(--ok)" stroke-width="1.4"/>
+            <text x="720" y="137" fill="var(--fg)" font-size="12.5" font-weight="700">Offline HTML + Inline SVG Audits</text>
+            <text x="720" y="157" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">waterfall &middot; reliability &middot; JSON export</text>
+          </g>
+          <g>
+            <rect x="706" y="186" width="250" height="58" rx="9" fill="var(--panel)" stroke="var(--warn)" stroke-width="1.4"/>
+            <text x="720" y="209" fill="var(--fg)" font-size="12.5" font-weight="700">HyperFrames &amp; Scrubbed MP4s</text>
+            <text x="720" y="229" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">FFMETADATA1 &middot; 0 leak keys</text>
+          </g>
+          <g>
+            <rect x="706" y="264" width="250" height="56" rx="9" fill="var(--panel)" stroke="var(--ok)" stroke-width="1.4"/>
+            <text x="720" y="287" fill="var(--fg)" font-size="12.5" font-weight="700">Executive Readiness Surface</text>
+            <text x="720" y="306" fill="var(--muted)" font-size="10.5" font-family="var(--mono)">live at /grant-tracker/ &middot; 0 CDNs</text>
+          </g>
+
+          <!-- Connectors -->
+          <path d="M 260 71 L 324 71" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#arrow-acc)"/>
+          <path d="M 260 143 L 324 143" stroke="var(--accent)" stroke-width="2" fill="none" marker-end="url(#arrow-acc)"/>
+          <path d="M 260 215 L 324 215" stroke="var(--warn)" stroke-width="2" fill="none" marker-end="url(#arrow-warn)"/>
+          <path d="M 260 292 L 324 292" stroke="var(--ok)" stroke-width="2" fill="none" marker-end="url(#arrow-ok)"/>
+
+          <path d="M 632 71 L 700 71" stroke="var(--ok)" stroke-width="2" fill="none" marker-end="url(#arrow-ok)"/>
+          <path d="M 632 143 L 700 143" stroke="var(--ok)" stroke-width="2" fill="none" marker-end="url(#arrow-ok)"/>
+          <path d="M 632 82 C 668 82, 668 132, 700 132" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow-acc)"/>
+          <path d="M 632 132 C 668 132, 668 82, 700 82" stroke="var(--accent)" stroke-width="1.4" stroke-dasharray="4 4" fill="none" marker-end="url(#arrow-acc)"/>
+          <path d="M 632 215 L 700 215" stroke="var(--warn)" stroke-width="2" fill="none" marker-end="url(#arrow-warn)"/>
+          <path d="M 632 292 L 700 292" stroke="var(--ok)" stroke-width="2" fill="none" marker-end="url(#arrow-ok)"/>
+        </svg>
+      </div>
+      <figcaption>All six MIT Python toolkits and the live Grant Tracker run completely offline with zero third-party CDNs, zero external fonts, and deterministic fixture reproducibility.</figcaption>
+    </figure>
+  </section>
+
+  <!-- Matrix Summary Table -->
+  <section class="panel-section" aria-labelledby="matrix-heading">
+    <div class="sec-head">
+      <div>
+        <span class="sec-kicker">At-a-Glance Reference</span>
+        <h2 id="matrix-heading">Synthetic Fixture Demo Highlights</h2>
+        <p class="sec-sub">Every metric below is directly reproduced from each toolkit&rsquo;s built-in synthetic fixture demo or deterministic config specification &mdash; never unverified claims.</p>
+      </div>
+    </div>
+    <div class="table-wrap" tabindex="0" role="region" aria-label="Toolkit comparison table, scrollable">
+      <table class="summary-table">
+        <caption>Summary of 6 MIT standalone toolkits and the live /grant-tracker/ dashboard (all demo figures explicitly from synthetic fixtures).</caption>
+        <thead>
+          <tr>
+            <th scope="col">Project</th>
+            <th scope="col">Category</th>
+            <th scope="col">Core Engine</th>
+            <th scope="col">Synthetic Demo Highlight</th>
+            <th scope="col">Output / Gate</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th scope="row">llm-eval-bench-studio</th>
+            <td>Evaluation</td>
+            <td>Bootstrap CIs, log-space McNemar, Brier/Murphy, Pareto</td>
+            <td class="tabular">N=240: 56.3%&rarr;77.1%, p=2.86e-9, ECE 0.104&rarr;0.048</td>
+            <td>Interactive HTML/SVG + JSON</td>
+          </tr>
+          <tr>
+            <th scope="row">agent-trace-forensics</th>
+            <td>Agents</td>
+            <td>Loops, ping-pong cycles, stalls, token bloat, busywork</td>
+            <td class="tabular">17 events, 4 agents: Health 46/100 (D), 2 loops, 54.6s stall</td>
+            <td>Swimlane waterfall HTML + JSON</td>
+          </tr>
+          <tr>
+            <th scope="row">prompt-eval-diff</th>
+            <td>Evaluation</td>
+            <td>Paired v1/v2 + multi-seed flaky split, rubric deltas</td>
+            <td class="tabular">24 cases (3 seeds): 3 true regressed vs 4 flaky, P95 958&rarr;702ms</td>
+            <td>PR Markdown + HTML + CI exit 2</td>
+          </tr>
+          <tr>
+            <th scope="row">rag-citation-verifier</th>
+            <td>RAG</td>
+            <td>Sentence entailment, numeric/polarity &amp; orphan checks</td>
+            <td class="tabular">Grounded 100.0% PASS vs Hallucinated 44.4% FAIL (6 num)</td>
+            <td>Audit HTML + CI <code>--fail-below</code> exit 2</td>
+          </tr>
+          <tr>
+            <th scope="row">video-funnel-packager</th>
+            <td>Media</td>
+            <td>9:16 hook slicer, FFMETADATA1 omnibus, -14 LUFS, scrub</td>
+            <td class="tabular">1080&times;1920 30fps presets, -14 LUFS, 25 privacy tag checks</td>
+            <td>Scrubbed MP4s + JSON manifest</td>
+          </tr>
+          <tr>
+            <th scope="row">ai-explainer-studio</th>
+            <td>Media</td>
+            <td>Brief validator, WPM &amp; ~3s interrupt compiler</td>
+            <td class="tabular">3 demo formats (20s/31s/107s, 138&ndash;153 WPM), 13 SFW briefs</td>
+            <td>HyperFrames JSON + SVG storyboard</td>
+          </tr>
+          <tr>
+            <th scope="row"><a href="/grant-tracker/">/grant-tracker/</a></th>
+            <td>Public Sector</td>
+            <td>Grant funding funnel, burn gauges, 6-pillar AI radar</td>
+            <td class="tabular">5 public housing grant tracks, interactive scenario simulator</td>
+            <td>Live zero-CDN dashboard</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="footer-inner">
+    <nav class="footer-links" aria-label="Footer navigation">
+      <a href="/">Portfolio Home</a>
+      <a href="/grant-tracker/">Live Grant Tracker</a>
+      <a href="/oss-tools-hub.html">Eval CLI Shelf</a>
+      <a href="https://github.com/JhendersonPHD/ai-eval-portfolio" target="_blank" rel="noopener noreferrer">GitHub</a>
+    </nav>
+    <p class="footer-meta">MIT Licensed &middot; Pure inline HTML/CSS/JS/SVG &middot; Zero external CDNs &middot; Strictly SFW &middot; Synthetic demo outputs explicitly labeled.</p>
+  </div>
+</footer>
+
+<script>
+(function () {
+  "use strict";
+
+  var THEME_KEY = "oss-kits-color-scheme";
+  var themeBtn = document.getElementById("theme-toggle");
+  var themeIco = document.getElementById("theme-ico");
+  var themeLbl = document.getElementById("theme-lbl");
+  var metaScheme = document.querySelector('meta[name="color-scheme"]');
+
+  function getSystemScheme() {
+    return (window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches) ? "light" : "dark";
+  }
+
+  function getRenderedScheme() {
+    var stored = null;
+    try { stored = localStorage.getItem(THEME_KEY); } catch (e) {}
+    if (stored === "light" || stored === "dark") return stored;
+    var attr = document.documentElement.getAttribute("data-theme");
+    if (attr === "light" || attr === "dark") return attr;
+    return getSystemScheme();
+  }
+
+  function applyTheme(storedValue) {
+    var effective = (storedValue === "light" || storedValue === "dark") ? storedValue : getSystemScheme();
+    if (metaScheme) {
+      metaScheme.content = (storedValue === "light" || storedValue === "dark") ? storedValue : "light dark";
+    }
+    document.documentElement.setAttribute("data-theme", effective);
+    if (themeBtn && themeIco && themeLbl) {
+      var nextLabel = effective === "dark" ? "Light mode" : "Dark mode";
+      themeIco.innerHTML = effective === "dark" ? "&#9788;" : "&#9790;";
+      themeLbl.textContent = nextLabel;
+      themeBtn.setAttribute("aria-label", "Switch to " + nextLabel.toLowerCase());
+    }
+  }
+
+  if (themeBtn) {
+    themeBtn.addEventListener("click", function () {
+      var current = getRenderedScheme();
+      var target = current === "dark" ? "light" : "dark";
+      try {
+        localStorage.setItem(THEME_KEY, target);
+      } catch (e) {}
+      applyTheme(target);
+    });
+  }
+
+  window.addEventListener("storage", function (ev) {
+    if (ev.key === THEME_KEY) {
+      applyTheme(ev.newValue);
+    }
+  });
+
+  try {
+    applyTheme(localStorage.getItem(THEME_KEY));
+  } catch (e) {
+    applyTheme(null);
+  }
+
+  // Category filter chips
+  var filterBtns = Array.prototype.slice.call(document.querySelectorAll(".chip-btn[data-filter]"));
+  var items = Array.prototype.slice.call(document.querySelectorAll("[data-showcase-item]"));
+  var flagshipSec = document.getElementById("flagship-section");
+  var toolkitsSec = document.getElementById("toolkits-section");
+  var filterStatus = document.getElementById("filter-status");
+
+  function applyFilter(cat) {
+    var shown = 0;
+    var shownKits = 0;
+    var shownFlagship = 0;
+
+    items.forEach(function (el) {
+      var itemCat = el.getAttribute("data-category");
+      var match = cat === "all" || itemCat === cat;
+      el.hidden = !match;
+      if (match) {
+        shown += 1;
+        if (el.classList.contains("flagship-card")) shownFlagship += 1;
+        else shownKits += 1;
+      }
+    });
+
+    if (flagshipSec) flagshipSec.hidden = shownFlagship === 0;
+    if (toolkitsSec) toolkitsSec.hidden = shownKits === 0;
+
+    filterBtns.forEach(function (btn) {
+      btn.setAttribute("aria-pressed", btn.getAttribute("data-filter") === cat ? "true" : "false");
+    });
+
+    if (filterStatus) {
+      if (cat === "all") {
+        filterStatus.textContent = "Showing " + shown + " of " + items.length + " items (6 MIT kits + 1 flagship app)";
+      } else {
+        filterStatus.textContent = "Showing " + shown + " of " + items.length + " items in " + cat.replace("-", " ");
+      }
+    }
+  }
+
+  filterBtns.forEach(function (btn) {
+    btn.addEventListener("click", function () {
+      applyFilter(btn.getAttribute("data-filter"));
+    });
+  });
+
+  // Copy-to-clipboard with Invoker Commands + fallback (Modern Web Guidance copy-button)
+  var copyTimers = new WeakMap();
+  var lastAnnouncement = "";
+
+  function legacyCopy(text) {
+    var prevFocus = document.activeElement;
+    var field = document.createElement("textarea");
+    field.value = text;
+    field.setAttribute("readonly", "");
+    field.style.cssText = "position:fixed;inset-block-start:0;opacity:0";
+    document.body.appendChild(field);
+    field.select();
+    try {
+      return document.execCommand("copy");
+    } catch (e) {
+      return false;
+    } finally {
+      field.remove();
+      if (prevFocus && typeof prevFocus.focus === "function") {
+        prevFocus.focus({ preventScroll: true });
+      }
+    }
+  }
+
+  function reportCopy(button, ok) {
+    var tip = button.nextElementSibling;
+    clearTimeout(copyTimers.get(button));
+    button.removeAttribute("data-copied");
+    button.removeAttribute("data-failed");
+
+    var msg = ok ? "Copied" : "Copy failed";
+    if (msg === lastAnnouncement) msg += "\u00A0";
+    lastAnnouncement = msg;
+
+    if (tip) tip.textContent = "";
+    void button.offsetWidth;
+    button.setAttribute(ok ? "data-copied" : "data-failed", "");
+    requestAnimationFrame(function () {
+      if (tip) tip.textContent = msg;
+    });
+
+    copyTimers.set(button, setTimeout(function () {
+      button.removeAttribute("data-copied");
+      button.removeAttribute("data-failed");
+      if (tip) tip.textContent = "";
+    }, 2200));
+  }
+
+  function doCopy(button, target) {
+    var text = target ? (target.innerText || target.textContent || "").trim() : "";
+    if (!text) return;
+    if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
+      navigator.clipboard.writeText(text).then(function () {
+        reportCopy(button, true);
+      }).catch(function () {
+        reportCopy(button, legacyCopy(text));
+      });
+    } else {
+      reportCopy(button, legacyCopy(text));
+    }
+  }
+
+  if ("CommandEvent" in window) {
+    document.addEventListener("command", function (event) {
+      if (event.command && event.command.indexOf("--copy") === 0) {
+        doCopy(event.source, event.target);
+      }
+    }, true);
+  } else {
+    document.addEventListener("click", function (event) {
+      if (event.defaultPrevented) return;
+      var btn = event.target.closest('button[command^="--copy"]');
+      if (!btn) return;
+      var target = document.getElementById(btn.getAttribute("commandfor"));
+      if (target) doCopy(btn, target);
+    });
+  }
+})();
+</script>
+</body>
+</html>
