@@ -69,7 +69,18 @@ parsed as XML, and no other tool in the repo does that.
 
 The module IS the CLI (no tools/*_cli.py wrapper):
     python3 mm2_svg_vb_aspect.py <file-or-dir>... [--tol 0.02] [--strict]
-        [--json] [--quiet]
+        [--json] [--quiet] [--fix]
+``--fix`` (opt-in; the gate stays read-only by default) rewrites files with
+the three safe fixes, each mirroring the exact fix quoted in the finding:
+undefined HTML entities -> numeric character references (VA01, one expat
+error at a time, so entities DEFINED by a DOCTYPE are never touched and
+names with no HTML5 mapping are left for a human); wrong-case root
+``viewbox`` -> ``viewBox`` (VA04); root ``width`` rewritten to the exact px
+value that matches the viewBox ratio under none/meet (VA09/VA10 — never the
+slice crop VA11, which is a legitimate artistic choice). A file with an
+``encoding=`` XML declaration is re-encoded UTF-8 and the declaration
+updated so the bytes stay self-consistent. Report lines gain
+``FIX <path>: <changes>``; rc reflects what REMAINS after fixing.
 rc: 0 clean, 1 findings (error, or warning under --strict), 2 input error.
 """
 
@@ -78,9 +89,11 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 import sys
 import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
+from html.entities import html5 as _HTML5
 from typing import Any, Dict, List, Optional, Sequence, Tuple
 
 from mm2_svg_viewbox_chk import (
@@ -93,7 +106,7 @@ from mm2_svg_viewbox_chk import (
 __all__ = [
     "SCHEMA", "SVG_NS", "ERROR_CODES", "WARNING_CODES", "ALL_CODES",
     "Finding", "FileReport", "check_markup", "check_path", "check_files",
-    "collect_svg_files", "to_json", "format_report", "main",
+    "collect_svg_files", "fix_file", "to_json", "format_report", "main",
 ]
 
 SCHEMA = "l3-portfolio/mm2-svg-vb-aspect/v1"
@@ -343,6 +356,169 @@ def collect_svg_files(paths: Sequence[str]) -> Tuple[List[str], List[str]]:
     return files, errors
 
 
+_ENTITY_TOKEN = re.compile(r"&([A-Za-z][A-Za-z0-9]*);")
+_ERR_POS = re.compile(r"line (\d+), column (\d+)")
+_ENC_DECL = re.compile(r"<\?xml[^>]*?\bencoding\s*=\s*([\"'])([^\"']*)\1")
+_WIDTH_REWRITE = re.compile(r"set width=([0-9.]+) px")
+_WRONG_CASE_VB = re.compile(
+    r"(?<![A-Za-z0-9_:.-])[Vv][Ii][Ee][Ww][Bb][Oo][Xx](?=\s*=)")
+_ROOT_WIDTH_ATTR = re.compile(
+    r"(?<![A-Za-z0-9_:.-])width(\s*=\s*)([\"'])[^\"']*\2")
+
+
+def _line_starts(text: str) -> List[int]:
+    starts = [0]
+    idx = text.find("\n")
+    while idx >= 0:
+        starts.append(idx + 1)
+        idx = text.find("\n", idx + 1)
+    return starts
+
+
+def _root_tag_span(text: str) -> Tuple[int, int]:
+    """Byte span of the first ELEMENT open tag, quote-aware end bracket.
+
+    Mirrors _root_line's skipping of declarations/comments/DOCTYPE but
+    returns (start, end) so the fixer can rewrite just the root tag.
+    """
+    i = 0
+    while True:
+        i = text.find("<", i)
+        if i < 0:
+            return (-1, -1)
+        if text[i + 1:i + 2] not in ("?", "!", "/"):
+            break
+        i += 1
+    j = i + 1
+    quote = ""
+    while j < len(text):
+        ch = text[j]
+        if quote:
+            if ch == quote:
+                quote = ""
+        elif ch in ("\"", "'"):
+            quote = ch
+        elif ch == ">":
+            return (i, j + 1)
+        j += 1
+    return (i, len(text))
+
+
+def _fix_entities(text: str, changes: List[str]) -> str:
+    """Undefined HTML entities -> numeric character references (VA01).
+
+    expat reports one undefined entity per parse, so this loops. An entity
+    DEFINED by a DOCTYPE never errors (untouched); a name with no HTML5
+    mapping is left for a human, exactly as the finding message advises.
+    """
+    for _ in range(64):
+        try:
+            ET.fromstring(text)
+            return text
+        except ET.ParseError as exc:
+            msg = str(exc)
+            if "undefined entity" not in msg:
+                return text
+            m = _ERR_POS.search(msg)
+            if not m:
+                return text
+            line, col = int(m.group(1)), int(m.group(2))
+            starts = _line_starts(text)
+            if line > len(starts):
+                return text
+            pos = starts[line - 1] + col
+            if text[pos:pos + 1] != "&":
+                pos = text.find("&", starts[line - 1])
+                if pos < 0:
+                    return text
+            tok = _ENTITY_TOKEN.match(text, pos)
+            if not tok:
+                return text
+            name = tok.group(1)
+            repl = _HTML5.get(name + ";") or _HTML5.get(name)
+            if not repl:
+                return text
+            refs = "".join("&#%d;" % ord(ch) for ch in repl)
+            text = text[:pos] + refs + text[tok.end():]
+            changes.append("entity &%s; -> %s" % (name, refs))
+    return text
+
+
+def _rename_viewbox(text: str, changes: List[str]) -> str:
+    """Wrong-case root viewbox -> viewBox (VA04), only if no exact match."""
+    s, e = _root_tag_span(text)
+    if s < 0:
+        return text
+    tag = text[s:e]
+    if re.search(r"(?<![A-Za-z0-9_:.-])viewBox(?=\s*=)", tag):
+        return text
+    new, n = _WRONG_CASE_VB.subn("viewBox", tag)
+    if not n:
+        return text
+    changes.append("renamed root attribute viewbox -> viewBox")
+    return text[:s] + new + text[e:]
+
+
+def _fix_root_width(text: str, tol: float, changes: List[str]) -> str:
+    """Rewrite root width to the suggested px value (VA09/VA10 only).
+
+    VA11 (slice crop) is never rewritten: it is a legitimate artistic
+    choice, and the fix suggestion would silently destroy the crop.
+    """
+    rep = check_markup(text, tol=tol)
+    want = None
+    for f in rep.findings:
+        if f.code in (VA_DISTORTION, VA_LETTERBOX):
+            m = _WIDTH_REWRITE.search(f.message)
+            if m:
+                want = m.group(1)
+                if want.endswith(".0"):  # 'set width=150.0 px' -> '150'
+                    want = want[:-2]
+    if want is None:
+        return text
+    s, e = _root_tag_span(text)
+    if s < 0:
+        return text
+    tag = text[s:e]
+    new, n = _ROOT_WIDTH_ATTR.subn(
+        lambda m: "width%s%s%s%s" % (m.group(1), m.group(2), want,
+                                     m.group(2)),
+        tag, count=1)
+    if not n:
+        return text
+    changes.append("root width rewritten to %s px (matches viewBox ratio)"
+                   % want)
+    return text[:s] + new + text[e:]
+
+
+def fix_file(path: str, *, tol: float = DEFAULT_TOL) -> List[str]:
+    """Apply the safe fixes to one file in place; return change summaries.
+
+    Empty list = file left byte-identical. A file whose bytes are not UTF-8
+    or that carries an ``encoding=`` declaration is rewritten as UTF-8 with
+    the declaration updated (so bytes stay self-consistent); a leading BOM
+    is kept. Unfixable problems (truncated tag, unknown entity, missing
+    namespace) are never guessed at.
+    """
+    with open(path, "rb") as fh:
+        raw = fh.read()
+    bom = raw.startswith(b"\xef\xbb\xbf")
+    text = _decode(raw)
+    changes: List[str] = []
+    text = _fix_entities(text, changes)
+    text = _rename_viewbox(text, changes)
+    text = _fix_root_width(text, tol, changes)
+    if not changes:
+        return []
+    m = _ENC_DECL.search(text)
+    if m and m.group(2).lower().replace("-", "") not in ("utf8", "utf8sig"):
+        text = text[:m.start(2)] + "utf-8" + text[m.end(2):]
+    data = text.encode("utf-8-sig" if bom else "utf-8")
+    with open(path, "wb") as fh:
+        fh.write(data)
+    return changes
+
+
 def check_files(paths: Sequence[str],
                 *, tol: float = DEFAULT_TOL) -> Tuple[List[FileReport],
                                                       List[str]]:
@@ -351,13 +527,15 @@ def check_files(paths: Sequence[str],
 
 
 def to_json(reports: Sequence[FileReport], input_errors: Sequence[str],
-            *, tol: float, strict: bool) -> str:
+            *, tol: float, strict: bool,
+            fixes: Sequence[Dict[str, Any]] = ()) -> str:
     return json.dumps({
         "schema": SCHEMA,
         "files": [{"path": r.path, "errors": r.errors,
                    "warnings": r.warnings, "census": r.census,
                    "findings": [f.to_dict() for f in r.findings]}
                   for r in reports],
+        "fixes": list(fixes),
         "input_errors": list(input_errors),
         "totals": {
             "files": len(reports),
@@ -369,8 +547,11 @@ def to_json(reports: Sequence[FileReport], input_errors: Sequence[str],
 
 
 def format_report(reports: Sequence[FileReport],
-                  input_errors: Sequence[str]) -> str:
+                  input_errors: Sequence[str],
+                  fixes: Sequence[Dict[str, Any]] = ()) -> str:
     out: List[str] = []
+    for fx in fixes:
+        out.append("FIX %s: %s" % (fx["path"], "; ".join(fx["changes"])))
     for r in reports:
         if not r.findings:
             continue
@@ -402,6 +583,10 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
     ap.add_argument("--json", action="store_true", dest="as_json")
     ap.add_argument("--quiet", action="store_true",
                     help="one summary line only")
+    ap.add_argument("--fix", action="store_true",
+                    help="apply the safe fixes in place (undefined entities "
+                         "-> numeric refs, root viewbox -> viewBox, root "
+                         "width to the matching px value) before grading")
     args = ap.parse_args(argv)
     if args.tol < 0:
         print("INPUT-ERROR --tol must be >= 0", file=sys.stderr)
@@ -411,18 +596,32 @@ def main(argv: Optional[Sequence[str]] = None) -> int:
         for e in input_errors:
             print("INPUT-ERROR %s" % e, file=sys.stderr)
         return 2
+    fixes: List[Dict[str, Any]] = []
+    if args.fix:
+        for f in files:
+            try:
+                changes = fix_file(f, tol=args.tol)
+            except OSError as exc:
+                input_errors.append("cannot fix %s: %s" % (f, exc))
+                continue
+            if changes:
+                fixes.append({"path": f, "changes": changes})
     reports = [check_path(f, tol=args.tol) for f in files]
     reports.sort(key=lambda r: r.path)
     te = sum(r.errors for r in reports)
     tw = sum(r.warnings for r in reports)
     if args.as_json:
         sys.stdout.write(to_json(reports, input_errors,
-                                 tol=args.tol, strict=args.strict))
+                                 tol=args.tol, strict=args.strict,
+                                 fixes=fixes))
     elif args.quiet:
-        print("%d file(s), %d error(s), %d warning(s)"
-              % (len(reports), te, tw))
+        line = "%d file(s), %d error(s), %d warning(s)" % (len(reports),
+                                                           te, tw)
+        if args.fix:
+            line += ", %d file(s) fixed" % len(fixes)
+        print(line)
     else:
-        print(format_report(reports, input_errors))
+        print(format_report(reports, input_errors, fixes))
     for e in input_errors:
         print("INPUT-ERROR %s" % e, file=sys.stderr)
     if te or input_errors:

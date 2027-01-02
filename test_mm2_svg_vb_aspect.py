@@ -517,3 +517,174 @@ def test_live_site_media_svgs_wellformed():
         assert M.VA_UNPARSEABLE not in codes(r), r.path
         assert M.VA_WRONG_CASE not in codes(r), r.path
         assert M.VA_NO_NS not in codes(r), r.path
+
+
+# ------------------------------------------------------------- --fix mode
+
+
+def write_fix(tmp_path, name, text):
+    p = tmp_path / name
+    p.write_text(text, encoding="utf-8")
+    return p
+
+
+def test_fix_entity_to_numeric(tmp_path):
+    p = write_fix(tmp_path, "e.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><text>&nbsp;</text></svg>')
+    changes = M.fix_file(str(p))
+    assert len(changes) == 1
+    assert "entity &nbsp; -> &#160;" in changes[0]
+    assert M.check_path(str(p)).findings == []
+
+
+def test_fix_multiple_entities_one_each_pass(tmp_path):
+    p = write_fix(tmp_path, "m.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><text>&nbsp; &amp; &rarr; '
+                  'x</text></svg>')
+    changes = M.fix_file(str(p))
+    assert [c.split(" -> ")[0] for c in changes] == ["entity &nbsp;",
+                                                     "entity &rarr;"]
+    data = p.read_text()
+    assert "&amp;" in data and "&#160;" in data and "&#8594;" in data
+    assert M.check_path(str(p)).findings == []
+
+
+def test_fix_leaves_amp_entity_alone(tmp_path):
+    # amp/lt/quot are XML builtins: no VA01, so no rewrite of them.
+    p = write_fix(tmp_path, "a.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><text>a &amp; b</text></svg>')
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+
+
+def test_fix_skips_doctype_defined_entity(tmp_path):
+    # &nbsp; IS defined here -> file is well-formed; fixer must not touch it.
+    p = write_fix(tmp_path, "d.svg",
+                  '<!DOCTYPE svg [<!ENTITY nbsp "&#160;">]>'
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><text>&nbsp;</text></svg>')
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+
+
+def test_fix_unknown_entity_name_left_for_human(tmp_path):
+    p = write_fix(tmp_path, "u.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><text>&notanentity;</text></svg>')
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+    assert M.VA_UNPARSEABLE in codes(M.check_path(str(p)))
+
+
+def test_fix_truncated_file_untouched(tmp_path):
+    # not an entity error -> never guess; file stays byte-identical.
+    p = write_fix(tmp_path, "t.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><rect')
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+
+
+def test_fix_renames_wrong_case_viewbox(tmp_path):
+    p = write_fix(tmp_path, "w.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="100" '
+                  'height="50" viewbox="0 0 200 100"/>')
+    changes = M.fix_file(str(p))
+    assert changes == ["renamed root attribute viewbox -> viewBox"]
+    assert 'viewBox="0 0 200 100"' in p.read_text()
+    assert M.check_path(str(p)).findings == []
+
+
+def test_fix_does_not_rename_child_viewbox(tmp_path):
+    # only the ROOT tag is rewritten: a child <rect viewbox=...> is not this
+    # law's target and must survive untouched (no root viewbox -> no change).
+    p = write_fix(tmp_path, "c.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><rect viewbox="0 0 1 1"/></svg>')
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+
+
+def test_fix_root_width_letterbox(tmp_path):
+    p = write_fix(tmp_path, "r.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="100" '
+                  'height="50" viewBox="0 0 300 100"/>')
+    changes = M.fix_file(str(p))
+    assert changes == ["root width rewritten to 150 px "
+                       "(matches viewBox ratio)"]
+    assert 'width="150"' in p.read_text()
+    assert M.check_path(str(p)).findings == []
+
+
+def test_fix_never_touches_slice_crop(tmp_path):
+    # VA11 is a warning about a legitimate crop -> file byte-identical.
+    p = write_fix(tmp_path, "s.svg",
+                  '<svg xmlns="http://www.w3.org/2000/svg" width="100" '
+                  'height="50" viewBox="0 0 300 100" '
+                  'preserveAspectRatio="xMidYMid slice"/>')
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+    assert codes(M.check_path(str(p))) == [M.VA_CROP]
+
+
+def test_fix_latin1_file_rewrites_encoding_decl(tmp_path):
+    p = tmp_path / "l1.svg"
+    p.write_bytes('<?xml version="1.0" encoding="iso-8859-1"?>\n'
+                  '<svg xmlns="http://www.w3.org/2000/svg" '
+                  'viewBox="0 0 9 9"><text>caf\xe9 &nbsp;</text>'
+                  '</svg>'.encode("iso-8859-1"))
+    changes = M.fix_file(str(p))
+    assert any("entity &nbsp;" in c for c in changes)
+    data = p.read_bytes()
+    assert b'encoding="utf-8"' in data
+    assert "café".encode("utf-8") in data
+    assert M.check_path(str(p)).findings == []
+
+
+def test_fix_noop_clean_file_bytes_unchanged(tmp_path):
+    p = write_fix(tmp_path, "g.svg", GOOD)
+    before = p.read_bytes()
+    assert M.fix_file(str(p)) == []
+    assert p.read_bytes() == before
+
+
+def test_fix_json_carries_fixes_key(tmp_path):
+    reps = [M.check_markup(GOOD)]
+    out = json.loads(M.to_json(reps, [], tol=0.02, strict=False,
+                               fixes=[{"path": "x.svg",
+                                       "changes": ["did a thing"]}]))
+    assert out["fixes"] == [{"path": "x.svg", "changes": ["did a thing"]}]
+    out2 = json.loads(M.to_json(reps, [], tol=0.02, strict=False))
+    assert out2["fixes"] == []
+
+
+def test_format_report_fix_lines(tmp_path):
+    rep = M.check_markup(GOOD)
+    text = M.format_report([rep], ["oops"],
+                           [{"path": "a.svg", "changes": ["c1", "c2"]}])
+    assert text.startswith("FIX a.svg: c1; c2\n")
+    assert "INPUT-ERROR oops" in text
+
+
+def test_cli_fix_roundtrip(tmp_path):
+    bad = write_fix(tmp_path, "b.svg",
+                    '<svg xmlns="http://www.w3.org/2000/svg" width="100" '
+                    'height="50" viewbox="0 0 300 100">'
+                    '<text>&nbsp;</text></svg>')
+    r = run_cli(str(bad), "--fix")
+    assert r.returncode == 0, r.stdout + r.stderr
+    assert "FIX" in r.stdout and "entity &nbsp;" in r.stdout
+    assert "viewbox -> viewBox" in r.stdout
+    r = run_cli(str(bad), "--quiet", "--fix")
+    assert r.stdout.strip().endswith("0 file(s) fixed")
+    r = run_cli(str(bad))
+    assert r.returncode == 0  # fixed on disk, rc reflects what REMAINS
