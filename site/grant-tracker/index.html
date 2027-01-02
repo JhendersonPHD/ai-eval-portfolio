@@ -1,0 +1,3059 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>Public Housing &amp; Grant Tracker + AI Readiness Dashboard</title>
+<meta name="description" content="Self-contained, MIT-licensed Public Housing &amp; Grant Tracker + AI Readiness Dashboard for HUD, WA Commerce, LIHTC, Weatherization, and Supportive Housing portfolios.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='7' fill='%230b0d12'/%3E%3Cpath d='M6 22V14l10-7 10 7v8h-6v-6h-8v6H6z' fill='%235b9dff'/%3E%3Ccircle cx='24' cy='9' r='4' fill='%233ddc97'/%3E%3C/svg%3E">
+<script>
+(function(){
+  try {
+    var saved = localStorage.getItem('grant-tracker-theme');
+    var prefersLight = window.matchMedia && window.matchMedia('(prefers-color-scheme: light)').matches;
+    var theme = (saved === 'light' || saved === 'dark') ? saved : (prefersLight ? 'light' : 'dark');
+    document.documentElement.setAttribute('data-theme', theme);
+    var m = document.querySelector('meta[name="color-scheme"]');
+    if (m) m.content = saved ? saved : 'light dark';
+  } catch (e) {}
+})();
+</script>
+<style>
+:root {
+  --bg: #0b0d12;
+  --bg2: #0f1319;
+  --panel: #141922;
+  --panel2: #1a2029;
+  --line: #242c38;
+  --line2: #313d4e;
+  --fg: #e9edf4;
+  --fg2: #c2cbda;
+  --muted: #98a6bc;
+  --accent: #5b9dff;
+  --accent-soft: rgba(91, 157, 255, 0.14);
+  --ok: #3ddc97;
+  --ok-soft: rgba(61, 220, 151, 0.14);
+  --warn: #ffb454;
+  --warn-soft: rgba(255, 180, 84, 0.15);
+  --danger: #f87171;
+  --danger-soft: rgba(248, 113, 113, 0.15);
+  --info: #7dd3fc;
+  --radius: 12px;
+  --radius-sm: 8px;
+  --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, -apple-system, sans-serif;
+  --mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, monospace;
+  color-scheme: dark;
+}
+
+html[data-theme="light"] {
+  --bg: #f6f8fb;
+  --bg2: #edf1f7;
+  --panel: #ffffff;
+  --panel2: #f2f5fa;
+  --line: #dce3ee;
+  --line2: #c4cfdf;
+  --fg: #111820;
+  --fg2: #2b3543;
+  --muted: #475569;
+  --accent: #1d4ed8;
+  --accent-soft: rgba(29, 78, 216, 0.10);
+  --ok: #065f46;
+  --ok-soft: rgba(6, 95, 70, 0.10);
+  --warn: #92400e;
+  --warn-soft: rgba(146, 64, 14, 0.10);
+  --danger: #b91c1c;
+  --danger-soft: rgba(185, 28, 28, 0.10);
+  --info: #0369a1;
+  color-scheme: light;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html {
+  font-family: var(--sans);
+  font-size: 16px;
+  line-height: 1.55;
+  background: var(--bg);
+  color: var(--fg);
+  scroll-behavior: smooth;
+  scroll-padding-top: 84px;
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--fg);
+  overflow-x: clip;
+}
+
+.tabular { font-variant-numeric: tabular-nums; font-family: var(--mono); }
+
+.visually-hidden:where(:not(:focus-within, :active)) {
+  position: absolute !important;
+  clip-path: inset(50%) !important;
+  overflow: hidden !important;
+  width: 1px !important;
+  height: 1px !important;
+  margin: -1px !important;
+  padding: 0 !important;
+  border: 0 !important;
+  white-space: nowrap !important;
+}
+
+.skip-link {
+  position: fixed;
+  top: 8px;
+  left: 8px;
+  z-index: 999;
+  padding: 12px 18px;
+  min-height: 44px;
+  border-radius: var(--radius-sm);
+  background: var(--accent);
+  color: #ffffff;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+/* Header */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  background: color-mix(in srgb, var(--bg) 90%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--line);
+}
+
+.topbar-inner {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 10px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.brand-group {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line);
+  background: var(--panel);
+  color: var(--fg2);
+  text-decoration: none;
+  font-size: 0.875rem;
+  font-weight: 500;
+  transition: border-color 140ms ease, color 140ms ease;
+}
+
+.back-link:hover { border-color: var(--accent); color: var(--fg); }
+
+.brand-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.brand-kicker {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.brand-sub {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+
+.toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  padding: 0 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--panel);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 120ms ease, border-color 140ms ease, background-color 140ms ease;
+}
+
+.btn:hover { border-color: var(--accent); background: var(--panel2); }
+.btn:active { transform: translateY(1px); }
+
+.btn-primary {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+html[data-theme="dark"] .btn-primary { color: #07111f; }
+.btn-primary:hover { filter: brightness(1.06); background: var(--accent); }
+
+.btn[aria-pressed="true"] {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+/* Main Container */
+.wrap {
+  max-width: 1380px;
+  margin: 0 auto;
+  padding: 24px 20px 56px;
+}
+
+/* Hero Banner */
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr);
+  gap: 20px;
+  padding: 22px 24px;
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  margin-bottom: 18px;
+}
+
+.hero h1 {
+  margin: 0 0 8px;
+  font-size: clamp(1.5rem, 2.8vw, 2.15rem);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+
+.hero-lead {
+  margin: 0 0 12px;
+  color: var(--fg2);
+  font-size: 0.96rem;
+  max-width: 68ch;
+}
+
+.provenance-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--panel2);
+  border: 1px solid var(--line2);
+  color: var(--fg2);
+  font-size: 0.8rem;
+}
+
+.provenance-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ok);
+  flex-shrink: 0;
+}
+
+.agency-summary-box {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 14px 16px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.agency-summary-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.agency-name {
+  font-weight: 700;
+  font-size: 0.95rem;
+  color: var(--fg);
+}
+
+.agency-sub {
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.agency-metrics {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+}
+
+.mini-stat {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+
+.mini-stat-label {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--muted);
+}
+
+.mini-stat-val {
+  display: block;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--fg);
+}
+
+/* KPI Strip */
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+  margin-bottom: 18px;
+}
+
+.kpi-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.kpi-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.kpi-value {
+  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
+  font-weight: 700;
+  line-height: 1.15;
+  color: var(--fg);
+}
+
+.kpi-sub {
+  font-size: 0.82rem;
+  color: var(--fg2);
+}
+
+.kpi-card.is-danger { border-left: 3px solid var(--danger); }
+.kpi-card.is-warn { border-left: 3px solid var(--warn); }
+.kpi-card.is-ok { border-left: 3px solid var(--ok); }
+.kpi-card.is-accent { border-left: 3px solid var(--accent); }
+
+/* Controls & Simulator */
+.controls-panel {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 16px 18px;
+  margin-bottom: 18px;
+}
+
+.controls-grid {
+  display: grid;
+  grid-template-columns: 1.6fr 1fr 1fr 1fr 1.1fr auto;
+  gap: 12px;
+  align-items: end;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  min-width: 0;
+}
+
+.field label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--muted);
+}
+
+.field input[type="search"],
+.field input[type="date"],
+.field input[type="number"],
+.field select {
+  min-height: 44px;
+  padding: 8px 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--fg);
+  font-family: var(--sans);
+  font-size: 0.9rem;
+  width: 100%;
+}
+
+.field input[type="range"] {
+  width: 100%;
+  min-height: 44px;
+  accent-color: var(--accent);
+}
+
+.sim-toggle-row {
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px solid var(--line);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.sim-drawer {
+  margin-top: 14px;
+  padding: 16px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.sim-drawer[hidden] { display: none; }
+
+.active-filter-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--fg2);
+}
+
+.chip.ok { background: var(--ok-soft); border-color: color-mix(in srgb, var(--ok) 45%, transparent); color: var(--ok); }
+.chip.warn { background: var(--warn-soft); border-color: color-mix(in srgb, var(--warn) 45%, transparent); color: var(--warn); }
+.chip.danger { background: var(--danger-soft); border-color: color-mix(in srgb, var(--danger) 45%, transparent); color: var(--danger); }
+.chip.accent { background: var(--accent-soft); border-color: color-mix(in srgb, var(--accent) 45%, transparent); color: var(--accent); }
+
+/* Charts Grid */
+.charts-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+  margin-bottom: 20px;
+}
+
+.chart-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.chart-card.wide {
+  grid-column: 1 / -1;
+}
+
+.chart-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.chart-head h2 {
+  margin: 0;
+  font-size: 1.08rem;
+  letter-spacing: -0.015em;
+}
+
+.chart-subtitle {
+  margin: 3px 0 0;
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+
+.chart-figure {
+  margin: 0;
+  width: 100%;
+}
+
+.chart-figure figcaption {
+  margin-top: 8px;
+  font-size: 0.78rem;
+  color: var(--muted);
+}
+
+.svg-wrap {
+  width: 100%;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+#funnel-svg { min-width: 480px; }
+#gantt-svg { min-width: 780px; }
+
+svg text {
+  font-family: var(--sans);
+}
+
+.funnel-row-btn {
+  cursor: pointer;
+}
+.funnel-row-btn:hover rect.bar-fill { opacity: 0.92; }
+
+/* Burn Gauge Grid */
+.burn-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.gauge-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px;
+  text-align: left;
+  color: var(--fg);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  transition: border-color 140ms ease, transform 120ms ease;
+}
+
+.gauge-card:hover { border-color: var(--accent); transform: translateY(-1px); }
+
+.gauge-title {
+  font-size: 0.84rem;
+  font-weight: 700;
+  line-height: 1.25;
+  color: var(--fg);
+}
+
+.gauge-meta {
+  display: flex;
+  justify-content: space-between;
+  gap: 6px;
+  font-size: 0.74rem;
+  color: var(--muted);
+}
+
+/* Radar Panel */
+.radar-layout {
+  display: grid;
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+
+.radar-notes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.radar-score-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+}
+
+.radar-list {
+  margin: 0;
+  padding-left: 18px;
+  font-size: 0.84rem;
+  color: var(--fg2);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.radar-list-title {
+  margin: 0 0 4px;
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--muted);
+}
+
+/* Responsive Data Table (modern container query pattern) */
+.table-section {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 18px 20px;
+  margin-bottom: 20px;
+}
+
+.table-wrapper {
+  overflow-x: auto;
+  max-inline-size: 100%;
+  container-type: inline-size;
+  margin-top: 12px;
+}
+
+table.grant-table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  font-size: 0.875rem;
+}
+
+table.grant-table caption {
+  text-align: left;
+  font-size: 0.82rem;
+  color: var(--muted);
+  margin-bottom: 10px;
+}
+
+table.grant-table thead th {
+  position: sticky;
+  top: 0;
+  background: var(--panel2);
+  color: var(--fg2);
+  font-weight: 650;
+  text-align: left;
+  padding: 10px 12px;
+  border-top: 1px solid var(--line);
+  border-bottom: 1px solid var(--line2);
+  white-space: nowrap;
+}
+
+.sort-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  padding: 6px 2px;
+  min-height: 36px;
+  cursor: pointer;
+}
+
+.sort-btn:hover { color: var(--accent); }
+
+table.grant-table tbody tr {
+  transition: background-color 120ms ease;
+}
+
+table.grant-table tbody tr:hover {
+  background: var(--panel2);
+}
+
+table.grant-table tbody th,
+table.grant-table tbody td {
+  padding: 12px;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+  text-align: left;
+}
+
+table.grant-table tbody th {
+  font-weight: 650;
+  color: var(--fg);
+}
+
+.grant-id-code {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  color: var(--muted);
+  margin-top: 2px;
+}
+
+.progress-track {
+  width: 104px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--line);
+  overflow: hidden;
+  margin-top: 4px;
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 999px;
+}
+
+.row-action-btn {
+  min-height: 44px;
+  padding: 0 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--fg);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.row-action-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+@container (max-width: 760px) {
+  table.grant-table,
+  table.grant-table caption,
+  table.grant-table thead,
+  table.grant-table tbody,
+  table.grant-table tr,
+  table.grant-table th,
+  table.grant-table td {
+    display: block;
+    width: 100%;
+  }
+
+  table.grant-table thead {
+    display: none;
+  }
+
+  table.grant-table tbody tr {
+    border: 1px solid var(--line2);
+    border-radius: var(--radius-sm);
+    margin-bottom: 14px;
+    padding: 8px 12px;
+    background: var(--panel2);
+  }
+
+  table.grant-table tbody th {
+    border-bottom: 1px solid var(--line);
+    padding: 8px 0;
+  }
+
+  table.grant-table tbody td {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 0;
+    border-bottom: 1px solid color-mix(in srgb, var(--line) 65%, transparent);
+    text-align: right;
+  }
+
+  table.grant-table tbody td:last-child { border-bottom: 0; }
+
+  table.grant-table tbody td::before {
+    content: attr(data-label);
+    font-weight: 600;
+    color: var(--muted);
+    font-size: 0.78rem;
+    text-align: left;
+  }
+}
+
+/* Native Dialogs */
+dialog.modal {
+  width: min(760px, calc(100vw - 24px));
+  max-height: calc(100vh - 32px);
+  padding: 0;
+  border: 1px solid var(--line2);
+  border-radius: var(--radius);
+  background: var(--panel);
+  color: var(--fg);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.45);
+}
+
+dialog.modal::backdrop {
+  background: rgba(5, 8, 14, 0.72);
+  backdrop-filter: blur(4px);
+}
+
+.modal-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  padding: 18px 20px;
+  border-bottom: 1px solid var(--line);
+}
+
+.modal-header h2 { margin: 0; font-size: 1.15rem; }
+
+.modal-body {
+  padding: 18px 20px;
+  overflow-y: auto;
+  max-height: calc(100vh - 140px);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.modal-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+
+.detail-card {
+  background: var(--panel2);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+}
+
+.detail-card h3 {
+  margin: 0 0 8px;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+.import-textarea {
+  width: 100%;
+  min-height: 170px;
+  padding: 12px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  color: var(--fg);
+  font-family: var(--mono);
+  font-size: 0.82rem;
+}
+
+.validation-box {
+  padding: 12px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--line2);
+  background: var(--panel2);
+  font-size: 0.84rem;
+}
+
+.validation-box.is-ok { border-color: var(--ok); background: var(--ok-soft); }
+.validation-box.is-err { border-color: var(--danger); background: var(--danger-soft); }
+
+/* Executive Briefing View */
+.briefing-sheet {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius);
+  padding: 24px 28px;
+  margin-bottom: 20px;
+}
+
+.briefing-sheet[hidden] { display: none; }
+
+.briefing-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 16px;
+  padding-bottom: 14px;
+  border-bottom: 2px solid var(--line2);
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+
+.briefing-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-top: 16px;
+}
+
+.briefing-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.84rem;
+  margin-top: 8px;
+}
+
+.briefing-table th,
+.briefing-table td {
+  padding: 8px 10px;
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.briefing-table th {
+  font-size: 0.76rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--muted);
+}
+
+body.briefing-mode .interactive-only { display: none !important; }
+body.briefing-mode .briefing-sheet { display: block !important; }
+
+/* Footer */
+.site-footer {
+  border-top: 1px solid var(--line);
+  padding: 20px 0 12px;
+  font-size: 0.82rem;
+  color: var(--muted);
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.site-footer a {
+  color: var(--accent);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 4px;
+}
+.site-footer a:hover { text-decoration: underline; }
+
+/* Toast / Live Status */
+.status-banner {
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--accent);
+  background: var(--accent-soft);
+  color: var(--fg);
+  font-size: 0.86rem;
+}
+.status-banner[hidden] { display: none; }
+
+/* Responsive Breakpoints */
+@media (max-width: 1120px) {
+  .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .controls-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .charts-grid { grid-template-columns: 1fr; }
+  .sim-drawer { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 820px) {
+  .hero { grid-template-columns: 1fr; padding: 18px; }
+  .burn-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .radar-layout { grid-template-columns: 1fr; }
+  .briefing-grid { grid-template-columns: 1fr; }
+  .modal-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 560px) {
+  .wrap { padding: 14px 12px 40px; }
+  .topbar-inner { padding: 8px 12px; }
+  .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+  .kpi-card:last-child { grid-column: 1 / -1; }
+  .controls-grid { grid-template-columns: 1fr; }
+  .burn-grid { grid-template-columns: 1fr; }
+  .sim-drawer { grid-template-columns: 1fr; }
+  .agency-metrics { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* Print-Ready Executive Briefing Stylesheet */
+@media print {
+  :root, html[data-theme="dark"], html[data-theme="light"] {
+    --bg: #ffffff;
+    --bg2: #ffffff;
+    --panel: #ffffff;
+    --panel2: #f8fafc;
+    --line: #cbd5e1;
+    --line2: #94a3b8;
+    --fg: #0f172a;
+    --fg2: #1e293b;
+    --muted: #475569;
+    --accent: #1d4ed8;
+    --ok: #065f46;
+    --warn: #92400e;
+    --danger: #b91c1c;
+    color-scheme: light;
+  }
+
+  @page { margin: 0.55in; size: letter portrait; }
+
+  body { background: #ffffff !important; color: #0f172a !important; font-size: 11pt; }
+  .topbar, .controls-panel, .interactive-only, .print-hide, .row-action-btn, .skip-link, dialog { display: none !important; }
+  .wrap { max-width: 100%; padding: 0; }
+  .briefing-sheet { display: block !important; border: 0; padding: 0; margin-bottom: 16pt; }
+  .hero, .kpi-card, .chart-card, .table-section {
+    border: 1px solid #cbd5e1 !important;
+    box-shadow: none !important;
+    break-inside: avoid;
+  }
+  .kpi-grid { grid-template-columns: repeat(5, 1fr); gap: 8pt; }
+  .charts-grid { grid-template-columns: 1fr; gap: 12pt; }
+  .burn-grid { grid-template-columns: repeat(3, 1fr); }
+  .briefing-grid { grid-template-columns: 1fr 1fr; }
+}
+</style>
+</head>
+<body>
+<a href="#main-content" class="skip-link visually-hidden">Skip to main dashboard</a>
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand-group">
+      <a class="back-link" href="../index.html" aria-label="Back to AI Eval Portfolio">&larr; Portfolio</a>
+      <div class="brand-meta">
+        <span class="brand-kicker">MIT Open Source &middot; Civic Grant Intelligence</span>
+        <span class="brand-sub">HUD &middot; WA Commerce &middot; WSHFC LIHTC &middot; Weatherization</span>
+      </div>
+    </div>
+    <nav class="toolbar-actions" aria-label="Dashboard actions">
+      <button type="button" class="btn" id="briefing-toggle" aria-pressed="false">Executive Briefing</button>
+      <button type="button" class="btn" id="print-btn">Print Brief</button>
+      <button type="button" class="btn" id="import-open-btn">Import CSV / JSON</button>
+      <button type="button" class="btn" id="export-csv-btn">Export CSV</button>
+      <button type="button" class="btn" id="export-json-btn">Export JSON</button>
+      <button type="button" class="btn" id="theme-toggle" aria-label="Switch color theme">
+        <span id="theme-toggle-label">Light Mode</span>
+      </button>
+    </nav>
+  </div>
+</header>
+
+<main id="main-content" class="wrap" tabindex="-1">
+  <div id="status-banner" class="status-banner" role="status" aria-live="polite" hidden></div>
+
+  <section class="hero">
+    <div>
+      <h1>Public Housing &amp; Grant Tracker + AI Readiness Dashboard</h1>
+      <p class="hero-lead">
+        Interactive pipeline, draw-down burn rate, compliance calendar, and six-axis AI readiness workbench for housing authorities and municipal grant directors managing HUD, Washington State Commerce, LIHTC, weatherization, and supportive housing awards.
+      </p>
+      <div class="provenance-pill">
+        <span class="provenance-dot" aria-hidden="true"></span>
+        <span><strong>Illustrative Demo Portfolio:</strong> Real public HUD / WA Commerce program metadata paired with synthetic dollar balances &amp; timelines (zero private or real PII).</span>
+      </div>
+    </div>
+    <aside class="agency-summary-box" aria-label="Active agency readiness profile">
+      <div class="agency-summary-head">
+        <div>
+          <div class="agency-name" id="hero-agency-name">Cascade Valley Housing Authority (Illustrative Demo Profile)</div>
+          <div class="agency-sub" id="hero-agency-meta">Entity: PHA &middot; 1,420 active units &middot; WA Regional Service Area</div>
+        </div>
+        <span class="chip accent" id="hero-asof-chip" style="white-space:nowrap;flex-shrink:0;">As of 2027-01-02</span>
+      </div>
+      <div class="agency-metrics">
+        <div class="mini-stat">
+          <span class="mini-stat-label">Match Reserve</span>
+          <span class="mini-stat-val tabular" id="hero-match-val">20%</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">AI / HMIS Data</span>
+          <span class="mini-stat-val tabular" id="hero-ai-val">78/100</span>
+        </div>
+        <div class="mini-stat">
+          <span class="mini-stat-label">2 CFR 200 Staff</span>
+          <span class="mini-stat-val tabular" id="hero-comp-val">82/100</span>
+        </div>
+      </div>
+    </aside>
+  </section>
+
+  <!-- Print-Ready & Toggleable Executive Briefing Sheet -->
+  <section id="executive-briefing" class="briefing-sheet" aria-labelledby="briefing-heading" hidden>
+    <div class="briefing-header">
+      <div>
+        <span class="brand-kicker">Board &amp; Grant Director Executive Briefing</span>
+        <h2 id="briefing-heading" style="margin:4px 0 2px;font-size:1.35rem;">Public Housing Funding Pipeline, Burn Health &amp; AI Readiness</h2>
+        <div class="brand-sub" id="briefing-meta-line">Prepared for Cascade Valley Housing Authority (Illustrative Demo Profile) &middot; Reference Date: 2027-01-02</div>
+      </div>
+      <div class="toolbar-actions print-hide">
+        <button type="button" class="btn btn-primary" id="briefing-print-now">Print / Save PDF</button>
+        <button type="button" class="btn" id="briefing-exit-btn">Return to Workbench</button>
+      </div>
+    </div>
+    <p id="briefing-narrative" style="margin:0 0 12px;color:var(--fg2);line-height:1.6;"></p>
+    <div class="briefing-grid">
+      <div class="detail-card">
+        <h3>Recapture Risk &amp; Draw-Down Watchlist</h3>
+        <table class="briefing-table">
+          <thead>
+            <tr>
+              <th scope="col">Grant</th>
+              <th scope="col">Drawn</th>
+              <th scope="col">Expected</th>
+              <th scope="col">Proj. Unspent</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-risk-body"></tbody>
+        </table>
+      </div>
+      <div class="detail-card">
+        <h3>Immediate 30-Day Compliance &amp; Submission Actions</h3>
+        <table class="briefing-table">
+          <thead>
+            <tr>
+              <th scope="col">Due</th>
+              <th scope="col">Grant</th>
+              <th scope="col">Action Milestone</th>
+            </tr>
+          </thead>
+          <tbody id="briefing-urgent-body"></tbody>
+        </table>
+      </div>
+    </div>
+    <div class="detail-card" style="margin-top:14px;">
+      <h3>Top Ready-to-Submit Opportunities (Ranked by 6-Axis AI Readiness Score)</h3>
+      <table class="briefing-table">
+        <thead>
+          <tr>
+            <th scope="col">Grant &amp; Program</th>
+            <th scope="col">Stage</th>
+            <th scope="col">Target Award</th>
+            <th scope="col">Match Req.</th>
+            <th scope="col">AI Fit Score</th>
+            <th scope="col">Primary Action / Gap</th>
+          </tr>
+        </thead>
+        <tbody id="briefing-top-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <!-- Executive KPI Strip -->
+  <section class="kpi-grid" aria-label="Portfolio key performance indicators">
+    <article class="kpi-card is-accent">
+      <span class="kpi-label">Filtered Pipeline</span>
+      <span class="kpi-value tabular" id="kpi-pipeline">$0</span>
+      <span class="kpi-sub" id="kpi-pipeline-sub">0 grants tracked</span>
+    </article>
+    <article class="kpi-card is-ok">
+      <span class="kpi-label">Active Awarded &amp; Drawn</span>
+      <span class="kpi-value tabular" id="kpi-drawn">$0</span>
+      <span class="kpi-sub" id="kpi-drawn-sub">0% of active awards</span>
+    </article>
+    <article class="kpi-card is-danger">
+      <span class="kpi-label">Recapture Risk Exposure</span>
+      <span class="kpi-value tabular" id="kpi-recapture">$0</span>
+      <span class="kpi-sub" id="kpi-recapture-sub">0 under-burning awards</span>
+    </article>
+    <article class="kpi-card is-warn">
+      <span class="kpi-label">Urgent Deadlines (&le;30d)</span>
+      <span class="kpi-value tabular" id="kpi-urgent">0</span>
+      <span class="kpi-sub" id="kpi-urgent-sub">Next milestone pending</span>
+    </article>
+    <article class="kpi-card is-accent">
+      <span class="kpi-label">Avg AI Readiness Fit</span>
+      <span class="kpi-value tabular" id="kpi-readiness">0/100</span>
+      <span class="kpi-sub" id="kpi-readiness-sub">6-axis composite score</span>
+    </article>
+  </section>
+
+  <!-- Filters + Live Readiness Simulator -->
+  <section class="controls-panel interactive-only" aria-label="Filter grants and simulate agency readiness">
+    <div class="controls-grid">
+      <div class="field">
+        <label for="filter-search">Search grant, funder, ALN, or compliance tag</label>
+        <input type="search" id="filter-search" placeholder="e.g., HOME, HTF, LIHTC, Davis-Bacon, HMIS...">
+      </div>
+      <div class="field">
+        <label for="filter-family">Program Family</label>
+        <select id="filter-family">
+          <option value="ALL">All Program Families</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-stage">Pipeline Stage</label>
+        <select id="filter-stage">
+          <option value="ALL">All Stages</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-urgency">Deadline Urgency</label>
+        <select id="filter-urgency">
+          <option value="ALL">All Deadlines</option>
+          <option value="overdue">Overdue</option>
+          <option value="critical_14d">Critical (&le;14 days)</option>
+          <option value="urgent_30d">Urgent (15–30 days)</option>
+          <option value="upcoming_60d">Upcoming (31–60 days)</option>
+          <option value="planned_90d_plus">Planned (&gt;60 days)</option>
+          <option value="awarded_monitoring">Active Monitoring</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="filter-min-score">Min AI Match Score: <strong class="tabular" id="min-score-label">0</strong></label>
+        <input type="range" id="filter-min-score" min="0" max="95" step="5" value="0">
+      </div>
+      <div class="field">
+        <label for="filter-asof">Reference Date</label>
+        <input type="date" id="filter-asof" value="2027-01-02">
+      </div>
+    </div>
+
+    <div class="sim-toggle-row">
+      <div class="active-filter-bar" id="filter-summary-text">Showing all 14 grants.</div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <button type="button" class="btn" id="sim-toggle-btn" aria-expanded="false" aria-controls="sim-drawer">
+          Configure Agency AI Readiness Profile
+        </button>
+        <button type="button" class="btn" id="reset-filters-btn">Reset Filters</button>
+      </div>
+    </div>
+
+    <div id="sim-drawer" class="sim-drawer" hidden>
+      <div class="field">
+        <label for="sim-entity">Applicant Entity Type</label>
+        <select id="sim-entity">
+          <option value="PHA">PHA (Public Housing Authority)</option>
+          <option value="Municipality">Municipality</option>
+          <option value="County">County</option>
+          <option value="Nonprofit">Nonprofit (501(c)(3))</option>
+          <option value="Tribal">Tribal Housing Authority</option>
+          <option value="Community Action Agency">Community Action Agency</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="sim-match">Available Match Reserve: <strong class="tabular" id="sim-match-val">20%</strong></label>
+        <input type="range" id="sim-match" min="0" max="50" step="5" value="20">
+      </div>
+      <div class="field">
+        <label for="sim-ai">AI &amp; HMIS Data Readiness: <strong class="tabular" id="sim-ai-val">78</strong></label>
+        <input type="range" id="sim-ai" min="25" max="100" step="1" value="78">
+      </div>
+      <div class="field">
+        <label for="sim-comp">Compliance &amp; Audit Staffing: <strong class="tabular" id="sim-comp-val">82</strong></label>
+        <input type="range" id="sim-comp" min="25" max="100" step="1" value="82">
+      </div>
+      <div class="field">
+        <label for="sim-write">Grant Writing Bandwidth: <strong class="tabular" id="sim-write-val">76</strong></label>
+        <input type="range" id="sim-write" min="25" max="100" step="1" value="76">
+      </div>
+    </div>
+  </section>
+
+  <!-- 4 Interactive SVG Visual Analytics Charts -->
+  <section class="charts-grid" aria-label="Interactive visual analytics">
+    <!-- 1. Funding Pipeline Funnel -->
+    <article class="chart-card">
+      <div class="chart-head">
+        <div>
+          <h2>1. Funding Pipeline Funnel</h2>
+          <p class="chart-subtitle">Click any stage bar to cross-filter the entire dashboard &amp; catalog.</p>
+        </div>
+        <span class="chip accent tabular" id="funnel-total-badge">$0 total</span>
+      </div>
+      <figure class="chart-figure">
+        <div class="svg-wrap">
+          <svg id="funnel-svg" viewBox="0 0 600 284" width="100%" role="img" aria-label="Funding pipeline funnel chart by grant stage"></svg>
+        </div>
+        <figcaption id="funnel-caption">Stage distribution across Prospect, Drafting, Submitted, Awarded, Active Drawdown, and Closeout.</figcaption>
+      </figure>
+    </article>
+
+    <!-- 4. AI Eligibility Match-Score Radar -->
+    <article class="chart-card">
+      <div class="chart-head">
+        <div>
+          <h2>2. AI Eligibility Match-Score Radar</h2>
+          <p class="chart-subtitle">Selected grant (solid) vs portfolio mean (dashed) across 6 readiness axes.</p>
+        </div>
+        <div class="field" style="min-width:210px;">
+          <label for="radar-grant-select" class="visually-hidden">Select grant for radar chart</label>
+          <select id="radar-grant-select" aria-label="Select grant to inspect on radar chart"></select>
+        </div>
+      </div>
+      <div class="radar-layout">
+        <figure class="chart-figure">
+          <svg id="radar-svg" viewBox="0 0 420 340" width="100%" role="img" aria-label="Six-axis AI eligibility match-score radar chart"></svg>
+          <figcaption id="radar-caption">Six weighted scoring axes (0–100): Entity Fit, Program Alignment, Match Capacity, AI/Data Readiness, Compliance Capacity, and Timeline Feasibility.</figcaption>
+        </figure>
+        <div class="radar-notes">
+          <div class="radar-score-header">
+            <div>
+              <div style="font-size:0.78rem;color:var(--muted);">Composite Readiness Score</div>
+              <div class="tabular" id="radar-composite" style="font-size:1.5rem;font-weight:700;">0 / 100</div>
+            </div>
+            <span class="chip accent" id="radar-tier-badge">High Fit</span>
+          </div>
+          <div>
+            <div class="radar-list-title">Verified Strengths</div>
+            <ul class="radar-list" id="radar-strengths"></ul>
+          </div>
+          <div>
+            <div class="radar-list-title">Readiness Gaps &amp; Mitigations</div>
+            <ul class="radar-list" id="radar-gaps"></ul>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <!-- 2. Draw-Down Burn Rate Gauges -->
+    <article class="chart-card wide">
+      <div class="chart-head">
+        <div>
+          <h2>3. Active Draw-Down Burn Rate Gauges &amp; Recapture Risk</h2>
+          <p class="chart-subtitle">Solid arc = actual funds drawn; bright radial marker = expected linear elapsed-time pace. Click any gauge to run a draw-down acceleration scenario.</p>
+        </div>
+        <span class="chip danger tabular" id="burn-risk-badge">0 recapture alerts</span>
+      </div>
+      <figure class="chart-figure">
+        <div id="burn-gauges" class="burn-grid" role="list" aria-label="Active grant draw-down burn rate gauges"></div>
+        <figcaption id="burn-caption">Compares actual voucher drawdown against elapsed performance period to surface HUD / WA Commerce recapture risk early.</figcaption>
+      </figure>
+    </article>
+
+    <!-- 3. Compliance Deadline Gantt / Timeline -->
+    <article class="chart-card wide">
+      <div class="chart-head">
+        <div>
+          <h2>4. Compliance Deadline Gantt &amp; Milestone Timeline</h2>
+          <p class="chart-subtitle">Upcoming submission deadlines, IDIS/CAPER filings, and closeout gates relative to reference date. Click any timeline bar to open its dossier.</p>
+        </div>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;">
+          <span class="chip danger">Overdue / &le;14d</span>
+          <span class="chip warn">Urgent &le;30d</span>
+          <span class="chip accent">Upcoming &le;60d</span>
+          <span class="chip ok">Planned &gt;60d</span>
+        </div>
+      </div>
+      <figure class="chart-figure">
+        <div class="svg-wrap">
+          <svg id="gantt-svg" viewBox="0 0 1120 420" width="100%" role="img" aria-label="Compliance deadline Gantt timeline chart"></svg>
+        </div>
+        <figcaption id="gantt-caption">Horizontal bars map days from reference date to each grant's next regulatory or application deadline.</figcaption>
+      </figure>
+    </article>
+  </section>
+
+  <!-- Responsive Sortable Grant Catalog Table -->
+  <section class="table-section interactive-only" aria-labelledby="catalog-table-heading">
+    <div class="chart-head">
+      <div>
+        <h2 id="catalog-table-heading">Grant Catalog &amp; Compliance Register</h2>
+        <p class="chart-subtitle">Sort any column or inspect a grant dossier to simulate voucher burn rates and inspect statutory compliance rules.</p>
+      </div>
+      <span class="chip tabular" id="table-count-badge">14 grants</span>
+    </div>
+
+    <div tabindex="0" role="region" aria-labelledby="catalog-table-caption" class="table-wrapper">
+      <table class="grant-table">
+        <caption id="catalog-table-caption">Filtered public housing grants with funding volume, draw-down health, urgency, and 6-axis AI readiness score</caption>
+        <thead>
+          <tr>
+            <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="title">Grant / Program</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="program_family">Source &amp; ALN</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="stage">Stage</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="funding_amount">Funding</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="drawn_pct">Draw-Down Health</button></th>
+            <th scope="col" aria-sort="ascending"><button type="button" class="sort-btn" data-sort="days_remaining">Next Deadline</button></th>
+            <th scope="col" aria-sort="none"><button type="button" class="sort-btn" data-sort="composite_score">AI Fit</button></th>
+            <th scope="col">Dossier</th>
+          </tr>
+        </thead>
+        <tbody id="grant-table-body"></tbody>
+      </table>
+    </div>
+  </section>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Public Housing &amp; Grant Tracker + AI Readiness Dashboard</strong> &middot; MIT License &middot; Pure inline HTML/CSS/JS/SVG (zero external CDNs).
+    </div>
+    <div>
+      Illustrative public-program catalog (HUD, WA Commerce, WSHFC, DOE, USDA) &middot; Zero PII &middot;
+      <a href="../index.html">Return to AI Eval Portfolio</a>
+    </div>
+  </footer>
+</main>
+
+<!-- Grant Dossier Inspector Modal -->
+<dialog id="dossier-dialog" class="modal" aria-labelledby="dossier-title">
+  <div class="modal-header">
+    <div>
+      <span class="brand-kicker" id="dossier-kicker">HUD-HOME-2027-01</span>
+      <h2 id="dossier-title">Grant Dossier</h2>
+    </div>
+    <button type="button" class="btn" id="dossier-close-btn" aria-label="Close grant dossier">Close</button>
+  </div>
+  <div class="modal-body" id="dossier-body"></div>
+</dialog>
+
+<!-- Import & Validator Modal -->
+<dialog id="import-dialog" class="modal" aria-labelledby="import-title">
+  <div class="modal-header">
+    <div>
+      <span class="brand-kicker">Schema + PII Hygiene Gate</span>
+      <h2 id="import-title">Import &amp; Validate Grant Catalog (CSV or JSON)</h2>
+    </div>
+    <button type="button" class="btn" id="import-close-btn" aria-label="Close import dialog">Close</button>
+  </div>
+  <div class="modal-body">
+    <p style="margin:0;font-size:0.88rem;color:var(--fg2);">
+      Upload a <code>.json</code> or <code>.csv</code> grant register (or paste below). The validator enforces required fields, valid pipeline stages, ISO dates, <code>drawn_amount &le; funding_amount</code>, duplicate ID checks, and blocks accidental PII (SSNs, emails, phone numbers).
+    </p>
+    <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap;">
+      <label for="import-file-input" class="btn" style="cursor:pointer;">Choose CSV / JSON File</label>
+      <input type="file" id="import-file-input" accept=".json,.csv,text/csv,application/json" class="visually-hidden">
+      <button type="button" class="btn" id="import-load-sample-btn">Load Built-in 14-Grant Catalog</button>
+    </div>
+    <div class="field">
+      <label for="import-textarea">Paste CSV or JSON Payload</label>
+      <textarea id="import-textarea" class="import-textarea" placeholder='[{"grant_id":"WA-DEMO-01","title":"...","funder":"WA Commerce","program_family":"WA Commerce","stage":"Drafting","funding_amount":500000,"drawn_amount":0,"match_required_pct":10,"deadline_date":"2027-04-01"}]'></textarea>
+    </div>
+    <div id="import-validation-result" class="validation-box" hidden></div>
+    <div style="display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;">
+      <button type="button" class="btn" id="import-validate-btn">Validate Only</button>
+      <button type="button" class="btn btn-primary" id="import-apply-btn">Validate &amp; Apply to Dashboard</button>
+    </div>
+  </div>
+</dialog>
+
+<script>
+(function () {
+  'use strict';
+
+  const PIPELINE_STAGES = [
+    'Prospect',
+    'Drafting',
+    'Submitted',
+    'Awarded',
+    'Active Drawdown',
+    'Closeout'
+  ];
+
+  const ACTIVE_STAGES = new Set(['Awarded', 'Active Drawdown', 'Closeout']);
+
+  const ELIGIBILITY_WEIGHTS = {
+    entity_fit: 0.22,
+    program_alignment: 0.20,
+    match_capacity: 0.16,
+    ai_data_readiness: 0.16,
+    compliance_capacity: 0.16,
+    timeline_feasibility: 0.10
+  };
+
+  const AXIS_META = [
+    { key: 'entity_fit', label: 'Entity Fit' },
+    { key: 'program_alignment', label: 'Program Align' },
+    { key: 'match_capacity', label: 'Match Reserve' },
+    { key: 'ai_data_readiness', label: 'AI / HMIS Data' },
+    { key: 'compliance_capacity', label: 'Compliance' },
+    { key: 'timeline_feasibility', label: 'Timeline' }
+  ];
+
+  const DEFAULT_PROFILE = {
+    agency_name: 'Cascade Valley Housing Authority (Illustrative Demo Profile)',
+    entity_type: 'PHA',
+    jurisdiction: 'Washington State — Regional Multicounty Service Area (Illustrative)',
+    service_focus: [
+      'affordable_rental',
+      'rehabilitation',
+      'supportive_housing',
+      'weatherization',
+      'senior_housing',
+      'transit_oriented',
+      'homelessness_prevention',
+      'decarbonization'
+    ],
+    target_ami_bands: [30, 50, 60, 80],
+    available_match_pct: 20,
+    ai_data_readiness: 78,
+    compliance_capacity: 82,
+    grant_writing_capacity: 76,
+    active_units: 1420
+  };
+
+  const DEFAULT_GRANTS = [
+    {
+      grant_id: 'HUD-HOME-2027-01',
+      title: 'HOME Investment Partnerships — Multifamily Preservation',
+      funder: 'U.S. Department of Housing and Urban Development (HUD)',
+      program_family: 'HUD Federal',
+      aln_code: 'ALN 14.239',
+      stage: 'Active Drawdown',
+      funding_amount: 1850000,
+      drawn_amount: 710000,
+      match_required_pct: 25,
+      deadline_date: '2027-01-14',
+      period_start: '2025-07-01',
+      period_end: '2027-06-30',
+      eligible_entities: ['PHA', 'Municipality', 'County', 'Nonprofit'],
+      focus_areas: ['affordable_rental', 'rehabilitation'],
+      target_ami_max: 60,
+      min_lead_days: 45,
+      reporting_complexity: 72,
+      compliance_intensity: 78,
+      next_milestone: 'Q2 IDIS Voucher Draw & Match Log Reconciliation',
+      compliance_tags: ['2 CFR 200', 'Davis-Bacon', 'Section 3', 'NEPA Part 58', 'IDIS'],
+      statutory_note: '24 CFR Part 92 — 25% non-federal match requirement; 24-month commitment & 4-year expenditure rules.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'HUD-CDBG-2027-02',
+      title: 'CDBG Public Facilities & Neighborhood Stabilization',
+      funder: 'U.S. Department of Housing and Urban Development (HUD)',
+      program_family: 'HUD Federal',
+      aln_code: 'ALN 14.218',
+      stage: 'Active Drawdown',
+      funding_amount: 1120000,
+      drawn_amount: 845000,
+      match_required_pct: 0,
+      deadline_date: '2027-01-26',
+      period_start: '2025-10-01',
+      period_end: '2027-09-30',
+      eligible_entities: ['Municipality', 'County', 'PHA'],
+      focus_areas: ['rehabilitation', 'infrastructure', 'affordable_rental'],
+      target_ami_max: 80,
+      min_lead_days: 30,
+      reporting_complexity: 66,
+      compliance_intensity: 74,
+      next_milestone: 'CAPER Beneficiary Income Verification & Timeliness Test',
+      compliance_tags: ['24 CFR 570', 'CAPER', 'LMI 70% Test', 'Davis-Bacon'],
+      statutory_note: '24 CFR Part 570 — 1.5x timeliness ratio check 60 days prior to program year end.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WA-HTF-2027-03',
+      title: 'Washington Housing Trust Fund — Capital Preservation Round',
+      funder: 'WA State Department of Commerce',
+      program_family: 'WA Commerce',
+      aln_code: 'WA-COMM-HTF',
+      stage: 'Drafting',
+      funding_amount: 3400000,
+      drawn_amount: 0,
+      match_required_pct: 15,
+      deadline_date: '2027-01-22',
+      period_start: '2027-07-01',
+      period_end: '2030-06-30',
+      eligible_entities: ['PHA', 'Municipality', 'County', 'Nonprofit', 'Tribal'],
+      focus_areas: ['affordable_rental', 'rehabilitation', 'supportive_housing'],
+      target_ami_max: 50,
+      min_lead_days: 40,
+      reporting_complexity: 68,
+      compliance_intensity: 70,
+      next_milestone: 'Combined Funders Application (CFA) Pro Forma Lock',
+      compliance_tags: ['RCW 43.185', 'ESDS', '40-Year Covenant', 'Prevailing Wage'],
+      statutory_note: 'RCW 43.185 — Evergreen Sustainable Development Standard (ESDS) & 40-year affordability covenant.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WSHFC-LIHTC-2027-04',
+      title: 'LIHTC 9% Competitive Tax Credit Allocation — Family Crossing',
+      funder: 'Washington State Housing Finance Commission (WSHFC)',
+      program_family: 'Tax Credit / Bond',
+      aln_code: 'IRC Sec. 42',
+      stage: 'Submitted',
+      funding_amount: 6200000,
+      drawn_amount: 0,
+      match_required_pct: 18,
+      deadline_date: '2027-02-18',
+      period_start: '2027-09-01',
+      period_end: '2029-12-31',
+      eligible_entities: ['PHA', 'Nonprofit', 'Tribal'],
+      focus_areas: ['affordable_rental', 'transit_oriented'],
+      target_ami_max: 60,
+      min_lead_days: 60,
+      reporting_complexity: 86,
+      compliance_intensity: 88,
+      next_milestone: 'QAP Tie-Breaker & Market Study Underwriting Response',
+      compliance_tags: ['IRC Sec. 42', 'QAP Scoring', '10% Carryover Test', 'Cost Certification'],
+      statutory_note: 'IRC Section 42 — Qualified Allocation Plan (QAP) scoring with extended 30+ year use agreement.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WA-WAP-2027-05',
+      title: 'Weatherization Plus Health & Heat Pump Retrofit',
+      funder: 'WA State Department of Commerce / U.S. DOE',
+      program_family: 'Weatherization',
+      aln_code: 'ALN 81.042',
+      stage: 'Active Drawdown',
+      funding_amount: 960000,
+      drawn_amount: 310000,
+      match_required_pct: 0,
+      deadline_date: '2027-01-12',
+      period_start: '2025-07-01',
+      period_end: '2027-06-30',
+      eligible_entities: ['Community Action Agency', 'PHA', 'Tribal', 'County'],
+      focus_areas: ['weatherization', 'decarbonization', 'rehabilitation'],
+      target_ami_max: 60,
+      min_lead_days: 25,
+      reporting_complexity: 58,
+      compliance_intensity: 62,
+      next_milestone: 'Monthly Unit-Completion Energy Audit Upload (WAPTAC)',
+      compliance_tags: ['10 CFR 440', 'ASHRAE 62.2', 'BPI Quality Inspection', 'SHPO'],
+      statutory_note: '10 CFR Part 440 — SIR >= 1.0 energy audit verification & QCI post-retrofit inspection.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'HUD-COC-2027-06',
+      title: 'Continuum of Care (CoC) Permanent Supportive Housing Renewal',
+      funder: 'U.S. Department of Housing and Urban Development (HUD)',
+      program_family: 'Supportive Housing',
+      aln_code: 'ALN 14.267',
+      stage: 'Active Drawdown',
+      funding_amount: 1480000,
+      drawn_amount: 1140000,
+      match_required_pct: 25,
+      deadline_date: '2027-02-05',
+      period_start: '2026-04-01',
+      period_end: '2027-03-31',
+      eligible_entities: ['PHA', 'Nonprofit', 'County', 'Municipality'],
+      focus_areas: ['supportive_housing', 'homelessness_prevention'],
+      target_ami_max: 30,
+      min_lead_days: 35,
+      reporting_complexity: 76,
+      compliance_intensity: 72,
+      next_milestone: 'Annual Performance Report (APR) Sage HMIS Validation',
+      compliance_tags: ['24 CFR 578', 'HMIS', 'Coordinated Entry', '25% Match', 'eLOCCS'],
+      statutory_note: '24 CFR Part 578 — Housing First compliance, quarterly eLOCCS drawdowns, and Sage APR.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WA-AHH-2027-07',
+      title: 'WA Apple Health & Homes — Permanent Supportive Capital',
+      funder: 'WA State Department of Commerce / HCA',
+      program_family: 'Supportive Housing',
+      aln_code: 'WA-COMM-AHH',
+      stage: 'Awarded',
+      funding_amount: 2250000,
+      drawn_amount: 195000,
+      match_required_pct: 10,
+      deadline_date: '2027-02-28',
+      period_start: '2026-10-01',
+      period_end: '2028-09-30',
+      eligible_entities: ['PHA', 'Nonprofit', 'Tribal', 'County'],
+      focus_areas: ['supportive_housing', 'affordable_rental'],
+      target_ami_max: 30,
+      min_lead_days: 35,
+      reporting_complexity: 64,
+      compliance_intensity: 65,
+      next_milestone: 'Notice to Proceed & Supportive Services MOU Execution',
+      compliance_tags: ['RCW 43.330', 'Medicaid FCS', 'ESDS', 'Quarterly Draw'],
+      statutory_note: 'WA Commerce Apple Health & Homes — pairs capital units with Medicaid Foundational Community Supports.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'HUD-202-2027-08',
+      title: 'Section 202 Supportive Housing for the Elderly (Capital Advance)',
+      funder: 'U.S. Department of Housing and Urban Development (HUD)',
+      program_family: 'HUD Federal',
+      aln_code: 'ALN 14.157',
+      stage: 'Prospect',
+      funding_amount: 4100000,
+      drawn_amount: 0,
+      match_required_pct: 10,
+      deadline_date: '2027-04-15',
+      period_start: '2027-10-01',
+      period_end: '2030-09-30',
+      eligible_entities: ['Nonprofit'],
+      focus_areas: ['senior_housing', 'supportive_housing'],
+      target_ami_max: 50,
+      min_lead_days: 55,
+      reporting_complexity: 80,
+      compliance_intensity: 84,
+      next_milestone: 'Nonprofit Affiliate Co-Sponsor Structuring Review',
+      compliance_tags: ['24 CFR 891', 'PRAC', 'UFAS Accessibility', 'Section 504'],
+      statutory_note: '24 CFR Part 891 — Requires 501(c)(3) sponsor entity (PHA may participate via affiliated nonprofit).',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WA-TOD-2027-09',
+      title: 'WA Commerce Connecting Housing to Infrastructure (CHIP) & TOD',
+      funder: 'WA State Department of Commerce',
+      program_family: 'WA Commerce',
+      aln_code: 'WA-COMM-CHIP',
+      stage: 'Drafting',
+      funding_amount: 1650000,
+      drawn_amount: 0,
+      match_required_pct: 12,
+      deadline_date: '2027-02-10',
+      period_start: '2027-06-01',
+      period_end: '2029-05-31',
+      eligible_entities: ['Municipality', 'County', 'PHA', 'Tribal'],
+      focus_areas: ['transit_oriented', 'affordable_rental', 'infrastructure'],
+      target_ami_max: 80,
+      min_lead_days: 30,
+      reporting_complexity: 54,
+      compliance_intensity: 58,
+      next_milestone: 'Utility System Development Charge Waiver Resolution',
+      compliance_tags: ['WA CHIP', 'SEPA', 'Utility Tie-In', 'Prevailing Wage'],
+      statutory_note: 'WA Commerce CHIP — funds water/sewer/stormwater utility connections for affordable housing projects.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'HUD-ESG-2027-10',
+      title: 'Emergency Solutions Grant (ESG) — Rapid Re-Housing',
+      funder: 'U.S. Department of Housing and Urban Development (HUD)',
+      program_family: 'Supportive Housing',
+      aln_code: 'ALN 14.231',
+      stage: 'Closeout',
+      funding_amount: 540000,
+      drawn_amount: 528000,
+      match_required_pct: 100,
+      deadline_date: '2027-01-19',
+      period_start: '2025-01-15',
+      period_end: '2027-01-15',
+      eligible_entities: ['Municipality', 'County', 'PHA', 'Nonprofit'],
+      focus_areas: ['homelessness_prevention', 'supportive_housing'],
+      target_ami_max: 30,
+      min_lead_days: 20,
+      reporting_complexity: 62,
+      compliance_intensity: 66,
+      next_milestone: 'Final 90-Day Closeout Packet & Match Certification',
+      compliance_tags: ['24 CFR 576', 'HMIS', '100% Match', 'IDIS Closeout'],
+      statutory_note: '24 CFR Part 576 — 100% match requirement; 24-month expenditure deadline from grant execution.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'USDA-HPG-2027-11',
+      title: 'USDA Rural Housing Preservation Grant (Section 533)',
+      funder: 'USDA Rural Development',
+      program_family: 'USDA Rural',
+      aln_code: 'ALN 10.433',
+      stage: 'Prospect',
+      funding_amount: 425000,
+      drawn_amount: 0,
+      match_required_pct: 15,
+      deadline_date: '2027-03-18',
+      period_start: '2027-09-01',
+      period_end: '2029-08-31',
+      eligible_entities: ['PHA', 'Municipality', 'County', 'Nonprofit', 'Tribal'],
+      focus_areas: ['rehabilitation', 'weatherization'],
+      target_ami_max: 50,
+      min_lead_days: 30,
+      reporting_complexity: 50,
+      compliance_intensity: 55,
+      next_milestone: 'Rural Census Tract Eligibility & Public Comment Notice',
+      compliance_tags: ['7 CFR 1944-N', 'NEPA', 'Rural Census Tract', 'Very Low Income'],
+      statutory_note: '7 CFR Part 1944 Subpart N — Repair and rehabilitation of very-low-income rural rental & owner units.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WA-CBP-2027-12',
+      title: 'WA Clean Buildings Performance — Multifamily Decarbonization',
+      funder: 'WA State Department of Commerce',
+      program_family: 'Weatherization',
+      aln_code: 'WA-COMM-CBP',
+      stage: 'Submitted',
+      funding_amount: 890000,
+      drawn_amount: 0,
+      match_required_pct: 10,
+      deadline_date: '2027-03-01',
+      period_start: '2027-07-01',
+      period_end: '2029-06-30',
+      eligible_entities: ['PHA', 'Municipality', 'Nonprofit', 'Tribal'],
+      focus_areas: ['decarbonization', 'weatherization', 'rehabilitation'],
+      target_ami_max: 80,
+      min_lead_days: 25,
+      reporting_complexity: 52,
+      compliance_intensity: 56,
+      next_milestone: 'Energy Use Intensity (EUI) Baseline Portfolio Manager Verification',
+      compliance_tags: ['RCW 19.27A', 'ASHRAE Level 2', 'Tier 2 Compliance'],
+      statutory_note: 'WA Clean Buildings Act — Early adopter incentives and energy management plan grants for multifamily buildings.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'HUD-HHP-2027-13',
+      title: 'HUD Healthy Homes Production — Lead & Indoor Air Hazard Control',
+      funder: 'U.S. Department of Housing and Urban Development (HUD)',
+      program_family: 'HUD Federal',
+      aln_code: 'ALN 14.913',
+      stage: 'Active Drawdown',
+      funding_amount: 1350000,
+      drawn_amount: 405000,
+      match_required_pct: 10,
+      deadline_date: '2026-12-30',
+      period_start: '2025-04-01',
+      period_end: '2027-03-31',
+      eligible_entities: ['PHA', 'Municipality', 'County', 'Nonprofit', 'Tribal'],
+      focus_areas: ['rehabilitation', 'weatherization'],
+      target_ami_max: 80,
+      min_lead_days: 35,
+      reporting_complexity: 74,
+      compliance_intensity: 80,
+      next_milestone: 'Overdue Q4 Healthy Homes Progress & Lead Clearance Filing',
+      compliance_tags: ['OLHCHH', 'EPA RRP', 'Lead Clearance', '2 CFR 200'],
+      statutory_note: 'HUD Office of Lead Hazard Control and Healthy Homes — strict unit clearance & benchmark pace review.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    },
+    {
+      grant_id: 'WSHFC-4PCT-2027-14',
+      title: '4% LIHTC + Tax-Exempt Private Activity Bond — Riverbend Commons',
+      funder: 'Washington State Housing Finance Commission (WSHFC)',
+      program_family: 'Tax Credit / Bond',
+      aln_code: 'IRC Sec. 42 / 142',
+      stage: 'Prospect',
+      funding_amount: 4950000,
+      drawn_amount: 0,
+      match_required_pct: 20,
+      deadline_date: '2027-05-12',
+      period_start: '2027-11-01',
+      period_end: '2030-10-31',
+      eligible_entities: ['PHA', 'Nonprofit', 'County', 'Tribal'],
+      focus_areas: ['affordable_rental', 'transit_oriented', 'senior_housing'],
+      target_ami_max: 60,
+      min_lead_days: 50,
+      reporting_complexity: 82,
+      compliance_intensity: 84,
+      next_milestone: '50% Aggregate Basis Bond Cap Reservation Letter',
+      compliance_tags: ['Bond Cap', '50% Test', 'QAP Threshold', 'Davis-Bacon'],
+      statutory_note: 'IRC Sections 42 & 142 — Non-competitive 4% credits paired with tax-exempt bond volume cap.',
+      data_provenance: 'Illustrative synthetic scenario based on public program metadata'
+    }
+  ];
+
+  const state = {
+    grants: JSON.parse(JSON.stringify(DEFAULT_GRANTS)),
+    profile: JSON.parse(JSON.stringify(DEFAULT_PROFILE)),
+    asOf: '2027-01-02',
+    search: '',
+    family: 'ALL',
+    stage: 'ALL',
+    urgency: 'ALL',
+    minScore: 0,
+    sortBy: 'days_remaining',
+    sortDir: 'asc',
+    selectedRadarId: 'WA-HTF-2027-03',
+    briefingMode: false
+  };
+
+  /* ---------------- Formatting & Utility Helpers ---------------- */
+  const fmtMoney = (n) => {
+    const val = Number(n) || 0;
+    if (Math.abs(val) >= 1_000_000) return '$' + (val / 1_000_000).toFixed(2) + 'M';
+    if (Math.abs(val) >= 1_000) return '$' + Math.round(val).toLocaleString('en-US');
+    return '$' + val.toFixed(0);
+  };
+
+  const fmtMoneyFull = (n) => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+
+  const clamp = (v, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
+
+  const parseDate = (s) => {
+    if (!s || typeof s !== 'string') return null;
+    const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(s.trim());
+    if (!m) return null;
+    const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
+    if (
+      d.getUTCFullYear() !== Number(m[1]) ||
+      d.getUTCMonth() !== Number(m[2]) - 1 ||
+      d.getUTCDate() !== Number(m[3])
+    ) {
+      return null;
+    }
+    return d;
+  };
+
+  const daysBetween = (a, b) => Math.round((b.getTime() - a.getTime()) / 86400000);
+
+  const esc = (s) =>
+    String(s ?? '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  function showStatus(msg) {
+    const el = document.getElementById('status-banner');
+    el.textContent = msg;
+    el.hidden = false;
+    clearTimeout(showStatus._t);
+    showStatus._t = setTimeout(() => { el.hidden = true; }, 5000);
+  }
+
+  /* ---------------- Analytics Engine (Exact Parity with Python) ---------------- */
+  function scoreEligibility(grant, profile, asOfStr) {
+    const ref = parseDate(asOfStr) || parseDate('2027-01-02');
+    const due = parseDate(grant.deadline_date);
+    const daysLeft = due ? daysBetween(ref, due) : 90;
+
+    const entities = grant.eligible_entities || [];
+    const entityEligible = entities.includes(profile.entity_type);
+    let entityFit = 10;
+    if (entityEligible) entityFit = 100;
+    else if (entities.includes('Nonprofit') && profile.entity_type === 'PHA') entityFit = 42;
+
+    const focus = grant.focus_areas || [];
+    const overlap = focus.filter((f) => profile.service_focus.includes(f)).length;
+    const focusRatio = overlap / Math.max(1, focus.length);
+    const amiMatch = profile.target_ami_bands.some((b) => b <= (grant.target_ami_max || 80)) ? 1 : 0.35;
+    const programAlignment = Math.round(clamp(focusRatio * 75 + amiMatch * 25) * 10) / 10;
+
+    const reqMatch = Number(grant.match_required_pct) || 0;
+    let matchCapacity = 100;
+    if (reqMatch > 0) {
+      if (profile.available_match_pct >= reqMatch) {
+        const headroom = Math.min(15, profile.available_match_pct - reqMatch);
+        matchCapacity = Math.round(clamp(88 + (headroom / 15) * 12) * 10) / 10;
+      } else {
+        matchCapacity = Math.round(clamp((profile.available_match_pct / Math.max(1, reqMatch)) * 82) * 10) / 10;
+      }
+    }
+
+    const aiDataReadiness =
+      Math.round(clamp(78 + (profile.ai_data_readiness - (Number(grant.reporting_complexity) || 55)) * 0.85) * 10) / 10;
+    const complianceCapacity =
+      Math.round(clamp(78 + (profile.compliance_capacity - (Number(grant.compliance_intensity) || 60)) * 0.85) * 10) / 10;
+
+    let timelineFeasibility = 94;
+    if (ACTIVE_STAGES.has(grant.stage) || grant.stage === 'Submitted') {
+      if (daysLeft < 0) timelineFeasibility = 35;
+      else if (daysLeft <= 14) timelineFeasibility = 72;
+      else timelineFeasibility = 94;
+    } else {
+      const lead = Number(grant.min_lead_days) || 30;
+      const effLead = Math.max(7, lead * (1.25 - 0.5 * (profile.grant_writing_capacity / 100)));
+      if (daysLeft <= 0) timelineFeasibility = 12;
+      else {
+        const ratio = daysLeft / effLead;
+        timelineFeasibility = Math.round(clamp(Math.min(1, ratio) * 95 + (ratio >= 1.25 ? 5 : 0)) * 10) / 10;
+      }
+    }
+
+    const dimensions = {
+      entity_fit: entityFit,
+      program_alignment: programAlignment,
+      match_capacity: matchCapacity,
+      ai_data_readiness: aiDataReadiness,
+      compliance_capacity: complianceCapacity,
+      timeline_feasibility: timelineFeasibility
+    };
+
+    let weighted = Object.entries(ELIGIBILITY_WEIGHTS).reduce((acc, [k, w]) => acc + dimensions[k] * w, 0);
+    if (!entityEligible) weighted = Math.min(weighted, 59);
+    const composite = Math.round(clamp(weighted) * 10) / 10;
+
+    let tier = 'Stretch';
+    if (!entityEligible && entityFit < 30) tier = 'Ineligible';
+    else if (!entityEligible) tier = 'Partner Required';
+    else if (composite >= 82) tier = 'High Fit';
+    else if (composite >= 68) tier = 'Conditional Fit';
+
+    const strengths = [];
+    const gaps = [];
+    if (entityEligible) strengths.push('Direct ' + profile.entity_type + ' applicant eligibility');
+    else if (entityFit >= 40) gaps.push('Requires 501(c)(3) affiliate or nonprofit co-sponsor');
+    else gaps.push('Entity type ' + profile.entity_type + ' not listed as eligible applicant');
+
+    if (programAlignment >= 85) strengths.push('Strong housing typology & <=' + (grant.target_ami_max || 80) + '% AMI alignment');
+    else if (programAlignment < 65) gaps.push('Partial focus overlap — verify consolidated housing plan alignment');
+
+    if (matchCapacity >= 88) {
+      strengths.push(reqMatch === 0 ? 'No local cash match required' : 'Match reserve (' + profile.available_match_pct + '%) covers ' + reqMatch + '% requirement');
+    } else if (matchCapacity < 75) {
+      gaps.push('Match shortfall: requires ' + reqMatch + '% vs ' + profile.available_match_pct + '% reserve');
+    }
+
+    if (aiDataReadiness >= 82) strengths.push('HMIS/ERP reporting pipeline ready for automated compliance exports');
+    else if (aiDataReadiness < 70) gaps.push('Elevated reporting complexity — pre-stage HMIS/data templates');
+
+    if (complianceCapacity < 72) gaps.push('High regulatory load (Davis-Bacon/NEPA/QAP) — assign compliance lead');
+    if (timelineFeasibility < 65) gaps.push('Tight prep window (' + daysLeft + 'd left vs ' + (grant.min_lead_days || 30) + 'd lead)');
+
+    return { composite_score: composite, tier, entity_eligible: entityEligible, dimensions, strengths, gaps };
+  }
+
+  function classifyUrgency(grant, asOfStr) {
+    const ref = parseDate(asOfStr) || parseDate('2027-01-02');
+    const due = parseDate(grant.deadline_date);
+    if (!due) return { days_remaining: 999, bucket: 'planned_90d_plus', label: 'Unscheduled' };
+    const days = daysBetween(ref, due);
+    if (days < 0) return { days_remaining: days, bucket: 'overdue', label: 'Overdue (' + Math.abs(days) + 'd)' };
+    if (days <= 14) return { days_remaining: days, bucket: 'critical_14d', label: 'Critical (' + days + 'd)' };
+    if (days <= 30) return { days_remaining: days, bucket: 'urgent_30d', label: 'Urgent (' + days + 'd)' };
+    if (days <= 60) return { days_remaining: days, bucket: 'upcoming_60d', label: 'Upcoming (' + days + 'd)' };
+    if (ACTIVE_STAGES.has(grant.stage)) return { days_remaining: days, bucket: 'awarded_monitoring', label: 'Monitoring (' + days + 'd)' };
+    return { days_remaining: days, bucket: 'planned_90d_plus', label: 'Planned (' + days + 'd)' };
+  }
+
+  function projectBurn(grant, asOfStr, overrideDrawn) {
+    const ref = parseDate(asOfStr) || parseDate('2027-01-02');
+    const start = parseDate(grant.period_start);
+    const end = parseDate(grant.period_end);
+    const funding = Math.max(0, Number(grant.funding_amount) || 0);
+    const drawn = Math.max(0, Math.min(funding, Number(overrideDrawn !== undefined ? overrideDrawn : grant.drawn_amount) || 0));
+    const remaining = funding - drawn;
+    const drawnPct = funding > 0 ? Math.round((drawn / funding) * 1000) / 10 : 0;
+
+    if (!ACTIVE_STAGES.has(grant.stage) || !start || !end || end <= start) {
+      return {
+        funding_amount: funding,
+        drawn_amount: drawn,
+        remaining_amount: remaining,
+        drawn_pct: drawnPct,
+        expected_pace_pct: 0,
+        pace_variance_pct: 0,
+        months_elapsed: 0,
+        months_remaining: 0,
+        current_monthly_burn: 0,
+        required_monthly_burn: 0,
+        projected_unspent_at_end: 0,
+        recapture_risk: false,
+        status: 'not_started'
+      };
+    }
+
+    const totalDays = Math.max(1, daysBetween(start, end));
+    const elapsedDays = Math.max(0, Math.min(totalDays, daysBetween(start, ref)));
+    const remainingDays = Math.max(0, daysBetween(ref, end));
+
+    const expectedPct = Math.round((elapsedDays / totalDays) * 1000) / 10;
+    const variance = Math.round((drawnPct - expectedPct) * 10) / 10;
+    const monthsElapsed = Math.round((elapsedDays / 30.4375) * 100) / 100;
+    const monthsRemaining = Math.round((remainingDays / 30.4375) * 100) / 100;
+    const currentBurn = monthsElapsed > 0 ? Math.round(drawn / monthsElapsed) : 0;
+    const requiredBurn = monthsRemaining > 0 ? Math.round(remaining / monthsRemaining) : remaining;
+
+    let status = 'on_track';
+    let recaptureRisk = false;
+    let projectedUnspent = 0;
+
+    if (drawnPct >= 97.5) {
+      status = 'completed';
+      projectedUnspent = Math.max(0, remaining);
+    } else if (elapsedDays === 0) {
+      status = 'not_started';
+    } else {
+      const projectedTotal = Math.min(funding, drawn + currentBurn * monthsRemaining);
+      projectedUnspent = Math.max(0, Math.round(funding - projectedTotal));
+      if (variance <= -15 || (projectedUnspent > funding * 0.12 && monthsElapsed >= 3)) {
+        status = 'under_burning';
+        recaptureRisk = projectedUnspent > 0;
+      } else if (variance >= 18) {
+        status = 'over_burning';
+      }
+    }
+
+    return {
+      funding_amount: funding,
+      drawn_amount: drawn,
+      remaining_amount: remaining,
+      drawn_pct: drawnPct,
+      expected_pace_pct: expectedPct,
+      pace_variance_pct: variance,
+      months_elapsed: monthsElapsed,
+      months_remaining: monthsRemaining,
+      current_monthly_burn: currentBurn,
+      required_monthly_burn: requiredBurn,
+      projected_unspent_at_end: projectedUnspent,
+      recapture_risk: recaptureRisk,
+      status
+    };
+  }
+
+  function enrichGrants() {
+    return state.grants.map((g) => ({
+      ...g,
+      eligibility: scoreEligibility(g, state.profile, state.asOf),
+      urgency: classifyUrgency(g, state.asOf),
+      burn: projectBurn(g, state.asOf)
+    }));
+  }
+
+  function getFiltered(enriched) {
+    const q = state.search.trim().toLowerCase();
+    return enriched.filter((g) => {
+      if (state.family !== 'ALL' && g.program_family !== state.family) return false;
+      if (state.stage !== 'ALL' && g.stage !== state.stage) return false;
+      if (state.urgency !== 'ALL' && g.urgency.bucket !== state.urgency) return false;
+      if (g.eligibility.composite_score < state.minScore) return false;
+      if (q) {
+        const hay = [
+          g.grant_id,
+          g.title,
+          g.funder,
+          g.program_family,
+          g.aln_code,
+          g.stage,
+          g.next_milestone,
+          ...(g.compliance_tags || []),
+          g.statutory_note
+        ].join(' ').toLowerCase();
+        if (!hay.includes(q)) return false;
+      }
+      return true;
+    });
+  }
+
+  function sortRows(rows) {
+    const dir = state.sortDir === 'asc' ? 1 : -1;
+    const key = state.sortBy;
+    return [...rows].sort((a, b) => {
+      let va, vb;
+      if (key === 'drawn_pct') { va = a.burn.drawn_pct; vb = b.burn.drawn_pct; }
+      else if (key === 'days_remaining') { va = a.urgency.days_remaining; vb = b.urgency.days_remaining; }
+      else if (key === 'composite_score') { va = a.eligibility.composite_score; vb = b.eligibility.composite_score; }
+      else if (key === 'funding_amount') { va = a.funding_amount; vb = b.funding_amount; }
+      else { va = String(a[key] || ''); vb = String(b[key] || ''); }
+      if (typeof va === 'number' && typeof vb === 'number') return (va - vb) * dir;
+      return String(va).localeCompare(String(vb)) * dir;
+    });
+  }
+
+  /* ---------------- SVG Charts ---------------- */
+  function renderFunnel(rows) {
+    const svg = document.getElementById('funnel-svg');
+    const totals = PIPELINE_STAGES.map((stage) => {
+      const items = rows.filter((r) => r.stage === stage);
+      return {
+        stage,
+        count: items.length,
+        amount: items.reduce((s, r) => s + r.funding_amount, 0)
+      };
+    });
+    const maxAmt = Math.max(1, ...totals.map((t) => t.amount));
+    const grandTotal = totals.reduce((s, t) => s + t.amount, 0);
+    document.getElementById('funnel-total-badge').textContent = fmtMoney(grandTotal) + ' total';
+
+    const stageColors = {
+      Prospect: 'var(--info)',
+      Drafting: 'var(--accent)',
+      Submitted: '#60a5fa',
+      Awarded: 'var(--ok)',
+      'Active Drawdown': '#2dd4bf',
+      Closeout: 'var(--warn)'
+    };
+
+    const rowH = 42;
+    const padTop = 14;
+    const labelW = 128;
+    const maxBarW = 310;
+    const rightColX = labelW + maxBarW + 18;
+
+    let out = '<title>Funding pipeline funnel across 6 grant lifecycle stages</title>';
+    totals.forEach((t, idx) => {
+      const y = padTop + idx * rowH;
+      const w = t.amount > 0 ? Math.max(26, Math.round((t.amount / maxAmt) * maxBarW)) : 6;
+      const share = grandTotal > 0 ? Math.round((t.amount / grandTotal) * 100) : 0;
+      const isActive = state.stage === t.stage;
+      const fill = stageColors[t.stage] || 'var(--accent)';
+      const stroke = isActive ? 'var(--fg)' : 'transparent';
+
+      out += `<g class="funnel-row-btn" data-funnel-stage="${esc(t.stage)}" tabindex="0" role="button" aria-label="Filter stage ${esc(t.stage)}: ${t.count} grants, ${fmtMoney(t.amount)}">`;
+      out += `<rect x="4" y="${y - 4}" width="592" height="${rowH - 4}" rx="7" fill="${isActive ? 'var(--accent-soft)' : 'transparent'}" stroke="${stroke}" stroke-width="1.5"/>`;
+      out += `<text x="12" y="${y + 18}" fill="var(--fg)" font-size="12.5" font-weight="${isActive ? '700' : '600'}">${esc(t.stage)}</text>`;
+      out += `<rect x="${labelW}" y="${y + 4}" width="${maxBarW}" height="20" rx="5" fill="var(--panel2)" stroke="var(--line)" stroke-width="1"/>`;
+      out += `<rect class="bar-fill" x="${labelW}" y="${y + 4}" width="${w}" height="20" rx="5" fill="${fill}" opacity="${t.count ? 0.9 : 0.25}"/>`;
+      out += `<text x="${rightColX}" y="${y + 18}" fill="var(--fg)" font-size="12" font-family="var(--mono)" font-weight="700">${fmtMoney(t.amount)}</text>`;
+      out += `<text x="588" y="${y + 18}" text-anchor="end" fill="var(--muted)" font-size="11.5" font-family="var(--mono)">${t.count} (${share}%)</text>`;
+      out += '</g>';
+    });
+    svg.innerHTML = out;
+
+    svg.querySelectorAll('[data-funnel-stage]').forEach((node) => {
+      const toggle = () => {
+        const st = node.getAttribute('data-funnel-stage');
+        state.stage = state.stage === st ? 'ALL' : st;
+        document.getElementById('filter-stage').value = state.stage;
+        renderAll();
+      };
+      node.addEventListener('click', toggle);
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggle(); }
+      });
+    });
+  }
+
+  function renderRadar(allEnriched, filteredRows) {
+    const select = document.getElementById('radar-grant-select');
+    const pool = filteredRows.length ? filteredRows : allEnriched;
+    if (!pool.some((g) => g.grant_id === state.selectedRadarId)) {
+      state.selectedRadarId = pool[0] ? pool[0].grant_id : '';
+    }
+
+    select.innerHTML = pool
+      .map((g) => `<option value="${esc(g.grant_id)}"${g.grant_id === state.selectedRadarId ? ' selected' : ''}>${esc(g.grant_id)} — ${esc(g.title.slice(0, 32))}</option>`)
+      .join('');
+
+    const selected = pool.find((g) => g.grant_id === state.selectedRadarId) || pool[0];
+    const svg = document.getElementById('radar-svg');
+    if (!selected) {
+      svg.innerHTML = '<text x="170" y="155" text-anchor="middle" fill="var(--muted)">No matching grants</text>';
+      return;
+    }
+
+    const avgDims = {};
+    AXIS_META.forEach(({ key }) => {
+      avgDims[key] = pool.reduce((s, g) => s + g.eligibility.dimensions[key], 0) / pool.length;
+    });
+
+    const cx = 210, cy = 170, rMax = 98;
+    const pt = (idx, val) => {
+      const angle = -Math.PI / 2 + (idx * 2 * Math.PI) / AXIS_META.length;
+      const r = (clamp(val) / 100) * rMax;
+      return [cx + r * Math.cos(angle), cy + r * Math.sin(angle)];
+    };
+
+    let out = `<title>AI Eligibility Radar for ${esc(selected.grant_id)}</title>`;
+    [25, 50, 75, 100].forEach((ring) => {
+      const pts = AXIS_META.map((_, i) => pt(i, ring).map((v) => v.toFixed(1)).join(',')).join(' ');
+      out += `<polygon points="${pts}" fill="none" stroke="var(--line2)" stroke-width="1" stroke-dasharray="${ring === 100 ? '' : '3 3'}"/>`;
+      out += `<text x="${cx + 5}" y="${(cy - (ring / 100) * rMax + 11).toFixed(1)}" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">${ring}</text>`;
+    });
+
+    AXIS_META.forEach((ax, i) => {
+      const [x2, y2] = pt(i, 100);
+      const [lx, ly] = pt(i, 118);
+      out += `<line x1="${cx}" y1="${cy}" x2="${x2.toFixed(1)}" y2="${y2.toFixed(1)}" stroke="var(--line)" stroke-width="1"/>`;
+      const anchor = lx < cx - 12 ? 'end' : lx > cx + 12 ? 'start' : 'middle';
+      const yOff = i === 0 ? -8 : i === 3 ? 16 : 4;
+      out += `<text x="${lx.toFixed(1)}" y="${(ly + yOff).toFixed(1)}" text-anchor="${anchor}" fill="var(--fg2)" font-size="11.5" font-weight="650">${esc(ax.label)}</text>`;
+    });
+
+    const avgPts = AXIS_META.map((ax, i) => pt(i, avgDims[ax.key]).map((v) => v.toFixed(1)).join(',')).join(' ');
+    out += `<polygon points="${avgPts}" fill="none" stroke="var(--muted)" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+
+    const selPts = AXIS_META.map((ax, i) => pt(i, selected.eligibility.dimensions[ax.key]).map((v) => v.toFixed(1)).join(',')).join(' ');
+    const polyColor = selected.eligibility.composite_score >= 82 ? 'var(--ok)' : selected.eligibility.composite_score >= 68 ? 'var(--accent)' : 'var(--warn)';
+    out += `<polygon points="${selPts}" fill="${polyColor}" fill-opacity="0.22" stroke="${polyColor}" stroke-width="2.4"/>`;
+
+    AXIS_META.forEach((ax, i) => {
+      const val = selected.eligibility.dimensions[ax.key];
+      const [px, py] = pt(i, val);
+      out += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="4.2" fill="${polyColor}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(ax.label)}: ${val}/100</title></circle>`;
+    });
+
+    svg.innerHTML = out;
+
+    document.getElementById('radar-composite').textContent = selected.eligibility.composite_score.toFixed(1) + ' / 100';
+    const badge = document.getElementById('radar-tier-badge');
+    badge.textContent = selected.eligibility.tier;
+    badge.className = 'chip ' + (
+      selected.eligibility.tier === 'High Fit' ? 'ok' :
+      selected.eligibility.tier === 'Conditional Fit' ? 'accent' :
+      selected.eligibility.tier === 'Partner Required' ? 'warn' : 'danger'
+    );
+
+    const sList = document.getElementById('radar-strengths');
+    const gList = document.getElementById('radar-gaps');
+    sList.innerHTML = (selected.eligibility.strengths.length ? selected.eligibility.strengths : ['Baseline administrative readiness'])
+      .map((item) => `<li>${esc(item)}</li>`).join('');
+    gList.innerHTML = (selected.eligibility.gaps.length ? selected.eligibility.gaps : ['No critical readiness blockers detected for current agency profile'])
+      .map((item) => `<li>${esc(item)}</li>`).join('');
+  }
+
+  function renderBurnGauges(rows) {
+    const container = document.getElementById('burn-gauges');
+    const active = rows.filter((g) => ACTIVE_STAGES.has(g.stage));
+    const riskCount = active.filter((g) => g.burn.recapture_risk).length;
+    const badge = document.getElementById('burn-risk-badge');
+    badge.textContent = riskCount + (riskCount === 1 ? ' recapture alert' : ' recapture alerts');
+    badge.className = 'chip tabular ' + (riskCount > 0 ? 'danger' : 'ok');
+
+    if (!active.length) {
+      container.innerHTML = '<div style="grid-column:1/-1;color:var(--muted);font-size:0.9rem;">No active awarded grants match the current filter.</div>';
+      return;
+    }
+
+    container.innerHTML = active.map((g) => {
+      const b = g.burn;
+      const r = 46;
+      const cx = 70, cy = 62;
+      const arcLen = Math.PI * r;
+      const dash = (clamp(b.drawn_pct) / 100) * arcLen;
+      const expAngle = Math.PI - (clamp(b.expected_pace_pct) / 100) * Math.PI;
+      const mx1 = cx + (r - 9) * Math.cos(expAngle);
+      const my1 = cy - (r - 9) * Math.sin(expAngle);
+      const mx2 = cx + (r + 9) * Math.cos(expAngle);
+      const my2 = cy - (r + 9) * Math.sin(expAngle);
+
+      const stroke = b.status === 'under_burning' ? 'var(--danger)'
+        : b.status === 'over_burning' ? 'var(--warn)'
+        : 'var(--ok)';
+      const statusChip = b.status === 'under_burning' ? 'danger'
+        : b.status === 'over_burning' ? 'warn' : 'ok';
+      const statusText = b.status === 'under_burning' ? 'Recapture Risk'
+        : b.status === 'over_burning' ? 'Fast Burn'
+        : b.status === 'completed' ? 'Complete' : 'On Pace';
+
+      return `
+        <button type="button" class="gauge-card" role="listitem" data-open-dossier="${esc(g.grant_id)}" aria-label="Inspect ${esc(g.title)}, ${b.drawn_pct}% drawn vs ${b.expected_pace_pct}% expected pace">
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;width:100%;">
+            <span class="tabular" style="font-size:0.74rem;color:var(--muted);">${esc(g.grant_id)}</span>
+            <span class="chip ${statusChip}">${statusText}</span>
+          </div>
+          <div class="gauge-title">${esc(g.title)}</div>
+          <svg viewBox="0 0 140 74" width="140" height="74" aria-hidden="true" style="margin:2px auto;display:block;">
+            <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="var(--line2)" stroke-width="10" stroke-linecap="round"/>
+            <path d="M ${cx - r} ${cy} A ${r} ${r} 0 0 1 ${cx + r} ${cy}" fill="none" stroke="${stroke}" stroke-width="10" stroke-linecap="round" stroke-dasharray="${dash.toFixed(1)} ${arcLen.toFixed(1)}"/>
+            <line x1="${mx1.toFixed(1)}" y1="${my1.toFixed(1)}" x2="${mx2.toFixed(1)}" y2="${my2.toFixed(1)}" stroke="var(--fg)" stroke-width="2.6" stroke-linecap="round"/>
+            <text x="${cx}" y="${cy - 8}" text-anchor="middle" fill="var(--fg)" font-size="16" font-family="var(--mono)" font-weight="700">${b.drawn_pct.toFixed(0)}%</text>
+            <text x="${cx}" y="${cy + 7}" text-anchor="middle" fill="var(--muted)" font-size="9.5" font-family="var(--mono)">Exp ${b.expected_pace_pct.toFixed(0)}%</text>
+          </svg>
+          <div class="gauge-meta tabular">
+            <span>Drawn ${fmtMoney(b.drawn_amount)} / ${fmtMoney(b.funding_amount)}</span>
+            <span>${b.months_remaining.toFixed(1)}mo left</span>
+          </div>
+          <div class="gauge-meta tabular">
+            <span>Burn ${fmtMoney(b.current_monthly_burn)}/mo</span>
+            <span>Need ${fmtMoney(b.required_monthly_burn)}/mo</span>
+          </div>
+          ${b.recapture_risk ? `<div style="font-size:0.76rem;color:var(--danger);font-weight:650;" class="tabular">Proj. unspent at close: ${fmtMoney(b.projected_unspent_at_end)}</div>` : ''}
+        </button>`;
+    }).join('');
+
+    container.querySelectorAll('[data-open-dossier]').forEach((btn) => {
+      btn.addEventListener('click', () => openDossier(btn.getAttribute('data-open-dossier')));
+    });
+  }
+
+  function renderGantt(rows) {
+    const svg = document.getElementById('gantt-svg');
+    const ordered = [...rows].sort((a, b) => a.urgency.days_remaining - b.urgency.days_remaining);
+    const minDay = -15;
+    const maxDay = Math.max(120, ...ordered.map((r) => Math.min(180, r.urgency.days_remaining + 12)));
+    const rowH = 30;
+    const topPad = 36;
+    const leftPad = 235;
+    const rightPad = 140;
+    const totalW = 1120;
+    const plotW = totalW - leftPad - rightPad;
+    const totalH = Math.max(140, topPad + ordered.length * rowH + 24);
+    svg.setAttribute('viewBox', `0 0 ${totalW} ${totalH}`);
+
+    const xOf = (day) => leftPad + ((clamp(day, minDay, maxDay) - minDay) / (maxDay - minDay)) * plotW;
+    const todayX = xOf(0);
+    const d14X = xOf(14);
+    const d30X = xOf(30);
+
+    let out = '<title>Compliance deadline Gantt timeline</title>';
+    // Shaded urgency zones
+    out += `<rect x="${todayX.toFixed(1)}" y="${topPad - 10}" width="${(d14X - todayX).toFixed(1)}" height="${totalH - topPad}" fill="var(--danger)" opacity="0.08"/>`;
+    out += `<rect x="${d14X.toFixed(1)}" y="${topPad - 10}" width="${(d30X - d14X).toFixed(1)}" height="${totalH - topPad}" fill="var(--warn)" opacity="0.08"/>`;
+
+    // Grid ticks
+    const ticks = [-14, 0, 14, 30, 60, 90, 120, 150].filter((t) => t <= maxDay);
+    ticks.forEach((t) => {
+      const tx = xOf(t);
+      out += `<line x1="${tx.toFixed(1)}" y1="${topPad - 10}" x2="${tx.toFixed(1)}" y2="${totalH - 12}" stroke="${t === 0 ? 'var(--accent)' : 'var(--line)'}" stroke-width="${t === 0 ? 2 : 1}" stroke-dasharray="${t === 0 ? '4 3' : ''}"/>`;
+      out += `<text x="${tx.toFixed(1)}" y="18" text-anchor="middle" fill="${t === 0 ? 'var(--accent)' : 'var(--muted)'}" font-size="11" font-family="var(--mono)" font-weight="${t === 0 ? '700' : '500'}">${t === 0 ? 'AS-OF' : (t > 0 ? '+' + t + 'd' : t + 'd')}</text>`;
+    });
+
+    ordered.forEach((g, idx) => {
+      const y = topPad + idx * rowH;
+      const days = g.urgency.days_remaining;
+      const endX = xOf(days);
+      const startX = Math.min(todayX, endX);
+      const barW = Math.max(8, Math.abs(endX - todayX));
+      const color = g.urgency.bucket === 'overdue' || g.urgency.bucket === 'critical_14d' ? 'var(--danger)'
+        : g.urgency.bucket === 'urgent_30d' ? 'var(--warn)'
+        : g.urgency.bucket === 'upcoming_60d' ? 'var(--accent)' : 'var(--ok)';
+
+      out += `<g class="funnel-row-btn" data-gantt-id="${esc(g.grant_id)}" tabindex="0" role="button" aria-label="${esc(g.grant_id)} ${esc(g.next_milestone)}, due ${esc(g.deadline_date)} (${esc(g.urgency.label)})">`;
+      out += `<rect x="4" y="${y}" width="${totalW - 8}" height="${rowH - 2}" rx="4" fill="${idx % 2 === 0 ? 'var(--panel2)' : 'transparent'}" opacity="0.55"/>`;
+      out += `<text x="12" y="${y + 18}" fill="var(--fg)" font-size="11.5" font-weight="600">${esc(g.grant_id)} · ${esc(g.title.slice(0, 22))}${g.title.length > 22 ? '…' : ''}</text>`;
+      out += `<rect x="${startX.toFixed(1)}" y="${y + 8}" width="${barW.toFixed(1)}" height="12" rx="4" fill="${color}" opacity="0.82"/>`;
+      // Milestone diamond
+      const mx = endX;
+      const my = y + 14;
+      out += `<polygon points="${mx.toFixed(1)},${my - 6} ${(mx + 6).toFixed(1)},${my} ${mx.toFixed(1)},${my + 6} ${(mx - 6).toFixed(1)},${my}" fill="${color}" stroke="var(--panel)" stroke-width="1.5"/>`;
+      out += `<text x="${totalW - 12}" y="${y + 18}" text-anchor="end" fill="${color}" font-size="11" font-family="var(--mono)" font-weight="700">${esc(g.deadline_date)} (${days >= 0 ? '+' + days + 'd' : days + 'd'})</text>`;
+      out += '</g>';
+    });
+
+    if (!ordered.length) {
+      out += `<text x="${totalW / 2}" y="80" text-anchor="middle" fill="var(--muted)">No deadlines match current filters</text>`;
+    }
+
+    svg.innerHTML = out;
+    svg.querySelectorAll('[data-gantt-id]').forEach((node) => {
+      const open = () => openDossier(node.getAttribute('data-gantt-id'));
+      node.addEventListener('click', open);
+      node.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); open(); }
+      });
+    });
+  }
+
+  /* ---------------- Table, KPIs & Executive Briefing ---------------- */
+  function renderKPIs(rows) {
+    const totalPipeline = rows.reduce((s, g) => s + g.funding_amount, 0);
+    const active = rows.filter((g) => ACTIVE_STAGES.has(g.stage));
+    const activeAwarded = active.reduce((s, g) => s + g.funding_amount, 0);
+    const activeDrawn = active.reduce((s, g) => s + g.drawn_amount, 0);
+    const drawnPct = activeAwarded > 0 ? Math.round((activeDrawn / activeAwarded) * 1000) / 10 : 0;
+
+    const risks = active.filter((g) => g.burn.recapture_risk);
+    const recaptureAmt = risks.reduce((s, g) => s + g.burn.projected_unspent_at_end, 0);
+
+    const urgent = rows.filter((g) => ['overdue', 'critical_14d', 'urgent_30d'].includes(g.urgency.bucket));
+    const nextDue = [...rows].sort((a, b) => a.urgency.days_remaining - b.urgency.days_remaining)[0];
+
+    const avgFit = rows.length
+      ? (rows.reduce((s, g) => s + g.eligibility.composite_score, 0) / rows.length).toFixed(1)
+      : '0.0';
+
+    document.getElementById('kpi-pipeline').textContent = fmtMoney(totalPipeline);
+    document.getElementById('kpi-pipeline-sub').textContent = `${rows.length} grants in view`;
+    document.getElementById('kpi-drawn').textContent = fmtMoney(activeDrawn);
+    document.getElementById('kpi-drawn-sub').textContent = `${drawnPct}% of ${fmtMoney(activeAwarded)} active`;
+    document.getElementById('kpi-recapture').textContent = fmtMoney(recaptureAmt);
+    document.getElementById('kpi-recapture-sub').textContent = `${risks.length} under-burning award${risks.length === 1 ? '' : 's'}`;
+    document.getElementById('kpi-urgent').textContent = String(urgent.length);
+    document.getElementById('kpi-urgent-sub').textContent = nextDue ? `Nearest: ${nextDue.grant_id} (${nextDue.urgency.label})` : 'No upcoming deadlines';
+    document.getElementById('kpi-readiness').textContent = `${avgFit}/100`;
+    document.getElementById('kpi-readiness-sub').textContent = `${rows.filter((g) => g.eligibility.tier === 'High Fit').length} High Fit opportunities`;
+  }
+
+  function renderTable(rows) {
+    const tbody = document.getElementById('grant-table-body');
+    const sorted = sortRows(rows);
+    document.getElementById('table-count-badge').textContent = `${sorted.length} grant${sorted.length === 1 ? '' : 's'}`;
+
+    document.querySelectorAll('table.grant-table thead th').forEach((th) => {
+      const btn = th.querySelector('.sort-btn');
+      if (!btn) return;
+      const col = btn.getAttribute('data-sort');
+      th.setAttribute('aria-sort', col === state.sortBy ? (state.sortDir === 'asc' ? 'ascending' : 'descending') : 'none');
+    });
+
+    if (!sorted.length) {
+      tbody.innerHTML = '<tr><td colspan="8" style="text-align:center;color:var(--muted);padding:24px;">No grants match the active filters. Reset filters or lower the minimum AI score.</td></tr>';
+      return;
+    }
+
+    tbody.innerHTML = sorted.map((g) => {
+      const uClass = g.urgency.bucket === 'overdue' || g.urgency.bucket === 'critical_14d' ? 'danger'
+        : g.urgency.bucket === 'urgent_30d' ? 'warn'
+        : g.urgency.bucket === 'upcoming_60d' ? 'accent' : 'ok';
+      const sClass = g.eligibility.tier === 'High Fit' ? 'ok'
+        : g.eligibility.tier === 'Conditional Fit' ? 'accent'
+        : g.eligibility.tier === 'Partner Required' ? 'warn' : 'danger';
+      const barColor = g.burn.recapture_risk ? 'var(--danger)' : ACTIVE_STAGES.has(g.stage) ? 'var(--ok)' : 'var(--muted)';
+
+      return `
+        <tr>
+          <th scope="row">
+            <div>${esc(g.title)}</div>
+            <span class="grant-id-code">${esc(g.grant_id)}</span>
+          </th>
+          <td data-label="Source &amp; ALN">
+            <div>${esc(g.program_family)}</div>
+            <span class="grant-id-code">${esc(g.aln_code)}</span>
+          </td>
+          <td data-label="Stage"><span class="chip">${esc(g.stage)}</span></td>
+          <td data-label="Funding" class="tabular">
+            <strong>${fmtMoney(g.funding_amount)}</strong>
+            <div class="grant-id-code">Match ${g.match_required_pct}%</div>
+          </td>
+          <td data-label="Draw-Down Health">
+            ${ACTIVE_STAGES.has(g.stage) ? `
+              <div class="tabular"><strong>${g.burn.drawn_pct.toFixed(0)}%</strong> <span style="color:var(--muted);font-size:0.76rem;">(exp ${g.burn.expected_pace_pct.toFixed(0)}%)</span></div>
+              <div class="progress-track" aria-hidden="true"><div class="progress-fill" style="width:${clamp(g.burn.drawn_pct)}%;background:${barColor};"></div></div>
+            ` : `<span style="color:var(--muted);font-size:0.8rem;">Pre-Award</span>`}
+          </td>
+          <td data-label="Next Deadline">
+            <span class="chip ${uClass} tabular">${esc(g.urgency.label)}</span>
+            <div class="grant-id-code">${esc(g.deadline_date)}</div>
+          </td>
+          <td data-label="AI Fit">
+            <span class="chip ${sClass} tabular">${g.eligibility.composite_score.toFixed(1)} · ${esc(g.eligibility.tier)}</span>
+          </td>
+          <td data-label="Dossier">
+            <button type="button" class="row-action-btn" data-inspect-id="${esc(g.grant_id)}">Inspect</button>
+          </td>
+        </tr>`;
+    }).join('');
+
+    tbody.querySelectorAll('[data-inspect-id]').forEach((btn) => {
+      btn.addEventListener('click', () => openDossier(btn.getAttribute('data-inspect-id')));
+    });
+  }
+
+  function renderBriefing(rows) {
+    const active = rows.filter((g) => ACTIVE_STAGES.has(g.stage));
+    const risks = active.filter((g) => g.burn.recapture_risk);
+    const totalPipeline = rows.reduce((s, g) => s + g.funding_amount, 0);
+    const activeAwarded = active.reduce((s, g) => s + g.funding_amount, 0);
+    const activeDrawn = active.reduce((s, g) => s + g.drawn_amount, 0);
+    const drawnPct = activeAwarded > 0 ? ((activeDrawn / activeAwarded) * 100).toFixed(1) : '0.0';
+    const recaptureAmt = risks.reduce((s, g) => s + g.burn.projected_unspent_at_end, 0);
+    const urgent = rows.filter((g) => ['overdue', 'critical_14d', 'urgent_30d'].includes(g.urgency.bucket))
+      .sort((a, b) => a.urgency.days_remaining - b.urgency.days_remaining);
+    const topPreAward = rows.filter((g) => !ACTIVE_STAGES.has(g.stage))
+      .sort((a, b) => b.eligibility.composite_score - a.eligibility.composite_score)
+      .slice(0, 5);
+
+    document.getElementById('briefing-meta-line').textContent =
+      `Prepared for ${state.profile.agency_name} (${state.profile.entity_type}) · Reference Date: ${state.asOf} · Illustrative Public-Program Portfolio (Zero PII)`;
+
+    document.getElementById('briefing-narrative').textContent =
+      `The active grant register tracks ${rows.length} housing opportunities totaling ${fmtMoneyFull(totalPipeline)} across HUD Federal, Washington State Commerce, WSHFC LIHTC, Weatherization, Supportive Housing, and USDA Rural programs. ` +
+      `Active awards total ${fmtMoneyFull(activeAwarded)}, with ${fmtMoneyFull(activeDrawn)} (${drawnPct}%) drawn to date. ` +
+      (risks.length
+        ? `Immediate executive attention is recommended on ${risks.length} under-burning award(s) carrying ${fmtMoneyFull(recaptureAmt)} in projected recapture exposure and ${urgent.length} compliance or application deadline(s) within 30 days.`
+        : `All active awards are currently pacing within acceptable draw-down tolerance, with ${urgent.length} deadline(s) due within 30 days.`);
+
+    document.getElementById('briefing-risk-body').innerHTML = (risks.length ? risks : active.slice(0, 3)).map((g) => `
+      <tr>
+        <td><strong>${esc(g.grant_id)}</strong><br><span style="color:var(--muted);font-size:0.76rem;">${esc(g.title)}</span></td>
+        <td class="tabular">${g.burn.drawn_pct.toFixed(0)}%</td>
+        <td class="tabular">${g.burn.expected_pace_pct.toFixed(0)}%</td>
+        <td class="tabular" style="color:${g.burn.recapture_risk ? 'var(--danger)' : 'var(--ok)'};font-weight:700;">${fmtMoney(g.burn.projected_unspent_at_end)}</td>
+      </tr>`).join('') || '<tr><td colspan="4">No active awards in filter.</td></tr>';
+
+    document.getElementById('briefing-urgent-body').innerHTML = urgent.map((g) => `
+      <tr>
+        <td class="tabular" style="white-space:nowrap;">${esc(g.deadline_date)}<br><span style="color:var(--danger);font-size:0.74rem;">${esc(g.urgency.label)}</span></td>
+        <td><strong>${esc(g.grant_id)}</strong></td>
+        <td>${esc(g.next_milestone)}</td>
+      </tr>`).join('') || '<tr><td colspan="3">No overdue or 30-day urgent items.</td></tr>';
+
+    document.getElementById('briefing-top-body').innerHTML = topPreAward.map((g) => `
+      <tr>
+        <td><strong>${esc(g.grant_id)}</strong> — ${esc(g.title)}</td>
+        <td>${esc(g.stage)}</td>
+        <td class="tabular">${fmtMoney(g.funding_amount)}</td>
+        <td class="tabular">${g.match_required_pct}%</td>
+        <td class="tabular"><strong>${g.eligibility.composite_score.toFixed(1)}</strong> (${esc(g.eligibility.tier)})</td>
+        <td>${esc(g.eligibility.gaps[0] || g.next_milestone)}</td>
+      </tr>`).join('') || '<tr><td colspan="6">No pre-award opportunities in current filter.</td></tr>';
+  }
+
+  /* ---------------- Dossier Modal with What-If Drawdown Simulator ---------------- */
+  function openDossier(grantId) {
+    const enriched = enrichGrants();
+    const g = enriched.find((item) => item.grant_id === grantId);
+    if (!g) return;
+
+    state.selectedRadarId = grantId;
+    const dialog = document.getElementById('dossier-dialog');
+    document.getElementById('dossier-kicker').textContent = `${g.grant_id} · ${g.aln_code} · ${g.funder}`;
+    document.getElementById('dossier-title').textContent = g.title;
+
+    const body = document.getElementById('dossier-body');
+    const b = g.burn;
+    const isActive = ACTIVE_STAGES.has(g.stage);
+
+    body.innerHTML = `
+      <div style="display:flex;gap:8px;flex-wrap:wrap;">
+        <span class="chip accent">${esc(g.stage)}</span>
+        <span class="chip">${esc(g.program_family)}</span>
+        <span class="chip">${esc(g.urgency.label)} · Due ${esc(g.deadline_date)}</span>
+        <span class="chip ${g.eligibility.composite_score >= 82 ? 'ok' : g.eligibility.composite_score >= 68 ? 'accent' : 'warn'}">AI Fit ${g.eligibility.composite_score.toFixed(1)}/100 (${esc(g.eligibility.tier)})</span>
+      </div>
+
+      <div class="modal-grid">
+        <div class="detail-card">
+          <h3>Program &amp; Statutory Terms</h3>
+          <p style="margin:0 0 8px;font-size:0.86rem;color:var(--fg2);">${esc(g.statutory_note)}</p>
+          <div style="font-size:0.82rem;color:var(--muted);"><strong>Next Milestone:</strong> ${esc(g.next_milestone)}</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;"><strong>Eligible Entities:</strong> ${esc((g.eligible_entities || []).join(', '))}</div>
+          <div style="font-size:0.82rem;color:var(--muted);margin-top:4px;"><strong>Target AMI Cap:</strong> &le; ${g.target_ami_max}% AMI &middot; <strong>Match:</strong> ${g.match_required_pct}%</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:10px;">
+            ${(g.compliance_tags || []).map((t) => `<span class="chip">${esc(t)}</span>`).join('')}
+          </div>
+        </div>
+
+        <div class="detail-card">
+          <h3>Six-Axis AI Readiness Breakdown</h3>
+          ${AXIS_META.map((ax) => {
+            const val = g.eligibility.dimensions[ax.key];
+            return `
+              <div style="display:flex;justify-content:space-between;font-size:0.82rem;margin-top:6px;">
+                <span>${esc(ax.label)}</span>
+                <strong class="tabular">${val.toFixed(1)}/100</strong>
+              </div>
+              <div class="progress-track" style="width:100%;"><div class="progress-fill" style="width:${clamp(val)}%;background:${val >= 80 ? 'var(--ok)' : val >= 65 ? 'var(--accent)' : 'var(--warn)'};"></div></div>`;
+          }).join('')}
+        </div>
+      </div>
+
+      ${isActive ? `
+        <div class="detail-card">
+          <h3>What-If Draw-Down Acceleration Simulator</h3>
+          <p style="margin:0 0 10px;font-size:0.84rem;color:var(--fg2);">
+            Test how processing additional vouchers before the next reporting cutoff changes projected recapture exposure.
+          </p>
+          <div class="field">
+            <label for="whatif-drawn-slider">Simulated Cumulative Drawn: <strong class="tabular" id="whatif-drawn-label">${fmtMoneyFull(b.drawn_amount)}</strong> of ${fmtMoneyFull(b.funding_amount)}</label>
+            <input type="range" id="whatif-drawn-slider" min="0" max="${Math.round(b.funding_amount)}" step="10000" value="${Math.round(b.drawn_amount)}">
+          </div>
+          <div id="whatif-output" class="modal-grid" style="margin-top:10px;"></div>
+        </div>` : `
+        <div class="detail-card">
+          <h3>Pre-Award Readiness Checklist</h3>
+          <div style="font-size:0.85rem;color:var(--fg2);">
+            <strong>Performance Window:</strong> ${esc(g.period_start || 'TBD')} to ${esc(g.period_end || 'TBD')} &middot;
+            <strong>Typical Prep Lead Time:</strong> ${g.min_lead_days} days
+          </div>
+          <ul class="radar-list" style="margin-top:8px;">
+            ${(g.eligibility.gaps.length ? g.eligibility.gaps : ['No critical gaps — ready for executive sign-off and portal packaging.']).map((x) => `<li>${esc(x)}</li>`).join('')}
+          </ul>
+        </div>`}
+    `;
+
+    if (isActive) {
+      const updateWhatIf = (val) => {
+        const sim = projectBurn(g, state.asOf, val);
+        document.getElementById('whatif-drawn-label').textContent = fmtMoneyFull(sim.drawn_amount);
+        document.getElementById('whatif-output').innerHTML = `
+          <div class="mini-stat">
+            <span class="mini-stat-label">Drawn vs Expected Pace</span>
+            <span class="mini-stat-val tabular">${sim.drawn_pct.toFixed(1)}% vs ${sim.expected_pace_pct.toFixed(1)}% (${sim.pace_variance_pct >= 0 ? '+' : ''}${sim.pace_variance_pct.toFixed(1)}%)</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Projected Unspent / Recapture</span>
+            <span class="mini-stat-val tabular" style="color:${sim.recapture_risk ? 'var(--danger)' : 'var(--ok)'};">${fmtMoneyFull(sim.projected_unspent_at_end)} (${sim.recapture_risk ? 'AT RISK' : 'SAFE'})</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Current Monthly Burn</span>
+            <span class="mini-stat-val tabular">${fmtMoneyFull(sim.current_monthly_burn)}/mo</span>
+          </div>
+          <div class="mini-stat">
+            <span class="mini-stat-label">Required Burn (${sim.months_remaining.toFixed(1)}mo left)</span>
+            <span class="mini-stat-val tabular">${fmtMoneyFull(sim.required_monthly_burn)}/mo</span>
+          </div>`;
+      };
+      updateWhatIf(b.drawn_amount);
+      document.getElementById('whatif-drawn-slider').addEventListener('input', (e) => updateWhatIf(Number(e.target.value)));
+    }
+
+    dialog.showModal();
+  }
+
+  /* ---------------- CSV / JSON Import Validator & Export ---------------- */
+  const PII_CHECKS = [
+    ['SSN', /\b\d{3}-\d{2}-\d{4}\b/],
+    ['Email', /\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b/],
+    ['Phone', /\b(?:\+?1[-.\s]?)?\(?\d{3}\)?[-.\s]\d{3}[-.\s]\d{4}\b/]
+  ];
+
+  function parseCSV(text) {
+    const rows = [];
+    let row = [], cell = '', inQuotes = false;
+    for (let i = 0; i < text.length; i++) {
+      const ch = text[i];
+      if (inQuotes) {
+        if (ch === '"' && text[i + 1] === '"') { cell += '"'; i++; }
+        else if (ch === '"') inQuotes = false;
+        else cell += ch;
+      } else {
+        if (ch === '"') inQuotes = true;
+        else if (ch === ',') { row.push(cell); cell = ''; }
+        else if (ch === '\n' || ch === '\r') {
+          if (ch === '\r' && text[i + 1] === '\n') i++;
+          row.push(cell);
+          if (row.some((c) => c.trim() !== '')) rows.push(row);
+          row = []; cell = '';
+        } else cell += ch;
+      }
+    }
+    if (cell.length || row.length) {
+      row.push(cell);
+      if (row.some((c) => c.trim() !== '')) rows.push(row);
+    }
+    if (rows.length < 2) return [];
+    const headers = rows[0].map((h) => h.trim());
+    return rows.slice(1).map((r) => {
+      const obj = {};
+      headers.forEach((h, idx) => { obj[h] = (r[idx] || '').trim(); });
+      return obj;
+    });
+  }
+
+  function splitList(val) {
+    if (Array.isArray(val)) return val.map((v) => String(v).trim()).filter(Boolean);
+    if (!val) return [];
+    const str = String(val).trim();
+    if (!str) return [];
+    return str.split(str.includes(';') ? ';' : ',').map((s) => s.trim()).filter(Boolean);
+  }
+
+  function validateRawImport(rawText) {
+    const trimmed = (rawText || '').trim();
+    if (!trimmed) return { valid: false, records: [], errors: ['Input is empty. Paste CSV or JSON grant data.'] };
+
+    let rawList = [];
+    try {
+      if (trimmed.startsWith('{') || trimmed.startsWith('[')) {
+        const parsed = JSON.parse(trimmed);
+        rawList = Array.isArray(parsed) ? parsed : (Array.isArray(parsed.grants) ? parsed.grants : null);
+        if (!rawList) return { valid: false, records: [], errors: ['JSON must be an array or an object with a "grants" array.'] };
+      } else {
+        rawList = parseCSV(trimmed);
+      }
+    } catch (err) {
+      return { valid: false, records: [], errors: ['Parse error: ' + err.message] };
+    }
+
+    if (!rawList.length) return { valid: false, records: [], errors: ['No grant rows found.'] };
+
+    const errors = [];
+    const seen = new Set();
+    const normalized = [];
+
+    rawList.forEach((r, idx) => {
+      const gid = String(r.grant_id || '').trim() || `ROW-${idx + 1}`;
+      ['grant_id', 'title', 'funder', 'program_family', 'stage', 'funding_amount', 'deadline_date'].forEach((req) => {
+        if (r[req] === undefined || r[req] === null || String(r[req]).trim() === '') {
+          errors.push(`${gid}: missing required field "${req}"`);
+        }
+      });
+      if (r.grant_id) {
+        if (seen.has(gid)) errors.push(`${gid}: duplicate grant_id`);
+        seen.add(gid);
+      }
+      if (r.stage && !PIPELINE_STAGES.includes(String(r.stage).trim())) {
+        errors.push(`${gid}: invalid stage "${r.stage}"`);
+      }
+      const funding = Number(String(r.funding_amount ?? '').replace(/[$,]/g, ''));
+      const drawn = Number(String(r.drawn_amount ?? 0).replace(/[$,]/g, ''));
+      const matchPct = Number(r.match_required_pct ?? 0);
+      if (!Number.isFinite(funding) || funding <= 0) errors.push(`${gid}: funding_amount must be > 0`);
+      if (!Number.isFinite(drawn) || drawn < 0) errors.push(`${gid}: drawn_amount must be >= 0`);
+      else if (Number.isFinite(funding) && drawn > funding) errors.push(`${gid}: drawn_amount exceeds funding_amount`);
+      if (!Number.isFinite(matchPct) || matchPct < 0 || matchPct > 100) errors.push(`${gid}: match_required_pct must be 0..100`);
+
+      ['deadline_date', 'period_start', 'period_end'].forEach((df) => {
+        if (r[df] && !parseDate(String(r[df]))) errors.push(`${gid}: invalid ISO date in ${df} ("${r[df]}")`);
+      });
+
+      const dStart = parseDate(String(r.period_start || ''));
+      const dEnd = parseDate(String(r.period_end || ''));
+      if (dStart && dEnd && dEnd <= dStart) errors.push(`${gid}: period_end must be after period_start`);
+
+      Object.entries(r).forEach(([k, v]) => {
+        const str = Array.isArray(v) ? v.join(' ') : String(v ?? '');
+        PII_CHECKS.forEach(([label, re]) => {
+          if (re.test(str)) errors.push(`${gid}.${k}: potential PII (${label}) blocked`);
+        });
+      });
+
+      normalized.push({
+        grant_id: gid,
+        title: String(r.title || '').trim(),
+        funder: String(r.funder || '').trim(),
+        program_family: String(r.program_family || 'HUD Federal').trim(),
+        aln_code: String(r.aln_code || 'N/A').trim(),
+        stage: String(r.stage || 'Prospect').trim(),
+        funding_amount: Number.isFinite(funding) ? funding : 0,
+        drawn_amount: Number.isFinite(drawn) ? drawn : 0,
+        match_required_pct: Number.isFinite(matchPct) ? matchPct : 0,
+        deadline_date: String(r.deadline_date || '').trim(),
+        period_start: String(r.period_start || '').trim(),
+        period_end: String(r.period_end || '').trim(),
+        eligible_entities: splitList(r.eligible_entities).length ? splitList(r.eligible_entities) : ['PHA', 'Municipality', 'Nonprofit'],
+        focus_areas: splitList(r.focus_areas).length ? splitList(r.focus_areas) : ['affordable_rental'],
+        target_ami_max: Number(r.target_ami_max) || 60,
+        min_lead_days: Number(r.min_lead_days) || 30,
+        reporting_complexity: Number(r.reporting_complexity) || 55,
+        compliance_intensity: Number(r.compliance_intensity) || 60,
+        next_milestone: String(r.next_milestone || 'Milestone review').trim(),
+        compliance_tags: splitList(r.compliance_tags),
+        statutory_note: String(r.statutory_note || 'Imported grant record.').trim(),
+        data_provenance: String(r.data_provenance || 'User imported catalog').trim()
+      });
+    });
+
+    return { valid: errors.length === 0, records: normalized, errors };
+  }
+
+  function downloadFile(filename, content, mime) {
+    const blob = new Blob([content], { type: mime });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
+  function exportCurrentCSV(rows) {
+    const cols = [
+      'grant_id', 'title', 'funder', 'program_family', 'aln_code', 'stage',
+      'funding_amount', 'drawn_amount', 'match_required_pct', 'deadline_date',
+      'period_start', 'period_end', 'eligible_entities', 'focus_areas',
+      'target_ami_max', 'min_lead_days', 'reporting_complexity', 'compliance_intensity',
+      'next_milestone', 'compliance_tags', 'statutory_note', 'data_provenance'
+    ];
+    const escCSV = (v) => {
+      const s = String(v ?? '');
+      return /[",\n\r]/.test(s) ? '"' + s.replace(/"/g, '""') + '"' : s;
+    };
+    const lines = [cols.join(',')];
+    rows.forEach((g) => {
+      lines.push(cols.map((c) => {
+        const val = Array.isArray(g[c]) ? g[c].join('; ') : g[c];
+        return escCSV(val);
+      }).join(','));
+    });
+    downloadFile(`housing-grants-${state.asOf}.csv`, lines.join('\n') + '\n', 'text/csv;charset=utf-8');
+    showStatus(`Exported ${rows.length} grants to CSV.`);
+  }
+
+  function exportCurrentJSON(rows) {
+    const payload = {
+      schema: 'grant-tracker/v1',
+      reference_date: state.asOf,
+      notice: 'Illustrative synthetic portfolio paired with public HUD & WA Commerce program metadata. Zero real PII.',
+      agency_profile: state.profile,
+      grants: rows.map(({ eligibility, urgency, burn, ...raw }) => raw)
+    };
+    downloadFile(`housing-grants-${state.asOf}.json`, JSON.stringify(payload, null, 2) + '\n', 'application/json');
+    showStatus(`Exported ${rows.length} grants to JSON.`);
+  }
+
+  /* ---------------- Population & Master Render Loop ---------------- */
+  function populateFilterSelects() {
+    const famSel = document.getElementById('filter-family');
+    const stSel = document.getElementById('filter-stage');
+    const families = [...new Set(state.grants.map((g) => g.program_family))].sort();
+
+    famSel.innerHTML = '<option value="ALL">All Program Families</option>' +
+      families.map((f) => `<option value="${esc(f)}"${state.family === f ? ' selected' : ''}>${esc(f)}</option>`).join('');
+    stSel.innerHTML = '<option value="ALL">All Stages</option>' +
+      PIPELINE_STAGES.map((s) => `<option value="${esc(s)}"${state.stage === s ? ' selected' : ''}>${esc(s)}</option>`).join('');
+  }
+
+  function renderAll() {
+    const enriched = enrichGrants();
+    const filtered = getFiltered(enriched);
+
+    // Sync agency summary hero card
+    document.getElementById('hero-agency-meta').textContent =
+      `Entity: ${state.profile.entity_type} · ${state.profile.active_units.toLocaleString('en-US')} active units · WA Regional Service Area`;
+    document.getElementById('hero-asof-chip').textContent = `As of ${state.asOf}`;
+    document.getElementById('hero-match-val').textContent = `${state.profile.available_match_pct}%`;
+    document.getElementById('hero-ai-val').textContent = `${state.profile.ai_data_readiness}/100`;
+    document.getElementById('hero-comp-val').textContent = `${state.profile.compliance_capacity}/100`;
+
+    document.getElementById('filter-summary-text').textContent =
+      `Showing ${filtered.length} of ${enriched.length} grants` +
+      (state.stage !== 'ALL' ? ` · Stage: ${state.stage}` : '') +
+      (state.family !== 'ALL' ? ` · Family: ${state.family}` : '') +
+      (state.urgency !== 'ALL' ? ` · Urgency: ${state.urgency}` : '') +
+      (state.minScore > 0 ? ` · Score >= ${state.minScore}` : '');
+
+    renderKPIs(filtered);
+    renderFunnel(filtered);
+    renderRadar(enriched, filtered);
+    renderBurnGauges(filtered);
+    renderGantt(filtered);
+    renderTable(filtered);
+    renderBriefing(filtered);
+  }
+
+  /* ---------------- Event Wiring ---------------- */
+  function syncThemeButton() {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    document.getElementById('theme-toggle-label').textContent = cur === 'dark' ? 'Light Mode' : 'Dark Mode';
+  }
+
+  document.getElementById('theme-toggle').addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    const next = cur === 'dark' ? 'light' : 'dark';
+    document.documentElement.setAttribute('data-theme', next);
+    const meta = document.querySelector('meta[name="color-scheme"]');
+    if (meta) meta.content = next;
+    try { localStorage.setItem('grant-tracker-theme', next); } catch (e) {}
+    syncThemeButton();
+  });
+
+  document.getElementById('briefing-toggle').addEventListener('click', () => {
+    state.briefingMode = !state.briefingMode;
+    document.body.classList.toggle('briefing-mode', state.briefingMode);
+    document.getElementById('executive-briefing').hidden = !state.briefingMode;
+    document.getElementById('briefing-toggle').setAttribute('aria-pressed', String(state.briefingMode));
+  });
+
+  document.getElementById('briefing-exit-btn').addEventListener('click', () => {
+    state.briefingMode = false;
+    document.body.classList.remove('briefing-mode');
+    document.getElementById('executive-briefing').hidden = true;
+    document.getElementById('briefing-toggle').setAttribute('aria-pressed', 'false');
+  });
+
+  document.getElementById('print-btn').addEventListener('click', () => window.print());
+  document.getElementById('briefing-print-now').addEventListener('click', () => window.print());
+
+  document.getElementById('filter-search').addEventListener('input', (e) => { state.search = e.target.value; renderAll(); });
+  document.getElementById('filter-family').addEventListener('change', (e) => { state.family = e.target.value; renderAll(); });
+  document.getElementById('filter-stage').addEventListener('change', (e) => { state.stage = e.target.value; renderAll(); });
+  document.getElementById('filter-urgency').addEventListener('change', (e) => { state.urgency = e.target.value; renderAll(); });
+  document.getElementById('filter-min-score').addEventListener('input', (e) => {
+    state.minScore = Number(e.target.value);
+    document.getElementById('min-score-label').textContent = String(state.minScore);
+    renderAll();
+  });
+  document.getElementById('filter-asof').addEventListener('change', (e) => {
+    if (parseDate(e.target.value)) { state.asOf = e.target.value; renderAll(); }
+  });
+
+  document.getElementById('reset-filters-btn').addEventListener('click', () => {
+    state.search = '';
+    state.family = 'ALL';
+    state.stage = 'ALL';
+    state.urgency = 'ALL';
+    state.minScore = 0;
+    state.asOf = '2027-01-02';
+    document.getElementById('filter-search').value = '';
+    document.getElementById('filter-family').value = 'ALL';
+    document.getElementById('filter-stage').value = 'ALL';
+    document.getElementById('filter-urgency').value = 'ALL';
+    document.getElementById('filter-min-score').value = '0';
+    document.getElementById('min-score-label').textContent = '0';
+    document.getElementById('filter-asof').value = '2027-01-02';
+    renderAll();
+  });
+
+  document.getElementById('sim-toggle-btn').addEventListener('click', () => {
+    const drawer = document.getElementById('sim-drawer');
+    const open = drawer.hidden;
+    drawer.hidden = !open;
+    document.getElementById('sim-toggle-btn').setAttribute('aria-expanded', String(open));
+  });
+
+  document.getElementById('sim-entity').addEventListener('change', (e) => { state.profile.entity_type = e.target.value; renderAll(); });
+  document.getElementById('sim-match').addEventListener('input', (e) => {
+    state.profile.available_match_pct = Number(e.target.value);
+    document.getElementById('sim-match-val').textContent = e.target.value + '%';
+    renderAll();
+  });
+  document.getElementById('sim-ai').addEventListener('input', (e) => {
+    state.profile.ai_data_readiness = Number(e.target.value);
+    document.getElementById('sim-ai-val').textContent = e.target.value;
+    renderAll();
+  });
+  document.getElementById('sim-comp').addEventListener('input', (e) => {
+    state.profile.compliance_capacity = Number(e.target.value);
+    document.getElementById('sim-comp-val').textContent = e.target.value;
+    renderAll();
+  });
+  document.getElementById('sim-write').addEventListener('input', (e) => {
+    state.profile.grant_writing_capacity = Number(e.target.value);
+    document.getElementById('sim-write-val').textContent = e.target.value;
+    renderAll();
+  });
+
+  document.getElementById('radar-grant-select').addEventListener('change', (e) => {
+    state.selectedRadarId = e.target.value;
+    renderAll();
+  });
+
+  document.querySelectorAll('.sort-btn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      const col = btn.getAttribute('data-sort');
+      if (state.sortBy === col) state.sortDir = state.sortDir === 'asc' ? 'desc' : 'asc';
+      else { state.sortBy = col; state.sortDir = col === 'funding_amount' || col === 'composite_score' ? 'desc' : 'asc'; }
+      renderAll();
+    });
+  });
+
+  // Modals
+  const dossierDlg = document.getElementById('dossier-dialog');
+  document.getElementById('dossier-close-btn').addEventListener('click', () => dossierDlg.close());
+  dossierDlg.addEventListener('click', (e) => { if (e.target === dossierDlg) dossierDlg.close(); });
+
+  const importDlg = document.getElementById('import-dialog');
+  const importTa = document.getElementById('import-textarea');
+  const importBox = document.getElementById('import-validation-result');
+
+  document.getElementById('import-open-btn').addEventListener('click', () => {
+    importBox.hidden = true;
+    importDlg.showModal();
+  });
+  document.getElementById('import-close-btn').addEventListener('click', () => importDlg.close());
+  importDlg.addEventListener('click', (e) => { if (e.target === importDlg) importDlg.close(); });
+
+  document.getElementById('import-file-input').addEventListener('change', (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => { importTa.value = String(reader.result || ''); };
+    reader.readAsText(file);
+  });
+
+  document.getElementById('import-load-sample-btn').addEventListener('click', () => {
+    state.grants = JSON.parse(JSON.stringify(DEFAULT_GRANTS));
+    populateFilterSelects();
+    renderAll();
+    importDlg.close();
+    showStatus('Restored built-in 14-grant HUD / WA Commerce illustrative catalog.');
+  });
+
+  function showValidationOutcome(res) {
+    importBox.hidden = false;
+    importBox.className = 'validation-box ' + (res.valid ? 'is-ok' : 'is-err');
+    if (res.valid) {
+      importBox.innerHTML = `<strong>Validation passed:</strong> ${res.records.length} grant record(s) verified clean (schema, bounds, dates, zero PII).`;
+    } else {
+      importBox.innerHTML = `<strong>Validation failed (${res.errors.length} issue${res.errors.length === 1 ? '' : 's'}):</strong><ul style="margin:6px 0 0;padding-left:18px;">${res.errors.slice(0, 8).map((e) => `<li>${esc(e)}</li>`).join('')}</ul>`;
+    }
+  }
+
+  document.getElementById('import-validate-btn').addEventListener('click', () => {
+    showValidationOutcome(validateRawImport(importTa.value));
+  });
+
+  document.getElementById('import-apply-btn').addEventListener('click', () => {
+    const res = validateRawImport(importTa.value);
+    showValidationOutcome(res);
+    if (res.valid) {
+      state.grants = res.records;
+      populateFilterSelects();
+      renderAll();
+      importDlg.close();
+      showStatus(`Imported and validated ${res.records.length} grant records.`);
+    }
+  });
+
+  document.getElementById('export-csv-btn').addEventListener('click', () => exportCurrentCSV(getFiltered(enrichGrants())));
+  document.getElementById('export-json-btn').addEventListener('click', () => exportCurrentJSON(getFiltered(enrichGrants())));
+
+  // Initialize
+  syncThemeButton();
+  populateFilterSelects();
+  renderAll();
+})();
+</script>
+</body>
+</html>
