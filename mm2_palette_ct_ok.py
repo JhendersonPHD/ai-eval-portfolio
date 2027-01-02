@@ -15,11 +15,14 @@ two different desaturations exist and they do not agree:
   a "no colour" toggle, an OS-level desaturation, a screenshot pipeline).
   Filter Effects Module Level 1 §13.1.1 builds the shorthand from an
   ``feColorMatrix`` whose rows use the Rec.709 luma coefficients
-  0.2126 / 0.7152 / 0.0722, and §10 states plainly that
-  ``color-interpolation-filters`` "has no effect on filter functions,
-  which operate in the sRGB color space". So the coefficients are applied
-  to the **sRGB-encoded** channel values, not to linear light.
-  <https://drafts.fxtf.org/filter-effects-1/> (read 2027-01-02)
+  0.2126 / 0.7152 / 0.0722 (verified verbatim in the 1 January 2027 ED),
+  and the §10 note states that "The color-interpolation-filters property
+  has no effect on filter functions, which operate in the sRGB color
+  space" (§5 says the same normatively: "Filter Functions must operate in
+  the sRGB color space"). So the coefficients are applied to the
+  **sRGB-encoded** channel values, not to linear light.
+  <https://drafts.csswg.org/filter-effects-1/> (read 2027-01-02; the
+  ``drafts.fxtf.org`` host now serves only a "Moved to" stub)
 
   MEASURED, not inferred.  Chromium 149.0.7827.0 (Playwright, arm64),
   2027-01-02: 18 opaque swatches with ``filter: grayscale(1)``, rendered
@@ -69,10 +72,20 @@ SEVERITY IS A CHOICE, AND HERE IS THE ARGUMENT
 ----------------------------------------------
 ``mm2_chart_palette_ok`` (W555) deliberately made its greyscale law A1 an
 ADVISORY at ``GRAY_RATIO = 1.9``, on the grounds that WCAG SC 1.4.1
-("Use of Colour", <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>)
+("Use of Color", <https://www.w3.org/WAI/WCAG22/Understanding/use-of-color.html>)
 asks for a non-colour channel — pattern, marker, direct label — rather
 than for a recolour. This module does not contradict that: its floors sit
 far below 1.9 and mean something different.
+
+SC 1.4.1's own text (verified verbatim 2027-01-02) is what licenses a
+luminance law at all: "If information is conveyed through the use of
+colors that have a significant difference in lightness, then this counts
+as an additional visual distinction, as long as the difference in
+relative luminance between the colors leads to a contrast ratio of 3:1
+or greater." Chart series are exactly the "colour within an image"
+situation, whose sufficient techniques are G111 (colour **and pattern**)
+and G14 (text), and whose named chart failure is F13. Both floors here
+are far below that 3:1 line on purpose — see the next bullet.
 
 * ``--soft`` 1.25 and ``--hard`` 1.10 describe **near-identity**, not
   "leans on hue". At 1.10 the two swatches are the same grey to within
